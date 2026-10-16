@@ -287,6 +287,19 @@ test_that("cluster_leading_eigen works", {
   cluster_leading_eigen(karate, callback = mod_mat_caller)
 })
 
+test_that("cluster_leading_eigen() callbacks continue the random stream", {
+  igraph_local_seed(3)
+  draws <- NULL
+  cluster_leading_eigen(make_graph("Zachary"), callback = function(...) {
+    draws <<- c(draws, runif(1))
+    FALSE
+  })
+  # The engine draws ARPACK's start vector before the first callback, so the
+  # callback continues past those draws, as in igraph 2.3.4, instead of
+  # repeating them.
+  expect_equal(draws[[1]], 0.766, tolerance = 1e-3)
+})
+
 test_that("cluster_leading_eigen is deterministic", {
   ## Stress-test. We skip this on R 3.4 and 3.5 because it seems like
   ## the results are not entirely deterministic there.

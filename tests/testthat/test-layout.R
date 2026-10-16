@@ -948,22 +948,26 @@ test_that("norm_coords() recovers positional calls", {
 
 test_that("layout_with_gem() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this layout.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   l <- layout_with_gem(make_ring(3))
   expect_equal(
     l,
-    cbind(c(130.218, -34.753, 88.118), c(238.780, 196.748, 71.715)),
+    cbind(c(148.772, -18.421, 87.966), c(244.735, 210.296, 79.321)),
     tolerance = 1e-4
   )
 })
 
 test_that("layout_with_dh() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this layout.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   l <- layout_with_dh(make_ring(3))
   expect_equal(
     l,
-    cbind(c(0.444, -1.310, -0.350), c(-7.937, -7.812, -6.384)),
+    cbind(c(2.312, 1.550, 3.274), c(-0.071, 1.515, 1.448)),
     tolerance = 1e-3
   )
 })

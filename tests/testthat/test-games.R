@@ -1773,10 +1773,12 @@ test_that("sample_correlated_gnp() recovers positional p", {
 
 test_that("sample_islands() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this generator.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   g <- sample_islands(2, 3, 0.5, 1)
   expect_equal(
     as_edgelist(g),
-    rbind(c(1, 3), c(2, 3), c(3, 6), c(4, 5), c(4, 6))
+    rbind(c(1, 3), c(2, 3), c(2, 6), c(4, 5))
   )
 })
