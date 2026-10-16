@@ -1057,9 +1057,10 @@ test_that("modularity_matrix() covers migrated tail args and positional recovery
 })
 
 test_that("cluster_infomap() code length on the karate graph", {
-  # Pins the vendored Infomap implementation.
+  # Pins the vendored Infomap implementation: Infomap 2.8.0 since
+  # upstream igraph@d28b4d39f, which gives a shorter code length.
   igraph_local_seed(42)
   karate <- make_graph("Zachary")
   res <- cluster_infomap(karate, nb.trials = 1)
-  expect_equal(code_len(res), 4.606059, tolerance = 1e-6)
+  expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
 })
