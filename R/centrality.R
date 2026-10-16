@@ -1863,9 +1863,10 @@ diversity <- function(
 #' scores are the same as authority scores.
 #'
 #' @param graph The input graph.
-#' @param normalized Logical, whether to scale the result to have a maximum
-#'   score of one. If no scaling is used then the result vector has unit length
-#'   in the Euclidean norm.
+#' @param normalized `r lifecycle::badge("superseded")` Logical, whether to scale
+#'   the result to have a maximum score of one, which the C core now always does.
+#'   With `FALSE`, the result vector is rescaled to unit length in the Euclidean norm,
+#'   except for graphs without (nonzero) edges, where all scores stay one.
 #' @param weights Optional positive weight vector for calculating weighted
 #'   scores. If the graph has a `weight` edge attribute, then this is used
 #'   by default. Pass `NA` to ignore the weight attribute. This function
@@ -1937,12 +1938,24 @@ hits_scores <- function(
     options <- arpack_defaults()
   }
 
-  hub_and_authority_scores_impl(
+  res <- hub_and_authority_scores_impl(
     graph = graph,
-    scale = normalized,
     weights = weights,
     options = options
   )
+
+  # Upstream always scales the largest scores to one (krlmlr/igraph@fec442e):
+  # without scaling, the scores are rescaled to unit length, as before,
+  # except without (nonzero) edges, where all scores stay one.
+  if (!isTRUE(normalized)) {
+    lifecycle::signal_stage("superseded", "hits_scores(normalized)")
+    if (is.finite(res$value) && res$value != 0) {
+      res$hub <- res$hub / sqrt(sum(res$hub^2))
+      res$authority <- res$authority / sqrt(sum(res$authority^2))
+    }
+  }
+
+  res
 }
 
 #' @title Kleinberg's authority centrality scores.
