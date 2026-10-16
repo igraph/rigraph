@@ -389,13 +389,15 @@ erdos_renyi_game_gnm_impl <- function(
   n,
   m,
   directed = FALSE,
-  loops = FALSE
+  loops = FALSE,
+  edge_labeled = FALSE
 ) {
   # Argument checks
   n <- as.numeric(n)
   m <- as.numeric(m)
   directed <- as.logical(directed)
   loops <- as.logical(loops)
+  edge_labeled <- as.logical(edge_labeled)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -404,7 +406,8 @@ erdos_renyi_game_gnm_impl <- function(
     n,
     m,
     directed,
-    loops
+    loops,
+    edge_labeled
   )
 
   res
@@ -508,6 +511,31 @@ hsbm_list_game_impl <- function(
     res$name <- 'Hierarchical stochastic block model'
     res$p <- p
   }
+
+  res
+}
+
+iea_game_impl <- function(
+  n,
+  m,
+  directed = FALSE,
+  loops = FALSE
+) {
+  # Argument checks
+  n <- as.numeric(n)
+  m <- as.numeric(m)
+  directed <- as.logical(directed)
+  loops <- as.logical(loops)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_iea_game,
+    n,
+    m,
+    directed,
+    loops
+  )
 
   res
 }
