@@ -1291,19 +1291,31 @@ test_that("hits_scores() on an undirected graph does not warn", {
   expect_equal(res$value, 4)
 })
 
-test_that("eigen_centrality() on a disconnected graph does not warn", {
+# upstream igraph@ab42b6f0d: warns when some eigenvector centralities are
+# nearly zero, so a disconnected graph no longer runs silently; that pin is
+# replaced by the next.
+
+test_that("eigen_centrality() on a disconnected graph warns of zero scores", {
   igraph_local_seed(42)
   g <- make_star(3, mode = "undirected") + make_ring(3)
-  expect_silent(res <- eigen_centrality(g))
+  expect_warning(res <- eigen_centrality(g), "nearly zero")
   expect_equal(res$vector, c(0, 0, 0, 1, 1, 1))
 
   # Both rings share the leading eigenvalue 2, so the eigenspace is spanned
   # by the two ring indicators. Which vector of it ARPACK returns follows
   # from the random start vector and differs across seeds and platforms
   # (a seed is not enough: windows-11-arm differs). Check only what holds
-  # for every vector of the eigenspace.
+  # for every vector of the eigenspace. A vector that is zero on one ring
+  # also brings the warning, so it is allowed but not required.
   g <- make_ring(3) + make_ring(4)
-  expect_silent(res <- eigen_centrality(g))
+  res <- withCallingHandlers(
+    eigen_centrality(g),
+    warning = function(w) {
+      if (grepl("nearly zero", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   expect_equal(res$value, 2)
   expect_equal(max(res$vector), 1)
   expect_gte(min(res$vector), 0)
