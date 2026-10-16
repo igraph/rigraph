@@ -329,8 +329,10 @@ sample_pa <- function(
     ))
   }
 
-  if (is.null(out_seq)) {
-    out_seq <- numeric()
+  # Upstream (igraph@a396457) reads an empty out-degree sequence as one of
+  # length zero, no longer as a missing one: pass NULL for it instead.
+  if (length(out_seq) == 0) {
+    out_seq <- NULL
   }
 
   algorithm <- igraph_match_arg(algorithm)
@@ -1529,8 +1531,10 @@ sample_pa_age <- function(
     ))
   }
 
-  if (is.null(out_seq)) {
-    out_seq <- numeric()
+  # Upstream (igraph@a396457) reads an empty out-degree sequence as one of
+  # length zero, no longer as a missing one: pass NULL for it instead.
+  if (length(out_seq) == 0) {
+    out_seq <- NULL
   }
 
   res <- if (is.null(time_window)) {
