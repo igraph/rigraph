@@ -283,7 +283,6 @@ generators:
     - igraph_hamming
     - igraph_hypercube
     - igraph_lcf
-    - igraph_lcf_vector
     - igraph_path_graph
     - igraph_ring
     - igraph_square_lattice
