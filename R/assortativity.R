@@ -191,8 +191,11 @@ assortativity <- function(
     )
   }
 
+  # Upstream can weigh assortativity by edge weights (krlmlr/igraph@610a8ab),
+  # which the impl takes from the weight attribute: NA ignores them.
   assortativity_impl(
     graph = graph,
+    weights = NA,
     values = values,
     values_in = values_in,
     directed = directed,
@@ -261,8 +264,11 @@ assortativity_nominal <- function(
     types <- as.integer(as.factor(types))
   }
 
+  # Upstream can weigh assortativity by edge weights (krlmlr/igraph@610a8ab),
+  # which the impl takes from the weight attribute: NA ignores them.
   assortativity_nominal_impl(
     graph = graph,
+    weights = NA,
     types = types,
     directed = directed,
     normalized = normalized
