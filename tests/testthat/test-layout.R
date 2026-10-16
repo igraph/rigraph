@@ -235,6 +235,22 @@ test_that("layout_with_sugiyama() does not demote matrices to vectors in res$lay
   expect_equal(nrow(layex$layout.dummy), 1)
 })
 
+test_that("layout_with_sugiyama() numbers dummy vertices the same for any vgap", {
+  # Edge 5, 4 -> 1, runs against the layering; igraph 0.10 chains its dummy
+  # vertices 4 -> 8 -> 7 -> 1 for any vgap.
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 4, 4, 1))
+  l0 <- layout_with_sugiyama(g, vgap = 0)
+  l1 <- layout_with_sugiyama(g)
+  expect_identical(as_edgelist(l0$extd_graph), as_edgelist(l1$extd_graph))
+  expect_identical(l0$layout.dummy[, 1], l1$layout.dummy[, 1])
+  expect_true(all(c(l0$layout[, 2], l0$layout.dummy[, 2]) == 1))
+  orig <- E(l0$extd_graph)$orig
+  expect_identical(
+    as_edgelist(l0$extd_graph)[orig == 5, ],
+    rbind(c(4, 8), c(8, 7), c(7, 1))
+  )
+})
+
 test_that("merge_coords() works", {
   igraph_local_seed(42)
 
