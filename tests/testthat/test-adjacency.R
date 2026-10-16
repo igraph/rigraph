@@ -1003,9 +1003,13 @@ test_that("from_adjacency() covers tail args by name and recovers positional cal
   )
 })
 
-test_that("graph_from_adjacency_matrix() creates edges row by row", {
+# upstream igraph@1881ab431: builds the edges of a directed adjacency matrix
+# column by column, so they no longer come row by row; that pin is replaced by
+# the next.
+
+test_that("graph_from_adjacency_matrix() creates edges column by column", {
   # Pins the edge order of the C core for directed input.
   m <- matrix(c(0, 1, 1, 1, 0, 1, 0, 0, 0), 3)
   g <- graph_from_adjacency_matrix(m)
-  expect_equal(as_edgelist(g), rbind(c(1, 2), c(2, 1), c(3, 1), c(3, 2)))
+  expect_equal(as_edgelist(g), rbind(c(2, 1), c(3, 1), c(1, 2), c(3, 2)))
 })
