@@ -195,8 +195,6 @@ placements <- rbind(
   #     producing R/aaa-uncategorized.R.
 
   # renamed or added beside a function placed above
-  c("basic-igraph", "adding-and-deleting-vertices-and-edges", "igraph_delete_vertices_map"),
-  c("generators", "regular-structure-generators", "igraph_lcf"),
   c("games", "random-vectors", "igraph_rng_sample_dirichlet"),
   c("games", "random-vectors", "igraph_rng_sample_sphere_surface"),
   c("games", "random-vectors", "igraph_rng_sample_sphere_volume"),
