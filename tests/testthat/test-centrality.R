@@ -1274,10 +1274,15 @@ test_that("alpha_centrality() covers migrated tail args and positional recovery"
 # These pin the behaviour of the vendored C core,
 # so that the vendor commit that changes it also flips the expectation.
 
-test_that("hits_scores() on an edgeless graph gives NaN silently", {
+# upstream igraph@fec442e5b: always scales the HITS scores to a maximum of one,
+# so the edgeless graph no longer gives NaN; that pin is replaced by the next.
+
+test_that("hits_scores() on an edgeless graph gives zero silently", {
   g <- make_empty_graph(3)
   expect_silent(res <- hits_scores(g))
-  expect_identical(res$value, NaN)
+  expect_identical(res$value, 0)
+  expect_identical(res$hub, c(1, 1, 1))
+  expect_identical(res$authority, c(1, 1, 1))
 })
 
 test_that("hits_scores() on an undirected graph does not warn", {
