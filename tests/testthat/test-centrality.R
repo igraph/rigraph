@@ -1277,17 +1277,26 @@ test_that("alpha_centrality() covers migrated tail args and positional recovery"
 # upstream igraph@fec442e5b: always scales the HITS scores to a maximum of one,
 # so the edgeless graph no longer gives NaN; that pin is replaced by the next.
 
-test_that("hits_scores() on an edgeless graph gives zero silently", {
+# upstream igraph@bbb078ad5: warns that the scores of an edgeless graph are
+# not meaningful, so it no longer runs silently; that pin is replaced by the next.
+
+test_that("hits_scores() on an edgeless graph warns and gives zero", {
   g <- make_empty_graph(3)
-  expect_silent(res <- hits_scores(g))
+  expect_warning(res <- hits_scores(g), "no edges")
   expect_identical(res$value, 0)
   expect_identical(res$hub, c(1, 1, 1))
   expect_identical(res$authority, c(1, 1, 1))
 })
 
-test_that("hits_scores() on an undirected graph does not warn", {
+# upstream igraph@bbb078ad5: warns that the scores of an undirected graph are
+# its eigenvector centralities; that pin is replaced by the next.
+
+test_that("hits_scores() on an undirected graph warns of eigenvector centralities", {
   igraph_local_seed(42)
-  expect_silent(res <- hits_scores(make_ring(3)))
+  expect_warning(
+    res <- hits_scores(make_ring(3)),
+    "same as eigenvector centralities"
+  )
   expect_equal(res$value, 4)
 })
 
