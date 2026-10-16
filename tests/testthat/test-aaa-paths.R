@@ -367,95 +367,9 @@ test_that("path_length_hist_impl errors", {
   ))
 })
 
-# 150. eccentricity_dijkstra_impl
-
-test_that("eccentricity_dijkstra_impl basic", {
-  igraph_local_seed(20250909)
-  g <- path_graph_impl(
-    n = 3
-  )
-
-  expect_snapshot(eccentricity_dijkstra_impl(
-    graph = g
-  ))
-  expect_snapshot(eccentricity_dijkstra_impl(
-    graph = g,
-    mode = "in"
-  ))
-
-  # Structured tests
-  result <- eccentricity_dijkstra_impl(
-    graph = g
-  )
-  expect_true(is.numeric(result))
-})
-
-test_that("eccentricity_dijkstra_impl errors", {
-  igraph_local_seed(20250909)
-  expect_snapshot_igraph_error(eccentricity_dijkstra_impl(
-    graph = NULL
-  ))
-})
-
-# 151. graph_center_dijkstra_impl
-
-test_that("graph_center_dijkstra_impl basic", {
-  igraph_local_seed(20250909)
-  g <- path_graph_impl(
-    n = 3
-  )
-
-  expect_snapshot(graph_center_dijkstra_impl(
-    graph = g
-  ))
-  expect_snapshot(graph_center_dijkstra_impl(
-    graph = g,
-    mode = "in"
-  ))
-
-  # Structured tests
-  result <- graph_center_dijkstra_impl(
-    graph = g
-  )
-  expect_s3_class(result, "igraph.vs")
-})
-
-test_that("graph_center_dijkstra_impl errors", {
-  igraph_local_seed(20250909)
-  expect_snapshot_igraph_error(graph_center_dijkstra_impl(
-    graph = NULL
-  ))
-})
-
-# 152. radius_dijkstra_impl
-
-test_that("radius_dijkstra_impl basic", {
-  igraph_local_seed(20250909)
-  g <- path_graph_impl(
-    n = 3
-  )
-
-  expect_snapshot(radius_dijkstra_impl(
-    graph = g
-  ))
-  expect_snapshot(radius_dijkstra_impl(
-    graph = g,
-    mode = "in"
-  ))
-
-  # Structured tests
-  result <- radius_dijkstra_impl(
-    graph = g
-  )
-  expect_true(is.numeric(result))
-})
-
-test_that("radius_dijkstra_impl errors", {
-  igraph_local_seed(20250909)
-  expect_snapshot_igraph_error(radius_dijkstra_impl(
-    graph = NULL
-  ))
-})
+# upstream igraph@d8febb1a7: merges eccentricity_dijkstra(), graph_center_dijkstra()
+# and radius_dijkstra() into their base functions; their tests follow
+# eccentricity_impl(), graph_center_impl() and radius_impl() below.
 
 # 153. pseudo_diameter_impl
 
@@ -492,42 +406,8 @@ test_that("pseudo_diameter_impl errors", {
   ))
 })
 
-# 154. pseudo_diameter_dijkstra_impl
-
-test_that("pseudo_diameter_dijkstra_impl basic", {
-  igraph_local_seed(20250909)
-  g <- path_graph_impl(
-    n = 3
-  )
-
-  expect_snapshot(pseudo_diameter_dijkstra_impl(
-    graph = g,
-    start_vid = 1
-  ))
-  expect_snapshot(pseudo_diameter_dijkstra_impl(
-    graph = g,
-    start_vid = 1,
-    directed = FALSE,
-    unconnected = FALSE
-  ))
-
-  # Structured tests
-  result <- pseudo_diameter_dijkstra_impl(
-    graph = g,
-    start_vid = 1
-  )
-  expect_type(result, "list")
-})
-
-test_that("pseudo_diameter_dijkstra_impl errors", {
-  igraph_local_seed(20250909)
-  expect_snapshot_igraph_error(
-    pseudo_diameter_dijkstra_impl(
-      graph = NULL,
-      start_vid = 1
-    )
-  )
-})
+# upstream igraph@d8febb1a7: merges pseudo_diameter_dijkstra() into
+# pseudo_diameter(), tested above.
 
 # 332. vertex_path_from_edge_path_impl
 
@@ -652,5 +532,95 @@ test_that("voronoi_impl basic", {
     graph = g,
     generators = c(1, 5),
     mode = c("out", "in", "all")
+  ))
+})
+
+# 150. eccentricity_impl
+
+test_that("eccentricity_impl modes", {
+  igraph_local_seed(20250909)
+  g <- path_graph_impl(
+    n = 3
+  )
+
+  expect_snapshot(eccentricity_impl(
+    graph = g
+  ))
+  expect_snapshot(eccentricity_impl(
+    graph = g,
+    mode = "in"
+  ))
+
+  # Structured tests
+  result <- eccentricity_impl(
+    graph = g
+  )
+  expect_true(is.numeric(result))
+})
+
+test_that("eccentricity_impl errors", {
+  igraph_local_seed(20250909)
+  expect_snapshot_igraph_error(eccentricity_impl(
+    graph = NULL
+  ))
+})
+
+# 151. graph_center_impl
+
+test_that("graph_center_impl modes", {
+  igraph_local_seed(20250909)
+  g <- path_graph_impl(
+    n = 3
+  )
+
+  expect_snapshot(graph_center_impl(
+    graph = g
+  ))
+  expect_snapshot(graph_center_impl(
+    graph = g,
+    mode = "in"
+  ))
+
+  # Structured tests
+  result <- graph_center_impl(
+    graph = g
+  )
+  expect_s3_class(result, "igraph.vs")
+})
+
+test_that("graph_center_impl errors", {
+  igraph_local_seed(20250909)
+  expect_snapshot_igraph_error(graph_center_impl(
+    graph = NULL
+  ))
+})
+
+# 152. radius_impl
+
+test_that("radius_impl modes", {
+  igraph_local_seed(20250909)
+  g <- path_graph_impl(
+    n = 3
+  )
+
+  expect_snapshot(radius_impl(
+    graph = g
+  ))
+  expect_snapshot(radius_impl(
+    graph = g,
+    mode = "in"
+  ))
+
+  # Structured tests
+  result <- radius_impl(
+    graph = g
+  )
+  expect_true(is.numeric(result))
+})
+
+test_that("radius_impl errors", {
+  igraph_local_seed(20250909)
+  expect_snapshot_igraph_error(radius_impl(
+    graph = NULL
   ))
 })
