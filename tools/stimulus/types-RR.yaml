@@ -362,7 +362,7 @@ VERTEX_WEIGHTS:
           %I% <- NULL
         }
 
-EDGE_CAPACITY:
+EDGE_CAPACITIES:
     INCONV: |-
         if (is.null(%I%) && "capacity" %in% edge_attr_names(%I1%)) {
           %I% <- edge_attr(%I1%, "capacity")
