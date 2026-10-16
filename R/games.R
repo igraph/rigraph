@@ -5758,6 +5758,15 @@ sample_correlated_gnp <- function(
     p <- edge_density(old_graph)
   }
 
+  # Upstream (igraph@3ced2ff) reads the permutation as the old ID of each new
+  # vertex; `permutation` stays the new ID of each old vertex, as in permute(),
+  # and is inverted here, after the check above.
+  if (!is.null(permutation)) {
+    inverse <- numeric(length(permutation))
+    inverse[permutation] <- seq_along(permutation)
+    permutation <- inverse
+  }
+
   correlated_game_impl(
     old_graph = old_graph,
     corr = corr,
@@ -5811,6 +5820,11 @@ sample_correlated_gnp_pair <- function(
   if (!is.null(permutation)) {
     # The same coercion as `correlated_pair_game_impl()` applies.
     check_permutation(permutation, as.numeric(n))
+    # Upstream (igraph@3ced2ff) reads the permutation as the old ID of each new
+    # vertex; `permutation` stays the new ID of each old vertex, as in permute().
+    inverse <- numeric(length(permutation))
+    inverse[permutation] <- seq_along(permutation)
+    permutation <- inverse
   }
 
   correlated_pair_game_impl(
