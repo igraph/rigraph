@@ -563,6 +563,28 @@ extended_chordal_ring_impl <- function(
   res
 }
 
+hamming_impl <- function(
+  n,
+  q,
+  directed = FALSE
+) {
+  # Argument checks
+  n <- as.numeric(n)
+  q <- as.numeric(q)
+  directed <- as.logical(directed)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_hamming,
+    n,
+    q,
+    directed
+  )
+
+  res
+}
+
 hypercube_impl <- function(
   n,
   directed = FALSE
