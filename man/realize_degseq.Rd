@@ -64,7 +64,7 @@ and is often disconnected.
 The \dQuote{index} method selects the vertices in order of their index.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_realize_degree_sequence}{\code{realize_degree_sequence()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_realize_degree_sequence}{\code{realize_degree_sequence()}}
 }
 
 \examples{

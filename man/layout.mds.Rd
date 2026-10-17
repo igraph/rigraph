@@ -28,7 +28,7 @@ solving the eigenproblem. Supplying it raises an error.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_mds}{\code{layout_mds()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_mds}{\code{layout_mds()}}
 }
 
 \keyword{internal}

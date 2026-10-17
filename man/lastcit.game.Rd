@@ -34,7 +34,7 @@ for the other two.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_lastcit_game}{\code{lastcit_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_lastcit_game}{\code{lastcit_game()}}
 }
 
 \keyword{internal}

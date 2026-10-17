@@ -63,7 +63,7 @@ corrected version is available from
 implementation is based on this.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_forest_fire_game}{\code{forest_fire_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_forest_fire_game}{\code{forest_fire_game()}}
 }
 
 \examples{

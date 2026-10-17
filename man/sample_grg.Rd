@@ -38,7 +38,7 @@ Euclidean norm than a given radius. If the \code{torus} argument is
 \code{TRUE} then a unit area torus is used instead of a square.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

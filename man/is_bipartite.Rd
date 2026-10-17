@@ -14,7 +14,7 @@ It does not check whether the graph is bipartite in the
 mathematical sense.  Use \code{\link[=bipartite_mapping]{bipartite_mapping()}} for that.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \seealso{
