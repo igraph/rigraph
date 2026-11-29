@@ -77,10 +77,10 @@
 ^\.handbook-ignore$
 ^\.handbook-source$
 ^CLAUDE\.md$
+^\.clang-format$
+^\.clang-format-ignore$
 ^man/dot-igraph.progress\.Rd$
 ^man/dot-igraph.status\.Rd$
 ^man/dot-extract_constructor_and_modifiers\.Rd$
 ^man/dot-apply_modifiers\.Rd$
 ^man/handle_vertex_type_arg\.Rd$
-^\.clang-format$
-^\.clang-format-ignore$
