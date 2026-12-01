@@ -32,11 +32,11 @@
 #include <inttypes.h>
 
 #if defined(__SANITIZE_ADDRESS__)
-#  define IGRAPH_SANITIZER_AVAILABLE 1
+#define IGRAPH_SANITIZER_AVAILABLE 1
 #elif defined(__has_feature)
-#  if __has_feature(address_sanitizer)
-#    define IGRAPH_SANITIZER_AVAILABLE 1
-#  endif
+#if __has_feature(address_sanitizer)
+#define IGRAPH_SANITIZER_AVAILABLE 1
+#endif
 #endif
 
 #ifdef IGRAPH_SANITIZER_AVAILABLE
@@ -59,11 +59,11 @@ enum igraph_t_idx {
 
 // format versions
 enum igraph_versions {
-  ver_0_1_1,   // 0.1.1
-  ver_0_4,     // 0.4
-  ver_0_7_999, // 0.7.999
-  ver_0_8,     // 0.8
-  ver_1_5_0,   // 1.5.0
+  ver_0_1_1,    // 0.1.1
+  ver_0_4,      // 0.4
+  ver_0_7_999,  // 0.7.999
+  ver_0_8,      // 0.8
+  ver_1_5_0,    // 1.5.0
   ver_current = ver_1_5_0
 };
 
@@ -94,106 +94,144 @@ enum igraph_versions {
  * Keeping the markers correct is the point of issue #2105 / #1056.
  *****************************************************************************/
 
-/* The following three R_check_... functions must only be called from top-level C code,
- * i.e. in contexts where igraph_error() does NOT return. */
+/* The following three R_check_... functions must only be called from top-level
+ * C code, i.e. in contexts where igraph_error() does NOT return. */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void R_check_int_scalar(SEXP value)
-{
+void R_check_int_scalar(SEXP value) {
   if (Rf_xlength(value) != 1) {
-    igraph_errorf("Expecting a scalar integer but received a vector of length %" PRIuPTR ".",
-                    __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
+    igraph_errorf(
+      "Expecting a scalar integer but received a vector of length %" PRIuPTR
+      ".",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EINVAL,
+      (uintptr_t)Rf_xlength(value)
+    );
   }
-  if (((igraph_integer_t) REAL(value)[0]) != REAL(value)[0]) {
-    igraph_errorf("The value %.17g is not representable as an integer.",
-                    __FILE__, __LINE__, IGRAPH_EINVAL, REAL(value)[0]);
+  if (((igraph_integer_t)REAL(value)[0]) != REAL(value)[0]) {
+    igraph_errorf(
+      "The value %.17g is not representable as an integer.",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EINVAL,
+      REAL(value)[0]
+    );
   }
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void R_check_real_scalar(SEXP value)
-{
+void R_check_real_scalar(SEXP value) {
   if (Rf_xlength(value) != 1) {
-    igraph_errorf("Expecting a scalar real but received a vector of length %" PRIuPTR ".",
-                    __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
+    igraph_errorf(
+      "Expecting a scalar real but received a vector of length %" PRIuPTR ".",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EINVAL,
+      (uintptr_t)Rf_xlength(value)
+    );
   }
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void R_check_bool_scalar(SEXP value)
-{
+void R_check_bool_scalar(SEXP value) {
   if (Rf_xlength(value) != 1) {
-    igraph_errorf("Expecting a scalar logical but received a vector of length %" PRIuPTR ".",
-                    __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
+    igraph_errorf(
+      "Expecting a scalar logical but received a vector of length %" PRIuPTR
+      ".",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EINVAL,
+      (uintptr_t)Rf_xlength(value)
+    );
   }
 }
 
-// These functions are never meant to be called directly, only through IGRAPH_FINALLY_PV.
+// These functions are never meant to be called directly, only through
+// IGRAPH_FINALLY_PV.
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void igraph_destroy_pv(void* pv_ptr)
-{
-  igraph_destroy((igraph_t*) pv_ptr);
+void igraph_destroy_pv(void* pv_ptr) {
+  igraph_destroy((igraph_t*)pv_ptr);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void igraph_matrix_destroy_pv(void *pv_ptr)
-{
-  igraph_matrix_destroy((igraph_matrix_t*) pv_ptr);
+void igraph_matrix_destroy_pv(void* pv_ptr) {
+  igraph_matrix_destroy((igraph_matrix_t*)pv_ptr);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void igraph_vector_destroy_pv(void *pv_ptr)
-{
-  igraph_vector_destroy((igraph_vector_t*) pv_ptr);
+void igraph_vector_destroy_pv(void* pv_ptr) {
+  igraph_vector_destroy((igraph_vector_t*)pv_ptr);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void igraph_vector_int_destroy_pv(void* pv_ptr)
-{
-  igraph_vector_int_destroy((igraph_vector_int_t*) pv_ptr);
+void igraph_vector_int_destroy_pv(void* pv_ptr) {
+  igraph_vector_int_destroy((igraph_vector_int_t*)pv_ptr);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void igraph_vector_bool_destroy_pv(void *pv_ptr)
-{
-  igraph_vector_bool_destroy((igraph_vector_bool_t*) pv_ptr);
+void igraph_vector_bool_destroy_pv(void* pv_ptr) {
+  igraph_vector_bool_destroy((igraph_vector_bool_t*)pv_ptr);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void igraph_vector_int_list_destroy_pv(void *pv_ptr)
-{
-  igraph_vector_int_list_destroy((igraph_vector_int_list_t*) pv_ptr);
+void igraph_vector_int_list_destroy_pv(void* pv_ptr) {
+  igraph_vector_int_list_destroy((igraph_vector_int_list_t*)pv_ptr);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rw_get_int_scalar(SEXP sexp, R_xlen_t index, igraph_integer_t *res)
-{
-  if (Rf_xlength(sexp) <= index)
-  {
-    IGRAPH_ERRORF("Wrong index. Attempt to get element with index %" PRIuPTR " from vector of length %" PRIuPTR ".", IGRAPH_EINVAL, (uintptr_t) index, (uintptr_t) Rf_xlength(sexp));
+igraph_error_t Rw_get_int_scalar(
+  SEXP sexp,
+  R_xlen_t index,
+  igraph_integer_t* res
+) {
+  if (Rf_xlength(sexp) <= index) {
+    IGRAPH_ERRORF(
+      "Wrong index. Attempt to get element with index %" PRIuPTR
+      " from vector of length %" PRIuPTR ".",
+      IGRAPH_EINVAL,
+      (uintptr_t)index,
+      (uintptr_t)Rf_xlength(sexp)
+    );
   }
   *res = (igraph_integer_t)REAL(sexp)[index];
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rw_get_real_scalar(SEXP sexp, R_xlen_t index, igraph_real_t *res)
-{
-  if (Rf_xlength(sexp) <= index)
-  {
-    IGRAPH_ERRORF("Wrong index. Attempt to get element with index %" PRIuPTR " from vector of length %" PRIuPTR ".", IGRAPH_EINVAL, (uintptr_t) index, (uintptr_t) Rf_xlength(sexp));
+igraph_error_t Rw_get_real_scalar(
+  SEXP sexp,
+  R_xlen_t index,
+  igraph_real_t* res
+) {
+  if (Rf_xlength(sexp) <= index) {
+    IGRAPH_ERRORF(
+      "Wrong index. Attempt to get element with index %" PRIuPTR
+      " from vector of length %" PRIuPTR ".",
+      IGRAPH_EINVAL,
+      (uintptr_t)index,
+      (uintptr_t)Rf_xlength(sexp)
+    );
   }
   *res = (igraph_real_t)REAL(sexp)[index];
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rw_get_bool_scalar(SEXP sexp, R_xlen_t index, igraph_bool_t *res)
-{
-  if (Rf_xlength(sexp) <= index)
-  {
-    IGRAPH_ERRORF("Wrong index. Attempt to get element with index %" PRIuPTR " from vector of length %" PRIuPTR ".", IGRAPH_EINVAL, (uintptr_t) index, (uintptr_t) Rf_xlength(sexp));
+igraph_error_t Rw_get_bool_scalar(
+  SEXP sexp,
+  R_xlen_t index,
+  igraph_bool_t* res
+) {
+  if (Rf_xlength(sexp) <= index) {
+    IGRAPH_ERRORF(
+      "Wrong index. Attempt to get element with index %" PRIuPTR
+      " from vector of length %" PRIuPTR ".",
+      IGRAPH_EINVAL,
+      (uintptr_t)index,
+      (uintptr_t)Rf_xlength(sexp)
+    );
   }
   *res = (igraph_bool_t)LOGICAL(sexp)[index];
   return IGRAPH_SUCCESS;
@@ -201,48 +239,59 @@ igraph_error_t Rw_get_bool_scalar(SEXP sexp, R_xlen_t index, igraph_bool_t *res)
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 FILE* Ry_igraph_fopen_read(SEXP instream) {
-  FILE *file;
+  FILE* file;
 
-  file=fopen(CHAR(STRING_ELT(instream, 0)), "r");
-  if (file==0) { igraph_error("Cannot open file for reading", __FILE__, __LINE__,
-                              IGRAPH_EFILE); }
+  file = fopen(CHAR(STRING_ELT(instream, 0)), "r");
+  if (file == 0) {
+    igraph_error(
+      "Cannot open file for reading",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EFILE
+    );
+  }
   return file;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 FILE* Ry_igraph_fopen_write(SEXP outstream) {
-  FILE *file;
+  FILE* file;
 
-  file=fopen(CHAR(STRING_ELT(outstream, 0)), "w");
-  if (file==0) { igraph_error("Cannot open file for writing", __FILE__, __LINE__,
-                              IGRAPH_EFILE); }
+  file = fopen(CHAR(STRING_ELT(outstream, 0)), "w");
+  if (file == 0) {
+    igraph_error(
+      "Cannot open file for writing",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EFILE
+    );
+  }
   return file;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_i_lang7(SEXP s, SEXP t, SEXP u, SEXP v, SEXP w, SEXP x, SEXP y)
-{
-    PROTECT(s);
-    PROTECT(t);
-    PROTECT(u);
-    s = Rf_lcons(s, Rf_lcons(t, Rf_lcons(u, Rf_list4(v, w, x, y))));
-    UNPROTECT(3);
-    return s;
+SEXP Rx_igraph_i_lang7(SEXP s, SEXP t, SEXP u, SEXP v, SEXP w, SEXP x, SEXP y) {
+  PROTECT(s);
+  PROTECT(t);
+  PROTECT(u);
+  s = Rf_lcons(s, Rf_lcons(t, Rf_lcons(u, Rf_list4(v, w, x, y))));
+  UNPROTECT(3);
+  return s;
 }
 
 /* get the list element named str, or return NULL */
 /* from the R Manual */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_getListElement(SEXP list, const char *str)
-{
+SEXP Rx_igraph_getListElement(SEXP list, const char* str) {
   SEXP elmt = R_NilValue, names = Rf_getAttrib(list, R_NamesSymbol);
 
-  for (R_xlen_t i = 0; i < Rf_xlength(list); i++)
-    if(strcmp(CHAR(STRING_ELT(names, i)), str) == 0) {
+  for (R_xlen_t i = 0; i < Rf_xlength(list); i++) {
+    if (strcmp(CHAR(STRING_ELT(names, i)), str) == 0) {
       elmt = VECTOR_ELT(list, i);
       break;
     }
+  }
   return elmt;
 }
 
@@ -256,8 +305,8 @@ SEXP Rx_igraph_c2(SEXP x1, SEXP x2) {
 }
 
 /* evaluate an expression in a tryCatch() block to ensure that errors do not
- * longjmp() back to the top level. Adapted from include/Rcpp/api/meat/Rcpp_eval.h
- * in the Rcpp project */
+ * longjmp() back to the top level. Adapted from
+ * include/Rcpp/api/meat/Rcpp_eval.h in the Rcpp project */
 
 typedef enum {
   SAFEEVAL_OK = 0,
@@ -279,7 +328,11 @@ Rx_igraph_safe_eval_result_t Rx_igraph_safe_eval_classify_result(SEXP result) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_safe_eval_in_env(SEXP expr_call, SEXP rho, Rx_igraph_safe_eval_result_t* result) {
+SEXP Rx_igraph_safe_eval_in_env(
+  SEXP expr_call,
+  SEXP rho,
+  Rx_igraph_safe_eval_result_t* result
+) {
   /* find `identity` function used to capture errors */
   SEXP identity = PROTECT(Rf_install("identity"));
 #if R_VERSION >= R_Version(4, 6, 0)
@@ -293,7 +346,8 @@ SEXP Rx_igraph_safe_eval_in_env(SEXP expr_call, SEXP rho, Rx_igraph_safe_eval_re
 
   /* define the call -- enclose with `tryCatch` so we can record errors */
   SEXP try_catch = PROTECT(Rf_install("tryCatch"));
-  SEXP try_catch_call = PROTECT(Rf_lang4(try_catch, expr_call, identity_func, identity_func));
+  SEXP try_catch_call =
+    PROTECT(Rf_lang4(try_catch, expr_call, identity_func, identity_func));
 
   SET_TAG(CDDR(try_catch_call), Rf_install("error"));
   SET_TAG(CDDR(CDR(try_catch_call)), Rf_install("interrupt"));
@@ -314,34 +368,35 @@ SEXP Rx_igraph_safe_eval_in_env(SEXP expr_call, SEXP rho, Rx_igraph_safe_eval_re
 /* HELPER: internal C; must use IGRAPH_CHECK */
 SEXP Rx_igraph_handle_safe_eval_result_in_env(SEXP result, SEXP rho) {
   switch (Rx_igraph_safe_eval_classify_result(result)) {
-    case SAFEEVAL_OK:
-      return result;
+  case SAFEEVAL_OK:
+    return result;
 
-    case SAFEEVAL_ERROR:
-      /* extract the error message, call IGRAPH_FINALLY_FREE() and then throw
-       * the error. We cannot raise the error directly because that would
-       * longjmp() and could potentially overwrite stack-allocated data structures
-       * that are also in the "finally" stack */
-      IGRAPH_FINALLY_FREE();
+  case SAFEEVAL_ERROR:
+    /* extract the error message, call IGRAPH_FINALLY_FREE() and then throw
+     * the error. We cannot raise the error directly because that would
+     * longjmp() and could potentially overwrite stack-allocated data structures
+     * that are also in the "finally" stack */
+    IGRAPH_FINALLY_FREE();
 
-      SEXP condition_message = PROTECT(Rf_install("conditionMessage"));
-      SEXP condition_message_call = PROTECT(Rf_lang2(condition_message, result));
-      SEXP evaluated_condition_message = PROTECT(Rf_eval(condition_message_call, rho));
-      Rf_error("%s", CHAR(STRING_ELT(evaluated_condition_message, 0)));
-      UNPROTECT(3);
-      return R_NilValue;
+    SEXP condition_message = PROTECT(Rf_install("conditionMessage"));
+    SEXP condition_message_call = PROTECT(Rf_lang2(condition_message, result));
+    SEXP evaluated_condition_message =
+      PROTECT(Rf_eval(condition_message_call, rho));
+    Rf_error("%s", CHAR(STRING_ELT(evaluated_condition_message, 0)));
+    UNPROTECT(3);
+    return R_NilValue;
 
-    case SAFEEVAL_INTERRUPTION:
-      IGRAPH_FINALLY_FREE();
-      Rf_error("Interrupted by user");
-      return R_NilValue;
+  case SAFEEVAL_INTERRUPTION:
+    IGRAPH_FINALLY_FREE();
+    Rf_error("Interrupted by user");
+    return R_NilValue;
 
-    default:
-      Rf_error(
-        "Invalid object type returned from Rx_igraph_safe_eval(). This is a "
-        "bug; please report it to the developers."
-      );
-      return R_NilValue;
+  default:
+    Rf_error(
+      "Invalid object type returned from Rx_igraph_safe_eval(). This is a "
+      "bug; please report it to the developers."
+    );
+    return R_NilValue;
   }
 }
 
@@ -361,14 +416,14 @@ SEXP Rx_igraph_handle_safe_eval_result(SEXP result) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_get_attr_mode(SEXP graph, SEXP pwhich) {
-  int which=INTEGER(pwhich)[0]-1;
-  SEXP obj=VECTOR_ELT(VECTOR_ELT(graph, igraph_t_idx_attr), which);
-  igraph_integer_t len=Rf_xlength(obj);
+  int which = INTEGER(pwhich)[0] - 1;
+  SEXP obj = VECTOR_ELT(VECTOR_ELT(graph, igraph_t_idx_attr), which);
+  igraph_integer_t len = Rf_xlength(obj);
   SEXP result;
 
-  PROTECT(result=NEW_CHARACTER(len));
-  for (igraph_integer_t i=0; i<len; i++) {
-    SEXP obji=VECTOR_ELT(obj, i);
+  PROTECT(result = NEW_CHARACTER(len));
+  for (igraph_integer_t i = 0; i < len; i++) {
+    SEXP obji = VECTOR_ELT(obj, i);
     if (IS_NUMERIC(obji) || IS_INTEGER(obji)) {
       SET_STRING_ELT(result, i, Rf_mkChar("n"));
     } else if (IS_CHARACTER(obji)) {
@@ -385,14 +440,17 @@ SEXP Rx_igraph_get_attr_mode(SEXP graph, SEXP pwhich) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_attr_comb(SEXP input, igraph_attribute_combination_t *comb) {
+igraph_error_t Rz_SEXP_to_attr_comb(
+  SEXP input,
+  igraph_attribute_combination_t* comb
+) {
   igraph_integer_t n = Rf_xlength(input);
 
   IGRAPH_CHECK(igraph_attribute_combination_init(comb));
   IGRAPH_FINALLY(igraph_attribute_combination_destroy, comb);
 
-  for (igraph_integer_t i=0; i<n; i++) {
-    const char *name = NULL;
+  for (igraph_integer_t i = 0; i < n; i++) {
+    const char* name = NULL;
     igraph_attribute_combination_type_t type;
     igraph_function_pointer_t func;
 
@@ -406,11 +464,11 @@ igraph_error_t Rz_SEXP_to_attr_comb(SEXP input, igraph_attribute_combination_t *
 
     /* Type and function, if any */
     if (Rf_isFunction(VECTOR_ELT(input, i))) {
-      type=IGRAPH_ATTRIBUTE_COMBINE_FUNCTION;
-      func=(igraph_function_pointer_t) (void*) VECTOR_ELT(input, i);
+      type = IGRAPH_ATTRIBUTE_COMBINE_FUNCTION;
+      func = (igraph_function_pointer_t)(void*)VECTOR_ELT(input, i);
     } else {
-      type=REAL(AS_NUMERIC(VECTOR_ELT(input, i)))[0];
-      func=NULL;
+      type = REAL(AS_NUMERIC(VECTOR_ELT(input, i)))[0];
+      func = NULL;
     }
     IGRAPH_CHECK(igraph_attribute_combination_add(comb, name, type, func));
   }
@@ -439,8 +497,8 @@ SEXP Rx_igraph_attribute_add_to_preserve_list(SEXP attr) {
 void Rx_igraph_attribute_clean_preserve_list(void) {
   if (Rx_igraph_attribute_preserve_list) {
     // Mark the entire list available for garbage collection.
-    // Attributes that have been assigned to an R graph object will remain protected.
-    // Dangling attributes will be GC-ed eventually.
+    // Attributes that have been assigned to an R graph object will remain
+    // protected. Dangling attributes will be GC-ed eventually.
 
     // This is called *before* entering an igraph function that might allocate
     // attributes; after such a function returns, we need to keep preserving
@@ -451,13 +509,17 @@ void Rx_igraph_attribute_clean_preserve_list(void) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_init(igraph_t *graph, igraph_vector_ptr_t *attr) {
+igraph_error_t Rx_igraph_attribute_init(
+  igraph_t* graph,
+  igraph_vector_ptr_t* attr
+) {
   SEXP result, names, gal;
   int px = 0;
 
-  result=PROTECT(NEW_LIST(4));
-  // The "preserve list" will be cleared with the next invocation of an igraph function.
-  // Adding to that list ensures that the attributes aren't GC-ed prematurely.
+  result = PROTECT(NEW_LIST(4));
+  // The "preserve list" will be cleared with the next invocation of an igraph
+  // function. Adding to that list ensures that the attributes aren't GC-ed
+  // prematurely.
   result = Rx_igraph_attribute_add_to_preserve_list(result);
   UNPROTECT(1);
 
@@ -469,46 +531,51 @@ igraph_error_t Rx_igraph_attribute_init(igraph_t *graph, igraph_vector_ptr_t *at
   SET_VECTOR_ELT(result, 0, dummy);
 
   /* Add vertex and edge attributes */
-  for (R_xlen_t i=2; i<4; i++) {
+  for (R_xlen_t i = 2; i < 4; i++) {
     SEXP attr = PROTECT(NEW_LIST(0));
     SET_NAMES(attr, NEW_CHARACTER(0));
     SET_VECTOR_ELT(result, i, attr); /* gal, val, eal */
     UNPROTECT(1);
   }
-  graph->attr=result;
+  graph->attr = result;
 
   /* Add graph attributes */
-  igraph_integer_t attrno= attr==NULL ? 0 : igraph_vector_ptr_size(attr);
+  igraph_integer_t attrno = attr == NULL ? 0 : igraph_vector_ptr_size(attr);
   SET_VECTOR_ELT(result, 1, NEW_LIST(attrno));
-  gal=VECTOR_ELT(result, 1);
-  PROTECT(names=NEW_CHARACTER(attrno)); px++;
-  for (igraph_integer_t i=0; i<attrno; i++) {
-    igraph_attribute_record_t *rec=VECTOR(*attr)[i];
-    igraph_vector_t *vec;
-    igraph_vector_bool_t *log;
-    igraph_strvector_t *strvec;
+  gal = VECTOR_ELT(result, 1);
+  PROTECT(names = NEW_CHARACTER(attrno));
+  px++;
+  for (igraph_integer_t i = 0; i < attrno; i++) {
+    igraph_attribute_record_t* rec = VECTOR(*attr)[i];
+    igraph_vector_t* vec;
+    igraph_vector_bool_t* log;
+    igraph_strvector_t* strvec;
     SET_STRING_ELT(names, i, Rf_mkChar(rec->name));
     SET_VECTOR_ELT(gal, i, R_NilValue);
     switch (rec->type) {
     case IGRAPH_ATTRIBUTE_NUMERIC:
-      vec=(igraph_vector_t*) rec->value;
+      vec = (igraph_vector_t*)rec->value;
       if (igraph_vector_size(vec) > 0) {
         SET_VECTOR_ELT(gal, i, NEW_NUMERIC(1));
-        REAL(VECTOR_ELT(gal, i))[0]=VECTOR(*vec)[0];
+        REAL(VECTOR_ELT(gal, i))[0] = VECTOR(*vec)[0];
       }
       break;
     case IGRAPH_ATTRIBUTE_BOOLEAN:
-      log=(igraph_vector_bool_t*) rec->value;
+      log = (igraph_vector_bool_t*)rec->value;
       if (igraph_vector_bool_size(log) > 0) {
         SET_VECTOR_ELT(gal, i, NEW_LOGICAL(1));
-        LOGICAL(VECTOR_ELT(gal, i))[0]=VECTOR(*log)[0];
+        LOGICAL(VECTOR_ELT(gal, i))[0] = VECTOR(*log)[0];
       }
       break;
     case IGRAPH_ATTRIBUTE_STRING:
-      strvec=(igraph_strvector_t*) rec->value;
+      strvec = (igraph_strvector_t*)rec->value;
       if (igraph_strvector_size(strvec) > 0) {
         SET_VECTOR_ELT(gal, i, NEW_CHARACTER(1));
-        SET_STRING_ELT(VECTOR_ELT(gal,i), 0, Rf_mkChar(igraph_strvector_get(strvec, 0)));
+        SET_STRING_ELT(
+          VECTOR_ELT(gal, i),
+          0,
+          Rf_mkChar(igraph_strvector_get(strvec, 0))
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_OBJECT:
@@ -518,8 +585,10 @@ igraph_error_t Rx_igraph_attribute_init(igraph_t *graph, igraph_vector_ptr_t *at
     case IGRAPH_ATTRIBUTE_UNSPECIFIED:
     default:
       UNPROTECT(px);
-      IGRAPH_ERROR("Unknown attribute type, this should not happen",
-                   IGRAPH_EINTERNAL);
+      IGRAPH_ERROR(
+        "Unknown attribute type, this should not happen",
+        IGRAPH_EINTERNAL
+      );
       break;
     }
   }
@@ -530,9 +599,9 @@ igraph_error_t Rx_igraph_attribute_init(igraph_t *graph, igraph_vector_ptr_t *at
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_attribute_destroy(igraph_t *graph) {
+void Rx_igraph_attribute_destroy(igraph_t* graph) {
   // Owned by the R graph object, will be garbage-collected
-  graph->attr=0;
+  graph->attr = 0;
 }
 
 /* If not copying all three attribute kinds are requested, then
@@ -542,14 +611,19 @@ void Rx_igraph_attribute_destroy(igraph_t *graph) {
       to permute_vertices and/or permute/edges anyway. */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_copy(igraph_t *to, const igraph_t *from,
-                            igraph_bool_t ga, igraph_bool_t va, igraph_bool_t ea) {
-  SEXP fromattr=from->attr;
+igraph_error_t Rx_igraph_attribute_copy(
+  igraph_t* to,
+  const igraph_t* from,
+  igraph_bool_t ga,
+  igraph_bool_t va,
+  igraph_bool_t ea
+) {
+  SEXP fromattr = from->attr;
   if (ga && va && ea) {
-    to->attr=from->attr;
+    to->attr = from->attr;
   } else {
-    Rx_igraph_attribute_init(to,0); /* Sets up many things */
-    SEXP toattr=to->attr;
+    Rx_igraph_attribute_init(to, 0); /* Sets up many things */
+    SEXP toattr = to->attr;
     if (ga) {
       SET_VECTOR_ELT(toattr, 1, Rf_duplicate(VECTOR_ELT(fromattr, 1)));
     }
@@ -564,11 +638,13 @@ igraph_error_t Rx_igraph_attribute_copy(igraph_t *to, const igraph_t *from,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_attribute_add_vertices_append1(igraph_vector_ptr_t *nattr,
-                                             int j, int nv) {
-
+SEXP Rx_igraph_attribute_add_vertices_append1(
+  igraph_vector_ptr_t* nattr,
+  int j,
+  int nv
+) {
   SEXP app = R_NilValue;
-  igraph_attribute_record_t *tmprec=VECTOR(*nattr)[j-1];
+  igraph_attribute_record_t* tmprec = VECTOR(*nattr)[j - 1];
   igraph_integer_t len = 0;
 
   switch (tmprec->type) {
@@ -582,33 +658,40 @@ SEXP Rx_igraph_attribute_add_vertices_append1(igraph_vector_ptr_t *nattr,
     len = igraph_strvector_size(tmprec->value);
     break;
   case IGRAPH_ATTRIBUTE_OBJECT:
-    igraph_error("R objects not implemented yet", __FILE__, __LINE__,
-                 IGRAPH_UNIMPLEMENTED);
+    igraph_error(
+      "R objects not implemented yet",
+      __FILE__,
+      __LINE__,
+      IGRAPH_UNIMPLEMENTED
+    );
     return R_NilValue;
     break;
   default:
-    igraph_error("Unknown attribute type, internal error", __FILE__, __LINE__,
-                 IGRAPH_EINVAL);
+    igraph_error(
+      "Unknown attribute type, internal error",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EINVAL
+    );
     return R_NilValue;
     break;
   }
 
   if (len != nv) {
-    igraph_error("Invalid attribute length", __FILE__, __LINE__,
-                 IGRAPH_EINVAL);
+    igraph_error("Invalid attribute length", __FILE__, __LINE__, IGRAPH_EINVAL);
     return R_NilValue;
   }
 
   switch (tmprec->type) {
   case IGRAPH_ATTRIBUTE_NUMERIC:
-    PROTECT(app=NEW_NUMERIC(nv));
+    PROTECT(app = NEW_NUMERIC(nv));
     igraph_vector_copy_to(tmprec->value, REAL(app));
     break;
   case IGRAPH_ATTRIBUTE_BOOLEAN:
-    PROTECT(app=Ry_igraph_vector_bool_to_SEXP(tmprec->value));
+    PROTECT(app = Ry_igraph_vector_bool_to_SEXP(tmprec->value));
     break;
   default: /* IGRAPH_ATTRIBUTE_STRING */
-    PROTECT(app=Rx_igraph_strvector_to_SEXP(tmprec->value));
+    PROTECT(app = Rx_igraph_strvector_to_SEXP(tmprec->value));
     break;
   }
 
@@ -617,46 +700,56 @@ SEXP Rx_igraph_attribute_add_vertices_append1(igraph_vector_ptr_t *nattr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_attribute_add_vertices_append(SEXP val, igraph_integer_t nv,
-                                            igraph_vector_ptr_t *nattr) {
+void Rx_igraph_attribute_add_vertices_append(
+  SEXP val,
+  igraph_integer_t nv,
+  igraph_vector_ptr_t* nattr
+) {
   SEXP names;
   igraph_integer_t valno, nattrno;
   SEXP rep = R_NilValue;
   int px = 0;
 
   valno = Rf_xlength(val);
-  names=PROTECT(GET_NAMES(val)); px++;
-  if (nattr==NULL) {
-    nattrno=0;
+  names = PROTECT(GET_NAMES(val));
+  px++;
+  if (nattr == NULL) {
+    nattrno = 0;
   } else {
-    nattrno=igraph_vector_ptr_size(nattr);
+    nattrno = igraph_vector_ptr_size(nattr);
   }
 
-  for (igraph_integer_t i=0; i<valno; i++) {
-    SEXP oldva=VECTOR_ELT(val, i), newva;
-    const char *sexpname=CHAR(STRING_ELT(names,i));
-    igraph_bool_t l=0;
+  for (igraph_integer_t i = 0; i < valno; i++) {
+    SEXP oldva = VECTOR_ELT(val, i), newva;
+    const char* sexpname = CHAR(STRING_ELT(names, i));
+    igraph_bool_t l = 0;
     igraph_integer_t j;
-    for (j=0; !l && j<nattrno; j++) {
-      igraph_attribute_record_t *tmp=VECTOR(*nattr)[j];
-      l=!strcmp(sexpname, tmp->name);
+    for (j = 0; !l && j < nattrno; j++) {
+      igraph_attribute_record_t* tmp = VECTOR(*nattr)[j];
+      l = !strcmp(sexpname, tmp->name);
     }
     if (l) {
       /* This attribute is present in nattr */
-      SEXP app = PROTECT(Rx_igraph_attribute_add_vertices_append1(nattr, j, nv));
+      SEXP app =
+        PROTECT(Rx_igraph_attribute_add_vertices_append1(nattr, j, nv));
       SEXP newva = PROTECT(Rx_igraph_c2(oldva, app));
       SET_VECTOR_ELT(val, i, newva);
       UNPROTECT(2);
     } else {
       /* No such attribute, append NA's */
       if (Rf_isNull(rep)) {
-        SEXP l1 = PROTECT(Rf_install("rep")); px++;
-        SEXP l2 = PROTECT(Rf_ScalarLogical(NA_LOGICAL)); px++;
-        SEXP l3 = PROTECT(Rf_ScalarReal((double) nv)); px++;
-        SEXP l4 = PROTECT(Rf_lang3(l1, l2, l3)); px++;
-        PROTECT(rep=Rf_eval(l4, R_GlobalEnv)); px++;
+        SEXP l1 = PROTECT(Rf_install("rep"));
+        px++;
+        SEXP l2 = PROTECT(Rf_ScalarLogical(NA_LOGICAL));
+        px++;
+        SEXP l3 = PROTECT(Rf_ScalarReal((double)nv));
+        px++;
+        SEXP l4 = PROTECT(Rf_lang3(l1, l2, l3));
+        px++;
+        PROTECT(rep = Rf_eval(l4, R_GlobalEnv));
+        px++;
       }
-      PROTECT(newva=Rx_igraph_c2(oldva, rep));
+      PROTECT(newva = Rx_igraph_c2(oldva, rep));
       SET_VECTOR_ELT(val, i, newva);
       UNPROTECT(1);
     }
@@ -668,73 +761,82 @@ void Rx_igraph_attribute_add_vertices_append(SEXP val, igraph_integer_t nv,
 /* HELPER: internal C; must use IGRAPH_CHECK */
 SEXP Rx_igraph_attribute_add_vertices_dup(SEXP attr) {
   SEXP newattr;
-  PROTECT(newattr=Rf_duplicate(attr));
+  PROTECT(newattr = Rf_duplicate(attr));
   Rx_igraph_attribute_add_to_preserve_list(newattr);
   UNPROTECT(1);
   return newattr;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_add_vertices(igraph_t *graph, igraph_integer_t nv,
-                                    igraph_vector_ptr_t *nattr) {
-  SEXP attr=graph->attr;
-  SEXP val, rep=0, names, newnames;
+igraph_error_t Rx_igraph_attribute_add_vertices(
+  igraph_t* graph,
+  igraph_integer_t nv,
+  igraph_vector_ptr_t* nattr
+) {
+  SEXP attr = graph->attr;
+  SEXP val, rep = 0, names, newnames;
   igraph_vector_int_t news;
   igraph_integer_t valno, origlen, nattrno, newattrs;
   int px = 0;
 
-  SEXP newattr = PROTECT(Rx_igraph_attribute_add_vertices_dup(attr)); px++;
-  attr=graph->attr=newattr;
+  SEXP newattr = PROTECT(Rx_igraph_attribute_add_vertices_dup(attr));
+  px++;
+  attr = graph->attr = newattr;
 
-  val=VECTOR_ELT(attr, 2);
-  valno=Rf_xlength(val);
-  names=PROTECT(GET_NAMES(val)); px++;
-  if (nattr==NULL) {
-    nattrno=0;
+  val = VECTOR_ELT(attr, 2);
+  valno = Rf_xlength(val);
+  names = PROTECT(GET_NAMES(val));
+  px++;
+  if (nattr == NULL) {
+    nattrno = 0;
   } else {
-    nattrno=igraph_vector_ptr_size(nattr);
+    nattrno = igraph_vector_ptr_size(nattr);
   }
-  origlen=igraph_vcount(graph)-nv;
+  origlen = igraph_vcount(graph) - nv;
 
   /* First add the new attributes, if any */
-  newattrs=0;
-  if (igraph_vector_int_init(&news, 0)) Rf_error("Out of memory");
+  newattrs = 0;
+  if (igraph_vector_int_init(&news, 0)) {
+    Rf_error("Out of memory");
+  }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &news);
-  for (igraph_integer_t i=0; i<nattrno; i++) {
-    igraph_attribute_record_t *nattr_entry=VECTOR(*nattr)[i];
-    const char *nname=nattr_entry->name;
-    igraph_bool_t l=0;
-    for (igraph_integer_t j=0; !l && j<valno; j++) {
-      l=!strcmp(nname, CHAR(STRING_ELT(names, j)));
+  for (igraph_integer_t i = 0; i < nattrno; i++) {
+    igraph_attribute_record_t* nattr_entry = VECTOR(*nattr)[i];
+    const char* nname = nattr_entry->name;
+    igraph_bool_t l = 0;
+    for (igraph_integer_t j = 0; !l && j < valno; j++) {
+      l = !strcmp(nname, CHAR(STRING_ELT(names, j)));
     }
     if (!l) {
       newattrs++;
-      if (igraph_vector_int_push_back(&news, i)) Rf_error("Out of memory");
+      if (igraph_vector_int_push_back(&news, i)) {
+        Rf_error("Out of memory");
+      }
     }
   }
   if (newattrs != 0) {
     SEXP app, newval;
-    PROTECT(app=NEW_LIST(newattrs));
-    PROTECT(newnames=NEW_CHARACTER(newattrs));
+    PROTECT(app = NEW_LIST(newattrs));
+    PROTECT(newnames = NEW_CHARACTER(newattrs));
     SEXP l1 = PROTECT(Rf_install("rep"));
     SEXP l2 = PROTECT(Rf_ScalarLogical(NA_LOGICAL));
-    SEXP l3 = PROTECT(Rf_ScalarReal((double) origlen));
+    SEXP l3 = PROTECT(Rf_ScalarReal((double)origlen));
     SEXP l4 = PROTECT(Rf_lang3(l1, l2, l3));
     PROTECT(rep = Rf_eval(l4, R_GlobalEnv));
-    for (igraph_integer_t i=0; i<newattrs; i++) {
-      igraph_attribute_record_t *tmp = VECTOR(*nattr)[VECTOR(news)[i]];
+    for (igraph_integer_t i = 0; i < newattrs; i++) {
+      igraph_attribute_record_t* tmp = VECTOR(*nattr)[VECTOR(news)[i]];
       SET_VECTOR_ELT(app, i, rep);
       SET_STRING_ELT(newnames, i, Rf_mkChar(tmp->name));
     }
-    PROTECT(newval=Rx_igraph_c2(val, app));
-    PROTECT(newnames=Rx_igraph_c2(names, newnames));
+    PROTECT(newval = Rx_igraph_c2(val, app));
+    PROTECT(newnames = Rx_igraph_c2(names, newnames));
     SET_NAMES(newval, newnames);
     SET_VECTOR_ELT(attr, 2, newval);
-    val=VECTOR_ELT(attr, 2);
+    val = VECTOR_ELT(attr, 2);
     UNPROTECT(9);
   }
   igraph_vector_int_destroy(&news);
-  IGRAPH_FINALLY_CLEAN(1);      /* news */
+  IGRAPH_FINALLY_CLEAN(1); /* news */
 
   /* Now append the new values */
   Rx_igraph_attribute_add_vertices_append(val, nv, nattr);
@@ -803,10 +905,12 @@ igraph_error_t Rx_igraph_attribute_add_vertices(igraph_t *graph, igraph_integer_
 /* } */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_permute_vertices_same(const igraph_t *graph,
-                                             igraph_t *newgraph,
-                                             const igraph_vector_int_t *idx) {
-  SEXP attr=newgraph->attr;
+igraph_error_t Rx_igraph_attribute_permute_vertices_same(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_t* idx
+) {
+  SEXP attr = newgraph->attr;
   SEXP val;
   igraph_integer_t valno;
   igraph_integer_t idxlen = igraph_vector_int_size(idx);
@@ -816,22 +920,26 @@ igraph_error_t Rx_igraph_attribute_permute_vertices_same(const igraph_t *graph,
   SEXP newattr = PROTECT(Rf_duplicate(attr));
   Rx_igraph_attribute_add_to_preserve_list(newattr);
   UNPROTECT(1);
-  attr=newgraph->attr=newattr;
+  attr = newgraph->attr = newattr;
 
-  val=VECTOR_ELT(attr,2);
-  valno=Rf_xlength(val);
+  val = VECTOR_ELT(attr, 2);
+  valno = Rf_xlength(val);
 
   /* If we have no vertex attributes, then we don't need to do anything */
-  if (valno==0) { UNPROTECT(px); return 0; }
-
-  /* Convert idx to an R object, we will use this for indexing */
-  PROTECT(ss=NEW_NUMERIC(idxlen)); px++;
-  for (igraph_integer_t i=0; i<idxlen; i++) {
-    REAL(ss)[i] = (double) VECTOR(*idx)[i]+1;
+  if (valno == 0) {
+    UNPROTECT(px);
+    return 0;
   }
 
-  for (igraph_integer_t i=0; i<valno; i++) {
-    SEXP oldva=VECTOR_ELT(val, i);
+  /* Convert idx to an R object, we will use this for indexing */
+  PROTECT(ss = NEW_NUMERIC(idxlen));
+  px++;
+  for (igraph_integer_t i = 0; i < idxlen; i++) {
+    REAL(ss)[i] = (double)VECTOR(*idx)[i] + 1;
+  }
+
+  for (igraph_integer_t i = 0; i < valno; i++) {
+    SEXP oldva = VECTOR_ELT(val, i);
 
     /* We do NOT do any copying, the attributes were already copied,
        we're doing this in place. */
@@ -847,37 +955,44 @@ igraph_error_t Rx_igraph_attribute_permute_vertices_same(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_permute_vertices_diff(const igraph_t *graph,
-                                             igraph_t *newgraph,
-                                             const igraph_vector_int_t *idx) {
-  SEXP attr=graph->attr;
-  SEXP toattr=newgraph->attr;
+igraph_error_t Rx_igraph_attribute_permute_vertices_diff(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_t* idx
+) {
+  SEXP attr = graph->attr;
+  SEXP toattr = newgraph->attr;
   SEXP val, toval;
   SEXP names;
   igraph_integer_t valno;
-  igraph_integer_t idxlen=igraph_vector_int_size(idx);
+  igraph_integer_t idxlen = igraph_vector_int_size(idx);
   SEXP ss;
   int px = 0;
 
-  val=VECTOR_ELT(attr,2);
-  valno=Rf_xlength(val);
+  val = VECTOR_ELT(attr, 2);
+  valno = Rf_xlength(val);
 
   /* If we have no vertex attributes, then we don't need to do anything */
-  if (valno==0) { return 0; }
+  if (valno == 0) {
+    return 0;
+  }
 
   /* Convert idx to an R object, we will use this for indexing */
-  PROTECT(ss=NEW_NUMERIC(idxlen)); px++;
-  for (igraph_integer_t i=0; i<idxlen; i++) {
-    REAL(ss)[i] = (double) VECTOR(*idx)[i]+1;
+  PROTECT(ss = NEW_NUMERIC(idxlen));
+  px++;
+  for (igraph_integer_t i = 0; i < idxlen; i++) {
+    REAL(ss)[i] = (double)VECTOR(*idx)[i] + 1;
   }
 
   /* Resize the vertex attribute list in 'newgraph' */
-  PROTECT(toval=NEW_LIST(valno)); px++;
-  PROTECT(names=GET_NAMES(val)); px++;
+  PROTECT(toval = NEW_LIST(valno));
+  px++;
+  PROTECT(names = GET_NAMES(val));
+  px++;
   SET_NAMES(toval, names);
 
-  for (igraph_integer_t i=0; i<valno; i++) {
-    SEXP oldva=VECTOR_ELT(val, i);
+  for (igraph_integer_t i = 0; i < valno; i++) {
+    SEXP oldva = VECTOR_ELT(val, i);
     SEXP l1 = PROTECT(Rf_install("["));
     SEXP l2 = PROTECT(Rf_lang3(l1, oldva, ss));
     SEXP newva = PROTECT(Rf_eval(l2, R_GlobalEnv));
@@ -892,9 +1007,11 @@ igraph_error_t Rx_igraph_attribute_permute_vertices_diff(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_permute_vertices(const igraph_t *graph,
-                                        igraph_t *newgraph,
-                                        const igraph_vector_int_t *idx) {
+igraph_error_t Rx_igraph_attribute_permute_vertices(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_t* idx
+) {
   if (graph == newgraph) {
     return Rx_igraph_attribute_permute_vertices_same(graph, newgraph, idx);
   } else {
@@ -905,21 +1022,23 @@ igraph_error_t Rx_igraph_attribute_permute_vertices(const igraph_t *graph,
 /* HELPER: internal C; must use IGRAPH_CHECK */
 SEXP Rx_igraph_attribute_add_edges_dup(SEXP attr) {
   SEXP newattr;
-  PROTECT(newattr=Rf_duplicate(attr));
+  PROTECT(newattr = Rf_duplicate(attr));
   Rx_igraph_attribute_add_to_preserve_list(newattr);
   UNPROTECT(1);
   return newattr;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_attribute_add_edges_append1(igraph_vector_ptr_t *nattr, igraph_integer_t j,
-                                          igraph_integer_t ne) {
-
+SEXP Rx_igraph_attribute_add_edges_append1(
+  igraph_vector_ptr_t* nattr,
+  igraph_integer_t j,
+  igraph_integer_t ne
+) {
   SEXP app = R_NilValue;
-  igraph_attribute_record_t *tmprec=VECTOR(*nattr)[j-1];
+  igraph_attribute_record_t* tmprec = VECTOR(*nattr)[j - 1];
   igraph_integer_t len = 0;
 
-  switch(tmprec->type) {
+  switch (tmprec->type) {
   case IGRAPH_ATTRIBUTE_NUMERIC:
     len = igraph_vector_size(tmprec->value);
     break;
@@ -930,33 +1049,40 @@ SEXP Rx_igraph_attribute_add_edges_append1(igraph_vector_ptr_t *nattr, igraph_in
     len = igraph_strvector_size(tmprec->value);
     break;
   case IGRAPH_ATTRIBUTE_OBJECT:
-    igraph_error("R objects not implemented yet", __FILE__, __LINE__,
-                 IGRAPH_UNIMPLEMENTED);
+    igraph_error(
+      "R objects not implemented yet",
+      __FILE__,
+      __LINE__,
+      IGRAPH_UNIMPLEMENTED
+    );
     return R_NilValue;
     break;
   default:
-    igraph_error("Unknown attribute type, internal error", __FILE__, __LINE__,
-                 IGRAPH_EINVAL);
+    igraph_error(
+      "Unknown attribute type, internal error",
+      __FILE__,
+      __LINE__,
+      IGRAPH_EINVAL
+    );
     return R_NilValue;
     break;
   }
 
   if (len != ne) {
-    igraph_error("Invalid attribute length", __FILE__, __LINE__,
-                 IGRAPH_EINVAL);
+    igraph_error("Invalid attribute length", __FILE__, __LINE__, IGRAPH_EINVAL);
     return R_NilValue;
   }
 
   switch (tmprec->type) {
   case IGRAPH_ATTRIBUTE_NUMERIC:
-    PROTECT(app=NEW_NUMERIC(ne));
+    PROTECT(app = NEW_NUMERIC(ne));
     igraph_vector_copy_to(tmprec->value, REAL(app));
     break;
   case IGRAPH_ATTRIBUTE_BOOLEAN:
-    PROTECT(app=Ry_igraph_vector_bool_to_SEXP(tmprec->value));
+    PROTECT(app = Ry_igraph_vector_bool_to_SEXP(tmprec->value));
     break;
   default: /* IGRAPH_ATTRIBUTE_STRING */
-    PROTECT(app=Rx_igraph_strvector_to_SEXP(tmprec->value));
+    PROTECT(app = Rx_igraph_strvector_to_SEXP(tmprec->value));
     break;
   }
 
@@ -965,31 +1091,34 @@ SEXP Rx_igraph_attribute_add_edges_append1(igraph_vector_ptr_t *nattr, igraph_in
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_attribute_add_edges_append(SEXP eal,
-                                         const igraph_vector_int_t *edges,
-                                         igraph_vector_ptr_t *nattr) {
+void Rx_igraph_attribute_add_edges_append(
+  SEXP eal,
+  const igraph_vector_int_t* edges,
+  igraph_vector_ptr_t* nattr
+) {
   SEXP names;
   igraph_integer_t ealno;
-  igraph_integer_t ne=igraph_vector_int_size(edges)/2, nattrno;
+  igraph_integer_t ne = igraph_vector_int_size(edges) / 2, nattrno;
   SEXP rep = R_NilValue;
   int px = 0;
 
-  ealno=Rf_xlength(eal);
-  names=PROTECT(GET_NAMES(eal)); px++;
-  if (nattr==NULL) {
-    nattrno=0;
+  ealno = Rf_xlength(eal);
+  names = PROTECT(GET_NAMES(eal));
+  px++;
+  if (nattr == NULL) {
+    nattrno = 0;
   } else {
-    nattrno=igraph_vector_ptr_size(nattr);
+    nattrno = igraph_vector_ptr_size(nattr);
   }
 
-  for (igraph_integer_t i=0; i<ealno; i++) {
-    SEXP oldea=VECTOR_ELT(eal, i);
-    const char *sexpname=CHAR(STRING_ELT(names, i));
-    igraph_bool_t l=0;
+  for (igraph_integer_t i = 0; i < ealno; i++) {
+    SEXP oldea = VECTOR_ELT(eal, i);
+    const char* sexpname = CHAR(STRING_ELT(names, i));
+    igraph_bool_t l = 0;
     igraph_integer_t j;
-    for (j=0; !l && j<nattrno; j++) {
-      igraph_attribute_record_t *tmp=VECTOR(*nattr)[j];
-      l=!strcmp(sexpname, tmp->name);
+    for (j = 0; !l && j < nattrno; j++) {
+      igraph_attribute_record_t* tmp = VECTOR(*nattr)[j];
+      l = !strcmp(sexpname, tmp->name);
     }
     if (l) {
       /* This attribute is present in nattr */
@@ -1000,11 +1129,16 @@ void Rx_igraph_attribute_add_edges_append(SEXP eal,
     } else {
       /* No such attribute, append NA's */
       if (Rf_isNull(rep)) {
-        SEXP l1 = PROTECT(Rf_install("rep")); px++;
-        SEXP l2 = PROTECT(Rf_ScalarLogical(NA_LOGICAL)); px++;
-        SEXP l3 = PROTECT(Rf_ScalarReal((double) ne)); px++;
-        SEXP l4 = PROTECT(Rf_lang3(l1, l2, l3)); px++;
-        PROTECT(rep = Rf_eval(l4, R_GlobalEnv)); px++;
+        SEXP l1 = PROTECT(Rf_install("rep"));
+        px++;
+        SEXP l2 = PROTECT(Rf_ScalarLogical(NA_LOGICAL));
+        px++;
+        SEXP l3 = PROTECT(Rf_ScalarReal((double)ne));
+        px++;
+        SEXP l4 = PROTECT(Rf_lang3(l1, l2, l3));
+        px++;
+        PROTECT(rep = Rf_eval(l4, R_GlobalEnv));
+        px++;
       }
       SEXP newea = PROTECT(Rx_igraph_c2(oldea, rep));
       SET_VECTOR_ELT(eal, i, newea);
@@ -1016,65 +1150,73 @@ void Rx_igraph_attribute_add_edges_append(SEXP eal,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_add_edges(igraph_t *graph, const igraph_vector_int_t *edges,
-                                igraph_vector_ptr_t *nattr) {
-  SEXP attr=graph->attr;
+igraph_error_t Rx_igraph_attribute_add_edges(
+  igraph_t* graph,
+  const igraph_vector_int_t* edges,
+  igraph_vector_ptr_t* nattr
+) {
+  SEXP attr = graph->attr;
   SEXP eal, names, newnames;
   igraph_vector_int_t news;
   igraph_integer_t ealno, origlen, nattrno, newattrs;
-  igraph_integer_t ne=igraph_vector_int_size(edges)/2;
+  igraph_integer_t ne = igraph_vector_int_size(edges) / 2;
   int px = 0;
 
-  if (igraph_vector_int_init(&news, 0)) Rf_error("Out of memory");
+  if (igraph_vector_int_init(&news, 0)) {
+    Rf_error("Out of memory");
+  }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &news);
 
-  SEXP newattr = PROTECT(Rx_igraph_attribute_add_edges_dup(attr)); px++;
-  attr=graph->attr=newattr;
+  SEXP newattr = PROTECT(Rx_igraph_attribute_add_edges_dup(attr));
+  px++;
+  attr = graph->attr = newattr;
 
-  eal=VECTOR_ELT(attr, 3);
-  ealno=Rf_xlength(eal);
-  names=PROTECT(GET_NAMES(eal)); px++;
-  if (nattr==NULL) {
-    nattrno=0;
+  eal = VECTOR_ELT(attr, 3);
+  ealno = Rf_xlength(eal);
+  names = PROTECT(GET_NAMES(eal));
+  px++;
+  if (nattr == NULL) {
+    nattrno = 0;
   } else {
-    nattrno=igraph_vector_ptr_size(nattr);
+    nattrno = igraph_vector_ptr_size(nattr);
   }
-  origlen=igraph_ecount(graph)-ne;
+  origlen = igraph_ecount(graph) - ne;
 
   /* First add the new attributes, if any */
-  newattrs=0;
-  for (igraph_integer_t i=0; i<nattrno; i++) {
-    igraph_attribute_record_t *nattr_entry=VECTOR(*nattr)[i];
-    const char *nname=nattr_entry->name;
-    igraph_bool_t l=0;
-    for (igraph_integer_t j=0; !l && j<ealno; j++) {
-      l=!strcmp(nname, CHAR(STRING_ELT(names, j)));
+  newattrs = 0;
+  for (igraph_integer_t i = 0; i < nattrno; i++) {
+    igraph_attribute_record_t* nattr_entry = VECTOR(*nattr)[i];
+    const char* nname = nattr_entry->name;
+    igraph_bool_t l = 0;
+    for (igraph_integer_t j = 0; !l && j < ealno; j++) {
+      l = !strcmp(nname, CHAR(STRING_ELT(names, j)));
     }
     if (!l) {
       newattrs++;
-      if (igraph_vector_int_push_back(&news, i)) Rf_error("Out of memory");
+      if (igraph_vector_int_push_back(&news, i)) {
+        Rf_error("Out of memory");
+      }
     }
   }
   if (newattrs != 0) {
     SEXP app, neweal;
-    PROTECT(app=NEW_LIST(newattrs));
-    PROTECT(newnames=NEW_CHARACTER(newattrs));
+    PROTECT(app = NEW_LIST(newattrs));
+    PROTECT(newnames = NEW_CHARACTER(newattrs));
     SEXP l1 = PROTECT(Rf_install("rep"));
     SEXP l2 = PROTECT(Rf_ScalarLogical(NA_LOGICAL));
-    SEXP l3 = PROTECT(Rf_ScalarInteger((int) origlen));
+    SEXP l3 = PROTECT(Rf_ScalarInteger((int)origlen));
     SEXP l4 = PROTECT(Rf_lang3(l1, l2, l3));
     SEXP rep = PROTECT(Rf_eval(l4, R_GlobalEnv));
-    for (igraph_integer_t i=0; i<newattrs; i++) {
-      igraph_attribute_record_t *tmp=
-        VECTOR(*nattr)[VECTOR(news)[i]];
+    for (igraph_integer_t i = 0; i < newattrs; i++) {
+      igraph_attribute_record_t* tmp = VECTOR(*nattr)[VECTOR(news)[i]];
       SET_VECTOR_ELT(app, i, rep);
       SET_STRING_ELT(newnames, i, Rf_mkChar(tmp->name));
     }
-    PROTECT(neweal=Rx_igraph_c2(eal, app));
-    PROTECT(newnames=Rx_igraph_c2(names, newnames));
+    PROTECT(neweal = Rx_igraph_c2(eal, app));
+    PROTECT(newnames = Rx_igraph_c2(names, newnames));
     SET_NAMES(neweal, newnames);
     SET_VECTOR_ELT(attr, 3, neweal);
-    eal=VECTOR_ELT(attr, 3);
+    eal = VECTOR_ELT(attr, 3);
     UNPROTECT(9);
   }
   igraph_vector_int_destroy(&news);
@@ -1122,36 +1264,41 @@ igraph_error_t Rx_igraph_attribute_add_edges(igraph_t *graph, const igraph_vecto
 /* } */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_permute_edges_same(const igraph_t *graph,
-                                          igraph_t *newgraph,
-                                          const igraph_vector_int_t *idx) {
-
-  SEXP attr=newgraph->attr;
+igraph_error_t Rx_igraph_attribute_permute_edges_same(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_t* idx
+) {
+  SEXP attr = newgraph->attr;
   SEXP eal;
   igraph_integer_t ealno;
-  igraph_integer_t idxlen=igraph_vector_int_size(idx);
+  igraph_integer_t idxlen = igraph_vector_int_size(idx);
   SEXP ss;
   int px = 0;
 
-  SEXP newattr=PROTECT(Rf_duplicate(attr));
+  SEXP newattr = PROTECT(Rf_duplicate(attr));
   Rx_igraph_attribute_add_to_preserve_list(newattr);
   UNPROTECT(1);
-  attr=newgraph->attr=newattr;
+  attr = newgraph->attr = newattr;
 
-  eal=VECTOR_ELT(attr,3);
+  eal = VECTOR_ELT(attr, 3);
   ealno = Rf_xlength(eal);
 
   /* If we have no edge attributes, then we don't need to do anything */
-  if (ealno==0) { UNPROTECT(px); return 0; }
-
-  /* Convert idx to an R object, we will use this for indexing */
-  PROTECT(ss=NEW_NUMERIC(idxlen)); px++;
-  for (igraph_integer_t i=0; i<idxlen; i++) {
-    REAL(ss)[i] = (double) VECTOR(*idx)[i]+1;
+  if (ealno == 0) {
+    UNPROTECT(px);
+    return 0;
   }
 
-  for (igraph_integer_t i=0; i<ealno; i++) {
-    SEXP oldea=VECTOR_ELT(eal, i);
+  /* Convert idx to an R object, we will use this for indexing */
+  PROTECT(ss = NEW_NUMERIC(idxlen));
+  px++;
+  for (igraph_integer_t i = 0; i < idxlen; i++) {
+    REAL(ss)[i] = (double)VECTOR(*idx)[i] + 1;
+  }
+
+  for (igraph_integer_t i = 0; i < ealno; i++) {
+    SEXP oldea = VECTOR_ELT(eal, i);
 
     /* We do NOT do any copying, the attributes were already copied,
        we're doing this in place. */
@@ -1167,38 +1314,41 @@ igraph_error_t Rx_igraph_attribute_permute_edges_same(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_permute_edges_diff(const igraph_t *graph,
-                                          igraph_t *newgraph,
-                                          const igraph_vector_int_t *idx) {
-
-  SEXP attr=graph->attr;
-  SEXP toattr=newgraph->attr;
+igraph_error_t Rx_igraph_attribute_permute_edges_diff(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_t* idx
+) {
+  SEXP attr = graph->attr;
+  SEXP toattr = newgraph->attr;
   SEXP eal, toeal;
   SEXP names;
   igraph_integer_t ealno;
-  igraph_integer_t idxlen=igraph_vector_int_size(idx);
+  igraph_integer_t idxlen = igraph_vector_int_size(idx);
   SEXP ss;
 
-  eal=VECTOR_ELT(attr,3);
+  eal = VECTOR_ELT(attr, 3);
   ealno = Rf_xlength(eal);
 
   /* If we have no vertex attributes, then we don't need to do anything */
-  if (ealno==0) { return 0; }
+  if (ealno == 0) {
+    return 0;
+  }
 
   /* Convert idx to an R object, we will use this for indexing */
-  PROTECT(ss=NEW_NUMERIC(idxlen));
-  for (igraph_integer_t i=0; i<idxlen; i++) {
-    REAL(ss)[i] = (double) VECTOR(*idx)[i]+1;
+  PROTECT(ss = NEW_NUMERIC(idxlen));
+  for (igraph_integer_t i = 0; i < idxlen; i++) {
+    REAL(ss)[i] = (double)VECTOR(*idx)[i] + 1;
   }
 
   /* Resize the vertex attribute list in 'newgraph' */
-  PROTECT(toeal=NEW_LIST(ealno));
-  PROTECT(names=GET_NAMES(eal));
+  PROTECT(toeal = NEW_LIST(ealno));
+  PROTECT(names = GET_NAMES(eal));
   SET_NAMES(toeal, names);
   UNPROTECT(1);
 
-  for (igraph_integer_t i=0; i<ealno; i++) {
-    SEXP oldea=VECTOR_ELT(eal, i);
+  for (igraph_integer_t i = 0; i < ealno; i++) {
+    SEXP oldea = VECTOR_ELT(eal, i);
     SEXP l1 = PROTECT(Rf_install("["));
     SEXP l2 = PROTECT(Rf_lang3(l1, oldea, ss));
     SEXP newea = PROTECT(Rf_eval(l2, R_GlobalEnv));
@@ -1213,9 +1363,12 @@ igraph_error_t Rx_igraph_attribute_permute_edges_diff(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_permute_edges(const igraph_t *graph,
-                                    igraph_t *newgraph, const igraph_vector_int_t *idx) {
-  if (graph==newgraph) {
+igraph_error_t Rx_igraph_attribute_permute_edges(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_t* idx
+) {
+  if (graph == newgraph) {
     return Rx_igraph_attribute_permute_edges_same(graph, newgraph, idx);
   } else {
     return Rx_igraph_attribute_permute_edges_diff(graph, newgraph, idx);
@@ -1223,34 +1376,36 @@ igraph_error_t Rx_igraph_attribute_permute_edges(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
-                                igraph_strvector_t *gnames,
-                                igraph_vector_int_t *gtypes,
-                                igraph_strvector_t *vnames,
-                                igraph_vector_int_t *vtypes,
-                                igraph_strvector_t *enames,
-                                igraph_vector_int_t *etypes) {
-  igraph_strvector_t *names[3] = { gnames, vnames, enames };
-  igraph_vector_int_t *types[3] = { gtypes, vtypes, etypes };
+igraph_error_t Rx_igraph_attribute_get_info(
+  const igraph_t* graph,
+  igraph_strvector_t* gnames,
+  igraph_vector_int_t* gtypes,
+  igraph_strvector_t* vnames,
+  igraph_vector_int_t* vtypes,
+  igraph_strvector_t* enames,
+  igraph_vector_int_t* etypes
+) {
+  igraph_strvector_t* names[3] = { gnames, vnames, enames };
+  igraph_vector_int_t* types[3] = { gtypes, vtypes, etypes };
 
-  SEXP attr=graph->attr;
+  SEXP attr = graph->attr;
 
-  for (igraph_integer_t i=0; i<3; i++) {
-    igraph_strvector_t *n=names[i];
-    igraph_vector_int_t *t=types[i];
-    SEXP al=VECTOR_ELT(attr, i+1);
+  for (igraph_integer_t i = 0; i < 3; i++) {
+    igraph_strvector_t* n = names[i];
+    igraph_vector_int_t* t = types[i];
+    SEXP al = VECTOR_ELT(attr, i + 1);
 
-    if (n) {                    /* return names */
+    if (n) { /* return names */
       SEXP names = PROTECT(GET_NAMES(al));
       Rx_igraph_SEXP_to_strvector_copy(names, n);
       UNPROTECT(1);
     }
 
-    if (t) {                    /* return types */
+    if (t) { /* return types */
       igraph_vector_int_resize(t, Rf_xlength(al));
-      for (igraph_integer_t j=0; j < Rf_xlength(al); j++) {
-        SEXP a=VECTOR_ELT(al, j);
-        if (TYPEOF(a)==REALSXP || TYPEOF(a)==INTSXP) {
+      for (igraph_integer_t j = 0; j < Rf_xlength(al); j++) {
+        SEXP a = VECTOR_ELT(al, j);
+        if (TYPEOF(a) == REALSXP || TYPEOF(a) == INTSXP) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_NUMERIC);
         } else if (IS_LOGICAL(a)) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_BOOLEAN);
@@ -1267,73 +1422,79 @@ igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_bool_t Rx_igraph_attribute_has_attr(const igraph_t *graph,
-                                          igraph_attribute_elemtype_t type,
-                                          const char *name) {
+igraph_bool_t Rx_igraph_attribute_has_attr(
+  const igraph_t* graph,
+  igraph_attribute_elemtype_t type,
+  const char* name
+) {
   igraph_integer_t attrnum;
   SEXP res;
 
   switch (type) {
   case IGRAPH_ATTRIBUTE_GRAPH:
-    attrnum=1;
+    attrnum = 1;
     break;
   case IGRAPH_ATTRIBUTE_VERTEX:
-    attrnum=2;
+    attrnum = 2;
     break;
   case IGRAPH_ATTRIBUTE_EDGE:
-    attrnum=3;
+    attrnum = 3;
     break;
   default:
     IGRAPH_ERROR("Unkwown attribute element type", IGRAPH_EINVAL);
     break;
   }
 
-  res=Rx_igraph_getListElement(VECTOR_ELT(graph->attr, attrnum), name);
+  res = Rx_igraph_getListElement(VECTOR_ELT(graph->attr, attrnum), name);
   return res != R_NilValue;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_gettype(const igraph_t *graph,
-                               igraph_attribute_type_t *type,
-                               igraph_attribute_elemtype_t elemtype,
-                               const char *name) {
+igraph_error_t Rx_igraph_attribute_gettype(
+  const igraph_t* graph,
+  igraph_attribute_type_t* type,
+  igraph_attribute_elemtype_t elemtype,
+  const char* name
+) {
   igraph_integer_t attrnum;
   SEXP res;
 
   switch (elemtype) {
   case IGRAPH_ATTRIBUTE_GRAPH:
-    attrnum=1;
+    attrnum = 1;
     break;
   case IGRAPH_ATTRIBUTE_VERTEX:
-    attrnum=2;
+    attrnum = 2;
     break;
   case IGRAPH_ATTRIBUTE_EDGE:
-    attrnum=3;
+    attrnum = 3;
     break;
   default:
     IGRAPH_ERROR("Unkwown attribute element type", IGRAPH_EINVAL);
     break;
   }
 
-  res=Rx_igraph_getListElement(VECTOR_ELT(graph->attr, attrnum), name);
+  res = Rx_igraph_getListElement(VECTOR_ELT(graph->attr, attrnum), name);
   if (IS_NUMERIC(res) || IS_INTEGER(res)) {
-    *type=IGRAPH_ATTRIBUTE_NUMERIC;
+    *type = IGRAPH_ATTRIBUTE_NUMERIC;
   } else if (IS_LOGICAL(res)) {
-    *type=IGRAPH_ATTRIBUTE_BOOLEAN;
+    *type = IGRAPH_ATTRIBUTE_BOOLEAN;
   } else if (IS_CHARACTER(res)) {
-    *type=IGRAPH_ATTRIBUTE_STRING;
+    *type = IGRAPH_ATTRIBUTE_STRING;
   } else {
-    *type=IGRAPH_ATTRIBUTE_OBJECT;
+    *type = IGRAPH_ATTRIBUTE_OBJECT;
   }
   return 0;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(const igraph_t *graph,
-                                              const char *name,
-                                              igraph_vector_t *value) {
-  SEXP gal=VECTOR_ELT(graph->attr, 1);
-  SEXP ga=Rx_igraph_getListElement(gal, name);
+igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_vector_t* value
+) {
+  SEXP gal = VECTOR_ELT(graph->attr, 1);
+  SEXP ga = Rx_igraph_getListElement(gal, name);
 
   if (ga == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1344,20 +1505,22 @@ igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(const igraph_t *graph,
 
   IGRAPH_CHECK(igraph_vector_resize(value, 1));
   if (IS_NUMERIC(ga)) {
-    VECTOR(*value)[0]=REAL(ga)[0];
+    VECTOR(*value)[0] = REAL(ga)[0];
   } else { /* INTEGER */
-    VECTOR(*value)[0]=INTEGER(ga)[0];
+    VECTOR(*value)[0] = INTEGER(ga)[0];
   }
 
   return 0;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_bool_graph_attr(const igraph_t *graph,
-                                           const char *name,
-                                           igraph_vector_bool_t *value) {
-  SEXP gal=VECTOR_ELT(graph->attr, 1);
-  SEXP ga=Rx_igraph_getListElement(gal, name);
+igraph_error_t Rx_igraph_attribute_get_bool_graph_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_vector_bool_t* value
+) {
+  SEXP gal = VECTOR_ELT(graph->attr, 1);
+  SEXP ga = Rx_igraph_getListElement(gal, name);
 
   if (ga == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1367,17 +1530,19 @@ igraph_error_t Rx_igraph_attribute_get_bool_graph_attr(const igraph_t *graph,
   }
 
   IGRAPH_CHECK(igraph_vector_bool_resize(value, 1));
-  VECTOR(*value)[0]=LOGICAL(ga)[0];
+  VECTOR(*value)[0] = LOGICAL(ga)[0];
 
   return 0;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_string_graph_attr(const igraph_t *graph,
-                                             const char *name,
-                                             igraph_strvector_t *value) {
-  SEXP gal=VECTOR_ELT(graph->attr, 1);
-  SEXP ga=Rx_igraph_getListElement(gal, name);
+igraph_error_t Rx_igraph_attribute_get_string_graph_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_strvector_t* value
+) {
+  SEXP gal = VECTOR_ELT(graph->attr, 1);
+  SEXP ga = Rx_igraph_getListElement(gal, name);
 
   if (ga == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1393,12 +1558,14 @@ igraph_error_t Rx_igraph_attribute_get_string_graph_attr(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph,
-                                               const char *name,
-                                               igraph_vs_t vs,
-                                               igraph_vector_t *value) {
-  SEXP val=VECTOR_ELT(graph->attr, 2);
-  SEXP va=Rx_igraph_getListElement(val, name);
+igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_vs_t vs,
+  igraph_vector_t* value
+) {
+  SEXP val = VECTOR_ELT(graph->attr, 2);
+  SEXP va = Rx_igraph_getListElement(val, name);
   igraph_vector_t newvalue;
 
   if (va == R_NilValue) {
@@ -1411,24 +1578,24 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
   if (igraph_vs_is_all(&vs)) {
     Rz_SEXP_to_vector_copy(AS_NUMERIC(va), &newvalue);
     igraph_vector_destroy(value);
-    *value=newvalue;
+    *value = newvalue;
   } else {
     igraph_vit_t it;
-    igraph_integer_t i=0;
+    igraph_integer_t i = 0;
     IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
     IGRAPH_FINALLY(igraph_vit_destroy, &it);
     IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_VIT_SIZE(it)));
     if (IS_NUMERIC(va)) {
       while (!IGRAPH_VIT_END(it)) {
-        igraph_integer_t v=IGRAPH_VIT_GET(it);
-        VECTOR(*value)[i]=REAL(va)[v];
+        igraph_integer_t v = IGRAPH_VIT_GET(it);
+        VECTOR(*value)[i] = REAL(va)[v];
         IGRAPH_VIT_NEXT(it);
         i++;
       }
     } else if (IS_INTEGER(va)) {
       while (!IGRAPH_VIT_END(it)) {
-        igraph_integer_t v=IGRAPH_VIT_GET(it);
-        VECTOR(*value)[i]=INTEGER(va)[v];
+        igraph_integer_t v = IGRAPH_VIT_GET(it);
+        VECTOR(*value)[i] = INTEGER(va)[v];
         IGRAPH_VIT_NEXT(it);
         i++;
       }
@@ -1441,12 +1608,14 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_bool_vertex_attr(const igraph_t *graph,
-                                            const char *name,
-                                            igraph_vs_t vs,
-                                            igraph_vector_bool_t *value) {
-  SEXP val=VECTOR_ELT(graph->attr, 2);
-  SEXP va=Rx_igraph_getListElement(val, name);
+igraph_error_t Rx_igraph_attribute_get_bool_vertex_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_vs_t vs,
+  igraph_vector_bool_t* value
+) {
+  SEXP val = VECTOR_ELT(graph->attr, 2);
+  SEXP va = Rx_igraph_getListElement(val, name);
   igraph_vector_bool_t newvalue;
 
   if (va == R_NilValue) {
@@ -1459,16 +1628,16 @@ igraph_error_t Rx_igraph_attribute_get_bool_vertex_attr(const igraph_t *graph,
   if (igraph_vs_is_all(&vs)) {
     Rz_SEXP_to_vector_bool_copy(va, &newvalue);
     igraph_vector_bool_destroy(value);
-    *value=newvalue;
+    *value = newvalue;
   } else {
     igraph_vit_t it;
-    igraph_integer_t i=0;
+    igraph_integer_t i = 0;
     IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
     IGRAPH_FINALLY(igraph_vit_destroy, &it);
     IGRAPH_CHECK(igraph_vector_bool_resize(value, IGRAPH_VIT_SIZE(it)));
     while (!IGRAPH_VIT_END(it)) {
-      igraph_integer_t v=IGRAPH_VIT_GET(it);
-      VECTOR(*value)[i]=LOGICAL(va)[v];
+      igraph_integer_t v = IGRAPH_VIT_GET(it);
+      VECTOR(*value)[i] = LOGICAL(va)[v];
       IGRAPH_VIT_NEXT(it);
       i++;
     }
@@ -1480,14 +1649,16 @@ igraph_error_t Rx_igraph_attribute_get_bool_vertex_attr(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_string_vertex_attr(const igraph_t *graph,
-                                              const char *name,
-                                              igraph_vs_t vs,
-                                              igraph_strvector_t *value) {
+igraph_error_t Rx_igraph_attribute_get_string_vertex_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_vs_t vs,
+  igraph_strvector_t* value
+) {
   SEXP val, va;
 
-  val=VECTOR_ELT(graph->attr, 2);
-  va=Rx_igraph_getListElement(val, name);
+  val = VECTOR_ELT(graph->attr, 2);
+  va = Rx_igraph_getListElement(val, name);
   if (va == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
@@ -1499,13 +1670,13 @@ igraph_error_t Rx_igraph_attribute_get_string_vertex_attr(const igraph_t *graph,
     Rx_igraph_SEXP_to_strvector_copy(va, value);
   } else {
     igraph_vit_t it;
-    igraph_integer_t i=0;
+    igraph_integer_t i = 0;
     IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
     IGRAPH_FINALLY(igraph_vit_destroy, &it);
     IGRAPH_CHECK(igraph_strvector_resize(value, IGRAPH_VIT_SIZE(it)));
     while (!IGRAPH_VIT_END(it)) {
-      igraph_integer_t v=IGRAPH_VIT_GET(it);
-      const char *str=CHAR(STRING_ELT(va, v));
+      igraph_integer_t v = IGRAPH_VIT_GET(it);
+      const char* str = CHAR(STRING_ELT(va, v));
       IGRAPH_CHECK(igraph_strvector_set(value, i, str));
       IGRAPH_VIT_NEXT(it);
       i++;
@@ -1518,12 +1689,14 @@ igraph_error_t Rx_igraph_attribute_get_string_vertex_attr(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
-                                             const char *name,
-                                             igraph_es_t es,
-                                             igraph_vector_t *value) {
-  SEXP eal=VECTOR_ELT(graph->attr, 3);
-  SEXP ea=Rx_igraph_getListElement(eal, name);
+igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_es_t es,
+  igraph_vector_t* value
+) {
+  SEXP eal = VECTOR_ELT(graph->attr, 3);
+  SEXP ea = Rx_igraph_getListElement(eal, name);
   igraph_vector_t newvalue;
 
   if (ea == R_NilValue) {
@@ -1536,24 +1709,24 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
   if (igraph_es_is_all(&es)) {
     Rz_SEXP_to_vector_copy(AS_NUMERIC(ea), &newvalue);
     igraph_vector_destroy(value);
-    *value=newvalue;
+    *value = newvalue;
   } else {
     igraph_eit_t it;
-    igraph_integer_t i=0;
+    igraph_integer_t i = 0;
     IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
     IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_EIT_SIZE(it)));
     if (IS_NUMERIC(ea)) {
       while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t e=IGRAPH_EIT_GET(it);
-        VECTOR(*value)[i]=REAL(ea)[e];
+        igraph_integer_t e = IGRAPH_EIT_GET(it);
+        VECTOR(*value)[i] = REAL(ea)[e];
         IGRAPH_EIT_NEXT(it);
         i++;
       }
     } else { /* INTEGER */
       while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t e=IGRAPH_EIT_GET(it);
-        VECTOR(*value)[i]=INTEGER(ea)[e];
+        igraph_integer_t e = IGRAPH_EIT_GET(it);
+        VECTOR(*value)[i] = INTEGER(ea)[e];
         IGRAPH_EIT_NEXT(it);
         i++;
       }
@@ -1566,12 +1739,14 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_bool_edge_attr(const igraph_t *graph,
-                                          const char *name,
-                                          igraph_es_t es,
-                                          igraph_vector_bool_t *value) {
-  SEXP eal=VECTOR_ELT(graph->attr, 3);
-  SEXP ea=Rx_igraph_getListElement(eal, name);
+igraph_error_t Rx_igraph_attribute_get_bool_edge_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_es_t es,
+  igraph_vector_bool_t* value
+) {
+  SEXP eal = VECTOR_ELT(graph->attr, 3);
+  SEXP ea = Rx_igraph_getListElement(eal, name);
   igraph_vector_bool_t newvalue;
 
   if (ea == R_NilValue) {
@@ -1584,16 +1759,16 @@ igraph_error_t Rx_igraph_attribute_get_bool_edge_attr(const igraph_t *graph,
   if (igraph_es_is_all(&es)) {
     Rz_SEXP_to_vector_bool_copy(ea, &newvalue);
     igraph_vector_bool_destroy(value);
-    *value=newvalue;
+    *value = newvalue;
   } else {
     igraph_eit_t it;
-    igraph_integer_t i=0;
+    igraph_integer_t i = 0;
     IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
     IGRAPH_CHECK(igraph_vector_bool_resize(value, IGRAPH_EIT_SIZE(it)));
     while (!IGRAPH_EIT_END(it)) {
-      igraph_integer_t e=IGRAPH_EIT_GET(it);
-      VECTOR(*value)[i]=LOGICAL(ea)[e];
+      igraph_integer_t e = IGRAPH_EIT_GET(it);
+      VECTOR(*value)[i] = LOGICAL(ea)[e];
       IGRAPH_EIT_NEXT(it);
       i++;
     }
@@ -1605,12 +1780,14 @@ igraph_error_t Rx_igraph_attribute_get_bool_edge_attr(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_get_string_edge_attr(const igraph_t *graph,
-                                            const char *name,
-                                            igraph_es_t es,
-                                            igraph_strvector_t *value) {
-  SEXP eal=VECTOR_ELT(graph->attr, 3);
-  SEXP ea=Rx_igraph_getListElement(eal, name);
+igraph_error_t Rx_igraph_attribute_get_string_edge_attr(
+  const igraph_t* graph,
+  const char* name,
+  igraph_es_t es,
+  igraph_strvector_t* value
+) {
+  SEXP eal = VECTOR_ELT(graph->attr, 3);
+  SEXP ea = Rx_igraph_getListElement(eal, name);
 
   if (ea == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1623,13 +1800,13 @@ igraph_error_t Rx_igraph_attribute_get_string_edge_attr(const igraph_t *graph,
     Rx_igraph_SEXP_to_strvector_copy(ea, value);
   } else {
     igraph_eit_t it;
-    igraph_integer_t i=0;
+    igraph_integer_t i = 0;
     IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
     IGRAPH_CHECK(igraph_strvector_resize(value, IGRAPH_EIT_SIZE(it)));
     while (!IGRAPH_EIT_END(it)) {
-      igraph_integer_t e=IGRAPH_EIT_GET(it);
-      const char *str=CHAR(STRING_ELT(ea, e));
+      igraph_integer_t e = IGRAPH_EIT_GET(it);
+      const char* str = CHAR(STRING_ELT(ea, e));
       IGRAPH_CHECK(igraph_strvector_set(value, i, str));
       IGRAPH_EIT_NEXT(it);
       i++;
@@ -1642,20 +1819,22 @@ igraph_error_t Rx_igraph_attribute_get_string_edge_attr(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_sum_numeric(SEXP attr,
-                             const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_sum_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    igraph_real_t s=0.0;
-    for (igraph_integer_t j=0; j<n; j++) {
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    igraph_real_t s = 0.0;
+    for (igraph_integer_t j = 0; j < n; j++) {
       igraph_integer_t src = VECTOR(*v)[j];
       s += REAL(attr2)[src];
     }
@@ -1667,20 +1846,22 @@ SEXP Rx_igraph_ac_sum_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_prod_numeric(SEXP attr,
-                              const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_prod_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    igraph_real_t s=1.0;
-    for (igraph_integer_t j=0; j<n; j++) {
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    igraph_real_t s = 1.0;
+    for (igraph_integer_t j = 0; j < n; j++) {
       igraph_integer_t src = VECTOR(*v)[j];
       s *= REAL(attr2)[src];
     }
@@ -1692,24 +1873,26 @@ SEXP Rx_igraph_ac_prod_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_min_numeric(SEXP attr,
-                             const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_min_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    igraph_real_t m= n > 0 ? REAL(attr2)[ VECTOR(*v)[0] ] : NA_REAL;
-    for (igraph_integer_t j=1; j<n; j++) {
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    igraph_real_t m = n > 0 ? REAL(attr2)[VECTOR(*v)[0]] : NA_REAL;
+    for (igraph_integer_t j = 1; j < n; j++) {
       igraph_integer_t src = VECTOR(*v)[j];
-      igraph_real_t val= REAL(attr2)[src];
+      igraph_real_t val = REAL(attr2)[src];
       if (val < m) {
-        m=val;
+        m = val;
       }
     }
     REAL(res)[i] = m;
@@ -1720,24 +1903,26 @@ SEXP Rx_igraph_ac_min_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_max_numeric(SEXP attr,
-                             const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_max_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    igraph_real_t m= n > 0 ? REAL(attr2)[VECTOR(*v)[0] ] : NA_REAL;
-    for (igraph_integer_t j=1; j<n; j++) {
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    igraph_real_t m = n > 0 ? REAL(attr2)[VECTOR(*v)[0]] : NA_REAL;
+    for (igraph_integer_t j = 1; j < n; j++) {
       igraph_integer_t src = VECTOR(*v)[j];
-      igraph_real_t val= REAL(attr2)[src];
+      igraph_real_t val = REAL(attr2)[src];
       if (val > m) {
-        m=val;
+        m = val;
       }
     }
     REAL(res)[i] = m;
@@ -1748,27 +1933,29 @@ SEXP Rx_igraph_ac_max_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_random_numeric(SEXP attr,
-                                const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_random_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
   RNG_BEGIN();
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    if (n==0) {
-      REAL(res)[i]=NA_REAL;
-    } else if (n==1) {
-      REAL(res)[i]=REAL(attr2)[VECTOR(*v)[0] ];
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    if (n == 0) {
+      REAL(res)[i] = NA_REAL;
+    } else if (n == 1) {
+      REAL(res)[i] = REAL(attr2)[VECTOR(*v)[0]];
     } else {
-      igraph_integer_t r=RNG_INTEGER(0,n-1);
-      REAL(res)[i]=REAL(attr2)[VECTOR(*v)[r] ];
+      igraph_integer_t r = RNG_INTEGER(0, n - 1);
+      REAL(res)[i] = REAL(attr2)[VECTOR(*v)[r]];
     }
   }
 
@@ -1779,22 +1966,24 @@ SEXP Rx_igraph_ac_random_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_first_numeric(SEXP attr,
-                               const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_first_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    if (n==0) {
-      REAL(res)[i]=NA_REAL;
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    if (n == 0) {
+      REAL(res)[i] = NA_REAL;
     } else {
-      REAL(res)[i]=REAL(attr2)[VECTOR(*v)[0] ];
+      REAL(res)[i] = REAL(attr2)[VECTOR(*v)[0]];
     }
   }
 
@@ -1803,22 +1992,24 @@ SEXP Rx_igraph_ac_first_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_last_numeric(SEXP attr,
-                              const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_last_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    if (n==0) {
-      REAL(res)[i]=NA_REAL;
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    if (n == 0) {
+      REAL(res)[i] = NA_REAL;
     } else {
-      REAL(res)[i]=REAL(attr2)[VECTOR(*v)[n-1] ];
+      REAL(res)[i] = REAL(attr2)[VECTOR(*v)[n - 1]];
     }
   }
 
@@ -1827,24 +2018,28 @@ SEXP Rx_igraph_ac_last_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_mean_numeric(SEXP attr,
-                              const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_mean_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
-    igraph_real_t s= n>0 ? 0.0 : NA_REAL;
-    for (igraph_integer_t j=0; j<n; j++) {
-      igraph_integer_t src=VECTOR(*v)[j];
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
+    igraph_real_t s = n > 0 ? 0.0 : NA_REAL;
+    for (igraph_integer_t j = 0; j < n; j++) {
+      igraph_integer_t src = VECTOR(*v)[j];
       s += REAL(attr2)[src];
     }
-    if (n>0) { s=s/n; }
+    if (n > 0) {
+      s = s / n;
+    }
     REAL(res)[i] = s;
   }
 
@@ -1853,31 +2048,33 @@ SEXP Rx_igraph_ac_mean_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_median_numeric(SEXP attr,
-                                const igraph_vector_int_list_t *merges) {
+SEXP Rx_igraph_ac_median_numeric(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges
+) {
   SEXP res;
   SEXP attr2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(attr2=AS_NUMERIC(attr));
-  PROTECT(res=NEW_NUMERIC(len));
+  PROTECT(attr2 = AS_NUMERIC(attr));
+  PROTECT(res = NEW_NUMERIC(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
     SEXP tmp, call, tmp2;
-    if (n==0) {
+    if (n == 0) {
       REAL(res)[i] = NA_REAL;
-    } else if (n==1) {
-      REAL(res)[i] = REAL(attr2)[VECTOR(*v)[0] ];
+    } else if (n == 1) {
+      REAL(res)[i] = REAL(attr2)[VECTOR(*v)[0]];
     } else {
-      PROTECT(tmp=NEW_NUMERIC(n));
-      for (igraph_integer_t j=0; j<n; j++) {
+      PROTECT(tmp = NEW_NUMERIC(n));
+      for (igraph_integer_t j = 0; j < n; j++) {
         igraph_integer_t src = VECTOR(*v)[j];
         REAL(tmp)[j] = REAL(attr2)[src];
       }
-      PROTECT(call=Rf_lang2(Rf_install("median"), tmp));
-      PROTECT(tmp2=Rf_eval(call, R_GlobalEnv));
+      PROTECT(call = Rf_lang2(Rf_install("median"), tmp));
+      PROTECT(tmp2 = Rf_eval(call, R_GlobalEnv));
       REAL(res)[i] = REAL(tmp2)[0];
       UNPROTECT(3);
     }
@@ -1888,23 +2085,25 @@ SEXP Rx_igraph_ac_median_numeric(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_all_other(SEXP attr,
-                           const igraph_vector_int_list_t *merges,
-                           const char *function_name,
-                           SEXP arg) {
+SEXP Rx_igraph_ac_all_other(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges,
+  const char* function_name,
+  SEXP arg
+) {
   SEXP res, res2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(res=NEW_LIST(len));
+  PROTECT(res = NEW_LIST(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
     SEXP tmp;
-    PROTECT(tmp=NEW_NUMERIC(n));
-    for (igraph_integer_t j=0; j<n; j++) {
-      igraph_integer_t src=VECTOR(*v)[j];
-      REAL(tmp)[j] = src+1;
+    PROTECT(tmp = NEW_NUMERIC(n));
+    for (igraph_integer_t j = 0; j < n; j++) {
+      igraph_integer_t src = VECTOR(*v)[j];
+      REAL(tmp)[j] = src + 1;
     }
     SEXP l1 = PROTECT(Rf_install(function_name));
     SEXP l2 = PROTECT(Rf_install("["));
@@ -1919,10 +2118,10 @@ SEXP Rx_igraph_ac_all_other(SEXP attr,
 
   if (IS_VECTOR(attr)) {
     /* try to simplify it */
-    igraph_bool_t good=true;
-    for (igraph_integer_t i=0; i<len; i++) {
+    igraph_bool_t good = true;
+    for (igraph_integer_t i = 0; i < len; i++) {
       if (Rf_xlength(VECTOR_ELT(res, i)) != 1) {
-        good=false;
+        good = false;
         break;
       }
     }
@@ -1942,22 +2141,24 @@ SEXP Rx_igraph_ac_all_other(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_ac_func(SEXP attr,
-                      const igraph_vector_int_list_t *merges,
-                      SEXP func) {
+SEXP Rx_igraph_ac_func(
+  SEXP attr,
+  const igraph_vector_int_list_t* merges,
+  SEXP func
+) {
   SEXP res, res2;
-  igraph_integer_t len=igraph_vector_int_list_size(merges);
+  igraph_integer_t len = igraph_vector_int_list_size(merges);
 
-  PROTECT(res=NEW_LIST(len));
+  PROTECT(res = NEW_LIST(len));
 
-  for (igraph_integer_t i=0; i<len; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
-    igraph_integer_t n=igraph_vector_int_size(v);
+  for (igraph_integer_t i = 0; i < len; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(merges, i);
+    igraph_integer_t n = igraph_vector_int_size(v);
     SEXP tmp;
-    PROTECT(tmp=NEW_NUMERIC(n));
-    for (igraph_integer_t j=0; j<n; j++) {
-      igraph_integer_t src=VECTOR(*v)[j];
-      REAL(tmp)[j] = src+1;
+    PROTECT(tmp = NEW_NUMERIC(n));
+    for (igraph_integer_t j = 0; j < n; j++) {
+      igraph_integer_t src = VECTOR(*v)[j];
+      REAL(tmp)[j] = src + 1;
     }
     SEXP l1 = PROTECT(Rf_install("["));
     SEXP l2 = PROTECT(Rf_lang3(l1, attr, tmp));
@@ -1971,10 +2172,10 @@ SEXP Rx_igraph_ac_func(SEXP attr,
 
   if (IS_VECTOR(attr)) {
     /* try to simplify it */
-    igraph_bool_t good=true;
-    for (igraph_integer_t i=0; i<len; i++) {
+    igraph_bool_t good = true;
+    for (igraph_integer_t i = 0; i < len; i++) {
       if (Rf_xlength(VECTOR_ELT(res, i)) != 1) {
-        good=false;
+        good = false;
         break;
       }
     }
@@ -1994,64 +2195,65 @@ SEXP Rx_igraph_ac_func(SEXP attr,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_combine_vertices(const igraph_t *graph,
-                         igraph_t *newgraph,
-                         const igraph_vector_int_list_t *merges,
-                         const igraph_attribute_combination_t *comb) {
-
-  SEXP attr=graph->attr;
-  SEXP toattr=newgraph->attr;
-  SEXP val=VECTOR_ELT(attr, 2);
+igraph_error_t Rx_igraph_attribute_combine_vertices(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_list_t* merges,
+  const igraph_attribute_combination_t* comb
+) {
+  SEXP attr = graph->attr;
+  SEXP toattr = newgraph->attr;
+  SEXP val = VECTOR_ELT(attr, 2);
   igraph_integer_t valno = Rf_xlength(val);
   SEXP names, newnames;
   SEXP res;
-  igraph_integer_t keepno=0;
-  igraph_integer_t *TODO;
-  igraph_function_pointer_t *funcs;
+  igraph_integer_t keepno = 0;
+  igraph_integer_t* TODO;
+  igraph_function_pointer_t* funcs;
   int px = 0;
 
   /* Create the TODO list first */
-  PROTECT(names=GET_NAMES(val)); px++;
-  TODO=igraph_Calloc(valno, igraph_integer_t);
+  PROTECT(names = GET_NAMES(val));
+  px++;
+  TODO = igraph_Calloc(valno, igraph_integer_t);
   if (!TODO) {
     UNPROTECT(px);
-    IGRAPH_ERROR("Cannot combine edge attributes",
-                 IGRAPH_ENOMEM);
+    IGRAPH_ERROR("Cannot combine edge attributes", IGRAPH_ENOMEM);
   }
   IGRAPH_FINALLY(igraph_free, TODO);
-  funcs=IGRAPH_CALLOC(valno, igraph_function_pointer_t);
+  funcs = IGRAPH_CALLOC(valno, igraph_function_pointer_t);
   if (!funcs) {
     UNPROTECT(px);
-    IGRAPH_ERROR("Cannot combine edge attributes",
-                 IGRAPH_ENOMEM);
+    IGRAPH_ERROR("Cannot combine edge attributes", IGRAPH_ENOMEM);
   }
   IGRAPH_FINALLY(igraph_free, funcs);
-  for (igraph_integer_t i=0; i<valno; i++) {
-    const char *name=CHAR(STRING_ELT(names, i));
+  for (igraph_integer_t i = 0; i < valno; i++) {
+    const char* name = CHAR(STRING_ELT(names, i));
     igraph_attribute_combination_type_t todo;
     igraph_function_pointer_t voidfunc;
     igraph_attribute_combination_query(comb, name, &todo, &voidfunc);
-    TODO[i]=todo;
-    funcs[i]=voidfunc;
+    TODO[i] = todo;
+    funcs[i] = voidfunc;
     if (todo != IGRAPH_ATTRIBUTE_COMBINE_IGNORE) {
       keepno++;
     }
   }
 
-  PROTECT(res=NEW_LIST(keepno)); px++;
-  PROTECT(newnames=NEW_CHARACTER(keepno)); px++;
-  for (igraph_integer_t i=0, j=0; i<valno; i++) {
-    SEXP va=VECTOR_ELT(val, i);
-    const char *name=CHAR(STRING_ELT(names, i));
-    igraph_attribute_combination_type_t todo=
-      (igraph_attribute_combination_type_t) TODO[i];
+  PROTECT(res = NEW_LIST(keepno));
+  px++;
+  PROTECT(newnames = NEW_CHARACTER(keepno));
+  px++;
+  for (igraph_integer_t i = 0, j = 0; i < valno; i++) {
+    SEXP va = VECTOR_ELT(val, i);
+    const char* name = CHAR(STRING_ELT(names, i));
+    igraph_attribute_combination_type_t todo =
+      (igraph_attribute_combination_type_t)TODO[i];
     igraph_attribute_type_t type;
-    igraph_function_pointer_t voidfunc=funcs[i];
+    igraph_function_pointer_t voidfunc = funcs[i];
     SEXP func;
 
     /* What kind of attribute */
-    Rx_igraph_attribute_gettype(graph, &type,
-                               IGRAPH_ATTRIBUTE_VERTEX, name);
+    Rx_igraph_attribute_gettype(graph, &type, IGRAPH_ATTRIBUTE_VERTEX, name);
 
     switch (todo) {
     case IGRAPH_ATTRIBUTE_COMBINE_DEFAULT:
@@ -2059,79 +2261,92 @@ igraph_error_t Rx_igraph_attribute_combine_vertices(const igraph_t *graph,
     case IGRAPH_ATTRIBUTE_COMBINE_IGNORE:
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_FUNCTION:
-      func = (SEXP) (void*) voidfunc;
+      func = (SEXP)(void*)voidfunc;
       SET_VECTOR_ELT(res, j, Rx_igraph_ac_func(va, merges, func));
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_SUM:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_sum_numeric(va, merges));
       } else {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "sum", NULL));
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_PROD:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_prod_numeric(va, merges));
       } else {
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "prod", NULL));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(va, merges, "prod", NULL)
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MIN:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_min_numeric(va, merges));
       } else {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "min", NULL));
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MAX:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_max_numeric(va, merges));
       } else {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "max", NULL));
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_RANDOM:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_random_numeric(va, merges));
       } else {
         SEXP tx = PROTECT(Rf_ScalarInteger(1));
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "sample",
-                                                     tx));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(va, merges, "sample", tx)
+        );
         UNPROTECT(1);
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_FIRST:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_first_numeric(va, merges));
       } else {
         SEXP tx = PROTECT(Rf_ScalarInteger(1));
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "head",
-                                                     tx));
+        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "head", tx));
         UNPROTECT(1);
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_LAST:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_last_numeric(va, merges));
       } else {
         SEXP tx = PROTECT(Rf_ScalarInteger(1));
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "tail",
-                                                     tx));
+        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "tail", tx));
         UNPROTECT(1);
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MEAN:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_mean_numeric(va, merges));
       } else {
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "mean", NULL));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(va, merges, "mean", NULL)
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MEDIAN:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_median_numeric(va, merges));
       } else {
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(va, merges, "median", NULL));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(va, merges, "median", NULL)
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_CONCAT:
@@ -2139,8 +2354,7 @@ igraph_error_t Rx_igraph_attribute_combine_vertices(const igraph_t *graph,
       break;
     default:
       UNPROTECT(px);
-      IGRAPH_ERROR("Unknown attribute combination",
-                   IGRAPH_UNIMPLEMENTED);
+      IGRAPH_ERROR("Unknown attribute combination", IGRAPH_UNIMPLEMENTED);
       break;
     }
 
@@ -2162,59 +2376,61 @@ igraph_error_t Rx_igraph_attribute_combine_vertices(const igraph_t *graph,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_attribute_combine_edges(const igraph_t *graph,
-                                    igraph_t *newgraph,
-                                    const igraph_vector_int_list_t *merges,
-                                    const igraph_attribute_combination_t *comb) {
-
-  SEXP attr=graph->attr;
-  SEXP toattr=newgraph->attr;
-  SEXP eal=VECTOR_ELT(attr, 3);
+igraph_error_t Rx_igraph_attribute_combine_edges(
+  const igraph_t* graph,
+  igraph_t* newgraph,
+  const igraph_vector_int_list_t* merges,
+  const igraph_attribute_combination_t* comb
+) {
+  SEXP attr = graph->attr;
+  SEXP toattr = newgraph->attr;
+  SEXP eal = VECTOR_ELT(attr, 3);
   igraph_integer_t ealno = Rf_xlength(eal);
   SEXP names, newnames;
   SEXP res;
-  igraph_integer_t keepno=0;
-  igraph_integer_t *TODO;
-  igraph_function_pointer_t *funcs;
+  igraph_integer_t keepno = 0;
+  igraph_integer_t* TODO;
+  igraph_function_pointer_t* funcs;
   int px = 0;
 
   /* Create the TODO list first */
-  PROTECT(names=GET_NAMES(eal)); px++;
-  TODO=IGRAPH_CALLOC(ealno, igraph_integer_t);
+  PROTECT(names = GET_NAMES(eal));
+  px++;
+  TODO = IGRAPH_CALLOC(ealno, igraph_integer_t);
   if (!TODO) {
     UNPROTECT(px);
-    IGRAPH_ERROR("Cannot combine edge attributes",
-                 IGRAPH_ENOMEM);
+    IGRAPH_ERROR("Cannot combine edge attributes", IGRAPH_ENOMEM);
   }
   IGRAPH_FINALLY(igraph_free, TODO);
-  funcs=igraph_Calloc(ealno, igraph_function_pointer_t);
+  funcs = igraph_Calloc(ealno, igraph_function_pointer_t);
   if (!funcs) {
     UNPROTECT(px);
-    IGRAPH_ERROR("Cannot combine edge attributes",
-                 IGRAPH_ENOMEM);
+    IGRAPH_ERROR("Cannot combine edge attributes", IGRAPH_ENOMEM);
   }
   IGRAPH_FINALLY(igraph_free, funcs);
-  for (igraph_integer_t i=0; i<ealno; i++) {
-    const char *name=CHAR(STRING_ELT(names, i));
+  for (igraph_integer_t i = 0; i < ealno; i++) {
+    const char* name = CHAR(STRING_ELT(names, i));
     igraph_attribute_combination_type_t todo;
     igraph_function_pointer_t voidfunc;
     igraph_attribute_combination_query(comb, name, &todo, &voidfunc);
-    TODO[i]=todo;
-    funcs[i]=voidfunc;
+    TODO[i] = todo;
+    funcs[i] = voidfunc;
     if (todo != IGRAPH_ATTRIBUTE_COMBINE_IGNORE) {
       keepno++;
     }
   }
 
-  PROTECT(res=NEW_LIST(keepno)); px++;
-  PROTECT(newnames=NEW_CHARACTER(keepno)); px++;
-  for (igraph_integer_t i=0, j=0; i<ealno; i++) {
-    SEXP ea=VECTOR_ELT(eal, i);
-    const char *name=CHAR(STRING_ELT(names, i));
-    igraph_attribute_combination_type_t todo=
-      (igraph_attribute_combination_type_t) TODO[i];
+  PROTECT(res = NEW_LIST(keepno));
+  px++;
+  PROTECT(newnames = NEW_CHARACTER(keepno));
+  px++;
+  for (igraph_integer_t i = 0, j = 0; i < ealno; i++) {
+    SEXP ea = VECTOR_ELT(eal, i);
+    const char* name = CHAR(STRING_ELT(names, i));
+    igraph_attribute_combination_type_t todo =
+      (igraph_attribute_combination_type_t)TODO[i];
     igraph_attribute_type_t type;
-    igraph_function_pointer_t voidfunc=funcs[i];
+    igraph_function_pointer_t voidfunc = funcs[i];
     SEXP func;
 
     /* What kind of attribute */
@@ -2226,79 +2442,92 @@ igraph_error_t Rx_igraph_attribute_combine_edges(const igraph_t *graph,
     case IGRAPH_ATTRIBUTE_COMBINE_IGNORE:
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_FUNCTION:
-      func = (SEXP) (void*) voidfunc;
+      func = (SEXP)(void*)voidfunc;
       SET_VECTOR_ELT(res, j, Rx_igraph_ac_func(ea, merges, func));
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_SUM:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_sum_numeric(ea, merges));
       } else {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "sum", NULL));
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_PROD:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_prod_numeric(ea, merges));
       } else {
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "prod", NULL));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(ea, merges, "prod", NULL)
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MIN:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_min_numeric(ea, merges));
       } else {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "min", NULL));
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MAX:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_max_numeric(ea, merges));
       } else {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "max", NULL));
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_RANDOM:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_random_numeric(ea, merges));
       } else {
         SEXP tx = PROTECT(Rf_ScalarInteger(1));
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "sample",
-                                                     tx));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(ea, merges, "sample", tx)
+        );
         UNPROTECT(1);
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_FIRST:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_first_numeric(ea, merges));
       } else {
         SEXP tx = PROTECT(Rf_ScalarInteger(1));
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "head",
-                                                     tx));
+        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "head", tx));
         UNPROTECT(1);
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_LAST:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_last_numeric(ea, merges));
       } else {
         SEXP tx = PROTECT(Rf_ScalarInteger(1));
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "tail",
-                                                     tx));
+        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "tail", tx));
         UNPROTECT(1);
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MEAN:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_mean_numeric(ea, merges));
       } else {
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "mean", NULL));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(ea, merges, "mean", NULL)
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_MEDIAN:
-      if (type==IGRAPH_ATTRIBUTE_NUMERIC) {
+      if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
         SET_VECTOR_ELT(res, j, Rx_igraph_ac_median_numeric(ea, merges));
       } else {
-        SET_VECTOR_ELT(res, j, Rx_igraph_ac_all_other(ea, merges, "median", NULL));
+        SET_VECTOR_ELT(
+          res,
+          j,
+          Rx_igraph_ac_all_other(ea, merges, "median", NULL)
+        );
       }
       break;
     case IGRAPH_ATTRIBUTE_COMBINE_CONCAT:
@@ -2306,8 +2535,7 @@ igraph_error_t Rx_igraph_attribute_combine_edges(const igraph_t *graph,
       break;
     default:
       UNPROTECT(px);
-      IGRAPH_ERROR("Unknown attribute combination",
-                   IGRAPH_UNIMPLEMENTED);
+      IGRAPH_ERROR("Unknown attribute combination", IGRAPH_UNIMPLEMENTED);
       break;
     }
 
@@ -2328,16 +2556,19 @@ igraph_error_t Rx_igraph_attribute_combine_edges(const igraph_t *graph,
   return 0;
 }
 
-igraph_attribute_table_t Rx_igraph_attribute_table={
-  &Rx_igraph_attribute_init, &Rx_igraph_attribute_destroy,
-  &Rx_igraph_attribute_copy, &Rx_igraph_attribute_add_vertices,
+igraph_attribute_table_t Rx_igraph_attribute_table = {
+  &Rx_igraph_attribute_init,
+  &Rx_igraph_attribute_destroy,
+  &Rx_igraph_attribute_copy,
+  &Rx_igraph_attribute_add_vertices,
   &Rx_igraph_attribute_permute_vertices,
   &Rx_igraph_attribute_combine_vertices,
   &Rx_igraph_attribute_add_edges,
   &Rx_igraph_attribute_permute_edges,
   &Rx_igraph_attribute_combine_edges,
   &Rx_igraph_attribute_get_info,
-  &Rx_igraph_attribute_has_attr, &Rx_igraph_attribute_gettype,
+  &Rx_igraph_attribute_has_attr,
+  &Rx_igraph_attribute_gettype,
   &Rx_igraph_attribute_get_numeric_graph_attr,
   &Rx_igraph_attribute_get_string_graph_attr,
   &Rx_igraph_attribute_get_bool_graph_attr,
@@ -2349,7 +2580,7 @@ igraph_attribute_table_t Rx_igraph_attribute_table={
   &Rx_igraph_attribute_get_bool_edge_attr
 };
 
-igraph_attribute_table_t *Rx_igraph_attribute_oldtable;
+igraph_attribute_table_t* Rx_igraph_attribute_oldtable;
 
 /******************************************************
  * things to do before and after                      *
@@ -2396,8 +2627,8 @@ typedef struct {
 } Rx_igraph_warning_frame_t;
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static SEXP Rx_igraph_warning_signal(void *data) {
-  Rx_igraph_warning_frame_t *frame = (Rx_igraph_warning_frame_t *) data;
+static SEXP Rx_igraph_warning_signal(void* data) {
+  Rx_igraph_warning_frame_t* frame = (Rx_igraph_warning_frame_t*)data;
   /* Rf_warning() would take its call from the innermost context, which is
    * now the one R_UnwindProtect() opened, and so lose the call of the R
    * function that called into C unless that function is byte-compiled.
@@ -2414,9 +2645,9 @@ static SEXP Rx_igraph_warning_signal(void *data) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static void Rx_igraph_warning_restore(void *data, Rboolean jump) {
+static void Rx_igraph_warning_restore(void* data, Rboolean jump) {
   IGRAPH_UNUSED(jump);
-  Rx_igraph_warning_frame_t *frame = (Rx_igraph_warning_frame_t *) data;
+  Rx_igraph_warning_frame_t* frame = (Rx_igraph_warning_frame_t*)data;
 
   /* A nested call that left without its finalizer leaves entries
    * at this level; they belong to nobody else. */
@@ -2426,7 +2657,11 @@ static void Rx_igraph_warning_restore(void *data, Rboolean jump) {
   if (Rx_igraph_attribute_preserve_list) {
     SETCDR(Rx_igraph_attribute_preserve_list, frame->preserved);
   }
-  memcpy(Rx_igraph_error_reason, frame->error_reason, sizeof(Rx_igraph_error_reason));
+  memcpy(
+    Rx_igraph_error_reason,
+    frame->error_reason,
+    sizeof(Rx_igraph_error_reason)
+  );
   Rx_igraph_errors_count = frame->errors_count;
   Rx_igraph_in_r_check = frame->in_r_check;
 }
@@ -2440,18 +2675,25 @@ void Rx_igraph_warning(void) {
 
   Rx_igraph_warning_frame_t frame;
   memcpy(frame.message, Rx_igraph_warning_reason, sizeof(frame.message));
-  memcpy(frame.error_reason, Rx_igraph_error_reason, sizeof(frame.error_reason));
+  memcpy(
+    frame.error_reason,
+    Rx_igraph_error_reason,
+    sizeof(frame.error_reason)
+  );
   frame.errors_count = Rx_igraph_errors_count;
   frame.in_r_check = Rx_igraph_in_r_check;
-  frame.preserved = Rx_igraph_attribute_preserve_list ?
-    CDR(Rx_igraph_attribute_preserve_list) : R_NilValue;
+  frame.preserved = Rx_igraph_attribute_preserve_list
+                      ? CDR(Rx_igraph_attribute_preserve_list)
+                      : R_NilValue;
   PROTECT(frame.preserved);
 
   SEXP cont = PROTECT(R_MakeUnwindCont());
   IGRAPH_FINALLY_ENTER();
   R_UnwindProtect(
-    Rx_igraph_warning_signal, &frame,
-    Rx_igraph_warning_restore, &frame,
+    Rx_igraph_warning_signal,
+    &frame,
+    Rx_igraph_warning_restore,
+    &frame,
     cont
   );
   UNPROTECT(2);
@@ -2461,16 +2703,18 @@ void Rx_igraph_warning(void) {
 void Rx_igraph_interrupt(void) {
   Rx_igraph_errors_count = 0;
   // FIXME: Call into R to run
-  // stop(structure(list(message = Rx_igraph_error_reason), class = c("interrupt", "condition")))
+  // stop(structure(list(message = Rx_igraph_error_reason), class =
+  // c("interrupt", "condition")))
   Rf_error("%s", Rx_igraph_error_reason);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static inline bool is_punctuated(const char *str) {
+static inline bool is_punctuated(const char* str) {
   const size_t len = strlen(str);
   if (len == 0) {
     return true;
-  } else if (str[len-1] == '.' || str[len-1] == '!' || str[len-1] == '?' || str[len-1] == '\n') {
+  } else if (str[len - 1] == '.' || str[len - 1] == '!' ||
+             str[len - 1] == '?' || str[len - 1] == '\n') {
     return true;
   } else {
     return false;
@@ -2478,14 +2722,18 @@ static inline bool is_punctuated(const char *str) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static inline const char* maybe_add_punctuation(const char* msg, const char* punctuation) {
+static inline const char* maybe_add_punctuation(
+  const char* msg,
+  const char* punctuation
+) {
   return is_punctuated(msg) ? "" : punctuation;
 }
 
 /* Strip vendor/cigraph/src/ prefix from file path. This prefix depends on the
- * build procedure, namely on the directory that the compiler is invoked from. */
+ * build procedure, namely on the directory that the compiler is invoked from.
+ */
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static inline const char* simplify_file_path(const char *file) {
+static inline const char* simplify_file_path(const char* file) {
   const char prefix[] = "vendor/cigraph/src/";
   const size_t prefix_len = sizeof(prefix) - 1;
 
@@ -2496,34 +2744,46 @@ static inline const char* simplify_file_path(const char *file) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_fatal_handler(const char *reason, const char *file, int line) {
+void Rx_igraph_fatal_handler(const char* reason, const char* file, int line) {
 #ifdef IGRAPH_SANITIZER_AVAILABLE
-    __sanitizer_print_stack_trace();
+  __sanitizer_print_stack_trace();
 #endif
   IGRAPH_FINALLY_FREE();
   Rf_error(
     "At %s:%i : %s%s This is an unexpected igraph error; please report this "
     "as a bug, along with the steps to reproduce it.\n"
-    "Please restart your R session to avoid crashes or other surprising behavior.",
-    file, line, reason, maybe_add_punctuation(reason, ".")
+    "Please restart your R session to avoid crashes or other surprising "
+    "behavior.",
+    file,
+    line,
+    reason,
+    maybe_add_punctuation(reason, ".")
   );
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_error_handler(const char *reason, const char *file,
-                              int line, igraph_error_t igraph_errno) {
-
+void Rx_igraph_error_handler(
+  const char* reason,
+  const char* file,
+  int line,
+  igraph_error_t igraph_errno
+) {
   /* We are not supposed to touch 'reason' after we have called
    * IGRAPH_FINALLY_FREE() because 'reason' might be allocated on the heap and
    * IGRAPH_FINALLY_FREE() can then clean it up. */
 
   if (Rx_igraph_errors_count == 0 || !Rx_igraph_in_r_check) {
     const char* simplified_path = simplify_file_path(file);
-    snprintf(Rx_igraph_error_reason, sizeof(Rx_igraph_error_reason),
-      "%s%s %s\nSource: %s:%i", reason,
+    snprintf(
+      Rx_igraph_error_reason,
+      sizeof(Rx_igraph_error_reason),
+      "%s%s %s\nSource: %s:%i",
+      reason,
       maybe_add_punctuation(reason, "."),
       igraph_strerror(igraph_errno),
-      simplified_path, line);
+      simplified_path,
+      line
+    );
     Rx_igraph_error_reason[sizeof(Rx_igraph_error_reason) - 1] = 0;
 
     // FIXME: This is a hack, we should replace all memory allocations in the
@@ -2539,12 +2799,18 @@ void Rx_igraph_error_handler(const char *reason, const char *file,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_warning_handler(const char *reason, const char *file, int line) {
+void Rx_igraph_warning_handler(const char* reason, const char* file, int line) {
   if (Rx_igraph_warnings_count == 0) {
     const char* simplified_path = simplify_file_path(file);
-    snprintf(Rx_igraph_warning_reason, sizeof(Rx_igraph_warning_reason),
-      "%s%s\nSource: %s:%i", reason, maybe_add_punctuation(reason, "."),
-      simplified_path, line);
+    snprintf(
+      Rx_igraph_warning_reason,
+      sizeof(Rx_igraph_warning_reason),
+      "%s%s\nSource: %s:%i",
+      reason,
+      maybe_add_punctuation(reason, "."),
+      simplified_path,
+      line
+    );
     Rx_igraph_warning_reason[sizeof(Rx_igraph_warning_reason) - 1] = 0;
   }
   Rx_igraph_warnings_count++;
@@ -2553,13 +2819,13 @@ void Rx_igraph_warning_handler(const char *reason, const char *file, int line) {
 extern int R_interrupts_pending;
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void checkInterruptFn(void *dummy) {
+void checkInterruptFn(void* dummy) {
   IGRAPH_UNUSED(dummy);
   R_CheckUserInterrupt();
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_interrupt_handler(void *data) {
+igraph_error_t Rx_igraph_interrupt_handler(void* data) {
   /* We need to call R_CheckUserInterrupt() regularly to enable interruptions.
    * However, if an interruption is pending, R_CheckUserInterrupt() will
    * longjmp back to the top level so we cannot clean up ourselves by calling
@@ -2601,8 +2867,11 @@ SEXP Rx_igraph_set_namespace(SEXP ns) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_progress_handler(const char *message, double percent,
-                              void * data) {
+igraph_error_t Rx_igraph_progress_handler(
+  const char* message,
+  double percent,
+  void* data
+) {
   SEXP ec;
   int ecint;
   int px = 0;
@@ -2611,29 +2880,38 @@ igraph_error_t Rx_igraph_progress_handler(const char *message, double percent,
     return IGRAPH_SUCCESS;
   }
 
-  SEXP l4 = PROTECT(Rf_install(".igraph.progress")); px++;
-  SEXP l5 = PROTECT(Rf_ScalarReal(percent)); px++;
-  SEXP l6 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message)))); px += 2;
-  SEXP l7 = PROTECT(Rf_lang3(l4, l5, l6)); px++;
-  PROTECT(ec=Rf_eval(l7, rho)); px++;
+  SEXP l4 = PROTECT(Rf_install(".igraph.progress"));
+  px++;
+  SEXP l5 = PROTECT(Rf_ScalarReal(percent));
+  px++;
+  SEXP l6 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message))));
+  px += 2;
+  SEXP l7 = PROTECT(Rf_lang3(l4, l5, l6));
+  px++;
+  PROTECT(ec = Rf_eval(l7, rho));
+  px++;
 
-  ecint=INTEGER(ec)[0];
+  ecint = INTEGER(ec)[0];
   UNPROTECT(px);
   return ecint;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_status_handler(const char *message, void *data) {
+igraph_error_t Rx_igraph_status_handler(const char* message, void* data) {
   int px = 0;
   SEXP rho = Rx_igraph_namespace;
   if (rho == NULL) {
     return IGRAPH_SUCCESS;
   }
 
-  SEXP l4 = PROTECT(Rf_install(".igraph.status")); px++;
-  SEXP l5 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message)))); px += 2;
-  SEXP l6 = PROTECT(Rf_lang2(l4, l5)); px++;
-  PROTECT(Rf_eval(l6, rho)); px++;
+  SEXP l4 = PROTECT(Rf_install(".igraph.status"));
+  px++;
+  SEXP l5 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message))));
+  px += 2;
+  SEXP l6 = PROTECT(Rf_lang2(l4, l5));
+  px++;
+  PROTECT(Rf_eval(l6, rho));
+  px++;
 
   UNPROTECT(px);
   return 0;
@@ -2642,27 +2920,27 @@ igraph_error_t Rx_igraph_status_handler(const char *message, void *data) {
 /* HELPER: internal C; must use IGRAPH_CHECK */
 static R_xlen_t Rx_igraph_altrep_length(SEXP vec) {
 #if R_VERSION >= R_Version(4, 6, 0)
-  SEXP xp=R_getVar(Rf_install("igraph"), R_altrep_data1(vec), TRUE);
+  SEXP xp = R_getVar(Rf_install("igraph"), R_altrep_data1(vec), TRUE);
 #else
-  SEXP xp=Rf_findVar(Rf_install("igraph"), R_altrep_data1(vec));
+  SEXP xp = Rf_findVar(Rf_install("igraph"), R_altrep_data1(vec));
 #endif
-  igraph_t *g=(igraph_t*)(R_ExternalPtrAddr(xp));
+  igraph_t* g = (igraph_t*)(R_ExternalPtrAddr(xp));
   return igraph_ecount(g);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static void *Rx_igraph_altrep_from(SEXP vec, Rboolean writeable) {
-  SEXP data=R_altrep_data2(vec);
+static void* Rx_igraph_altrep_from(SEXP vec, Rboolean writeable) {
+  SEXP data = R_altrep_data2(vec);
   if (data == R_NilValue) {
     Rx_igraph_status_handler("Materializing 'from' vector.\n", NULL);
 #if R_VERSION >= R_Version(4, 6, 0)
-    SEXP xp=R_getVar(Rf_install("igraph"), R_altrep_data1(vec), TRUE);
+    SEXP xp = R_getVar(Rf_install("igraph"), R_altrep_data1(vec), TRUE);
 #else
-    SEXP xp=Rf_findVar(Rf_install("igraph"), R_altrep_data1(vec));
+    SEXP xp = Rf_findVar(Rf_install("igraph"), R_altrep_data1(vec));
 #endif
-    igraph_t *g=(igraph_t*)(R_ExternalPtrAddr(xp));
+    igraph_t* g = (igraph_t*)(R_ExternalPtrAddr(xp));
 
-    data=Ry_igraph_vector_int_to_SEXP(&g->from);
+    data = Ry_igraph_vector_int_to_SEXP(&g->from);
     R_set_altrep_data2(vec, data);
   }
 
@@ -2670,19 +2948,19 @@ static void *Rx_igraph_altrep_from(SEXP vec, Rboolean writeable) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static void *Rx_igraph_altrep_to(SEXP vec, Rboolean writeable) {
-  SEXP data=R_altrep_data2(vec);
+static void* Rx_igraph_altrep_to(SEXP vec, Rboolean writeable) {
+  SEXP data = R_altrep_data2(vec);
   if (data == R_NilValue) {
     Rx_igraph_status_handler("Materializing 'to' vector.\n", NULL);
 
 #if R_VERSION >= R_Version(4, 6, 0)
-    SEXP xp=R_getVar(Rf_install("igraph"), R_altrep_data1(vec), TRUE);
+    SEXP xp = R_getVar(Rf_install("igraph"), R_altrep_data1(vec), TRUE);
 #else
-    SEXP xp=Rf_findVar(Rf_install("igraph"), R_altrep_data1(vec));
+    SEXP xp = Rf_findVar(Rf_install("igraph"), R_altrep_data1(vec));
 #endif
-    igraph_t *g=(igraph_t*)(R_ExternalPtrAddr(xp));
+    igraph_t* g = (igraph_t*)(R_ExternalPtrAddr(xp));
 
-    data=Ry_igraph_vector_int_to_SEXP(&g->to);
+    data = Ry_igraph_vector_int_to_SEXP(&g->to);
     R_set_altrep_data2(vec, data);
   }
 
@@ -2697,8 +2975,8 @@ static R_altrep_class_t Rx_igraph_altrep_to_class;
  * Builds the whole `lapply(idx_list, unsafe_create_vs, ...)` result in one C
  * pass: for each vertex-ID vector it produces a fresh integer payload, attaches
  * the corresponding vertex names (when the graph is named), and sets the shared
- * `env` weak reference, the `graph` id and the `igraph.vs` class. This keeps the
- * per-object R overhead (closure call, `as.integer`, name subset,
+ * `env` weak reference, the `graph` id and the `igraph.vs` class. This keeps
+ * the per-object R overhead (closure call, `as.integer`, name subset,
  * `attributes<-`) out of the loop entirely.
  *
  *   idx_list  : VECSXP of vertex-ID vectors (integer or double)
@@ -2707,31 +2985,31 @@ static R_altrep_class_t Rx_igraph_altrep_to_class;
  *   graph_id  : graph id (character scalar), or NULL to skip the "graph" attr
  */
 SEXP Rx_igraph_vs_list(SEXP idx_list, SEXP names_src, SEXP env, SEXP graph_id) {
-  R_xlen_t n=XLENGTH(idx_list);
-  int named=(TYPEOF(names_src) == STRSXP);
-  R_xlen_t nsource=named ? XLENGTH(names_src) : 0;
-  SEXP env_sym=Rf_install("env");
-  SEXP graph_sym=Rf_install("graph");
-  SEXP out=PROTECT(Rf_allocVector(VECSXP, n));
-  SEXP cls=PROTECT(Rf_mkString("igraph.vs"));
+  R_xlen_t n = XLENGTH(idx_list);
+  int named = (TYPEOF(names_src) == STRSXP);
+  R_xlen_t nsource = named ? XLENGTH(names_src) : 0;
+  SEXP env_sym = Rf_install("env");
+  SEXP graph_sym = Rf_install("graph");
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, n));
+  SEXP cls = PROTECT(Rf_mkString("igraph.vs"));
 
-  for (R_xlen_t i=0; i < n; i++) {
-    SEXP elt=VECTOR_ELT(idx_list, i);
+  for (R_xlen_t i = 0; i < n; i++) {
+    SEXP elt = VECTOR_ELT(idx_list, i);
     /* Fresh, unshared integer payload: coerceVector returns its argument
      * unchanged when the type already matches, so duplicate in that case to
      * avoid mutating a caller-owned vector. */
-    SEXP payload=PROTECT(Rf_coerceVector(elt, INTSXP));
+    SEXP payload = PROTECT(Rf_coerceVector(elt, INTSXP));
     if (payload == elt) {
       UNPROTECT(1);
-      payload=PROTECT(Rf_duplicate(elt));
+      payload = PROTECT(Rf_duplicate(elt));
     }
 
     if (named) {
-      R_xlen_t len=XLENGTH(payload);
-      const int *pidx=INTEGER(payload);
-      SEXP nm=PROTECT(Rf_allocVector(STRSXP, len));
-      for (R_xlen_t k=0; k < len; k++) {
-        int j=pidx[k];
+      R_xlen_t len = XLENGTH(payload);
+      const int* pidx = INTEGER(payload);
+      SEXP nm = PROTECT(Rf_allocVector(STRSXP, len));
+      for (R_xlen_t k = 0; k < len; k++) {
+        int j = pidx[k];
         /* Bounds guard: STRING_ELT() does no range checking, so an invalid ID
          * would read past the end of `names_src`. Callers pass IDs straight
          * from the C core, which are always in range; NA mirrors what the R
@@ -2761,19 +3039,29 @@ SEXP Rx_igraph_vs_list(SEXP idx_list, SEXP names_src, SEXP env, SEXP graph_id) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_init_vector_class(DllInfo *dll) {
-  Rx_igraph_altrep_from_class=R_make_altreal_class("igraph_from", "base", dll);
-  Rx_igraph_altrep_to_class=R_make_altreal_class("igraph_to", "base", dll);
+void Rx_igraph_init_vector_class(DllInfo* dll) {
+  Rx_igraph_altrep_from_class =
+    R_make_altreal_class("igraph_from", "base", dll);
+  Rx_igraph_altrep_to_class = R_make_altreal_class("igraph_to", "base", dll);
 
-  R_set_altrep_Length_method(Rx_igraph_altrep_from_class, Rx_igraph_altrep_length);
-  R_set_altvec_Dataptr_method(Rx_igraph_altrep_from_class, Rx_igraph_altrep_from);
+  R_set_altrep_Length_method(
+    Rx_igraph_altrep_from_class,
+    Rx_igraph_altrep_length
+  );
+  R_set_altvec_Dataptr_method(
+    Rx_igraph_altrep_from_class,
+    Rx_igraph_altrep_from
+  );
 
-  R_set_altrep_Length_method(Rx_igraph_altrep_to_class, Rx_igraph_altrep_length);
+  R_set_altrep_Length_method(
+    Rx_igraph_altrep_to_class,
+    Rx_igraph_altrep_length
+  );
   R_set_altvec_Dataptr_method(Rx_igraph_altrep_to_class, Rx_igraph_altrep_to);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_init_handlers(DllInfo *dll) {
+void Rx_igraph_init_handlers(DllInfo* dll) {
   igraph_rng_R_install();
 
   igraph_set_fatal_handler(Rx_igraph_fatal_handler);
@@ -2804,11 +3092,16 @@ SEXP R_igraph_finalizer(void) {
     return R_NilValue;
   }
 
-  SEXP l4 = PROTECT(Rf_install(".igraph.progress")); px++;
-  SEXP l5 = PROTECT(Rf_ScalarReal(0.0)); px++;
-  SEXP l6 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar("")))); px += 2;
-  SEXP l7 = PROTECT(Rf_ScalarLogical(1)); px++;
-  SEXP l8 = PROTECT(Rf_lang4(l4, l5, l6, l7)); px++;
+  SEXP l4 = PROTECT(Rf_install(".igraph.progress"));
+  px++;
+  SEXP l5 = PROTECT(Rf_ScalarReal(0.0));
+  px++;
+  SEXP l6 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(""))));
+  px += 2;
+  SEXP l7 = PROTECT(Rf_ScalarLogical(1));
+  px++;
+  SEXP l8 = PROTECT(Rf_lang4(l4, l5, l6, l7));
+  px++;
   Rf_eval(l8, rho);
   UNPROTECT(px);
   return R_NilValue;
@@ -2819,73 +3112,73 @@ SEXP R_igraph_finalizer(void) {
  *****************************************************/
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_to_SEXP(const igraph_vector_t *v) {
+SEXP Ry_igraph_vector_to_SEXP(const igraph_vector_t* v) {
   SEXP result;
 
-  PROTECT(result=NEW_NUMERIC(igraph_vector_size(v)));
+  PROTECT(result = NEW_NUMERIC(igraph_vector_size(v)));
   igraph_vector_copy_to(v, REAL(result));
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_int_to_SEXP(const igraph_vector_int_t *v) {
+SEXP Ry_igraph_vector_int_to_SEXP(const igraph_vector_int_t* v) {
   SEXP result;
-  igraph_integer_t i, n=igraph_vector_int_size(v);
+  igraph_integer_t i, n = igraph_vector_int_size(v);
 
-  PROTECT(result=NEW_NUMERIC(n));
-  for (i=0; i<n; i++) {
-    REAL(result)[i]=(double)VECTOR(*v)[i];
+  PROTECT(result = NEW_NUMERIC(n));
+  for (i = 0; i < n; i++) {
+    REAL(result)[i] = (double)VECTOR(*v)[i];
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_to_SEXPp1(const igraph_vector_t *v) {
+SEXP Ry_igraph_vector_to_SEXPp1(const igraph_vector_t* v) {
   SEXP result;
-  igraph_integer_t n=igraph_vector_size(v);
+  igraph_integer_t n = igraph_vector_size(v);
 
-  PROTECT(result=NEW_NUMERIC(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    REAL(result)[i]=VECTOR(*v)[i]+1;
+  PROTECT(result = NEW_NUMERIC(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    REAL(result)[i] = VECTOR(*v)[i] + 1;
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_int_to_SEXPp1(const igraph_vector_int_t *v) {
+SEXP Ry_igraph_vector_int_to_SEXPp1(const igraph_vector_int_t* v) {
   SEXP result;
-  igraph_integer_t n=igraph_vector_int_size(v);
+  igraph_integer_t n = igraph_vector_int_size(v);
 
-  PROTECT(result=NEW_NUMERIC(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    REAL(result)[i]=(double)VECTOR(*v)[i]+1;
+  PROTECT(result = NEW_NUMERIC(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    REAL(result)[i] = (double)VECTOR(*v)[i] + 1;
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_0orvector_to_SEXP(const igraph_vector_t *v) {
+SEXP Ry_igraph_0orvector_to_SEXP(const igraph_vector_t* v) {
   SEXP result;
   if (v) {
-    PROTECT(result=Ry_igraph_vector_to_SEXP(v));
+    PROTECT(result = Ry_igraph_vector_to_SEXP(v));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orvector_int_to_SEXP(const igraph_vector_int_t *v) {
+SEXP Rx_igraph_0orvector_int_to_SEXP(const igraph_vector_int_t* v) {
   SEXP result;
   if (v) {
-    PROTECT(result=Ry_igraph_vector_int_to_SEXP(v));
+    PROTECT(result = Ry_igraph_vector_int_to_SEXP(v));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
@@ -2893,40 +3186,40 @@ SEXP Rx_igraph_0orvector_int_to_SEXP(const igraph_vector_int_t *v) {
 
 /* The same, plus destroy */
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orvector_int_to_SEXP_d(igraph_vector_int_t *v) {
+SEXP Rx_igraph_0orvector_int_to_SEXP_d(igraph_vector_int_t* v) {
   SEXP result;
   if (v) {
-    PROTECT(result=Ry_igraph_vector_int_to_SEXP(v));
+    PROTECT(result = Ry_igraph_vector_int_to_SEXP(v));
     igraph_vector_int_destroy(v);
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orvector_int_to_SEXPp1(const igraph_vector_int_t *v) {
+SEXP Rx_igraph_0orvector_int_to_SEXPp1(const igraph_vector_int_t* v) {
   SEXP result;
   if (v) {
-    PROTECT(result=Ry_igraph_vector_int_to_SEXPp1(v));
+    PROTECT(result = Ry_igraph_vector_int_to_SEXPp1(v));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_bool_to_SEXP(const igraph_vector_bool_t *v) {
+SEXP Ry_igraph_vector_bool_to_SEXP(const igraph_vector_bool_t* v) {
   SEXP result;
-  igraph_integer_t  n=igraph_vector_bool_size(v);
+  igraph_integer_t n = igraph_vector_bool_size(v);
 
-  PROTECT(result=NEW_LOGICAL(n));
-  if (sizeof(igraph_bool_t)==sizeof(LOGICAL(result)[0])) {
+  PROTECT(result = NEW_LOGICAL(n));
+  if (sizeof(igraph_bool_t) == sizeof(LOGICAL(result)[0])) {
     igraph_vector_bool_copy_to(v, LOGICAL(result));
   } else {
-    for (igraph_integer_t i=0; i<n; i++) {
+    for (igraph_integer_t i = 0; i < n; i++) {
       LOGICAL(result)[i] = VECTOR(*v)[i];
     }
   }
@@ -2936,12 +3229,12 @@ SEXP Ry_igraph_vector_bool_to_SEXP(const igraph_vector_bool_t *v) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orvector_bool_to_SEXP(const igraph_vector_bool_t *v) {
+SEXP Rx_igraph_0orvector_bool_to_SEXP(const igraph_vector_bool_t* v) {
   SEXP result;
   if (v) {
-    PROTECT(result=Ry_igraph_vector_bool_to_SEXP(v));
+    PROTECT(result = Ry_igraph_vector_bool_to_SEXP(v));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
@@ -2949,28 +3242,28 @@ SEXP Rx_igraph_0orvector_bool_to_SEXP(const igraph_vector_bool_t *v) {
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 SEXP Rx_igraph_vector_complex_to_SEXP(const igraph_vector_complex_t* v) {
-  igraph_integer_t n=igraph_vector_complex_size(v);
+  igraph_integer_t n = igraph_vector_complex_size(v);
   SEXP result;
-  PROTECT(result=NEW_COMPLEX(n));
-  igraph_vector_complex_copy_to(v, (igraph_complex_t*) COMPLEX(result));
+  PROTECT(result = NEW_COMPLEX(n));
+  igraph_vector_complex_copy_to(v, (igraph_complex_t*)COMPLEX(result));
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_0orvector_complex_to_SEXP(const igraph_vector_complex_t *v) {
+SEXP Ry_igraph_0orvector_complex_to_SEXP(const igraph_vector_complex_t* v) {
   SEXP result;
   if (v) {
-    PROTECT(result=Rx_igraph_vector_complex_to_SEXP(v));
+    PROTECT(result = Rx_igraph_vector_complex_to_SEXP(v));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_matrix_to_SEXP(const igraph_matrix_t *m) {
+SEXP Ry_igraph_matrix_to_SEXP(const igraph_matrix_t* m) {
   SEXP result, dim;
   const igraph_integer_t nrow = igraph_matrix_nrow(m);
   const igraph_integer_t ncol = igraph_matrix_ncol(m);
@@ -2978,17 +3271,24 @@ SEXP Ry_igraph_matrix_to_SEXP(const igraph_matrix_t *m) {
   /* Assuming that this function is called in a context where
    * igraph_error() does not return. */
   if (nrow > INT_MAX || ncol > INT_MAX) {
-    igraph_errorf("igraph returned a matrix of size %" IGRAPH_PRId " by %" IGRAPH_PRId ". "
-                  "R does not support matrices with more than %d rows or columns.",
-                  __FILE__, __LINE__, IGRAPH_FAILURE,
-                  nrow, ncol, INT_MAX);
+    igraph_errorf(
+      "igraph returned a matrix of size %" IGRAPH_PRId " by %" IGRAPH_PRId
+      ". "
+      "R does not support matrices with more than %d rows or columns.",
+      __FILE__,
+      __LINE__,
+      IGRAPH_FAILURE,
+      nrow,
+      ncol,
+      INT_MAX
+    );
   }
 
-  PROTECT(result=NEW_NUMERIC(igraph_matrix_size(m)));
+  PROTECT(result = NEW_NUMERIC(igraph_matrix_size(m)));
   igraph_matrix_copy_to(m, REAL(result));
-  PROTECT(dim=NEW_INTEGER(2));
-  INTEGER(dim)[0] = (int) nrow;
-  INTEGER(dim)[1] = (int) ncol;
+  PROTECT(dim = NEW_INTEGER(2));
+  INTEGER(dim)[0] = (int)nrow;
+  INTEGER(dim)[1] = (int)ncol;
   SET_DIM(result, dim);
 
   UNPROTECT(2);
@@ -2996,7 +3296,7 @@ SEXP Ry_igraph_matrix_to_SEXP(const igraph_matrix_t *m) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0ormatrix_to_SEXP(const igraph_matrix_t *m) {
+SEXP Rx_igraph_0ormatrix_to_SEXP(const igraph_matrix_t* m) {
   if (!m) {
     return R_NilValue;
   }
@@ -3004,7 +3304,7 @@ SEXP Rx_igraph_0ormatrix_to_SEXP(const igraph_matrix_t *m) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_matrix_int_to_SEXP(const igraph_matrix_int_t *m) {
+SEXP Ry_igraph_matrix_int_to_SEXP(const igraph_matrix_int_t* m) {
   SEXP result, dim;
   const igraph_integer_t n = igraph_matrix_int_size(m);
   const igraph_integer_t nrow = igraph_matrix_int_nrow(m);
@@ -3013,19 +3313,27 @@ SEXP Ry_igraph_matrix_int_to_SEXP(const igraph_matrix_int_t *m) {
   /* Assuming that this function is called in a context where
    * igraph_error() does not return. */
   if (nrow > INT_MAX || ncol > INT_MAX) {
-    igraph_errorf("igraph returned an integer matrix of size %" IGRAPH_PRId " by %" IGRAPH_PRId ". "
-                  "R does not support matrices with more than %d rows or columns.",
-                  __FILE__, __LINE__, IGRAPH_FAILURE,
-                  nrow, ncol, INT_MAX);
+    igraph_errorf(
+      "igraph returned an integer matrix of size %" IGRAPH_PRId
+      " by %" IGRAPH_PRId
+      ". "
+      "R does not support matrices with more than %d rows or columns.",
+      __FILE__,
+      __LINE__,
+      IGRAPH_FAILURE,
+      nrow,
+      ncol,
+      INT_MAX
+    );
   }
 
-  PROTECT(result=NEW_NUMERIC(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    REAL(result)[i]=(double)VECTOR(m->data)[i];
+  PROTECT(result = NEW_NUMERIC(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    REAL(result)[i] = (double)VECTOR(m->data)[i];
   }
-  PROTECT(dim=NEW_INTEGER(2));
-  INTEGER(dim)[0] = (int) nrow;
-  INTEGER(dim)[1] = (int) ncol;
+  PROTECT(dim = NEW_INTEGER(2));
+  INTEGER(dim)[0] = (int)nrow;
+  INTEGER(dim)[1] = (int)ncol;
   SET_DIM(result, dim);
 
   UNPROTECT(2);
@@ -3033,7 +3341,7 @@ SEXP Ry_igraph_matrix_int_to_SEXP(const igraph_matrix_int_t *m) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0ormatrix_int_to_SEXP(const igraph_matrix_int_t *m) {
+SEXP Rx_igraph_0ormatrix_int_to_SEXP(const igraph_matrix_int_t* m) {
   if (!m) {
     return R_NilValue;
   }
@@ -3041,7 +3349,7 @@ SEXP Rx_igraph_0ormatrix_int_to_SEXP(const igraph_matrix_int_t *m) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_matrix_complex_to_SEXP(const igraph_matrix_complex_t *m) {
+SEXP Rx_igraph_matrix_complex_to_SEXP(const igraph_matrix_complex_t* m) {
   SEXP result, dim;
   const igraph_integer_t nrow = igraph_matrix_complex_nrow(m);
   const igraph_integer_t ncol = igraph_matrix_complex_ncol(m);
@@ -3049,43 +3357,52 @@ SEXP Rx_igraph_matrix_complex_to_SEXP(const igraph_matrix_complex_t *m) {
   /* Assuming that this function is called in a context where
    * igraph_error() does not return. */
   if (nrow > INT_MAX || ncol > INT_MAX) {
-    igraph_errorf("igraph returned a complex matrix of size %" IGRAPH_PRId " by %" IGRAPH_PRId ". "
-                  "R does not support matrices with more than %d rows or columns.",
-                  __FILE__, __LINE__, IGRAPH_FAILURE,
-                  nrow, ncol, INT_MAX);
+    igraph_errorf(
+      "igraph returned a complex matrix of size %" IGRAPH_PRId
+      " by %" IGRAPH_PRId
+      ". "
+      "R does not support matrices with more than %d rows or columns.",
+      __FILE__,
+      __LINE__,
+      IGRAPH_FAILURE,
+      nrow,
+      ncol,
+      INT_MAX
+    );
   }
 
-  PROTECT(result=NEW_COMPLEX(igraph_matrix_complex_size(m)));
-  igraph_matrix_complex_copy_to(m, (igraph_complex_t*) COMPLEX(result));
-  PROTECT(dim=NEW_INTEGER(2));
-  INTEGER(dim)[0] = (int) nrow;
-  INTEGER(dim)[1] = (int) ncol;
+  PROTECT(result = NEW_COMPLEX(igraph_matrix_complex_size(m)));
+  igraph_matrix_complex_copy_to(m, (igraph_complex_t*)COMPLEX(result));
+  PROTECT(dim = NEW_INTEGER(2));
+  INTEGER(dim)[0] = (int)nrow;
+  INTEGER(dim)[1] = (int)ncol;
   SET_DIM(result, dim);
   UNPROTECT(2);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_0ormatrix_complex_to_SEXP(const igraph_matrix_complex_t *m) {
+SEXP Ry_igraph_0ormatrix_complex_to_SEXP(const igraph_matrix_complex_t* m) {
   SEXP result;
   if (m) {
-    PROTECT(result=Rx_igraph_matrix_complex_to_SEXP(m));
+    PROTECT(result = Rx_igraph_matrix_complex_to_SEXP(m));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
   UNPROTECT(1);
   return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_strvector_to_SEXP(const igraph_strvector_t *m) {
-  SEXP result;;
-  const char *str;
+SEXP Rx_igraph_strvector_to_SEXP(const igraph_strvector_t* m) {
+  SEXP result;
+  ;
+  const char* str;
   igraph_integer_t len;
 
-  len=igraph_strvector_size(m);
-  PROTECT(result=NEW_CHARACTER(len));
-  for (igraph_integer_t i=0; i<len; i++) {
+  len = igraph_strvector_size(m);
+  PROTECT(result = NEW_CHARACTER(len));
+  for (igraph_integer_t i = 0; i < len; i++) {
     str = igraph_strvector_get(m, i);
     SET_STRING_ELT(result, i, Rf_mkChar(str));
   }
@@ -3102,7 +3419,7 @@ SEXP Rx_igraph_graph_env(SEXP graph) {
 /* HELPER: internal C; must use IGRAPH_CHECK */
 static void free_graph(SEXP xp) {
   Rx_igraph_status_handler("Free graph external pointer.\n", NULL);
-  igraph_t *graph = (igraph_t*)(R_ExternalPtrAddr(xp));
+  igraph_t* graph = (igraph_t*)(R_ExternalPtrAddr(xp));
   igraph_destroy(graph);
   IGRAPH_FREE(graph);
 }
@@ -3111,13 +3428,15 @@ static void free_graph(SEXP xp) {
 void Rx_igraph_set_pointer(SEXP result, const igraph_t* graph) {
   int px = 0;
 
-  igraph_t *pgraph = IGRAPH_CALLOC(1, igraph_t);
+  igraph_t* pgraph = IGRAPH_CALLOC(1, igraph_t);
   *pgraph = *graph;
 
   Rx_igraph_status_handler("Make graph external pointer.\n", NULL);
 
-  SEXP l1 = PROTECT(Rf_install("igraph")); px++;
-  SEXP l2 = PROTECT(R_MakeExternalPtr(pgraph, R_NilValue, R_NilValue)); px++;
+  SEXP l1 = PROTECT(Rf_install("igraph"));
+  px++;
+  SEXP l2 = PROTECT(R_MakeExternalPtr(pgraph, R_NilValue, R_NilValue));
+  px++;
   Rf_defineVar(l1, l2, Rx_igraph_graph_env(result));
   R_RegisterCFinalizerEx(l2, free_graph, TRUE);
 
@@ -3125,7 +3444,7 @@ void Rx_igraph_set_pointer(SEXP result, const igraph_t* graph) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static igraph_error_t restore_pointer(SEXP graph, igraph_t *g) {
+static igraph_error_t restore_pointer(SEXP graph, igraph_t* g) {
   igraph_integer_t no_of_nodes = REAL(VECTOR_ELT(graph, igraph_t_idx_n))[0];
   igraph_bool_t directed = LOGICAL(VECTOR_ELT(graph, igraph_t_idx_directed))[0];
 
@@ -3140,12 +3459,12 @@ static igraph_error_t restore_pointer(SEXP graph, igraph_t *g) {
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &to);
 
   igraph_vector_int_t edges;
-  igraph_integer_t no_of_edges=igraph_vector_int_size(&from);
-  IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, no_of_edges*2);
+  igraph_integer_t no_of_edges = igraph_vector_int_size(&from);
+  IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, no_of_edges * 2);
 
   for (igraph_integer_t i = 0; i < no_of_edges; ++i) {
-    VECTOR(edges)[2*i] = VECTOR(from)[i];
-    VECTOR(edges)[2*i+1] = VECTOR(to)[i];
+    VECTOR(edges)[2 * i] = VECTOR(from)[i];
+    VECTOR(edges)[2 * i + 1] = VECTOR(to)[i];
   }
 
   IGRAPH_CHECK(igraph_empty(g, no_of_nodes, directed));
@@ -3160,8 +3479,9 @@ static igraph_error_t restore_pointer(SEXP graph, igraph_t *g) {
   return IGRAPH_SUCCESS;
 }
 
-/* HELPER: returns void so it cannot propagate an error code; uses IGRAPH_R_CHECK
- * and is only reached from top-level .Call contexts (via Rx_igraph_get_pointer) */
+/* HELPER: returns void so it cannot propagate an error code; uses
+ * IGRAPH_R_CHECK and is only reached from top-level .Call contexts (via
+ * Rx_igraph_get_pointer) */
 void Rx_igraph_restore_pointer(SEXP graph) {
   igraph_t g;
   IGRAPH_R_CHECK(restore_pointer(graph, &g));
@@ -3169,83 +3489,120 @@ void Rx_igraph_restore_pointer(SEXP graph) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_t *Rx_igraph_get_pointer(SEXP graph) {
-  if (Rf_xlength(graph) != igraph_t_idx_max || !Rf_isEnvironment(Rx_igraph_graph_env(graph))) {
+igraph_t* Rx_igraph_get_pointer(SEXP graph) {
+  if (Rf_xlength(graph) != igraph_t_idx_max ||
+      !Rf_isEnvironment(Rx_igraph_graph_env(graph))) {
     if (Rf_xlength(graph) == 11) {
-      Rf_error("This graph was created by igraph < 0.2.\n  Upgrading this format is not supported, sorry.");
+      Rf_error(
+        "This graph was created by igraph < 0.2.\n  Upgrading this format is "
+        "not supported, sorry."
+      );
     }
-    Rf_error("This graph was created by a now unsupported old igraph version.\n  Call upgrade_graph() before using igraph functions on that object.");
+    Rf_error(
+      "This graph was created by a now unsupported old igraph version.\n  Call "
+      "upgrade_graph() before using igraph functions on that object."
+    );
   }
 
 #if R_VERSION >= R_Version(4, 6, 0)
-  SEXP xp=R_getVarEx(Rf_install("igraph"), Rx_igraph_graph_env(graph), TRUE, R_NilValue);
+  SEXP xp = R_getVarEx(
+    Rf_install("igraph"),
+    Rx_igraph_graph_env(graph),
+    TRUE,
+    R_NilValue
+  );
   if (xp == R_NilValue) {
     Rx_igraph_restore_pointer(graph);
-    xp=R_getVarEx(Rf_install("igraph"), Rx_igraph_graph_env(graph), TRUE, R_NilValue);
+    xp = R_getVarEx(
+      Rf_install("igraph"),
+      Rx_igraph_graph_env(graph),
+      TRUE,
+      R_NilValue
+    );
   }
 #else
-  SEXP xp=Rf_findVar(Rf_install("igraph"), Rx_igraph_graph_env(graph));
+  SEXP xp = Rf_findVar(Rf_install("igraph"), Rx_igraph_graph_env(graph));
   if (xp == R_UnboundValue || xp == R_NilValue) {
     Rx_igraph_restore_pointer(graph);
-    xp=Rf_findVar(Rf_install("igraph"), Rx_igraph_graph_env(graph));
+    xp = Rf_findVar(Rf_install("igraph"), Rx_igraph_graph_env(graph));
   }
 #endif
 
-  igraph_t *pgraph=(igraph_t*)(R_ExternalPtrAddr(xp));
+  igraph_t* pgraph = (igraph_t*)(R_ExternalPtrAddr(xp));
 
   if (!pgraph) {
     Rx_igraph_restore_pointer(graph);
 #if R_VERSION >= R_Version(4, 6, 0)
-    xp=R_getVarEx(Rf_install("igraph"), Rx_igraph_graph_env(graph), TRUE, R_NilValue);
+    xp = R_getVarEx(
+      Rf_install("igraph"),
+      Rx_igraph_graph_env(graph),
+      TRUE,
+      R_NilValue
+    );
 #else
-    xp=Rf_findVar(Rf_install("igraph"), Rx_igraph_graph_env(graph));
+    xp = Rf_findVar(Rf_install("igraph"), Rx_igraph_graph_env(graph));
 #endif
-    pgraph=(igraph_t*)(R_ExternalPtrAddr(xp));
+    pgraph = (igraph_t*)(R_ExternalPtrAddr(xp));
   }
 
   return pgraph;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_set_n(SEXP rgraph, const igraph_t *graph) {
+void Rx_igraph_set_n(SEXP rgraph, const igraph_t* graph) {
   SET_VECTOR_ELT(rgraph, igraph_t_idx_n, NEW_NUMERIC(1));
-  REAL(VECTOR_ELT(rgraph, igraph_t_idx_n))[0]=igraph_vcount(graph);
+  REAL(VECTOR_ELT(rgraph, igraph_t_idx_n))[0] = igraph_vcount(graph);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_set_directed(SEXP rgraph, const igraph_t *graph) {
+void Rx_igraph_set_directed(SEXP rgraph, const igraph_t* graph) {
   SET_VECTOR_ELT(rgraph, igraph_t_idx_directed, NEW_LOGICAL(1));
-  LOGICAL(VECTOR_ELT(rgraph, igraph_t_idx_directed))[0]=graph->directed;
+  LOGICAL(VECTOR_ELT(rgraph, igraph_t_idx_directed))[0] = graph->directed;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_set_from(SEXP rgraph, const igraph_t *graph) {
-  SET_VECTOR_ELT(rgraph, igraph_t_idx_from, R_new_altrep(Rx_igraph_altrep_from_class, Rx_igraph_graph_env(rgraph), R_NilValue));
+void Rx_igraph_set_from(SEXP rgraph, const igraph_t* graph) {
+  SET_VECTOR_ELT(
+    rgraph,
+    igraph_t_idx_from,
+    R_new_altrep(
+      Rx_igraph_altrep_from_class,
+      Rx_igraph_graph_env(rgraph),
+      R_NilValue
+    )
+  );
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 void Rx_igraph_get_from(SEXP graph, igraph_vector_int_t* from) {
-  igraph_t *pgraph=Rx_igraph_get_pointer(graph);
+  igraph_t* pgraph = Rx_igraph_get_pointer(graph);
   *from = pgraph->from;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rx_igraph_set_to(SEXP rgraph, const igraph_t *graph) {
-  SET_VECTOR_ELT(rgraph, igraph_t_idx_to, R_new_altrep(Rx_igraph_altrep_to_class, Rx_igraph_graph_env(rgraph), R_NilValue));
+void Rx_igraph_set_to(SEXP rgraph, const igraph_t* graph) {
+  SET_VECTOR_ELT(
+    rgraph,
+    igraph_t_idx_to,
+    R_new_altrep(
+      Rx_igraph_altrep_to_class,
+      Rx_igraph_graph_env(rgraph),
+      R_NilValue
+    )
+  );
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 void Rx_igraph_get_to(SEXP graph, igraph_vector_int_t* to) {
-  igraph_t *pgraph=Rx_igraph_get_pointer(graph);
+  igraph_t* pgraph = Rx_igraph_get_pointer(graph);
   *to = pgraph->to;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_to_SEXP(const igraph_t *graph) {
-
+SEXP Ry_igraph_to_SEXP(const igraph_t* graph) {
   SEXP result;
 
-  PROTECT(result=NEW_LIST(igraph_t_idx_max));
+  PROTECT(result = NEW_LIST(igraph_t_idx_max));
   Rx_igraph_set_n(result, graph);
   Rx_igraph_set_directed(result, graph);
 
@@ -3267,13 +3624,13 @@ SEXP Ry_igraph_to_SEXP(const igraph_t *graph) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_vector_list_to_SEXP(const igraph_vector_list_t *list) {
+SEXP Rx_igraph_vector_list_to_SEXP(const igraph_vector_list_t* list) {
   SEXP result;
-  igraph_integer_t n=igraph_vector_list_size(list);
+  igraph_integer_t n = igraph_vector_list_size(list);
 
-  PROTECT(result=NEW_LIST(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    igraph_vector_t *v=igraph_vector_list_get_ptr(list, i);
+  PROTECT(result = NEW_LIST(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    igraph_vector_t* v = igraph_vector_list_get_ptr(list, i);
     SET_VECTOR_ELT(result, i, Ry_igraph_vector_to_SEXP(v));
   }
 
@@ -3282,13 +3639,13 @@ SEXP Rx_igraph_vector_list_to_SEXP(const igraph_vector_list_t *list) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_int_list_to_SEXP(const igraph_vector_int_list_t *list) {
+SEXP Ry_igraph_vector_int_list_to_SEXP(const igraph_vector_int_list_t* list) {
   SEXP result;
-  igraph_integer_t n=igraph_vector_int_list_size(list);
+  igraph_integer_t n = igraph_vector_int_list_size(list);
 
-  PROTECT(result=NEW_LIST(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(list, i);
+  PROTECT(result = NEW_LIST(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(list, i);
     SET_VECTOR_ELT(result, i, Ry_igraph_vector_int_to_SEXP(v));
   }
 
@@ -3297,12 +3654,14 @@ SEXP Ry_igraph_vector_int_list_to_SEXP(const igraph_vector_int_list_t *list) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orvector_int_list_to_SEXP(const igraph_vector_int_list_t *list) {
+SEXP Rx_igraph_0orvector_int_list_to_SEXP(
+  const igraph_vector_int_list_t* list
+) {
   SEXP result;
   if (list) {
-    PROTECT(result=Ry_igraph_vector_int_list_to_SEXP(list));
+    PROTECT(result = Ry_igraph_vector_int_list_to_SEXP(list));
   } else {
-    PROTECT(result=R_NilValue);
+    PROTECT(result = R_NilValue);
   }
 
   UNPROTECT(1);
@@ -3310,17 +3669,17 @@ SEXP Rx_igraph_0orvector_int_list_to_SEXP(const igraph_vector_int_list_t *list) 
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_vector_int_list_to_SEXPp1(const igraph_vector_int_list_t *list) {
+SEXP Ry_igraph_vector_int_list_to_SEXPp1(const igraph_vector_int_list_t* list) {
   SEXP result;
-  igraph_integer_t n=igraph_vector_int_list_size(list);
+  igraph_integer_t n = igraph_vector_int_list_size(list);
 
-  PROTECT(result=NEW_LIST(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(list, i);
-    igraph_integer_t vn=igraph_vector_int_size(v);
+  PROTECT(result = NEW_LIST(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(list, i);
+    igraph_integer_t vn = igraph_vector_int_size(v);
     SEXP vs;
-    PROTECT(vs=NEW_NUMERIC(vn));
-    for (igraph_integer_t j=0; j<vn; j++) {
+    PROTECT(vs = NEW_NUMERIC(vn));
+    for (igraph_integer_t j = 0; j < vn; j++) {
       REAL(vs)[j] = (double)VECTOR(*v)[j] + 1;
     }
     SET_VECTOR_ELT(result, i, vs);
@@ -3332,13 +3691,13 @@ SEXP Ry_igraph_vector_int_list_to_SEXPp1(const igraph_vector_int_list_t *list) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_matrixlist_to_SEXP(const igraph_matrix_list_t *ptr) {
+SEXP Rx_igraph_matrixlist_to_SEXP(const igraph_matrix_list_t* ptr) {
   SEXP result;
-  igraph_integer_t n=igraph_matrix_list_size(ptr);
+  igraph_integer_t n = igraph_matrix_list_size(ptr);
 
-  PROTECT(result=NEW_LIST(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    igraph_matrix_t *v=VECTOR(*ptr) + i;
+  PROTECT(result = NEW_LIST(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    igraph_matrix_t* v = VECTOR(*ptr) + i;
     SET_VECTOR_ELT(result, i, Ry_igraph_matrix_to_SEXP(v));
   }
 
@@ -3347,13 +3706,13 @@ SEXP Rx_igraph_matrixlist_to_SEXP(const igraph_matrix_list_t *ptr) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_graphlist_to_SEXP(const igraph_graph_list_t *list) {
+SEXP Ry_igraph_graphlist_to_SEXP(const igraph_graph_list_t* list) {
   SEXP result;
-  igraph_integer_t n=igraph_graph_list_size(list);
+  igraph_integer_t n = igraph_graph_list_size(list);
 
-  PROTECT(result=NEW_LIST(n));
-  for (igraph_integer_t i=0; i<n; i++) {
-    igraph_t *g=igraph_graph_list_get_ptr(list, i);
+  PROTECT(result = NEW_LIST(n));
+  for (igraph_integer_t i = 0; i < n; i++) {
+    igraph_t* g = igraph_graph_list_get_ptr(list, i);
     SET_VECTOR_ELT(result, i, Ry_igraph_to_SEXP(g));
   }
   UNPROTECT(1);
@@ -3362,12 +3721,15 @@ SEXP Ry_igraph_graphlist_to_SEXP(const igraph_graph_list_t *list) {
 
 /* Convert SEXP list of graphs to igraph_vector_ptr_t */
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_graph_ptr_list(SEXP graphlist, igraph_vector_ptr_t *ptr,
-                                          igraph_t **storage) {
+igraph_error_t Rz_SEXP_to_graph_ptr_list(
+  SEXP graphlist,
+  igraph_vector_ptr_t* ptr,
+  igraph_t** storage
+) {
   igraph_integer_t n = Rf_xlength(graphlist);
 
   /* Allocate storage for the graphs */
-  *storage = (igraph_t*) R_alloc(n, sizeof(igraph_t));
+  *storage = (igraph_t*)R_alloc(n, sizeof(igraph_t));
 
   /* Initialize the vector_ptr */
   IGRAPH_CHECK(igraph_vector_ptr_init(ptr, n));
@@ -3384,13 +3746,13 @@ igraph_error_t Rz_SEXP_to_graph_ptr_list(SEXP graphlist, igraph_vector_ptr_t *pt
 
 /* Convert igraph_vector_ptr_t to SEXP list of graphs */
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_graph_ptr_list_to_SEXP(const igraph_vector_ptr_t *ptr) {
+SEXP Ry_igraph_graph_ptr_list_to_SEXP(const igraph_vector_ptr_t* ptr) {
   SEXP result;
   igraph_integer_t n = igraph_vector_ptr_size(ptr);
 
   PROTECT(result = NEW_LIST(n));
   for (igraph_integer_t i = 0; i < n; i++) {
-    igraph_t *g = (igraph_t*) VECTOR(*ptr)[i];
+    igraph_t* g = (igraph_t*)VECTOR(*ptr)[i];
     SET_VECTOR_ELT(result, i, Ry_igraph_to_SEXP(g));
   }
   UNPROTECT(1);
@@ -3398,17 +3760,17 @@ SEXP Ry_igraph_graph_ptr_list_to_SEXP(const igraph_vector_ptr_t *ptr) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_hrg_to_SEXP(const igraph_hrg_t *hrg) {
+SEXP Ry_igraph_hrg_to_SEXP(const igraph_hrg_t* hrg) {
   SEXP result, names;
 
-  PROTECT(result=NEW_LIST(5));
+  PROTECT(result = NEW_LIST(5));
   SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&hrg->left));
   SET_VECTOR_ELT(result, 1, Ry_igraph_vector_int_to_SEXP(&hrg->right));
   SET_VECTOR_ELT(result, 2, Ry_igraph_vector_to_SEXP(&hrg->prob));
   SET_VECTOR_ELT(result, 3, Ry_igraph_vector_int_to_SEXP(&hrg->edges));
   SET_VECTOR_ELT(result, 4, Ry_igraph_vector_int_to_SEXP(&hrg->vertices));
 
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(names = NEW_CHARACTER(5));
   SET_STRING_ELT(names, 0, Rf_mkChar("left"));
   SET_STRING_ELT(names, 1, Rf_mkChar("right"));
   SET_STRING_ELT(names, 2, Rf_mkChar("prob"));
@@ -3421,7 +3783,7 @@ SEXP Ry_igraph_hrg_to_SEXP(const igraph_hrg_t *hrg) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_hrg_copy(SEXP shrg, igraph_hrg_t *hrg) {
+igraph_error_t Rz_SEXP_to_hrg_copy(SEXP shrg, igraph_hrg_t* hrg) {
   IGRAPH_CHECK(Rz_SEXP_to_vector_int_copy(VECTOR_ELT(shrg, 0), &hrg->left));
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &hrg->left);
 
@@ -3443,17 +3805,17 @@ igraph_error_t Rz_SEXP_to_hrg_copy(SEXP shrg, igraph_hrg_t *hrg) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_plfit_result_to_SEXP(const igraph_plfit_result_t *plfit) {
+SEXP Ry_igraph_plfit_result_to_SEXP(const igraph_plfit_result_t* plfit) {
   SEXP result, names;
 
-  PROTECT(result=NEW_LIST(5));
+  PROTECT(result = NEW_LIST(5));
   SET_VECTOR_ELT(result, 0, Rf_ScalarLogical(plfit->continuous));
   SET_VECTOR_ELT(result, 1, Rf_ScalarReal(plfit->alpha));
   SET_VECTOR_ELT(result, 2, Rf_ScalarReal(plfit->xmin));
   SET_VECTOR_ELT(result, 3, Rf_ScalarReal(plfit->L));
   SET_VECTOR_ELT(result, 4, Rf_ScalarReal(plfit->D));
 
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(names = NEW_CHARACTER(5));
   SET_STRING_ELT(names, 0, Rf_mkChar("continuous"));
   SET_STRING_ELT(names, 1, Rf_mkChar("alpha"));
   SET_STRING_ELT(names, 2, Rf_mkChar("xmin"));
@@ -3466,17 +3828,17 @@ SEXP Ry_igraph_plfit_result_to_SEXP(const igraph_plfit_result_t *plfit) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_maxflow_stats_to_SEXP(const igraph_maxflow_stats_t *st) {
+SEXP Ry_igraph_maxflow_stats_to_SEXP(const igraph_maxflow_stats_t* st) {
   SEXP result, names;
 
-  PROTECT(result=NEW_LIST(5));
+  PROTECT(result = NEW_LIST(5));
   SET_VECTOR_ELT(result, 0, Rf_ScalarInteger(st->nopush));
   SET_VECTOR_ELT(result, 1, Rf_ScalarInteger(st->norelabel));
   SET_VECTOR_ELT(result, 2, Rf_ScalarInteger(st->nogap));
   SET_VECTOR_ELT(result, 3, Rf_ScalarInteger(st->nogapnodes));
   SET_VECTOR_ELT(result, 4, Rf_ScalarInteger(st->nobfs));
 
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(names = NEW_CHARACTER(5));
   SET_STRING_ELT(names, 0, Rf_mkChar("nopush"));
   SET_STRING_ELT(names, 1, Rf_mkChar("norelabel"));
   SET_STRING_ELT(names, 2, Rf_mkChar("nogap"));
@@ -3490,13 +3852,13 @@ SEXP Ry_igraph_maxflow_stats_to_SEXP(const igraph_maxflow_stats_t *st) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_arpack_unpack_complex(SEXP vectors, SEXP values, SEXP nev) {
-                                        /* Declarations */
+  /* Declarations */
   igraph_matrix_t c_vectors;
   igraph_matrix_t c_values;
   igraph_integer_t c_nev;
 
   SEXP r_result, r_names;
-                                        /* Convert input */
+  /* Convert input */
   if (0 != Rz_SEXP_to_igraph_matrix_copy(vectors, &c_vectors)) {
     igraph_error("", __FILE__, __LINE__, IGRAPH_ENOMEM);
   }
@@ -3505,17 +3867,17 @@ SEXP Rx_igraph_arpack_unpack_complex(SEXP vectors, SEXP values, SEXP nev) {
     igraph_error("", __FILE__, __LINE__, IGRAPH_ENOMEM);
   }
   IGRAPH_FINALLY_PV(igraph_matrix_destroy, &c_values);
-  c_nev=REAL(nev)[0];
-                                        /* Call igraph */
+  c_nev = REAL(nev)[0];
+  /* Call igraph */
   IGRAPH_R_CHECK(igraph_arpack_unpack_complex(&c_vectors, &c_values, c_nev));
 
-                                        /* Convert output */
-  PROTECT(r_result=NEW_LIST(2));
-  PROTECT(r_names=NEW_CHARACTER(2));
-  PROTECT(vectors=Ry_igraph_matrix_to_SEXP(&c_vectors));
+  /* Convert output */
+  PROTECT(r_result = NEW_LIST(2));
+  PROTECT(r_names = NEW_CHARACTER(2));
+  PROTECT(vectors = Ry_igraph_matrix_to_SEXP(&c_vectors));
   igraph_matrix_destroy(&c_vectors);
   IGRAPH_FINALLY_CLEAN(1);
-  PROTECT(values=Ry_igraph_matrix_to_SEXP(&c_values));
+  PROTECT(values = Ry_igraph_matrix_to_SEXP(&c_values));
   igraph_matrix_destroy(&c_values);
   IGRAPH_FINALLY_CLEAN(1);
   SET_VECTOR_ELT(r_result, 0, vectors);
@@ -3526,25 +3888,25 @@ SEXP Rx_igraph_arpack_unpack_complex(SEXP vectors, SEXP values, SEXP nev) {
   UNPROTECT(3);
 
   UNPROTECT(1);
-  return(r_result);
+  return (r_result);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_sirlist_to_SEXP(const igraph_vector_ptr_t *sl) {
+SEXP Ry_igraph_sirlist_to_SEXP(const igraph_vector_ptr_t* sl) {
   SEXP result, names;
-  igraph_integer_t n=igraph_vector_ptr_size(sl);
-  PROTECT(result=NEW_LIST(n));
+  igraph_integer_t n = igraph_vector_ptr_size(sl);
+  PROTECT(result = NEW_LIST(n));
 
-  PROTECT(names=NEW_CHARACTER(4));
+  PROTECT(names = NEW_CHARACTER(4));
   SET_STRING_ELT(names, 0, Rf_mkChar("times"));
   SET_STRING_ELT(names, 1, Rf_mkChar("NS"));
   SET_STRING_ELT(names, 2, Rf_mkChar("NI"));
   SET_STRING_ELT(names, 3, Rf_mkChar("NR"));
 
-  for (igraph_integer_t i=0; i<n; i++) {
+  for (igraph_integer_t i = 0; i < n; i++) {
     SEXP tmp;
-    const igraph_sir_t *sir=VECTOR(*sl)[i];
-    PROTECT(tmp=NEW_LIST(4));
+    const igraph_sir_t* sir = VECTOR(*sl)[i];
+    PROTECT(tmp = NEW_LIST(4));
     SET_VECTOR_ELT(tmp, 0, Ry_igraph_vector_to_SEXP(&sir->times));
     SET_VECTOR_ELT(tmp, 1, Ry_igraph_vector_int_to_SEXP(&sir->no_s));
     SET_VECTOR_ELT(tmp, 2, Ry_igraph_vector_int_to_SEXP(&sir->no_i));
@@ -3559,11 +3921,13 @@ SEXP Ry_igraph_sirlist_to_SEXP(const igraph_vector_ptr_t *sl) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Ry_igraph_sirlist_destroy(igraph_vector_ptr_t *sl) {
-  igraph_integer_t n=igraph_vector_ptr_size(sl);
-  for (igraph_integer_t i=0; i<n; i++) {
-    igraph_sir_t *sir=VECTOR(*sl)[i];
-    if (sir == NULL) continue;
+void Ry_igraph_sirlist_destroy(igraph_vector_ptr_t* sl) {
+  igraph_integer_t n = igraph_vector_ptr_size(sl);
+  for (igraph_integer_t i = 0; i < n; i++) {
+    igraph_sir_t* sir = VECTOR(*sl)[i];
+    if (sir == NULL) {
+      continue;
+    }
     igraph_vector_destroy(&sir->times);
     igraph_vector_int_destroy(&sir->no_s);
     igraph_vector_int_destroy(&sir->no_i);
@@ -3574,15 +3938,15 @@ void Ry_igraph_sirlist_destroy(igraph_vector_ptr_t *sl) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_sparsemat_to_SEXP_triplet(const igraph_sparsemat_t *sp) {
+SEXP Ry_igraph_sparsemat_to_SEXP_triplet(const igraph_sparsemat_t* sp) {
   SEXP res, names;
-  int nz=igraph_sparsemat_nonzero_storage(sp);
+  int nz = igraph_sparsemat_nonzero_storage(sp);
 
-  PROTECT(res=NEW_LIST(5));
+  PROTECT(res = NEW_LIST(5));
   SET_VECTOR_ELT(res, 0, Rf_ScalarString(Rf_mkChar("triplet")));
   SET_VECTOR_ELT(res, 1, NEW_INTEGER(2));
-  INTEGER(VECTOR_ELT(res, 1))[0] = (int) igraph_sparsemat_nrow(sp);
-  INTEGER(VECTOR_ELT(res, 1))[1] = (int) igraph_sparsemat_ncol(sp);
+  INTEGER(VECTOR_ELT(res, 1))[0] = (int)igraph_sparsemat_nrow(sp);
+  INTEGER(VECTOR_ELT(res, 1))[1] = (int)igraph_sparsemat_ncol(sp);
   SET_VECTOR_ELT(res, 2, NEW_NUMERIC(nz));
   SET_VECTOR_ELT(res, 3, NEW_NUMERIC(nz));
   SET_VECTOR_ELT(res, 4, NEW_NUMERIC(nz));
@@ -3609,7 +3973,7 @@ SEXP Ry_igraph_sparsemat_to_SEXP_triplet(const igraph_sparsemat_t *sp) {
     IGRAPH_FINALLY_CLEAN(3);
   }
 
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(names = NEW_CHARACTER(5));
   SET_STRING_ELT(names, 0, Rf_mkChar("type"));
   SET_STRING_ELT(names, 1, Rf_mkChar("dim"));
   SET_STRING_ELT(names, 2, Rf_mkChar("p"));
@@ -3623,18 +3987,18 @@ SEXP Ry_igraph_sparsemat_to_SEXP_triplet(const igraph_sparsemat_t *sp) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_sparsemat_to_SEXP_cc(const igraph_sparsemat_t *sp) {
+SEXP Ry_igraph_sparsemat_to_SEXP_cc(const igraph_sparsemat_t* sp) {
   SEXP res, names;
-  int nz=igraph_sparsemat_nonzero_storage(sp);
-  int m=(int) igraph_sparsemat_nrow(sp);
-  int n=(int) igraph_sparsemat_ncol(sp);
+  int nz = igraph_sparsemat_nonzero_storage(sp);
+  int m = (int)igraph_sparsemat_nrow(sp);
+  int n = (int)igraph_sparsemat_ncol(sp);
 
-  PROTECT(res=NEW_LIST(5));
+  PROTECT(res = NEW_LIST(5));
   SET_VECTOR_ELT(res, 0, Rf_ScalarString(Rf_mkChar("cc")));
   SET_VECTOR_ELT(res, 1, NEW_INTEGER(2));
   INTEGER(VECTOR_ELT(res, 1))[0] = m;
   INTEGER(VECTOR_ELT(res, 1))[1] = n;
-  SET_VECTOR_ELT(res, 2, NEW_INTEGER(n+1));
+  SET_VECTOR_ELT(res, 2, NEW_INTEGER(n + 1));
   SET_VECTOR_ELT(res, 3, NEW_INTEGER(nz));
   SET_VECTOR_ELT(res, 4, NEW_NUMERIC(nz));
   if (nz > 0) {
@@ -3646,7 +4010,7 @@ SEXP Ry_igraph_sparsemat_to_SEXP_cc(const igraph_sparsemat_t *sp) {
     igraph_sparsemat_getelements_sorted(sp, &i, &p, &x);
   }
 
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(names = NEW_CHARACTER(5));
   SET_STRING_ELT(names, 0, Rf_mkChar("type"));
   SET_STRING_ELT(names, 1, Rf_mkChar("dim"));
   SET_STRING_ELT(names, 2, Rf_mkChar("p"));
@@ -3660,7 +4024,7 @@ SEXP Ry_igraph_sparsemat_to_SEXP_cc(const igraph_sparsemat_t *sp) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_sparsemat_to_SEXP(const igraph_sparsemat_t *sp) {
+SEXP Ry_igraph_sparsemat_to_SEXP(const igraph_sparsemat_t* sp) {
   if (igraph_sparsemat_is_triplet(sp)) {
     return Ry_igraph_sparsemat_to_SEXP_triplet(sp);
   } else {
@@ -3669,7 +4033,7 @@ SEXP Ry_igraph_sparsemat_to_SEXP(const igraph_sparsemat_t *sp) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orsparsemat_to_SEXP(const igraph_sparsemat_t *sp) {
+SEXP Rx_igraph_0orsparsemat_to_SEXP(const igraph_sparsemat_t* sp) {
   if (!sp) {
     return R_NilValue;
   } else {
@@ -3678,9 +4042,10 @@ SEXP Rx_igraph_0orsparsemat_to_SEXP(const igraph_sparsemat_t *sp) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_sparsemat(SEXP sm, igraph_sparsemat_t *sp) {
+void Rz_SEXP_to_sparsemat(SEXP sm, igraph_sparsemat_t* sp) {
   /* sm is expected to be a dgCMatrix from the Matrix package
-   * with slots: i (row indices), p (column pointers), x (values), Dim (dimensions)
+   * with slots: i (row indices), p (column pointers), x (values), Dim
+   * (dimensions)
    */
 
   SEXP i_slot = GET_SLOT(sm, Rf_install("i"));
@@ -3692,8 +4057,8 @@ void Rz_SEXP_to_sparsemat(SEXP sm, igraph_sparsemat_t *sp) {
   igraph_integer_t ncol = INTEGER(dim_slot)[1];
   igraph_integer_t nzmax = Rf_xlength(x_slot);
 
-  int *p = INTEGER(p_slot);
-  int *i = INTEGER(i_slot);
+  int* p = INTEGER(p_slot);
+  int* i = INTEGER(i_slot);
 
   /* Initialize sparse matrix in triplet format */
   igraph_sparsemat_init(sp, nrow, ncol, nzmax);
@@ -3701,21 +4066,25 @@ void Rz_SEXP_to_sparsemat(SEXP sm, igraph_sparsemat_t *sp) {
   /* Convert from compressed column to triplet format */
   /* Handle both numeric and integer x values without coercion */
   if (TYPEOF(x_slot) == REALSXP) {
-    double *x = REAL(x_slot);
+    double* x = REAL(x_slot);
     for (igraph_integer_t col = 0; col < ncol; col++) {
       for (igraph_integer_t j = p[col]; j < p[col + 1]; j++) {
         igraph_sparsemat_entry(sp, i[j], col, x[j]);
       }
     }
   } else if (TYPEOF(x_slot) == INTSXP) {
-    int *x = INTEGER(x_slot);
+    int* x = INTEGER(x_slot);
     for (igraph_integer_t col = 0; col < ncol; col++) {
       for (igraph_integer_t j = p[col]; j < p[col + 1]; j++) {
         igraph_sparsemat_entry(sp, i[j], col, (double)x[j]);
       }
     }
   } else {
-    Rf_error("Invalid type for sparse matrix values: expected numeric or integer, got type %d", TYPEOF(x_slot));
+    Rf_error(
+      "Invalid type for sparse matrix values: expected numeric or integer, got "
+      "type %d",
+      TYPEOF(x_slot)
+    );
   }
 
   /* Compress the sparse matrix to column-compressed format */
@@ -3726,21 +4095,24 @@ void Rz_SEXP_to_sparsemat(SEXP sm, igraph_sparsemat_t *sp) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph_adjlist(SEXP vectorlist, igraph_adjlist_t *ptr) {
+igraph_error_t Rz_SEXP_to_igraph_adjlist(
+  SEXP vectorlist,
+  igraph_adjlist_t* ptr
+) {
   igraph_integer_t length = Rf_xlength(vectorlist);
 
   IGRAPH_CHECK(igraph_adjlist_init_empty(ptr, length));
   IGRAPH_FINALLY(igraph_adjlist_destroy, ptr);
 
-  for (igraph_integer_t i=0; i<length; i++) {
-    SEXP vec=VECTOR_ELT(vectorlist, i);
+  for (igraph_integer_t i = 0; i < length; i++) {
+    SEXP vec = VECTOR_ELT(vectorlist, i);
     igraph_integer_t n = Rf_xlength(vec);
-    double *svv=REAL(vec);
+    double* svv = REAL(vec);
 
-    igraph_vector_int_t *v=igraph_adjlist_get(ptr, i);
+    igraph_vector_int_t* v = igraph_adjlist_get(ptr, i);
     IGRAPH_CHECK(igraph_vector_int_resize(v, n));
 
-    for (igraph_integer_t j = 0; j<n; j++) {
+    for (igraph_integer_t j = 0; j < n; j++) {
       VECTOR(*v)[j] = (igraph_integer_t)svv[j];
     }
   }
@@ -3749,38 +4121,43 @@ igraph_error_t Rz_SEXP_to_igraph_adjlist(SEXP vectorlist, igraph_adjlist_t *ptr)
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Ry_igraph_SEXP_to_vector_list(SEXP vectorlist, igraph_vector_list_t *list) {
+void Ry_igraph_SEXP_to_vector_list(
+  SEXP vectorlist,
+  igraph_vector_list_t* list
+) {
   igraph_integer_t length = Rf_xlength(vectorlist);
-  igraph_vector_t *vecs;
+  igraph_vector_t* vecs;
 
-  vecs = (igraph_vector_t *) R_alloc((size_t) length, sizeof(igraph_vector_t));
-  list->stor_begin=vecs;
-  list->stor_end=list->stor_begin+length;
-  list->end=list->stor_end;
-  for (igraph_integer_t i=0; i<length; i++) {
-    igraph_vector_t *v=&vecs[i];
-    SEXP el=VECTOR_ELT(vectorlist, i);
+  vecs = (igraph_vector_t*)R_alloc((size_t)length, sizeof(igraph_vector_t));
+  list->stor_begin = vecs;
+  list->stor_end = list->stor_begin + length;
+  list->end = list->stor_end;
+  for (igraph_integer_t i = 0; i < length; i++) {
+    igraph_vector_t* v = &vecs[i];
+    SEXP el = VECTOR_ELT(vectorlist, i);
     igraph_vector_view(v, REAL(el), Rf_xlength(el));
   }
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Ry_igraph_SEXP_to_vector_int_list(SEXP vectorlist,
-                                    igraph_vector_int_list_t *list) {
+igraph_error_t Ry_igraph_SEXP_to_vector_int_list(
+  SEXP vectorlist,
+  igraph_vector_int_list_t* list
+) {
   igraph_integer_t length = Rf_xlength(vectorlist);
 
   IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(list, length);
 
-  for (igraph_integer_t i=0; i<length; i++) {
-    SEXP sv=VECTOR_ELT(vectorlist, i);
+  for (igraph_integer_t i = 0; i < length; i++) {
+    SEXP sv = VECTOR_ELT(vectorlist, i);
 
     igraph_integer_t n = Rf_xlength(sv);
-    double *svv=REAL(sv);
+    double* svv = REAL(sv);
 
-    igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(list, i);
+    igraph_vector_int_t* v = igraph_vector_int_list_get_ptr(list, i);
     IGRAPH_CHECK(igraph_vector_int_resize(v, n));
 
-    for (igraph_integer_t j = 0; j<n; j++) {
+    for (igraph_integer_t j = 0; j < n; j++) {
       VECTOR(*v)[j] = (igraph_integer_t)svv[j];
     }
   }
@@ -3789,40 +4166,43 @@ igraph_error_t Ry_igraph_SEXP_to_vector_int_list(SEXP vectorlist,
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Ry_igraph_SEXP_to_matrixlist(SEXP matrixlist, igraph_matrix_list_t *list) {
-  igraph_integer_t length=Rf_xlength(matrixlist);
-  igraph_matrix_t *vecs;
+void Ry_igraph_SEXP_to_matrixlist(SEXP matrixlist, igraph_matrix_list_t* list) {
+  igraph_integer_t length = Rf_xlength(matrixlist);
+  igraph_matrix_t* vecs;
 
-  vecs = (igraph_matrix_t *) R_alloc((size_t) length, sizeof(igraph_matrix_t));
-  list->stor_begin=vecs;
-  list->stor_end=list->stor_begin+length;
-  list->end=list->stor_end;
-  for (igraph_integer_t i=0; i<length; i++) {
-    igraph_matrix_t *v=&vecs[i];
-    SEXP el=VECTOR_ELT(matrixlist, i);
-    SEXP dim=GET_DIM(el);
+  vecs = (igraph_matrix_t*)R_alloc((size_t)length, sizeof(igraph_matrix_t));
+  list->stor_begin = vecs;
+  list->stor_end = list->stor_begin + length;
+  list->end = list->stor_end;
+  for (igraph_integer_t i = 0; i < length; i++) {
+    igraph_matrix_t* v = &vecs[i];
+    SEXP el = VECTOR_ELT(matrixlist, i);
+    SEXP dim = GET_DIM(el);
     igraph_matrix_view(v, REAL(el), INTEGER(dim)[0], INTEGER(dim)[1]);
   }
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_SEXP_to_strvector(SEXP rval, igraph_strvector_t *sv) {
+igraph_error_t Rx_igraph_SEXP_to_strvector(SEXP rval, igraph_strvector_t* sv) {
   const igraph_integer_t length = Rf_xlength(rval);
-  sv->stor_begin=(char**) R_alloc((size_t) length, sizeof(char*));
-  sv->stor_end=sv->stor_begin+length;
-  sv->end=sv->stor_end;
-  for (igraph_integer_t i=0; i<length; i++) {
-    sv->stor_begin[i]=(char*) CHAR(STRING_ELT(rval, i));
+  sv->stor_begin = (char**)R_alloc((size_t)length, sizeof(char*));
+  sv->stor_end = sv->stor_begin + length;
+  sv->end = sv->stor_end;
+  for (igraph_integer_t i = 0; i < length; i++) {
+    sv->stor_begin[i] = (char*)CHAR(STRING_ELT(rval, i));
   }
 
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_SEXP_to_strvector_copy(SEXP rval, igraph_strvector_t *sv) {
+igraph_error_t Rx_igraph_SEXP_to_strvector_copy(
+  SEXP rval,
+  igraph_strvector_t* sv
+) {
   const igraph_integer_t length = Rf_xlength(rval);
   IGRAPH_STRVECTOR_INIT_FINALLY(sv, length);
-  for (igraph_integer_t i=0; i<length; i++) {
+  for (igraph_integer_t i = 0; i < length; i++) {
     IGRAPH_CHECK(igraph_strvector_set(sv, i, CHAR(STRING_ELT(rval, i))));
   }
   IGRAPH_FINALLY_CLEAN(1);
@@ -3830,136 +4210,157 @@ igraph_error_t Rx_igraph_SEXP_to_strvector_copy(SEXP rval, igraph_strvector_t *s
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_vector(SEXP sv, igraph_vector_t *v) {
-  v->stor_begin=REAL(sv);
-  v->stor_end=v->stor_begin + Rf_xlength(sv);
-  v->end=v->stor_end;
+void Rz_SEXP_to_vector(SEXP sv, igraph_vector_t* v) {
+  v->stor_begin = REAL(sv);
+  v->stor_end = v->stor_begin + Rf_xlength(sv);
+  v->end = v->stor_end;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_vector_copy(SEXP sv, igraph_vector_t *v) {
+igraph_error_t Rz_SEXP_to_vector_copy(SEXP sv, igraph_vector_t* v) {
   return igraph_vector_init_array(v, REAL(sv), Rf_xlength(sv));
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_vector_bool(SEXP sv, igraph_vector_bool_t *v) {
-  v->stor_begin=LOGICAL(sv);
-  v->stor_end=v->stor_begin + Rf_xlength(sv);
-  v->end=v->stor_end;
+void Rz_SEXP_to_vector_bool(SEXP sv, igraph_vector_bool_t* v) {
+  v->stor_begin = LOGICAL(sv);
+  v->stor_end = v->stor_begin + Rf_xlength(sv);
+  v->end = v->stor_end;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_vector_bool_copy(SEXP sv, igraph_vector_bool_t *v) {
-  igraph_integer_t  n = Rf_xlength(sv);
-  int *svv=LOGICAL(sv);
+igraph_error_t Rz_SEXP_to_vector_bool_copy(SEXP sv, igraph_vector_bool_t* v) {
+  igraph_integer_t n = Rf_xlength(sv);
+  int* svv = LOGICAL(sv);
   IGRAPH_CHECK(igraph_vector_bool_init(v, n));
-  for (igraph_integer_t i=0; i<n; i++) {
+  for (igraph_integer_t i = 0; i < n; i++) {
     VECTOR(*v)[i] = svv[i];
   }
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_vector_int_copy(SEXP sv, igraph_vector_int_t *v) {
+igraph_error_t Rz_SEXP_to_vector_int_copy(SEXP sv, igraph_vector_int_t* v) {
   igraph_integer_t n = Rf_xlength(sv);
 
   /* Handle both numeric and integer inputs without coercion */
   if (TYPEOF(sv) == REALSXP) {
-    double *svv = REAL(sv);
+    double* svv = REAL(sv);
     IGRAPH_CHECK(igraph_vector_int_init(v, n));
     for (igraph_integer_t i = 0; i < n; i++) {
-      VECTOR(*v)[i] = (igraph_integer_t) svv[i];
+      VECTOR(*v)[i] = (igraph_integer_t)svv[i];
       if (VECTOR(*v)[i] != svv[i]) {
         igraph_vector_int_destroy(v);
-        IGRAPH_ERRORF("The value %.17g is not representable as an integer.", IGRAPH_EINVAL, svv[i]);
+        IGRAPH_ERRORF(
+          "The value %.17g is not representable as an integer.",
+          IGRAPH_EINVAL,
+          svv[i]
+        );
       }
     }
   } else if (TYPEOF(sv) == INTSXP) {
-    int *svv = INTEGER(sv);
+    int* svv = INTEGER(sv);
     IGRAPH_CHECK(igraph_vector_int_init(v, n));
     for (igraph_integer_t i = 0; i < n; i++) {
-      VECTOR(*v)[i] = (igraph_integer_t) svv[i];
+      VECTOR(*v)[i] = (igraph_integer_t)svv[i];
     }
   } else {
-    IGRAPH_ERRORF("Expected numeric or integer vector, got type %d", IGRAPH_EINVAL, TYPEOF(sv));
+    IGRAPH_ERRORF(
+      "Expected numeric or integer vector, got type %d",
+      IGRAPH_EINVAL,
+      TYPEOF(sv)
+    );
   }
 
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_matrix(SEXP pakl, igraph_matrix_t *akl) {
+void Rz_SEXP_to_matrix(SEXP pakl, igraph_matrix_t* akl) {
   Rz_SEXP_to_vector(pakl, &akl->data);
-  akl->nrow=INTEGER(GET_DIM(pakl))[0];
-  akl->ncol=INTEGER(GET_DIM(pakl))[1];
+  akl->nrow = INTEGER(GET_DIM(pakl))[0];
+  akl->ncol = INTEGER(GET_DIM(pakl))[1];
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_matrix_int(SEXP pakl, igraph_matrix_int_t *akl) {
+igraph_error_t Rz_SEXP_to_matrix_int(SEXP pakl, igraph_matrix_int_t* akl) {
   IGRAPH_CHECK(Rz_SEXP_to_vector_int_copy(pakl, &akl->data));
-  akl->nrow=INTEGER(GET_DIM(pakl))[0];
-  akl->ncol=INTEGER(GET_DIM(pakl))[1];
+  akl->nrow = INTEGER(GET_DIM(pakl))[0];
+  akl->ncol = INTEGER(GET_DIM(pakl))[1];
 
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph_matrix_copy(SEXP pakl, igraph_matrix_t *akl) {
-  IGRAPH_CHECK(igraph_vector_init_array(&akl->data, REAL(pakl), Rf_xlength(pakl)));
-  akl->nrow=INTEGER(GET_DIM(pakl))[0];
-  akl->ncol=INTEGER(GET_DIM(pakl))[1];
+igraph_error_t Rz_SEXP_to_igraph_matrix_copy(SEXP pakl, igraph_matrix_t* akl) {
+  IGRAPH_CHECK(
+    igraph_vector_init_array(&akl->data, REAL(pakl), Rf_xlength(pakl))
+  );
+  akl->nrow = INTEGER(GET_DIM(pakl))[0];
+  akl->ncol = INTEGER(GET_DIM(pakl))[1];
 
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_vector_complex(SEXP pv, igraph_vector_complex_t *v) {
-  v->stor_begin=(igraph_complex_t*) COMPLEX(pv);
-  v->stor_end=v->stor_begin + Rf_xlength(pv);
-  v->end=v->stor_end;
+void Rz_SEXP_to_vector_complex(SEXP pv, igraph_vector_complex_t* v) {
+  v->stor_begin = (igraph_complex_t*)COMPLEX(pv);
+  v->stor_end = v->stor_begin + Rf_xlength(pv);
+  v->end = v->stor_end;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_vector_complex_copy(SEXP pv, igraph_vector_complex_t *v) {
-  IGRAPH_CHECK(igraph_vector_complex_init_array(v, (igraph_complex_t*) COMPLEX(pv),
-                                                Rf_xlength(pv)));
+igraph_error_t Rz_SEXP_to_vector_complex_copy(
+  SEXP pv,
+  igraph_vector_complex_t* v
+) {
+  IGRAPH_CHECK(igraph_vector_complex_init_array(
+    v,
+    (igraph_complex_t*)COMPLEX(pv),
+    Rf_xlength(pv)
+  ));
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_matrix_complex(SEXP pakl, igraph_matrix_complex_t *akl) {
+void Rz_SEXP_to_matrix_complex(SEXP pakl, igraph_matrix_complex_t* akl) {
   Rz_SEXP_to_vector_complex(pakl, &akl->data);
-  akl->nrow=INTEGER(GET_DIM(pakl))[0];
-  akl->ncol=INTEGER(GET_DIM(pakl))[1];
+  akl->nrow = INTEGER(GET_DIM(pakl))[0];
+  akl->ncol = INTEGER(GET_DIM(pakl))[1];
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_matrix_complex_copy(SEXP pakl, igraph_matrix_complex_t *akl) {
-  IGRAPH_CHECK(igraph_vector_complex_init_array(&akl->data,
-                                                (igraph_complex_t*) COMPLEX(pakl),
-                                                Rf_xlength(pakl)));
-  akl->nrow=INTEGER(GET_DIM(pakl))[0];
-  akl->ncol=INTEGER(GET_DIM(pakl))[1];
+igraph_error_t Rz_SEXP_to_matrix_complex_copy(
+  SEXP pakl,
+  igraph_matrix_complex_t* akl
+) {
+  IGRAPH_CHECK(igraph_vector_complex_init_array(
+    &akl->data,
+    (igraph_complex_t*)COMPLEX(pakl),
+    Rf_xlength(pakl)
+  ));
+  akl->nrow = INTEGER(GET_DIM(pakl))[0];
+  akl->ncol = INTEGER(GET_DIM(pakl))[1];
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph(SEXP graph, igraph_t *res) {
+igraph_error_t Rz_SEXP_to_igraph(SEXP graph, igraph_t* res) {
   *res = *Rx_igraph_get_pointer(graph);
 
   /* attributes */
-  res->attr=VECTOR_ELT(graph, igraph_t_idx_attr);
+  res->attr = VECTOR_ELT(graph, igraph_t_idx_attr);
 
   return IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph_copy(SEXP graph, igraph_t *res) {
+igraph_error_t Rz_SEXP_to_igraph_copy(SEXP graph, igraph_t* res) {
   IGRAPH_CHECK(igraph_copy(res, Rx_igraph_get_pointer(graph)));
 
   /* attributes */
   /* FIXME: Why is this necessary? */
-  res->attr=VECTOR_ELT(graph, igraph_t_idx_attr);
+  res->attr = VECTOR_ELT(graph, igraph_t_idx_attr);
 
   return IGRAPH_SUCCESS;
 }
@@ -3969,8 +4370,12 @@ igraph_error_t Rz_SEXP_to_igraph_copy(SEXP graph, igraph_t *res) {
  */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph_vs(SEXP rit, igraph_t *graph, igraph_vs_t *it, igraph_vector_int_t *data) {
-
+igraph_error_t Rz_SEXP_to_igraph_vs(
+  SEXP rit,
+  igraph_t* graph,
+  igraph_vs_t* it,
+  igraph_vector_int_t* data
+) {
   IGRAPH_CHECK(Rz_SEXP_to_vector_int_copy(rit, data));
   IGRAPH_CHECK(igraph_vs_vector(it, data));
 
@@ -3982,8 +4387,12 @@ igraph_error_t Rz_SEXP_to_igraph_vs(SEXP rit, igraph_t *graph, igraph_vs_t *it, 
  */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph_es(SEXP rit, igraph_t *graph, igraph_es_t *it, igraph_vector_int_t *data) {
-
+igraph_error_t Rz_SEXP_to_igraph_es(
+  SEXP rit,
+  igraph_t* graph,
+  igraph_es_t* it,
+  igraph_vector_int_t* data
+) {
   IGRAPH_CHECK(Rz_SEXP_to_vector_int_copy(rit, data));
   IGRAPH_CHECK(igraph_es_vector(it, data));
 
@@ -3991,95 +4400,151 @@ igraph_error_t Rz_SEXP_to_igraph_es(SEXP rit, igraph_t *graph, igraph_es_t *it, 
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_igraph_layout_drl_options(SEXP in, igraph_layout_drl_options_t *opt) {
+void Rz_SEXP_to_igraph_layout_drl_options(
+  SEXP in,
+  igraph_layout_drl_options_t* opt
+) {
   opt->edge_cut = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "edge.cut")))[0];
-  opt->init_iterations   = (igraph_integer_t) REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.iterations")))[0];
-  opt->init_temperature  = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.temperature")))[0];
-  opt->init_attraction   = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.attraction")))[0];
-  opt->init_damping_mult = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.damping.mult")))[0];
-  opt->liquid_iterations   = (igraph_integer_t) REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.iterations")))[0];
-  opt->liquid_temperature  = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.temperature")))[0];
-  opt->liquid_attraction   = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.attraction")))[0];
-  opt->liquid_damping_mult = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.damping.mult")))[0];
-  opt->expansion_iterations   = (igraph_integer_t) REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.iterations")))[0];
-  opt->expansion_temperature  = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.temperature")))[0];
-  opt->expansion_attraction   = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.attraction")))[0];
-  opt->expansion_damping_mult = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.damping.mult")))[0];
-  opt->cooldown_iterations   = (igraph_integer_t) REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.iterations")))[0];
-  opt->cooldown_temperature  = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.temperature")))[0];
-  opt->cooldown_attraction   = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.attraction")))[0];
-  opt->cooldown_damping_mult = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.damping.mult")))[0];
-  opt->crunch_iterations   = (igraph_integer_t) REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.iterations")))[0];
-  opt->crunch_temperature  = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.temperature")))[0];
-  opt->crunch_attraction   = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.attraction")))[0];
-  opt->crunch_damping_mult = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.damping.mult")))[0];
-  opt->simmer_iterations   = (igraph_integer_t) REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.iterations")))[0];
-  opt->simmer_temperature  = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.temperature")))[0];
-  opt->simmer_attraction   = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.attraction")))[0];
-  opt->simmer_damping_mult = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.damping.mult")))[0];
+  opt->init_iterations = (igraph_integer_t)REAL(
+    AS_NUMERIC(Rx_igraph_getListElement(in, "init.iterations"))
+  )[0];
+  opt->init_temperature =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.temperature")))[0];
+  opt->init_attraction =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.attraction")))[0];
+  opt->init_damping_mult =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "init.damping.mult")))[0];
+  opt->liquid_iterations = (igraph_integer_t)REAL(
+    AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.iterations"))
+  )[0];
+  opt->liquid_temperature =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.temperature")))[0];
+  opt->liquid_attraction =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.attraction")))[0];
+  opt->liquid_damping_mult =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "liquid.damping.mult")))[0];
+  opt->expansion_iterations = (igraph_integer_t)REAL(
+    AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.iterations"))
+  )[0];
+  opt->expansion_temperature =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.temperature")))[0];
+  opt->expansion_attraction =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.attraction")))[0];
+  opt->expansion_damping_mult =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "expansion.damping.mult")))[0];
+  opt->cooldown_iterations = (igraph_integer_t)REAL(
+    AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.iterations"))
+  )[0];
+  opt->cooldown_temperature =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.temperature")))[0];
+  opt->cooldown_attraction =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.attraction")))[0];
+  opt->cooldown_damping_mult =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "cooldown.damping.mult")))[0];
+  opt->crunch_iterations = (igraph_integer_t)REAL(
+    AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.iterations"))
+  )[0];
+  opt->crunch_temperature =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.temperature")))[0];
+  opt->crunch_attraction =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.attraction")))[0];
+  opt->crunch_damping_mult =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "crunch.damping.mult")))[0];
+  opt->simmer_iterations = (igraph_integer_t)REAL(
+    AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.iterations"))
+  )[0];
+  opt->simmer_temperature =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.temperature")))[0];
+  opt->simmer_attraction =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.attraction")))[0];
+  opt->simmer_damping_mult =
+    REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "simmer.damping.mult")))[0];
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-void Rz_SEXP_to_igraph_arpack_options(SEXP in, igraph_arpack_options_t *opt) {
-  const char *tmpstr;
+void Rz_SEXP_to_igraph_arpack_options(SEXP in, igraph_arpack_options_t* opt) {
+  const char* tmpstr;
   igraph_arpack_options_init(opt);
-  opt -> bmat[0] = CHAR(STRING_ELT(AS_CHARACTER
-                                   (Rx_igraph_getListElement(in, "bmat")), 0))[0];
-  opt -> n = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "n")))[0];
-  tmpstr=CHAR(STRING_ELT(AS_CHARACTER(Rx_igraph_getListElement(in, "which")), 0));
-  opt -> which[0]=tmpstr[0]; opt -> which[1]=tmpstr[1];
-  opt -> nev = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "nev")))[0];
-  opt -> tol = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "tol")))[0];
-  opt -> ncv = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "ncv")))[0];
-  opt -> ldv = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "ldv")))[0];
-  opt -> ishift = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "ishift")))[0];
-  opt -> mxiter = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "maxiter")))[0];
-  opt -> nb = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "nb")))[0];
-  opt -> mode = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "mode")))[0];
-  opt -> start = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "start")))[0];
-  opt -> lworkl = 0;
-  opt -> sigma = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "sigma")))[0];
-  opt -> sigmai = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "sigmai")))[0];
-  opt -> info = opt -> start;
+  opt->bmat[0] =
+    CHAR(STRING_ELT(AS_CHARACTER(Rx_igraph_getListElement(in, "bmat")), 0))[0];
+  opt->n = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "n")))[0];
+  tmpstr =
+    CHAR(STRING_ELT(AS_CHARACTER(Rx_igraph_getListElement(in, "which")), 0));
+  opt->which[0] = tmpstr[0];
+  opt->which[1] = tmpstr[1];
+  opt->nev = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "nev")))[0];
+  opt->tol = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "tol")))[0];
+  opt->ncv = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "ncv")))[0];
+  opt->ldv = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "ldv")))[0];
+  opt->ishift = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "ishift")))[0];
+  opt->mxiter = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "maxiter")))[0];
+  opt->nb = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "nb")))[0];
+  opt->mode = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "mode")))[0];
+  opt->start = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "start")))[0];
+  opt->lworkl = 0;
+  opt->sigma = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "sigma")))[0];
+  opt->sigmai = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "sigmai")))[0];
+  opt->info = opt->start;
 
-  opt->iparam[0]=opt->ishift;
-  opt->iparam[2]=opt->mxiter;
-  opt->iparam[3]=opt->nb;
-  opt->iparam[6]=opt->mode;
+  opt->iparam[0] = opt->ishift;
+  opt->iparam[2] = opt->mxiter;
+  opt->iparam[3] = opt->nb;
+  opt->iparam[6] = opt->mode;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_arpack_options_to_SEXP(const igraph_arpack_options_t *opt) {
+SEXP Ry_igraph_arpack_options_to_SEXP(const igraph_arpack_options_t* opt) {
   SEXP result, names;
   char bmat[2], which[3];
 
-  bmat[0]=opt->bmat[0]; bmat[1]='\0';
-  which[0]=opt->which[0]; which[1]=opt->which[1]; which[2]='\0';
+  bmat[0] = opt->bmat[0];
+  bmat[1] = '\0';
+  which[0] = opt->which[0];
+  which[1] = opt->which[1];
+  which[2] = '\0';
 
   PROTECT(result = NEW_LIST(20));
   SET_VECTOR_ELT(result, 0, Rf_ScalarString(Rf_mkChar(bmat)));
-  SET_VECTOR_ELT(result, 1, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 1))[0]=opt->n;
+  SET_VECTOR_ELT(result, 1, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 1))[0] = opt->n;
   SET_VECTOR_ELT(result, 2, Rf_ScalarString(Rf_mkChar(which)));
-  SET_VECTOR_ELT(result, 3, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 3))[0]=opt->nev;
-  SET_VECTOR_ELT(result, 4, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 4))[0]=opt->tol;
-  SET_VECTOR_ELT(result, 5, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 5))[0]=opt->ncv;
-  SET_VECTOR_ELT(result, 6, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 6))[0]=opt->ldv;
-  SET_VECTOR_ELT(result, 7, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 7))[0]=opt->ishift;
-  SET_VECTOR_ELT(result, 8, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 8))[0]=opt->mxiter;
-  SET_VECTOR_ELT(result, 9, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 9))[0]=opt->nb;
-  SET_VECTOR_ELT(result, 10, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 10))[0]=opt->mode;
-  SET_VECTOR_ELT(result, 11, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 11))[0]=opt->start;
-  SET_VECTOR_ELT(result, 12, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 12))[0]=opt->sigma;
-  SET_VECTOR_ELT(result, 13, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 13))[0]=opt->sigmai;
+  SET_VECTOR_ELT(result, 3, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 3))[0] = opt->nev;
+  SET_VECTOR_ELT(result, 4, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 4))[0] = opt->tol;
+  SET_VECTOR_ELT(result, 5, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 5))[0] = opt->ncv;
+  SET_VECTOR_ELT(result, 6, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 6))[0] = opt->ldv;
+  SET_VECTOR_ELT(result, 7, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 7))[0] = opt->ishift;
+  SET_VECTOR_ELT(result, 8, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 8))[0] = opt->mxiter;
+  SET_VECTOR_ELT(result, 9, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 9))[0] = opt->nb;
+  SET_VECTOR_ELT(result, 10, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 10))[0] = opt->mode;
+  SET_VECTOR_ELT(result, 11, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 11))[0] = opt->start;
+  SET_VECTOR_ELT(result, 12, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 12))[0] = opt->sigma;
+  SET_VECTOR_ELT(result, 13, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 13))[0] = opt->sigmai;
 
-  SET_VECTOR_ELT(result, 14, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 14))[0]=opt->info;
-  SET_VECTOR_ELT(result, 15, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 15))[0]=opt->iparam[2];/* mxiter */
-  SET_VECTOR_ELT(result, 16, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 16))[0]=opt->iparam[4];/* nconv */
-  SET_VECTOR_ELT(result, 17, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 17))[0]=opt->iparam[8];/* numop */
-  SET_VECTOR_ELT(result, 18, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 18))[0]=opt->iparam[9];/* numopb */
-  SET_VECTOR_ELT(result, 19, NEW_INTEGER(1)); INTEGER(VECTOR_ELT(result, 19))[0]=opt->iparam[10];/* numreo */
+  SET_VECTOR_ELT(result, 14, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 14))[0] = opt->info;
+  SET_VECTOR_ELT(result, 15, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 15))[0] = opt->iparam[2]; /* mxiter */
+  SET_VECTOR_ELT(result, 16, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 16))[0] = opt->iparam[4]; /* nconv */
+  SET_VECTOR_ELT(result, 17, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 17))[0] = opt->iparam[8]; /* numop */
+  SET_VECTOR_ELT(result, 18, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 18))[0] = opt->iparam[9]; /* numopb */
+  SET_VECTOR_ELT(result, 19, NEW_INTEGER(1));
+  INTEGER(VECTOR_ELT(result, 19))[0] = opt->iparam[10]; /* numreo */
 
-  PROTECT(names=NEW_CHARACTER(20));
+  PROTECT(names = NEW_CHARACTER(20));
   SET_STRING_ELT(names, 0, Rf_mkChar("bmat"));
   SET_STRING_ELT(names, 1, Rf_mkChar("n"));
   SET_STRING_ELT(names, 2, Rf_mkChar("which"));
@@ -4107,54 +4572,59 @@ SEXP Ry_igraph_arpack_options_to_SEXP(const igraph_arpack_options_t *opt) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rz_SEXP_to_igraph_eigen_which(SEXP in, igraph_eigen_which_t *out) {
-  SEXP pos=PROTECT(AS_CHARACTER(Rx_igraph_getListElement(in, "pos")));
-  SEXP balance=PROTECT(AS_CHARACTER(Rx_igraph_getListElement(in, "balance")));
+igraph_error_t Rz_SEXP_to_igraph_eigen_which(
+  SEXP in,
+  igraph_eigen_which_t* out
+) {
+  SEXP pos = PROTECT(AS_CHARACTER(Rx_igraph_getListElement(in, "pos")));
+  SEXP balance = PROTECT(AS_CHARACTER(Rx_igraph_getListElement(in, "balance")));
 
   if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "lm")) {
-    out->pos=IGRAPH_EIGEN_LM;
+    out->pos = IGRAPH_EIGEN_LM;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "sm")) {
-    out->pos=IGRAPH_EIGEN_SM;
+    out->pos = IGRAPH_EIGEN_SM;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "la")) {
-    out->pos=IGRAPH_EIGEN_LA;
+    out->pos = IGRAPH_EIGEN_LA;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "sa")) {
-    out->pos=IGRAPH_EIGEN_SA;
+    out->pos = IGRAPH_EIGEN_SA;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "be")) {
-    out->pos=IGRAPH_EIGEN_BE;
+    out->pos = IGRAPH_EIGEN_BE;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "lr")) {
-    out->pos=IGRAPH_EIGEN_LR;
+    out->pos = IGRAPH_EIGEN_LR;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "sr")) {
-    out->pos=IGRAPH_EIGEN_SR;
+    out->pos = IGRAPH_EIGEN_SR;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "li")) {
-    out->pos=IGRAPH_EIGEN_LI;
+    out->pos = IGRAPH_EIGEN_LI;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "si")) {
-    out->pos=IGRAPH_EIGEN_SI;
+    out->pos = IGRAPH_EIGEN_SI;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "all")) {
-    out->pos=IGRAPH_EIGEN_ALL;
+    out->pos = IGRAPH_EIGEN_ALL;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "interval")) {
-    out->pos=IGRAPH_EIGEN_INTERVAL;
+    out->pos = IGRAPH_EIGEN_INTERVAL;
   } else if (!strcasecmp(CHAR(STRING_ELT(pos, 0)), "select")) {
-    out->pos=IGRAPH_EIGEN_SELECT;
+    out->pos = IGRAPH_EIGEN_SELECT;
   } else {
     UNPROTECT(2);
     IGRAPH_ERROR("Unknown eigenvalue position specification", IGRAPH_EINVAL);
   }
 
-  out->howmany=INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "howmany")))[0];
-  out->il=INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "il")))[0];
-  out->iu=INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "iu")))[0];
-  out->vl=REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "vl")))[0];
-  out->vu=REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "vu")))[0];
-  out->vestimate=INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "vestimate")))[0];
+  out->howmany =
+    INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "howmany")))[0];
+  out->il = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "il")))[0];
+  out->iu = INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "iu")))[0];
+  out->vl = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "vl")))[0];
+  out->vu = REAL(AS_NUMERIC(Rx_igraph_getListElement(in, "vu")))[0];
+  out->vestimate =
+    INTEGER(AS_INTEGER(Rx_igraph_getListElement(in, "vestimate")))[0];
 
   if (!strcasecmp(CHAR(STRING_ELT(balance, 0)), "none")) {
-    out->balance=IGRAPH_LAPACK_DGEEVX_BALANCE_NONE;
+    out->balance = IGRAPH_LAPACK_DGEEVX_BALANCE_NONE;
   } else if (!strcasecmp(CHAR(STRING_ELT(balance, 0)), "perm")) {
-    out->balance=IGRAPH_LAPACK_DGEEVX_BALANCE_PERM;
+    out->balance = IGRAPH_LAPACK_DGEEVX_BALANCE_PERM;
   } else if (!strcasecmp(CHAR(STRING_ELT(balance, 0)), "scale")) {
-    out->balance=IGRAPH_LAPACK_DGEEVX_BALANCE_SCALE;
+    out->balance = IGRAPH_LAPACK_DGEEVX_BALANCE_SCALE;
   } else if (!strcasecmp(CHAR(STRING_ELT(balance, 0)), "both")) {
-    out->balance=IGRAPH_LAPACK_DGEEVX_BALANCE_BOTH;
+    out->balance = IGRAPH_LAPACK_DGEEVX_BALANCE_BOTH;
   } else {
     UNPROTECT(2);
     IGRAPH_ERROR("Unknown balance specification", IGRAPH_EINVAL);
@@ -4165,15 +4635,20 @@ igraph_error_t Rz_SEXP_to_igraph_eigen_which(SEXP in, igraph_eigen_which_t *out)
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Ry_igraph_bliss_info_to_SEXP(const igraph_bliss_info_t *info) {
+SEXP Ry_igraph_bliss_info_to_SEXP(const igraph_bliss_info_t* info) {
   SEXP result, names;
 
-  PROTECT(result=NEW_LIST(6));
-  SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 0))[0]=info->nof_nodes;
-  SET_VECTOR_ELT(result, 1, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 1))[0]=info->nof_leaf_nodes;
-  SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 2))[0]=info->nof_bad_nodes;
-  SET_VECTOR_ELT(result, 3, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 3))[0]=info->nof_canupdates;
-  SET_VECTOR_ELT(result, 4, NEW_NUMERIC(1)); REAL(VECTOR_ELT(result, 4))[0]=info->max_level;
+  PROTECT(result = NEW_LIST(6));
+  SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 0))[0] = info->nof_nodes;
+  SET_VECTOR_ELT(result, 1, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 1))[0] = info->nof_leaf_nodes;
+  SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 2))[0] = info->nof_bad_nodes;
+  SET_VECTOR_ELT(result, 3, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 3))[0] = info->nof_canupdates;
+  SET_VECTOR_ELT(result, 4, NEW_NUMERIC(1));
+  REAL(VECTOR_ELT(result, 4))[0] = info->max_level;
   if (info->group_size) {
     SET_VECTOR_ELT(result, 5, NEW_CHARACTER(1));
     SET_STRING_ELT(VECTOR_ELT(result, 5), 0, Rf_mkChar(info->group_size));
@@ -4181,7 +4656,7 @@ SEXP Ry_igraph_bliss_info_to_SEXP(const igraph_bliss_info_t *info) {
     SET_VECTOR_ELT(result, 5, R_NilValue);
   }
 
-  PROTECT(names=NEW_CHARACTER(6));
+  PROTECT(names = NEW_CHARACTER(6));
   SET_STRING_ELT(names, 0, Rf_mkChar("nof_nodes"));
   SET_STRING_ELT(names, 1, Rf_mkChar("nof_leaf_nodes"));
   SET_STRING_ELT(names, 2, Rf_mkChar("nof_bad_nodes"));
@@ -4197,92 +4672,95 @@ SEXP Ry_igraph_bliss_info_to_SEXP(const igraph_bliss_info_t *info) {
 /*******************************************************************/
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_copy_from(SEXP graph)
-{
+SEXP Rx_igraph_copy_from(SEXP graph) {
   igraph_vector_int_t from;
   Rx_igraph_get_from(graph, &from);
   return Ry_igraph_vector_int_to_SEXP(&from);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_copy_to(SEXP graph)
-{
+SEXP Rx_igraph_copy_to(SEXP graph) {
   igraph_vector_int_t to;
   Rx_igraph_get_to(graph, &to);
   return Ry_igraph_vector_int_to_SEXP(&to);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_copy_env(SEXP graph)
-{
+SEXP Rx_igraph_copy_env(SEXP graph) {
   return Rf_duplicate(Rx_igraph_graph_env(graph));
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_mybracket2(SEXP graph, SEXP pidx1, SEXP pidx2) {
-  int idx1=INTEGER(pidx1)[0]-1;
-  int idx2=INTEGER(pidx2)[0]-1;
+  int idx1 = INTEGER(pidx1)[0] - 1;
+  int idx2 = INTEGER(pidx2)[0] - 1;
   return Rf_duplicate(VECTOR_ELT(VECTOR_ELT(graph, idx1), idx2));
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_mybracket2_names(SEXP graph, SEXP pidx1, SEXP pidx2) {
   SEXP result;
-  int idx1=INTEGER(pidx1)[0]-1;
-  int idx2=INTEGER(pidx2)[0]-1;
+  int idx1 = INTEGER(pidx1)[0] - 1;
+  int idx2 = INTEGER(pidx2)[0] - 1;
 
   SEXP names = GET_NAMES(VECTOR_ELT(VECTOR_ELT(graph, idx1), idx2));
   if (Rf_isNull(names)) {
     result = NEW_CHARACTER(0);
   } else {
-    result=Rf_duplicate(names);
+    result = Rf_duplicate(names);
   }
   return result;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_mybracket2_copy(SEXP graph, SEXP pidx1, SEXP pidx2) {
-  int idx1=INTEGER(pidx1)[0]-1;
-  int idx2=INTEGER(pidx2)[0]-1;
+  int idx1 = INTEGER(pidx1)[0] - 1;
+  int idx2 = INTEGER(pidx2)[0] - 1;
   return Rf_duplicate(VECTOR_ELT(VECTOR_ELT(graph, idx1), idx2));
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_mybracket2_set(SEXP graph, SEXP pidx1, SEXP pidx2,
-                             SEXP value) {
+SEXP Rx_igraph_mybracket2_set(SEXP graph, SEXP pidx1, SEXP pidx2, SEXP value) {
   SEXP newgraph;
-  int idx1=INTEGER(pidx1)[0]-1;
-  int idx2=INTEGER(pidx2)[0]-1;
-  PROTECT(newgraph=Rf_duplicate(graph));
+  int idx1 = INTEGER(pidx1)[0] - 1;
+  int idx2 = INTEGER(pidx2)[0] - 1;
+  PROTECT(newgraph = Rf_duplicate(graph));
   SET_VECTOR_ELT(VECTOR_ELT(newgraph, idx1), idx2, value);
   UNPROTECT(1);
   return newgraph;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_mybracket3_set(SEXP graph, SEXP pidx1, SEXP pidx2,
-                             SEXP pname, SEXP value) {
+SEXP Rx_igraph_mybracket3_set(
+  SEXP graph,
+  SEXP pidx1,
+  SEXP pidx2,
+  SEXP pname,
+  SEXP value
+) {
   SEXP newgraph;
-  int idx1=INTEGER(pidx1)[0]-1;
-  int idx2=INTEGER(pidx2)[0]-1;
-  const char *name=CHAR(STRING_ELT(pname, 0));
+  int idx1 = INTEGER(pidx1)[0] - 1;
+  int idx2 = INTEGER(pidx2)[0] - 1;
+  const char* name = CHAR(STRING_ELT(pname, 0));
   SEXP attrs, names;
   igraph_integer_t i, n;
 
-  PROTECT(newgraph=Rf_duplicate(graph));
-  attrs=VECTOR_ELT(VECTOR_ELT(newgraph, idx1), idx2);
-  names=PROTECT(Rf_getAttrib(attrs, R_NamesSymbol));
-  n=Rf_xlength(attrs);
+  PROTECT(newgraph = Rf_duplicate(graph));
+  attrs = VECTOR_ELT(VECTOR_ELT(newgraph, idx1), idx2);
+  names = PROTECT(Rf_getAttrib(attrs, R_NamesSymbol));
+  n = Rf_xlength(attrs);
 
-  for (i=0; i<n; i++) {
-    if (strcmp(CHAR(STRING_ELT(names, i)), name) == 0) { break; }
+  for (i = 0; i < n; i++) {
+    if (strcmp(CHAR(STRING_ELT(names, i)), name) == 0) {
+      break;
+    }
   }
-  if (i==n) {
+  if (i == n) {
     /* New attribute, append it */
     SEXP newattrs, newnames;
-    PROTECT(newattrs=NEW_LIST(n+1));
-    PROTECT(newnames=NEW_CHARACTER(n+1));
-    for (i=0; i<n; i++) {
+    PROTECT(newattrs = NEW_LIST(n + 1));
+    PROTECT(newnames = NEW_CHARACTER(n + 1));
+    for (i = 0; i < n; i++) {
       SET_VECTOR_ELT(newattrs, i, VECTOR_ELT(attrs, i));
       SET_STRING_ELT(newnames, i, STRING_ELT(names, i));
     }
@@ -4303,8 +4781,7 @@ SEXP Rx_igraph_mybracket3_set(SEXP graph, SEXP pidx1, SEXP pidx2,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_add_edges_manual(SEXP graph, SEXP edges) {
-
-  igraph_vector_int_t v;                    /* do NOT destroy! */
+  igraph_vector_int_t v; /* do NOT destroy! */
   igraph_t g;
   SEXP result;
 
@@ -4313,7 +4790,7 @@ SEXP Rx_igraph_add_edges_manual(SEXP graph, SEXP edges) {
   Rz_SEXP_to_igraph_copy(graph, &g);
   IGRAPH_FINALLY_PV(igraph_destroy, &g);
   IGRAPH_R_CHECK(igraph_add_edges(&g, &v, 0));
-  PROTECT(result=Ry_igraph_to_SEXP(&g));
+  PROTECT(result = Ry_igraph_to_SEXP(&g));
   igraph_vector_int_destroy(&v);
   IGRAPH_FINALLY_CLEAN(1);
   IGRAPH_I_DESTROY(&g);
@@ -4324,12 +4801,15 @@ SEXP Rx_igraph_add_edges_manual(SEXP graph, SEXP edges) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_diameter(SEXP graph, SEXP pdirected, SEXP punconnected,
-                       SEXP pweights) {
-
+SEXP Rx_igraph_diameter(
+  SEXP graph,
+  SEXP pdirected,
+  SEXP punconnected,
+  SEXP pweights
+) {
   igraph_t g;
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  igraph_bool_t unconnected=LOGICAL(punconnected)[0];
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  igraph_bool_t unconnected = LOGICAL(punconnected)[0];
   igraph_vector_t weights;
   igraph_real_t res;
   SEXP result;
@@ -4338,22 +4818,35 @@ SEXP Rx_igraph_diameter(SEXP graph, SEXP pdirected, SEXP punconnected,
   if (!Rf_isNull(pweights)) {
     Rz_SEXP_to_vector(pweights, &weights);
   }
-  IGRAPH_R_CHECK(igraph_diameter_dijkstra(&g, Rf_isNull(pweights) ? 0 : &weights, &res, 0, 0, 0, 0, directed, unconnected));
+  IGRAPH_R_CHECK(igraph_diameter_dijkstra(
+    &g,
+    Rf_isNull(pweights) ? 0 : &weights,
+    &res,
+    0,
+    0,
+    0,
+    0,
+    directed,
+    unconnected
+  ));
 
-  PROTECT(result=NEW_NUMERIC(1));
-  REAL(result)[0]=res;
+  PROTECT(result = NEW_NUMERIC(1));
+  REAL(result)[0] = res;
 
   UNPROTECT(1);
   return result;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_get_diameter(SEXP graph, SEXP pdirected, SEXP punconnected,
-                           SEXP pweights) {
-
+SEXP Rx_igraph_get_diameter(
+  SEXP graph,
+  SEXP pdirected,
+  SEXP punconnected,
+  SEXP pweights
+) {
   igraph_t g;
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  igraph_bool_t unconnected=LOGICAL(punconnected)[0];
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  igraph_bool_t unconnected = LOGICAL(punconnected)[0];
   igraph_vector_t weights;
   igraph_vector_int_t res;
   igraph_real_t dialen;
@@ -4364,9 +4857,19 @@ SEXP Rx_igraph_get_diameter(SEXP graph, SEXP pdirected, SEXP punconnected,
     Rz_SEXP_to_vector(pweights, &weights);
   }
   igraph_vector_int_init(&res, 0);
-  IGRAPH_R_CHECK(igraph_diameter_dijkstra(&g, Rf_isNull(pweights) ? 0 : &weights, &dialen, 0, 0, &res, 0, directed, unconnected));
+  IGRAPH_R_CHECK(igraph_diameter_dijkstra(
+    &g,
+    Rf_isNull(pweights) ? 0 : &weights,
+    &dialen,
+    0,
+    0,
+    &res,
+    0,
+    directed,
+    unconnected
+  ));
 
-  PROTECT(result=Ry_igraph_vector_int_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_vector_int_to_SEXP(&res));
   igraph_vector_int_destroy(&res);
 
   UNPROTECT(1);
@@ -4374,12 +4877,15 @@ SEXP Rx_igraph_get_diameter(SEXP graph, SEXP pdirected, SEXP punconnected,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_farthest_points(SEXP graph, SEXP pdirected, SEXP punconnected,
-                              SEXP pweights) {
-
+SEXP Rx_igraph_farthest_points(
+  SEXP graph,
+  SEXP pdirected,
+  SEXP punconnected,
+  SEXP pweights
+) {
   igraph_t g;
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  igraph_bool_t unconnected=LOGICAL(punconnected)[0];
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  igraph_bool_t unconnected = LOGICAL(punconnected)[0];
   igraph_vector_t weights;
   igraph_real_t len;
   igraph_integer_t from, to;
@@ -4389,15 +4895,25 @@ SEXP Rx_igraph_farthest_points(SEXP graph, SEXP pdirected, SEXP punconnected,
   if (!Rf_isNull(pweights)) {
     Rz_SEXP_to_vector(pweights, &weights);
   }
-  IGRAPH_R_CHECK(igraph_diameter_dijkstra(&g, Rf_isNull(pweights) ? 0 : &weights, &len, &from, &to, 0, 0, directed, unconnected));
+  IGRAPH_R_CHECK(igraph_diameter_dijkstra(
+    &g,
+    Rf_isNull(pweights) ? 0 : &weights,
+    &len,
+    &from,
+    &to,
+    0,
+    0,
+    directed,
+    unconnected
+  ));
 
-  PROTECT(result=NEW_NUMERIC(3));
+  PROTECT(result = NEW_NUMERIC(3));
   if (from < 0) {
-    REAL(result)[0]=REAL(result)[1]=REAL(result)[2]=NA_REAL;
+    REAL(result)[0] = REAL(result)[1] = REAL(result)[2] = NA_REAL;
   } else {
-    REAL(result)[0]=from;
-    REAL(result)[1]=to;
-    REAL(result)[2]=len;
+    REAL(result)[0] = from;
+    REAL(result)[1] = to;
+    REAL(result)[2] = len;
   }
 
   UNPROTECT(1);
@@ -4406,10 +4922,9 @@ SEXP Rx_igraph_farthest_points(SEXP graph, SEXP pdirected, SEXP punconnected,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_subcomponent(SEXP graph, SEXP pvertex, SEXP pmode) {
-
   igraph_t g;
-  igraph_real_t vertex=REAL(pvertex)[0];
-  igraph_neimode_t mode = (igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_real_t vertex = REAL(pvertex)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_vector_int_t res;
   SEXP result;
 
@@ -4417,35 +4932,42 @@ SEXP Rx_igraph_subcomponent(SEXP graph, SEXP pvertex, SEXP pmode) {
   igraph_vector_int_init(&res, 0);
   IGRAPH_R_CHECK(igraph_subcomponent(&g, &res, vertex, mode));
 
-  PROTECT(result=Ry_igraph_vector_int_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_vector_int_to_SEXP(&res));
   igraph_vector_int_destroy(&res);
 
   UNPROTECT(1);
   return result;
 }
 
-/* igraph_shortest_paths_johnson() does not have a 'mode' argument in C/igraph 0.9 and 0.10.
- * This function fills in this functionality. It should be removed when C/igraph is updated,
- * to version 0.11 where igraph_distances_johnson() does support 'mode'. */
+/* igraph_shortest_paths_johnson() does not have a 'mode' argument in C/igraph
+ * 0.9 and 0.10. This function fills in this functionality. It should be removed
+ * when C/igraph is updated, to version 0.11 where igraph_distances_johnson()
+ * does support 'mode'. */
 /* HELPER: internal C; must use IGRAPH_CHECK */
-static igraph_error_t distances_johnson(const igraph_t *graph,
-                             igraph_matrix_t *res,
-                             igraph_vs_t from, igraph_vs_t to,
-                             const igraph_vector_t *weights,
-                             igraph_neimode_t mode,
-                             igraph_bool_t negw /* should be set to true if there are negative weights */) {
-  if (! igraph_is_directed(graph)) {
+static igraph_error_t distances_johnson(
+  const igraph_t* graph,
+  igraph_matrix_t* res,
+  igraph_vs_t from,
+  igraph_vs_t to,
+  const igraph_vector_t* weights,
+  igraph_neimode_t mode,
+  igraph_bool_t negw /* should be set to true if there are negative weights */
+) {
+  if (!igraph_is_directed(graph)) {
     mode = IGRAPH_ALL;
   }
   if (mode == IGRAPH_ALL && negw) {
-    /* Reject undirected grahs with negative weights, just like igraph_shortest_paths_johnson() would. */
+    /* Reject undirected grahs with negative weights, just like
+     * igraph_shortest_paths_johnson() would. */
     IGRAPH_ERROR("Undirected graph with negative weight.", IGRAPH_ENEGLOOP);
   }
-  if (! negw) {
-    /* Fall back to Dijstra when there are no negative weights, just like igraph_shortest_paths_johnson() would. */
+  if (!negw) {
+    /* Fall back to Dijstra when there are no negative weights, just like
+     * igraph_shortest_paths_johnson() would. */
     return igraph_distances_dijkstra(graph, res, from, to, weights, mode);
   }
-  /* We simulate mode=IN by swapping to/from and transposing the result matrix. */
+  /* We simulate mode=IN by swapping to/from and transposing the result matrix.
+   */
   if (mode == IGRAPH_IN) {
     IGRAPH_CHECK(igraph_distances_johnson(graph, res, to, from, weights));
     IGRAPH_CHECK(igraph_matrix_transpose(res));
@@ -4456,33 +4978,37 @@ static igraph_error_t distances_johnson(const igraph_t *graph,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
-                             SEXP pmode, SEXP weights,
-                             SEXP palgo) {
-
+SEXP Rx_igraph_shortest_paths(
+  SEXP graph,
+  SEXP pvids,
+  SEXP pto,
+  SEXP pmode,
+  SEXP weights,
+  SEXP palgo
+) {
   igraph_t g;
   igraph_vs_t vs, to;
   igraph_vector_int_t vs_data, to_data;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
-  int algo = (int) REAL(palgo)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
+  int algo = (int)REAL(palgo)[0];
   igraph_matrix_t res;
-  igraph_vector_t w, *pw=&w;
-  igraph_bool_t negw=0;
+  igraph_vector_t w, *pw = &w;
+  igraph_bool_t negw = 0;
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_igraph_vs(pvids, &g, &vs, &vs_data);
   Rz_SEXP_to_igraph_vs(pto, &g, &to, &to_data);
   if (Rf_isNull(weights)) {
-    pw=0;
+    pw = 0;
   } else {
     Rz_SEXP_to_vector(weights, &w);
     negw = igraph_vector_size(&w) > 0 && igraph_vector_min(&w) < 0;
   }
   igraph_matrix_init(&res, 0, 0);
   switch (algo) {
-  case 0:                       /* automatic */
-    if (negw && mode != IGRAPH_ALL && Rf_xlength(pvids)>100) {
+  case 0: /* automatic */
+    if (negw && mode != IGRAPH_ALL && Rf_xlength(pvids) > 100) {
       IGRAPH_R_CHECK(distances_johnson(&g, &res, vs, to, pw, mode, negw));
     } else if (negw) {
       IGRAPH_R_CHECK(igraph_distances_bellman_ford(&g, &res, vs, to, pw, mode));
@@ -4491,23 +5017,31 @@ SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
       IGRAPH_R_CHECK(igraph_distances_dijkstra(&g, &res, vs, to, pw, mode));
     }
     break;
-  case 1:                       /* unweighted */
+  case 1: /* unweighted */
     IGRAPH_R_CHECK(igraph_distances(&g, &res, vs, to, mode));
     break;
-  case 2:                       /* dijkstra */
+  case 2: /* dijkstra */
     IGRAPH_R_CHECK(igraph_distances_dijkstra(&g, &res, vs, to, pw, mode));
     break;
-  case 3:                       /* bellman-ford */
+  case 3: /* bellman-ford */
     IGRAPH_R_CHECK(igraph_distances_bellman_ford(&g, &res, vs, to, pw, mode));
     break;
-  case 4:                       /* johnson */
+  case 4: /* johnson */
     IGRAPH_R_CHECK(distances_johnson(&g, &res, vs, to, pw, mode, negw));
     break;
-  case 5:                       /* floyd-warshall */
-    IGRAPH_R_CHECK(igraph_distances_floyd_warshall(&g, &res, vs, to, pw, mode, IGRAPH_FLOYD_WARSHALL_AUTOMATIC));
+  case 5: /* floyd-warshall */
+    IGRAPH_R_CHECK(igraph_distances_floyd_warshall(
+      &g,
+      &res,
+      vs,
+      to,
+      pw,
+      mode,
+      IGRAPH_FLOYD_WARSHALL_AUTOMATIC
+    ));
     break;
   }
-  PROTECT(result=Ry_igraph_matrix_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_matrix_to_SEXP(&res));
   igraph_matrix_destroy(&res);
   igraph_vector_int_destroy(&to_data);
   igraph_vector_int_destroy(&vs_data);
@@ -4518,11 +5052,18 @@ SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_fruchterman_reingold(SEXP graph, SEXP coords,
-                                          SEXP niter, SEXP start_temp,
-                                          SEXP weights,
-                                          SEXP minx, SEXP maxx,
-                                          SEXP miny, SEXP maxy, SEXP grid) {
+SEXP Rx_igraph_layout_fruchterman_reingold(
+  SEXP graph,
+  SEXP coords,
+  SEXP niter,
+  SEXP start_temp,
+  SEXP weights,
+  SEXP minx,
+  SEXP maxx,
+  SEXP miny,
+  SEXP maxy,
+  SEXP grid
+) {
   /* Declarations */
   igraph_t c_graph;
   igraph_matrix_t c_coords;
@@ -4533,7 +5074,7 @@ SEXP Rx_igraph_layout_fruchterman_reingold(SEXP graph, SEXP coords,
   igraph_vector_t c_maxx;
   igraph_vector_t c_miny;
   igraph_vector_t c_maxy;
-  igraph_layout_grid_t c_grid=INTEGER(grid)[0];
+  igraph_layout_grid_t c_grid = INTEGER(grid)[0];
 
   SEXP result;
   /* Convert input */
@@ -4546,33 +5087,62 @@ SEXP Rx_igraph_layout_fruchterman_reingold(SEXP graph, SEXP coords,
     igraph_matrix_init(&c_coords, 0, 0);
   }
   IGRAPH_FINALLY_PV(igraph_matrix_destroy, &c_coords);
-  c_niter=(igraph_integer_t) REAL(niter)[0];
-  c_start_temp=REAL(start_temp)[0];
-  if (!Rf_isNull(weights)) { Rz_SEXP_to_vector(weights, &c_weights); }
-  if (!Rf_isNull(minx)) { Rz_SEXP_to_vector(minx, &c_minx); }
-  if (!Rf_isNull(maxx)) { Rz_SEXP_to_vector(maxx, &c_maxx); }
-  if (!Rf_isNull(miny)) { Rz_SEXP_to_vector(miny, &c_miny); }
-  if (!Rf_isNull(maxy)) { Rz_SEXP_to_vector(maxy, &c_maxy); }
+  c_niter = (igraph_integer_t)REAL(niter)[0];
+  c_start_temp = REAL(start_temp)[0];
+  if (!Rf_isNull(weights)) {
+    Rz_SEXP_to_vector(weights, &c_weights);
+  }
+  if (!Rf_isNull(minx)) {
+    Rz_SEXP_to_vector(minx, &c_minx);
+  }
+  if (!Rf_isNull(maxx)) {
+    Rz_SEXP_to_vector(maxx, &c_maxx);
+  }
+  if (!Rf_isNull(miny)) {
+    Rz_SEXP_to_vector(miny, &c_miny);
+  }
+  if (!Rf_isNull(maxy)) {
+    Rz_SEXP_to_vector(maxy, &c_maxy);
+  }
   /* Call igraph */
-  IGRAPH_R_CHECK(igraph_layout_fruchterman_reingold(&c_graph, &c_coords, !Rf_isNull(coords), c_niter, c_start_temp, c_grid, (Rf_isNull(weights) ? 0 : &c_weights), (Rf_isNull(minx) ? 0 : &c_minx), (Rf_isNull(maxx) ? 0 : &c_maxx), (Rf_isNull(miny) ? 0 : &c_miny), (Rf_isNull(maxy) ? 0 : &c_maxy)));
+  IGRAPH_R_CHECK(igraph_layout_fruchterman_reingold(
+    &c_graph,
+    &c_coords,
+    !Rf_isNull(coords),
+    c_niter,
+    c_start_temp,
+    c_grid,
+    (Rf_isNull(weights) ? 0 : &c_weights),
+    (Rf_isNull(minx) ? 0 : &c_minx),
+    (Rf_isNull(maxx) ? 0 : &c_maxx),
+    (Rf_isNull(miny) ? 0 : &c_miny),
+    (Rf_isNull(maxy) ? 0 : &c_maxy)
+  ));
 
   /* Convert output */
-  PROTECT(coords=Ry_igraph_matrix_to_SEXP(&c_coords));
+  PROTECT(coords = Ry_igraph_matrix_to_SEXP(&c_coords));
   igraph_matrix_destroy(&c_coords);
   IGRAPH_FINALLY_CLEAN(1);
-  result=coords;
+  result = coords;
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_fruchterman_reingold_3d(SEXP graph, SEXP coords,
-                                             SEXP niter, SEXP start_temp,
-                                             SEXP weights,
-                                             SEXP minx, SEXP maxx,
-                                             SEXP miny, SEXP maxy,
-                                             SEXP minz, SEXP maxz) {
+SEXP Rx_igraph_layout_fruchterman_reingold_3d(
+  SEXP graph,
+  SEXP coords,
+  SEXP niter,
+  SEXP start_temp,
+  SEXP weights,
+  SEXP minx,
+  SEXP maxx,
+  SEXP miny,
+  SEXP maxy,
+  SEXP minz,
+  SEXP maxz
+) {
   /* Declarations */
   igraph_t c_graph;
   igraph_matrix_t c_coords;
@@ -4597,34 +5167,68 @@ SEXP Rx_igraph_layout_fruchterman_reingold_3d(SEXP graph, SEXP coords,
     igraph_matrix_init(&c_coords, 0, 0);
   }
   IGRAPH_FINALLY_PV(igraph_matrix_destroy, &c_coords);
-  c_niter=(igraph_integer_t) REAL(niter)[0];
-  c_start_temp=REAL(start_temp)[0];
-  if (!Rf_isNull(weights)) { Rz_SEXP_to_vector(weights, &c_weights); }
-  if (!Rf_isNull(minx)) { Rz_SEXP_to_vector(minx, &c_minx); }
-  if (!Rf_isNull(maxx)) { Rz_SEXP_to_vector(maxx, &c_maxx); }
-  if (!Rf_isNull(miny)) { Rz_SEXP_to_vector(miny, &c_miny); }
-  if (!Rf_isNull(maxy)) { Rz_SEXP_to_vector(maxy, &c_maxy); }
-  if (!Rf_isNull(minz)) { Rz_SEXP_to_vector(minz, &c_minz); }
-  if (!Rf_isNull(maxz)) { Rz_SEXP_to_vector(maxz, &c_maxz); }
+  c_niter = (igraph_integer_t)REAL(niter)[0];
+  c_start_temp = REAL(start_temp)[0];
+  if (!Rf_isNull(weights)) {
+    Rz_SEXP_to_vector(weights, &c_weights);
+  }
+  if (!Rf_isNull(minx)) {
+    Rz_SEXP_to_vector(minx, &c_minx);
+  }
+  if (!Rf_isNull(maxx)) {
+    Rz_SEXP_to_vector(maxx, &c_maxx);
+  }
+  if (!Rf_isNull(miny)) {
+    Rz_SEXP_to_vector(miny, &c_miny);
+  }
+  if (!Rf_isNull(maxy)) {
+    Rz_SEXP_to_vector(maxy, &c_maxy);
+  }
+  if (!Rf_isNull(minz)) {
+    Rz_SEXP_to_vector(minz, &c_minz);
+  }
+  if (!Rf_isNull(maxz)) {
+    Rz_SEXP_to_vector(maxz, &c_maxz);
+  }
   /* Call igraph */
-  IGRAPH_R_CHECK(igraph_layout_fruchterman_reingold_3d(&c_graph, &c_coords, !Rf_isNull(coords), c_niter, c_start_temp, (Rf_isNull(weights) ? 0 : &c_weights), (Rf_isNull(minx) ? 0 : &c_minx), (Rf_isNull(maxx) ? 0 : &c_maxx), (Rf_isNull(miny) ? 0 : &c_miny), (Rf_isNull(maxy) ? 0 : &c_maxy), (Rf_isNull(minz) ? 0 : &c_minz), (Rf_isNull(maxz) ? 0 : &c_maxz)));
+  IGRAPH_R_CHECK(igraph_layout_fruchterman_reingold_3d(
+    &c_graph,
+    &c_coords,
+    !Rf_isNull(coords),
+    c_niter,
+    c_start_temp,
+    (Rf_isNull(weights) ? 0 : &c_weights),
+    (Rf_isNull(minx) ? 0 : &c_minx),
+    (Rf_isNull(maxx) ? 0 : &c_maxx),
+    (Rf_isNull(miny) ? 0 : &c_miny),
+    (Rf_isNull(maxy) ? 0 : &c_maxy),
+    (Rf_isNull(minz) ? 0 : &c_minz),
+    (Rf_isNull(maxz) ? 0 : &c_maxz)
+  ));
 
   /* Convert output */
-  PROTECT(coords=Ry_igraph_matrix_to_SEXP(&c_coords));
+  PROTECT(coords = Ry_igraph_matrix_to_SEXP(&c_coords));
   igraph_matrix_destroy(&c_coords);
   IGRAPH_FINALLY_CLEAN(1);
-  result=coords;
+  result = coords;
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_kamada_kawai(SEXP graph, SEXP coords, SEXP maxiter,
-                                  SEXP epsilon, SEXP kkconst, SEXP weights,
-                                  SEXP minx, SEXP maxx,
-                                  SEXP miny, SEXP maxy) {
-
+SEXP Rx_igraph_layout_kamada_kawai(
+  SEXP graph,
+  SEXP coords,
+  SEXP maxiter,
+  SEXP epsilon,
+  SEXP kkconst,
+  SEXP weights,
+  SEXP minx,
+  SEXP maxx,
+  SEXP miny,
+  SEXP maxy
+) {
   /* Declarations */
   igraph_t c_graph;
   igraph_matrix_t c_coords;
@@ -4648,35 +5252,64 @@ SEXP Rx_igraph_layout_kamada_kawai(SEXP graph, SEXP coords, SEXP maxiter,
     igraph_matrix_init(&c_coords, 0, 0);
   }
   IGRAPH_FINALLY_PV(igraph_matrix_destroy, &c_coords);
-  c_maxiter=(igraph_integer_t) REAL(maxiter)[0];
-  c_epsilon=REAL(epsilon)[0];
-  c_kkconst=REAL(kkconst)[0];
-  if (!Rf_isNull(weights)) { Rz_SEXP_to_vector(weights, &c_weights); }
-  if (!Rf_isNull(minx)) { Rz_SEXP_to_vector(minx, &c_minx); }
-  if (!Rf_isNull(maxx)) { Rz_SEXP_to_vector(maxx, &c_maxx); }
-  if (!Rf_isNull(miny)) { Rz_SEXP_to_vector(miny, &c_miny); }
-  if (!Rf_isNull(maxy)) { Rz_SEXP_to_vector(maxy, &c_maxy); }
+  c_maxiter = (igraph_integer_t)REAL(maxiter)[0];
+  c_epsilon = REAL(epsilon)[0];
+  c_kkconst = REAL(kkconst)[0];
+  if (!Rf_isNull(weights)) {
+    Rz_SEXP_to_vector(weights, &c_weights);
+  }
+  if (!Rf_isNull(minx)) {
+    Rz_SEXP_to_vector(minx, &c_minx);
+  }
+  if (!Rf_isNull(maxx)) {
+    Rz_SEXP_to_vector(maxx, &c_maxx);
+  }
+  if (!Rf_isNull(miny)) {
+    Rz_SEXP_to_vector(miny, &c_miny);
+  }
+  if (!Rf_isNull(maxy)) {
+    Rz_SEXP_to_vector(maxy, &c_maxy);
+  }
   /* Call igraph */
-  IGRAPH_R_CHECK(igraph_layout_kamada_kawai(&c_graph, &c_coords, !Rf_isNull(coords), c_maxiter, c_epsilon, c_kkconst, (Rf_isNull(weights) ? 0 : &c_weights), (Rf_isNull(minx) ? 0 : &c_minx), (Rf_isNull(maxx) ? 0 : &c_maxx), (Rf_isNull(miny) ? 0 : &c_miny), (Rf_isNull(maxy) ? 0 : &c_maxy)));
+  IGRAPH_R_CHECK(igraph_layout_kamada_kawai(
+    &c_graph,
+    &c_coords,
+    !Rf_isNull(coords),
+    c_maxiter,
+    c_epsilon,
+    c_kkconst,
+    (Rf_isNull(weights) ? 0 : &c_weights),
+    (Rf_isNull(minx) ? 0 : &c_minx),
+    (Rf_isNull(maxx) ? 0 : &c_maxx),
+    (Rf_isNull(miny) ? 0 : &c_miny),
+    (Rf_isNull(maxy) ? 0 : &c_maxy)
+  ));
 
-                                        /* Convert output */
-  PROTECT(coords=Ry_igraph_matrix_to_SEXP(&c_coords));
+  /* Convert output */
+  PROTECT(coords = Ry_igraph_matrix_to_SEXP(&c_coords));
   igraph_matrix_destroy(&c_coords);
   IGRAPH_FINALLY_CLEAN(1);
-  result=coords;
+  result = coords;
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_kamada_kawai_3d(SEXP graph, SEXP coords, SEXP maxiter,
-                                     SEXP epsilon, SEXP kkconst,
-                                     SEXP weights,
-                                     SEXP minx, SEXP maxx,
-                                     SEXP miny, SEXP maxy,
-                                     SEXP minz, SEXP maxz) {
-
+SEXP Rx_igraph_layout_kamada_kawai_3d(
+  SEXP graph,
+  SEXP coords,
+  SEXP maxiter,
+  SEXP epsilon,
+  SEXP kkconst,
+  SEXP weights,
+  SEXP minx,
+  SEXP maxx,
+  SEXP miny,
+  SEXP maxy,
+  SEXP minz,
+  SEXP maxz
+) {
   /* Declarations */
   igraph_t c_graph;
   igraph_matrix_t c_coords;
@@ -4702,41 +5335,75 @@ SEXP Rx_igraph_layout_kamada_kawai_3d(SEXP graph, SEXP coords, SEXP maxiter,
     igraph_matrix_init(&c_coords, 0, 0);
   }
   IGRAPH_FINALLY_PV(igraph_matrix_destroy, &c_coords);
-  c_maxiter=(igraph_integer_t) REAL(maxiter)[0];
-  c_epsilon=REAL(epsilon)[0];
-  c_kkconst=REAL(kkconst)[0];
-  if (!Rf_isNull(weights)) { Rz_SEXP_to_vector(weights, &c_weights); }
-  if (!Rf_isNull(minx)) { Rz_SEXP_to_vector(minx, &c_minx); }
-  if (!Rf_isNull(maxx)) { Rz_SEXP_to_vector(maxx, &c_maxx); }
-  if (!Rf_isNull(miny)) { Rz_SEXP_to_vector(miny, &c_miny); }
-  if (!Rf_isNull(maxy)) { Rz_SEXP_to_vector(maxy, &c_maxy); }
-  if (!Rf_isNull(minz)) { Rz_SEXP_to_vector(minz, &c_minz); }
-  if (!Rf_isNull(maxz)) { Rz_SEXP_to_vector(maxz, &c_maxz); }
+  c_maxiter = (igraph_integer_t)REAL(maxiter)[0];
+  c_epsilon = REAL(epsilon)[0];
+  c_kkconst = REAL(kkconst)[0];
+  if (!Rf_isNull(weights)) {
+    Rz_SEXP_to_vector(weights, &c_weights);
+  }
+  if (!Rf_isNull(minx)) {
+    Rz_SEXP_to_vector(minx, &c_minx);
+  }
+  if (!Rf_isNull(maxx)) {
+    Rz_SEXP_to_vector(maxx, &c_maxx);
+  }
+  if (!Rf_isNull(miny)) {
+    Rz_SEXP_to_vector(miny, &c_miny);
+  }
+  if (!Rf_isNull(maxy)) {
+    Rz_SEXP_to_vector(maxy, &c_maxy);
+  }
+  if (!Rf_isNull(minz)) {
+    Rz_SEXP_to_vector(minz, &c_minz);
+  }
+  if (!Rf_isNull(maxz)) {
+    Rz_SEXP_to_vector(maxz, &c_maxz);
+  }
   /* Call igraph */
-  IGRAPH_R_CHECK(igraph_layout_kamada_kawai_3d(&c_graph, &c_coords, !Rf_isNull(coords), c_maxiter, c_epsilon, c_kkconst, (Rf_isNull(weights) ? 0 : &c_weights), (Rf_isNull(minx) ? 0 : &c_minx), (Rf_isNull(maxx) ? 0 : &c_maxx), (Rf_isNull(miny) ? 0 : &c_miny), (Rf_isNull(maxy) ? 0 : &c_maxy), (Rf_isNull(minz) ? 0 : &c_minz), (Rf_isNull(maxz) ? 0 : &c_maxz)));
+  IGRAPH_R_CHECK(igraph_layout_kamada_kawai_3d(
+    &c_graph,
+    &c_coords,
+    !Rf_isNull(coords),
+    c_maxiter,
+    c_epsilon,
+    c_kkconst,
+    (Rf_isNull(weights) ? 0 : &c_weights),
+    (Rf_isNull(minx) ? 0 : &c_minx),
+    (Rf_isNull(maxx) ? 0 : &c_maxx),
+    (Rf_isNull(miny) ? 0 : &c_miny),
+    (Rf_isNull(maxy) ? 0 : &c_maxy),
+    (Rf_isNull(minz) ? 0 : &c_minz),
+    (Rf_isNull(maxz) ? 0 : &c_maxz)
+  ));
 
-                                        /* Convert output */
-  PROTECT(coords=Ry_igraph_matrix_to_SEXP(&c_coords));
+  /* Convert output */
+  PROTECT(coords = Ry_igraph_matrix_to_SEXP(&c_coords));
   igraph_matrix_destroy(&c_coords);
   IGRAPH_FINALLY_CLEAN(1);
-  result=coords;
+  result = coords;
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_graphopt(SEXP graph, SEXP pniter, SEXP pcharge,
-                              SEXP pmass, SEXP pspring_length,
-                              SEXP pspring_constant, SEXP pmax_sa_movement,
-                              SEXP start) {
+SEXP Rx_igraph_layout_graphopt(
+  SEXP graph,
+  SEXP pniter,
+  SEXP pcharge,
+  SEXP pmass,
+  SEXP pspring_length,
+  SEXP pspring_constant,
+  SEXP pmax_sa_movement,
+  SEXP start
+) {
   igraph_t g;
-  igraph_integer_t niter=(igraph_integer_t) REAL(pniter)[0];
-  igraph_real_t charge=REAL(pcharge)[0];
-  igraph_real_t mass=REAL(pmass)[0];
-  igraph_real_t spring_length=REAL(pspring_length)[0];
-  igraph_real_t spring_constant=REAL(pspring_constant)[0];
-  igraph_real_t max_sa_movement=REAL(pmax_sa_movement)[0];
+  igraph_integer_t niter = (igraph_integer_t)REAL(pniter)[0];
+  igraph_real_t charge = REAL(pcharge)[0];
+  igraph_real_t mass = REAL(pmass)[0];
+  igraph_real_t spring_length = REAL(pspring_length)[0];
+  igraph_real_t spring_constant = REAL(pspring_constant)[0];
+  igraph_real_t max_sa_movement = REAL(pmax_sa_movement)[0];
   igraph_matrix_t res;
   SEXP result;
 
@@ -4746,8 +5413,18 @@ SEXP Rx_igraph_layout_graphopt(SEXP graph, SEXP pniter, SEXP pcharge,
   } else {
     Rz_SEXP_to_igraph_matrix_copy(start, &res);
   }
-  IGRAPH_R_CHECK(igraph_layout_graphopt(&g, &res, niter, charge, mass, spring_length, spring_constant, max_sa_movement, !Rf_isNull(start)));
-  PROTECT(result=Ry_igraph_matrix_to_SEXP(&res));
+  IGRAPH_R_CHECK(igraph_layout_graphopt(
+    &g,
+    &res,
+    niter,
+    charge,
+    mass,
+    spring_length,
+    spring_constant,
+    max_sa_movement,
+    !Rf_isNull(start)
+  ));
+  PROTECT(result = Ry_igraph_matrix_to_SEXP(&res));
   igraph_matrix_destroy(&res);
 
   UNPROTECT(1);
@@ -4755,25 +5432,41 @@ SEXP Rx_igraph_layout_graphopt(SEXP graph, SEXP pniter, SEXP pcharge,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_lgl(SEXP graph, SEXP pmaxiter, SEXP pmaxdelta,
-                         SEXP parea, SEXP pcoolexp, SEXP prepulserad,
-                         SEXP pcellsize, SEXP proot) {
-
+SEXP Rx_igraph_layout_lgl(
+  SEXP graph,
+  SEXP pmaxiter,
+  SEXP pmaxdelta,
+  SEXP parea,
+  SEXP pcoolexp,
+  SEXP prepulserad,
+  SEXP pcellsize,
+  SEXP proot
+) {
   igraph_t g;
   igraph_matrix_t res;
-  igraph_integer_t maxiter=(igraph_integer_t) REAL(pmaxiter)[0];
-  igraph_real_t maxdelta=REAL(pmaxdelta)[0];
-  igraph_real_t area=REAL(parea)[0];
-  igraph_real_t coolexp=REAL(pcoolexp)[0];
-  igraph_real_t repulserad=REAL(prepulserad)[0];
-  igraph_real_t cellsize=REAL(pcellsize)[0];
-  igraph_integer_t root=(igraph_integer_t) REAL(proot)[0];
+  igraph_integer_t maxiter = (igraph_integer_t)REAL(pmaxiter)[0];
+  igraph_real_t maxdelta = REAL(pmaxdelta)[0];
+  igraph_real_t area = REAL(parea)[0];
+  igraph_real_t coolexp = REAL(pcoolexp)[0];
+  igraph_real_t repulserad = REAL(prepulserad)[0];
+  igraph_real_t cellsize = REAL(pcellsize)[0];
+  igraph_integer_t root = (igraph_integer_t)REAL(proot)[0];
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   igraph_matrix_init(&res, 0, 0);
-  IGRAPH_R_CHECK(igraph_layout_lgl(&g, &res, maxiter, maxdelta, area, coolexp, repulserad, cellsize, root));
-  PROTECT(result=Ry_igraph_matrix_to_SEXP(&res));
+  IGRAPH_R_CHECK(igraph_layout_lgl(
+    &g,
+    &res,
+    maxiter,
+    maxdelta,
+    area,
+    coolexp,
+    repulserad,
+    cellsize,
+    root
+  ));
+  PROTECT(result = Ry_igraph_matrix_to_SEXP(&res));
   igraph_matrix_destroy(&res);
 
   UNPROTECT(1);
@@ -4781,29 +5474,36 @@ SEXP Rx_igraph_layout_lgl(SEXP graph, SEXP pmaxiter, SEXP pmaxdelta,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_get_shortest_paths(SEXP graph, SEXP pfrom, SEXP pto,
-                                 SEXP pmode, SEXP pno, SEXP weights,
-                                 SEXP output, SEXP ppred, SEXP pinbound,
-                                 SEXP palgo) {
-
+SEXP Rx_igraph_get_shortest_paths(
+  SEXP graph,
+  SEXP pfrom,
+  SEXP pto,
+  SEXP pmode,
+  SEXP pno,
+  SEXP weights,
+  SEXP output,
+  SEXP ppred,
+  SEXP pinbound,
+  SEXP palgo
+) {
   igraph_t g;
   igraph_integer_t from;
   IGRAPH_R_CHECK(Rw_get_int_scalar(pfrom, 0, &from));
   igraph_vs_t to;
   igraph_vector_int_t to_data;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_vector_int_list_t list, elist;
-  igraph_vector_t w, *pw=&w;
-  igraph_bool_t negw=0;
+  igraph_vector_t w, *pw = &w;
+  igraph_bool_t negw = 0;
   SEXP result, result1, result2, names;
-  igraph_bool_t verts=REAL(output)[0]==0 || REAL(output)[0]==2;
-  igraph_bool_t edges=REAL(output)[0]==1 || REAL(output)[0]==2;
-  igraph_bool_t pred=LOGICAL(ppred)[0];
-  igraph_bool_t inbound=LOGICAL(pinbound)[0];
-  int algo = (int) REAL(palgo)[0];
+  igraph_bool_t verts = REAL(output)[0] == 0 || REAL(output)[0] == 2;
+  igraph_bool_t edges = REAL(output)[0] == 1 || REAL(output)[0] == 2;
+  igraph_bool_t pred = LOGICAL(ppred)[0];
+  igraph_bool_t inbound = LOGICAL(pinbound)[0];
+  int algo = (int)REAL(palgo)[0];
   igraph_vector_int_t predvec, inboundvec;
 
-  igraph_integer_t no = (igraph_integer_t) REAL(pno)[0];
+  igraph_integer_t no = (igraph_integer_t)REAL(pno)[0];
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_igraph_vs(pto, &g, &to, &to_data);
@@ -4816,44 +5516,101 @@ SEXP Rx_igraph_get_shortest_paths(SEXP graph, SEXP pfrom, SEXP pto,
   }
 
   if (Rf_isNull(weights)) {
-    pw=0;
+    pw = 0;
   } else {
     Rz_SEXP_to_vector(weights, &w);
     negw = igraph_vector_size(&w) > 0 && igraph_vector_min(&w) < 0;
   }
 
-  if (pred) { igraph_vector_int_init(&predvec, no); }
-  if (inbound) { igraph_vector_int_init(&inboundvec, no); }
+  if (pred) {
+    igraph_vector_int_init(&predvec, no);
+  }
+  if (inbound) {
+    igraph_vector_int_init(&inboundvec, no);
+  }
 
   switch (algo) {
-  case 0:                       /* automatic */
+  case 0: /* automatic */
     if (negw) {
-      IGRAPH_R_CHECK(igraph_get_shortest_paths_bellman_ford(&g, verts ? &list : 0, edges ? &elist : 0, from, to, pw, mode, pred ? &predvec : 0, inbound ? &inboundvec : 0));
+      IGRAPH_R_CHECK(igraph_get_shortest_paths_bellman_ford(
+        &g,
+        verts ? &list : 0,
+        edges ? &elist : 0,
+        from,
+        to,
+        pw,
+        mode,
+        pred ? &predvec : 0,
+        inbound ? &inboundvec : 0
+      ));
     } else {
       /* This one chooses 'unweighted' if there are no weights */
-      IGRAPH_R_CHECK(igraph_get_shortest_paths_dijkstra(&g, verts ? &list : 0, edges ? &elist : 0, from, to, pw, mode, pred ? &predvec : 0, inbound ? &inboundvec : 0));
+      IGRAPH_R_CHECK(igraph_get_shortest_paths_dijkstra(
+        &g,
+        verts ? &list : 0,
+        edges ? &elist : 0,
+        from,
+        to,
+        pw,
+        mode,
+        pred ? &predvec : 0,
+        inbound ? &inboundvec : 0
+      ));
     }
     break;
-  case 1:                       /* unweighted */
-    IGRAPH_R_CHECK(igraph_get_shortest_paths(&g, verts ? &list : 0, edges ? &elist : 0, from, to, mode, pred ? &predvec : 0, inbound ? &inboundvec : 0));
+  case 1: /* unweighted */
+    IGRAPH_R_CHECK(igraph_get_shortest_paths(
+      &g,
+      verts ? &list : 0,
+      edges ? &elist : 0,
+      from,
+      to,
+      mode,
+      pred ? &predvec : 0,
+      inbound ? &inboundvec : 0
+    ));
     break;
-  case 2:                       /* dijkstra */
-    IGRAPH_R_CHECK(igraph_get_shortest_paths_dijkstra(&g, verts ? &list : 0, edges ? &elist : 0, from, to, pw, mode, pred ? &predvec : 0, inbound ? &inboundvec : 0));
+  case 2: /* dijkstra */
+    IGRAPH_R_CHECK(igraph_get_shortest_paths_dijkstra(
+      &g,
+      verts ? &list : 0,
+      edges ? &elist : 0,
+      from,
+      to,
+      pw,
+      mode,
+      pred ? &predvec : 0,
+      inbound ? &inboundvec : 0
+    ));
     break;
-  case 3:                       /* bellman-ford */
-    IGRAPH_R_CHECK(igraph_get_shortest_paths_bellman_ford(&g, verts ? &list : 0, edges ? &elist : 0, from, to, pw, mode, pred ? &predvec : 0, inbound ? &inboundvec : 0));
+  case 3: /* bellman-ford */
+    IGRAPH_R_CHECK(igraph_get_shortest_paths_bellman_ford(
+      &g,
+      verts ? &list : 0,
+      edges ? &elist : 0,
+      from,
+      to,
+      pw,
+      mode,
+      pred ? &predvec : 0,
+      inbound ? &inboundvec : 0
+    ));
     break;
   }
 
   igraph_vector_int_destroy(&to_data);
   igraph_vs_destroy(&to);
 
-  PROTECT(result=NEW_LIST(4));
+  PROTECT(result = NEW_LIST(4));
   if (verts) {
     SET_VECTOR_ELT(result, 0, NEW_LIST(no));
-    result1=VECTOR_ELT(result, 0);
-    for (igraph_integer_t i=0; i<no; i++) {
-      SET_VECTOR_ELT(result1, i, Ry_igraph_vector_int_to_SEXP(igraph_vector_int_list_get_ptr(&list, i)));
+    result1 = VECTOR_ELT(result, 0);
+    for (igraph_integer_t i = 0; i < no; i++) {
+      SET_VECTOR_ELT(
+        result1,
+        i,
+        Ry_igraph_vector_int_to_SEXP(igraph_vector_int_list_get_ptr(&list, i))
+      );
     }
     igraph_vector_int_list_destroy(&list);
   } else {
@@ -4861,9 +5618,13 @@ SEXP Rx_igraph_get_shortest_paths(SEXP graph, SEXP pfrom, SEXP pto,
   }
   if (edges) {
     SET_VECTOR_ELT(result, 1, NEW_LIST(no));
-    result2=VECTOR_ELT(result, 1);
-    for (igraph_integer_t i=0; i<no; i++) {
-      SET_VECTOR_ELT(result2, i, Ry_igraph_vector_int_to_SEXP(igraph_vector_int_list_get_ptr(&elist, i)));
+    result2 = VECTOR_ELT(result, 1);
+    for (igraph_integer_t i = 0; i < no; i++) {
+      SET_VECTOR_ELT(
+        result2,
+        i,
+        Ry_igraph_vector_int_to_SEXP(igraph_vector_int_list_get_ptr(&elist, i))
+      );
     }
     igraph_vector_int_list_destroy(&elist);
   } else {
@@ -4882,7 +5643,7 @@ SEXP Rx_igraph_get_shortest_paths(SEXP graph, SEXP pfrom, SEXP pto,
     SET_VECTOR_ELT(result, 3, R_NilValue);
   }
 
-  PROTECT(names=NEW_CHARACTER(4));
+  PROTECT(names = NEW_CHARACTER(4));
   SET_STRING_ELT(names, 0, Rf_mkChar("vpath"));
   SET_STRING_ELT(names, 1, Rf_mkChar("epath"));
   SET_STRING_ELT(names, 2, Rf_mkChar("predecessors"));
@@ -4895,7 +5656,6 @@ SEXP Rx_igraph_get_shortest_paths(SEXP graph, SEXP pfrom, SEXP pto,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_transitivity_local_undirected_all(SEXP graph, SEXP mode) {
-
   igraph_t g;
   igraph_vector_t res;
   SEXP result;
@@ -4905,9 +5665,11 @@ SEXP Rx_igraph_transitivity_local_undirected_all(SEXP graph, SEXP mode) {
   IGRAPH_R_CHECK(igraph_vector_init(&res, 0));
   IGRAPH_FINALLY_PV(igraph_vector_destroy, &res);
 
-  IGRAPH_R_CHECK(igraph_transitivity_local_undirected(&g, &res, igraph_vss_all(), isolates));
+  IGRAPH_R_CHECK(
+    igraph_transitivity_local_undirected(&g, &res, igraph_vss_all(), isolates)
+  );
 
-  PROTECT(result=NEW_NUMERIC(igraph_vector_size(&res)));
+  PROTECT(result = NEW_NUMERIC(igraph_vector_size(&res)));
   igraph_vector_copy_to(&res, REAL(result));
   igraph_vector_destroy(&res);
   IGRAPH_FINALLY_CLEAN(1);
@@ -4919,21 +5681,22 @@ SEXP Rx_igraph_transitivity_local_undirected_all(SEXP graph, SEXP mode) {
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_read_graph_edgelist(SEXP pvfile, SEXP pn, SEXP pdirected) {
   igraph_t g;
-  igraph_integer_t n=(igraph_integer_t) REAL(pn)[0];
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  FILE *file;
+  igraph_integer_t n = (igraph_integer_t)REAL(pn)[0];
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  FILE* file;
   SEXP result;
 
 #if HAVE_FMEMOPEN == 1
-  file=fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
+  file = fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
 #else
-  file=fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
+  file = fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
 #endif
-  if (file==0) { igraph_error("Cannot read edgelist", __FILE__, __LINE__,
-                              IGRAPH_EFILE); }
+  if (file == 0) {
+    igraph_error("Cannot read edgelist", __FILE__, __LINE__, IGRAPH_EFILE);
+  }
   IGRAPH_R_CHECK(igraph_read_graph_edgelist(&g, file, n, directed));
   fclose(file);
-  PROTECT(result=Ry_igraph_to_SEXP(&g));
+  PROTECT(result = Ry_igraph_to_SEXP(&g));
   IGRAPH_I_DESTROY(&g);
 
   UNPROTECT(1);
@@ -4941,31 +5704,38 @@ SEXP Rx_igraph_read_graph_edgelist(SEXP pvfile, SEXP pn, SEXP pdirected) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_read_graph_ncol(SEXP pvfile, SEXP ppredef,
-                              SEXP pnames, SEXP pweights,
-                              SEXP pdirected) {
+SEXP Rx_igraph_read_graph_ncol(
+  SEXP pvfile,
+  SEXP ppredef,
+  SEXP pnames,
+  SEXP pweights,
+  SEXP pdirected
+) {
   igraph_t g;
-  igraph_bool_t names=LOGICAL(pnames)[0];
-  igraph_add_weights_t weights=INTEGER(pweights)[0];
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  FILE *file;
-  igraph_strvector_t predef, *predefptr=0;
+  igraph_bool_t names = LOGICAL(pnames)[0];
+  igraph_add_weights_t weights = INTEGER(pweights)[0];
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  FILE* file;
+  igraph_strvector_t predef, *predefptr = 0;
   SEXP result;
 
 #if HAVE_FMEMOPEN == 1
-  file=fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
+  file = fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
 #else
-  file=fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
+  file = fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
 #endif
-  if (file==0) { igraph_error("Cannot read edgelist", __FILE__, __LINE__,
-                              IGRAPH_EFILE); }
-  if (Rf_xlength(ppredef)>0) {
-    Rx_igraph_SEXP_to_strvector(ppredef, &predef);
-    predefptr=&predef;
+  if (file == 0) {
+    igraph_error("Cannot read edgelist", __FILE__, __LINE__, IGRAPH_EFILE);
   }
-  IGRAPH_R_CHECK(igraph_read_graph_ncol(&g, file, predefptr, names, weights, directed));
+  if (Rf_xlength(ppredef) > 0) {
+    Rx_igraph_SEXP_to_strvector(ppredef, &predef);
+    predefptr = &predef;
+  }
+  IGRAPH_R_CHECK(
+    igraph_read_graph_ncol(&g, file, predefptr, names, weights, directed)
+  );
   fclose(file);
-  PROTECT(result=Ry_igraph_to_SEXP(&g));
+  PROTECT(result = Ry_igraph_to_SEXP(&g));
   IGRAPH_I_DESTROY(&g);
 
   UNPROTECT(1);
@@ -4973,44 +5743,49 @@ SEXP Rx_igraph_read_graph_ncol(SEXP pvfile, SEXP ppredef,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_write_graph_ncol(SEXP graph, SEXP file, SEXP pnames,
-                               SEXP pweights) {
+SEXP Rx_igraph_write_graph_ncol(
+  SEXP graph,
+  SEXP file,
+  SEXP pnames,
+  SEXP pweights
+) {
   igraph_t g;
-  FILE *stream;
+  FILE* stream;
 #if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
+  char* bp;
   size_t size;
 #endif
   const char *names, *weights;
   SEXP result;
 
   if (Rf_isNull(pnames)) {
-    names=0;
+    names = 0;
   } else {
-    names=CHAR(STRING_ELT(pnames, 0));
+    names = CHAR(STRING_ELT(pnames, 0));
   }
   if (Rf_isNull(pweights)) {
-    weights=0;
+    weights = 0;
   } else {
-    weights=CHAR(STRING_ELT(pweights, 0));
+    weights = CHAR(STRING_ELT(pweights, 0));
   }
 
   Rz_SEXP_to_igraph(graph, &g);
 #if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
+  stream = open_memstream(&bp, &size);
 #else
-  stream=fopen(CHAR(STRING_ELT(file,0)), "w");
+  stream = fopen(CHAR(STRING_ELT(file, 0)), "w");
 #endif
-  if (stream==0) { igraph_error("Cannot write .ncol file", __FILE__, __LINE__,
-                                IGRAPH_EFILE); }
+  if (stream == 0) {
+    igraph_error("Cannot write .ncol file", __FILE__, __LINE__, IGRAPH_EFILE);
+  }
   IGRAPH_R_CHECK(igraph_write_graph_ncol(&g, stream, names, weights));
   fclose(stream);
 #if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
+  PROTECT(result = Rf_allocVector(RAWSXP, size));
+  memcpy(RAW(result), bp, sizeof(char) * size);
   free(bp);
 #else
-  PROTECT(result=NEW_NUMERIC(0));
+  PROTECT(result = NEW_NUMERIC(0));
 #endif
 
   UNPROTECT(1);
@@ -5018,24 +5793,30 @@ SEXP Rx_igraph_write_graph_ncol(SEXP graph, SEXP file, SEXP pnames,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_read_graph_lgl(SEXP pvfile, SEXP pnames, SEXP pweights, SEXP pdirected) {
+SEXP Rx_igraph_read_graph_lgl(
+  SEXP pvfile,
+  SEXP pnames,
+  SEXP pweights,
+  SEXP pdirected
+) {
   igraph_t g;
-  igraph_bool_t names=LOGICAL(pnames)[0];
-  igraph_add_weights_t weights=INTEGER(pweights)[0];
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  FILE *file;
+  igraph_bool_t names = LOGICAL(pnames)[0];
+  igraph_add_weights_t weights = INTEGER(pweights)[0];
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  FILE* file;
   SEXP result;
 
 #if HAVE_FMEMOPEN == 1
-  file=fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
+  file = fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
 #else
-  file=fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
+  file = fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
 #endif
-  if (file==0) { igraph_error("Cannot read edgelist", __FILE__, __LINE__,
-                              IGRAPH_EFILE); }
+  if (file == 0) {
+    igraph_error("Cannot read edgelist", __FILE__, __LINE__, IGRAPH_EFILE);
+  }
   IGRAPH_R_CHECK(igraph_read_graph_lgl(&g, file, names, weights, directed));
   fclose(file);
-  PROTECT(result=Ry_igraph_to_SEXP(&g));
+  PROTECT(result = Ry_igraph_to_SEXP(&g));
   IGRAPH_I_DESTROY(&g);
 
   UNPROTECT(1);
@@ -5043,43 +5824,48 @@ SEXP Rx_igraph_read_graph_lgl(SEXP pvfile, SEXP pnames, SEXP pweights, SEXP pdir
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_write_graph_lgl(SEXP graph, SEXP file, SEXP pnames,
-                              SEXP pweights, SEXP pisolates) {
+SEXP Rx_igraph_write_graph_lgl(
+  SEXP graph,
+  SEXP file,
+  SEXP pnames,
+  SEXP pweights,
+  SEXP pisolates
+) {
   igraph_t g;
-  FILE *stream;
+  FILE* stream;
 #if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
+  char* bp;
   size_t size;
 #endif
   const char *names, *weights;
-  igraph_bool_t isolates=LOGICAL(pisolates)[0];
+  igraph_bool_t isolates = LOGICAL(pisolates)[0];
   SEXP result;
 
   if (Rf_isNull(pnames)) {
-    names=0;
+    names = 0;
   } else {
-    names=CHAR(STRING_ELT(pnames, 0));
+    names = CHAR(STRING_ELT(pnames, 0));
   }
   if (Rf_isNull(pweights)) {
-    weights=0;
+    weights = 0;
   } else {
-    weights=CHAR(STRING_ELT(pweights, 0));
+    weights = CHAR(STRING_ELT(pweights, 0));
   }
 
   Rz_SEXP_to_igraph(graph, &g);
 #if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
+  stream = open_memstream(&bp, &size);
 #else
-  stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
+  stream = fopen(CHAR(STRING_ELT(file, 0)), "w");
 #endif
   IGRAPH_R_CHECK(igraph_write_graph_lgl(&g, stream, names, weights, isolates));
   fclose(stream);
 #if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
+  PROTECT(result = Rf_allocVector(RAWSXP, size));
+  memcpy(RAW(result), bp, sizeof(char) * size);
   free(bp);
 #else
-  PROTECT(result=NEW_NUMERIC(0));
+  PROTECT(result = NEW_NUMERIC(0));
 #endif
 
   UNPROTECT(1);
@@ -5088,31 +5874,30 @@ SEXP Rx_igraph_write_graph_lgl(SEXP graph, SEXP file, SEXP pnames,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_layout_merge_dla(SEXP graphs, SEXP layouts) {
-
   igraph_vector_ptr_t graphvec;
   igraph_matrix_list_t matrixlist;
-  igraph_t *gras;
+  igraph_t* gras;
   igraph_matrix_t res;
   SEXP result;
 
   igraph_vector_ptr_init(&graphvec, Rf_xlength(graphs));
   igraph_matrix_list_init(&matrixlist, Rf_xlength(layouts));
-  gras=(igraph_t*)R_alloc((size_t) Rf_xlength(graphs), sizeof(igraph_t));
-  for (igraph_integer_t i=0; i < Rf_xlength(graphs); i++) {
+  gras = (igraph_t*)R_alloc((size_t)Rf_xlength(graphs), sizeof(igraph_t));
+  for (igraph_integer_t i = 0; i < Rf_xlength(graphs); i++) {
     Rz_SEXP_to_igraph(VECTOR_ELT(graphs, i), &gras[i]);
-    VECTOR(graphvec)[i]=&gras[i];
+    VECTOR(graphvec)[i] = &gras[i];
   }
-  for (igraph_integer_t i=0; i < Rf_xlength(layouts); i++) {
+  for (igraph_integer_t i = 0; i < Rf_xlength(layouts); i++) {
     igraph_matrix_t source;
     Rz_SEXP_to_matrix(VECTOR_ELT(layouts, i), &source);
-    igraph_matrix_t *dest=igraph_matrix_list_get_ptr(&matrixlist, i);
+    igraph_matrix_t* dest = igraph_matrix_list_get_ptr(&matrixlist, i);
     igraph_matrix_update(dest, &source);
   }
   igraph_matrix_init(&res, 0, 0);
   IGRAPH_R_CHECK(igraph_layout_merge_dla(&graphvec, &matrixlist, &res));
   igraph_vector_ptr_destroy(&graphvec);
   igraph_matrix_list_destroy(&matrixlist);
-  PROTECT(result=Ry_igraph_matrix_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_matrix_to_SEXP(&res));
   igraph_matrix_destroy(&res);
 
   UNPROTECT(1);
@@ -5121,22 +5906,20 @@ SEXP Rx_igraph_layout_merge_dla(SEXP graphs, SEXP layouts) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_disjoint_union(SEXP pgraphs) {
-
   igraph_vector_ptr_t ptrvec;
-  igraph_t *graphs;
+  igraph_t* graphs;
   igraph_t res;
   SEXP result;
 
   igraph_vector_ptr_init(&ptrvec, Rf_xlength(pgraphs));
-  graphs=(igraph_t *)R_alloc((size_t) Rf_xlength(pgraphs),
-                             sizeof(igraph_t));
-  for (igraph_integer_t i=0; i < Rf_xlength(pgraphs); i++) {
+  graphs = (igraph_t*)R_alloc((size_t)Rf_xlength(pgraphs), sizeof(igraph_t));
+  for (igraph_integer_t i = 0; i < Rf_xlength(pgraphs); i++) {
     Rz_SEXP_to_igraph(VECTOR_ELT(pgraphs, i), &graphs[i]);
-    VECTOR(ptrvec)[i]=&graphs[i];
+    VECTOR(ptrvec)[i] = &graphs[i];
   }
   IGRAPH_R_CHECK(igraph_disjoint_union_many(&res, &ptrvec));
   igraph_vector_ptr_destroy(&ptrvec);
-  PROTECT(result=Ry_igraph_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_to_SEXP(&res));
   IGRAPH_I_DESTROY(&res);
 
   UNPROTECT(1);
@@ -5145,30 +5928,29 @@ SEXP Rx_igraph_disjoint_union(SEXP pgraphs) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_union(SEXP pgraphs, SEXP pedgemaps) {
-
   igraph_vector_ptr_t ptrvec;
-  igraph_t *graphs;
+  igraph_t* graphs;
   igraph_t res;
-  igraph_bool_t edgemaps=LOGICAL(pedgemaps)[0];
-  igraph_vector_int_list_t v_edgemaps, *my_edgemaps=edgemaps ? &v_edgemaps : 0;
+  igraph_bool_t edgemaps = LOGICAL(pedgemaps)[0];
+  igraph_vector_int_list_t v_edgemaps,
+    *my_edgemaps = edgemaps ? &v_edgemaps : 0;
   SEXP result, names;
 
   igraph_vector_ptr_init(&ptrvec, Rf_xlength(pgraphs));
-  graphs=(igraph_t *)R_alloc((size_t) Rf_xlength(pgraphs),
-                             sizeof(igraph_t));
-  for (igraph_integer_t i=0; i < Rf_xlength(pgraphs); i++) {
+  graphs = (igraph_t*)R_alloc((size_t)Rf_xlength(pgraphs), sizeof(igraph_t));
+  for (igraph_integer_t i = 0; i < Rf_xlength(pgraphs); i++) {
     Rz_SEXP_to_igraph(VECTOR_ELT(pgraphs, i), &graphs[i]);
-    VECTOR(ptrvec)[i]=&graphs[i];
+    VECTOR(ptrvec)[i] = &graphs[i];
   }
   if (edgemaps) {
     igraph_vector_int_list_init(&v_edgemaps, 0);
   }
   IGRAPH_R_CHECK(igraph_union_many(&res, &ptrvec, my_edgemaps));
   igraph_vector_ptr_destroy(&ptrvec);
-  PROTECT(result=NEW_LIST(2));
+  PROTECT(result = NEW_LIST(2));
   SET_VECTOR_ELT(result, 0, Ry_igraph_to_SEXP(&res));
   SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_list_to_SEXP(my_edgemaps));
-  PROTECT(names=NEW_CHARACTER(2));
+  PROTECT(names = NEW_CHARACTER(2));
   SET_STRING_ELT(names, 0, Rf_mkChar("graph"));
   SET_STRING_ELT(names, 1, Rf_mkChar("edgemaps"));
   SET_NAMES(result, names);
@@ -5183,30 +5965,29 @@ SEXP Rx_igraph_union(SEXP pgraphs, SEXP pedgemaps) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_intersection(SEXP pgraphs, SEXP pedgemaps) {
-
   igraph_vector_ptr_t ptrvec;
-  igraph_t *graphs;
+  igraph_t* graphs;
   igraph_t res;
-  igraph_bool_t edgemaps=LOGICAL(pedgemaps)[0];
-  igraph_vector_int_list_t v_edgemaps, *my_edgemaps=edgemaps ? &v_edgemaps : 0;
+  igraph_bool_t edgemaps = LOGICAL(pedgemaps)[0];
+  igraph_vector_int_list_t v_edgemaps,
+    *my_edgemaps = edgemaps ? &v_edgemaps : 0;
   SEXP result, names;
 
   igraph_vector_ptr_init(&ptrvec, Rf_xlength(pgraphs));
-  graphs=(igraph_t *)R_alloc((size_t) Rf_xlength(pgraphs),
-                             sizeof(igraph_t));
-  for (igraph_integer_t i=0; i < Rf_xlength(pgraphs); i++) {
+  graphs = (igraph_t*)R_alloc((size_t)Rf_xlength(pgraphs), sizeof(igraph_t));
+  for (igraph_integer_t i = 0; i < Rf_xlength(pgraphs); i++) {
     Rz_SEXP_to_igraph(VECTOR_ELT(pgraphs, i), &graphs[i]);
-    VECTOR(ptrvec)[i]=&graphs[i];
+    VECTOR(ptrvec)[i] = &graphs[i];
   }
   if (edgemaps) {
     igraph_vector_int_list_init(&v_edgemaps, 0);
   }
   IGRAPH_R_CHECK(igraph_intersection_many(&res, &ptrvec, my_edgemaps));
   igraph_vector_ptr_destroy(&ptrvec);
-  PROTECT(result=NEW_LIST(2));
+  PROTECT(result = NEW_LIST(2));
   SET_VECTOR_ELT(result, 0, Ry_igraph_to_SEXP(&res));
   SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_list_to_SEXP(my_edgemaps));
-  PROTECT(names=NEW_CHARACTER(2));
+  PROTECT(names = NEW_CHARACTER(2));
   SET_STRING_ELT(names, 0, Rf_mkChar("graph"));
   SET_STRING_ELT(names, 1, Rf_mkChar("edgemaps"));
   SET_NAMES(result, names);
@@ -5221,13 +6002,12 @@ SEXP Rx_igraph_intersection(SEXP pgraphs, SEXP pedgemaps) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_compose(SEXP pleft, SEXP pright, SEXP pedgemaps) {
-
   igraph_t left, right;
   igraph_t res;
   SEXP result, names;
-  igraph_bool_t edgemaps=LOGICAL(pedgemaps)[0];
-  igraph_vector_int_t v_edgemap1, *my_edgemap1=edgemaps ? &v_edgemap1 : 0;
-  igraph_vector_int_t v_edgemap2, *my_edgemap2=edgemaps ? &v_edgemap2 : 0;
+  igraph_bool_t edgemaps = LOGICAL(pedgemaps)[0];
+  igraph_vector_int_t v_edgemap1, *my_edgemap1 = edgemaps ? &v_edgemap1 : 0;
+  igraph_vector_int_t v_edgemap2, *my_edgemap2 = edgemaps ? &v_edgemap2 : 0;
 
   Rz_SEXP_to_igraph(pleft, &left);
   Rz_SEXP_to_igraph(pright, &right);
@@ -5238,7 +6018,7 @@ SEXP Rx_igraph_compose(SEXP pleft, SEXP pright, SEXP pedgemaps) {
     IGRAPH_FINALLY_PV(igraph_vector_int_destroy, my_edgemap2);
   }
   IGRAPH_R_CHECK(igraph_compose(&res, &left, &right, my_edgemap1, my_edgemap2));
-  PROTECT(result=NEW_LIST(3));
+  PROTECT(result = NEW_LIST(3));
   SET_VECTOR_ELT(result, 0, Ry_igraph_to_SEXP(&res));
   IGRAPH_I_DESTROY(&res);
   SET_VECTOR_ELT(result, 2, Rx_igraph_0orvector_int_to_SEXP(my_edgemap2));
@@ -5252,7 +6032,7 @@ SEXP Rx_igraph_compose(SEXP pleft, SEXP pright, SEXP pedgemaps) {
     igraph_vector_int_destroy(my_edgemap1);
     IGRAPH_FINALLY_CLEAN(1);
   }
-  PROTECT(names=NEW_CHARACTER(3));
+  PROTECT(names = NEW_CHARACTER(3));
   SET_STRING_ELT(names, 0, Rf_mkChar("graph"));
   SET_STRING_ELT(names, 1, Rf_mkChar("edge_map1"));
   SET_STRING_ELT(names, 2, Rf_mkChar("edge_map2"));
@@ -5264,10 +6044,9 @@ SEXP Rx_igraph_compose(SEXP pleft, SEXP pright, SEXP pedgemaps) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_es_path(SEXP graph, SEXP pp, SEXP pdir) {
-
   igraph_t g;
   igraph_vector_int_t p;
-  igraph_bool_t dir=LOGICAL(pdir)[0];
+  igraph_bool_t dir = LOGICAL(pdir)[0];
   igraph_es_t es;
   igraph_vector_int_t res;
   SEXP result;
@@ -5277,7 +6056,7 @@ SEXP Rx_igraph_es_path(SEXP graph, SEXP pp, SEXP pdir) {
   igraph_es_path(&es, &p, dir);
   igraph_vector_int_init(&res, 0);
   IGRAPH_R_CHECK(igraph_es_as_vector(&g, es, &res));
-  PROTECT(result=Ry_igraph_vector_int_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_vector_int_to_SEXP(&res));
   igraph_vector_int_destroy(&res);
   igraph_vector_int_destroy(&p);
   igraph_es_destroy(&es);
@@ -5288,10 +6067,9 @@ SEXP Rx_igraph_es_path(SEXP graph, SEXP pp, SEXP pdir) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_es_pairs(SEXP graph, SEXP pp, SEXP pdir) {
-
   igraph_t g;
   igraph_vector_int_t p;
-  igraph_bool_t dir=LOGICAL(pdir)[0];
+  igraph_bool_t dir = LOGICAL(pdir)[0];
   igraph_es_t es;
   igraph_vector_int_t res;
   SEXP result;
@@ -5301,7 +6079,7 @@ SEXP Rx_igraph_es_pairs(SEXP graph, SEXP pp, SEXP pdir) {
   igraph_es_pairs(&es, &p, dir);
   igraph_vector_int_init(&res, 0);
   IGRAPH_R_CHECK(igraph_es_as_vector(&g, es, &res));
-  PROTECT(result=Ry_igraph_vector_int_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_vector_int_to_SEXP(&res));
   igraph_vector_int_destroy(&res);
   igraph_vector_int_destroy(&p);
   igraph_es_destroy(&es);
@@ -5311,14 +6089,18 @@ SEXP Rx_igraph_es_pairs(SEXP graph, SEXP pp, SEXP pdir) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_reingold_tilford(SEXP graph, SEXP proot,
-                                      SEXP pmode, SEXP prootlevel, SEXP pcirc) {
-
+SEXP Rx_igraph_layout_reingold_tilford(
+  SEXP graph,
+  SEXP proot,
+  SEXP pmode,
+  SEXP prootlevel,
+  SEXP pcirc
+) {
   igraph_t g;
   igraph_vector_int_t root;
   igraph_matrix_t res;
-  igraph_bool_t circ=LOGICAL(pcirc)[0];
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_bool_t circ = LOGICAL(pcirc)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_vector_int_t rootlevel;
   SEXP result;
 
@@ -5327,11 +6109,23 @@ SEXP Rx_igraph_layout_reingold_tilford(SEXP graph, SEXP proot,
   Rz_SEXP_to_vector_int_copy(prootlevel, &rootlevel);
   igraph_matrix_init(&res, 0, 0);
   if (!circ) {
-    IGRAPH_R_CHECK(igraph_layout_reingold_tilford(&g, &res, mode, LENGTH(proot)==0 ? 0 : &root, &rootlevel));
+    IGRAPH_R_CHECK(igraph_layout_reingold_tilford(
+      &g,
+      &res,
+      mode,
+      LENGTH(proot) == 0 ? 0 : &root,
+      &rootlevel
+    ));
   } else {
-    IGRAPH_R_CHECK(igraph_layout_reingold_tilford_circular(&g, &res, mode, LENGTH(proot)==0 ? 0 : &root, &rootlevel));
+    IGRAPH_R_CHECK(igraph_layout_reingold_tilford_circular(
+      &g,
+      &res,
+      mode,
+      LENGTH(proot) == 0 ? 0 : &root,
+      &rootlevel
+    ));
   }
-  PROTECT(result=Ry_igraph_matrix_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_matrix_to_SEXP(&res));
   igraph_matrix_destroy(&res);
   igraph_vector_int_destroy(&root);
   igraph_vector_int_destroy(&rootlevel);
@@ -5342,11 +6136,10 @@ SEXP Rx_igraph_layout_reingold_tilford(SEXP graph, SEXP proot,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_vs_nei(SEXP graph, SEXP px, SEXP pv, SEXP pmode) {
-
   igraph_t g;
   igraph_vs_t v;
   igraph_vector_int_t v_data;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
 
   igraph_vit_t vv;
@@ -5357,9 +6150,12 @@ SEXP Rx_igraph_vs_nei(SEXP graph, SEXP px, SEXP pv, SEXP pmode) {
 
   igraph_vector_int_init(&neis, 0);
   igraph_vit_create(&g, v, &vv);
-  PROTECT(result=NEW_LOGICAL(igraph_vcount(&g)));
-  memset(LOGICAL(result), FALSE, sizeof(LOGICAL(result)[0]) *
-         (size_t) igraph_vcount(&g));
+  PROTECT(result = NEW_LOGICAL(igraph_vcount(&g)));
+  memset(
+    LOGICAL(result),
+    FALSE,
+    sizeof(LOGICAL(result)[0]) * (size_t)igraph_vcount(&g)
+  );
 
   while (!IGRAPH_VIT_END(vv)) {
     igraph_integer_t neis_size;
@@ -5367,7 +6163,7 @@ SEXP Rx_igraph_vs_nei(SEXP graph, SEXP px, SEXP pv, SEXP pmode) {
     IGRAPH_R_CHECK(igraph_neighbors(&g, &neis, IGRAPH_VIT_GET(vv), mode));
 
     neis_size = igraph_vector_int_size(&neis);
-    for (igraph_integer_t i=0; i < neis_size; i++) {
+    for (igraph_integer_t i = 0; i < neis_size; i++) {
       igraph_integer_t nei = VECTOR(neis)[i];
       LOGICAL(result)[nei] = TRUE;
     }
@@ -5386,11 +6182,10 @@ SEXP Rx_igraph_vs_nei(SEXP graph, SEXP px, SEXP pv, SEXP pmode) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_vs_adj(SEXP graph, SEXP px, SEXP pe, SEXP pmode) {
-
   igraph_t g;
   igraph_es_t e;
   igraph_vector_int_t e_data;
-  igraph_neimode_t mode = (igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
 
   igraph_integer_t from, to;
@@ -5400,9 +6195,12 @@ SEXP Rx_igraph_vs_adj(SEXP graph, SEXP px, SEXP pe, SEXP pmode) {
   Rz_SEXP_to_igraph_es(pe, &g, &e, &e_data);
 
   igraph_eit_create(&g, e, &ee);
-  PROTECT(result=NEW_LOGICAL(igraph_vcount(&g)));
-  memset(LOGICAL(result), FALSE, sizeof(LOGICAL(result)[0]) *
-         (size_t) igraph_vcount(&g));
+  PROTECT(result = NEW_LOGICAL(igraph_vcount(&g)));
+  memset(
+    LOGICAL(result),
+    FALSE,
+    sizeof(LOGICAL(result)[0]) * (size_t)igraph_vcount(&g)
+  );
 
   while (!IGRAPH_EIT_END(ee)) {
     IGRAPH_R_CHECK(igraph_edge(&g, IGRAPH_EIT_GET(ee), &from, &to));
@@ -5425,11 +6223,10 @@ SEXP Rx_igraph_vs_adj(SEXP graph, SEXP px, SEXP pe, SEXP pmode) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_es_adj(SEXP graph, SEXP x, SEXP pv, SEXP pmode) {
-
   igraph_t g;
   igraph_vs_t v;
   igraph_vector_int_t v_data;
-  igraph_neimode_t mode = (igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
 
   igraph_vector_int_t adje;
@@ -5440,9 +6237,12 @@ SEXP Rx_igraph_es_adj(SEXP graph, SEXP x, SEXP pv, SEXP pmode) {
 
   igraph_vit_create(&g, v, &vv);
   igraph_vector_int_init(&adje, 0);
-  PROTECT(result=NEW_LOGICAL(igraph_ecount(&g)));
-  memset(LOGICAL(result), 0, sizeof(LOGICAL(result)[0]) *
-         (size_t) igraph_ecount(&g));
+  PROTECT(result = NEW_LOGICAL(igraph_ecount(&g)));
+  memset(
+    LOGICAL(result),
+    0,
+    sizeof(LOGICAL(result)[0]) * (size_t)igraph_ecount(&g)
+  );
 
   while (!IGRAPH_VIT_END(vv)) {
     igraph_integer_t adje_size;
@@ -5450,8 +6250,8 @@ SEXP Rx_igraph_es_adj(SEXP graph, SEXP x, SEXP pv, SEXP pmode) {
     IGRAPH_R_CHECK(igraph_incident(&g, &adje, IGRAPH_VIT_GET(vv), mode));
     adje_size = igraph_vector_int_size(&adje);
 
-    for (igraph_integer_t i=0; i < adje_size; i++) {
-      igraph_integer_t edge=VECTOR(adje)[i];
+    for (igraph_integer_t i = 0; i < adje_size; i++) {
+      igraph_integer_t edge = VECTOR(adje)[i];
       LOGICAL(result)[edge] = TRUE;
     }
     IGRAPH_VIT_NEXT(vv);
@@ -5467,32 +6267,36 @@ SEXP Rx_igraph_es_adj(SEXP graph, SEXP x, SEXP pv, SEXP pmode) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_grg_game(SEXP pn, SEXP pradius, SEXP ptorus,
-                       SEXP pcoords) {
-
+SEXP Rx_igraph_grg_game(SEXP pn, SEXP pradius, SEXP ptorus, SEXP pcoords) {
   igraph_t g;
-  igraph_integer_t n=(igraph_integer_t) REAL(pn)[0];
+  igraph_integer_t n = (igraph_integer_t)REAL(pn)[0];
   igraph_real_t radius;
   IGRAPH_R_CHECK(Rw_get_real_scalar(pradius, 0, &radius));
   igraph_bool_t torus;
   IGRAPH_R_CHECK(Rw_get_bool_scalar(ptorus, 0, &torus));
   igraph_bool_t coords;
   IGRAPH_R_CHECK(Rw_get_bool_scalar(pcoords, 0, &coords));
-  igraph_vector_t x, y, *px=0, *py=0;
+  igraph_vector_t x, y, *px = 0, *py = 0;
   SEXP result;
 
   if (coords) {
-    igraph_vector_init(&x, 0);  px=&x;
-    igraph_vector_init(&y, 0);  py=&y;
+    igraph_vector_init(&x, 0);
+    px = &x;
+    igraph_vector_init(&y, 0);
+    py = &y;
   }
   IGRAPH_R_CHECK(igraph_grg_game(&g, n, radius, torus, px, py));
-  PROTECT(result=NEW_LIST(3));
+  PROTECT(result = NEW_LIST(3));
   SET_VECTOR_ELT(result, 0, Ry_igraph_to_SEXP(&g));
   IGRAPH_I_DESTROY(&g);
   SET_VECTOR_ELT(result, 1, Ry_igraph_0orvector_to_SEXP(px));
-  if (coords) { igraph_vector_destroy(px); }
+  if (coords) {
+    igraph_vector_destroy(px);
+  }
   SET_VECTOR_ELT(result, 2, Ry_igraph_0orvector_to_SEXP(py));
-  if (coords) { igraph_vector_destroy(py); }
+  if (coords) {
+    igraph_vector_destroy(py);
+  }
 
   UNPROTECT(1);
   return result;
@@ -5500,45 +6304,55 @@ SEXP Rx_igraph_grg_game(SEXP pn, SEXP pradius, SEXP ptorus,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_read_graph_dimacs(SEXP pvfile, SEXP pdirected) {
-
   igraph_t g;
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
-  FILE *file;
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
+  FILE* file;
   igraph_vector_int_t label;
   igraph_strvector_t problem;
   igraph_integer_t source, target;
   igraph_vector_t cap;
-  SEXP result=R_NilValue;
+  SEXP result = R_NilValue;
   int px = 0;
 
 #if HAVE_FMEMOPEN == 1
-  file=fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
+  file = fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
 #else
-  file=fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
+  file = fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
 #endif
-  if (file==0) { igraph_error("Cannot read edgelist", __FILE__, __LINE__,
-                              IGRAPH_EFILE);
+  if (file == 0) {
+    igraph_error("Cannot read edgelist", __FILE__, __LINE__, IGRAPH_EFILE);
   }
   igraph_vector_int_init(&label, 0);
   igraph_strvector_init(&problem, 0);
   igraph_vector_init(&cap, 0);
-  IGRAPH_R_CHECK(igraph_read_graph_dimacs_flow(&g, file, &problem, &label, &source, &target, &cap, directed));
+  IGRAPH_R_CHECK(igraph_read_graph_dimacs_flow(
+    &g,
+    file,
+    &problem,
+    &label,
+    &source,
+    &target,
+    &cap,
+    directed
+  ));
   fclose(file);
   if (!strcmp(igraph_strvector_get(&problem, 0), "max")) {
-    PROTECT(result=NEW_LIST(5)); px++;
+    PROTECT(result = NEW_LIST(5));
+    px++;
     SET_VECTOR_ELT(result, 0, Rx_igraph_strvector_to_SEXP(&problem));
     igraph_strvector_destroy(&problem);
     SET_VECTOR_ELT(result, 1, Ry_igraph_to_SEXP(&g));
     IGRAPH_I_DESTROY(&g);
     SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1));
-    REAL(VECTOR_ELT(result, 2))[0]=source;
+    REAL(VECTOR_ELT(result, 2))[0] = source;
     SET_VECTOR_ELT(result, 3, NEW_NUMERIC(1));
-    REAL(VECTOR_ELT(result, 3))[0]=target;
+    REAL(VECTOR_ELT(result, 3))[0] = target;
     SET_VECTOR_ELT(result, 4, NEW_NUMERIC(igraph_vector_size(&cap)));
-    igraph_vector_copy_to(&cap, REAL(VECTOR_ELT(result,4)));
+    igraph_vector_copy_to(&cap, REAL(VECTOR_ELT(result, 4)));
     igraph_vector_destroy(&cap);
   } else if (!strcmp(igraph_strvector_get(&problem, 0), "edge")) {
-    PROTECT(result=NEW_LIST(3)); px++;
+    PROTECT(result = NEW_LIST(3));
+    px++;
     SET_VECTOR_ELT(result, 0, Rx_igraph_strvector_to_SEXP(&problem));
     igraph_strvector_destroy(&problem);
     SET_VECTOR_ELT(result, 1, Ry_igraph_to_SEXP(&g));
@@ -5547,8 +6361,12 @@ SEXP Rx_igraph_read_graph_dimacs(SEXP pvfile, SEXP pdirected) {
     igraph_vector_int_destroy(&label);
   } else {
     /* This shouldn't happen */
-    igraph_error("Invalid DIMACS file (problem) type", __FILE__, __LINE__,
-                 IGRAPH_PARSEERROR);
+    igraph_error(
+      "Invalid DIMACS file (problem) type",
+      __FILE__,
+      __LINE__,
+      IGRAPH_PARSEERROR
+    );
   }
 
   UNPROTECT(px);
@@ -5556,39 +6374,44 @@ SEXP Rx_igraph_read_graph_dimacs(SEXP pvfile, SEXP pdirected) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_write_graph_dimacs(SEXP graph, SEXP file,
-                                 SEXP psource, SEXP ptarget,
-                                 SEXP pcap) {
-
+SEXP Rx_igraph_write_graph_dimacs(
+  SEXP graph,
+  SEXP file,
+  SEXP psource,
+  SEXP ptarget,
+  SEXP pcap
+) {
   igraph_t g;
-  FILE *stream;
+  FILE* stream;
 #if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
+  char* bp;
   size_t size;
 #endif
-  igraph_integer_t source=(igraph_integer_t) REAL(psource)[0];
-  igraph_integer_t target=(igraph_integer_t) REAL(ptarget)[0];
+  igraph_integer_t source = (igraph_integer_t)REAL(psource)[0];
+  igraph_integer_t target = (igraph_integer_t)REAL(ptarget)[0];
   igraph_vector_t cap;
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_vector(pcap, &cap);
 #if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
+  stream = open_memstream(&bp, &size);
 #else
-  stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
+  stream = fopen(CHAR(STRING_ELT(file, 0)), "w");
 #endif
-  if (stream==0) { igraph_error("Cannot write edgelist", __FILE__, __LINE__,
-                                IGRAPH_EFILE);
+  if (stream == 0) {
+    igraph_error("Cannot write edgelist", __FILE__, __LINE__, IGRAPH_EFILE);
   }
-  IGRAPH_R_CHECK(igraph_write_graph_dimacs_flow(&g, stream, source, target, &cap));
+  IGRAPH_R_CHECK(
+    igraph_write_graph_dimacs_flow(&g, stream, source, target, &cap)
+  );
   fclose(stream);
 #if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
+  PROTECT(result = Rf_allocVector(RAWSXP, size));
+  memcpy(RAW(result), bp, sizeof(char) * size);
   free(bp);
 #else
-  PROTECT(result=NEW_NUMERIC(0));
+  PROTECT(result = NEW_NUMERIC(0));
 #endif
 
   UNPROTECT(1);
@@ -5596,23 +6419,30 @@ SEXP Rx_igraph_write_graph_dimacs(SEXP graph, SEXP file,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_spinglass_community(SEXP graph, SEXP weights,
-                                  SEXP pspins, SEXP pparupdate,
-                                  SEXP pstarttemp, SEXP pstoptemp,
-                                  SEXP pcoolfact, SEXP pupdate_rule,
-                                  SEXP pgamma, SEXP pimplementation,
-                                  SEXP plambda) {
+SEXP Rx_igraph_spinglass_community(
+  SEXP graph,
+  SEXP weights,
+  SEXP pspins,
+  SEXP pparupdate,
+  SEXP pstarttemp,
+  SEXP pstoptemp,
+  SEXP pcoolfact,
+  SEXP pupdate_rule,
+  SEXP pgamma,
+  SEXP pimplementation,
+  SEXP plambda
+) {
   igraph_t g;
-  igraph_vector_t v_weights, *pweights=0;
-  igraph_integer_t spins=(igraph_integer_t) REAL(pspins)[0];
-  igraph_bool_t parupdate=LOGICAL(pparupdate)[0];
-  igraph_real_t starttemp=REAL(pstarttemp)[0];
-  igraph_real_t stoptemp=REAL(pstoptemp)[0];
-  igraph_real_t coolfact=REAL(pcoolfact)[0];
-  igraph_spincomm_update_t update_rule=REAL(pupdate_rule)[0];
-  igraph_real_t gamma=REAL(pgamma)[0];
-  igraph_real_t implementation=REAL(pimplementation)[0];
-  igraph_real_t lambda=REAL(plambda)[0];
+  igraph_vector_t v_weights, *pweights = 0;
+  igraph_integer_t spins = (igraph_integer_t)REAL(pspins)[0];
+  igraph_bool_t parupdate = LOGICAL(pparupdate)[0];
+  igraph_real_t starttemp = REAL(pstarttemp)[0];
+  igraph_real_t stoptemp = REAL(pstoptemp)[0];
+  igraph_real_t coolfact = REAL(pcoolfact)[0];
+  igraph_spincomm_update_t update_rule = REAL(pupdate_rule)[0];
+  igraph_real_t gamma = REAL(pgamma)[0];
+  igraph_real_t implementation = REAL(pimplementation)[0];
+  igraph_real_t lambda = REAL(plambda)[0];
   igraph_real_t modularity;
   igraph_real_t temperature;
   igraph_vector_int_t membership;
@@ -5621,14 +6451,31 @@ SEXP Rx_igraph_spinglass_community(SEXP graph, SEXP weights,
 
   Rz_SEXP_to_igraph(graph, &g);
   if (!Rf_isNull(weights)) {
-    pweights=&v_weights; Rz_SEXP_to_vector(weights, &v_weights);
+    pweights = &v_weights;
+    Rz_SEXP_to_vector(weights, &v_weights);
   }
   igraph_vector_int_init(&membership, 0);
   igraph_vector_int_init(&csize, 0);
-  IGRAPH_R_CHECK(igraph_community_spinglass(&g, pweights, &modularity, &temperature, &membership, &csize, spins, parupdate, starttemp, stoptemp, coolfact, update_rule, gamma, implementation, lambda));
+  IGRAPH_R_CHECK(igraph_community_spinglass(
+    &g,
+    pweights,
+    &modularity,
+    &temperature,
+    &membership,
+    &csize,
+    spins,
+    parupdate,
+    starttemp,
+    stoptemp,
+    coolfact,
+    update_rule,
+    gamma,
+    implementation,
+    lambda
+  ));
 
-  PROTECT(result=NEW_LIST(4));
-  PROTECT(names=NEW_CHARACTER(4));
+  PROTECT(result = NEW_LIST(4));
+  PROTECT(names = NEW_CHARACTER(4));
   SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&membership));
   SET_VECTOR_ELT(result, 1, Ry_igraph_vector_int_to_SEXP(&csize));
   SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1));
@@ -5638,8 +6485,8 @@ SEXP Rx_igraph_spinglass_community(SEXP graph, SEXP weights,
   SET_STRING_ELT(names, 2, Rf_mkChar("modularity"));
   SET_STRING_ELT(names, 3, Rf_mkChar("temperature"));
   SET_NAMES(result, names);
-  REAL(VECTOR_ELT(result, 2))[0]=modularity;
-  REAL(VECTOR_ELT(result, 3))[0]=temperature;
+  REAL(VECTOR_ELT(result, 2))[0] = modularity;
+  REAL(VECTOR_ELT(result, 3))[0] = temperature;
 
   igraph_vector_int_destroy(&membership);
   igraph_vector_int_destroy(&csize);
@@ -5649,15 +6496,20 @@ SEXP Rx_igraph_spinglass_community(SEXP graph, SEXP weights,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_spinglass_my_community(SEXP graph, SEXP weights,
-                                     SEXP pvertex, SEXP pspins,
-                                     SEXP pupdate_rule, SEXP pgamma) {
+SEXP Rx_igraph_spinglass_my_community(
+  SEXP graph,
+  SEXP weights,
+  SEXP pvertex,
+  SEXP pspins,
+  SEXP pupdate_rule,
+  SEXP pgamma
+) {
   igraph_t g;
-  igraph_vector_t v_weights, *pweights=0;
-  igraph_integer_t vertex=(igraph_integer_t) REAL(pvertex)[0];
-  igraph_integer_t spins=(igraph_integer_t) REAL(pspins)[0];
-  igraph_spincomm_update_t update_rule=REAL(pupdate_rule)[0];
-  igraph_real_t gamma=REAL(pgamma)[0];
+  igraph_vector_t v_weights, *pweights = 0;
+  igraph_integer_t vertex = (igraph_integer_t)REAL(pvertex)[0];
+  igraph_integer_t spins = (igraph_integer_t)REAL(pspins)[0];
+  igraph_spincomm_update_t update_rule = REAL(pupdate_rule)[0];
+  igraph_real_t gamma = REAL(pgamma)[0];
   igraph_vector_int_t community;
   igraph_real_t cohesion;
   igraph_real_t adhesion;
@@ -5668,13 +6520,26 @@ SEXP Rx_igraph_spinglass_my_community(SEXP graph, SEXP weights,
 
   Rz_SEXP_to_igraph(graph, &g);
   if (!Rf_isNull(weights)) {
-    pweights=&v_weights; Rz_SEXP_to_vector(weights, &v_weights);
+    pweights = &v_weights;
+    Rz_SEXP_to_vector(weights, &v_weights);
   }
   igraph_vector_int_init(&community, 0);
-  IGRAPH_R_CHECK(igraph_community_spinglass_single(&g, pweights, vertex, &community, &cohesion, &adhesion, &inner_links, &outer_links, spins, update_rule, gamma));
+  IGRAPH_R_CHECK(igraph_community_spinglass_single(
+    &g,
+    pweights,
+    vertex,
+    &community,
+    &cohesion,
+    &adhesion,
+    &inner_links,
+    &outer_links,
+    spins,
+    update_rule,
+    gamma
+  ));
 
-  PROTECT(result=NEW_LIST(5));
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(result = NEW_LIST(5));
+  PROTECT(names = NEW_CHARACTER(5));
   SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&community));
   SET_VECTOR_ELT(result, 1, NEW_NUMERIC(1));
   SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1));
@@ -5699,38 +6564,46 @@ SEXP Rx_igraph_spinglass_my_community(SEXP graph, SEXP weights,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_no_components(SEXP graph, SEXP pmode) {
-
   igraph_t g;
-  igraph_integer_t mode=(igraph_integer_t) INTEGER(pmode)[0];
+  igraph_integer_t mode = (igraph_integer_t)INTEGER(pmode)[0];
   igraph_integer_t res;
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
-  IGRAPH_R_CHECK(igraph_connected_components(&g, 0, 0, &res, (igraph_connectedness_t) mode));
-  PROTECT(result=NEW_NUMERIC(1));
-  REAL(result)[0]=res;
+  IGRAPH_R_CHECK(
+    igraph_connected_components(&g, 0, 0, &res, (igraph_connectedness_t)mode)
+  );
+  PROTECT(result = NEW_NUMERIC(1));
+  REAL(result)[0] = res;
 
   UNPROTECT(1);
   return result;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_neighborhood_size(SEXP graph, SEXP pvids, SEXP porder,
-                                SEXP pmode, SEXP pmindist) {
+SEXP Rx_igraph_neighborhood_size(
+  SEXP graph,
+  SEXP pvids,
+  SEXP porder,
+  SEXP pmode,
+  SEXP pmindist
+) {
   igraph_t g;
   igraph_vs_t vids;
   igraph_vector_int_t vids_data;
-  igraph_integer_t order=(igraph_integer_t) REAL(porder)[0];
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_integer_t order = (igraph_integer_t)REAL(porder)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_vector_int_t res;
-  igraph_integer_t mindist=REAL(pmindist)[0];
+  igraph_integer_t mindist = REAL(pmindist)[0];
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_igraph_vs(pvids, &g, &vids, &vids_data);
   igraph_vector_int_init(&res, 0);
-  IGRAPH_R_CHECK(igraph_neighborhood_size(&g, &res, vids, order, mode, mindist));
-  PROTECT(result=Ry_igraph_vector_int_to_SEXP(&res));
+  IGRAPH_R_CHECK(
+    igraph_neighborhood_size(&g, &res, vids, order, mode, mindist)
+  );
+  PROTECT(result = Ry_igraph_vector_int_to_SEXP(&res));
   igraph_vector_int_destroy(&res);
   igraph_vector_int_destroy(&vids_data);
   igraph_vs_destroy(&vids);
@@ -5740,22 +6613,27 @@ SEXP Rx_igraph_neighborhood_size(SEXP graph, SEXP pvids, SEXP porder,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_neighborhood(SEXP graph, SEXP pvids, SEXP porder,
-                           SEXP pmode, SEXP pmindist) {
+SEXP Rx_igraph_neighborhood(
+  SEXP graph,
+  SEXP pvids,
+  SEXP porder,
+  SEXP pmode,
+  SEXP pmindist
+) {
   igraph_t g;
   igraph_vs_t vids;
   igraph_vector_int_t vids_data;
-  igraph_integer_t order=(igraph_integer_t) REAL(porder)[0];
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_integer_t order = (igraph_integer_t)REAL(porder)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_vector_int_list_t res;
-  igraph_integer_t mindist=REAL(pmindist)[0];
+  igraph_integer_t mindist = REAL(pmindist)[0];
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_igraph_vs(pvids, &g, &vids, &vids_data);
   igraph_vector_int_list_init(&res, 0);
   IGRAPH_R_CHECK(igraph_neighborhood(&g, &res, vids, order, mode, mindist));
-  PROTECT(result=Ry_igraph_vector_int_list_to_SEXP(&res));
+  PROTECT(result = Ry_igraph_vector_int_list_to_SEXP(&res));
   igraph_vector_int_list_destroy(&res);
   igraph_vector_int_destroy(&vids_data);
   igraph_vs_destroy(&vids);
@@ -5765,22 +6643,29 @@ SEXP Rx_igraph_neighborhood(SEXP graph, SEXP pvids, SEXP porder,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_neighborhood_graphs(SEXP graph, SEXP pvids, SEXP porder,
-                                  SEXP pmode, SEXP pmindist) {
+SEXP Rx_igraph_neighborhood_graphs(
+  SEXP graph,
+  SEXP pvids,
+  SEXP porder,
+  SEXP pmode,
+  SEXP pmindist
+) {
   igraph_t g;
   igraph_vs_t vids;
   igraph_vector_int_t vids_data;
-  igraph_integer_t order=(igraph_integer_t) REAL(porder)[0];
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_integer_t order = (igraph_integer_t)REAL(porder)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_graph_list_t res;
-  igraph_integer_t mindist=REAL(pmindist)[0];
+  igraph_integer_t mindist = REAL(pmindist)[0];
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_igraph_vs(pvids, &g, &vids, &vids_data);
   igraph_graph_list_init(&res, 0);
-  IGRAPH_R_CHECK(igraph_neighborhood_graphs(&g, &res, vids, order, mode, mindist));
-  PROTECT(result=Ry_igraph_graphlist_to_SEXP(&res));
+  IGRAPH_R_CHECK(
+    igraph_neighborhood_graphs(&g, &res, vids, order, mode, mindist)
+  );
+  PROTECT(result = Ry_igraph_graphlist_to_SEXP(&res));
   IGRAPH_FREE(res.stor_begin);
   igraph_vector_int_destroy(&vids_data);
   igraph_vs_destroy(&vids);
@@ -5791,13 +6676,16 @@ SEXP Rx_igraph_neighborhood_graphs(SEXP graph, SEXP pvids, SEXP porder,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_maximal_cliques(SEXP graph, SEXP psubset,
-                              SEXP pminsize, SEXP pmaxsize) {
-
+SEXP Rx_igraph_maximal_cliques(
+  SEXP graph,
+  SEXP psubset,
+  SEXP pminsize,
+  SEXP pmaxsize
+) {
   igraph_t g;
   igraph_vector_int_list_t list;
-  igraph_integer_t minsize=(igraph_integer_t) REAL(pminsize)[0];
-  igraph_integer_t maxsize=(igraph_integer_t) REAL(pmaxsize)[0];
+  igraph_integer_t minsize = (igraph_integer_t)REAL(pminsize)[0];
+  igraph_integer_t maxsize = (igraph_integer_t)REAL(pmaxsize)[0];
   igraph_vector_int_t subset;
   SEXP result;
 
@@ -5809,13 +6697,19 @@ SEXP Rx_igraph_maximal_cliques(SEXP graph, SEXP psubset,
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &subset);
   igraph_vector_int_list_init(&list, 0);
-  igraph_maximal_cliques_subset(&g, Rf_isNull(psubset) ? 0 : &subset,
-                                &list, /*no=*/ 0, /*file=*/ 0,
-                                minsize, maxsize);
+  igraph_maximal_cliques_subset(
+    &g,
+    Rf_isNull(psubset) ? 0 : &subset,
+    &list,
+    /*no=*/0,
+    /*file=*/0,
+    minsize,
+    maxsize
+  );
   igraph_vector_int_destroy(&subset);
   IGRAPH_FINALLY_CLEAN(1);
 
-  PROTECT(result=Ry_igraph_vector_int_list_to_SEXP(&list));
+  PROTECT(result = Ry_igraph_vector_int_list_to_SEXP(&list));
   igraph_vector_int_list_destroy(&list);
 
   UNPROTECT(1);
@@ -5823,16 +6717,21 @@ SEXP Rx_igraph_maximal_cliques(SEXP graph, SEXP psubset,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
-                                   SEXP pminsize, SEXP pmaxsize) {
+SEXP Rx_igraph_maximal_cliques_file(
+  SEXP graph,
+  SEXP psubset,
+  SEXP file,
+  SEXP pminsize,
+  SEXP pmaxsize
+) {
   igraph_t g;
-  igraph_integer_t minsize=(igraph_integer_t) REAL(pminsize)[0];
-  igraph_integer_t maxsize=(igraph_integer_t) REAL(pmaxsize)[0];
+  igraph_integer_t minsize = (igraph_integer_t)REAL(pminsize)[0];
+  igraph_integer_t maxsize = (igraph_integer_t)REAL(pmaxsize)[0];
   igraph_vector_int_t subset;
   SEXP result;
-  FILE *stream;
+  FILE* stream;
 #if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
+  char* bp;
   size_t size;
 #endif
 
@@ -5844,24 +6743,31 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &subset);
 #if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
+  stream = open_memstream(&bp, &size);
 #else
-  stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
+  stream = fopen(CHAR(STRING_ELT(file, 0)), "w");
 #endif
-  if (stream==0) { igraph_error("Cannot write cliques", __FILE__,
-                                __LINE__, IGRAPH_EFILE); }
-  igraph_maximal_cliques_subset(&g, Rf_isNull(psubset) ? 0 : &subset,
-                                /*ptr=*/ 0, /*no=*/ 0, /*file=*/ stream,
-                                minsize, maxsize);
+  if (stream == 0) {
+    igraph_error("Cannot write cliques", __FILE__, __LINE__, IGRAPH_EFILE);
+  }
+  igraph_maximal_cliques_subset(
+    &g,
+    Rf_isNull(psubset) ? 0 : &subset,
+    /*ptr=*/0,
+    /*no=*/0,
+    /*file=*/stream,
+    minsize,
+    maxsize
+  );
   fclose(stream);
   igraph_vector_int_destroy(&subset);
   IGRAPH_FINALLY_CLEAN(1);
 #if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
+  PROTECT(result = Rf_allocVector(RAWSXP, size));
+  memcpy(RAW(result), bp, sizeof(char) * size);
   free(bp);
 #else
-  PROTECT(result=NEW_NUMERIC(0));
+  PROTECT(result = NEW_NUMERIC(0));
 #endif
 
   UNPROTECT(1);
@@ -5869,9 +6775,13 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_maximal_cliques_count(SEXP graph, SEXP psubset,
-                                    SEXP min_size, SEXP max_size) {
-                                        /* Declarations */
+SEXP Rx_igraph_maximal_cliques_count(
+  SEXP graph,
+  SEXP psubset,
+  SEXP min_size,
+  SEXP max_size
+) {
+  /* Declarations */
   igraph_t c_graph;
   igraph_integer_t c_no;
   igraph_integer_t c_min_size;
@@ -5880,7 +6790,7 @@ SEXP Rx_igraph_maximal_cliques_count(SEXP graph, SEXP psubset,
   SEXP no;
 
   SEXP result;
-                                        /* Convert input */
+  /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
   if (!Rf_isNull(psubset)) {
     Rz_SEXP_to_vector_int_copy(psubset, &subset);
@@ -5888,37 +6798,46 @@ SEXP Rx_igraph_maximal_cliques_count(SEXP graph, SEXP psubset,
     IGRAPH_R_CHECK(igraph_vector_int_init(&subset, 0));
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &subset);
-  c_min_size=REAL(min_size)[0];
-  c_max_size=REAL(max_size)[0];
-                                        /* Call igraph */
-  igraph_maximal_cliques_subset(&c_graph, Rf_isNull(psubset) ? 0 : &subset,
-                                /*ptr=*/ 0, &c_no, /*file=*/ 0,
-                                c_min_size, c_max_size);
+  c_min_size = REAL(min_size)[0];
+  c_max_size = REAL(max_size)[0];
+  /* Call igraph */
+  igraph_maximal_cliques_subset(
+    &c_graph,
+    Rf_isNull(psubset) ? 0 : &subset,
+    /*ptr=*/0,
+    &c_no,
+    /*file=*/0,
+    c_min_size,
+    c_max_size
+  );
 
   igraph_vector_int_destroy(&subset);
   IGRAPH_FINALLY_CLEAN(1);
-                                        /* Convert output */
-  PROTECT(no=NEW_NUMERIC(1));
-  REAL(no)[0]=c_no;
-  result=no;
+  /* Convert output */
+  PROTECT(no = NEW_NUMERIC(1));
+  REAL(no)[0] = c_no;
+  result = no;
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_independent_vertex_sets(SEXP graph,
-                                      SEXP pminsize, SEXP pmaxsize) {
+SEXP Rx_igraph_independent_vertex_sets(
+  SEXP graph,
+  SEXP pminsize,
+  SEXP pmaxsize
+) {
   igraph_t g;
   igraph_vector_int_list_t list;
-  igraph_integer_t minsize=(igraph_integer_t) REAL(pminsize)[0];
-  igraph_integer_t maxsize=(igraph_integer_t) REAL(pmaxsize)[0];
+  igraph_integer_t minsize = (igraph_integer_t)REAL(pminsize)[0];
+  igraph_integer_t maxsize = (igraph_integer_t)REAL(pmaxsize)[0];
   SEXP result;
 
   Rz_SEXP_to_igraph(graph, &g);
   igraph_vector_int_list_init(&list, 0);
   IGRAPH_R_CHECK(igraph_independent_vertex_sets(&g, &list, minsize, maxsize));
-  PROTECT(result=Ry_igraph_vector_int_list_to_SEXP(&list));
+  PROTECT(result = Ry_igraph_vector_int_list_to_SEXP(&list));
   igraph_vector_int_list_destroy(&list);
 
   UNPROTECT(1);
@@ -5926,12 +6845,17 @@ SEXP Rx_igraph_independent_vertex_sets(SEXP graph,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_walktrap_community(SEXP graph, SEXP pweights,
-                                 SEXP psteps, SEXP pmerges,
-                                 SEXP pmodularity, SEXP pmembership) {
+SEXP Rx_igraph_walktrap_community(
+  SEXP graph,
+  SEXP pweights,
+  SEXP psteps,
+  SEXP pmerges,
+  SEXP pmodularity,
+  SEXP pmembership
+) {
   igraph_t g;
-  igraph_vector_t weights, *ppweights=0;
-  igraph_integer_t steps=(igraph_integer_t) REAL(psteps)[0];
+  igraph_vector_t weights, *ppweights = 0;
+  igraph_integer_t steps = (igraph_integer_t)REAL(psteps)[0];
   igraph_matrix_int_t merges;
   igraph_vector_t modularity;
   igraph_vector_int_t membership;
@@ -5939,7 +6863,7 @@ SEXP Rx_igraph_walktrap_community(SEXP graph, SEXP pweights,
 
   Rz_SEXP_to_igraph(graph, &g);
   if (!Rf_isNull(pweights)) {
-    ppweights=&weights;
+    ppweights = &weights;
     Rz_SEXP_to_vector(pweights, ppweights);
   }
 
@@ -5947,9 +6871,16 @@ SEXP Rx_igraph_walktrap_community(SEXP graph, SEXP pweights,
   igraph_vector_init(&modularity, 0);
   igraph_vector_int_init(&membership, 0);
 
-  IGRAPH_R_CHECK(igraph_community_walktrap(&g, ppweights, steps, &merges, &modularity, &membership));
+  IGRAPH_R_CHECK(igraph_community_walktrap(
+    &g,
+    ppweights,
+    steps,
+    &merges,
+    &modularity,
+    &membership
+  ));
 
-  PROTECT(result=NEW_LIST(3));
+  PROTECT(result = NEW_LIST(3));
   if (LOGICAL(pmerges)[0]) {
     SET_VECTOR_ELT(result, 0, Rx_igraph_0ormatrix_int_to_SEXP(&merges));
   } else {
@@ -5968,7 +6899,7 @@ SEXP Rx_igraph_walktrap_community(SEXP graph, SEXP pweights,
     SET_VECTOR_ELT(result, 2, R_NilValue);
   }
   igraph_vector_int_destroy(&membership);
-  PROTECT(names=NEW_CHARACTER(3));
+  PROTECT(names = NEW_CHARACTER(3));
   SET_STRING_ELT(names, 0, Rf_mkChar("merges"));
   SET_STRING_ELT(names, 1, Rf_mkChar("modularity"));
   SET_STRING_ELT(names, 2, Rf_mkChar("membership"));
@@ -5979,63 +6910,89 @@ SEXP Rx_igraph_walktrap_community(SEXP graph, SEXP pweights,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_community_edge_betweenness(SEXP graph, SEXP pweights,
-                                         SEXP pdirected,
-                                         SEXP peb, SEXP pmerges, SEXP pbridges,
-                                         SEXP pmodularity, SEXP pmembership) {
+SEXP Rx_igraph_community_edge_betweenness(
+  SEXP graph,
+  SEXP pweights,
+  SEXP pdirected,
+  SEXP peb,
+  SEXP pmerges,
+  SEXP pbridges,
+  SEXP pmodularity,
+  SEXP pmembership
+) {
   igraph_t g;
-  igraph_vector_t weights, *ppweights=0;
+  igraph_vector_t weights, *ppweights = 0;
   igraph_vector_int_t res;
-  igraph_vector_t eb, *ppeb=0;
-  igraph_matrix_int_t merges, *ppmerges=0;
-  igraph_vector_int_t bridges, *ppbridges=0;
-  igraph_vector_t modularity, *ppmodularity=0;
-  igraph_vector_int_t membership, *ppmembership=0;
-  igraph_bool_t directed=LOGICAL(pdirected)[0];
+  igraph_vector_t eb, *ppeb = 0;
+  igraph_matrix_int_t merges, *ppmerges = 0;
+  igraph_vector_int_t bridges, *ppbridges = 0;
+  igraph_vector_t modularity, *ppmodularity = 0;
+  igraph_vector_int_t membership, *ppmembership = 0;
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
   SEXP result, names;
 
   Rz_SEXP_to_igraph(graph, &g);
   if (!Rf_isNull(pweights)) {
-    ppweights=&weights;
+    ppweights = &weights;
     Rz_SEXP_to_vector(pweights, ppweights);
   }
   igraph_vector_int_init(&res, 0);
   if (LOGICAL(peb)[0]) {
-    ppeb=&eb;
+    ppeb = &eb;
     igraph_vector_init(&eb, 0);
   }
   if (LOGICAL(pmerges)[0]) {
-    ppmerges=&merges;
+    ppmerges = &merges;
     igraph_matrix_int_init(&merges, 0, 0);
   }
   if (LOGICAL(pbridges)[0]) {
-    ppbridges=&bridges;
+    ppbridges = &bridges;
     igraph_vector_int_init(&bridges, 0);
   }
   if (LOGICAL(pmodularity)[0]) {
-    ppmodularity=&modularity;
+    ppmodularity = &modularity;
     igraph_vector_init(&modularity, 0);
   }
   if (LOGICAL(pmembership)[0]) {
-    ppmembership=&membership;
+    ppmembership = &membership;
     igraph_vector_int_init(&membership, 0);
   }
-  IGRAPH_R_CHECK(igraph_community_edge_betweenness(&g, &res, ppeb, ppmerges, ppbridges, ppmodularity, ppmembership, directed, ppweights));
+  IGRAPH_R_CHECK(igraph_community_edge_betweenness(
+    &g,
+    &res,
+    ppeb,
+    ppmerges,
+    ppbridges,
+    ppmodularity,
+    ppmembership,
+    directed,
+    ppweights
+  ));
 
-  PROTECT(result=NEW_LIST(6));
+  PROTECT(result = NEW_LIST(6));
   SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&res));
   igraph_vector_int_destroy(&res);
   SET_VECTOR_ELT(result, 1, Ry_igraph_0orvector_to_SEXP(ppeb));
-  if (ppeb) { igraph_vector_destroy(ppeb); }
+  if (ppeb) {
+    igraph_vector_destroy(ppeb);
+  }
   SET_VECTOR_ELT(result, 2, Rx_igraph_0ormatrix_int_to_SEXP(ppmerges));
-  if (ppmerges) { igraph_matrix_int_destroy(ppmerges); }
+  if (ppmerges) {
+    igraph_matrix_int_destroy(ppmerges);
+  }
   SET_VECTOR_ELT(result, 3, Rx_igraph_0orvector_int_to_SEXP(ppbridges));
-  if (ppbridges) { igraph_vector_int_destroy(ppbridges); }
+  if (ppbridges) {
+    igraph_vector_int_destroy(ppbridges);
+  }
   SET_VECTOR_ELT(result, 4, Ry_igraph_0orvector_to_SEXP(ppmodularity));
-  if (ppmodularity) { igraph_vector_destroy(ppmodularity); }
+  if (ppmodularity) {
+    igraph_vector_destroy(ppmodularity);
+  }
   SET_VECTOR_ELT(result, 5, Rx_igraph_0orvector_int_to_SEXP(ppmembership));
-  if (ppmembership) { igraph_vector_int_destroy(ppmembership); }
-  PROTECT(names=NEW_CHARACTER(6));
+  if (ppmembership) {
+    igraph_vector_int_destroy(ppmembership);
+  }
+  PROTECT(names = NEW_CHARACTER(6));
   SET_STRING_ELT(names, 0, Rf_mkChar("removed.edges"));
   SET_STRING_ELT(names, 1, Rf_mkChar("edge.betweenness"));
   SET_STRING_ELT(names, 2, Rf_mkChar("merges"));
@@ -6049,42 +7006,58 @@ SEXP Rx_igraph_community_edge_betweenness(SEXP graph, SEXP pweights,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_community_fastgreedy(SEXP graph, SEXP pmerges, SEXP pmodularity,
-                                   SEXP pmembership, SEXP pweights) {
-
+SEXP Rx_igraph_community_fastgreedy(
+  SEXP graph,
+  SEXP pmerges,
+  SEXP pmodularity,
+  SEXP pmembership,
+  SEXP pweights
+) {
   igraph_t g;
-  igraph_matrix_int_t merges, *ppmerges=0;
-  igraph_vector_t modularity, *ppmodularity=0;
-  igraph_vector_int_t membership, *ppmembership=0;
-  igraph_vector_t weights, *ppweights=0;
+  igraph_matrix_int_t merges, *ppmerges = 0;
+  igraph_vector_t modularity, *ppmodularity = 0;
+  igraph_vector_int_t membership, *ppmembership = 0;
+  igraph_vector_t weights, *ppweights = 0;
   SEXP result, names;
 
   if (!Rf_isNull(pweights)) {
-    ppweights=&weights;
+    ppweights = &weights;
     Rz_SEXP_to_vector(pweights, ppweights);
   }
   Rz_SEXP_to_igraph(graph, &g);
   if (LOGICAL(pmerges)[0]) {
-    ppmerges=&merges;
+    ppmerges = &merges;
     igraph_matrix_int_init(&merges, 0, 0);
   }
   if (LOGICAL(pmodularity)[0]) {
-    ppmodularity=&modularity;
+    ppmodularity = &modularity;
     igraph_vector_init(&modularity, 0);
   }
   if (LOGICAL(pmembership)[0]) {
-    ppmembership=&membership;
+    ppmembership = &membership;
     igraph_vector_int_init(&membership, 0);
   }
-  IGRAPH_R_CHECK(igraph_community_fastgreedy(&g, ppweights, ppmerges, ppmodularity, ppmembership));
-  PROTECT(result=NEW_LIST(3));
+  IGRAPH_R_CHECK(igraph_community_fastgreedy(
+    &g,
+    ppweights,
+    ppmerges,
+    ppmodularity,
+    ppmembership
+  ));
+  PROTECT(result = NEW_LIST(3));
   SET_VECTOR_ELT(result, 0, Rx_igraph_0ormatrix_int_to_SEXP(ppmerges));
-  if (ppmerges) { igraph_matrix_int_destroy(ppmerges); }
+  if (ppmerges) {
+    igraph_matrix_int_destroy(ppmerges);
+  }
   SET_VECTOR_ELT(result, 1, Ry_igraph_0orvector_to_SEXP(ppmodularity));
-  if (ppmodularity) { igraph_vector_destroy(ppmodularity); }
+  if (ppmodularity) {
+    igraph_vector_destroy(ppmodularity);
+  }
   SET_VECTOR_ELT(result, 2, Rx_igraph_0orvector_int_to_SEXP(ppmembership));
-  if (ppmembership) { igraph_vector_int_destroy(ppmembership); }
-  PROTECT(names=NEW_CHARACTER(3));
+  if (ppmembership) {
+    igraph_vector_int_destroy(ppmembership);
+  }
+  PROTECT(names = NEW_CHARACTER(3));
   SET_STRING_ELT(names, 0, Rf_mkChar("merges"));
   SET_STRING_ELT(names, 1, Rf_mkChar("modularity"));
   SET_STRING_ELT(names, 2, Rf_mkChar("membership"));
@@ -6095,12 +7068,14 @@ SEXP Rx_igraph_community_fastgreedy(SEXP graph, SEXP pmerges, SEXP pmodularity,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_community_to_membership2(SEXP pmerges, SEXP pvcount,
-                                       SEXP psteps) {
-
+SEXP Rx_igraph_community_to_membership2(
+  SEXP pmerges,
+  SEXP pvcount,
+  SEXP psteps
+) {
   igraph_matrix_int_t merges;
-  igraph_integer_t vcount=(igraph_integer_t) REAL(pvcount)[0];
-  igraph_integer_t steps=(igraph_integer_t) REAL(psteps)[0];
+  igraph_integer_t vcount = (igraph_integer_t)REAL(pvcount)[0];
+  igraph_integer_t steps = (igraph_integer_t)REAL(psteps)[0];
   igraph_vector_int_t membership;
   SEXP result;
 
@@ -6110,8 +7085,10 @@ SEXP Rx_igraph_community_to_membership2(SEXP pmerges, SEXP pvcount,
   IGRAPH_R_CHECK(igraph_vector_int_init(&membership, 0));
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &membership);
 
-  IGRAPH_R_CHECK(igraph_community_to_membership(&merges, vcount, steps, &membership, 0));
-  PROTECT(result=Ry_igraph_vector_int_to_SEXP(&membership));
+  IGRAPH_R_CHECK(
+    igraph_community_to_membership(&merges, vcount, steps, &membership, 0)
+  );
+  PROTECT(result = Ry_igraph_vector_int_to_SEXP(&membership));
 
   igraph_matrix_int_destroy(&merges);
   igraph_vector_int_destroy(&membership);
@@ -6123,23 +7100,27 @@ SEXP Rx_igraph_community_to_membership2(SEXP pmerges, SEXP pvcount,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_girth(SEXP graph, SEXP pcircle) {
-
   igraph_t g;
-  igraph_vector_int_t circle, *ppcircle=0;
+  igraph_vector_int_t circle, *ppcircle = 0;
   igraph_real_t girth;
   SEXP result, names;
 
   Rz_SEXP_to_igraph(graph, &g);
-  if (LOGICAL(pcircle)[0]) { igraph_vector_int_init(&circle, 0); ppcircle=&circle; }
+  if (LOGICAL(pcircle)[0]) {
+    igraph_vector_int_init(&circle, 0);
+    ppcircle = &circle;
+  }
 
   IGRAPH_R_CHECK(igraph_girth(&g, &girth, ppcircle));
 
-  PROTECT(result=NEW_LIST(2));
+  PROTECT(result = NEW_LIST(2));
   SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1));
-  REAL(VECTOR_ELT(result, 0))[0]=girth;
+  REAL(VECTOR_ELT(result, 0))[0] = girth;
   SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_to_SEXPp1(ppcircle));
-  if (ppcircle) { igraph_vector_int_destroy(ppcircle); }
-  PROTECT(names=NEW_CHARACTER(2));
+  if (ppcircle) {
+    igraph_vector_int_destroy(ppcircle);
+  }
+  PROTECT(names = NEW_CHARACTER(2));
   SET_STRING_ELT(names, 0, Rf_mkChar("girth"));
   SET_STRING_ELT(names, 1, Rf_mkChar("circle"));
   SET_NAMES(result, names);
@@ -6149,22 +7130,33 @@ SEXP Rx_igraph_girth(SEXP graph, SEXP pcircle) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_get_adjlist(SEXP graph, SEXP pmode, SEXP ploops, SEXP pmultiple) {
-
+SEXP Rx_igraph_get_adjlist(
+  SEXP graph,
+  SEXP pmode,
+  SEXP ploops,
+  SEXP pmultiple
+) {
   igraph_t g;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
   igraph_integer_t no_of_nodes;
   igraph_vector_int_t neis;
-  igraph_integer_t loops=(igraph_integer_t) REAL(ploops)[0];
-  igraph_integer_t multiple=(igraph_integer_t) REAL(pmultiple)[0];
+  igraph_integer_t loops = (igraph_integer_t)REAL(ploops)[0];
+  igraph_integer_t multiple = (igraph_integer_t)REAL(pmultiple)[0];
 
   Rz_SEXP_to_igraph(graph, &g);
-  no_of_nodes=igraph_vcount(&g);
+  no_of_nodes = igraph_vcount(&g);
   igraph_vector_int_init(&neis, 0);
-  PROTECT(result=NEW_LIST(no_of_nodes));
-  for (igraph_integer_t i=0; i<no_of_nodes; i++) {
-    igraph_i_neighbors(&g, &neis, i, mode, (igraph_loops_t) loops, (igraph_multiple_t) multiple);
+  PROTECT(result = NEW_LIST(no_of_nodes));
+  for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
+    igraph_i_neighbors(
+      &g,
+      &neis,
+      i,
+      mode,
+      (igraph_loops_t)loops,
+      (igraph_multiple_t)multiple
+    );
     SET_VECTOR_ELT(result, i, Ry_igraph_vector_int_to_SEXP(&neis));
   }
   igraph_vector_int_destroy(&neis);
@@ -6175,20 +7167,25 @@ SEXP Rx_igraph_get_adjlist(SEXP graph, SEXP pmode, SEXP ploops, SEXP pmultiple) 
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_get_adjedgelist(SEXP graph, SEXP pmode, SEXP ploops) {
-
   igraph_t g;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
   igraph_integer_t no_of_nodes;
   igraph_vector_int_t neis;
-  igraph_integer_t loops=(igraph_integer_t) REAL(ploops)[0];
+  igraph_integer_t loops = (igraph_integer_t)REAL(ploops)[0];
 
   Rz_SEXP_to_igraph(graph, &g);
-  no_of_nodes=igraph_vcount(&g);
+  no_of_nodes = igraph_vcount(&g);
   igraph_vector_int_init(&neis, 0);
-  PROTECT(result=NEW_LIST(no_of_nodes));
-  for (igraph_integer_t i=0; i<no_of_nodes; i++) {
-    igraph_i_incident(&g, &neis, (igraph_integer_t) i, mode, (igraph_loops_t) loops);
+  PROTECT(result = NEW_LIST(no_of_nodes));
+  for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
+    igraph_i_incident(
+      &g,
+      &neis,
+      (igraph_integer_t)i,
+      mode,
+      (igraph_loops_t)loops
+    );
     SET_VECTOR_ELT(result, i, Ry_igraph_vector_int_to_SEXP(&neis));
   }
   igraph_vector_int_destroy(&neis);
@@ -6204,27 +7201,35 @@ typedef struct Rx_igraph_i_arpack_data_t {
 } Rx_igraph_i_arpack_data_t;
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_i_arpack_callback(igraph_real_t *to, const igraph_real_t *from,
-                               int n, void *extra) {
+igraph_error_t Rx_igraph_i_arpack_callback(
+  igraph_real_t* to,
+  const igraph_real_t* from,
+  int n,
+  void* extra
+) {
   SEXP s_from, s_to;
   SEXP R_fcall;
-  Rx_igraph_i_arpack_data_t *data=extra;
+  Rx_igraph_i_arpack_data_t* data = extra;
 
-  PROTECT(s_from=NEW_NUMERIC(n));
-  memcpy(REAL(s_from), from, sizeof(igraph_real_t) * (size_t) n);
+  PROTECT(s_from = NEW_NUMERIC(n));
+  memcpy(REAL(s_from), from, sizeof(igraph_real_t) * (size_t)n);
 
   PROTECT(R_fcall = Rf_lang3(data->fun, s_from, data->extra));
   PROTECT(s_to = Rf_eval(R_fcall, data->rho));
-  memcpy(to, REAL(s_to), sizeof(igraph_real_t) * (size_t) n);
+  memcpy(to, REAL(s_to), sizeof(igraph_real_t) * (size_t)n);
 
   UNPROTECT(3);
   return 0;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_arpack(SEXP function, SEXP extra, SEXP options, SEXP rho,
-                     SEXP sym) {
-
+SEXP Rx_igraph_arpack(
+  SEXP function,
+  SEXP extra,
+  SEXP options,
+  SEXP rho,
+  SEXP sym
+) {
   igraph_vector_t values;
   igraph_matrix_t vectors, values2;
   Rx_igraph_i_arpack_data_t data;
@@ -6247,35 +7252,50 @@ SEXP Rx_igraph_arpack(SEXP function, SEXP extra, SEXP options, SEXP rho,
     IGRAPH_FINALLY_PV(igraph_matrix_destroy, &values2);
   }
 
-  data.fun=function;
-  data.extra=extra;
-  data.rho=rho;
+  data.fun = function;
+  data.extra = extra;
+  data.rho = rho;
 
   Rz_SEXP_to_igraph_arpack_options(options, &c_options);
   if (LOGICAL(sym)[0]) {
-    if (0 != igraph_arpack_rssolve(Rx_igraph_i_arpack_callback, &data,
-                                   &c_options, 0, &values, &vectors)) {
+    if (0 != igraph_arpack_rssolve(
+               Rx_igraph_i_arpack_callback,
+               &data,
+               &c_options,
+               0,
+               &values,
+               &vectors
+             )) {
       igraph_error("ARPACK failed", __FILE__, __LINE__, IGRAPH_FAILURE);
     }
   } else {
-    if (0 != igraph_arpack_rnsolve(Rx_igraph_i_arpack_callback, &data,
-                                   &c_options, 0, &values2, &vectors)) {
+    if (0 != igraph_arpack_rnsolve(
+               Rx_igraph_i_arpack_callback,
+               &data,
+               &c_options,
+               0,
+               &values2,
+               &vectors
+             )) {
       igraph_error("ARPACK failed", __FILE__, __LINE__, IGRAPH_FAILURE);
     }
   }
 
-  PROTECT(result=NEW_LIST(3));
+  PROTECT(result = NEW_LIST(3));
   if (LOGICAL(sym)[0]) {
     SET_VECTOR_ELT(result, 0, Ry_igraph_vector_to_SEXP(&values));
-    igraph_vector_destroy(&values); IGRAPH_FINALLY_CLEAN(1);
+    igraph_vector_destroy(&values);
+    IGRAPH_FINALLY_CLEAN(1);
   } else {
     SET_VECTOR_ELT(result, 0, Ry_igraph_matrix_to_SEXP(&values2));
-    igraph_matrix_destroy(&values2); IGRAPH_FINALLY_CLEAN(1);
+    igraph_matrix_destroy(&values2);
+    IGRAPH_FINALLY_CLEAN(1);
   }
   SET_VECTOR_ELT(result, 1, Ry_igraph_matrix_to_SEXP(&vectors));
-  igraph_matrix_destroy(&vectors); IGRAPH_FINALLY_CLEAN(1);
+  igraph_matrix_destroy(&vectors);
+  IGRAPH_FINALLY_CLEAN(1);
   SET_VECTOR_ELT(result, 2, Ry_igraph_arpack_options_to_SEXP(&c_options));
-  PROTECT(names=NEW_CHARACTER(3));
+  PROTECT(names = NEW_CHARACTER(3));
   SET_STRING_ELT(names, 0, Rf_mkChar("values"));
   SET_STRING_ELT(names, 1, Rf_mkChar("vectors"));
   SET_STRING_ELT(names, 2, Rf_mkChar("options"));
@@ -6286,9 +7306,14 @@ SEXP Rx_igraph_arpack(SEXP function, SEXP extra, SEXP options, SEXP rho,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_is_chordal(SEXP graph, SEXP alpha, SEXP alpham1,
-                         SEXP pfillin, SEXP pnewgraph) {
-                                        /* Declarations */
+SEXP Rx_igraph_is_chordal(
+  SEXP graph,
+  SEXP alpha,
+  SEXP alpham1,
+  SEXP pfillin,
+  SEXP pnewgraph
+) {
+  /* Declarations */
   igraph_t c_graph;
   igraph_vector_int_t c_alpha;
   igraph_vector_int_t c_alpham1;
@@ -6299,7 +7324,7 @@ SEXP Rx_igraph_is_chordal(SEXP graph, SEXP alpha, SEXP alpham1,
   SEXP fillin;
   SEXP newgraph;
   SEXP result, names;
-                                        /* Convert input */
+  /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
   if (!Rf_isNull(alpha)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_vector_int_copy(alpha, &c_alpha));
@@ -6315,27 +7340,34 @@ SEXP Rx_igraph_is_chordal(SEXP graph, SEXP alpha, SEXP alpham1,
     }
     IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &c_fillin);
   }
-  IGRAPH_R_CHECK(igraph_is_chordal(&c_graph, (Rf_isNull(alpha) ? 0 : &c_alpha), (Rf_isNull(alpham1) ? 0 : &c_alpham1), &c_chordal, (LOGICAL(pfillin)[0] ? &c_fillin : 0), (LOGICAL(pnewgraph)[0] ? &c_newgraph : 0)));
+  IGRAPH_R_CHECK(igraph_is_chordal(
+    &c_graph,
+    (Rf_isNull(alpha) ? 0 : &c_alpha),
+    (Rf_isNull(alpham1) ? 0 : &c_alpham1),
+    &c_chordal,
+    (LOGICAL(pfillin)[0] ? &c_fillin : 0),
+    (LOGICAL(pnewgraph)[0] ? &c_newgraph : 0)
+  ));
 
-                                        /* Convert output */
-  PROTECT(result=NEW_LIST(3));
-  PROTECT(names=NEW_CHARACTER(3));
-  PROTECT(chordal=NEW_LOGICAL(1));
-  LOGICAL(chordal)[0]=c_chordal;
+  /* Convert output */
+  PROTECT(result = NEW_LIST(3));
+  PROTECT(names = NEW_CHARACTER(3));
+  PROTECT(chordal = NEW_LOGICAL(1));
+  LOGICAL(chordal)[0] = c_chordal;
   if (LOGICAL(pfillin)[0]) {
-    PROTECT(fillin=Ry_igraph_vector_int_to_SEXP(&c_fillin));
+    PROTECT(fillin = Ry_igraph_vector_int_to_SEXP(&c_fillin));
     igraph_vector_int_destroy(&c_fillin);
     IGRAPH_FINALLY_CLEAN(1);
   } else {
-    PROTECT(fillin=R_NilValue);
+    PROTECT(fillin = R_NilValue);
   }
   if (LOGICAL(pnewgraph)[0]) {
     IGRAPH_FINALLY_PV(igraph_destroy, &c_newgraph);
-    PROTECT(newgraph=Ry_igraph_to_SEXP(&c_newgraph));
+    PROTECT(newgraph = Ry_igraph_to_SEXP(&c_newgraph));
     IGRAPH_I_DESTROY(&c_newgraph);
     IGRAPH_FINALLY_CLEAN(1);
   } else {
-    PROTECT(newgraph=R_NilValue);
+    PROTECT(newgraph = R_NilValue);
   }
   /* Unwound in reverse order of registration, so that IGRAPH_FINALLY_CLEAN()
    * pops the entry that belongs to the vector being destroyed. */
@@ -6357,7 +7389,7 @@ SEXP Rx_igraph_is_chordal(SEXP graph, SEXP alpha, SEXP alpham1,
   UNPROTECT(4);
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 typedef struct {
@@ -6365,61 +7397,74 @@ typedef struct {
 } Rx_igraph_i_bfs_data_t;
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_bfshandler(const igraph_t *graph,
-                                  igraph_integer_t vid,
-                                  igraph_integer_t pred,
-                                  igraph_integer_t succ,
-                                  igraph_integer_t rank,
-                                  igraph_integer_t dist,
-                                  void *extra) {
-
-  Rx_igraph_i_bfs_data_t *data=extra;
+igraph_error_t Rx_igraph_bfshandler(
+  const igraph_t* graph,
+  igraph_integer_t vid,
+  igraph_integer_t pred,
+  igraph_integer_t succ,
+  igraph_integer_t rank,
+  igraph_integer_t dist,
+  void* extra
+) {
+  Rx_igraph_i_bfs_data_t* data = extra;
   SEXP args, R_fcall, result, names;
   igraph_bool_t cres;
 
-  PROTECT(args=NEW_INTEGER(5));
-  PROTECT(names=NEW_CHARACTER(5));
+  PROTECT(args = NEW_INTEGER(5));
+  PROTECT(names = NEW_CHARACTER(5));
 
   SET_STRING_ELT(names, 0, Rf_mkChar("vid"));
   SET_STRING_ELT(names, 1, Rf_mkChar("pred"));
   SET_STRING_ELT(names, 2, Rf_mkChar("succ"));
   SET_STRING_ELT(names, 3, Rf_mkChar("rank"));
   SET_STRING_ELT(names, 4, Rf_mkChar("dist"));
-  INTEGER(args)[0]=vid + 1;
-  INTEGER(args)[1]=pred + 1;
-  INTEGER(args)[2]=succ + 1;
-  INTEGER(args)[3]=rank + 1;
-  INTEGER(args)[4]=dist;
+  INTEGER(args)[0] = vid + 1;
+  INTEGER(args)[1] = pred + 1;
+  INTEGER(args)[2] = succ + 1;
+  INTEGER(args)[3] = rank + 1;
+  INTEGER(args)[4] = dist;
   SET_NAMES(args, names);
 
   PROTECT(R_fcall = Rf_lang4(data->fun, data->graph, args, data->extra));
   PROTECT(result = Rx_igraph_safe_eval_in_env(R_fcall, data->rho, NULL));
-  cres = Rf_asLogical(Rx_igraph_handle_safe_eval_result_in_env(result, data->rho));
+  cres =
+    Rf_asLogical(Rx_igraph_handle_safe_eval_result_in_env(result, data->rho));
 
   UNPROTECT(4);
   return cres ? IGRAPH_STOP : IGRAPH_SUCCESS;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_bfs(SEXP graph, SEXP proot, SEXP proots, SEXP pmode,
-                  SEXP punreachable, SEXP prestricted,
-                  SEXP porder, SEXP prank, SEXP pparent,
-                  SEXP ppred, SEXP psucc, SEXP pdist,
-                  SEXP pcallback, SEXP pextra, SEXP prho) {
-
+SEXP Rx_igraph_bfs(
+  SEXP graph,
+  SEXP proot,
+  SEXP proots,
+  SEXP pmode,
+  SEXP punreachable,
+  SEXP prestricted,
+  SEXP porder,
+  SEXP prank,
+  SEXP pparent,
+  SEXP ppred,
+  SEXP psucc,
+  SEXP pdist,
+  SEXP pcallback,
+  SEXP pextra,
+  SEXP prho
+) {
   igraph_t g;
   SEXP result, names;
 
-  igraph_integer_t root=(igraph_integer_t) REAL(proot)[0];
+  igraph_integer_t root = (igraph_integer_t)REAL(proot)[0];
   igraph_vector_int_t roots;
-  igraph_bool_t unreachable=LOGICAL(punreachable)[0];
+  igraph_bool_t unreachable = LOGICAL(punreachable)[0];
   igraph_vector_int_t restricted;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   igraph_vector_int_t order, rank, parent, pred, succ, dist;
-  igraph_vector_int_t *p_order=0, *p_rank=0, *p_parent=0, *p_pred=0,
-    *p_succ=0, *p_dist=0;
-  igraph_bfshandler_t *callback=0;
-  Rx_igraph_i_bfs_data_t cb_data, *p_cb_data=0;
+  igraph_vector_int_t *p_order = 0, *p_rank = 0, *p_parent = 0, *p_pred = 0,
+                      *p_succ = 0, *p_dist = 0;
+  igraph_bfshandler_t* callback = 0;
+  Rx_igraph_i_bfs_data_t cb_data, *p_cb_data = 0;
 
   Rz_SEXP_to_igraph(graph, &g);
   if (!Rf_isNull(proots)) {
@@ -6437,53 +7482,74 @@ SEXP Rx_igraph_bfs(SEXP graph, SEXP proot, SEXP proots, SEXP pmode,
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &restricted);
 
   if (LOGICAL(porder)[0]) {
-    igraph_vector_int_init(&order, 0); IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &order);
-    p_order=&order;
+    igraph_vector_int_init(&order, 0);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &order);
+    p_order = &order;
   }
   if (LOGICAL(prank)[0]) {
-    igraph_vector_int_init(&rank, 0); IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &rank);
-    p_rank=&rank;
+    igraph_vector_int_init(&rank, 0);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &rank);
+    p_rank = &rank;
   }
   if (LOGICAL(pparent)[0]) {
-    igraph_vector_int_init(&parent, 0); IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &parent);
-    p_parent=&parent;
+    igraph_vector_int_init(&parent, 0);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &parent);
+    p_parent = &parent;
   }
   if (LOGICAL(ppred)[0]) {
-    igraph_vector_int_init(&pred, 0); IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &pred);
-    p_pred=&pred;
+    igraph_vector_int_init(&pred, 0);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &pred);
+    p_pred = &pred;
   }
   if (LOGICAL(psucc)[0]) {
-    igraph_vector_int_init(&succ, 0); IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &succ);
-    p_succ=&succ;
+    igraph_vector_int_init(&succ, 0);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &succ);
+    p_succ = &succ;
   }
   if (LOGICAL(pdist)[0]) {
-    igraph_vector_int_init(&dist, 0); IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &dist);
-    p_dist=&dist;
+    igraph_vector_int_init(&dist, 0);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &dist);
+    p_dist = &dist;
   }
 
   if (!Rf_isNull(pcallback)) {
-    cb_data.graph=graph;
-    cb_data.fun=pcallback;
-    cb_data.extra=pextra;
-    cb_data.rho=prho;
-    callback=Rx_igraph_bfshandler;
+    cb_data.graph = graph;
+    cb_data.fun = pcallback;
+    cb_data.extra = pextra;
+    cb_data.rho = prho;
+    callback = Rx_igraph_bfshandler;
     p_cb_data = &cb_data;
   }
 
-  IGRAPH_R_CHECK(igraph_bfs(&g, root, Rf_isNull(proots) ? 0 : &roots, mode, unreachable, Rf_isNull(prestricted) ? 0 : &restricted, p_order, p_rank, p_parent, p_pred, p_succ, p_dist, (igraph_bfshandler_t*) callback, p_cb_data));
+  IGRAPH_R_CHECK(igraph_bfs(
+    &g,
+    root,
+    Rf_isNull(proots) ? 0 : &roots,
+    mode,
+    unreachable,
+    Rf_isNull(prestricted) ? 0 : &restricted,
+    p_order,
+    p_rank,
+    p_parent,
+    p_pred,
+    p_succ,
+    p_dist,
+    (igraph_bfshandler_t*)callback,
+    p_cb_data
+  ));
 
-  PROTECT(result=NEW_LIST(8));
-  PROTECT(names=NEW_CHARACTER(8));
+  PROTECT(result = NEW_LIST(8));
+  PROTECT(names = NEW_CHARACTER(8));
 
   SET_STRING_ELT(names, 0, Rf_mkChar("root"));
   SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1));
-  REAL(VECTOR_ELT(result, 0))[0] = root+1;
+  REAL(VECTOR_ELT(result, 0))[0] = root + 1;
 
   SET_STRING_ELT(names, 1, Rf_mkChar("mode"));
   SET_VECTOR_ELT(result, 1, NEW_CHARACTER(1));
-  if (mode==IGRAPH_OUT) {
+  if (mode == IGRAPH_OUT) {
     SET_STRING_ELT(VECTOR_ELT(result, 1), 0, Rf_mkChar("out"));
-  } else if (mode==IGRAPH_IN) {
+  } else if (mode == IGRAPH_IN) {
     SET_STRING_ELT(VECTOR_ELT(result, 1), 0, Rf_mkChar("in"));
   } else {
     SET_STRING_ELT(VECTOR_ELT(result, 1), 0, Rf_mkChar("all"));
@@ -6511,12 +7577,36 @@ SEXP Rx_igraph_bfs(SEXP graph, SEXP proot, SEXP proots, SEXP pmode,
   igraph_vector_int_destroy(&restricted);
   IGRAPH_FINALLY_CLEAN(1);
 
-  if (p_dist) { igraph_vector_int_destroy(p_dist); IGRAPH_FINALLY_CLEAN(1); p_dist = 0; }
-  if (p_succ) { igraph_vector_int_destroy(p_succ); IGRAPH_FINALLY_CLEAN(1); p_succ = 0; }
-  if (p_pred) { igraph_vector_int_destroy(p_pred); IGRAPH_FINALLY_CLEAN(1); p_pred = 0; }
-  if (p_parent) { igraph_vector_int_destroy(p_parent); IGRAPH_FINALLY_CLEAN(1); p_parent = 0; }
-  if (p_rank) { igraph_vector_int_destroy(p_rank); IGRAPH_FINALLY_CLEAN(1); p_rank = 0; }
-  if (p_order) { igraph_vector_int_destroy(p_order); IGRAPH_FINALLY_CLEAN(1); p_order = 0; }
+  if (p_dist) {
+    igraph_vector_int_destroy(p_dist);
+    IGRAPH_FINALLY_CLEAN(1);
+    p_dist = 0;
+  }
+  if (p_succ) {
+    igraph_vector_int_destroy(p_succ);
+    IGRAPH_FINALLY_CLEAN(1);
+    p_succ = 0;
+  }
+  if (p_pred) {
+    igraph_vector_int_destroy(p_pred);
+    IGRAPH_FINALLY_CLEAN(1);
+    p_pred = 0;
+  }
+  if (p_parent) {
+    igraph_vector_int_destroy(p_parent);
+    IGRAPH_FINALLY_CLEAN(1);
+    p_parent = 0;
+  }
+  if (p_rank) {
+    igraph_vector_int_destroy(p_rank);
+    IGRAPH_FINALLY_CLEAN(1);
+    p_rank = 0;
+  }
+  if (p_order) {
+    igraph_vector_int_destroy(p_order);
+    IGRAPH_FINALLY_CLEAN(1);
+    p_order = 0;
+  }
 
   return result;
 }
@@ -6526,113 +7616,149 @@ typedef struct {
 } Rx_igraph_i_dfs_data_t;
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_dfshandler(const igraph_t *graph,
-                                  igraph_integer_t vid,
-                                  igraph_integer_t dist,
-                                  void *extra,
-                                  int which) {
-
-  Rx_igraph_i_dfs_data_t *data=extra;
+igraph_error_t Rx_igraph_dfshandler(
+  const igraph_t* graph,
+  igraph_integer_t vid,
+  igraph_integer_t dist,
+  void* extra,
+  int which
+) {
+  Rx_igraph_i_dfs_data_t* data = extra;
   SEXP args, R_fcall, result, names;
   igraph_bool_t cres;
 
-  PROTECT(args=NEW_NUMERIC(2));
-  PROTECT(names=NEW_CHARACTER(2));
+  PROTECT(args = NEW_NUMERIC(2));
+  PROTECT(names = NEW_CHARACTER(2));
 
   SET_STRING_ELT(names, 0, Rf_mkChar("vid"));
   SET_STRING_ELT(names, 1, Rf_mkChar("dist"));
-  REAL(args)[0]=vid + 1;
-  REAL(args)[1]=dist;
+  REAL(args)[0] = vid + 1;
+  REAL(args)[1] = dist;
   SET_NAMES(args, names);
 
-  PROTECT(R_fcall = Rf_lang4(which==0 ? data->fun_in : data->fun_out,
-                          data->graph, args, data->extra));
+  PROTECT(
+    R_fcall = Rf_lang4(
+      which == 0 ? data->fun_in : data->fun_out,
+      data->graph,
+      args,
+      data->extra
+    )
+  );
   PROTECT(result = Rx_igraph_safe_eval_in_env(R_fcall, data->rho, NULL));
-  cres = Rf_asLogical(Rx_igraph_handle_safe_eval_result_in_env(result, data->rho));
+  cres =
+    Rf_asLogical(Rx_igraph_handle_safe_eval_result_in_env(result, data->rho));
 
   UNPROTECT(4);
   return cres ? IGRAPH_STOP : IGRAPH_SUCCESS;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_dfshandler_in(const igraph_t *graph,
-                                      igraph_integer_t vid,
-                                      igraph_integer_t dist,
-                                      void *extra) {
-
+igraph_error_t Rx_igraph_dfshandler_in(
+  const igraph_t* graph,
+  igraph_integer_t vid,
+  igraph_integer_t dist,
+  void* extra
+) {
   return Rx_igraph_dfshandler(graph, vid, dist, extra, 0);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-igraph_error_t Rx_igraph_dfshandler_out(const igraph_t *graph,
-                                       igraph_integer_t vid,
-                                       igraph_integer_t dist,
-                                       void *extra) {
-
+igraph_error_t Rx_igraph_dfshandler_out(
+  const igraph_t* graph,
+  igraph_integer_t vid,
+  igraph_integer_t dist,
+  void* extra
+) {
   return Rx_igraph_dfshandler(graph, vid, dist, extra, 1);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_dfs(SEXP graph, SEXP proot, SEXP pmode, SEXP punreachable,
-                  SEXP porder, SEXP porder_out, SEXP pparent, SEXP pdist,
-                  SEXP pin_callback, SEXP pout_callback,
-                  SEXP pextra, SEXP prho) {
-
+SEXP Rx_igraph_dfs(
+  SEXP graph,
+  SEXP proot,
+  SEXP pmode,
+  SEXP punreachable,
+  SEXP porder,
+  SEXP porder_out,
+  SEXP pparent,
+  SEXP pdist,
+  SEXP pin_callback,
+  SEXP pout_callback,
+  SEXP pextra,
+  SEXP prho
+) {
   igraph_t g;
   SEXP result, names;
 
-  igraph_integer_t root=(igraph_integer_t) REAL(proot)[0];
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
-  igraph_bool_t unreachable=LOGICAL(punreachable)[0];
+  igraph_integer_t root = (igraph_integer_t)REAL(proot)[0];
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
+  igraph_bool_t unreachable = LOGICAL(punreachable)[0];
   igraph_vector_int_t order, order_out, parent, dist;
-  igraph_vector_int_t *p_order=0, *p_order_out=0, *p_parent=0, *p_dist=0;
-  igraph_dfshandler_t *in_callback=0, *out_callback=0;
-  Rx_igraph_i_dfs_data_t cb_data, *p_cb_data=0;
+  igraph_vector_int_t *p_order = 0, *p_order_out = 0, *p_parent = 0,
+                      *p_dist = 0;
+  igraph_dfshandler_t *in_callback = 0, *out_callback = 0;
+  Rx_igraph_i_dfs_data_t cb_data, *p_cb_data = 0;
 
   Rz_SEXP_to_igraph(graph, &g);
 
   if (LOGICAL(porder)[0]) {
-    igraph_vector_int_init(&order, 0); p_order=&order;
+    igraph_vector_int_init(&order, 0);
+    p_order = &order;
   }
   if (LOGICAL(porder_out)[0]) {
-    igraph_vector_int_init(&order_out, 0); p_order_out=&order_out;
+    igraph_vector_int_init(&order_out, 0);
+    p_order_out = &order_out;
   }
   if (LOGICAL(pparent)[0]) {
-    igraph_vector_int_init(&parent, 0); p_parent=&parent;
+    igraph_vector_int_init(&parent, 0);
+    p_parent = &parent;
   }
   if (LOGICAL(pdist)[0]) {
-    igraph_vector_int_init(&dist, 0); p_dist=&dist;
+    igraph_vector_int_init(&dist, 0);
+    p_dist = &dist;
   }
 
   if (!Rf_isNull(pin_callback) || !Rf_isNull(pout_callback)) {
-    cb_data.graph=graph;
-    cb_data.fun_in=pin_callback;
-    cb_data.fun_out=pout_callback;
-    cb_data.extra=pextra;
-    cb_data.rho=prho;
+    cb_data.graph = graph;
+    cb_data.fun_in = pin_callback;
+    cb_data.fun_out = pout_callback;
+    cb_data.extra = pextra;
+    cb_data.rho = prho;
     p_cb_data = &cb_data;
   }
   if (!Rf_isNull(pin_callback)) {
-    in_callback=Rx_igraph_dfshandler_in;
+    in_callback = Rx_igraph_dfshandler_in;
   }
   if (!Rf_isNull(pout_callback)) {
-    out_callback=Rx_igraph_dfshandler_out;
+    out_callback = Rx_igraph_dfshandler_out;
   }
 
-  IGRAPH_R_CHECK(igraph_dfs(&g, root, mode, unreachable, p_order, p_order_out, p_parent, p_dist, (igraph_dfshandler_t*) in_callback, (igraph_dfshandler_t*) out_callback, p_cb_data));
+  IGRAPH_R_CHECK(igraph_dfs(
+    &g,
+    root,
+    mode,
+    unreachable,
+    p_order,
+    p_order_out,
+    p_parent,
+    p_dist,
+    (igraph_dfshandler_t*)in_callback,
+    (igraph_dfshandler_t*)out_callback,
+    p_cb_data
+  ));
 
-  PROTECT(result=NEW_LIST(6));
-  PROTECT(names=NEW_CHARACTER(6));
+  PROTECT(result = NEW_LIST(6));
+  PROTECT(names = NEW_CHARACTER(6));
 
   SET_STRING_ELT(names, 0, Rf_mkChar("root"));
   SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1));
-  REAL(VECTOR_ELT(result, 0))[0] = root+1;
+  REAL(VECTOR_ELT(result, 0))[0] = root + 1;
 
   SET_STRING_ELT(names, 1, Rf_mkChar("mode"));
   SET_VECTOR_ELT(result, 1, NEW_CHARACTER(1));
-  if (mode==IGRAPH_OUT) {
+  if (mode == IGRAPH_OUT) {
     SET_STRING_ELT(VECTOR_ELT(result, 1), 0, Rf_mkChar("out"));
-  } else if (mode==IGRAPH_IN) {
+  } else if (mode == IGRAPH_IN) {
     SET_STRING_ELT(VECTOR_ELT(result, 1), 0, Rf_mkChar("in"));
   } else {
     SET_STRING_ELT(VECTOR_ELT(result, 1), 0, Rf_mkChar("all"));
@@ -6654,10 +7780,16 @@ SEXP Rx_igraph_dfs(SEXP graph, SEXP proot, SEXP pmode, SEXP punreachable,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_subisomorphic_lad(SEXP pattern, SEXP target, SEXP domains,
-                                SEXP induced, SEXP time_limit,
-                                SEXP pqmap, SEXP pqall_maps) {
-                                        /* Declarations */
+SEXP Rx_igraph_subisomorphic_lad(
+  SEXP pattern,
+  SEXP target,
+  SEXP domains,
+  SEXP induced,
+  SEXP time_limit,
+  SEXP pqmap,
+  SEXP pqall_maps
+) {
+  /* Declarations */
   igraph_t c_pattern;
   igraph_t c_target;
   igraph_vector_int_list_t c_domains;
@@ -6673,7 +7805,7 @@ SEXP Rx_igraph_subisomorphic_lad(SEXP pattern, SEXP target, SEXP domains,
   SEXP maps;
 
   SEXP result, names;
-                                        /* Convert input */
+  /* Convert input */
   Rz_SEXP_to_igraph(pattern, &c_pattern);
   Rz_SEXP_to_igraph(target, &c_target);
 
@@ -6684,16 +7816,16 @@ SEXP Rx_igraph_subisomorphic_lad(SEXP pattern, SEXP target, SEXP domains,
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_list_destroy, &c_domains);
 
-  c_qmap=LOGICAL(pqmap)[0];
-  c_qall_maps=LOGICAL(pqall_maps)[0];
+  c_qmap = LOGICAL(pqmap)[0];
+  c_qall_maps = LOGICAL(pqall_maps)[0];
   if (c_qmap) {
     if (0 != igraph_vector_int_init(&c_map, 0)) {
       igraph_error("", __FILE__, __LINE__, IGRAPH_ENOMEM);
     }
     IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &c_map);
-    map=R_GlobalEnv; /* hack to have a non-NULL value */
+    map = R_GlobalEnv; /* hack to have a non-NULL value */
   } else {
-    map=R_NilValue;
+    map = R_NilValue;
   }
 
   if (c_qall_maps) {
@@ -6701,36 +7833,45 @@ SEXP Rx_igraph_subisomorphic_lad(SEXP pattern, SEXP target, SEXP domains,
       igraph_error("", __FILE__, __LINE__, IGRAPH_ENOMEM);
     }
     IGRAPH_FINALLY_PV(igraph_vector_int_list_destroy, &c_maps);
-    maps=R_GlobalEnv; /* hack to have a non-NULL value */
+    maps = R_GlobalEnv; /* hack to have a non-NULL value */
   } else {
-    maps=R_NilValue;
+    maps = R_NilValue;
   }
 
-  c_induced=LOGICAL(induced)[0];
-  c_time_limit=(igraph_integer_t) REAL(time_limit)[0];
-                                        /* Call igraph */
-  IGRAPH_R_CHECK(igraph_subisomorphic_lad(&c_pattern, &c_target, (Rf_isNull(domains) ? 0 : &c_domains), &c_iso, (Rf_isNull(map) ? 0 : &c_map), (Rf_isNull(maps) ? 0 : &c_maps), c_induced, c_time_limit));
+  c_induced = LOGICAL(induced)[0];
+  c_time_limit = (igraph_integer_t)REAL(time_limit)[0];
+  /* Call igraph */
+  IGRAPH_R_CHECK(igraph_subisomorphic_lad(
+    &c_pattern,
+    &c_target,
+    (Rf_isNull(domains) ? 0 : &c_domains),
+    &c_iso,
+    (Rf_isNull(map) ? 0 : &c_map),
+    (Rf_isNull(maps) ? 0 : &c_maps),
+    c_induced,
+    c_time_limit
+  ));
 
-                                        /* Convert output */
+  /* Convert output */
   igraph_vector_int_list_destroy(&c_domains);
   IGRAPH_FINALLY_CLEAN(1);
-  PROTECT(result=NEW_LIST(3));
-  PROTECT(names=NEW_CHARACTER(3));
-  PROTECT(iso=NEW_LOGICAL(1));
-  LOGICAL(iso)[0]=c_iso;
+  PROTECT(result = NEW_LIST(3));
+  PROTECT(names = NEW_CHARACTER(3));
+  PROTECT(iso = NEW_LOGICAL(1));
+  LOGICAL(iso)[0] = c_iso;
   if (!Rf_isNull(map)) {
-    PROTECT(map=Rx_igraph_0orvector_int_to_SEXP(&c_map));
+    PROTECT(map = Rx_igraph_0orvector_int_to_SEXP(&c_map));
     igraph_vector_int_destroy(&c_map);
     IGRAPH_FINALLY_CLEAN(1);
   } else {
-    PROTECT(map=R_NilValue);
+    PROTECT(map = R_NilValue);
   }
   if (!Rf_isNull(maps)) {
-    PROTECT(maps=Rx_igraph_0orvector_int_list_to_SEXP(&c_maps));
+    PROTECT(maps = Rx_igraph_0orvector_int_list_to_SEXP(&c_maps));
     igraph_vector_int_list_destroy(&c_maps);
     IGRAPH_FINALLY_CLEAN(1);
   } else {
-    PROTECT(maps=R_NilValue);
+    PROTECT(maps = R_NilValue);
   }
   SET_VECTOR_ELT(result, 0, iso);
   SET_VECTOR_ELT(result, 1, map);
@@ -6742,12 +7883,16 @@ SEXP Rx_igraph_subisomorphic_lad(SEXP pattern, SEXP target, SEXP domains,
   UNPROTECT(4);
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_bipartite_projection(SEXP graph, SEXP types, SEXP probe1,
-                                   SEXP pwhich) {
+SEXP Rx_igraph_bipartite_projection(
+  SEXP graph,
+  SEXP types,
+  SEXP probe1,
+  SEXP pwhich
+) {
   /* Declarations */
   igraph_t c_graph;
   igraph_vector_bool_t c_types;
@@ -6756,9 +7901,9 @@ SEXP Rx_igraph_bipartite_projection(SEXP graph, SEXP types, SEXP probe1,
   igraph_vector_int_t c_multiplicity1;
   igraph_vector_int_t c_multiplicity2;
   igraph_integer_t c_probe1;
-  int which=INTEGER(pwhich)[0];
-  igraph_bool_t do_1=(which == 0 || which == 1);
-  igraph_bool_t do_2=(which == 0 || which == 2);
+  int which = INTEGER(pwhich)[0];
+  igraph_bool_t do_1 = (which == 0 || which == 1);
+  igraph_bool_t do_2 = (which == 0 || which == 2);
   SEXP proj1;
   SEXP proj2;
   SEXP multiplicity1;
@@ -6767,7 +7912,9 @@ SEXP Rx_igraph_bipartite_projection(SEXP graph, SEXP types, SEXP probe1,
   SEXP result, names;
   /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  if (!Rf_isNull(types)) { Rz_SEXP_to_vector_bool(types, &c_types); }
+  if (!Rf_isNull(types)) {
+    Rz_SEXP_to_vector_bool(types, &c_types);
+  }
   if (0 != igraph_vector_int_init(&c_multiplicity1, 0)) {
     igraph_error("", __FILE__, __LINE__, IGRAPH_ENOMEM);
   }
@@ -6777,34 +7924,42 @@ SEXP Rx_igraph_bipartite_projection(SEXP graph, SEXP types, SEXP probe1,
     igraph_error("", __FILE__, __LINE__, IGRAPH_ENOMEM);
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &c_multiplicity2);
-  multiplicity2=R_GlobalEnv; /* hack to have a non-NULL value */
-  c_probe1=REAL(probe1)[0];
+  multiplicity2 = R_GlobalEnv; /* hack to have a non-NULL value */
+  c_probe1 = REAL(probe1)[0];
   /* Call igraph */
-  IGRAPH_R_CHECK(igraph_bipartite_projection(&c_graph, (Rf_isNull(types) ? 0 : &c_types), do_1 ? &c_proj1 : 0, do_2 ? &c_proj2 : 0, (Rf_isNull(multiplicity1) ? 0 : &c_multiplicity1), (Rf_isNull(multiplicity2) ? 0 : &c_multiplicity2), c_probe1));
+  IGRAPH_R_CHECK(igraph_bipartite_projection(
+    &c_graph,
+    (Rf_isNull(types) ? 0 : &c_types),
+    do_1 ? &c_proj1 : 0,
+    do_2 ? &c_proj2 : 0,
+    (Rf_isNull(multiplicity1) ? 0 : &c_multiplicity1),
+    (Rf_isNull(multiplicity2) ? 0 : &c_multiplicity2),
+    c_probe1
+  ));
 
   /* Convert output */
-  PROTECT(result=NEW_LIST(4));
-  PROTECT(names=NEW_CHARACTER(4));
+  PROTECT(result = NEW_LIST(4));
+  PROTECT(names = NEW_CHARACTER(4));
   if (do_1) {
     IGRAPH_FINALLY_PV(igraph_destroy, &c_proj1);
-    PROTECT(proj1=Ry_igraph_to_SEXP(&c_proj1));
+    PROTECT(proj1 = Ry_igraph_to_SEXP(&c_proj1));
     IGRAPH_I_DESTROY(&c_proj1);
     IGRAPH_FINALLY_CLEAN(1);
   } else {
-    PROTECT(proj1=R_NilValue);
+    PROTECT(proj1 = R_NilValue);
   }
   if (do_2) {
     IGRAPH_FINALLY_PV(igraph_destroy, &c_proj2);
-    PROTECT(proj2=Ry_igraph_to_SEXP(&c_proj2));
+    PROTECT(proj2 = Ry_igraph_to_SEXP(&c_proj2));
     IGRAPH_I_DESTROY(&c_proj2);
     IGRAPH_FINALLY_CLEAN(1);
   } else {
-    PROTECT(proj2=R_NilValue);
+    PROTECT(proj2 = R_NilValue);
   }
-  PROTECT(multiplicity1=Rx_igraph_0orvector_int_to_SEXP(&c_multiplicity1));
+  PROTECT(multiplicity1 = Rx_igraph_0orvector_int_to_SEXP(&c_multiplicity1));
   igraph_vector_int_destroy(&c_multiplicity1);
   IGRAPH_FINALLY_CLEAN(1);
-  PROTECT(multiplicity2=Rx_igraph_0orvector_int_to_SEXP(&c_multiplicity2));
+  PROTECT(multiplicity2 = Rx_igraph_0orvector_int_to_SEXP(&c_multiplicity2));
   igraph_vector_int_destroy(&c_multiplicity2);
   IGRAPH_FINALLY_CLEAN(1);
   SET_VECTOR_ELT(result, 0, proj1);
@@ -6819,17 +7974,16 @@ SEXP Rx_igraph_bipartite_projection(SEXP graph, SEXP types, SEXP probe1,
   UNPROTECT(5);
 
   UNPROTECT(1);
-  return(result);
+  return (result);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_adjacent_vertices(SEXP pgraph, SEXP pv, SEXP pmode) {
-
   igraph_t graph;
   igraph_vs_t vs;
   igraph_vector_int_t vs_data;
   igraph_vit_t vit;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
   size_t i, n;
   igraph_lazy_adjlist_t adjlist;
@@ -6844,18 +7998,19 @@ SEXP Rx_igraph_adjacent_vertices(SEXP pgraph, SEXP pv, SEXP pmode) {
   n = IGRAPH_VIT_SIZE(vit);
 
   igraph_lazy_adjlist_init(
-    &graph, &adjlist, mode,
+    &graph,
+    &adjlist,
+    mode,
     /* loops = */ IGRAPH_LOOPS_TWICE,
     /* multiple = */ IGRAPH_MULTIPLE
   );
   IGRAPH_FINALLY(igraph_lazy_adjlist_destroy, &adjlist);
 
   PROTECT(result = NEW_LIST(n));
-  for (IGRAPH_VIT_RESET(vit), i=0;
-       !IGRAPH_VIT_END(vit);
+  for (IGRAPH_VIT_RESET(vit), i = 0; !IGRAPH_VIT_END(vit);
        IGRAPH_VIT_NEXT(vit), i++) {
     igraph_integer_t vid = IGRAPH_VIT_GET(vit);
-    igraph_vector_int_t *neis = igraph_lazy_adjlist_get(&adjlist, vid);
+    igraph_vector_int_t* neis = igraph_lazy_adjlist_get(&adjlist, vid);
     SET_VECTOR_ELT(result, i, Ry_igraph_vector_int_to_SEXP(neis));
   }
 
@@ -6871,12 +8026,11 @@ SEXP Rx_igraph_adjacent_vertices(SEXP pgraph, SEXP pv, SEXP pmode) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_incident_edges(SEXP pgraph, SEXP pe, SEXP pmode) {
-
   igraph_t graph;
   igraph_vs_t vs;
   igraph_vector_int_t vs_data;
   igraph_vit_t vit;
-  igraph_neimode_t mode=(igraph_neimode_t) Rf_asInteger(pmode);
+  igraph_neimode_t mode = (igraph_neimode_t)Rf_asInteger(pmode);
   SEXP result;
   size_t i, n;
   igraph_lazy_inclist_t adjlist;
@@ -6894,11 +8048,10 @@ SEXP Rx_igraph_incident_edges(SEXP pgraph, SEXP pe, SEXP pmode) {
   IGRAPH_FINALLY(igraph_lazy_inclist_destroy, &adjlist);
 
   PROTECT(result = NEW_LIST(n));
-  for (IGRAPH_VIT_RESET(vit), i=0;
-       !IGRAPH_VIT_END(vit);
+  for (IGRAPH_VIT_RESET(vit), i = 0; !IGRAPH_VIT_END(vit);
        IGRAPH_VIT_NEXT(vit), i++) {
     igraph_integer_t eid = IGRAPH_VIT_GET(vit);
-    igraph_vector_int_t *neis = igraph_lazy_inclist_get(&adjlist, eid);
+    igraph_vector_int_t* neis = igraph_lazy_inclist_get(&adjlist, eid);
     SET_VECTOR_ELT(result, i, Ry_igraph_vector_int_to_SEXP(neis));
   }
 
@@ -6913,8 +8066,13 @@ SEXP Rx_igraph_incident_edges(SEXP pgraph, SEXP pe, SEXP pmode) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_power_law_fit_new(SEXP data, SEXP xmin, SEXP force_continuous, SEXP compute_pvalue, SEXP precision)
-{
+SEXP Rx_igraph_power_law_fit_new(
+  SEXP data,
+  SEXP xmin,
+  SEXP force_continuous,
+  SEXP compute_pvalue,
+  SEXP precision
+) {
   igraph_vector_t c_data;
   igraph_plfit_result_t c_res;
   igraph_real_t c_xmin, c_precision;
@@ -6933,21 +8091,26 @@ SEXP Rx_igraph_power_law_fit_new(SEXP data, SEXP xmin, SEXP force_continuous, SE
   IGRAPH_R_CHECK_REAL(precision);
   c_precision = REAL(precision)[0];
 
-  // Can't use the generated `Rx_igraph_power_law_fit()` because we need `c_res` to compute the p-value
-  IGRAPH_R_CHECK(igraph_power_law_fit(&c_data, &c_res, c_xmin, c_force_continuous));
+  // Can't use the generated `Rx_igraph_power_law_fit()` because we need `c_res`
+  // to compute the p-value
+  IGRAPH_R_CHECK(
+    igraph_power_law_fit(&c_data, &c_res, c_xmin, c_force_continuous)
+  );
 
   if (c_compute_pvalue) {
     igraph_real_t p;
-    IGRAPH_R_CHECK(igraph_plfit_result_calculate_p_value(&c_res, &p, c_precision));
+    IGRAPH_R_CHECK(
+      igraph_plfit_result_calculate_p_value(&c_res, &p, c_precision)
+    );
 
-    PROTECT(result=NEW_LIST(6));
-    PROTECT(names=NEW_CHARACTER(6));
+    PROTECT(result = NEW_LIST(6));
+    PROTECT(names = NEW_CHARACTER(6));
 
     SET_VECTOR_ELT(result, 5, Rf_ScalarReal(p));
     SET_STRING_ELT(names, 5, Rf_mkChar("KS.p"));
   } else {
-    PROTECT(result=NEW_LIST(5));
-    PROTECT(names=NEW_CHARACTER(5));
+    PROTECT(result = NEW_LIST(5));
+    PROTECT(names = NEW_CHARACTER(5));
   }
 
   SET_VECTOR_ELT(result, 0, Rf_ScalarLogical(c_res.continuous));
@@ -6966,7 +8129,7 @@ SEXP Rx_igraph_power_law_fit_new(SEXP data, SEXP xmin, SEXP force_continuous, SE
   r_result = result;
 
   UNPROTECT(2);
-  return(r_result);
+  return (r_result);
 }
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++C */
@@ -6994,10 +8157,14 @@ SEXP Rx_igraph_power_law_fit_new(SEXP data, SEXP xmin, SEXP force_continuous, SE
 /* ---------------------------------------------------------------C */
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-int igraphhcass2(int n, const int *ia, const int *ib,
-		 int *iorder, igraph_integer_t *iia,
-		 igraph_integer_t *iib) {
-
+int igraphhcass2(
+  int n,
+  const int* ia,
+  const int* ib,
+  int* iorder,
+  igraph_integer_t* iia,
+  igraph_integer_t* iib
+) {
   /* System generated locals */
   int i__1, i__2, i__3;
 
@@ -7034,10 +8201,10 @@ int igraphhcass2(int n, const int *ia, const int *ib,
     i__2 = n - 1;
     for (j = i__ + 1; j <= i__2; ++j) {
       if (ia[j] == k) {
-	iia[j] = -i__;
+        iia[j] = -i__;
       }
       if (ib[j] == k) {
-	iib[j] = -i__;
+        iib[j] = -i__;
       }
     }
   }
@@ -7074,25 +8241,24 @@ int igraphhcass2(int n, const int *ia, const int *ib,
     i__1 = loc;
     for (j = 1; j <= i__1; ++j) {
       if (iorder[j] == i__) {
-	/*      REPLACE IORDER(J) WITH IIA(I) AND IIB(I) */
-	iorder[j] = iia[i__];
-	if (j == loc) {
-	  ++loc;
-	  iorder[loc] = iib[i__];
-	} else {
-	  ++loc;
-	  i__2 = j + 2;
-	  for (k = loc; k >= i__2; --k) {
-	    iorder[k] = iorder[k - 1];
-	  }
-	  iorder[j + 1] = iib[i__];
-	}
-	goto L171;
+        /*      REPLACE IORDER(J) WITH IIA(I) AND IIB(I) */
+        iorder[j] = iia[i__];
+        if (j == loc) {
+          ++loc;
+          iorder[loc] = iib[i__];
+        } else {
+          ++loc;
+          i__2 = j + 2;
+          for (k = loc; k >= i__2; --k) {
+            iorder[k] = iorder[k - 1];
+          }
+          iorder[j + 1] = iib[i__];
+        }
+        goto L171;
       }
     }
     /*     SHOULD NEVER REACH HERE */
-  L171:
-    ;
+  L171:;
   }
 
   i__1 = n;
@@ -7106,18 +8272,22 @@ int igraphhcass2(int n, const int *ia, const int *ib,
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_get_all_simple_paths_pp(SEXP vector) {
   SEXP result;
-  igraph_integer_t no=0, n=Rf_xlength(vector);
-  double *vec=REAL(vector), *p=vec, *pp=vec;
-  for (igraph_integer_t i=0; i<n; i++) {
-    if (vec[i] == 0) { no++; }
+  igraph_integer_t no = 0, n = Rf_xlength(vector);
+  double *vec = REAL(vector), *p = vec, *pp = vec;
+  for (igraph_integer_t i = 0; i < n; i++) {
+    if (vec[i] == 0) {
+      no++;
+    }
   }
 
-  PROTECT(result=NEW_LIST(no));
-  for (igraph_integer_t i=0; i<no; i++) {
+  PROTECT(result = NEW_LIST(no));
+  for (igraph_integer_t i = 0; i < no; i++) {
     SEXP svec;
-    while (*p != 0) { p++; }
-    SET_VECTOR_ELT(result, i, svec=NEW_NUMERIC(p-pp));
-    memcpy(REAL(svec), pp, (p-pp) * sizeof(double));
+    while (*p != 0) {
+      p++;
+    }
+    SET_VECTOR_ELT(result, i, svec = NEW_NUMERIC(p - pp));
+    memcpy(REAL(svec), pp, (p - pp) * sizeof(double));
     pp = ++p;
   }
 
@@ -7128,7 +8298,7 @@ SEXP Rx_igraph_get_all_simple_paths_pp(SEXP vector) {
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_address(SEXP object) {
   char s[64];
-  snprintf(s, 64, "%p", (void*) object);
+  snprintf(s, 64, "%p", (void*)object);
   return Rf_ScalarString(Rf_mkChar(s));
 }
 
@@ -7155,7 +8325,8 @@ SEXP Rx_igraph_weak_ref_run_finalizer(SEXP ref) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_identical_graphs(SEXP g1, SEXP g2, SEXP attrs) {
-  igraph_integer_t n = LOGICAL(attrs)[0] ? igraph_t_idx_attr + 1 : igraph_t_idx_attr;
+  igraph_integer_t n =
+    LOGICAL(attrs)[0] ? igraph_t_idx_attr + 1 : igraph_t_idx_attr;
   for (igraph_integer_t i = 0; i < n; i++) {
     if (!R_compute_identical(VECTOR_ELT(g1, i), VECTOR_ELT(g2, i), 0)) {
       return Rf_ScalarLogical(0);
@@ -7170,17 +8341,24 @@ SEXP Rx_igraph_graph_version(SEXP graph) {
     return Rf_ScalarInteger(ver_0_1_1);
   }
 
-  if (Rf_xlength(graph) != igraph_t_idx_max || !Rf_isEnvironment(Rx_igraph_graph_env(graph))) {
+  if (Rf_xlength(graph) != igraph_t_idx_max ||
+      !Rf_isEnvironment(Rx_igraph_graph_env(graph))) {
     return Rf_ScalarInteger(ver_0_4);
   }
 
 #if R_VERSION >= R_Version(4, 6, 0)
-  SEXP ver = R_getVarEx(Rf_install(R_IGRAPH_VERSION_VAR), Rx_igraph_graph_env(graph), TRUE, R_NilValue);
+  SEXP ver = R_getVarEx(
+    Rf_install(R_IGRAPH_VERSION_VAR),
+    Rx_igraph_graph_env(graph),
+    TRUE,
+    R_NilValue
+  );
   if (ver == R_NilValue) {
     return Rf_ScalarInteger(ver_0_7_999);
   }
 #else
-  SEXP ver = Rf_findVar(Rf_install(R_IGRAPH_VERSION_VAR), Rx_igraph_graph_env(graph));
+  SEXP ver =
+    Rf_findVar(Rf_install(R_IGRAPH_VERSION_VAR), Rx_igraph_graph_env(graph));
   if (ver == R_UnboundValue) {
     return Rf_ScalarInteger(ver_0_7_999);
   }
@@ -7226,27 +8404,35 @@ SEXP Rx_igraph_add_env(SEXP graph) {
   int px = 0;
 
   if (Rf_xlength(graph) <= igraph_t_idx_env) {
-    PROTECT(result = Rf_duplicate(graph)); px++;
-    PROTECT(result = Rf_lengthgets(result, igraph_t_idx_env + 1)); px++;
+    PROTECT(result = Rf_duplicate(graph));
+    px++;
+    PROTECT(result = Rf_lengthgets(result, igraph_t_idx_env + 1));
+    px++;
     Rf_copyMostAttrib(graph, result);
   }
 
-  SEXP env = PROTECT(R_NewEnv(R_EmptyEnv, 0, 0)); px++;
+  SEXP env = PROTECT(R_NewEnv(R_EmptyEnv, 0, 0));
+  px++;
 
   SET_VECTOR_ELT(result, igraph_t_idx_env, env);
 
   uuid_generate(my_id);
   uuid_unparse_lower(my_id, my_id_chr);
 
-  SEXP l1 = PROTECT(Rf_install("myid")); px++;
-  SEXP l2 = PROTECT(Rf_mkString(my_id_chr)); px++;
+  SEXP l1 = PROTECT(Rf_install("myid"));
+  px++;
+  SEXP l2 = PROTECT(Rf_mkString(my_id_chr));
+  px++;
   Rf_defineVar(l1, l2, Rx_igraph_graph_env(result));
 
-  l1 = PROTECT(Rf_install(R_IGRAPH_VERSION_VAR)); px++;
-  l2 = PROTECT(Rf_ScalarInteger(ver_current)); px++;
+  l1 = PROTECT(Rf_install(R_IGRAPH_VERSION_VAR));
+  px++;
+  l2 = PROTECT(Rf_ScalarInteger(ver_current));
+  px++;
   Rf_defineVar(l1, l2, Rx_igraph_graph_env(result));
 
-  l1 = PROTECT(Rf_install("igraph")); px++;
+  l1 = PROTECT(Rf_install("igraph"));
+  px++;
   Rf_defineVar(l1, R_NilValue, Rx_igraph_graph_env(result));
 
   UNPROTECT(px);
@@ -7275,11 +8461,23 @@ SEXP Rx_igraph_vcount(SEXP graph) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_drl(SEXP graph, SEXP res, SEXP use_seed, SEXP options, SEXP weights) {
+SEXP Rx_igraph_layout_drl(
+  SEXP graph,
+  SEXP res,
+  SEXP use_seed,
+  SEXP options,
+  SEXP weights
+) {
   return R_igraph_layout_drl(graph, res, use_seed, options, weights);
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_layout_drl_3d(SEXP graph, SEXP res, SEXP use_seed, SEXP options, SEXP weights) {
+SEXP Rx_igraph_layout_drl_3d(
+  SEXP graph,
+  SEXP res,
+  SEXP use_seed,
+  SEXP options,
+  SEXP weights
+) {
   return R_igraph_layout_drl_3d(graph, res, use_seed, options, weights);
 }
