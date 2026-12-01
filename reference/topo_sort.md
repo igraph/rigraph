@@ -37,9 +37,8 @@ containing vertices in topologically sorted order.
 ## Details
 
 Every DAG has at least one topological sort, and may have many. This
-function returns a possible topological sort among them. If the graph is
-not acyclic (it has at least one cycle), a partial topological sort is
-returned and a warning is issued.
+function returns a possible topological sort among them. If the graph
+contains any cycles that are not self-loops, an error is raised.
 
 ## Related documentation in the C library
 
@@ -85,11 +84,16 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 
 g <- sample_pa(100)
 topo_sort(g)
-#> ── <vertex sequence> 100/100 · from 89d446a ────────────────────────────────────
+#> ── <vertex sequence> 100/100 · from 58f1a9a ────────────────────────────────────
 #>   [1]   6   9  12  13  18  19  20  22  23  24  30  31  32  34  35  36  37  38
 #>  [19]  39  40  41  44  46  47  50  51  52  53  54  55  56  60  61  62  63  64
 #>  [37]  66  68  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84
 #>  [55]  85  86  87  88  89  90  91  92  93  94  95  97  98  99 100  14  28  15
 #>  [73]  45  10  48   4  67  17  29  16  59  33  58  49  43  42  65  11  96  57
 #>  [91]   3  21  26   8  25  27   7   5   2   1
+
+if (FALSE) { # interactive()
+# Error: the graph has a cycle
+topo_sort(make_ring(3, directed = TRUE))
+}
 ```
