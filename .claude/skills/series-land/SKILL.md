@@ -182,7 +182,7 @@ The run prints the build's test report as well; it belongs in the pull request's
 because it is the one place a reviewer reads every test change the landing makes at once.
 It writes a local branch of the same name, and pushes only with `--push`,
 to `--review-remote`, `--canonical` by default.
-`--review-remote origin` puts it in the fork instead, and the run prints the head as `krlmlr:main-land-review`.
+`--review-remote origin` puts it in the fork instead, and the run prints the head as `schochastics:main-land-review`.
 
 `main-land-review` is the frozen `main`, one commit that removes every workflow,
 and one commit for each landing commit that changes anything the review shows,

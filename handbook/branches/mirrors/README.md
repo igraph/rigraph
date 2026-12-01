@@ -11,7 +11,8 @@ The forward-port stage reads `main` from the canonical repository rather than fr
 **The mechanism is the fork's own.**
 The [Pull app](https://github.com/wei/pull) keeps it level, configured by [`.github/pull.yml`](/.github/pull.yml),
 which is authored on the canonical `main` and read from the fork's default branch, a mirror of it.
-Pull acts only on a fork object of the repository it follows, which is why `krlmlr/rigraph` is one.
+Pull acts only on a fork object of the repository it follows, which is why the series fork, `schochastics/rigraph`, is one,
+and it acts only where the app is installed, so a new series fork installs it.
 It syncs every six hours, and creates no branch: a mirror is pushed once by hand and kept fresh afterwards.
 
 **`<S>-green` travels the other way.**

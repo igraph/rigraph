@@ -19,8 +19,9 @@
 # Pull runs every six hours per repository, at a fixed random offset it picks
 # itself, so a mirror is at most that far behind between manual triggers.
 #
-# Validate this file:  https://pull.git.ci/check/krlmlr/rigraph
-# Trigger a sync now:  https://pull.git.ci/process/krlmlr/rigraph
+# The series fork is schochastics/rigraph (handbook/branches/model/).
+# Validate this file:  https://pull.git.ci/check/schochastics/rigraph
+# Trigger a sync now:  https://pull.git.ci/process/schochastics/rigraph
 
 version: "1"
 

@@ -12,7 +12,7 @@ lets CI judge every commit, and publishes the verified prefix.
 It is a scheduled agent routine, not a workflow:
 nothing under `.github/` starts it, and its schedule lives with the routine, outside this tree.
 Nothing is scheduled yet.
-A firing runs in a fresh cloud session with `krlmlr/rigraph`, `igraph/rigraph` and `igraph/igraph` attached;
+A firing runs in a fresh cloud session with `schochastics/rigraph`, `igraph/rigraph` and `igraph/igraph` attached;
 `krlmlr/igraph` is public and is read anonymously.
 It replaces the earlier manual playbook, which repaired by forking `broken-<sha>-dev` branches;
 this loop repairs in place.
@@ -28,7 +28,7 @@ a rule here that reads as arbitrary is explained there, never overridden here.
 
 * **`igraph/rigraph`** is canonical.
   Its `main` is the source of truth for R code, tests, CI, `scripts/` and these skills, and r-universe builds from it.
-* **`krlmlr/rigraph`** is a GitHub fork of it.
+* **`schochastics/rigraph`** is a GitHub fork of it.
   It mirrors `main` through the Pull app ([`.github/pull.yml`](/.github/pull.yml)), holds the series refs,
   and runs the per-commit CI ([`.github/workflows/each.yaml`](/.github/workflows/each.yaml), `scripts/each-*.sh`, `scripts/rcc-*.sh`),
   which writes every verdict to the `rcc2` store branch.
@@ -144,7 +144,7 @@ git -C "$U" checkout -q --detach origin/main
   A shallow or single-branch clone enumerates zero series or answers wrong.
 * A vendor run needs R with the package's dependencies and `decor`, `cmake`, `flex`, `bison`, and `python3` with `venv`;
   the cloud image lacks `flex`, which `command -v flex >/dev/null || sudo apt-get install -y flex` installs ([`references/0-setup.md`](references/0-setup.md)).
-* **Establish how this firing reads results, once**: list the most recent `each-rcc` runs of `krlmlr/rigraph`.
+* **Establish how this firing reads results, once**: list the most recent `each-rcc` runs of `schochastics/rigraph`.
   If that answers, the firing is on the run path for every stage below;
   if not, it falls back to the `rcc2` store, an emergency route inside its 180-day window, and says so in the report.
 * **Read the open pull requests** of `igraph/rigraph` touching `.github/`, `scripts/` or `.claude/`:

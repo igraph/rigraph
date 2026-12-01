@@ -13,7 +13,7 @@ the moves that cannot be undone, opening the series and landing it on `main`, st
 **One series, `main`.**
 It tracks upstream `main` and is published as `igraph.dev` from `main-green` ([`branches/flavors/`](/handbook/branches/flavors/README.md));
 what each of its refs means and how far it may move is [`branches/model/`](/handbook/branches/model/README.md)'s.
-All of them live in the fork, `krlmlr/rigraph`, and the loop writes these:
+All of them live in the series fork, `schochastics/rigraph`, and the loop writes these:
 
 * `main-vendor`, `main-build`, `main-dev`, `main-green` and `main-build-base`, the series itself;
 * `retry-main-dev`, at a commit whose run failed for reasons the commit had no part in;

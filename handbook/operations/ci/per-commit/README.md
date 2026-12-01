@@ -3,7 +3,7 @@
 Every commit on a series branch gets a verdict of its own,
 so `main-dev` stays bisectable end to end and `main-green` advances only over commits that passed
 ([`branches/model/`](/handbook/branches/model/README.md)).
-[`each.yaml`](/.github/workflows/each.yaml) is what runs, and only in the fork `krlmlr/rigraph`, where the series refs live.
+[`each.yaml`](/.github/workflows/each.yaml) is what runs, and only in the series fork `schochastics/rigraph`, where the series refs live.
 
 **Nothing here coordinates; everything recomputes.**
 No part of this system asks another what it is doing, and none of it holds a lock or a running marker.
@@ -125,6 +125,20 @@ Filling a record no leg published is not ported.
 The series loop names what would trigger it ([`series-loop`](/.claude/skills/series-loop/SKILL.md), "Not ported yet").
 
 ## Operating it
+
+**Which repository runs it** is a repository variable, not the workflow:
+the `plan` job runs only where `EACH_RCC_ENABLED` is `true`, and never in the igraph organization.
+A new series fork, after the refs are pushed to it, needs:
+
+* Actions enabled, and every workflow disabled but `each-rcc`.
+  The others are the canonical repository's, and would run against the mirrored `main` for nothing,
+  fledge's version bumps and the daily schedules among them.
+* The variables `EACH_RCC_ENABLED` (`true`), the cost model and the scan start below,
+  and optionally `EACH_RCC_MAX_PARALLEL`, kept below the account's concurrent-job limit
+  so that the account's other repositories still get runners (15 in `schochastics/rigraph`).
+* The Pull app, for the mirror of `main` ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)).
+
+The job permissions are declared in the workflow, so the repository's default token permissions do not matter.
 
 Every knob is an input of the workflow's dispatch, and the ones worth setting for the whole fork are repository variables;
 [`each.yaml`](/.github/workflows/each.yaml) lists both.

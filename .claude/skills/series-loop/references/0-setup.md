@@ -63,7 +63,7 @@ command -v flex >/dev/null || sudo apt-get install -y flex
 ## How this firing reads results
 
 Verdicts and logs come from the `each-rcc` runs that produced them (stage 2),
-which needs Actions read access to `krlmlr/rigraph`, where those runs live.
+which needs Actions read access to `schochastics/rigraph`, where those runs live.
 Probe it here rather than per commit: list the most recent `each-rcc` runs.
 If that answers, the firing is on the run path for every stage below.
 If it does not, the firing falls back to the `rcc2` store, which still works inside its 180-day window,
