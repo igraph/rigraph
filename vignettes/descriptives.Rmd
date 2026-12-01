@@ -83,7 +83,7 @@ shortest_paths(karate,from = 1,to = 34,output = "vpath")
 E(karate)$color <- "grey66"
 E(karate)$color[as.integer(shortest_paths(karate,from = 1,to = 34,output = "epath")$epath[[1]])] <- "red"
 plot(karate, layout = xy)
-karate <- remove_edge_attr(karate, "color")
+karate <- delete_edge_attr(karate, "color")
 ```
 
 The length of a shortest path is called the **distance** between two nodes. The distance matrix can be calculated using the `distances()` function.

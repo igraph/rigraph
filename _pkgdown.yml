@@ -19,6 +19,15 @@ navbar:
     articles:
       text: Articles
       menu:
+      - text: Generators for graphs
+        href: articles/graph_generators.html
+      - text: Descriptive statistics
+        href: articles/descriptives.html
+      - text: Centrality
+        href: articles/centrality.html
+      - text: Community detection
+        href: articles/community_detection.html
+      - text: -------
       - text: Installation FAQs
         href: articles/installation-troubleshooting.html
       - text: -------

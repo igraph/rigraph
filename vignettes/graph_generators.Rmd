@@ -2,7 +2,7 @@
 title: "Generators for Graphs"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Graph-generators}
+  %\VignetteIndexEntry{Generators for Graphs}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -57,7 +57,7 @@ The `igraph` package also includes generators based on specific models, such as:
 
 
 ```{r sample_gnp}
-g7 <- sample_gnp(n = 100, p = 0.05, directed = FALSE)
+g7 <- sample_gnp(n = 100, p = 0.05)
 g7
 ```
 
@@ -71,7 +71,7 @@ g8
 The `power` parameter controls the preferential attachment mechanism, which influences the degree distribution of the resulting graph.
 
 ```{r sample_ws}
-g9 <- sample_smallworld(dim = 1, size = 100, nei = 2, p = 0.05, directed = FALSE)
+g9 <- sample_smallworld(dim = 1, size = 100, nei = 2, p = 0.05)
 g9
 ```
 The `dim` parameter specifies the dimensionality of the small-world network, `size` is the number of vertices, `nei` is the number of nearest neighbors to connect to, and `p` is the probability of rewiring edges.

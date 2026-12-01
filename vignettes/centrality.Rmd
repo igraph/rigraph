@@ -26,7 +26,7 @@ The `igraph` package implements the following indices:
 - alpha centrality (`alpha_centrality()`)
 - power centrality (`power_centrality()`)
 - PageRank (`page_rank()`)
-- hubs and authorities (`authority_score()` and `hub_score()`)
+- hubs and authorities (`hits_scores()`)
 - subgraph centrality (`subgraph_centrality()`)
 
 
@@ -173,8 +173,9 @@ page_rank(g)$vector
 Hubs and Authorities is another way to rank web pages, sometimes used alongside or compared to PageRank. hubs are pages that link to many other pages, while authorities are pages that are linked to by many hubs. While PageRank focuses on overall link popularity, Hubs and Authorities emphasizes a mutual reinforcement—good hubs point to good authorities, and good authorities are pointed to by good hubs.
 
 ```{r hubs_authorities}
-authority_score(g)$vector
-hub_score(g)$vector
+hits <- hits_scores(g)
+hits$authority
+hits$hub
 ```
 
 The `alpha_centrality()` and `power_centrality()` functions are also available for directed graphs. They are less commonly used but can be useful in specific contexts. See there respective documentation for details on their usage.
