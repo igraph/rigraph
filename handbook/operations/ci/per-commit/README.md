@@ -136,7 +136,7 @@ A new series fork, after the refs are pushed to it, needs:
 * The variables `EACH_RCC_ENABLED` (`true`), the cost model and the scan start below,
   and optionally `EACH_RCC_MAX_PARALLEL`, kept below the account's concurrent-job limit
   so that the account's other repositories still get runners (15 in `schochastics/rigraph`).
-* The Pull app, for the mirror of `main` ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)).
+* Nothing for the mirror of `main`: the series loop syncs it every firing ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)).
 
 The job permissions are declared in the workflow, so the repository's default token permissions do not matter.
 

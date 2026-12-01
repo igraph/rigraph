@@ -29,7 +29,7 @@ a rule here that reads as arbitrary is explained there, never overridden here.
 * **`igraph/rigraph`** is canonical.
   Its `main` is the source of truth for R code, tests, CI, `scripts/` and these skills, and r-universe builds from it.
 * **`schochastics/rigraph`** is a GitHub fork of it.
-  It mirrors `main` through the Pull app ([`.github/pull.yml`](/.github/pull.yml)), holds the series refs,
+  It mirrors `main`, synced at the start of every firing ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)), holds the series refs,
   and runs the per-commit CI ([`.github/workflows/each.yaml`](/.github/workflows/each.yaml), `scripts/each-*.sh`, `scripts/rcc-*.sh`),
   which writes every verdict to the `rcc2` store branch.
 
@@ -113,6 +113,9 @@ The fork and the canonical repository, every branch, whole history, with tags,
 and tooling run from the canonical `main`:
 
 ```sh
+# Bring the fork's mirror of `main` level with the canonical one (GitHub's fork sync, a fast-forward).
+gh api -X POST "repos/$(gh repo view "$(git remote get-url origin)" --json nameWithOwner -q .nameWithOwner)/merge-upstream" \
+  -f branch=main >/dev/null
 git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
 if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
   git fetch --unshallow origin

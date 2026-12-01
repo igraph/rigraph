@@ -30,7 +30,7 @@ igraph cuts no release branches the package serves.
   `main` vendors 0.10.17 (`igraph/igraph@529e7be1`), which is where the replay of 0.10.17 to 1.0.1 starts.
   `git log -n 20 --format=%s upstream/main -- src/vendor | grep -m1 '/igraph@'` shows it.
 - **`scripts/series.yaml` declares `igraph.dev`** with `series: main` and `publishes_from: main-green`, and
-  [`.github/pull.yml`](/.github/pull.yml) mirrors `main` into the fork; both are on `main` already.
+  the fork mirrors `main` ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)); both are in place already.
 
 ## Steps
 

@@ -15,7 +15,7 @@ and every one of those meets the graft boundary and answers wrong or refuses.
 
 **Both repositories, because `main` is one of them.**
 The series refs live in the fork, and `main` belongs to the canonical repository,
-which the fork mirrors on the Pull app's six-hour cycle ([`.github/pull.yml`](/.github/pull.yml)).
+which the fork mirrors, synced only at the start of each firing ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)).
 Every read of `main` a firing makes takes the canonical ref: stage 4's port and its tooling sync above all,
 because a port against a stale mirror reverts onto the series whatever merged since.
 A checkout that cannot reach it falls back to whatever the mirror last copied, and the scripts say so when they do.
