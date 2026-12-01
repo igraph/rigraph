@@ -1,0 +1,193 @@
+---
+title: "Cliques, Cores and Cohesive Subgroups"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cliques, Cores and Cohesive Subgroups}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+A **cohesive subgroup** is a set of vertices that are more tightly connected to each other than to the rest of the network.
+Community detection (see `vignette("community_detection", package = "igraph")`) looks for such groups by optimizing a score over the whole graph.
+The methods in this vignette take a different approach: they define precisely what it means for a group to be cohesive and then find all groups that satisfy the definition.
+The groups found this way can overlap, and not every vertex needs to belong to one.
+
+We use the karate club network throughout.
+It records the friendships between 34 members of a university karate club.
+
+```{r graph}
+karate <- make_graph("Zachary")
+set.seed(42)
+xy <- layout_with_fr(karate)
+plot(karate, layout = xy, vertex.size = 10, vertex.label.cex = 0.8)
+```
+
+## Cliques
+
+A **clique** is a set of vertices in which every vertex is connected to every other one.
+It is the strictest definition of a cohesive group.
+A clique is **maximal** if no other vertex can be added to it, and **largest** if no clique in the graph has more vertices.
+
+`clique_num()` returns the size of the largest clique, and `largest_cliques()` returns all cliques of that size:
+
+```{r largest_cliques}
+clique_num(karate)
+largest_cliques(karate)
+```
+
+`max_cliques()` returns all maximal cliques, optionally restricted to a range of sizes.
+`clique_size_counts()` counts the cliques of each size:
+
+```{r max_cliques}
+cl <- max_cliques(karate, min = 4)
+length(cl)
+clique_size_counts(karate, maximal = TRUE)
+```
+
+Because cliques can overlap, many vertices belong to several of them.
+Counting how many maximal cliques each vertex belongs to gives a simple measure of how embedded it is in dense parts of the network:
+
+```{r clique_membership}
+table(unlist(lapply(max_cliques(karate, min = 3), as.integer)))
+```
+
+In real networks, cliques are often too strict: a group in which a single pair of members does not know each other is no longer a clique.
+They can also be very numerous, and finding all of them takes exponential time in the worst case.
+The definitions below are more forgiving.
+
+## k-cores
+
+A **k-core** is a maximal subgraph in which every vertex has at least `k` neighbors *within the subgraph*.
+The cores are nested: the 2-core is contained in the 1-core, the 3-core in the 2-core, and so on.
+The **coreness** of a vertex is the largest `k` for which it belongs to the k-core.
+
+```{r coreness}
+core <- coreness(karate)
+core
+table(core)
+```
+
+Plotting the coreness reveals the dense center of the network and its sparse periphery:
+
+```{r plot_coreness}
+pal <- hcl.colors(max(core), "Viridis", rev = TRUE)
+plot(
+  karate,
+  layout = xy,
+  vertex.color = pal[core],
+  vertex.label.color = ifelse(core >= 3, "white", "black"),
+  vertex.size = 10,
+  vertex.label.cex = 0.8
+)
+legend("topleft", legend = sort(unique(core)), fill = pal[sort(unique(core))], title = "coreness", bty = "n")
+```
+
+To extract a k-core as a graph, select the vertices with a coreness of at least `k`:
+
+```{r k_core}
+core4 <- induced_subgraph(karate, V(karate)[core >= 4])
+core4
+```
+
+k-cores are fast to compute, even for very large graphs, which makes them a good first step to find the dense parts of a network.
+In directed graphs, `mode` chooses whether in-degrees, out-degrees or both are counted.
+
+## Cohesive blocks
+
+A group can also be defined as cohesive if it is hard to split.
+A set of vertices is **k-cohesive** (or k-connected) if at least `k` vertices have to be removed to disconnect it.
+A 1-cohesive group is a connected component, a 2-cohesive group is a biconnected component, and so on.
+This definition goes back to Moody and White (2003), who used it to describe the nested structure of social groups.
+
+`cohesive_blocks()` finds the hierarchy of k-cohesive groups:
+
+```{r cohesive_blocks}
+blocks <- cohesive_blocks(karate)
+blocks
+```
+
+Each line is a block: its ID, its cohesion, the number of vertices, and an indication of which vertices it contains.
+The indentation shows how the blocks are nested.
+`blocks()`, `cohesion()` and `hierarchy()` return the blocks, their cohesion and their nesting separately, and `plot()` draws the blocks on top of the network:
+
+```{r plot_blocks}
+cohesion(blocks)
+plot(blocks, karate, layout = xy, vertex.size = 10, vertex.label.cex = 0.8)
+```
+
+Computing cohesive blocks is much slower than computing k-cores, so use it on small and medium-sized networks.
+`biconnected_components()` and `articulation_points()` find the 2-cohesive groups, and the vertices that hold them together, much more quickly.
+
+## Motifs
+
+Instead of looking for particular groups, you can also count how often small patterns appear in a network.
+A **motif** is a small connected subgraph that appears more often than you would expect by chance.
+
+`motifs()` counts, for every possible connected graph on 3 or 4 vertices, how many times it appears as an induced subgraph.
+Each position in the result corresponds to one isomorphism class, that is, one pattern.
+The classes are numbered from zero, so position `i` holds the count of class `i - 1`, which you can draw with `graph_from_isomorphism_class()`.
+Patterns that are not connected are reported as `NA`.
+
+```{r motifs}
+motifs(karate, size = 3)
+graph_from_isomorphism_class(size = 3, number = 2, directed = FALSE)
+graph_from_isomorphism_class(size = 3, number = 3, directed = FALSE)
+```
+
+For undirected graphs on three vertices, class 2 is an open path and class 3 a triangle.
+These counts are the basis of the transitivity measures in `vignette("descriptives", package = "igraph")`.
+
+To decide whether a pattern is over-represented, compare its count with the counts in random graphs that share some basic properties with the observed one.
+A common choice is random graphs with the same degree sequence:
+
+```{r motifs_random}
+observed <- motifs(karate, size = 4)
+
+set.seed(1)
+random <- replicate(100, {
+  r <- sample_degseq(degree(karate), method = "vl")
+  motifs(r, size = 4)
+})
+
+connected <- !is.na(observed)
+data.frame(
+  class = which(connected) - 1,
+  observed = observed[connected],
+  random_mean = rowMeans(random[connected, ]),
+  z = (observed[connected] - rowMeans(random[connected, ])) /
+    apply(random[connected, ], 1, sd)
+)
+```
+
+The `z` column measures how many standard deviations the observed count lies above (positive) or below (negative) the average of the random graphs.
+Values far from zero point to patterns that the degree sequence alone does not explain.
+One hundred random graphs are enough for a rough picture; use more for a careful analysis.
+
+For directed graphs, `triad_census()` counts all 16 patterns on three vertices, including disconnected ones.
+It is described in `vignette("descriptives", package = "igraph")`.
+
+## Choosing a method
+
+| Method | Groups can overlap | Every vertex assigned | Scales to large graphs |
+|---|---|---|---|
+| Cliques (`max_cliques()`) | yes | no | depends on density |
+| k-cores (`coreness()`) | nested | yes | yes |
+| Cohesive blocks (`cohesive_blocks()`) | nested | yes | no |
+| Community detection (`cluster_*()`) | no | yes | yes |
+
+## References
+
+Moody, J., & White, D. R. (2003). Structural cohesion and embeddedness: A hierarchical concept of social groups. *American Sociological Review*, 68(1), 103–127.
+
+Seidman, S. B. (1983). Network structure and minimum degree. *Social Networks*, 5(3), 269–287.

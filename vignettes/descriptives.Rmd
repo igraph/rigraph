@@ -18,154 +18,216 @@ knitr::opts_chunk$set(
 library(igraph)
 ```
 
-This vignette will introduce a series of descriptive network statistics.
+Before analyzing a network in depth, it helps to describe it with a few summary statistics: how many vertices and edges it has, how dense it is, how far apart its vertices are, and how clustered it is.
+This vignette introduces the most common of these statistics.
+
+We use the karate club network.
+It records the friendships between 34 members of a university karate club, studied by Wayne Zachary in the 1970s.
 
 ```{r graph}
 karate <- make_graph("Zachary")
+set.seed(42)
+xy <- layout_with_fr(karate)
+plot(karate, layout = xy, vertex.size = 10, vertex.label.cex = 0.8)
 ```
 
-```{r plot_karate, echo=FALSE}
-xy <- matrix(
-  c(
-    1.093966887087722, 0.6529823735960844, 0.113857179935990385,
-    1.0085601998539617252, 2.070175212713373, 2.2894669847085685,
-    2.073251021482423, 0.9074652164386368, -0.218839345089003129,
-    -0.7942155888555399, 1.6992683670536126, 1.3013148352817825,
-    2.0587212117790386, 0.07840464375031649, -1.83225113852727928,
-    -2.043107183215482, 3.1903504510195644, 1.7252916727157002,
-    -2.1635297757006606, 0.1099363214367048, -2.0173609083270283,
-    1.438173180664004, -1.526167873866698, -1.391704520819019, 0.0427082625044537,
-    -0.6266672832455868, -2.4328956848424186, -0.5765938127636058,
-    -0.7235522657428076, -1.890884, -0.49828843603408735,
-    -0.0382689951910894, -1.16044073125891867, -1.0946750031954726,
-    -0.03704005890734676, 1.0959410277670554, -0.03380487817978164,
-    0.7639081234015446, -0.0056942042878972, -0.2762080169182307,
-    -0.7888685525880392, 0.2731545198004819, 0.25591411019330024,
-    1.1600380074120809, -0.8725800247858699, -1.2680925791346904,
-    0.7216614853390146, 0.7578488361025302, 1.0484169427497647,
-    0.7123644274753804, -0.857921398588591, 1.1365954184204712,
-    0.31429269895315737, 0.38929448248564685, -0.3514298049811463,
-    1.4685069662610182, 1.2955819756075229, -1.1458655130616306,
-    -1.904014863664545, -1.9548058940536703, -0.2371036,
-    -0.978877855547320874, -0.6088580898473848, -0.790031387175628,
-    1.1533732492508566, -0.7439629784967702, -0.011113968389847993,
-    0.2006269
-  ),
-  nrow = 34L,
-  ncol = 2L
-)
-plot(karate, layout = xy)
-```
-The graph a simple network of the famous Zachary's Karate Club. The network consists of 34 nodes and 78 edges, representing the friendships between members of the club.
+## Size and density
 
-```{r print_karate}
-karate
+The number of vertices is called the **order** of a graph and the number of edges its **size**.
+`gorder()` and `gsize()` return them; `vcount()` and `ecount()` are synonyms.
+
+```{r size}
+gorder(karate)
+gsize(karate)
 ```
 
-The **density** of a network is defined as the fraction of the potential edges in a network that are actually present.
+The **density** of a graph is the fraction of all possible edges that are present.
+It is 0 for a graph without edges and 1 for a complete graph.
+
 ```{r density}
-c(
-    edge_density(make_empty_graph(10)),
-    edge_density(karate),
-    edge_density(make_full_graph(10))
-)
+edge_density(make_empty_graph(10))
+edge_density(karate)
+edge_density(make_full_graph(10))
 ```
 
-The density of an empty network is $0$ and for the full network it is $1$. 
-The density of empirical network is somewhere in between but as the number of nodes increases, we'd expect the density to decrease.
+Density is hard to compare between graphs of different sizes.
+In most real networks, the number of contacts per vertex does not grow with the size of the network, so larger networks tend to have lower densities.
+The **average degree**, `mean(degree(g))`, is often a more useful number to compare.
 
-A **shortest path** is a path that connects two nodes in a network with a minimal number of edges. 
+```{r mean_degree}
+mean(degree(karate))
+```
+
+## Distances
+
+A **shortest path** between two vertices is a path that connects them with as few edges as possible.
+Its length is the **distance** between the two vertices.
+
 ```{r shortest_path}
-shortest_paths(karate,from = 1,to = 34,output = "vpath")
+shortest_paths(karate, from = 1, to = 34)$vpath
+distances(karate, v = 1, to = 34)
 ```
 
-```{r karate_shortest_path,echo=FALSE}
-E(karate)$color <- "grey66"
-E(karate)$color[as.integer(shortest_paths(karate,from = 1,to = 34,output = "epath")$epath[[1]])] <- "red"
-plot(karate, layout = xy)
-karate <- delete_edge_attr(karate, "color")
+```{r karate_shortest_path, echo = FALSE}
+path_edges <- shortest_paths(karate, from = 1, to = 34, output = "epath")$epath[[1]]
+edge_colors <- rep("grey66", ecount(karate))
+edge_colors[path_edges] <- "red"
+plot(karate, layout = xy, vertex.size = 10, vertex.label.cex = 0.8, edge.color = edge_colors, edge.width = 2)
 ```
 
-The length of a shortest path is called the **distance** between two nodes. The distance matrix can be calculated using the `distances()` function.
+Two summaries of all distances in a graph are the **mean distance**, the average over all pairs of vertices, and the **diameter**, the largest distance.
 
-```{r disntances}
-distances(karate)[1:10, 1:10]
-```
-
-The karate network is **connected** and consists of $1$ **connected components**. 
-
-The length of the longest shortest path is called the **diameter** of the network.
-```{r diameter}
+```{r distances}
+mean_distance(karate)
 diameter(karate)
 ```
 
-**Transitivity** measures the probability that the neighbors of a node are also connected. This is also called the **clustering coefficient**.  
-```{r}
-#| label: transitivity
+On average, two members of the karate club are fewer than three steps apart.
+This is typical for social networks and is often called the **small-world** property.
+
+These statistics are only well defined if every vertex can be reached from every other vertex, that is, if the graph is **connected**.
+`components()` splits a graph into its connected parts:
+
+```{r connected}
+is_connected(karate)
+count_components(karate)
+```
+
+For more on paths, distances and connectivity, see `vignette("paths", package = "igraph")`.
+
+## Transitivity
+
+**Transitivity**, also known as the **clustering coefficient**, measures how likely it is that two neighbors of a vertex are also neighbors of each other.
+In a social network: how likely is it that two of my friends are friends as well?
+
+The **global transitivity** is the ratio of the number of triangles to the number of connected triples (paths of length two) in the graph, multiplied by three because each triangle contains three connected triples.
+The **local transitivity** of a vertex is the fraction of pairs of its neighbors that are connected.
+
+```{r transitivity}
 transitivity(karate, type = "global")
 transitivity(karate, type = "local", isolates = "zero")
 ```
-The global transitivity of an undirected network is the ratio of the triangles and the connected triples in the network.
 
-THe local transitivity of a node is the ratio of the triangles connected to the node and the triples centered on the node itself.
+Vertices with fewer than two neighbors have no pairs of neighbors, so their local transitivity is undefined.
+`isolates = "zero"` reports zero for them instead of `NaN`.
 
-For directed networks, a measure of importance is **reciprocity**, which is defined as the proportion of reciprocated edges between nodes.
+To judge whether a transitivity of `r round(transitivity(karate), 2)` is high, compare it with a random graph of the same size and density.
+In such a graph, the probability that two neighbors of a vertex are connected is the same as for any other pair of vertices, so the expected transitivity equals the density, here `r round(edge_density(karate), 2)`.
+For a small graph, the value of a single random graph can vary considerably around this expectation, so we average over 100 of them:
 
-```{r reciprocity_example}
+```{r transitivity_random}
+set.seed(1)
+random_transitivity <- replicate(100, {
+  random <- sample_gnm(n = gorder(karate), m = gsize(karate))
+  transitivity(random)
+})
+mean(random_transitivity)
+```
+
+The karate network is much more clustered than a random network, a property that is shared by most social networks.
+
+## Assortativity
+
+**Assortativity** measures whether vertices tend to be connected to similar vertices.
+It ranges from -1 to 1.
+Positive values mean that similar vertices are connected more often than expected by chance, negative values that dissimilar vertices are.
+`assortativity_degree()` uses the degree as the property to compare:
+
+```{r assortativity}
+assortativity_degree(karate)
+```
+
+The negative value shows that the members with many friends tend to be friends with members who have few.
+`assortativity()` and `assortativity_nominal()` do the same for numeric and categorical vertex attributes.
+
+## Reciprocity, dyads and triads
+
+The following statistics are designed for directed graphs.
+For illustration, we use a random directed graph.
+
+```{r directed}
+set.seed(2)
 g <- sample_gnp(100, 0.05, directed = TRUE)
+```
+
+**Reciprocity** is the fraction of edges that are reciprocated, that is, edges from `u` to `v` for which the edge from `v` to `u` also exists.
+
+```{r reciprocity}
 reciprocity(g)
 ```
 
-About `r round(reciprocity(g)*100)`% of edges are reciprocated in the graph. 
+In this random graph, about `r round(reciprocity(g) * 100)`% of the edges are reciprocated, which is close to the edge probability of 5%.
+In social networks, reciprocity is usually much higher: if I name you as a friend, you are likely to name me too.
 
-## Dyad and Triad Census
+### Dyad census
 
-The **dyad census** categorize all possible dyads within a network based on their mutual connection status. It classifies dyads into three categories: mutual (both nodes have a directed edge to the other, i.e. reciprocated), asymmetric (only one node has a directed edge to the other), and null (no directed edges between the nodes). The census provides insights into the overall reciprocity and directionality of relationships in the network, helping to understand the balance between mutual cooperation, one-sided relationships, and absence of direct interaction.
+The **dyad census** classifies every pair of vertices into one of three groups: **mutual** (edges in both directions), **asymmetric** (an edge in one direction only), and **null** (no edge).
 
 ```{r dyad_census}
 dyad_census(g)
 ```
 
-More important than the dyad census is usually the **triad census**.
-In a directed network, there are 16 possible configurations of edges that can occur between three nodes. 
-![](triad_census.jpg)
+### Triad census
 
-The triad census of a network gives the number of occurrences of each of these triad. Triads are labelled `xyzL` where `x` is the number of reciprocated ties, `y` is the number of not reciprocated ties and `z` is the number of null ties. The `L` term is a letter (U,C,D or T) which allows to differentiate between triads where these numbers are the same. 
+The **triad census** extends this idea to triples of vertices.
+In a directed graph, there are 16 different ways in which three vertices can be connected:
+
+![The 16 types of triads in a directed graph.](triad_census.jpg)
+
+The triads are labeled using the MAN convention: the first digit is the number of **M**utual pairs, the second the number of **A**symmetric pairs, and the third the number of **N**ull pairs.
+A letter distinguishes triads with the same numbers: **D**own, **U**p, **C**yclic or **T**ransitive.
 
 ```{r triad_census}
 triad_census(g)
 ```
 
+`triad_census()` returns the counts in the same order as the figure.
+Comparing them with the counts in random graphs shows which configurations are more or less common than expected.
+This is the idea behind motif analysis, described in `vignette("cohesive_subgroups", package = "igraph")`.
+
 ## Degree distributions
 
-The **degree** of a node is the number of edges connected to it. The **degree distribution** is the probability distribution of the degrees over the entire network. 
+The **degree distribution** of a graph is the fraction of vertices with degree 0, 1, 2, and so on.
+`degree_distribution()` computes it.
+The first element of the result is the fraction of vertices with degree 0.
 
-The degree distribution can be calculated using the `degree_distribution()` function. It returns a vector of probabilities for each degree value in the network.
+In a random graph in which every edge is present with the same probability (`sample_gnp()`), most vertices have a degree close to the average, and the distribution is approximately Poisson.
+
 ```{r degree_distribution_gnp}
+set.seed(3)
 gnp <- sample_gnp(1000, 0.01)
-degree_dist <- degree_distribution(gnp)
+dd <- degree_distribution(gnp)
 plot(
-  degree_dist,
+  seq_along(dd) - 1,
+  dd,
+  type = "h",
   xlab = "Degree",
-  ylab = "Probability",
-  type = "s",
-  main = "Degree Distribution of a GNP Graph"
+  ylab = "Fraction of vertices",
+  main = "Random graph (G(n, p))"
 )
 ```
 
-The degree distribution of a GNP graph is usually Poisson distributed.
+In a graph grown by preferential attachment (`sample_pa()`), new vertices are more likely to connect to vertices that already have many edges.
+This produces a few vertices with a very high degree and many vertices with a low degree.
+The distribution is approximately a power law, which appears as a straight line on a log-log plot.
+Networks with this property are often called **scale-free**.
 
 ```{r degree_distribution_pa}
-pa <- sample_pa(1000, power = 1, m = 2)
-degree_dist <- degree_distribution(pa)
+set.seed(4)
+pa <- sample_pa(1000, power = 1, m = 2, directed = FALSE)
+dd <- degree_distribution(pa)
+degrees <- seq_along(dd) - 1
+keep <- dd > 0
 plot(
-  degree_dist,
+  degrees[keep],
+  dd[keep],
+  log = "xy",
   xlab = "Degree",
-  ylab = "Probability",
-  type = "s",
-  main = "Degree Distribution of a PA Graph",
+  ylab = "Fraction of vertices",
+  main = "Preferential attachment graph"
 )
 ```
 
-The degree distribution of a preferential attachment graph is commonly said to be "scale-free".
-
+`fit_power_law()` fits a power-law distribution to a degree sequence.
+Whether a real network is truly scale-free is often debated, so treat such fits with care.
+The graph generators used here are described in `vignette("graph_generators", package = "igraph")`.

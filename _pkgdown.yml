@@ -19,14 +19,24 @@ navbar:
     articles:
       text: Articles
       menu:
+      - text: Vertices, edges and attributes
+        href: articles/vertices_edges.html
+      - text: Importing, exporting and converting
+        href: articles/import_export.html
       - text: Generators for graphs
         href: articles/graph_generators.html
       - text: Descriptive statistics
         href: articles/descriptives.html
+      - text: Paths, distances and flows
+        href: articles/paths.html
       - text: Centrality
         href: articles/centrality.html
       - text: Community detection
         href: articles/community_detection.html
+      - text: Cliques, cores and cohesive subgroups
+        href: articles/cohesive_subgroups.html
+      - text: Bipartite networks
+        href: articles/bipartite.html
       - text: -------
       - text: Installation FAQs
         href: articles/installation-troubleshooting.html

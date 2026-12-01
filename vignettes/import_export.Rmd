@@ -1,0 +1,211 @@
+---
+title: "Importing, Exporting and Converting Graphs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Importing, Exporting and Converting Graphs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+Network data rarely starts out as an igraph object.
+It usually comes as a spreadsheet of relationships, a matrix, or a file written by another program.
+This vignette shows how to turn such data into an igraph graph, how to get it back out, and how to exchange graphs with files and other R packages.
+
+## From data frames
+
+The most flexible way to create a graph is `graph_from_data_frame()`.
+It takes a data frame of edges and, optionally, a data frame of vertices.
+
+- In the edge data frame, the first two columns give the endpoints of each edge.
+  All other columns become edge attributes.
+- In the vertex data frame, the first column gives the vertex names.
+  All other columns become vertex attributes.
+
+```{r data_frame}
+people <- data.frame(
+  name = c("Ana", "Ben", "Cai", "Dee", "Eli"),
+  age = c(48, 33, 45, 34, 21),
+  team = c("A", "A", "B", "B", "B")
+)
+contacts <- data.frame(
+  from = c("Ben", "Ben", "Cai", "Dee", "Dee", "Eli"),
+  to = c("Ana", "Cai", "Ana", "Cai", "Eli", "Dee"),
+  emails = c(4, 2, 7, 1, 3, 5)
+)
+g <- graph_from_data_frame(contacts, directed = TRUE, vertices = people)
+g
+```
+
+The vertex data frame is optional, but it has two advantages.
+It lets you add vertex attributes in one go, and it lets you include vertices that have no edges at all, which would otherwise be missing from the graph.
+Every vertex mentioned in the edge data frame must appear in the vertex data frame.
+
+Because `emails` is the only extra column, it becomes an edge attribute.
+To have igraph use it as edge weights automatically, call the column `weight`, or copy it after creating the graph:
+
+```{r weight}
+E(g)$weight <- E(g)$emails
+is_weighted(g)
+```
+
+`as_data_frame()` turns a graph back into data frames.
+Use `what = "both"` to get the edges and the vertices at the same time:
+
+```{r as_data_frame}
+as_data_frame(g, what = "edges")
+dfs <- as_data_frame(g, what = "both")
+dfs$vertices
+```
+
+This round trip is a convenient way to use dplyr or other tools on the attributes and then rebuild the graph:
+
+```{r roundtrip, eval = FALSE}
+dfs <- as_data_frame(g, what = "both")
+# ... modify dfs$edges and dfs$vertices ...
+g <- graph_from_data_frame(dfs$edges, vertices = dfs$vertices)
+```
+
+## From matrices
+
+An **edge list** is a two-column matrix with one row per edge.
+`graph_from_edgelist()` creates a graph from it, and `as_edgelist()` does the opposite:
+
+```{r edgelist}
+el <- cbind(c("a", "a", "b"), c("b", "c", "c"))
+graph_from_edgelist(el, directed = FALSE)
+as_edgelist(g)
+```
+
+An **adjacency matrix** has one row and one column per vertex.
+Use `graph_from_adjacency_matrix()` to create a graph from it.
+`mode` says how to read the matrix: `"directed"` reads every entry, `"undirected"` requires a symmetric matrix, and `"upper"`, `"lower"`, `"max"`, `"min"` and `"plus"` describe how to handle a matrix that is not symmetric.
+With `weighted = TRUE`, the values of the matrix become edge weights; otherwise they are read as the number of edges between two vertices.
+
+```{r adjacency}
+m <- matrix(
+  c(
+    0, 2, 0,
+    2, 0, 1,
+    0, 1, 0
+  ),
+  nrow = 3,
+  dimnames = list(c("x", "y", "z"), c("x", "y", "z"))
+)
+gw <- graph_from_adjacency_matrix(m, mode = "undirected", weighted = TRUE)
+E(gw)$weight
+```
+
+`as_adjacency_matrix()` goes the other way.
+It returns a sparse matrix from the Matrix package by default, which uses far less memory for large graphs.
+If the graph has a `weight` edge attribute, the matrix contains the weights.
+Use `weights = NA` to get a plain matrix of zeros and ones instead, or pass a vector to use other values:
+
+```{r as_adjacency}
+as_adjacency_matrix(g)
+as_adjacency_matrix(g, weights = NA, sparse = FALSE)
+```
+
+`graph_from_adjacency_matrix()` also accepts sparse matrices directly.
+For bipartite data stored as a matrix of rows and columns of different kinds, see `vignette("bipartite", package = "igraph")`.
+
+## From adjacency lists
+
+An **adjacency list** stores, for each vertex, the vertices it is connected to.
+`as_adj_list()` returns one, and `graph_from_adj_list()` creates a graph from one:
+
+```{r adj_list}
+al <- as_adj_list(g, mode = "out")
+al$Ben
+graph_from_adj_list(list(2:3, 3, integer()), mode = "out")
+```
+
+## Typing graphs by hand
+
+For small graphs, `graph_from_literal()` (or `make_graph()` with a formula) is often the quickest way.
+`-` creates an undirected edge, `-+` a directed one, and `:` connects every vertex on one side with every vertex on the other:
+
+```{r literal}
+graph_from_literal(Ana - Ben:Cai, Cai - Dee)
+graph_from_literal(Ana -+ Ben, Ben -+ Cai:Dee, Dee +-+ Ana)
+```
+
+## Reading and writing files
+
+`write_graph()` and `read_graph()` exchange graphs with other programs.
+The `format` argument selects the file format:
+
+| Format | Read | Write | Keeps attributes | Notes |
+|---|---|---|---|---|
+| `"graphml"` | yes | yes | yes | XML-based, widely supported (Gephi, Cytoscape, NetworkX) |
+| `"gml"` | yes | yes | yes | plain text, supported by many tools |
+| `"pajek"` | yes | yes | some | format of the Pajek program |
+| `"edgelist"` | yes | yes | no | one edge per line, as numeric vertex IDs |
+| `"ncol"` | yes | yes | names, weights | one edge per line, with vertex names |
+| `"lgl"` | yes | yes | names, weights | format of the Large Graph Layout program |
+| `"dot"` | no | yes | yes | Graphviz |
+| `"leda"` | no | yes | some | LEDA library |
+| `"dimacs"` | yes | yes | no | flow problems |
+| `"dl"` | yes | no | names, weights | UCINET |
+| `"graphdb"` | yes | no | no | graph database for isomorphism testing |
+
+GraphML is the best choice if you want to keep attributes and exchange graphs with other software:
+
+```{r graphml}
+file <- tempfile(fileext = ".graphml")
+write_graph(g, file, format = "graphml")
+g_read <- read_graph(file, format = "graphml")
+g_read
+```
+
+The attributes survive the round trip; igraph adds an `id` vertex attribute with the identifiers used in the file.
+GraphML cannot store every R object, though.
+Attributes that are lists or other complex objects are dropped or converted.
+
+Simpler formats lose more information.
+The `"edgelist"` format, for example, only keeps the structure and refers to vertices by their numeric ID, counting from zero:
+
+```{r edgelist_file}
+file <- tempfile(fileext = ".txt")
+write_graph(g, file, format = "edgelist")
+readLines(file)
+```
+
+To store a graph for later use in R, use `saveRDS()` and `readRDS()`.
+This keeps everything, including attributes of any type, but the file can only be read by R.
+
+```{r rds, eval = FALSE}
+saveRDS(g, "my_graph.rds")
+g <- readRDS("my_graph.rds")
+```
+
+Many network datasets that are commonly used in teaching and research are available in the igraphdata package, and `make_graph()` contains some famous small graphs such as `make_graph("Zachary")`.
+
+## Other R packages
+
+Several R packages have their own graph classes.
+igraph can convert to and from some of them directly:
+
+- `as_graphnel()` and `graph_from_graphnel()` for the `graphNEL` class of the Bioconductor graph package.
+- `as_phylo()` for phylogenetic trees of the ape package.
+- `as_adjacency_matrix()` and `graph_from_adjacency_matrix()` for the sparse matrices of the Matrix package.
+
+The tidygraph package builds on igraph, so a `tbl_graph` *is* an igraph object and all igraph functions work on it.
+To convert to and from the `network` objects of the statnet suite, use the intergraph package:
+
+```{r intergraph, eval = FALSE}
+net <- intergraph::asNetwork(g)
+g <- intergraph::asIgraph(net)
+```
+
+When no direct conversion exists, go through a data frame or a matrix: almost every graph package can read and write one of the two.

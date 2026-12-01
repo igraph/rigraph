@@ -1,0 +1,189 @@
+---
+title: "Bipartite Networks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bipartite Networks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+A **bipartite** (or two-mode) network has two kinds of vertices, and edges only connect vertices of different kinds.
+Examples are people and the events they attend, authors and the papers they write, or plants and their pollinators.
+In igraph, a bipartite graph is an ordinary graph with a logical vertex attribute called `type` that tells the two kinds apart.
+
+## Creating bipartite graphs
+
+The most common source of bipartite data is a **biadjacency matrix** (also called an incidence matrix).
+Its rows are the vertices of one kind, its columns the vertices of the other kind, and a non-zero entry means that the two are connected.
+
+As an example, we use a small, made-up dataset of five people and the four clubs they belong to.
+
+```{r matrix}
+membership_matrix <- matrix(
+  c(
+    1, 1, 0, 0,
+    1, 0, 1, 0,
+    0, 1, 1, 0,
+    0, 0, 1, 1,
+    0, 0, 0, 1
+  ),
+  nrow = 5,
+  byrow = TRUE,
+  dimnames = list(
+    c("Ada", "Bo", "Cy", "Di", "Ed"),
+    c("chess", "choir", "hiking", "rowing")
+  )
+)
+membership_matrix
+
+g <- graph_from_biadjacency_matrix(membership_matrix)
+g
+V(g)$type
+```
+
+The rows become the vertices with `type` `FALSE` and the columns the vertices with `type` `TRUE`.
+If the matrix contains counts or weights, use `weighted = TRUE` to store them in the `weight` edge attribute.
+
+Bipartite data also often comes as an edge list, for example a data frame with one row per membership.
+Create the graph with `graph_from_data_frame()`, then set the `type` attribute yourself:
+
+```{r data_frame}
+memberships <- data.frame(
+  person = c("Ada", "Ada", "Bo", "Bo", "Cy", "Cy", "Di", "Di", "Ed"),
+  club = c("chess", "choir", "chess", "hiking", "choir", "hiking", "hiking", "rowing", "rowing")
+)
+g2 <- graph_from_data_frame(memberships, directed = FALSE)
+V(g2)$type <- V(g2)$name %in% memberships$club
+is_bipartite(g2)
+```
+
+Make sure that the names of the two kinds of vertices do not overlap.
+If a person and a club had the same name, they would be merged into one vertex.
+
+`make_bipartite_graph()` creates a bipartite graph from a `type` vector and a vector of edges given as vertex IDs.
+For simulations, `sample_bipartite_gnp()` and `sample_bipartite_gnm()` generate random bipartite graphs.
+
+## Checking and finding the two groups
+
+`is_bipartite()` checks whether a graph has a `type` attribute.
+It does not check whether the edges respect that attribute.
+To find out whether the vertices of an arbitrary graph *can* be split into two groups, use `bipartite_mapping()`:
+
+```{r mapping}
+bipartite_mapping(make_ring(6))
+bipartite_mapping(make_ring(5))
+```
+
+A graph can be split this way if and only if it contains no cycle of odd length.
+
+## Plotting
+
+`layout_as_bipartite()` puts the two groups in two rows and tries to minimize the number of edge crossings.
+Giving the two kinds of vertices different shapes or colors makes the plot easier to read:
+
+```{r plot}
+plot(
+  g,
+  layout = layout_as_bipartite(g),
+  vertex.shape = ifelse(V(g)$type, "square", "circle"),
+  vertex.color = ifelse(V(g)$type, "gold", "skyblue"),
+  vertex.size = 30
+)
+```
+
+## Projections
+
+Many methods are designed for one-mode networks.
+A common way to apply them to bipartite data is to **project** the network onto one of its two groups.
+In the projection onto the people, two people are connected if they share at least one club.
+In the projection onto the clubs, two clubs are connected if they share at least one member.
+
+```{r projection}
+proj <- bipartite_projection(g)
+proj$proj1
+proj$proj2
+```
+
+`proj1` contains the vertices with `type` `FALSE` (here: people) and `proj2` the vertices with `type` `TRUE` (here: clubs).
+The `weight` attribute of a projection counts how many neighbors the two vertices share.
+Use `which = "false"` or `which = "true"` to compute only one projection.
+
+The projection can also be computed with matrix multiplication.
+If `B` is the biadjacency matrix, `B %*% t(B)` counts the shared clubs of every pair of people and `t(B) %*% B` counts the shared members of every pair of clubs.
+This is handy if you need the counts directly:
+
+```{r projection_matrix}
+B <- as_biadjacency_matrix(g)
+B %*% t(B)
+```
+
+The diagonal holds the number of clubs each person belongs to, that is, their degree in the bipartite graph.
+
+Projections lose information.
+In the projection onto the people, a club with ten members creates as many edges as ten clubs with two members each, and it is no longer visible who met in which club.
+Large groups produce dense cliques in the projection, which inflates measures such as density and transitivity.
+Keep this in mind when you interpret statistics computed on a projection, and consider analyzing the bipartite graph directly where you can.
+
+## Analyzing bipartite graphs directly
+
+Many igraph functions work on bipartite graphs as they are.
+Degrees tell you how many clubs a person belongs to and how many members a club has:
+
+```{r degree}
+degree(g)
+```
+
+Since the `type` attribute is an ordinary vertex attribute, you can use it to look at one group at a time:
+
+```{r degree_type}
+degree(g, V(g)[type])
+degree(g, V(g)[!type])
+```
+
+Some measures need to be adapted to the bipartite case.
+For example, a bipartite graph contains no triangles at all, so `transitivity()` is always zero.
+Similarly, `edge_density()` divides by the number of all possible vertex pairs, while in a bipartite graph only pairs of vertices of different kinds can be connected.
+The density of a bipartite graph is therefore better computed by hand:
+
+```{r density}
+n_people <- sum(!V(g)$type)
+n_clubs <- sum(V(g)$type)
+ecount(g) / (n_people * n_clubs)
+```
+
+### Matchings
+
+A **matching** is a set of edges that do not share a vertex.
+In a bipartite graph, a maximum matching pairs up as many vertices of the two groups as possible, for example to assign each person to a different club as its representative.
+
+```{r matching}
+m <- max_bipartite_match(g)
+m$matching_size
+m$matching
+```
+
+If the graph has a `weight` edge attribute, `max_bipartite_match()` finds the matching with the largest total weight among all maximum matchings.
+
+## Summary
+
+| Task | Function |
+|---|---|
+| Create from a biadjacency matrix | `graph_from_biadjacency_matrix()` |
+| Create from types and edges | `make_bipartite_graph()` |
+| Random bipartite graphs | `sample_bipartite_gnp()`, `sample_bipartite_gnm()` |
+| Check or find the two groups | `is_bipartite()`, `bipartite_mapping()` |
+| Plot | `layout_as_bipartite()` |
+| Project onto one group | `bipartite_projection()` |
+| Convert back to a matrix | `as_biadjacency_matrix()` |
+| Maximum matching | `max_bipartite_match()` |
