@@ -51,7 +51,7 @@ so its artifact covers only what it rebuilt; the older attempt's artifact is sti
 That is what it is for: [`scripts/series-check.sh`](/scripts/series-check.sh),
 or `git show origin/rcc2:runs2.d/<xx>/<sha>.ndjson` with `logs2.d/<xx>/<sha>.log` beside it.
 Three cases reach for it:
-the firing has no Actions access to `krlmlr/rigraph`,
+the firing has no Actions access to `schochastics/rigraph`,
 the deciding run has aged out,
 or the run is there and its results are not, a leg that died before it uploaded anything.
 Nothing else in this stage changes; the bytes are the same either way.
