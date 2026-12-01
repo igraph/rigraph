@@ -79,7 +79,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ## Complementer of a ring
 g <- make_ring(10)
 complementer(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── cd6208a ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 3a75ae1 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 35 edges
 #> 
@@ -97,7 +97,7 @@ g <- make_ring(10)
 gc <- complementer(g)
 gu <- union(g, gc)
 gu
-#> ── <igraph> ───────────────────────────────────────────────────────── a58fb6e ──
+#> ── <igraph> ───────────────────────────────────────────────────────── eabd2a4 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 45 edges
 #> 
