@@ -3116,9 +3116,8 @@ coreness <- function(
 #' its nodes where each node comes before all nodes to which it has edges.
 #'
 #' Every DAG has at least one topological sort, and may have many.  This
-#' function returns a possible topological sort among them. If the graph is not
-#' acyclic (it has at least one cycle), a partial topological sort is returned
-#' and a warning is issued.
+#' function returns a possible topological sort among them.
+#' If the graph contains any cycles that are not self-loops, an error is raised.
 #'
 #' @param graph The input graph, should be directed
 #' @inheritParams rlang::args_dots_empty
@@ -3140,6 +3139,9 @@ coreness <- function(
 #' g <- sample_pa(100)
 #' topo_sort(g)
 #'
+#' @examplesIf interactive()
+#' # Error: the graph has a cycle
+#' topo_sort(make_ring(3, directed = TRUE))
 topo_sort <- function(
   graph,
   ...,
