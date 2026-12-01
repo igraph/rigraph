@@ -1292,11 +1292,16 @@ test_that("eigen_centrality() on a disconnected graph does not warn", {
   expect_silent(res <- eigen_centrality(g))
   expect_equal(res$vector, c(0, 0, 0, 1, 1, 1))
 
-  # Both rings share the leading eigenvalue 2.
-  # Which vector of that eigenspace ARPACK returns follows from the random
-  # perturbation of its start vector, so the seed keeps the RNG state that
-  # earlier test files leave behind from zeroing one ring.
+  # Both rings share the leading eigenvalue 2, so the eigenspace is spanned
+  # by the two ring indicators. Which vector of it ARPACK returns follows
+  # from the random start vector and differs across seeds and platforms
+  # (a seed is not enough: windows-11-arm differs). Check only what holds
+  # for every vector of the eigenspace.
   g <- make_ring(3) + make_ring(4)
   expect_silent(res <- eigen_centrality(g))
-  expect_equal(res$vector, rep(1, 7), tolerance = 1e-5)
+  expect_equal(res$value, 2)
+  expect_equal(max(res$vector), 1)
+  expect_gte(min(res$vector), 0)
+  expect_equal(res$vector[1:3], rep(res$vector[1], 3))
+  expect_equal(res$vector[4:7], rep(res$vector[4], 4))
 })
