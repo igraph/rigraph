@@ -78,6 +78,24 @@ test_that("igraph stays usable after a warning handler jumps out", {
   expect_identical(degree(g), rep(2, 4))
 })
 
+test_that("a handler that jumps out of a nested call leaves the outer call intact", {
+  # The jump frees what the nested call registered, and only that: the outer
+  # call, whose warning is being handled, still owns its vectors.
+  g <- make_ring(4)
+  expected <- suppressWarnings(triad_census(g))
+
+  out <- withCallingHandlers(
+    triad_census(g),
+    warning = function(w) {
+      tryCatch(triad_census(make_ring(5)), warning = function(w) NULL)
+      invokeRestart("muffleWarning")
+    }
+  )
+
+  expect_identical(out, expected)
+  expect_identical(degree(g), rep(2, 4))
+})
+
 test_that("C warnings keep their text, source and count", {
   messages <- character()
   withCallingHandlers(
