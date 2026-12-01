@@ -1,5 +1,28 @@
 # Changelog
 
+## igraph 2.99.99.9051
+
+### Chore
+
+- Declare every vignette builder in DESCRIPTION
+  ([\#3025](https://github.com/igraph/rigraph/issues/3025)).
+
+## igraph 2.99.99.9050
+
+### Chore
+
+- Tidy DESCRIPTION with
+  [`usethis::use_tidy_description()`](https://usethis.r-lib.org/reference/tidyverse.html)
+  ([\#3024](https://github.com/igraph/rigraph/issues/3024)).
+
+### Continuous integration
+
+- Sync workflows with cynkra/cynkratemplate
+  ([\#3023](https://github.com/igraph/rigraph/issues/3023)).
+
+- Run `each.yaml` on cynkratemplate’s each-\* actions
+  ([\#3022](https://github.com/igraph/rigraph/issues/3022)).
+
 ## igraph 2.99.99.9049
 
 ### Chore
