@@ -401,3 +401,10 @@ test_that("ends(es = ) is deprecated but still works", {
   lifecycle::expect_deprecated(res <- ends(g, es = 1:2))
   expect_equal(res, ends(g, edges = 1:2))
 })
+
+test_that("incident_edges(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  lifecycle::expect_deprecated(res_legacy <- incident_edges(g, v = 1:3))
+  expect_identical(res_legacy, incident_edges(g, vertices = 1:3))
+})

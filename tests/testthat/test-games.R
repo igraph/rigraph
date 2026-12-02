@@ -1839,6 +1839,13 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
       "out_weights",
       c(2, 2, 2, 2)
     ),
+    list(
+      sample_spec(chung_lu),
+      list(c(2, 2, 2, 2)),
+      "in.weights",
+      "in_weights",
+      c(2, 2, 2, 2)
+    ),
     list(sample_pa, list(10), "out.seq", "out_seq", rep(1, 10)),
     list(sample_pa, list(10), "out.pref", "out_pref", TRUE),
     list(sample_pa, list(10), "zero.appeal", "zero_appeal", 2),
@@ -1873,6 +1880,14 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
     list(sample_pa_age, list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
     list(sample_pa_age, list(20, pa_exp = 1), "aging.exp", "aging_exp", 0),
     list(sample_spec(pa_age), list(20, 1, 0), "aging.bin", "aging_bin", 10),
+    list(sample_spec(pa_age), list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
+    list(
+      sample_spec(pa_age),
+      list(20, pa_exp = 1),
+      "aging.exp",
+      "aging_exp",
+      0
+    ),
     list(sample_pref, list(20, 2), "pref.matrix", "pref_matrix", pm),
     list(sample_pref, list(20, 2), "type.dist", "type_dist", c(1, 3)),
     list(
@@ -1897,6 +1912,13 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
       "block.sizes",
       "block_sizes",
       c(10, 10)
+    ),
+    list(
+      sample_spec(sbm),
+      list(20, block_sizes = c(10, 10)),
+      "pref.matrix",
+      "pref_matrix",
+      pm
     ),
     list(sample_traits, list(20, 2, 2), "type.dist", "type_dist", c(1, 3)),
     list(sample_traits, list(20, 2, 2), "pref.matrix", "pref_matrix", pm),
@@ -1998,6 +2020,63 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
   )
   for (case in cases) {
     expect_legacy_arg(case[[1]], case[[2]], case[[3]], case[[4]], case[[5]])
+  }
+})
+
+test_that("the remaining generators and spec twins accept `nodes = ` with a deprecation", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+
+  graph_cases <- list(
+    list(
+      quote(sample_asym_pref(nodes = 20, types = 2)),
+      quote(sample_asym_pref(n = 20, types = 2))
+    ),
+    list(
+      quote(sample_(grg(nodes = 20, radius = 0.3))),
+      quote(sample_(grg(n = 20, radius = 0.3)))
+    ),
+    list(
+      quote(sample_(pref(nodes = 20, types = 2))),
+      quote(sample_(pref(n = 20, types = 2)))
+    ),
+    list(
+      quote(sample_(asym_pref(nodes = 20, types = 2))),
+      quote(sample_(asym_pref(n = 20, types = 2)))
+    )
+  )
+  for (case in graph_cases) {
+    lifecycle::expect_deprecated(
+      g_legacy <- igraph_with_seed(1, eval(case[[1]]))
+    )
+    expect_identical_graphs(g_legacy, igraph_with_seed(1, eval(case[[2]])))
+  }
+
+  # The traits generators return a list holding the graph.
+  list_cases <- list(
+    list(
+      quote(sample_traits(nodes = 20, types = 2, k = 2)),
+      quote(sample_traits(n = 20, types = 2, k = 2))
+    ),
+    list(
+      quote(sample_(traits(nodes = 20, types = 2, k = 2))),
+      quote(sample_(traits(n = 20, types = 2, k = 2)))
+    ),
+    list(
+      quote(sample_traits_callaway(nodes = 20, types = 2)),
+      quote(sample_traits_callaway(n = 20, types = 2))
+    ),
+    list(
+      quote(sample_(traits_callaway(nodes = 20, types = 2))),
+      quote(sample_(traits_callaway(n = 20, types = 2)))
+    )
+  )
+  for (case in list_cases) {
+    lifecycle::expect_deprecated(
+      res_legacy <- igraph_with_seed(1, eval(case[[1]]))
+    )
+    res <- igraph_with_seed(1, eval(case[[2]]))
+    expect_identical_graphs(res_legacy$graph, res$graph)
+    expect_identical(res_legacy[-1], res[-1])
   }
 })
 
