@@ -28,9 +28,8 @@ its nodes where each node comes before all nodes to which it has edges.
 }
 \details{
 Every DAG has at least one topological sort, and may have many.  This
-function returns a possible topological sort among them. If the graph is not
-acyclic (it has at least one cycle), a partial topological sort is returned
-and a warning is issued.
+function returns a possible topological sort among them.
+If the graph contains any cycles that are not self-loops, an error is raised.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_topological_sorting}{\code{topological_sorting()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
@@ -41,6 +40,10 @@ and a warning is issued.
 g <- sample_pa(100)
 topo_sort(g)
 
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Error: the graph has a cycle
+topo_sort(make_ring(3, directed = TRUE))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other structural.properties:
