@@ -62,7 +62,7 @@ then one line per target that is not OK, with the log URL.
 Four access facts it exists to encapsulate, each paid for once in duckdb-r:
 
 - the packages of a repository may be published in more than one universe,
-  so it reads `igraph.r-universe.dev` and `krlmlr.r-universe.dev` by default, filtered to packages built from a `rigraph` repository;
+  so it reads `igraph.r-universe.dev` and `schochastics.r-universe.dev` by default, filtered to packages built from a `rigraph` repository;
 - the `/builds` dashboard answers 403 to some fetchers, while `https://<universe>.r-universe.dev` answers a plain curl;
 - the build logs live in the GitHub repository `r-universe/<universe>`, which this project cannot be granted,
   but `/api/actions/logs/<job-id>` serves them complete and anonymously (`--log`);

@@ -66,7 +66,7 @@ test_that("graph_from_graphdb works", {
   # docker run --rm -ti -v $PWD:/rigraph -e MAKEFLAGS=-j4 ghcr.io/cynkra/r-debug/r-debug-csan-igraph:latest RDcsan -q -e 'filename <- "/rigraph/DESCRIPTION"; gz_file_con <- file(filename, open = "rb"); file_con <- gzcon(gz_file_con); close(file_con); gc()'
   skip_if(Sys.getenv("R_SANITIZER") == "true")
 
-  expect_silent(graph_from_graphdb(n = 1000))
+  # Argument errors, raised before any download.
   expect_snapshot_igraph_error(graph_from_graphdb())
   expect_snapshot_igraph_error(
     graph_from_graphdb(n = 10, prefix = "not_existing")
@@ -74,39 +74,31 @@ test_that("graph_from_graphdb works", {
   expect_snapshot_igraph_error(
     graph_from_graphdb(n = 10, type = "not_existing")
   )
+
+  expect_silent(g <- graph_from_graphdb_or_skip(n = 1000))
+  expect_vcount(g, 1000)
 })
 
 # ---- ellipsis migration: argument coverage ----------------------------------
 
 test_that("graph_from_graphdb() accepts every tail argument by name", {
-  # A real download is required to build a graph, so this runs on the CI hosts
-  # that can reach the graph database. It mirrors the guards of the
-  # `graph_from_graphdb works` test and additionally skips (rather than fails)
-  # when the database is unreachable, e.g. sandboxed mirrors returning 403.
+  # A real download is required to build a graph. Same guards as the
+  # `graph_from_graphdb works` test; skips when the database is unreachable.
   skip_on_os("windows")
   skip_on_cran()
   skip_if(Sys.getenv("R_SANITIZER") == "true")
 
-  # suppressWarnings(): an unreachable database makes `file()` emit a "cannot
-  # open URL" warning before the connection error we catch below; muffle it so
-  # the skip is clean. A successful download is silent, so nothing is hidden.
-  g <- tryCatch(
-    suppressWarnings(graph_from_graphdb(
-      url = NULL,
-      prefix = "iso",
-      type = "r001",
-      n = 1000,
-      pair = "A",
-      which = 0,
-      base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
-      compressed = TRUE,
-      directed = FALSE
-    )),
-    error = function(e) e
+  g <- graph_from_graphdb_or_skip(
+    url = NULL,
+    prefix = "iso",
+    type = "r001",
+    n = 1000,
+    pair = "A",
+    which = 0,
+    base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
+    compressed = TRUE,
+    directed = FALSE
   )
-  if (inherits(g, "condition")) {
-    skip(paste("graph database unreachable:", conditionMessage(g)))
-  }
   expect_true(is_igraph(g))
   expect_false(is_directed(g))
   expect_vcount(g, 1000)

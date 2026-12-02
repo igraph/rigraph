@@ -6,7 +6,7 @@
 # This is the gate set that the `rcc-smoke` job of `.github/workflows/
 # R-CMD-check.yaml` applies on its per-commit `workflow_dispatch` path -- the
 # path the retired per-commit dispatcher drove -- expressed as a script so that
-# `scripts/each-shard.sh` can run it many times in one job. A workflow cannot
+# `each-shard.sh` can run it many times in one job. A workflow cannot
 # loop over composite actions, so the gates have to be callable from a shell
 # loop; this file is that seam.
 #
@@ -23,6 +23,7 @@
 #   | style                 | gate `style`                                    |
 #   | update-snapshots      | gate `snapshots`, incl. the snapshot-<sha> branch |
 #   | roxygenize            | gate `roxygen`                                  |
+#   | custom/after-install  | gate `warnings`, scripts/warnings.sh glue       |
 #   | render-readme         | skipped upstream too (no Config/cynkra/render-readme) |
 #   | commit                | gate `clean` -- workflow_dispatch fails on any diff |
 #   | check                 | gate `check`                                    |
@@ -43,14 +44,14 @@
 #
 # Environment variables:
 #   EACH_GATES            - space-separated subset of
-#                           "regen flavor style snapshots roxygen clean check pkgdown"
+#                           "regen flavor style snapshots roxygen clean warnings check pkgdown"
 #                           (default: all of them, parity with rcc-smoke)
 #   EACH_SNAPSHOT_BRANCH  - publish the snapshot-<sha>-rcc-smoke-null branch when
 #                           the snapshots gate changed anything
 #                           (default: true under GITHUB_ACTIONS, false locally)
 #   EACH_STAGE_DIR        - when set, each stage's combined output is also kept
 #                           in <dir>/<stage>.log and its verdict appended to
-#                           <dir>/outcomes.tsv, so scripts/each-shard.sh can
+#                           <dir>/outcomes.tsv, so each-shard.sh can
 #                           quote the failing stage into the run summary
 #   CLANG_FORMAT          - the C++ formatter the style gate runs
 #                           (default: clang-format-21, what CI installs)
@@ -58,7 +59,7 @@
 #   EACH_VENV_DIR         - where the regen gate keeps the Stimulus virtualenvs,
 #                           one per content of tools/build-requirements.txt and
 #                           tools/py-stimulus; must be outside the workspace,
-#                           which scripts/each-shard.sh wipes between commits
+#                           which each-shard.sh wipes between commits
 #                           (default: $RUNNER_TEMP/each-venv)
 #   EACH_TIMEOUT_<STAGE>  - seconds a stage may take before it is presumed stuck
 #                           and killed (see stage_budget below); 0 disables the
@@ -66,7 +67,7 @@
 
 set -uo pipefail
 
-ALL_GATES="regen flavor style snapshots roxygen clean check pkgdown"
+ALL_GATES="regen flavor style snapshots roxygen clean warnings check pkgdown"
 GATES="${EACH_GATES:-${ALL_GATES}}"
 SNAPSHOT_BRANCH="${EACH_SNAPSHOT_BRANCH:-${GITHUB_ACTIONS:-false}}"
 STAGE_DIR="${EACH_STAGE_DIR:-}"
@@ -91,7 +92,7 @@ names=()
 outcomes=()
 status=0
 
-# The leg has a timeout of its own (scripts/each-shard.sh), and it kills the
+# The leg has a timeout of its own (each-shard.sh), and it kills the
 # process group this script runs in. A bounded stage is not in that group: the
 # nested `timeout` moved it into one of its own, which is what lets it take a
 # stuck `Rscript` down with it. So a leg that runs out of budget kills this
@@ -169,7 +170,7 @@ has_gate() {
 # The numbers are the observed cost with plenty of headroom,
 # so an honest stage never sees them
 # and a stuck one is cut off in minutes rather than hours.
-# Measured on a 4-core machine (scripts/each-plan.sh has the details),
+# Measured on a 4-core machine (handbook/operations/ci/per-commit/ has the details),
 # a warm commit takes ~1510 s all-in and a cold ccache adds about a minute;
 # each bound is three to ten times its stage's time,
 # and longer where the stage downloads.
@@ -189,8 +190,9 @@ stage_budget() {
     flavor) echo 300 ;;      # a base-R scan of the checkout
     style) echo 600 ;;
     snapshots) echo 1800 ;;  # the snapshot tests: ~350 s
-    roxygen) echo 900 ;;     # ~60 s, after installing the vendored roclet
+    roxygen) echo 900 ;;     # ~60 s, the first run downloading the C docs index
     clean) echo 900 ;;
+    warnings) echo 600 ;;    # recompiles the ten glue files: ~10 s
     check) echo 2700 ;;      # rebuilds the package, then the suite again: ~400 s
     pkgdown) echo 2700 ;;    # every reference page and article: ~650 s
     *) echo 3600 ;;
@@ -214,7 +216,7 @@ record() {
 }
 
 # Run one stage, keeping a copy of its combined output when EACH_STAGE_DIR is
-# set. Nothing is lost by buffering it: the caller (scripts/each-shard.sh)
+# set. Nothing is lost by buffering it: the caller (each-shard.sh)
 # already redirects the whole commit to a file and prints it once the commit is
 # over, so there is no live stream here to interleave with. What is gained is a
 # log that begins and ends at the stage boundary, which is what makes a useful
@@ -330,7 +332,7 @@ restore_worktree() { # <tree-before> <tree-after>
 }
 
 # One Stimulus virtualenv per content of what it is built from,
-# outside the workspace: scripts/each-shard.sh wipes `.venv` with every commit,
+# outside the workspace: each-shard.sh wipes `.venv` with every commit,
 # and Makefile-cigraph's own stamp only compares mtimes,
 # so it would not notice a commit that changed tools/py-stimulus.
 # Keyed on the index rather than the files, so build products pip leaves behind
@@ -566,15 +568,9 @@ EOF
   return "${rc}"
 }
 
-# Mirrors cynkra/cynkratemplate's roxygenize action, after installing the
-# C-docs roclet vendored in tools/igraph.r2cdocs as
-# .github/workflows/custom/after-install does for `rcc-smoke`. Installed per
-# commit, so each commit is documented by its own copy of the roclet; its
-# dependencies come with Config/Needs/roxygen2.
+# Mirrors cynkra/cynkratemplate's roxygenize action. The C-docs roclet is
+# R/roxygen-cdocs.R, so each commit is documented by its own copy of it.
 gate_roxygen() {
-  if [ -d tools/igraph.r2cdocs ]; then
-    R CMD INSTALL tools/igraph.r2cdocs || return 1
-  fi
   rscript <<'EOF'
 roxygen2::roxygenize()
 EOF
@@ -594,6 +590,13 @@ gate_clean() {
   git --no-pager diff
   git status --porcelain
   return 1
+}
+
+# The compiler-warning gate (handbook/build/warnings/): the glue must compile
+# without warnings under the gate's flags; what src/vendor/ says is counted, so
+# a vendored commit that brings a new upstream warning does not turn red here.
+gate_warnings() {
+  scripts/warnings.sh glue
 }
 
 # Mirrors r-lib/actions/check-r-package@v2 as invoked by
