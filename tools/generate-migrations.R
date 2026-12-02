@@ -711,7 +711,14 @@ render_arg_handle <- function(entry) {
     paste0(
       "      what = base::I(\"Calling `",
       fn,
-      "()` with positional or abbreviated arguments\"),"
+      "()` with ",
+      # A renamed argument is also caught when it is spelled out in full.
+      if (any(old != new)) {
+        "positional, abbreviated or renamed arguments"
+      } else {
+        "positional or abbreviated arguments"
+      },
+      "\"),"
     ),
     "      details = base::c(",
     paste0(

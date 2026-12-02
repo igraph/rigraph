@@ -132,7 +132,7 @@ simplify <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `simplify()` with positional or abbreviated arguments"),
+        what = base::I("Calling `simplify()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  simplify(", base::paste(base::c("graph", "remove.multiple", "remove.loops", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    simplify(", base::paste(base::c("graph", "remove.multiple", "remove.loops", base::paste0(.arg_names, " = ")), collapse = ", "), ")")

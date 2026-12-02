@@ -507,7 +507,7 @@ as_adjacency_matrix <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `as_adjacency_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `as_adjacency_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  as_adjacency_matrix(", base::paste(base::c("graph", "type", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_adjacency_matrix(", base::paste(base::c("graph", "type", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -854,7 +854,7 @@ as_undirected <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `as_undirected()` with positional or abbreviated arguments"),
+        what = base::I("Calling `as_undirected()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  as_undirected(", base::paste(base::c("graph", "mode", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_undirected(", base::paste(base::c("graph", "mode", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -1535,7 +1535,7 @@ as_biadjacency_matrix <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `as_biadjacency_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `as_biadjacency_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  as_biadjacency_matrix(", base::paste(base::c("graph", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_biadjacency_matrix(", base::paste(base::c("graph", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")

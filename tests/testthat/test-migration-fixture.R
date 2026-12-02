@@ -605,11 +605,11 @@ test_that("unasserted lifecycle deprecations are errors in tests when opted in",
 
   if (Sys.getenv("IGRAPH_LIFECYCLE_ERRORS") == "true") {
     expect_identical(getOption("lifecycle_verbosity"), "error")
-    expect_error(indirect(), "positional or abbreviated")
+    expect_error(indirect(), "positional, abbreviated or renamed")
   } else {
     # Vanilla testthat edition 3: deprecations signal as plain warnings.
     expect_identical(getOption("lifecycle_verbosity"), "warning")
-    expect_warning(indirect(), "positional or abbreviated")
+    expect_warning(indirect(), "positional, abbreviated or renamed")
   }
 
   # Asserted deprecations work in both modes: expect_deprecated() pins the

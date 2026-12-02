@@ -57,7 +57,7 @@ migration_fixture <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `migration_fixture()` with positional or abbreviated arguments"),
+        what = base::I("Calling `migration_fixture()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  migration_fixture(", base::paste(base::c("graph", "n", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    migration_fixture(", base::paste(base::c("graph", "n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -197,7 +197,7 @@ migration_fixture_shadow <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `migration_fixture_shadow()` with positional or abbreviated arguments"),
+        what = base::I("Calling `migration_fixture_shadow()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  migration_fixture_shadow(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    migration_fixture_shadow(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")

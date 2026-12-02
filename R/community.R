@@ -3744,7 +3744,7 @@ contract <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `contract()` with positional or abbreviated arguments"),
+        what = base::I("Calling `contract()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  contract(", base::paste(base::c("graph", "mapping", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    contract(", base::paste(base::c("graph", "mapping", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
