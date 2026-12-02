@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9051</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9052</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,53 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9052" id="igraph-299999052">igraph 2.99.99.9052<a class="anchor" aria-label="anchor" href="#igraph-299999052"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9052">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9052"></a></h3>
+<ul><li><p>Find the C releases for the manual links without a vendored changelog (<a href="https://github.com/igraph/rigraph/issues/3048" class="external-link">#3048</a>).</p></li>
+<li><p>Keep comments after the last test of a test-aaa file in place (<a href="https://github.com/igraph/rigraph/issues/3047" class="external-link">#3047</a>).</p></li>
+</ul><div class="section level4">
+<h4 id="series-2-99-99-9052">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9052"></a></h4>
+<ul><li>Accept a removal note between two tests of one name (<a href="https://github.com/igraph/rigraph/issues/3046" class="external-link">#3046</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="series-2-99-99-9052-1">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9052-1"></a></h4>
+<ul><li>Splice vendored trees correctly on macOS (<a href="https://github.com/igraph/rigraph/issues/3045" class="external-link">#3045</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="series-2-99-99-9052-2">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9052-2"></a></h4>
+<ul><li><p>Read r-universe verdicts from the API, now that package pages answer 403 (<a href="https://github.com/igraph/rigraph/issues/3044" class="external-link">#3044</a>).</p></li>
+<li><p>Print graphs in ASCII while Sweave runs (<a href="https://github.com/igraph/rigraph/issues/3043" class="external-link">#3043</a>).</p></li>
+<li><p>Legacy calls that mix positional and named tail arguments bind them as before (<a href="https://github.com/igraph/rigraph/issues/3041" class="external-link">#3041</a>).</p></li>
+<li><p>Calling igraph from a warning handler no longer corrupts the call that warned (<a href="https://github.com/igraph/rigraph/issues/2983" class="external-link">#2983</a>, <a href="https://github.com/igraph/rigraph/issues/2999" class="external-link">#2999</a>).</p></li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="features-2-99-99-9052">Features<a class="anchor" aria-label="anchor" href="#features-2-99-99-9052"></a></h3>
+<div class="section level4">
+<h4 id="series-2-99-99-9052-3">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9052-3"></a></h4>
+<ul><li>Port the forward cutover tooling from duckdb-r (<a href="https://github.com/igraph/rigraph/issues/3042" class="external-link">#3042</a>).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="continuous-integration-2-99-99-9052">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-2-99-99-9052"></a></h3>
+<ul><li><p>Check Bioconductor reverse dependencies in revdep4 (<a href="https://github.com/igraph/rigraph/issues/2994" class="external-link">#2994</a>).</p></li>
+<li><p>Stop depending on forks in krlmlr’s account (<a href="https://github.com/igraph/rigraph/issues/3040" class="external-link">#3040</a>).</p></li>
+<li><p>Run the per-commit checks in any fork that opts in, and move the series to schochastics/rigraph (<a href="https://github.com/igraph/rigraph/issues/3039" class="external-link">#3039</a>).</p></li>
+<li><p>Install dev packages from the universe-wide r-universe repositories (<a href="https://github.com/igraph/rigraph/issues/3037" class="external-link">#3037</a>).</p></li>
+<li><p>Use touchstone’s latest version (<a href="https://github.com/igraph/rigraph/issues/3031" class="external-link">#3031</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-2-99-99-9052">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-99-99-9052"></a></h3>
+<ul><li>Fix <code><a href="../reference/topo_sort.html">topo_sort()</a></code> explanation (<a href="https://github.com/igraph/rigraph/issues/3029" class="external-link">#3029</a>, <a href="https://github.com/igraph/rigraph/issues/3032" class="external-link">#3032</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="testing-2-99-99-9052">Testing<a class="anchor" aria-label="anchor" href="#testing-2-99-99-9052"></a></h3>
+<ul><li><p>Skip the <code><a href="../reference/graph_from_graphdb.html">graph_from_graphdb()</a></code> download when the database is unreachable (<a href="https://github.com/igraph/rigraph/issues/3038" class="external-link">#3038</a>).</p></li>
+<li><p>Pin the results that the igraph C core 1.0 changes (<a href="https://github.com/igraph/rigraph/issues/2997" class="external-link">#2997</a>).</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9051" id="igraph-299999051">igraph 2.99.99.9051<a class="anchor" aria-label="anchor" href="#igraph-299999051"></a></h2>
 <div class="section level3">

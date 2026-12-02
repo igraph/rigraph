@@ -1,5 +1,81 @@
 # Changelog
 
+## igraph 2.99.99.9052
+
+### Bug fixes
+
+- Find the C releases for the manual links without a vendored changelog
+  ([\#3048](https://github.com/igraph/rigraph/issues/3048)).
+
+- Keep comments after the last test of a test-aaa file in place
+  ([\#3047](https://github.com/igraph/rigraph/issues/3047)).
+
+#### series
+
+- Accept a removal note between two tests of one name
+  ([\#3046](https://github.com/igraph/rigraph/issues/3046)).
+
+#### series
+
+- Splice vendored trees correctly on macOS
+  ([\#3045](https://github.com/igraph/rigraph/issues/3045)).
+
+#### series
+
+- Read r-universe verdicts from the API, now that package pages answer
+  403 ([\#3044](https://github.com/igraph/rigraph/issues/3044)).
+
+- Print graphs in ASCII while Sweave runs
+  ([\#3043](https://github.com/igraph/rigraph/issues/3043)).
+
+- Legacy calls that mix positional and named tail arguments bind them as
+  before ([\#3041](https://github.com/igraph/rigraph/issues/3041)).
+
+- Calling igraph from a warning handler no longer corrupts the call that
+  warned ([\#2983](https://github.com/igraph/rigraph/issues/2983),
+  [\#2999](https://github.com/igraph/rigraph/issues/2999)).
+
+### Features
+
+#### series
+
+- Port the forward cutover tooling from duckdb-r
+  ([\#3042](https://github.com/igraph/rigraph/issues/3042)).
+
+### Continuous integration
+
+- Check Bioconductor reverse dependencies in revdep4
+  ([\#2994](https://github.com/igraph/rigraph/issues/2994)).
+
+- Stop depending on forks in krlmlr’s account
+  ([\#3040](https://github.com/igraph/rigraph/issues/3040)).
+
+- Run the per-commit checks in any fork that opts in, and move the
+  series to schochastics/rigraph
+  ([\#3039](https://github.com/igraph/rigraph/issues/3039)).
+
+- Install dev packages from the universe-wide r-universe repositories
+  ([\#3037](https://github.com/igraph/rigraph/issues/3037)).
+
+- Use touchstone’s latest version
+  ([\#3031](https://github.com/igraph/rigraph/issues/3031)).
+
+### Documentation
+
+- Fix [`topo_sort()`](https://r.igraph.org/reference/topo_sort.md)
+  explanation ([\#3029](https://github.com/igraph/rigraph/issues/3029),
+  [\#3032](https://github.com/igraph/rigraph/issues/3032)).
+
+### Testing
+
+- Skip the
+  [`graph_from_graphdb()`](https://r.igraph.org/reference/graph_from_graphdb.md)
+  download when the database is unreachable
+  ([\#3038](https://github.com/igraph/rigraph/issues/3038)).
+
+- Pin the results that the igraph C core 1.0 changes
+  ([\#2997](https://github.com/igraph/rigraph/issues/2997)).
+
 ## igraph 2.99.99.9051
 
 ### Chore
