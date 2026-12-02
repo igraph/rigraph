@@ -111,6 +111,10 @@ Output style is controlled by the \code{print.style} igraph option. The default
 listings and Unicode arrows for edges. Set
 \code{igraph_options(print.style = "classic")} for the historical
 \verb{IGRAPH ... DNW-} header relied on by parsers and tutorials.
+The cli style prints ASCII instead of Unicode where cli finds the output
+cannot take it, and while \code{\link[utils:Sweave]{utils::Sweave()}} runs, whose LaTeX output
+pdflatex cannot typeset otherwise; setting the \code{cli.unicode} option
+overrides both.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_degree}{\code{degree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}
