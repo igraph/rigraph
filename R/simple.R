@@ -124,7 +124,7 @@ simplify <- function(
         if (!base::missing(edge_attr_combine)) "edge_attr_combine"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn simplify} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `simplify()` with positional or abbreviated arguments"),

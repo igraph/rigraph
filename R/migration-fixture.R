@@ -49,7 +49,7 @@ migration_fixture <- function(
         if (!base::missing(type)) "type"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `migration_fixture()` with positional or abbreviated arguments"),
@@ -111,7 +111,7 @@ migration_fixture_prefix <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `migration_fixture_prefix()` with positional or abbreviated arguments"),
@@ -179,7 +179,7 @@ migration_fixture_shadow <- function(
         if (!base::missing(weights)) "weights"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_shadow} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `migration_fixture_shadow()` with positional or abbreviated arguments"),

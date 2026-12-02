@@ -466,7 +466,7 @@ betweenness <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `betweenness()` with positional or abbreviated arguments"),
@@ -540,7 +540,7 @@ edge_betweenness <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `edge_betweenness()` with positional or abbreviated arguments"),
@@ -700,7 +700,7 @@ closeness <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `closeness()` with positional or abbreviated arguments"),
@@ -1229,7 +1229,7 @@ subgraph_centrality <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `subgraph_centrality()` with positional or abbreviated arguments"),
@@ -1579,7 +1579,7 @@ strength <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `strength()` with positional or abbreviated arguments"),
@@ -1678,7 +1678,7 @@ diversity <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `diversity()` with positional or abbreviated arguments"),
@@ -1997,7 +1997,7 @@ page_rank <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `page_rank()` with positional or abbreviated arguments"),
@@ -2110,7 +2110,7 @@ harmonic_centrality <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `harmonic_centrality()` with positional or abbreviated arguments"),
@@ -2360,7 +2360,7 @@ power_centrality <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `power_centrality()` with positional or abbreviated arguments"),
@@ -2573,7 +2573,7 @@ alpha_centrality <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
-      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `alpha_centrality()` with positional or abbreviated arguments"),

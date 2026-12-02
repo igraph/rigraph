@@ -585,7 +585,10 @@ render_vector <- function(items) {
 # promise `.old_signature()` holds, so a recovered argument the function never
 # uses is never evaluated -- as under the old signature. GWENA passes a stray
 # positional naming an undefined variable that lands in an unused `zmin` of
-# `norm_coords()`, and has always worked.
+# `norm_coords()`, and has always worked. The forwarding expression is built as
+# a call object with that frame inlined and handed over through `do.call()`:
+# written out as code, it would name variables R CMD check reports as undefined
+# globals.
 render_arg_handle <- function(entry) {
   fn <- entry$fn
   old <- entry$recover_old
@@ -691,7 +694,7 @@ render_arg_handle <- function(entry) {
     "  if (base::length(.arg_recovered) > 0L) {",
     "    .arg_names <- base::names(.arg_recovered)",
     render_conflict(fn, new[old != new]),
-    "    for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())",
+    "    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call(\"[[\", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))",
     "    lifecycle::deprecate_soft(",
     paste0("      \"", entry$when, "\","),
     paste0(
