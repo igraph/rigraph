@@ -140,6 +140,7 @@ graph_incidence_build <- function(
 #'
 #' @param incidence The input bipartite adjacency matrix. It can also be a sparse matrix
 #'   from the `Matrix` package.
+#' @inheritParams rlang::args_dots_empty
 #' @param directed Logical, whether to create a directed graph.
 #' @param mode A character constant, defines the direction of the edges in
 #'   directed graphs, ignored for undirected graphs. If \sQuote{`out`}, then
@@ -186,12 +187,58 @@ graph_incidence_build <- function(
 #' @export
 graph_from_biadjacency_matrix <- function(
   incidence,
+  ...,
   directed = FALSE,
   mode = c("all", "out", "in", "total"),
   multiple = FALSE,
   weighted = NULL,
   add.names = NULL
 ) {
+  # BEGIN GENERATED ARG_HANDLE: graph_from_biadjacency_matrix, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("m"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn graph_from_biadjacency_matrix}.")
+    # Pre-3.0.0 signature: graph_from_biadjacency_matrix(incidence, directed, mode, multiple, weighted, add.names)
+    .old_signature <- function(directed, mode, multiple, weighted, add.names, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_biadjacency_matrix}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_biadjacency_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(multiple)) base::c(multiple = "multiple"),
+        if (!base::missing(weighted)) base::c(weighted = "weighted"),
+        if (!base::missing(add.names)) base::c(add.names = "add.names")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(multiple)) "multiple",
+      if (!base::missing(weighted)) "weighted",
+      if (!base::missing(add.names)) "add.names"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `graph_from_biadjacency_matrix()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  graph_from_biadjacency_matrix(", base::paste(base::c("incidence", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    graph_from_biadjacency_matrix(", base::paste(base::c("incidence", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_no_na(incidence, "biadjacency matrix")
   directed <- as.logical(directed)

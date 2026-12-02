@@ -2,15 +2,15 @@
 % Please edit documentation in R/layout.R
 \name{layout_with_fr}
 \alias{layout_with_fr}
-\alias{with_fr}
 \title{The Fruchterman-Reingold layout algorithm}
 \usage{
 layout_with_fr(
   graph,
+  ...,
   coords = NULL,
   dim = c(2, 3),
   niter = 500,
-  start.temp = sqrt(vcount(graph)),
+  start.temp = NULL,
   grid = c("auto", "grid", "nogrid"),
   weights = NULL,
   minx = NULL,
@@ -25,11 +25,11 @@ layout_with_fr(
   repulserad = deprecated(),
   maxiter = deprecated()
 )
-
-with_fr(...)
 }
 \arguments{
 \item{graph}{The graph to lay out. Edge directions are ignored.}
+
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{coords}{Optional starting positions for the vertices. If this argument
 is not \code{NULL} then it should be an appropriate matrix of starting
@@ -43,7 +43,8 @@ space.}
 
 \item{start.temp}{Real scalar, the start temperature. This is the maximum
 amount of movement alloved along one axis, within one step, for a vertex.
-Currently it is decreased linearly to zero during the iteration.}
+Currently it is decreased linearly to zero during the iteration. The
+default \code{NULL} uses \code{sqrt(vcount(graph))}.}
 
 \item{grid}{Character scalar, whether to use the faster, but less accurate
 grid based implementation of the algorithm. By default (\dQuote{auto}), the
@@ -80,8 +81,6 @@ arguments are not supported from igraph version 0.8.0 and are ignored
 (with a warning).}
 
 \item{maxiter}{A deprecated synonym of \code{niter}, for compatibility.}
-
-\item{...}{Passed to \code{layout_with_fr()}.}
 }
 \value{
 A two- or three-column matrix, each row giving the coordinates of a
@@ -129,7 +128,8 @@ Force-directed Placement. \emph{Software - Practice and Experience},
 }
 \seealso{
 \code{\link[=layout_with_drl]{layout_with_drl()}}, \code{\link[=layout_with_kk]{layout_with_kk()}} for
-other layout algorithms.
+other layout algorithms. See \code{\link[=with_fr]{with_fr()}} to build a lazy layout
+specification for \code{\link[=add_layout_]{add_layout_()}}.
 
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},

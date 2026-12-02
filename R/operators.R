@@ -229,7 +229,7 @@ apply_attr_combiner <- function(comb, vals, type) {
     x <- x[!is.na(x)]
     apply_one_combiner(comb, x)
   })
-  if (all(vapply(out, length, integer(1)) == 1L)) {
+  if (all(lengths(out) == 1L)) {
     unlist(out)
   } else {
     out
@@ -275,7 +275,7 @@ apply_one_combiner <- function(comb, x) {
 #' function. For graphs that lack some vertex/edge attribute, the corresponding
 #' values in the new graph are set to a missing value (`NA` for scalar attributes,
 #' `NULL` for list attributes). Graph attributes are combined according to
-#' `graph.attr.comb`; by default any name clash is resolved by adding
+#' `graph_attr_combine`; by default any name clash is resolved by adding
 #' suffixes (`_1`, `_2`, ...). See [igraph-attribute-combination] for the
 #' available combiners.
 #'
@@ -289,11 +289,11 @@ apply_one_combiner <- function(comb, x) {
 #' @aliases %du%
 #' @param \dots Graph objects or lists of graph objects.
 #' @param x,y Graph objects.
-#' @param graph.attr.comb Specification for combining shared graph attributes.
-#'   Defaults to the `graph.attr.comb` igraph option (`"rename"` unless changed
-#'   via [igraph_options()]), which preserves the historical behaviour of
-#'   appending `_1`, `_2`, ... suffixes to clashing attribute names. See
-#'   [igraph-attribute-combination] for the available combiners.
+#' @param graph_attr_combine Specification for combining shared graph attributes.
+#'   The default `NULL` uses the `graph_attr_combine` igraph option (`"rename"`
+#'   unless changed via [igraph_options()]), which preserves the historical
+#'   behaviour of appending `_1`, `_2`, ... suffixes to clashing attribute
+#'   names. See [igraph-attribute-combination] for the available combiners.
 #' @return A new graph object.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @export
@@ -309,8 +309,12 @@ apply_one_combiner <- function(comb, x) {
 #' @export
 disjoint_union <- function(
   ...,
-  graph.attr.comb = igraph_opt("graph.attr.comb")
+  graph_attr_combine = NULL
 ) {
+  if (is.null(graph_attr_combine)) {
+    graph_attr_combine <- igraph_opt("graph_attr_combine")
+  }
+
   graphs <- unlist(
     recursive = FALSE,
     lapply(list(...), function(l) {
@@ -323,11 +327,11 @@ disjoint_union <- function(
   res <- .Call(Rx_igraph_disjoint_union, graphs)
 
   ## Graph attributes
-  graph.attr.comb <- igraph.i.attribute.combination(
-    graph.attr.comb,
+  graph_attr_combine <- igraph.i.attribute.combination(
+    graph_attr_combine,
     allow_rename = TRUE
   )
-  graph.attributes(res) <- combine.attrs("g", graphs, comb = graph.attr.comb)
+  graph.attributes(res) <- combine.attrs("g", graphs, comb = graph_attr_combine)
 
   ## Vertex attributes
   attr <- list()
@@ -402,9 +406,9 @@ disjoint_union <- function(
   ...,
   byname,
   keep.all.vertices,
-  graph.attr.comb = "rename",
-  vertex.attr.comb = "rename",
-  edge.attr.comb = "rename"
+  graph_attr_combine = "rename",
+  vertex_attr_combine = "rename",
+  edge_attr_combine = "rename"
 ) {
   graphs <- unlist(
     recursive = FALSE,
@@ -428,16 +432,16 @@ disjoint_union <- function(
     cli::cli_abort("Some graphs are not named.")
   }
 
-  graph.attr.comb <- igraph.i.attribute.combination(
-    graph.attr.comb,
+  graph_attr_combine <- igraph.i.attribute.combination(
+    graph_attr_combine,
     allow_rename = TRUE
   )
-  vertex.attr.comb <- igraph.i.attribute.combination(
-    vertex.attr.comb,
+  vertex_attr_combine <- igraph.i.attribute.combination(
+    vertex_attr_combine,
     allow_rename = TRUE
   )
-  edge.attr.comb <- igraph.i.attribute.combination(
-    edge.attr.comb,
+  edge_attr_combine <- igraph.i.attribute.combination(
+    edge_attr_combine,
     allow_rename = TRUE
   )
 
@@ -471,14 +475,14 @@ disjoint_union <- function(
     graph.attributes(res) <- combine.attrs(
       "g",
       newgraphs,
-      comb = graph.attr.comb
+      comb = graph_attr_combine
     )
     vertex.attributes(res) <- combine.attrs(
       "v",
       newgraphs,
       vcount(res),
       ignore = "name",
-      comb = vertex.attr.comb
+      comb = vertex_attr_combine
     )
     V(res)$name <- uninames
 
@@ -489,7 +493,7 @@ disjoint_union <- function(
         newgraphs,
         ecount(res),
         maps = maps,
-        comb = edge.attr.comb
+        comb = edge_attr_combine
       )
     }
   } else {
@@ -516,13 +520,13 @@ disjoint_union <- function(
     graph.attributes(res) <- combine.attrs(
       "g",
       graphs,
-      comb = graph.attr.comb
+      comb = graph_attr_combine
     )
     vertex.attributes(res) <- combine.attrs(
       "v",
       graphs,
       vcount(res),
-      comb = vertex.attr.comb
+      comb = vertex_attr_combine
     )
 
     ## Edges are a bit more difficult, we need a mapping
@@ -532,7 +536,7 @@ disjoint_union <- function(
         graphs,
         ecount(res),
         maps = maps,
-        comb = edge.attr.comb
+        comb = edge_attr_combine
       )
     }
   }
@@ -582,8 +586,8 @@ union.default <- function(...) {
 #' `union()` keeps the attributes of all graphs. All graph, vertex and
 #' edge attributes are copied to the result. By default, if an attribute is
 #' present in multiple graphs and would result in a name clash, that attribute
-#' is renamed by adding suffixes: `_1`, `_2`, etc. Pass `graph.attr.comb`,
-#' `vertex.attr.comb` or `edge.attr.comb` to combine clashing attributes
+#' is renamed by adding suffixes: `_1`, `_2`, etc. Pass `graph_attr_combine`,
+#' `vertex_attr_combine` or `edge_attr_combine` to combine clashing attributes
 #' instead, e.g. by summing or by taking the first non-`NA` value. See
 #' [igraph-attribute-combination] for the available combiners.
 #'
@@ -601,10 +605,10 @@ union.default <- function(...) {
 #'   `auto`, that means `TRUE` if all graphs are named and `FALSE`
 #'   otherwise. A warning is generated if `auto` and some (but not all)
 #'   graphs are named.
-#' @param graph.attr.comb,vertex.attr.comb,edge.attr.comb Specification for
-#'   combining clashing graph, vertex and edge attributes. `vertex.attr.comb`
-#'   and `edge.attr.comb` default to `"rename"`; `graph.attr.comb` defaults to
-#'   the `graph.attr.comb` igraph option (`"rename"` unless changed via
+#' @param graph_attr_combine,vertex_attr_combine,edge_attr_combine Specification for
+#'   combining clashing graph, vertex and edge attributes. `vertex_attr_combine`
+#'   and `edge_attr_combine` default to `"rename"`; `graph_attr_combine` defaults to
+#'   the `graph_attr_combine` igraph option (`"rename"` unless changed via
 #'   [igraph_options()]). `"rename"` preserves the historical behaviour of
 #'   appending `_1`, `_2`, ... suffixes. See [igraph-attribute-combination] for
 #'   the available combiners.
@@ -626,18 +630,18 @@ union.default <- function(...) {
 union.igraph <- function(
   ...,
   byname = "auto",
-  graph.attr.comb = igraph_opt("graph.attr.comb"),
-  vertex.attr.comb = "rename",
-  edge.attr.comb = "rename"
+  graph_attr_combine = igraph_opt("graph_attr_combine"),
+  vertex_attr_combine = "rename",
+  edge_attr_combine = "rename"
 ) {
   .igraph.graph.union.or.intersection(
     "union",
     ...,
     byname = byname,
     keep.all.vertices = TRUE,
-    graph.attr.comb = graph.attr.comb,
-    vertex.attr.comb = vertex.attr.comb,
-    edge.attr.comb = edge.attr.comb
+    graph_attr_combine = graph_attr_combine,
+    vertex_attr_combine = vertex_attr_combine,
+    edge_attr_combine = edge_attr_combine
   )
 }
 
@@ -683,7 +687,7 @@ intersection <- function(...) {
 #' vertex and edge attributes are copied to the result. By default, if an
 #' attribute is present in multiple graphs and would result in a name clash,
 #' that attribute is renamed by adding suffixes: `_1`, `_2`, etc. Pass
-#' `graph.attr.comb`, `vertex.attr.comb` or `edge.attr.comb` to combine
+#' `graph_attr_combine`, `vertex_attr_combine` or `edge_attr_combine` to combine
 #' clashing attributes instead; see [igraph-attribute-combination] for the
 #' available combiners.
 #'
@@ -703,10 +707,10 @@ intersection <- function(...) {
 #'   graphs are named.
 #' @param keep.all.vertices Logical, whether to keep vertices that only
 #'   appear in a subset of the input graphs.
-#' @param graph.attr.comb,vertex.attr.comb,edge.attr.comb Specification for
-#'   combining clashing graph, vertex and edge attributes. `vertex.attr.comb`
-#'   and `edge.attr.comb` default to `"rename"`; `graph.attr.comb` defaults to
-#'   the `graph.attr.comb` igraph option (`"rename"` unless changed via
+#' @param graph_attr_combine,vertex_attr_combine,edge_attr_combine Specification for
+#'   combining clashing graph, vertex and edge attributes. `vertex_attr_combine`
+#'   and `edge_attr_combine` default to `"rename"`; `graph_attr_combine` defaults to
+#'   the `graph_attr_combine` igraph option (`"rename"` unless changed via
 #'   [igraph_options()]). See [igraph-attribute-combination] for the available
 #'   combiners.
 #' @return A new graph object.
@@ -728,18 +732,18 @@ intersection.igraph <- function(
   ...,
   byname = "auto",
   keep.all.vertices = TRUE,
-  graph.attr.comb = igraph_opt("graph.attr.comb"),
-  vertex.attr.comb = "rename",
-  edge.attr.comb = "rename"
+  graph_attr_combine = igraph_opt("graph_attr_combine"),
+  vertex_attr_combine = "rename",
+  edge_attr_combine = "rename"
 ) {
   .igraph.graph.union.or.intersection(
     "intersection",
     ...,
     byname = byname,
     keep.all.vertices = keep.all.vertices,
-    graph.attr.comb = graph.attr.comb,
-    vertex.attr.comb = vertex.attr.comb,
-    edge.attr.comb = edge.attr.comb
+    graph_attr_combine = graph_attr_combine,
+    vertex_attr_combine = vertex_attr_combine,
+    edge_attr_combine = edge_attr_combine
   )
 }
 
@@ -877,6 +881,7 @@ difference.igraph <- function(big, small, byname = "auto", ...) {
 #' attributes are lost.
 #'
 #' @param graph The input graph, can be directed or undirected.
+#' @inheritParams rlang::args_dots_empty
 #' @param loops Logical, whether to generate loop edges.
 #' @return A new graph object.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -896,7 +901,46 @@ difference.igraph <- function(big, small, byname = "auto", ...) {
 #' gu
 #' isomorphic(gu, make_full_graph(vcount(g)))
 #'
-complementer <- function(graph, loops = FALSE) {
+complementer <- function(
+  graph,
+  ...,
+  loops = FALSE
+) {
+  # BEGIN GENERATED ARG_HANDLE: complementer, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: complementer(graph, loops)
+    .old_signature <- function(loops, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn complementer}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn complementer}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(loops)) base::c(loops = "loops")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(loops)) "loops"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `complementer()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  complementer(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    complementer(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(graph)
 
   complementer_impl(graph = graph, loops = as.logical(loops))
@@ -922,8 +966,8 @@ complementer <- function(graph, loops = FALSE) {
 #' `compose()` keeps the attributes of both graphs. All graph, vertex
 #' and edge attributes are copied to the result. By default, if an attribute
 #' is present in both graphs and would result in a name clash, that attribute
-#' is renamed by adding suffixes: `_1`, `_2`. Pass `graph.attr.comb`,
-#' `vertex.attr.comb` or `edge.attr.comb` to combine clashing attributes
+#' is renamed by adding suffixes: `_1`, `_2`. Pass `graph_attr_combine`,
+#' `vertex_attr_combine` or `edge_attr_combine` to combine clashing attributes
 #' instead; see [igraph-attribute-combination] for the available combiners.
 #'
 #' The `name` vertex attribute is treated specially if the operation is
@@ -948,15 +992,16 @@ complementer <- function(graph, loops = FALSE) {
 #' @aliases %c%
 #' @param g1 The first input graph.
 #' @param g2 The second input graph.
+#' @inheritParams rlang::args_dots_empty
 #' @param byname A Logical, or the character scalar `auto`. Whether
 #'   to perform the operation based on symbolic vertex names. If it is
 #'   `auto`, that means `TRUE` if both graphs are named and
 #'   `FALSE` otherwise. A warning is generated if `auto` and one graph,
 #'   but not both graphs are named.
-#' @param graph.attr.comb,vertex.attr.comb,edge.attr.comb Specification for
-#'   combining clashing graph, vertex and edge attributes. `vertex.attr.comb`
-#'   and `edge.attr.comb` default to `"rename"`; `graph.attr.comb` defaults to
-#'   the `graph.attr.comb` igraph option (`"rename"` unless changed via
+#' @param graph_attr_combine,vertex_attr_combine,edge_attr_combine Specification for
+#'   combining clashing graph, vertex and edge attributes. `vertex_attr_combine`
+#'   and `edge_attr_combine` default to `"rename"`; `graph_attr_combine` defaults to
+#'   the `graph_attr_combine` igraph option (`"rename"` unless changed via
 #'   [igraph_options()]). See [igraph-attribute-combination] for the available
 #'   combiners.
 #' @return A new graph object.
@@ -975,13 +1020,64 @@ complementer <- function(graph, loops = FALSE) {
 compose <- function(
   g1,
   g2,
+  ...,
   byname = "auto",
-  graph.attr.comb = igraph_opt("graph.attr.comb"),
-  vertex.attr.comb = "rename",
-  edge.attr.comb = "rename"
+  graph_attr_combine = NULL,
+  vertex_attr_combine = "rename",
+  edge_attr_combine = "rename"
 ) {
+  # BEGIN GENERATED ARG_HANDLE: compose, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("g", "gr", "gra", "grap", "graph", "v", "ve", "ver", "vert", "verte", "vertex", "e", "ed", "edg", "edge"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn compose}.")
+    # Pre-3.0.0 signature: compose(g1, g2, byname, graph.attr.comb, vertex.attr.comb, edge.attr.comb)
+    .old_signature <- function(byname, graph.attr.comb, vertex.attr.comb, edge.attr.comb, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn compose}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn compose}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(byname)) base::c(byname = "byname"),
+        if (!base::missing(graph.attr.comb)) base::c(graph_attr_combine = "graph.attr.comb"),
+        if (!base::missing(vertex.attr.comb)) base::c(vertex_attr_combine = "vertex.attr.comb"),
+        if (!base::missing(edge.attr.comb)) base::c(edge_attr_combine = "edge.attr.comb")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(byname)) "byname"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(graph_attr_combine)) "graph_attr_combine",
+        if (!base::missing(vertex_attr_combine)) "vertex_attr_combine",
+        if (!base::missing(edge_attr_combine)) "edge_attr_combine"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn compose} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `compose()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  compose(", base::paste(base::c("g1", "g2", base::c(byname = "byname", graph_attr_combine = "graph.attr.comb", vertex_attr_combine = "vertex.attr.comb", edge_attr_combine = "edge.attr.comb")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    compose(", base::paste(base::c("g1", "g2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(g1)
   ensure_igraph(g2)
+
+  if (is.null(graph_attr_combine)) {
+    graph_attr_combine <- igraph_opt("graph_attr_combine")
+  }
 
   if (byname != "auto" && !is.logical(byname)) {
     cli::cli_abort("{.arg bynam} must be \"auto\", or \"logical\".")
@@ -998,16 +1094,16 @@ compose <- function(
     cli::cli_abort("Some graphs are not named.")
   }
 
-  graph.attr.comb <- igraph.i.attribute.combination(
-    graph.attr.comb,
+  graph_attr_combine <- igraph.i.attribute.combination(
+    graph_attr_combine,
     allow_rename = TRUE
   )
-  vertex.attr.comb <- igraph.i.attribute.combination(
-    vertex.attr.comb,
+  vertex_attr_combine <- igraph.i.attribute.combination(
+    vertex_attr_combine,
     allow_rename = TRUE
   )
-  edge.attr.comb <- igraph.i.attribute.combination(
-    edge.attr.comb,
+  edge_attr_combine <- igraph.i.attribute.combination(
+    edge_attr_combine,
     allow_rename = TRUE
   )
 
@@ -1036,7 +1132,7 @@ compose <- function(
   res <- res$graph
 
   graphs <- list(g1, g2)
-  graph.attributes(res) <- combine.attrs("g", graphs, comb = graph.attr.comb)
+  graph.attributes(res) <- combine.attrs("g", graphs, comb = graph_attr_combine)
 
   if (byname) {
     vertex.attributes(res) <- combine.attrs(
@@ -1044,7 +1140,7 @@ compose <- function(
       graphs,
       vcount(res),
       ignore = "name",
-      comb = vertex.attr.comb
+      comb = vertex_attr_combine
     )
     V(res)$name <- uninames
   } else {
@@ -1052,7 +1148,7 @@ compose <- function(
       "v",
       graphs,
       vcount(res),
-      comb = vertex.attr.comb
+      comb = vertex_attr_combine
     )
   }
 
@@ -1062,7 +1158,7 @@ compose <- function(
       graphs,
       ecount(res),
       maps2 = maps,
-      comb = edge.attr.comb
+      comb = edge_attr_combine
     )
   }
 
@@ -1523,7 +1619,8 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
 #' all edges, this operation is also known as graph transpose.
 #'
 #' @param graph The input graph.
-#' @param eids The edge IDs of the edges to reverse.
+#' @param eids The edge IDs of the edges to reverse. The default `NULL`
+#'   reverses all edges.
 #' @return The result graph where the direction of the edges with the given
 #'   IDs are reversed
 #'
@@ -1533,7 +1630,11 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
 #' reverse_edges(g, 2)
 #' @family functions for manipulating graph structure
 #' @export
-reverse_edges <- function(graph, eids = E(graph)) {
+reverse_edges <- function(graph, eids = NULL) {
+  if (is.null(eids)) {
+    eids <- E(graph)
+  }
+
   reverse_edges_impl(
     graph = graph,
     eids = eids

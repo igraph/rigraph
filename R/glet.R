@@ -64,13 +64,15 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #'
 #' @param graph The input graph, edge directions are ignored. Only simple graph
 #'   (i.e. graphs without self-loops and multiple edges) are supported.
+#' @inheritParams rlang::args_dots_empty
 #' @param weights Edge weights. If the graph has a `weight` edge attribute
 #'   and this argument is `NULL` (the default), then the `weight` edge
 #'   attribute is used.
 #' @param niter Integer scalar, the number of iterations to perform.
 #' @param cliques A list of vertex IDs, the graphlet basis to use for the
 #'   projection.
-#' @param Mu Starting weights for the projection.
+#' @param Mu Starting weights for the projection. The default `NULL` uses a
+#'   weight of one for each clique.
 #' @return `graphlets()` returns a list with two members:
 #'   \describe{
 #'     \item{cliques}{
@@ -121,7 +123,7 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #' gl <- graphlets(g, niter = 1000)
 #'
 #' ## Plot graphlets
-#' for (i in 1:length(gl$cliques)) {
+#' for (i in seq_along(gl$cliques)) {
 #'   sel <- gl$cliques[[i]]
 #'   V(g)$color <- "white"
 #'   V(g)[sel]$color <- "#E495A5"
@@ -135,7 +137,46 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #' }
 #' @family glet
 #' @export
-graphlet_basis <- function(graph, weights = NULL) {
+graphlet_basis <- function(
+  graph,
+  ...,
+  weights = NULL
+) {
+  # BEGIN GENERATED ARG_HANDLE: graphlet_basis, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: graphlet_basis(graph, weights)
+    .old_signature <- function(weights, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graphlet_basis}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn graphlet_basis}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `graphlet_basis()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  graphlet_basis(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    graphlet_basis(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   graphlets_candidate_basis_impl(
     graph = graph,
     weights = weights
@@ -143,16 +184,63 @@ graphlet_basis <- function(graph, weights = NULL) {
 }
 
 #' @rdname graphlet_basis
+#' @inheritParams rlang::args_dots_empty
 #' @export
 graphlet_proj <- function(
   graph,
+  ...,
   weights = NULL,
   cliques,
   niter = 1000,
-  Mu = rep(1, length(cliques))
+  Mu = NULL
 ) {
+  # BEGIN GENERATED ARG_HANDLE: graphlet_proj, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: graphlet_proj(graph, weights, cliques, niter, Mu)
+    .old_signature <- function(weights, cliques, niter, Mu, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graphlet_proj}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn graphlet_proj}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(cliques)) base::c(cliques = "cliques"),
+        if (!base::missing(niter)) base::c(niter = "niter"),
+        if (!base::missing(Mu)) base::c(Mu = "Mu")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(cliques)) "cliques",
+      if (!base::missing(niter)) "niter",
+      if (!base::missing(Mu)) "Mu"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `graphlet_proj()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  graphlet_proj(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    graphlet_proj(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_igraph(graph)
+  if (is.null(Mu)) {
+    Mu <- rep(1, length(cliques))
+  }
+
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- E(graph)$weight
   }
@@ -177,8 +265,6 @@ graphlet_proj <- function(
 ## Example code
 
 function() {
-  library(igraph)
-
   fitandplot <- function(g, gl) {
     g <- simplify(g)
     V(g)$color <- "white"
@@ -228,8 +314,51 @@ function() {
 }
 
 #' @rdname graphlet_basis
+#' @inheritParams rlang::args_dots_empty
 #' @export
-graphlets <- function(graph, weights = NULL, niter = 1000) {
+graphlets <- function(
+  graph,
+  ...,
+  weights = NULL,
+  niter = 1000
+) {
+  # BEGIN GENERATED ARG_HANDLE: graphlets, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: graphlets(graph, weights, niter)
+    .old_signature <- function(weights, niter, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graphlets}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn graphlets}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(niter)) base::c(niter = "niter")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(niter)) "niter"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `graphlets()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  graphlets(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    graphlets(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   graphlets_impl(
     graph = graph,
     weights = weights,

@@ -10,9 +10,13 @@ on:
 
 jobs:
   lock:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15 # longest run seen: 2 min
     steps:
-      - uses: krlmlr/lock-threads@patch-1
+      # Pinned to a commit, not to the `v6` tag: a tag can be moved, so
+      # anything it is moved to would run here with write access to
+      # issues, pull requests and discussions.
+      - uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6.0.2
         with:
           github-token: ${{ github.token }}
           issue-inactive-days: "365"

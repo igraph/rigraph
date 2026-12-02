@@ -1,7 +1,10 @@
 name: Continuous Benchmarks (Comment)
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref }}
+  # `github.head_ref` is empty for `workflow_run` events,
+  # which put every PR into one shared group,
+  # so a comment job for one PR cancelled the one for another.
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 on:
@@ -28,8 +31,10 @@ jobs:
     steps:
       # Pinned to a default-branch SHA: the released tags (v1, v1.0.1) still
       # use actions/{upload,download}-artifact@v2, which GitHub now auto-fails.
-      # This commit uses artifact@v4/v5 and github-script@v7. Bump to a tag once
+      # This commit uses artifact@v4/v5 and github-script@v7, and updates the
+      # existing touchstone comment instead of posting a new one on every push.
+      # Keep in sync with the SHA in touchstone-receive.yaml. Bump to a tag once
       # upstream cuts a release that includes the fix.
-      - uses: lorenzwalthert/touchstone/actions/comment@7e6072a25d1f8d72649188bc711113039ef94b75
+      - uses: lorenzwalthert/touchstone/actions/comment@6cedd5345454d5da509827097c5428d4c5c044ed
         with: 
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

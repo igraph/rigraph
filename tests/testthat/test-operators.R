@@ -1306,14 +1306,14 @@ test_that("union() defaults to rename behaviour", {
 
 test_that("union() combines vertex attributes with sum", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, vertex.attr.comb = "sum")
+  u <- union(gs$g1, gs$g2, vertex_attr_combine = "sum")
   expect_setequal(vertex_attr_names(u), c("name", "weight"))
   expect_equal(sort(V(u)$weight), sort(c(11, 22, 33)))
 })
 
 test_that("union() combines edge attributes with sum", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, edge.attr.comb = "sum")
+  u <- union(gs$g1, gs$g2, edge_attr_combine = "sum")
   expect_setequal(edge_attr_names(u), c("weight"))
   expect_equal(sort(E(u)$weight), sort(c(11, 22, 33)))
 })
@@ -1325,7 +1325,7 @@ test_that("union() honours per-attribute list spec with rename fallback", {
   u <- union(
     gs$g1,
     gs$g2,
-    vertex.attr.comb = list(weight = "sum", "rename")
+    vertex_attr_combine = list(weight = "sum", "rename")
   )
   expect_setequal(
     vertex_attr_names(u),
@@ -1335,7 +1335,7 @@ test_that("union() honours per-attribute list spec with rename fallback", {
 
 test_that("union() can drop clashing attributes with ignore", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, edge.attr.comb = "ignore")
+  u <- union(gs$g1, gs$g2, edge_attr_combine = "ignore")
   expect_length(edge_attr_names(u), 0)
 })
 
@@ -1344,14 +1344,14 @@ test_that("union() supports custom function combiner", {
   u <- union(
     gs$g1,
     gs$g2,
-    vertex.attr.comb = list(weight = function(x) mean(x))
+    vertex_attr_combine = list(weight = function(x) mean(x))
   )
   expect_equal(sort(V(u)$weight), sort(c(5.5, 11, 16.5)))
 })
 
 test_that("union() picks first non-NA when only one input has the attr", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, vertex.attr.comb = "first", byname = TRUE)
+  u <- union(gs$g1, gs$g2, vertex_attr_combine = "first", byname = TRUE)
   expect_setequal(vertex_attr_names(u), c("name", "weight"))
   expect_equal(
     V(u)$weight[match(c("A", "B", "C"), V(u)$name)],
@@ -1359,19 +1359,19 @@ test_that("union() picks first non-NA when only one input has the attr", {
   )
 })
 
-test_that("intersection() takes attr.comb args", {
+test_that("intersection() takes attr_combine args", {
   gs <- make_named_pair()
-  i <- intersection(gs$g1, gs$g2, edge.attr.comb = "sum")
+  i <- intersection(gs$g1, gs$g2, edge_attr_combine = "sum")
   expect_setequal(edge_attr_names(i), c("weight"))
   expect_equal(sort(E(i)$weight), sort(c(11, 22, 33)))
 })
 
-test_that("compose() takes attr.comb args", {
+test_that("compose() takes attr_combine args", {
   g1 <- graph_from_literal(A - B:D:E, B - C:D, C - D, D - E)
   g2 <- graph_from_literal(A - B - E - A)
   V(g1)$foo <- seq_len(vcount(g1))
   V(g2)$foo <- 10 * seq_len(vcount(g2))
-  g <- compose(g1, g2, vertex.attr.comb = "sum")
+  g <- compose(g1, g2, vertex_attr_combine = "sum")
   expect_true("foo" %in% vertex_attr_names(g))
   expect_false("foo_1" %in% vertex_attr_names(g))
 })
@@ -1381,12 +1381,12 @@ test_that("disjoint_union() combines graph attrs via comb", {
   g2 <- make_ring(3)
   g1$label <- "first"
   g2$label <- "second"
-  u <- disjoint_union(g1, g2, graph.attr.comb = "concat")
+  u <- disjoint_union(g1, g2, graph_attr_combine = "concat")
   expect_equal(u$label, c("first", "second"))
 })
 
-test_that("graph.attr.comb defaults to the graph.attr.comb igraph option", {
-  expect_equal(igraph_opt("graph.attr.comb"), "rename")
+test_that("graph_attr_combine defaults to the graph_attr_combine igraph option", {
+  expect_equal(igraph_opt("graph_attr_combine"), "rename")
 
   g1 <- make_ring(3)
   g2 <- make_ring(3)
@@ -1398,18 +1398,166 @@ test_that("graph.attr.comb defaults to the graph.attr.comb igraph option", {
   expect_all_true(c("label_1", "label_2") %in% graph_attr_names(u))
 
   # Setting the option changes the default for the graph operators.
-  local_igraph_options(graph.attr.comb = "ignore")
+  local_igraph_options(graph_attr_combine = "ignore")
   expect_length(graph_attr_names(union(g1, g2)), 0)
   expect_length(graph_attr_names(intersection(g1, g2)), 0)
   expect_length(graph_attr_names(disjoint_union(g1, g2)), 0)
   expect_length(graph_attr_names(compose(g1, g2)), 0)
 })
 
+# A fresh already-simple graph with two edge attributes, one of which the
+# default combination list keeps and one of which it drops. Each caller needs
+# its own: the C core's property cache lives in the graph object, and merely
+# asking whether the graph is simple changes what simplifying it does -- see
+# the second test below.
+simple_graph_with_attrs <- function() {
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  E(g)$weight <- c(1, 2)
+  E(g)$foo <- c("a", "b")
+  g
+}
+
+test_that("simplify() applies edge_attr_combine to an already-simple graph", {
+  # `edge_attr_combine` does not only combine attributes across merged edges, it
+  # decides which survive at all: an attribute the list does not name is
+  # dropped even when every group has one member. So a graph that is already
+  # simple still has to go through the combination.
+
+  # The default list ends in "ignore", so `weight` survives and `foo` does not.
+  expect_equal(edge_attr_names(simplify(simple_graph_with_attrs())), "weight")
+  expect_length(
+    edge_attr_names(simplify(
+      simple_graph_with_attrs(),
+      edge_attr_combine = "ignore"
+    )),
+    0
+  )
+  expect_setequal(
+    edge_attr_names(simplify(
+      simple_graph_with_attrs(),
+      edge_attr_combine = list(weight = "sum", foo = "first")
+    )),
+    c("weight", "foo")
+  )
+
+  # Values are untouched -- each edge is its own group.
+  expect_equal(E(simplify(simple_graph_with_attrs()))$weight, c(1, 2))
+})
+
+test_that("simplify() is still cache-sensitive, which is a C-core issue", {
+  # This pins behaviour that is wrong, so that fixing it is noticed here.
+  #
+  # `is_simple()` populates the C core's property cache, and `simplify.c` has
+  # a cache fast path that returns early -- without applying `edge_comb` --
+  # once the cache says there is nothing to remove. So asking whether a graph
+  # is simple changes what simplifying it does. 2.3.3 behaves this way too.
+  # The R side no longer *causes* it: `simplify()` used to open with
+  # `is_simple(graph)`, which warmed the cache on every call and made the
+  # cache-warm answer the only answer. It cannot cure it either --
+  # that fix belongs in src/vendor/cigraph/src/operators/simplify.c.
+  cold <- simple_graph_with_attrs()
+  warm <- simple_graph_with_attrs()
+  invisible(is_simple(warm))
+
+  expect_length(
+    edge_attr_names(simplify(cold, edge_attr_combine = "ignore")),
+    0
+  )
+  expect_setequal(
+    edge_attr_names(simplify(warm, edge_attr_combine = "ignore")),
+    c("weight", "foo")
+  )
+})
+
+test_that("graph_from_literal() keeps the formula's edge order", {
+  # #824 / #1981: a formula that declares no loops and no multiple edges has no
+  # reason to be rebuilt, so the edges come back in the order they were
+  # written. `graph_from_literal_i()` skips `simplify()` outright to get that,
+  # rather than `simplify()` skipping itself -- which would also suppress
+  # `edge_attr_combine` for every other caller.
+  expect_equal(
+    as_edgelist(graph_from_literal(X - +Z - +Y, Y - +X, X - +Y)),
+    rbind(c("X", "Z"), c("Z", "Y"), c("Y", "X"), c("X", "Y"))
+  )
+
+  # A formula that does need simplifying still gets the canonical order.
+  expect_equal(
+    as_edgelist(graph_from_literal(X - +Z - +Y, Y - +X, X - +Y, X - +Z)),
+    rbind(c("X", "Z"), c("X", "Y"), c("Z", "Y"), c("Y", "X"))
+  )
+})
+
 test_that("simplify() rejects 'rename' combiner", {
   g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4))
   E(g)$weight <- 1:5
   expect_error(
-    simplify(g, edge.attr.comb = "rename"),
+    simplify(g, edge_attr_combine = "rename"),
     "rename"
+  )
+})
+
+# ---- ellipsis migration: argument coverage ----------------------------------
+
+test_that("complementer() takes `loops` by name and recovers it positionally", {
+  g <- make_ring(4)
+
+  # The complement of C4 has the two missing cross edges plus one loop per vertex.
+  gc <- complementer(g, loops = TRUE)
+  expect_ecount(gc, 6)
+  expect_equal(sum(which_loop(gc)), 4)
+
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- complementer(g, TRUE)
+  )
+  expect_identical_graphs(res, complementer(g, loops = TRUE))
+})
+
+test_that("compose() takes all tail arguments by name", {
+  g1 <- graph_from_literal(A -+ B, B -+ C)
+  g2 <- graph_from_literal(D -+ E, E -+ F)
+  g1$kind <- "one"
+  g2$kind <- "two"
+  V(g1)$score <- 1:3
+  V(g2)$score <- c(10, 20, 30)
+  E(g1)$w <- c(1, 2)
+  E(g2)$w <- c(10, 20)
+
+  res <- compose(
+    g1,
+    g2,
+    byname = FALSE,
+    graph_attr_combine = "first",
+    vertex_attr_combine = "first",
+    edge_attr_combine = "concat"
+  )
+
+  # By vertex ID the graphs overlap; by name they are disjoint (6 vertices, no edge).
+  expect_vcount(res, 3)
+  expect_ecount(res, 1)
+  expect_equal(as_edgelist(res), cbind("A", "C"))
+  # "first" keeps the first graph's attribute, "concat" concatenates both edges'.
+  expect_equal(res$kind, "one")
+  expect_equal(V(res)$score, 1:3)
+  expect_equal(E(res)$w, list(c(1, 20)))
+})
+
+test_that("compose() recovers legacy positional arguments", {
+  g1 <- graph_from_literal(A -+ B, B -+ C)
+  g2 <- graph_from_literal(D -+ E, E -+ F)
+
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- compose(g1, g2, FALSE)
+  )
+  expect_identical_graphs(res, compose(g1, g2, byname = FALSE))
+
+  # The old dotted argument names are recovered from `...` and soft-deprecate.
+  lifecycle::expect_deprecated(
+    res_dotted <- compose(g1, g2, byname = FALSE, edge.attr.comb = "concat")
+  )
+  expect_identical_graphs(
+    res_dotted,
+    compose(g1, g2, byname = FALSE, edge_attr_combine = "concat")
   )
 })

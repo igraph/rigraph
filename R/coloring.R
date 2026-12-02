@@ -12,6 +12,7 @@
 #' linear time.
 #'
 #' @param graph The graph object to color.
+#' @inheritParams rlang::args_dots_empty
 #' @param heuristic The selection heuristic for the next vertex to consider.
 #'   Possible values are: \dQuote{colored_neighbors} selects the vertex with the
 #'   largest number of already colored neighbors. \dQuote{dsatur} selects the
@@ -32,8 +33,44 @@
 #'
 greedy_vertex_coloring <- function(
   graph,
+  ...,
   heuristic = c("colored_neighbors", "dsatur")
 ) {
+  # BEGIN GENERATED ARG_HANDLE: greedy_vertex_coloring, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: greedy_vertex_coloring(graph, heuristic)
+    .old_signature <- function(heuristic, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn greedy_vertex_coloring}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn greedy_vertex_coloring}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(heuristic)) base::c(heuristic = "heuristic")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(heuristic)) "heuristic"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `greedy_vertex_coloring()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  greedy_vertex_coloring(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    greedy_vertex_coloring(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   vertex_coloring_greedy_impl(
     graph = graph,
     heuristic = heuristic

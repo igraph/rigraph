@@ -136,7 +136,7 @@ layout.mds <- function(
 ) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "layout.mds()", "layout_with_mds()")
-  layout_with_mds(graph = graph, dist = dist, dim = dim, options = options)
+  layout_with_mds(graph = graph, dist = dist, dim = dim)
 } # nocov end
 
 #' Simple grid layout
@@ -619,8 +619,12 @@ component_wise <- function(merge_method = "dla") {
 #' Scale coordinates of a layout.
 #'
 #' @param xmin,xmax Minimum and maximum for x coordinates.
-#' @param ymin,ymax Minimum and maximum for y coordinates.
-#' @param zmin,zmax Minimum and maximum for z coordinates.
+#' @param ymin,ymax Minimum and maximum for y coordinates. When omitted,
+#'   they follow `xmin` and `xmax`; `NULL` disables normalization along
+#'   this axis.
+#' @param zmin,zmax Minimum and maximum for z coordinates. When omitted,
+#'   they follow `xmin` and `xmax`; `NULL` disables normalization along
+#'   this axis.
 #'
 #' @family layout modifiers
 #' @family graph layouts
@@ -631,11 +635,27 @@ component_wise <- function(merge_method = "dla") {
 normalize <- function(
   xmin = -1,
   xmax = 1,
-  ymin = xmin,
-  ymax = xmax,
-  zmin = xmin,
-  zmax = xmax
+  ymin = NULL,
+  ymax = NULL,
+  zmin = NULL,
+  zmax = NULL
 ) {
+  # NULL is a legal value here (norm_coords() skips normalization along an
+  # axis with a NULL limit), so the fallback to the x limits applies only
+  # when an argument is not supplied at all.
+  if (missing(ymin)) {
+    ymin <- xmin
+  }
+  if (missing(ymax)) {
+    ymax <- xmax
+  }
+  if (missing(zmin)) {
+    zmin <- xmin
+  }
+  if (missing(zmax)) {
+    zmax <- xmax
+  }
+
   args <- grab_args()
 
   layout_modifier(
@@ -672,6 +692,7 @@ normalize <- function(
 #' @param types A logical vector, the vertex types. If this argument is
 #'   `NULL` (the default), then the \sQuote{`type`} vertex attribute is
 #'   used.
+#' @inheritParams rlang::args_dots_empty
 #' @param hgap Real scalar, the minimum horizontal gap between vertices in the
 #'   same layer.
 #' @param vgap Real scalar, the distance between the two layers.
@@ -681,7 +702,8 @@ normalize <- function(
 #' @return A matrix with two columns and as many rows as the number of vertices
 #'   in the input graph.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
-#' @seealso [layout_with_sugiyama()]
+#' @seealso [layout_with_sugiyama()]. See [as_bipartite()] to build a lazy
+#'   layout specification for [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
@@ -701,10 +723,50 @@ normalize <- function(
 layout_as_bipartite <- function(
   graph,
   types = NULL,
+  ...,
   hgap = 1,
   vgap = 1,
   maxiter = 100
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_as_bipartite, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: layout_as_bipartite(graph, types, hgap, vgap, maxiter)
+    .old_signature <- function(hgap, vgap, maxiter, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_as_bipartite}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_as_bipartite}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(hgap)) base::c(hgap = "hgap"),
+        if (!base::missing(vgap)) base::c(vgap = "vgap"),
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(hgap)) "hgap",
+      if (!base::missing(vgap)) "vgap",
+      if (!base::missing(maxiter)) "maxiter"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_as_bipartite()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_as_bipartite(", base::paste(base::c("graph", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_as_bipartite(", base::paste(base::c("graph", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ## Argument checks
   ensure_igraph(graph)
   # Use the _impl function
@@ -718,8 +780,48 @@ layout_as_bipartite <- function(
 }
 
 
-#' @rdname layout_as_bipartite
-#' @param ... Arguments to pass to `layout_as_bipartite()`.
+#' Layout specifications for `layout_()` and `add_layout_()`
+#'
+#' @description
+#' Each of these functions builds a lazy layout specification for the given
+#' layout function, to be used with [layout_()] or [add_layout_()]. The
+#' specification is only evaluated when the layout is actually computed, so it
+#' can be combined with layout modifiers such as [component_wise()] or
+#' [normalize()].
+#'
+#' `as_bipartite()`, `as_star()` and `as_tree()` wrap [layout_as_bipartite()],
+#' [layout_as_star()] and [layout_as_tree()] respectively. `in_circle()`,
+#' `nicely()`, `on_grid()`, `on_sphere()` and `randomly()` wrap
+#' [layout_in_circle()], [layout_nicely()], [layout_on_grid()],
+#' [layout_on_sphere()] and [layout_randomly()]. `with_dh()`, `with_fr()`,
+#' `with_gem()`, `with_graphopt()`, `with_kk()`, `with_lgl()`, `with_mds()`,
+#' `with_sugiyama()` and `with_drl()` wrap [layout_with_dh()],
+#' [layout_with_fr()], [layout_with_gem()], [layout_with_graphopt()],
+#' [layout_with_kk()], [layout_with_lgl()], [layout_with_mds()],
+#' [layout_with_sugiyama()] and [layout_with_drl()].
+#'
+#' @param ... Forwarded to the corresponding `layout_*()` function.
+#' @return An object of class `igraph_layout_spec`.
+#' @seealso [layout_()] and [add_layout_()] to apply a layout specification
+#'   to a graph.
+#' @family layout specifications
+#' @keywords graphs
+#' @rdname layout_spec
+#' @examples
+#' g <- make_ring(10)
+#'
+#' # Pass a layout specification to layout_() ...
+#' layout_(g, in_circle())
+#'
+#' # ... or store the layout in the graph with add_layout_()
+#' g <- add_layout_(g, with_fr())
+#' g$layout
+#'
+#' # Specifications take the arguments of the layout function they wrap
+#' layout_(make_star(10), as_star(center = 5))
+#'
+#' # and can be combined with layout modifiers
+#' layout_(make_ring(10) + make_ring(5), with_fr(), component_wise())
 #' @export
 as_bipartite <- function(...) layout_spec(layout_as_bipartite, ...)
 
@@ -735,8 +837,9 @@ as_bipartite <- function(...) layout_spec(layout_as_bipartite, ...)
 #' order of the vertices can be also given.
 #'
 #' @param graph The graph to layout.
-#' @param center The ID of the vertex to put in the center. By default it is
-#'   the first vertex.
+#' @inheritParams rlang::args_dots_empty
+#' @param center The ID of the vertex to put in the center. The default
+#'   `NULL` uses the first vertex.
 #' @param order Numeric vector, the order of the vertices along the perimeter.
 #'   The default ordering is given by the vertex IDs.
 #' @return A matrix with two columns and as many rows as the number of vertices
@@ -744,7 +847,8 @@ as_bipartite <- function(...) layout_spec(layout_as_bipartite, ...)
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [layout()] and [layout_with_drl()] for other layout
 #' algorithms, [plot.igraph()] and [tkplot()] on how to
-#' plot graphs and [star()] on how to create ring graphs.
+#' plot graphs and [star()] on how to create ring graphs. See [as_star()] to
+#' build a lazy layout specification for [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
@@ -755,13 +859,58 @@ as_bipartite <- function(...) layout_spec(layout_as_bipartite, ...)
 #'
 #' ## Alternative form
 #' layout_(g, as_star())
-layout_as_star <- function(graph, center = V(graph)[1], order = NULL) {
+layout_as_star <- function(
+  graph,
+  ...,
+  center = NULL,
+  order = NULL
+) {
+  # BEGIN GENERATED ARG_HANDLE: layout_as_star, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: layout_as_star(graph, center, order)
+    .old_signature <- function(center, order, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_as_star}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_as_star}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(center)) base::c(center = "center"),
+        if (!base::missing(order)) base::c(order = "order")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(center)) "center",
+      if (!base::missing(order)) "order"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_as_star()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_as_star(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_as_star(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_igraph(graph)
   if (vcount(graph) == 0) {
     # Any other layout will do so just pick one that supports graphs with no
     # vertices
     return(layout_in_circle(graph))
+  }
+  if (is.null(center)) {
+    center <- V(graph)[1]
   }
   # Use the _impl function
   layout_star_impl(
@@ -772,8 +921,7 @@ layout_as_star <- function(graph, center = V(graph)[1], order = NULL) {
 }
 
 
-#' @rdname layout_as_star
-#' @param ... Arguments to pass to `layout_as_star()`.
+#' @rdname layout_spec
 #' @export
 as_star <- function(...) layout_spec(layout_as_star, ...)
 
@@ -793,6 +941,7 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' to obtain a possible spanning tree.
 #'
 #' @param graph The input graph.
+#' @inheritParams rlang::args_dots_empty
 #' @param root The index of the root vertex or root vertices.  If this is a
 #'   non-empty vector then the supplied vertex IDs are used as the roots of the
 #'   trees (or a single tree if the graph is connected).  If it is an empty
@@ -820,6 +969,8 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' \email{csardi.gabor@@gmail.com}
 #' @references Reingold, E and Tilford, J (1981). Tidier drawing of trees.
 #' *IEEE Trans. on Softw. Eng.*, SE-7(2):223--228.
+#' @seealso [as_tree()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
@@ -838,12 +989,58 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' ))
 layout_as_tree <- function(
   graph,
+  ...,
   root = numeric(),
   circular = FALSE,
   rootlevel = numeric(),
   mode = c("out", "in", "all"),
   flip.y = TRUE
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_as_tree, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("r", "ro", "roo"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_as_tree}.")
+    # Pre-3.0.0 signature: layout_as_tree(graph, root, circular, rootlevel, mode, flip.y)
+    .old_signature <- function(root, circular, rootlevel, mode, flip.y, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_as_tree}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_as_tree}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(root)) base::c(root = "root"),
+        if (!base::missing(circular)) base::c(circular = "circular"),
+        if (!base::missing(rootlevel)) base::c(rootlevel = "rootlevel"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(flip.y)) base::c(flip.y = "flip.y")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(root)) "root",
+      if (!base::missing(circular)) "circular",
+      if (!base::missing(rootlevel)) "rootlevel",
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(flip.y)) "flip.y"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_as_tree()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_as_tree(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_as_tree(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(graph)
   root <- as_igraph_vs(graph, root) - 1
   circular <- as.logical(circular)
@@ -873,8 +1070,7 @@ layout_as_tree <- function(
 }
 
 
-#' @rdname layout_as_tree
-#' @param ... Passed to `layout_as_tree()`.
+#' @rdname layout_spec
 #' @export
 as_tree <- function(...) layout_spec(layout_as_tree, ...)
 
@@ -910,18 +1106,20 @@ layout.reingold.tilford <- function(..., params = list()) {
 #' @param graph The input graph.
 #' @param order The vertices to place on the circle, in the order of their
 #'   desired placement. Vertices that are not included here will be placed at
-#'   (0,0).
+#'   (0,0). The default `NULL` selects all vertices, in the order of their
+#'   IDs.
 #' @return A numeric matrix with two columns, and one row for each vertex.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
+#' @seealso [in_circle()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
-#' @examplesIf igraph:::has_glpk() && rlang::is_installed("igraphdata")
+#' @examplesIf rlang::ns_env(cluster_optimal)$has_glpk() && nzchar(system.file(package = "igraphdata"))
 #'
 #' ## Place vertices on a circle, order them according to their
 #' ## community
-#' library(igraphdata)
-#' data(karate)
+#' data(karate, package = "igraphdata")
 #' karate_groups <- cluster_optimal(karate)
 #' coords <- layout_in_circle(karate,
 #'   order =
@@ -931,7 +1129,11 @@ layout.reingold.tilford <- function(..., params = list()) {
 #' V(karate)$label.color <- membership(karate_groups)
 #' V(karate)$shape <- "none"
 #' plot(karate, layout = coords)
-layout_in_circle <- function(graph, order = V(graph)) {
+layout_in_circle <- function(graph, order = NULL) {
+  if (is.null(order)) {
+    order <- V(graph)
+  }
+
   # Use the _impl function
   layout_circle_impl(
     graph = graph,
@@ -939,8 +1141,7 @@ layout_in_circle <- function(graph, order = V(graph)) {
   )
 }
 
-#' @rdname layout_in_circle
-#' @param ... Passed to `layout_in_circle()`.
+#' @rdname layout_spec
 #' @export
 in_circle <- function(...) layout_spec(layout_in_circle, ...)
 
@@ -1000,12 +1201,12 @@ layout.circle <- function(..., params = list()) {
 #'
 #' @param graph The input graph
 #' @param dim Dimensions, should be 2 or 3.
-#' @param \dots For `layout_nicely()` the extra arguments are passed to
-#'   the real layout function. For `nicely()` all argument are passed to
-#'   `layout_nicely()`.
+#' @param \dots Extra arguments are passed to the real layout function that
+#'   `layout_nicely()` ends up calling.
 #' @return A numeric matrix with two or three columns.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
-#' @seealso [plot.igraph()]
+#' @seealso [plot.igraph()]. See [nicely()] to build a lazy layout
+#'   specification for [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
@@ -1071,7 +1272,7 @@ layout_nicely <- function(graph, dim = 2, ...) {
 }
 
 
-#' @rdname layout_nicely
+#' @rdname layout_spec
 #' @export
 nicely <- function(...) layout_spec(layout_nicely, ...)
 
@@ -1088,6 +1289,7 @@ nicely <- function(...) layout_spec(layout_nicely, ...)
 #' [permute()] function.
 #'
 #' @param graph The input graph.
+#' @inheritParams rlang::args_dots_empty
 #' @param width The number of vertices in a single row of the grid. If this is
 #'   zero or negative, then for 2d layouts the width of the grid will be the
 #'   square root of the number of vertices in the graph, rounded up to the next
@@ -1098,7 +1300,8 @@ nicely <- function(...) layout_spec(layout_nicely, ...)
 #' @param dim Two or three. Whether to make 2d or a 3d layout.
 #' @return A two-column or three-column matrix.
 #' @author Tamas Nepusz \email{ntamas@@gmail.com}
-#' @seealso [layout()] for other layout generators
+#' @seealso [layout()] for other layout generators. See [on_grid()] to build
+#'   a lazy layout specification for [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
@@ -1114,7 +1317,52 @@ nicely <- function(...) layout_spec(layout_nicely, ...)
 #' if (interactive() && requireNamespace("rgl", quietly = TRUE)) {
 #'   rglplot(g, layout = layout_on_grid(g, dim = 3))
 #' }
-layout_on_grid <- function(graph, width = 0, height = 0, dim = 2) {
+layout_on_grid <- function(
+  graph,
+  ...,
+  width = 0,
+  height = 0,
+  dim = 2
+) {
+  # BEGIN GENERATED ARG_HANDLE: layout_on_grid, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: layout_on_grid(graph, width, height, dim)
+    .old_signature <- function(width, height, dim, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_on_grid}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_on_grid}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(width)) base::c(width = "width"),
+        if (!base::missing(height)) base::c(height = "height"),
+        if (!base::missing(dim)) base::c(dim = "dim")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(width)) "width",
+      if (!base::missing(height)) "height",
+      if (!base::missing(dim)) "dim"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_on_grid()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_on_grid(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_on_grid(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_igraph(graph)
   width <- as.numeric(width)
@@ -1140,8 +1388,7 @@ layout_on_grid <- function(graph, width = 0, height = 0, dim = 2) {
 }
 
 
-#' @rdname layout_on_grid
-#' @param ... Passed to `layout_on_grid()`.
+#' @rdname layout_spec
 #' @export
 on_grid <- function(...) layout_spec(layout_on_grid, ...)
 ## ----------------------------------------------------------------
@@ -1161,6 +1408,8 @@ on_grid <- function(...) layout_spec(layout_on_grid, ...)
 #' @param graph The input graph.
 #' @return A numeric matrix with three columns, and one row for each vertex.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
+#' @seealso [on_sphere()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
@@ -1172,8 +1421,7 @@ layout_on_sphere <- function(graph) {
 }
 
 
-#' @rdname layout_on_sphere
-#' @param ... Passed to `layout_on_sphere()`.
+#' @rdname layout_spec
 #' @export
 on_sphere <- function(...) layout_spec(layout_on_sphere, ...)
 
@@ -1204,14 +1452,56 @@ layout.sphere <- function(..., params = list()) {
 #' layout generators.
 #'
 #' @param graph The input graph.
+#' @inheritParams rlang::args_dots_empty
 #' @param dim Integer scalar, the dimension of the space to use. It must be 2
 #'   or 3.
 #' @return A numeric matrix with two or three columns.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
+#' @seealso [randomly()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
-layout_randomly <- function(graph, dim = c(2, 3)) {
+layout_randomly <- function(
+  graph,
+  ...,
+  dim = c(2, 3)
+) {
+  # BEGIN GENERATED ARG_HANDLE: layout_randomly, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: layout_randomly(graph, dim)
+    .old_signature <- function(dim, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_randomly}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_randomly}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(dim)) base::c(dim = "dim")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(dim)) "dim"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_randomly()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_randomly(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_randomly(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(graph)
 
   dim <- igraph_match_arg(dim)
@@ -1227,8 +1517,7 @@ layout_randomly <- function(graph, dim = c(2, 3)) {
   }
 }
 
-#' @rdname layout_randomly
-#' @param ... Parameters to pass to `layout_randomly()`.
+#' @rdname layout_spec
 #' @export
 randomly <- function(...) layout_spec(layout_randomly, ...)
 
@@ -1272,11 +1561,13 @@ layout.random <- function(..., params = list()) {
 #' within the bounds of the rectangle of the layout.
 #'
 #' @param graph The graph to lay out. Edge directions are ignored.
+#' @inheritParams rlang::args_dots_empty
 #' @param coords Optional starting positions for the vertices. If this argument
 #'   is not `NULL` then it should be an appropriate matrix of starting
 #'   coordinates.
 #' @param maxiter Number of iterations to perform in the first phase.
-#' @param fineiter Number of iterations in the fine tuning phase.
+#' @param fineiter Number of iterations in the fine tuning phase. The
+#'   default `NULL` uses `max(10, log2(vcount(graph)))`.
 #' @param cool.fact Cooling factor.
 #' @param weight.node.dist Weight for the node-node distances component of the
 #'   energy function.
@@ -1284,11 +1575,13 @@ layout.random <- function(..., params = list()) {
 #'   the energy function. It can be set to zero, if vertices are allowed to sit
 #'   on the border.
 #' @param weight.edge.lengths Weight for the edge length component of the
-#'   energy function.
+#'   energy function. The default `NULL` uses `edge_density(graph) / 10`.
 #' @param weight.edge.crossings Weight for the edge crossing component of the
-#'   energy function.
+#'   energy function. The default `NULL` uses
+#'   `1 - sqrt(edge_density(graph))`.
 #' @param weight.node.edge.dist Weight for the node-edge distance component of
-#'   the energy function.
+#'   the energy function. The default `NULL` uses
+#'   `0.2 * (1 - edge_density(graph))`.
 #' @return A matrix with two columns, containing the x and y coordinates
 #'   of the vertices:
 #'   \describe{
@@ -1301,7 +1594,8 @@ layout.random <- function(..., params = list()) {
 #'   }
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [layout_with_fr()],
-#' [layout_with_kk()] for other layout algorithms.
+#' [layout_with_kk()] for other layout algorithms. See [with_dh()] to build a
+#' lazy layout specification for [add_layout_()].
 #' @references Ron Davidson, David Harel: Drawing Graphs Nicely Using Simulated
 #' Annealing. *ACM Transactions on Graphics* 15(4), pp. 301-331, 1996.
 #' @export
@@ -1362,16 +1656,83 @@ layout.random <- function(..., params = list()) {
 #' plot(g_12, layout = layout_with_dh, vertex.size = 5, vertex.label = NA)
 layout_with_dh <- function(
   graph,
+  ...,
   coords = NULL,
   maxiter = 10,
-  fineiter = max(10, log2(vcount(graph))),
+  fineiter = NULL,
   cool.fact = 0.75,
   weight.node.dist = 1.0,
   weight.border = 0.0,
-  weight.edge.lengths = edge_density(graph) / 10,
-  weight.edge.crossings = 1.0 - sqrt(edge_density(graph)),
-  weight.node.edge.dist = 0.2 * (1 - edge_density(graph))
+  weight.edge.lengths = NULL,
+  weight.edge.crossings = NULL,
+  weight.node.edge.dist = NULL
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_dh, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("c", "co", "coo", "w", "we", "wei", "weig", "weigh", "weight", "weight.", "weight.n", "weight.no", "weight.nod", "weight.node", "weight.node.", "weight.e", "weight.ed", "weight.edg", "weight.edge", "weight.edge."))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_with_dh}.")
+    # Pre-3.0.0 signature: layout_with_dh(graph, coords, maxiter, fineiter, cool.fact, weight.node.dist, weight.border, weight.edge.lengths, weight.edge.crossings, weight.node.edge.dist)
+    .old_signature <- function(coords, maxiter, fineiter, cool.fact, weight.node.dist, weight.border, weight.edge.lengths, weight.edge.crossings, weight.node.edge.dist, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_dh}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_dh}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(coords)) base::c(coords = "coords"),
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter"),
+        if (!base::missing(fineiter)) base::c(fineiter = "fineiter"),
+        if (!base::missing(cool.fact)) base::c(cool.fact = "cool.fact"),
+        if (!base::missing(weight.node.dist)) base::c(weight.node.dist = "weight.node.dist"),
+        if (!base::missing(weight.border)) base::c(weight.border = "weight.border"),
+        if (!base::missing(weight.edge.lengths)) base::c(weight.edge.lengths = "weight.edge.lengths"),
+        if (!base::missing(weight.edge.crossings)) base::c(weight.edge.crossings = "weight.edge.crossings"),
+        if (!base::missing(weight.node.edge.dist)) base::c(weight.node.edge.dist = "weight.node.edge.dist")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(coords)) "coords",
+      if (!base::missing(maxiter)) "maxiter",
+      if (!base::missing(fineiter)) "fineiter",
+      if (!base::missing(cool.fact)) "cool.fact",
+      if (!base::missing(weight.node.dist)) "weight.node.dist",
+      if (!base::missing(weight.border)) "weight.border",
+      if (!base::missing(weight.edge.lengths)) "weight.edge.lengths",
+      if (!base::missing(weight.edge.crossings)) "weight.edge.crossings",
+      if (!base::missing(weight.node.edge.dist)) "weight.node.edge.dist"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_dh()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_dh(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_dh(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(fineiter)) {
+    fineiter <- max(10, log2(vcount(graph)))
+  }
+  if (is.null(weight.edge.lengths)) {
+    weight.edge.lengths <- edge_density(graph) / 10
+  }
+  if (is.null(weight.edge.crossings)) {
+    weight.edge.crossings <- 1.0 - sqrt(edge_density(graph))
+  }
+  if (is.null(weight.node.edge.dist)) {
+    weight.node.edge.dist <- 0.2 * (1 - edge_density(graph))
+  }
+
   if (is.null(coords)) {
     coords <- matrix(NA_real_, ncol = 2, nrow = 0)
     use.seed <- FALSE
@@ -1395,8 +1756,7 @@ layout_with_dh <- function(
 }
 
 
-#' @rdname layout_with_dh
-#' @param ... Passed to `layout_with_dh()`.
+#' @rdname layout_spec
 #' @export
 with_dh <- function(...) layout_spec(layout_with_dh, ...)
 
@@ -1413,6 +1773,7 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #' This function was rewritten from scratch in igraph version 0.8.0.
 #'
 #' @param graph The graph to lay out. Edge directions are ignored.
+#' @inheritParams rlang::args_dots_empty
 #' @param coords Optional starting positions for the vertices. If this argument
 #'   is not `NULL` then it should be an appropriate matrix of starting
 #'   coordinates.
@@ -1422,7 +1783,8 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #' @param niter Integer scalar, the number of iterations to perform.
 #' @param start.temp Real scalar, the start temperature. This is the maximum
 #'   amount of movement alloved along one axis, within one step, for a vertex.
-#'   Currently it is decreased linearly to zero during the iteration.
+#'   Currently it is decreased linearly to zero during the iteration. The
+#'   default `NULL` uses `sqrt(vcount(graph))`.
 #' @param grid Character scalar, whether to use the faster, but less accurate
 #'   grid based implementation of the algorithm. By default (\dQuote{auto}), the
 #'   grid-based implementation is used if the graph has more than one thousand
@@ -1453,7 +1815,8 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #'   vertex, according to the IDs of the vertex IDs.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [layout_with_drl()], [layout_with_kk()] for
-#' other layout algorithms.
+#' other layout algorithms. See [with_fr()] to build a lazy layout
+#' specification for [add_layout_()].
 #' @references Fruchterman, T.M.J. and Reingold, E.M. (1991). Graph Drawing by
 #' Force-directed Placement. *Software - Practice and Experience*,
 #' 21(11):1129-1164.
@@ -1483,10 +1846,11 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #'
 layout_with_fr <- function(
   graph,
+  ...,
   coords = NULL,
   dim = c(2, 3),
   niter = 500,
-  start.temp = sqrt(vcount(graph)),
+  start.temp = NULL,
   grid = c("auto", "grid", "nogrid"),
   weights = NULL,
   minx = NULL,
@@ -1501,8 +1865,83 @@ layout_with_fr <- function(
   repulserad = deprecated(),
   maxiter = deprecated()
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_fr, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("g", "gr"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn layout_with_fr}.", i = "Spell out the full argument name."))
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("c", "co", "coo", "m", "mi", "min", "ma", "max"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_with_fr}.")
+    # Pre-3.0.0 signature: layout_with_fr(graph, coords, dim, niter, start.temp, grid, weights, minx, maxx, miny, maxy, minz, maxz, coolexp, maxdelta, area, repulserad, maxiter)
+    .old_signature <- function(coords, dim, niter, start.temp, grid, weights, minx, maxx, miny, maxy, minz, maxz, coolexp, maxdelta, area, repulserad, maxiter, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_fr}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_fr}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(coords)) base::c(coords = "coords"),
+        if (!base::missing(dim)) base::c(dim = "dim"),
+        if (!base::missing(niter)) base::c(niter = "niter"),
+        if (!base::missing(start.temp)) base::c(start.temp = "start.temp"),
+        if (!base::missing(grid)) base::c(grid = "grid"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(minx)) base::c(minx = "minx"),
+        if (!base::missing(maxx)) base::c(maxx = "maxx"),
+        if (!base::missing(miny)) base::c(miny = "miny"),
+        if (!base::missing(maxy)) base::c(maxy = "maxy"),
+        if (!base::missing(minz)) base::c(minz = "minz"),
+        if (!base::missing(maxz)) base::c(maxz = "maxz"),
+        if (!base::missing(coolexp)) base::c(coolexp = "coolexp"),
+        if (!base::missing(maxdelta)) base::c(maxdelta = "maxdelta"),
+        if (!base::missing(area)) base::c(area = "area"),
+        if (!base::missing(repulserad)) base::c(repulserad = "repulserad"),
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(coords)) "coords",
+      if (!base::missing(dim)) "dim",
+      if (!base::missing(niter)) "niter",
+      if (!base::missing(start.temp)) "start.temp",
+      if (!base::missing(grid)) "grid",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(minx)) "minx",
+      if (!base::missing(maxx)) "maxx",
+      if (!base::missing(miny)) "miny",
+      if (!base::missing(maxy)) "maxy",
+      if (!base::missing(minz)) "minz",
+      if (!base::missing(maxz)) "maxz",
+      if (!base::missing(coolexp)) "coolexp",
+      if (!base::missing(maxdelta)) "maxdelta",
+      if (!base::missing(area)) "area",
+      if (!base::missing(repulserad)) "repulserad",
+      if (!base::missing(maxiter)) "maxiter"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_fr()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_fr(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_fr(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_igraph(graph)
+  if (is.null(start.temp)) {
+    start.temp <- sqrt(vcount(graph))
+  }
+
   coords[] <- as.numeric(coords)
   dim <- igraph_match_arg(dim)
   if (!missing(niter) && !missing(maxiter)) {
@@ -1594,8 +2033,7 @@ layout_with_fr <- function(
 }
 
 
-#' @rdname layout_with_fr
-#' @param ... Passed to `layout_with_fr()`.
+#' @rdname layout_spec
 #' @export
 with_fr <- function(...) layout_spec(layout_with_fr, ...)
 
@@ -1627,25 +2065,27 @@ layout.fruchterman.reingold <- function(..., params = list()) {
 #' See the referenced paper below for the details of the algorithm.
 #'
 #' @param graph The input graph. Edge directions are ignored.
+#' @inheritParams rlang::args_dots_empty
 #' @param coords Starting coordinates in a two or three column matrix,
 #'   depending on the `dim` argument.
 #'   Default: `NULL`.
 #' @param maxiter The maximum number of iterations to perform. Updating a
-#'   single vertex counts as an iteration.  A reasonable default is 40 * n * n,
+#'   single vertex counts as an iteration. The default `NULL` uses 40 * n * n,
 #'   where n is the number of vertices. The original paper suggests 4 * n * n,
 #'   but this usually only works if the other parameters are set up carefully.
-#' @param temp.max The maximum allowed local temperature. A reasonable default
-#'   is the number of vertices.
+#' @param temp.max The maximum allowed local temperature. The default `NULL`
+#'   uses the number of vertices.
 #' @param temp.min The global temperature at which the algorithm terminates
 #'   (even before reaching `maxiter` iterations). A reasonable default is
 #'   1/10.
-#' @param temp.init Initial local temperature of all vertices. A reasonable
-#'   default is the square root of the number of vertices.
+#' @param temp.init Initial local temperature of all vertices. The default
+#'   `NULL` uses the square root of the number of vertices.
 #' @return A numeric matrix with two columns, and as many rows as the number of
 #'   vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [layout_with_fr()],
-#' [plot.igraph()], [tkplot()]
+#' [plot.igraph()], [tkplot()]. See [with_gem()] to build a lazy layout
+#' specification for [add_layout_()].
 #' @references Arne Frick, Andreas Ludwig, Heiko Mehldau: A Fast Adaptive
 #' Layout Algorithm for Undirected Graphs, *Proc. Graph Drawing 1994*,
 #' LNCS 894, pp. 388-403, 1995.
@@ -1660,12 +2100,68 @@ layout.fruchterman.reingold <- function(..., params = list()) {
 #'
 layout_with_gem <- function(
   graph,
+  ...,
   coords = NULL,
-  maxiter = 40 * vcount(graph)^2,
-  temp.max = max(vcount(graph), 1),
-  temp.min = 1 / 10,
-  temp.init = sqrt(max(vcount(graph), 1))
+  maxiter = NULL,
+  temp.max = NULL,
+  temp.min = 0.1,
+  temp.init = NULL
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_gem, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("t", "te", "tem", "temp", "temp.", "temp.m"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_with_gem}.")
+    # Pre-3.0.0 signature: layout_with_gem(graph, coords, maxiter, temp.max, temp.min, temp.init)
+    .old_signature <- function(coords, maxiter, temp.max, temp.min, temp.init, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_gem}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_gem}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(coords)) base::c(coords = "coords"),
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter"),
+        if (!base::missing(temp.max)) base::c(temp.max = "temp.max"),
+        if (!base::missing(temp.min)) base::c(temp.min = "temp.min"),
+        if (!base::missing(temp.init)) base::c(temp.init = "temp.init")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(coords)) "coords",
+      if (!base::missing(maxiter)) "maxiter",
+      if (!base::missing(temp.max)) "temp.max",
+      if (!base::missing(temp.min)) "temp.min",
+      if (!base::missing(temp.init)) "temp.init"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_gem()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_gem(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_gem(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(maxiter)) {
+    maxiter <- 40 * vcount(graph)^2
+  }
+  if (is.null(temp.max)) {
+    temp.max <- max(vcount(graph), 1)
+  }
+  if (is.null(temp.init)) {
+    temp.init <- sqrt(max(vcount(graph), 1))
+  }
+
   if (is.null(coords)) {
     coords <- matrix(NA_real_, ncol = 2, nrow = 0)
     use.seed <- FALSE
@@ -1685,8 +2181,7 @@ layout_with_gem <- function(
 }
 
 
-#' @rdname layout_with_gem
-#' @param ... Passed to `layout_with_gem()`.
+#' @rdname layout_spec
 #' @export
 with_gem <- function(...) layout_spec(layout_with_gem, ...)
 
@@ -1709,6 +2204,7 @@ with_gem <- function(...) layout_spec(layout_with_gem, ...)
 #' that, so a stable fixed point is not guaranteed.)
 #'
 #' @param graph The input graph.
+#' @inheritParams rlang::args_dots_empty
 #' @param start If given, then it should be a matrix with two columns and one
 #'   line for each vertex. This matrix will be used as starting positions for the
 #'   algorithm. If not given, then a random starting matrix is used.
@@ -1730,11 +2226,14 @@ with_gem <- function(...) layout_spec(layout_with_gem, ...)
 #' @return A numeric matrix with two columns, and a row for each vertex.
 #' @author Michael Schmuhl for the original graphopt code, rewritten and
 #' wrapped by Gabor Csardi \email{csardi.gabor@@gmail.com}.
+#' @seealso [with_graphopt()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
 layout_with_graphopt <- function(
   graph,
+  ...,
   start = NULL,
   niter = 500,
   charge = 0.001,
@@ -1743,6 +2242,55 @@ layout_with_graphopt <- function(
   spring.constant = 1,
   max.sa.movement = 5
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_graphopt, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("s", "m", "ma", "sp", "spr", "spri", "sprin", "spring", "spring."))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_with_graphopt}.")
+    # Pre-3.0.0 signature: layout_with_graphopt(graph, start, niter, charge, mass, spring.length, spring.constant, max.sa.movement)
+    .old_signature <- function(start, niter, charge, mass, spring.length, spring.constant, max.sa.movement, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_graphopt}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_graphopt}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(start)) base::c(start = "start"),
+        if (!base::missing(niter)) base::c(niter = "niter"),
+        if (!base::missing(charge)) base::c(charge = "charge"),
+        if (!base::missing(mass)) base::c(mass = "mass"),
+        if (!base::missing(spring.length)) base::c(spring.length = "spring.length"),
+        if (!base::missing(spring.constant)) base::c(spring.constant = "spring.constant"),
+        if (!base::missing(max.sa.movement)) base::c(max.sa.movement = "max.sa.movement")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(start)) "start",
+      if (!base::missing(niter)) "niter",
+      if (!base::missing(charge)) "charge",
+      if (!base::missing(mass)) "mass",
+      if (!base::missing(spring.length)) "spring.length",
+      if (!base::missing(spring.constant)) "spring.constant",
+      if (!base::missing(max.sa.movement)) "max.sa.movement"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_graphopt()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_graphopt(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_graphopt(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(graph)
   start[] <- as.numeric(start)
   niter <- as.double(niter)
@@ -1767,8 +2315,7 @@ layout_with_graphopt <- function(
 }
 
 
-#' @rdname layout_with_graphopt
-#' @param ... Passed to `layout_with_graphopt()`.
+#' @rdname layout_spec
 #' @export
 with_graphopt <- function(...) layout_spec(layout_with_graphopt, ...)
 
@@ -1786,6 +2333,7 @@ with_graphopt <- function(...) layout_spec(layout_with_graphopt, ...)
 #' follows truthfully the original publication by Kamada and Kawai now.
 #'
 #' @param graph The input graph. Edge directions are ignored.
+#' @inheritParams rlang::args_dots_empty
 #' @param coords Starting coordinates in a two or three column matrix,
 #'   depending on the `dim` argument.
 #'   Default: `NULL`.
@@ -1793,13 +2341,14 @@ with_graphopt <- function(...) layout_spec(layout_with_graphopt, ...)
 #'   dimensional layouts are places on a plane, three dimensional ones in the 3d
 #'   space.
 #' @param maxiter The maximum number of iterations to perform. The algorithm
-#'   might terminate earlier, see the `epsilon` argument.
+#'   might terminate earlier, see the `epsilon` argument. The default `NULL`
+#'   uses `50 * vcount(graph)`.
 #' @param epsilon Numeric scalar, the algorithm terminates, if the maximal
 #'   delta is less than this. (See the reference below for what delta means.) If
 #'   you set this to zero, then the function always performs `maxiter`
 #'   iterations.
 #' @param kkconst Numeric scalar, the Kamada-Kawai vertex attraction constant.
-#'   Typical (and default) value is the number of vertices.
+#'   The default `NULL` uses the number of vertices.
 #' @param weights Edge weights, larger values will result in longer edges.
 #'   Note that this is the opposite of [layout_with_fr()], which produces
 #'   shorter edges for larger weights. Weights must be positive.
@@ -1824,7 +2373,8 @@ with_graphopt <- function(...) layout_spec(layout_with_graphopt, ...)
 #'   of the vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [layout_with_drl()], [plot.igraph()],
-#' [tkplot()]
+#' [tkplot()]. See [with_kk()] to build a lazy layout specification for
+#' [add_layout_()].
 #' @references Kamada, T. and Kawai, S.: An Algorithm for Drawing General
 #' Undirected Graphs. *Information Processing Letters*, 31/1, 7--15, 1989.
 #' @export
@@ -1838,11 +2388,12 @@ with_graphopt <- function(...) layout_spec(layout_with_graphopt, ...)
 #'
 layout_with_kk <- function(
   graph,
+  ...,
   coords = NULL,
   dim = c(2, 3),
-  maxiter = 50 * vcount(graph),
+  maxiter = NULL,
   epsilon = 0.0,
-  kkconst = max(vcount(graph), 1),
+  kkconst = NULL,
   weights = NULL,
   minx = NULL,
   maxx = NULL,
@@ -1856,6 +2407,82 @@ layout_with_kk <- function(
   coolexp = deprecated(),
   start = deprecated()
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_kk, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("c", "co", "coo", "m", "ma", "max", "mi", "min", "s"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_with_kk}.")
+    # Pre-3.0.0 signature: layout_with_kk(graph, coords, dim, maxiter, epsilon, kkconst, weights, minx, maxx, miny, maxy, minz, maxz, niter, sigma, initemp, coolexp, start)
+    .old_signature <- function(coords, dim, maxiter, epsilon, kkconst, weights, minx, maxx, miny, maxy, minz, maxz, niter, sigma, initemp, coolexp, start, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_kk}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_kk}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(coords)) base::c(coords = "coords"),
+        if (!base::missing(dim)) base::c(dim = "dim"),
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter"),
+        if (!base::missing(epsilon)) base::c(epsilon = "epsilon"),
+        if (!base::missing(kkconst)) base::c(kkconst = "kkconst"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(minx)) base::c(minx = "minx"),
+        if (!base::missing(maxx)) base::c(maxx = "maxx"),
+        if (!base::missing(miny)) base::c(miny = "miny"),
+        if (!base::missing(maxy)) base::c(maxy = "maxy"),
+        if (!base::missing(minz)) base::c(minz = "minz"),
+        if (!base::missing(maxz)) base::c(maxz = "maxz"),
+        if (!base::missing(niter)) base::c(niter = "niter"),
+        if (!base::missing(sigma)) base::c(sigma = "sigma"),
+        if (!base::missing(initemp)) base::c(initemp = "initemp"),
+        if (!base::missing(coolexp)) base::c(coolexp = "coolexp"),
+        if (!base::missing(start)) base::c(start = "start")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(coords)) "coords",
+      if (!base::missing(dim)) "dim",
+      if (!base::missing(maxiter)) "maxiter",
+      if (!base::missing(epsilon)) "epsilon",
+      if (!base::missing(kkconst)) "kkconst",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(minx)) "minx",
+      if (!base::missing(maxx)) "maxx",
+      if (!base::missing(miny)) "miny",
+      if (!base::missing(maxy)) "maxy",
+      if (!base::missing(minz)) "minz",
+      if (!base::missing(maxz)) "maxz",
+      if (!base::missing(niter)) "niter",
+      if (!base::missing(sigma)) "sigma",
+      if (!base::missing(initemp)) "initemp",
+      if (!base::missing(coolexp)) "coolexp",
+      if (!base::missing(start)) "start"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_kk()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_kk(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_kk(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(maxiter)) {
+    maxiter <- 50 * vcount(graph)
+  }
+  if (is.null(kkconst)) {
+    kkconst <- max(vcount(graph), 1)
+  }
+
   # Argument checks
   if (!missing(coords) && !missing(start)) {
     cli::cli_abort(c(
@@ -1952,10 +2579,8 @@ layout_with_kk <- function(
 }
 
 
-#' @rdname layout_with_kk
-#' @param ... Passed to `layout_with_kk()`.
+#' @rdname layout_spec
 #' @export
-#'
 with_kk <- function(...) layout_spec(layout_with_kk, ...)
 
 #' The Kamada-Kawai layout algorithm
@@ -1988,36 +2613,102 @@ layout.kamada.kawai <- function(..., params = list()) {
 #' (<https://lgl.sourceforge.net/>).
 #'
 #' @param graph The input graph
+#' @inheritParams rlang::args_dots_empty
 #' @param maxiter The maximum number of iterations to perform (150).
-#' @param maxdelta The maximum change for a vertex during an iteration (the
-#'   number of vertices).
-#' @param area The area of the surface on which the vertices are placed (square
-#'   of the number of vertices).
+#' @param maxdelta The maximum change for a vertex during an iteration. The
+#'   default `NULL` uses the number of vertices.
+#' @param area The area of the surface on which the vertices are placed. The
+#'   default `NULL` uses the square of the number of vertices.
 #' @param coolexp The cooling exponent of the simulated annealing (1.5).
-#' @param repulserad Cancellation radius for the repulsion (the `area`
-#'   times the number of vertices).
+#' @param repulserad Cancellation radius for the repulsion. The default
+#'   `NULL` uses the `area` times the number of vertices.
 #' @param cellsize The size of the cells for the grid. When calculating the
 #'   repulsion forces between vertices only vertices in the same or neighboring
-#'   grid cells are taken into account (the fourth root of the number of
-#'   `area`.
+#'   grid cells are taken into account. The default `NULL` uses the square
+#'   root of the square root of the `area`.
 #' @param root The ID of the vertex to place at the middle of the layout. The
 #'   default value is -1 which means that a random vertex is selected.
 #' @return A numeric matrix with two columns and as many rows as vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
+#' @seealso [with_lgl()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
 layout_with_lgl <- function(
   graph,
+  ...,
   maxiter = 150,
-  maxdelta = vcount(graph),
-  area = vcount(graph)^2,
+  maxdelta = NULL,
+  area = NULL,
   coolexp = 1.5,
-  repulserad = area * vcount(graph),
-  cellsize = sqrt(sqrt(area)),
+  repulserad = NULL,
+  cellsize = NULL,
   root = NULL
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_lgl, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("m", "ma", "max", "c", "r"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn layout_with_lgl}.")
+    # Pre-3.0.0 signature: layout_with_lgl(graph, maxiter, maxdelta, area, coolexp, repulserad, cellsize, root)
+    .old_signature <- function(maxiter, maxdelta, area, coolexp, repulserad, cellsize, root, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_lgl}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_lgl}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter"),
+        if (!base::missing(maxdelta)) base::c(maxdelta = "maxdelta"),
+        if (!base::missing(area)) base::c(area = "area"),
+        if (!base::missing(coolexp)) base::c(coolexp = "coolexp"),
+        if (!base::missing(repulserad)) base::c(repulserad = "repulserad"),
+        if (!base::missing(cellsize)) base::c(cellsize = "cellsize"),
+        if (!base::missing(root)) base::c(root = "root")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(maxiter)) "maxiter",
+      if (!base::missing(maxdelta)) "maxdelta",
+      if (!base::missing(area)) "area",
+      if (!base::missing(coolexp)) "coolexp",
+      if (!base::missing(repulserad)) "repulserad",
+      if (!base::missing(cellsize)) "cellsize",
+      if (!base::missing(root)) "root"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_lgl()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_lgl(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_lgl(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(graph)
+  if (is.null(maxdelta)) {
+    maxdelta <- vcount(graph)
+  }
+  if (is.null(area)) {
+    area <- vcount(graph)^2
+  }
+  if (is.null(repulserad)) {
+    repulserad <- area * vcount(graph)
+  }
+  if (is.null(cellsize)) {
+    cellsize <- sqrt(sqrt(area))
+  }
+
   if (is.null(root)) {
     root <- -1
   } else {
@@ -2039,8 +2730,7 @@ layout_with_lgl <- function(
 }
 
 
-#' @rdname layout_with_lgl
-#' @param ... Passed to `layout_with_lgl()`.
+#' @rdname layout_spec
 #' @export
 with_lgl <- function(...) layout_spec(layout_with_lgl, ...)
 
@@ -2088,12 +2778,14 @@ layout.lgl <- function(..., params = list()) {
 #'   minus one, but only if the graph is connected; for unconnected graphs, the
 #'   only possible value is 2. This is because `merge_coords()` only works in
 #'   2D.
-#' @param options This is currently ignored, as ARPACK is not used any more for
-#'   solving the eigenproblem
+#' @param options `r lifecycle::badge("deprecated")` This argument is not
+#'   supported from igraph version 1.6.0, as ARPACK is not used any more for
+#'   solving the eigenproblem. Supplying it raises an error.
 #' @return A numeric matrix with `dim` columns.
 #' @author Tamas Nepusz \email{ntamas@@gmail.com} and Gabor Csardi
 #' \email{csardi.gabor@@gmail.com}
-#' @seealso [layout()], [plot.igraph()]
+#' @seealso [layout()], [plot.igraph()]. See [with_mds()] to build a lazy
+#'   layout specification for [add_layout_()].
 #' @references Cox, T. F. and Cox, M. A. A. (2001) *Multidimensional
 #' Scaling*.  Second edition. Chapman and Hall.
 #' @export
@@ -2108,25 +2800,12 @@ layout_with_mds <- function(
   graph,
   dist = NULL,
   dim = 2,
-  options = arpack_defaults()
+  options = deprecated()
 ) {
-  if (is.function(options)) {
-    lifecycle::deprecate_warn(
-      "1.6.0",
-      "layout_with_mds(options = 'must be a list')",
-      details = c(
-        "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
-      )
-    )
-    options <- options()
+  if (lifecycle::is_present(options)) {
+    lifecycle::deprecate_stop("1.6.0", "layout_with_mds(options = )")
   }
 
-  # Argument checks
-  ensure_igraph(graph)
-  dist[] <- as.numeric(dist)
-  dim <- as.numeric(dim)
-
-  # Function call
   layout_mds_impl(
     graph = graph,
     dist = dist,
@@ -2135,8 +2814,7 @@ layout_with_mds <- function(
 }
 
 
-#' @rdname layout_with_mds
-#' @param ... Passed to `layout_with_mds()`.
+#' @rdname layout_spec
 #' @export
 with_mds <- function(...) layout_spec(layout_with_mds, ...)
 
@@ -2169,6 +2847,7 @@ with_mds <- function(...) layout_spec(layout_with_mds, ...)
 #' For more details, see the reference below.
 #'
 #' @param graph The input graph.
+#' @inheritParams rlang::args_dots_empty
 #' @param layers A numeric vector of the layer indices of the vertices.
 #'   Layers are numbered from one.
 #'   Default: `NULL`, igraph calculates the layers automatically.
@@ -2206,6 +2885,8 @@ with_mds <- function(...) layout_spec(layout_with_mds, ...)
 #'     }
 #'   }
 #' @author Tamas Nepusz \email{ntamas@@gmail.com}
+#' @seealso [with_sugiyama()] to build a lazy layout specification for
+#'   [add_layout_()].
 #' @references K. Sugiyama, S. Tagawa and M. Toda, "Methods for Visual
 #' Understanding of Hierarchical Systems". IEEE Transactions on Systems, Man
 #' and Cybernetics 11(2):109-125, 1981.
@@ -2355,6 +3036,7 @@ with_mds <- function(...) layout_spec(layout_with_mds, ...)
 #'
 layout_with_sugiyama <- function(
   graph,
+  ...,
   layers = NULL,
   hgap = 1,
   vgap = 1,
@@ -2362,6 +3044,51 @@ layout_with_sugiyama <- function(
   weights = NULL,
   attributes = c("default", "all", "none")
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_sugiyama, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: layout_with_sugiyama(graph, layers, hgap, vgap, maxiter, weights, attributes)
+    .old_signature <- function(layers, hgap, vgap, maxiter, weights, attributes, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_sugiyama}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_sugiyama}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(layers)) base::c(layers = "layers"),
+        if (!base::missing(hgap)) base::c(hgap = "hgap"),
+        if (!base::missing(vgap)) base::c(vgap = "vgap"),
+        if (!base::missing(maxiter)) base::c(maxiter = "maxiter"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(attributes)) base::c(attributes = "attributes")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(layers)) "layers",
+      if (!base::missing(hgap)) "hgap",
+      if (!base::missing(vgap)) "vgap",
+      if (!base::missing(maxiter)) "maxiter",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(attributes)) "attributes"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_sugiyama()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_sugiyama(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_sugiyama(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   attributes <- igraph_match_arg(attributes)
 
   res <- layout_sugiyama_impl(
@@ -2474,8 +3201,7 @@ layout_with_sugiyama <- function(
 }
 
 
-#' @rdname layout_with_sugiyama
-#' @param ... Passed to `layout_with_sugiyama()`.
+#' @rdname layout_spec
 #' @export
 with_sugiyama <- function(...) layout_spec(layout_with_sugiyama, ...)
 
@@ -2508,9 +3234,11 @@ with_sugiyama <- function(...) layout_spec(layout_with_sugiyama, ...)
 #' @param layouts A list of two-column matrices.
 #' @param method Character constant giving the method to use. Right now only
 #'   `dla` is implemented.
-#' @param layout A function object, the layout function to use.
-#' @param \dots Additional arguments to pass to the `layout` layout
-#'   function.
+#' @param layout A function object, the layout function to use. The default
+#'   `NULL` uses `layout_with_kk`.
+#' @param \dots For `layout_components()`, additional arguments to pass to
+#'   the `layout` layout function. For `merge_coords()`, these dots must be
+#'   empty.
 #' @return A matrix with two columns and as many lines as the total number of
 #'   vertices in the graphs.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -2530,7 +3258,47 @@ with_sugiyama <- function(...) layout_spec(layout_with_sugiyama, ...)
 #' lay <- merge_coords(graphs, layouts)
 #' g <- disjoint_union(graphs)
 #' plot(g, layout = lay, vertex.size = 3, labels = NA, edge.color = "black")
-merge_coords <- function(graphs, layouts, method = "dla") {
+merge_coords <- function(
+  graphs,
+  layouts,
+  ...,
+  method = "dla"
+) {
+  # BEGIN GENERATED ARG_HANDLE: merge_coords, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: merge_coords(graphs, layouts, method)
+    .old_signature <- function(method, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn merge_coords}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn merge_coords}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(method)) base::c(method = "method")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(method)) "method"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `merge_coords()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  merge_coords(", base::paste(base::c("graphs", "layouts", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    merge_coords(", base::paste(base::c("graphs", "layouts", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   lapply(graphs, ensure_igraph)
   if (method != "dla") {
     cli::cli_abort("{.arg method} must be {.str dla}, not {.str {method}}.")
@@ -2553,6 +3321,7 @@ merge_coords <- function(graphs, layouts, method = "dla") {
 #' coordinate separately to fit into the given limits.
 #'
 #' @param layout A matrix with two or three columns, the layout to normalize.
+#' @inheritParams rlang::args_dots_empty
 #' @param xmin,xmax The limits for the first coordinate, if one of them or both
 #'   are `NULL` then no normalization is performed along this direction.
 #' @param ymin,ymax The limits for the second coordinate, if one of them or
@@ -2567,6 +3336,7 @@ merge_coords <- function(graphs, layouts, method = "dla") {
 #' @keywords graphs
 norm_coords <- function(
   layout,
+  ...,
   xmin = -1,
   xmax = 1,
   ymin = -1,
@@ -2574,6 +3344,53 @@ norm_coords <- function(
   zmin = -1,
   zmax = 1
 ) {
+  # BEGIN GENERATED ARG_HANDLE: norm_coords, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("x", "xm", "y", "ym", "z", "zm"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn norm_coords}.")
+    # Pre-3.0.0 signature: norm_coords(layout, xmin, xmax, ymin, ymax, zmin, zmax)
+    .old_signature <- function(xmin, xmax, ymin, ymax, zmin, zmax, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn norm_coords}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn norm_coords}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(xmin)) base::c(xmin = "xmin"),
+        if (!base::missing(xmax)) base::c(xmax = "xmax"),
+        if (!base::missing(ymin)) base::c(ymin = "ymin"),
+        if (!base::missing(ymax)) base::c(ymax = "ymax"),
+        if (!base::missing(zmin)) base::c(zmin = "zmin"),
+        if (!base::missing(zmax)) base::c(zmax = "zmax")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(xmin)) "xmin",
+      if (!base::missing(xmax)) "xmax",
+      if (!base::missing(ymin)) "ymin",
+      if (!base::missing(ymax)) "ymax",
+      if (!base::missing(zmin)) "zmin",
+      if (!base::missing(zmax)) "zmax"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `norm_coords()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  norm_coords(", base::paste(base::c("layout", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    norm_coords(", base::paste(base::c("layout", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   if (!is.matrix(layout)) {
     cli::cli_abort(
       "{.arg layout} must be a matrix, not {.obj_type_friendly {layout}}."
@@ -2620,8 +3437,12 @@ norm_coords <- function(
 #' @rdname merge_coords
 #' @param graph The input graph.
 #' @export
-layout_components <- function(graph, layout = layout_with_kk, ...) {
+layout_components <- function(graph, layout = NULL, ...) {
   ensure_igraph(graph)
+
+  if (is.null(layout)) {
+    layout <- layout_with_kk
+  }
 
   V(graph)$id <- seq(vcount(graph))
   gl <- decompose(graph)
@@ -2813,12 +3634,14 @@ layout.drl <- function(
 #' @aliases drl_defaults igraph.drl.coarsen
 #' @aliases igraph.drl.coarsest igraph.drl.default igraph.drl.final igraph.drl.refine
 #' @param graph The input graph, in can be directed or undirected.
+#' @inheritParams rlang::args_dots_empty
 #' @param use.seed Logical, whether to use the coordinates given in the
 #'   `seed` argument as a starting point.
 #' @param seed A matrix with two columns, the starting coordinates for the
-#'   vertices is `use.seed` is `TRUE`. It is ignored otherwise.
+#'   vertices is `use.seed` is `TRUE`. It is ignored otherwise. The default
+#'   `NULL` draws uniformly random starting coordinates.
 #' @param options Options for the layout generator, a named list. See details
-#'   below.
+#'   below. The default `NULL` uses `drl_defaults$default`.
 #' @param weights The weights of the edges. It must be a positive numeric vector,
 #'   `NULL` or `NA`. If it is `NULL` and the input graph has a
 #'   \sQuote{weight} edge attribute, then that attribute will be used. If
@@ -2834,7 +3657,8 @@ layout.drl <- function(
 #' @author Shawn Martin (<https://www.cs.otago.ac.nz/homepages/smartin/>)
 #' and Gabor Csardi \email{csardi.gabor@@gmail.com} for the R/igraph interface
 #' and the three dimensional version.
-#' @seealso [layout()] for other layout generators.
+#' @seealso [layout()] for other layout generators. See [with_drl()] to
+#'   build a lazy layout specification for [add_layout_()].
 #' @references See the following technical report: Martin, S., Brown, W.M.,
 #' Klavans, R., Boyack, K.W., DrL: Distributed Recursive (Graph) Layout. SAND
 #' Reports, 2008. 2936: p. 1-10.
@@ -2850,13 +3674,64 @@ layout.drl <- function(
 #'
 layout_with_drl <- function(
   graph,
+  ...,
   use.seed = FALSE,
-  seed = matrix(runif(vcount(graph) * 2), ncol = 2),
-  options = drl_defaults$default,
+  seed = NULL,
+  options = NULL,
   weights = NULL,
   dim = c(2, 3)
 ) {
+  # BEGIN GENERATED ARG_HANDLE: layout_with_drl, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: layout_with_drl(graph, use.seed, seed, options, weights, dim)
+    .old_signature <- function(use.seed, seed, options, weights, dim, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn layout_with_drl}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn layout_with_drl}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(use.seed)) base::c(use.seed = "use.seed"),
+        if (!base::missing(seed)) base::c(seed = "seed"),
+        if (!base::missing(options)) base::c(options = "options"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(dim)) base::c(dim = "dim")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(use.seed)) "use.seed",
+      if (!base::missing(seed)) "seed",
+      if (!base::missing(options)) "options",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(dim)) "dim"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `layout_with_drl()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  layout_with_drl(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    layout_with_drl(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   ensure_igraph(graph)
+
+  if (is.null(seed)) {
+    seed <- matrix(runif(vcount(graph) * 2), ncol = 2)
+  }
+  if (is.null(options)) {
+    options <- drl_defaults$default
+  }
 
   dim <- igraph_match_arg(dim)
 
@@ -2898,9 +3773,7 @@ layout_with_drl <- function(
 }
 
 
-#' @rdname layout_with_drl
-#' @param ... Passed to `layout_with_drl()`.
-#' @family layout_drl
+#' @rdname layout_spec
 #' @export
 with_drl <- function(...) layout_spec(layout_with_drl, ...)
 

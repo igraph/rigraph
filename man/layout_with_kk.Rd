@@ -2,16 +2,16 @@
 % Please edit documentation in R/layout.R
 \name{layout_with_kk}
 \alias{layout_with_kk}
-\alias{with_kk}
 \title{The Kamada-Kawai layout algorithm}
 \usage{
 layout_with_kk(
   graph,
+  ...,
   coords = NULL,
   dim = c(2, 3),
-  maxiter = 50 * vcount(graph),
+  maxiter = NULL,
   epsilon = 0,
-  kkconst = max(vcount(graph), 1),
+  kkconst = NULL,
   weights = NULL,
   minx = NULL,
   maxx = NULL,
@@ -25,11 +25,11 @@ layout_with_kk(
   coolexp = deprecated(),
   start = deprecated()
 )
-
-with_kk(...)
 }
 \arguments{
 \item{graph}{The input graph. Edge directions are ignored.}
+
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{coords}{Starting coordinates in a two or three column matrix,
 depending on the \code{dim} argument.
@@ -40,7 +40,8 @@ dimensional layouts are places on a plane, three dimensional ones in the 3d
 space.}
 
 \item{maxiter}{The maximum number of iterations to perform. The algorithm
-might terminate earlier, see the \code{epsilon} argument.}
+might terminate earlier, see the \code{epsilon} argument. The default \code{NULL}
+uses \code{50 * vcount(graph)}.}
 
 \item{epsilon}{Numeric scalar, the algorithm terminates, if the maximal
 delta is less than this. (See the reference below for what delta means.) If
@@ -48,7 +49,7 @@ you set this to zero, then the function always performs \code{maxiter}
 iterations.}
 
 \item{kkconst}{Numeric scalar, the Kamada-Kawai vertex attraction constant.
-Typical (and default) value is the number of vertices.}
+The default \code{NULL} uses the number of vertices.}
 
 \item{weights}{Edge weights, larger values will result in longer edges.
 Note that this is the opposite of \code{\link[=layout_with_fr]{layout_with_fr()}}, which produces
@@ -77,8 +78,6 @@ Default: \code{NULL}.}
 arguments are not supported from igraph version 0.8.0 and are ignored (with a warning).}
 
 \item{start}{Deprecated synonym for \code{coords}, for compatibility.}
-
-\item{...}{Passed to \code{layout_with_kk()}.}
 }
 \value{
 A numeric matrix with two (dim=2) or three (dim=3) columns, and as
@@ -112,7 +111,8 @@ Undirected Graphs. \emph{Information Processing Letters}, 31/1, 7--15, 1989.
 }
 \seealso{
 \code{\link[=layout_with_drl]{layout_with_drl()}}, \code{\link[=plot.igraph]{plot.igraph()}},
-\code{\link[=tkplot]{tkplot()}}
+\code{\link[=tkplot]{tkplot()}}. See \code{\link[=with_kk]{with_kk()}} to build a lazy layout specification for
+\code{\link[=add_layout_]{add_layout_()}}.
 
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},

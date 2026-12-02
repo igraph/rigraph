@@ -258,10 +258,12 @@ blockGraphs <- function(blocks, graph) {
 #'   them. By default all cohesive blocks are marked, except the one
 #'   corresponding to the all vertices.
 #' @param layout The layout of a plot, it is simply passed on to
-#'   `plot.igraph()`, see the possible formats there. By default the
-#'   Reingold-Tilford layout generator is used.
+#'   `plot.igraph()`, see the possible formats there. The default `NULL` uses
+#'   the Reingold-Tilford layout generator.
 #' @param \dots Additional arguments. `plot_hierarchy()` and [plot()] pass
 #'   them to `plot.igraph()`.  [print()] and [summary()] ignore them.
+#'   `cohesive_blocks()` and `export_pajek()` do not accept extra arguments;
+#'   these dots must be empty for them.
 #' @return `cohesive_blocks()` returns a `cohesiveBlocks` object.
 #'
 #'   `blocks()` returns a list of numeric vectors, containing vertex IDs.
@@ -350,7 +352,46 @@ blockGraphs <- function(blocks, graph) {
 #'   mark.border = 1, colbar = c(NA, NA, "cyan", "orange")
 #' )
 #'
-cohesive_blocks <- function(graph, labels = TRUE) {
+cohesive_blocks <- function(
+  graph,
+  ...,
+  labels = TRUE
+) {
+  # BEGIN GENERATED ARG_HANDLE: cohesive_blocks, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: cohesive_blocks(graph, labels)
+    .old_signature <- function(labels, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cohesive_blocks}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn cohesive_blocks}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(labels)) base::c(labels = "labels")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(labels)) "labels"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `cohesive_blocks()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  cohesive_blocks(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    cohesive_blocks(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_igraph(graph)
 
@@ -362,12 +403,7 @@ cohesive_blocks <- function(graph, labels = TRUE) {
     res$labels <- V(graph)$name
   }
   if (igraph_opt("return.vs.es")) {
-    res$blocks <- lapply(
-      res$blocks,
-      unsafe_create_vs,
-      graph = graph,
-      verts = V(graph)
-    )
+    res$blocks <- create_vs_list(graph, res$blocks)
   }
 
   res$vcount <- vcount(graph)
@@ -511,9 +547,13 @@ plot.cohesiveBlocks <- function(
 #' @importFrom graphics plot
 plot_hierarchy <- function(
   blocks,
-  layout = layout_as_tree(hierarchy(blocks), root = 1),
+  layout = NULL,
   ...
 ) {
+  if (is.null(layout)) {
+    layout <- layout_as_tree(hierarchy(blocks), root = 1)
+  }
+
   plot(hierarchy(blocks), layout = layout, ...)
 }
 
@@ -589,7 +629,48 @@ exportPajek.cohesiveblocks.nopf <- function(blocks, graph, file) {
 
 #' @rdname cohesive_blocks
 #' @export
-export_pajek <- function(blocks, graph, file, project.file = TRUE) {
+export_pajek <- function(
+  blocks,
+  graph,
+  file,
+  ...,
+  project.file = TRUE
+) {
+  # BEGIN GENERATED ARG_HANDLE: export_pajek, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: export_pajek(blocks, graph, file, project.file)
+    .old_signature <- function(project.file, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn export_pajek}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn export_pajek}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(project.file)) base::c(project.file = "project.file")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(project.file)) "project.file"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `export_pajek()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  export_pajek(", base::paste(base::c("blocks", "graph", "file", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    export_pajek(", base::paste(base::c("blocks", "graph", "file", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   if (!project.file && (!is.character(file) || !nzchar(file))) {
     cli::cli_abort(
       "{.arg file} must be a filename (without extension) when writing
