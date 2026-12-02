@@ -1,12 +1,3 @@
-# isomorphism functions rename `method` to `algorithm`
-
-    Code
-      isomorphic(g1, g2, algorithm = "vf2", method = "bliss")
-    Condition
-      Error in `isomorphic()`:
-      ! Argument `algorithm` of `isomorphic()` was supplied more than once.
-      i It was also supplied via its legacy name `method`.
-
 # permute() validates the permutation
 
     Code
@@ -68,4 +59,13 @@
       Error in `permute()`:
       ! `permutation` must not contain duplicate values.
       i Found 1 and 2 more than once.
+
+# isomorphism functions rename `method` to `algorithm`
+
+    Code
+      isomorphic(g1, g2, algorithm = "vf2", method = "bliss")
+    Condition
+      Error in `isomorphic()`:
+      ! Argument `algorithm` of `isomorphic()` was supplied more than once.
+      i It was also supplied via its legacy name `method`.
 
