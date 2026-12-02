@@ -216,11 +216,13 @@ removal() { # <desc> <commit or empty>
     ! rewinds "$tip" || return 1
     [[ ! $tip_engine =~ -g([0-9a-f]+)$ ]] || sha=${BASH_REMATCH[1]}
   fi
-  mapfile -t order < <(awk -F"$US" '$1 == "B" { print $3 }' <<<"$lay_base")
+  # Blocks are keyed by description and occurrence, `<desc>#<k>`, because a
+  # file may hold several blocks of one description, kept in order.
+  mapfile -t order < <(awk -F"$US" '$1 == "B" { print $3 "#" (++seen[$3]) }' <<<"$lay_base")
   while IFS=$US read -r k n t; do
-    [ -n "${at[$t]+x}" ] || at[$t]=$n
-  done < <(grep "^B$US" <<<"$lay_tip" || true)
-  for i in "${!order[@]}"; do [ "${order[i]}" != "$d" ] || { found=1; break; }; done
+    at[$t]=$n
+  done < <(awk -F"$US" -v OFS="$US" '$1 == "B" { print $1, $2, $3 "#" (++seen[$3]) }' <<<"$lay_tip")
+  for i in "${!order[@]}"; do [ "${order[i]%#*}" != "$d" ] || { found=1; break; }; done
   [ -n "$found" ] || return 1
   for ((j = i - 1; j >= 0; j--)); do
     [ -z "${at[${order[j]}]+x}" ] || { lo=${at[${order[j]}]}; break; }

@@ -42,11 +42,13 @@
 #      landing: from the rc twins of its vendor commits above the series' base,
 #      onto `main`, leaving out the tooling syncs and ports `main` has, and each
 #      commit naming its series commit. It shows what `series_review_hidden`
-#      leaves: the interface's R half and the hand-written build files, but not
-#      its C half, the registration, the source and dependency lists or `man/`.
+#      leaves: the interface's R half, `man/` and the hand-written build files,
+#      but not its C half, the registration or the source and dependency lists.
 #      It writes a local branch, pushes only with --push and to --review-remote,
 #      and refuses a series that lacks a change of `main`'s and a commit among
-#      its vendor commits that is not `main`'s.
+#      its vendor commits that is not `main`'s. --base stands it on the older
+#      `main` the series has ported, and refuses one the series does not carry,
+#      one below a commit it ported, and one not on `main`.
 #
 # Usage:
 #   scripts/series-land-test.sh
@@ -601,9 +603,11 @@ is "and so is the R code the flavor renames" "$(git show "$REV:R/package.R")" 'p
 is "the generated interface's R half is shown" "$(git show "$REV:R/aaa-auto.R")" 'b2b2_impl <- function() NULL'
 is "and so are the build files written by hand" \
   "$(git show "$REV:src/Makevars.in" "$REV:src/vendor/config.h")" "$(printf 'PKG_CPPFLAGS = -DA1A1\n#define HAVE_A1A1 1')"
-is "but not its C half, the registration, the source and dependency lists or man/" \
+is "but not its C half, the registration or the source and dependency lists" \
   "$(git ls-tree -r --name-only "$REV" -- src/rinterface.c src/cpp11.cpp R/cpp11.R src/sources-glue-c.mk \
-    src/sources-glue-cpp.mk src/glue.dd man)" ""
+    src/sources-glue-cpp.mk src/glue.dd)" ""
+is "man/ is shown, the rendered documentation being what a reviewer needs" \
+  "$(git show "$REV:man/a1a1.Rd")" "the help page roxygen writes for a1a1"
 is "nothing above green is" "$(git show "$REV:R/foo.R")" 'foo <- function() 3'
 is "what main has is main's" "$(git show "$REV:R/bar.R")" 'bar <- function() 1'
 is "each commit is titled by its upstream commit" \
@@ -636,7 +640,7 @@ is "everything else is the series' green without its flavor, but for what is gen
   "$(git diff --name-only "$REV" origin/v3.0-y-rc-dev~1 -- . ':(exclude)src/vendor/cigraph' \
     ':(exclude)src/vendor/igraph_version.h' ':(exclude)DESCRIPTION' ':(exclude)NEWS.md' ':(exclude).github/workflows' |
     tr '\n' ' ')" \
-  "R/cpp11.R man/a1a1.Rd src/cpp11.cpp src/glue.dd src/rinterface.c src/sources-glue-c.mk src/sources-glue-cpp.mk "
+  "R/cpp11.R src/cpp11.cpp src/glue.dd src/rinterface.c src/sources-glue-c.mk src/sources-glue-cpp.mk "
 
 # Where the configuration does not name what a review hides, the Makevars are
 # hidden with the strand.
@@ -658,6 +662,25 @@ is "a series that lacks a change of main's is refused" "$st" 1
 has "naming the path" "$out" "  R/foo.R"
 hasnt "but not the version" "$out" "  DESCRIPTION"
 hasnt "nor NEWS.md" "$out" "  NEWS.md"
+has "and names --base for the main it has ported" "$out" "or name the main commit it has ported with --base"
+out=$(scripts/series-land.sh v3.0-y --review --series --base "$M9" --suffix -older 2>&1) && st=0 || st=$?
+[ -z "${KEEP:-}" ] || echo "$out"
+is "it is reviewed on the older main it has ported, named with --base" "$st" 0
+has "which it says" "$out" "the base is the main v3.0-y-green has ported; main $(git rev-parse --short HEAD) has 1 commit(s) above it"
+is "the same review as on that main" "$(git rev-parse -q --verify v3.0-y-land-review-older)" "$REV"
+out=$(scripts/series-land.sh v3.0-y --review --series --base "$M" --suffix -older 2>&1) && st=0 || st=$?
+[ -z "${KEEP:-}" ] || echo "$out"
+is "a base below a commit the series ported is refused" "$st" 1
+has "naming the port" "$out" "fix: Another R-side fix on main (#14) stands among the vendor commits"
+MAIN=$(git rev-parse --short HEAD)
+out=$(scripts/series-land.sh v3.0-y --review --series --base "$MAIN" --suffix -older 2>&1) && st=0 || st=$?
+[ -z "${KEEP:-}" ] || echo "$out"
+is "so is a base with a change the series lacks" "$st" 1
+has "naming the path" "$out" "  R/foo.R"
+has "and the base" "$out" "--base $MAIN is not the main v3.0-y-green has ported"
+out=$(scripts/series-land.sh v3.0-y --review --series --base v3.0-y-land-review --suffix -older 2>&1) && st=0 || st=$?
+is "and a base not on main" "$st" 1
+has "which it says" "$out" "--base v3.0-y-land-review is not on main"
 git reset -q --hard "$M9"
 echo 'glue 1, on main' > src/glue.cpp
 commit 'fix: Glue main changed since the series took it (#15)'
