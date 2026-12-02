@@ -630,11 +630,14 @@ render_arg_handle <- function(entry) {
   # The detected call shows each recovered argument the way it was passed, under
   # the old signature: by its old name if it was positional, and by the tag the
   # caller wrote (`algo = `, `alg = `) if it was named. The tags are matched to
-  # the old formals as R does, exactly first, then by unique prefix.
+  # the old formals as R does, exactly first, then by unique prefix. A tag with
+  # an empty value (`weight = ,`) passes nothing: R fills that formal from a
+  # later positional value, so it is not a tag of the argument.
   old_vector <- render_vector(quote_items(old))
   detected_lines <- c(
-    "    .arg_tags <- base::as.character(base::names(base::substitute(...())))",
-    "    .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]",
+    "    .arg_dots <- base::substitute(...())",
+    "    .arg_tags <- base::as.character(base::names(.arg_dots))",
+    "    .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]",
     paste0(
       "    .arg_tag_of <- .arg_tags[base::match(.arg_recovered, ",
       old_vector,

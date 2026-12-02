@@ -755,8 +755,9 @@ layout_as_bipartite <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("hgap", "vgap", "maxiter")[base::pmatch(.arg_tags, base::c("hgap", "vgap", "maxiter"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -894,8 +895,9 @@ layout_as_star <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("center", "order")[base::pmatch(.arg_tags, base::c("center", "order"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -1037,8 +1039,9 @@ layout_as_tree <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("root", "circular", "rootlevel", "mode", "flip.y")[base::pmatch(.arg_tags, base::c("root", "circular", "rootlevel", "mode", "flip.y"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -1363,8 +1366,9 @@ layout_on_grid <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("width", "height", "dim")[base::pmatch(.arg_tags, base::c("width", "height", "dim"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -1506,8 +1510,9 @@ layout_randomly <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("dim")[base::pmatch(.arg_tags, base::c("dim"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -1728,8 +1733,9 @@ layout_with_dh <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "maxiter", "fineiter", "cool.fact", "weight.node.dist", "weight.border", "weight.edge.lengths", "weight.edge.crossings", "weight.node.edge.dist")[base::pmatch(.arg_tags, base::c("coords", "maxiter", "fineiter", "cool.fact", "weight.node.dist", "weight.border", "weight.edge.lengths", "weight.edge.crossings", "weight.node.edge.dist"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -1948,8 +1954,9 @@ layout_with_fr <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "dim", "niter", "start.temp", "grid", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "coolexp", "maxdelta", "area", "repulserad", "maxiter")[base::pmatch(.arg_tags, base::c("coords", "dim", "niter", "start.temp", "grid", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "coolexp", "maxdelta", "area", "repulserad", "maxiter"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -2168,8 +2175,9 @@ layout_with_gem <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "maxiter", "temp.max", "temp.min", "temp.init")[base::pmatch(.arg_tags, base::c("coords", "maxiter", "temp.max", "temp.min", "temp.init"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -2311,8 +2319,9 @@ layout_with_graphopt <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("start", "niter", "charge", "mass", "spring.length", "spring.constant", "max.sa.movement")[base::pmatch(.arg_tags, base::c("start", "niter", "charge", "mass", "spring.length", "spring.constant", "max.sa.movement"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -2500,8 +2509,9 @@ layout_with_kk <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "dim", "maxiter", "epsilon", "kkconst", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "niter", "sigma", "initemp", "coolexp", "start")[base::pmatch(.arg_tags, base::c("coords", "dim", "maxiter", "epsilon", "kkconst", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "niter", "sigma", "initemp", "coolexp", "start"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -2723,8 +2733,9 @@ layout_with_lgl <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("maxiter", "maxdelta", "area", "coolexp", "repulserad", "cellsize", "root")[base::pmatch(.arg_tags, base::c("maxiter", "maxdelta", "area", "coolexp", "repulserad", "cellsize", "root"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -3121,8 +3132,9 @@ layout_with_sugiyama <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("layers", "hgap", "vgap", "maxiter", "weights", "attributes")[base::pmatch(.arg_tags, base::c("layers", "hgap", "vgap", "maxiter", "weights", "attributes"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -3335,8 +3347,9 @@ merge_coords <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("method")[base::pmatch(.arg_tags, base::c("method"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -3431,8 +3444,9 @@ norm_coords <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("xmin", "xmax", "ymin", "ymax", "zmin", "zmax")[base::pmatch(.arg_tags, base::c("xmin", "xmax", "ymin", "ymax", "zmin", "zmax"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
@@ -3768,8 +3782,9 @@ layout_with_drl <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
-      .arg_tags <- base::as.character(base::names(base::substitute(...())))
-      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
       .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("use.seed", "seed", "options", "weights", "dim")[base::pmatch(.arg_tags, base::c("use.seed", "seed", "options", "weights", "dim"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(

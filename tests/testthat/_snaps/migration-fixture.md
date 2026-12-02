@@ -149,6 +149,58 @@
       [1] FALSE
       
 
+---
+
+    Code
+      migration_fixture("g", 5, weight = , 1:3)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight)
+      i Use instead: migration_fixture(graph, n, weights = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "out"
+      
+      $directed
+      [1] FALSE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, kind = , "in", weight = 1)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight = , kind)
+      i Use instead: migration_fixture(graph, n, weights = , type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] FALSE
+      
+
 # a slot past the last recoverable one is surplus, empty or not
 
     Code
@@ -346,6 +398,110 @@
       
       $directed
       [1] TRUE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, "in", weight = 1:3)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight = , kind)
+      i Use instead: migration_fixture(graph, n, weights = , type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] FALSE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, dir = TRUE, kind = "in", 1:3)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight, kind = , dir = )
+      i Use instead: migration_fixture(graph, n, weights = , type = , directed = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] TRUE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, 1:3, kin = "in", directed = TRUE)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight, kin = )
+      i Use instead: migration_fixture(graph, n, weights = , type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] TRUE
+      
+
+---
+
+    Code
+      wrapper(kin = "in")
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, kin = )
+      i Use instead: migration_fixture(graph, n, type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      NULL
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] FALSE
       
 
 # error message snapshots

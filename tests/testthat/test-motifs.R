@@ -322,3 +322,9 @@ test_that("sample_motifs() covers cut.prob and sample.size", {
   })
   expect_identical(res_legacy, res)
 })
+
+test_that("count_motifs() and sample_motifs() check the length of cut.prob", {
+  g <- make_ring(5)
+  expect_snapshot(count_motifs(g, 3, cut.prob = c(0, 0)), error = TRUE)
+  expect_snapshot(sample_motifs(g, 3, cut.prob = c(0, 0)), error = TRUE)
+})
