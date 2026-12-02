@@ -4,8 +4,8 @@
 #
 # The claim the script makes is that a fix written on the landing commit that
 # introduced a defect ends up in that commit and in every commit above it,
-# and nowhere else, with the landing's shape and dates kept. Twelve things are
-# checked.
+# and nowhere else, with the landing's shape and dates kept. Thirteen things
+# are checked.
 #
 #   1. The commits below the lowest target keep their SHAs, and the landing
 #      keeps its length and its subjects.
@@ -29,6 +29,8 @@
 #  11. A replay that ends without a fold is not done: status 3, the fix named.
 #  12. A fix that conflicts at its target is folded once, by --continue, and the
 #      check says it was resolved by hand.
+#  13. The fold step runs under the bash that runs the fold, not under the
+#      shebang of its copy, which on macOS names bash 3.2.
 #
 # Usage:
 #   scripts/series-fold-test.sh
@@ -241,10 +243,11 @@ is "the tip carries both" "$(git show HEAD:R/f.R) $(git show HEAD:src/glue.cpp |
 is "and the git dir keeps nothing of the fold" "$(cd "$(git rev-parse --absolute-git-dir)" && ls -d series-fold* 2>/dev/null)" ""
 
 echo "=== 10. a fold step that fails is run again by --continue"
-# The --exec takes the copy's execute bit away after every commit, so the second
-# fold step fails to start, as one would where the script was missing.
+# The --exec deletes the copy after every commit, so the second fold step fails
+# to start, as one would where the script was missing. A permission bit would
+# not do: the step runs the copy with bash, which root reads whatever its mode.
 # shellcheck disable=SC2016  # the rebase's shell expands it, at every exec
-sabotage='chmod -x "$(git rev-parse --absolute-git-dir)/series-fold.sh"'
+sabotage='rm -f "$(git rev-parse --absolute-git-dir)/series-fold.sh"'
 copy=$(git rev-parse --absolute-git-dir)/series-fold.sh
 git checkout -q --detach "$landing"
 set +e
@@ -259,7 +262,7 @@ st=$?
 set -e
 is "--continue runs the step again, which fails again" "$st" 1
 hasnt "and is still not done" "$(cat "$SCRATCH/out")" "done at"
-chmod +x "$copy"
+cp "$HERE/series-fold.sh" "$copy"
 "$HERE/series-fold.sh" --continue > "$SCRATCH/out" 2>&1 || { no "--continue finishes once the step can run"; cat "$SCRATCH/out"; }
 has "and is done then" "$(cat "$SCRATCH/out")" "done at"
 is "with both fixes folded" "$(git show HEAD~3:src/glue.cpp | sed -n 2p) $(git show HEAD~1:R/f.R)" "two (fixed) f <- function() 2"
@@ -269,7 +272,7 @@ git checkout -q --detach "$landing"
 set +e
 "$HERE/series-fold.sh" "$landing" --fold "$(v 2)=$fix2" --fold "$(v 4)=$fix4" --exec "$sabotage" > /dev/null 2>&1
 GIT_SEQUENCE_EDITOR="sed -i '/--apply/d'" git rebase --edit-todo
-chmod +x "$copy"
+cp "$HERE/series-fold.sh" "$copy"
 "$HERE/series-fold.sh" --continue > "$SCRATCH/out" 2>&1
 st=$?
 set -e
@@ -302,6 +305,17 @@ has "naming the fold resolved by hand" "$(cat "$SCRATCH/out")" "$(git rev-parse 
 is "the resolution is carried to the tip" "$(git show HEAD:src/glue.cpp | sed -n 2p)" "two (fixed, v4)"
 is "the note is added once" "$(git log -1 --format=%B HEAD~1 | grep -c '^Folded: ')" 1
 is "the landing keeps its length" "$(git rev-list --count "$main..HEAD")" 5
+
+echo "=== 13. the fold step runs under the bash that runs the fold"
+# macOS's /bin/bash is 3.2 and cannot run the script, which is then started
+# with a newer bash: the copy in the git dir must run under that bash, not
+# under its shebang. A copy whose shebang names no interpreter stands in for it.
+sed '1s|.*|#!/nonexistent/bash|' "$HERE/series-fold.sh" > "$SCRATCH/series-fold.sh"
+git checkout -q --detach "$landing"
+"$BASH" "$SCRATCH/series-fold.sh" "$landing" --fold "$(v 2)=$fix2" > "$SCRATCH/out" 2>&1 ||
+  { no "a fold started with bash, whatever the shebang, finishes"; cat "$SCRATCH/out"; }
+has "and is done" "$(cat "$SCRATCH/out")" "done at"
+is "with the fix folded" "$(git show HEAD~3:src/glue.cpp | sed -n 2p)" "two (fixed)"
 
 echo
 echo "$pass passed, $fail failed"
