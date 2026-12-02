@@ -31,7 +31,7 @@ removed.}
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{edge_attr_combine}{Specifies what to do with edge attributes, if
-\code{remove.multiple=TRUE}. In this case many edges might be mapped to a
+\code{remove_multiple = TRUE}. In this case many edges might be mapped to a
 single one in the new graph, and their attributes are combined. Please see
 \code{\link[=attribute.combination]{attribute.combination()}} for details on this. The default \code{NULL} uses
 the \code{edge_attr_combine} igraph option.}
