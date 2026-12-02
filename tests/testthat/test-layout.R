@@ -229,6 +229,16 @@ test_that("layout_with_kk() deprecated arguments", {
   })
 })
 
+test_that("layout_with_kk(start = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  coords <- layout_in_circle(g)
+  lifecycle::expect_deprecated(
+    l_legacy <- layout_with_kk(g, start = coords)
+  )
+  expect_identical(l_legacy, layout_with_kk(g, coords = coords))
+})
+
 test_that("layout_with_sugiyama() does not demote matrices to vectors in res$layout.dummy", {
   ex <- graph_from_literal(A -+ B:C, B -+ C:D)
   layex <- layout_with_sugiyama(ex, layers = NULL)
