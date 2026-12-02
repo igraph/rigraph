@@ -354,7 +354,9 @@ create_vs_list <- function(graph, idx_list) {
   .Call(
     Rx_igraph_vs_list,
     idx_list,
-    if (is_named(graph)) vertex_attr(graph)$name else NULL,
+    # `Rx_igraph_vs_list` takes character names only; numeric or factor names
+    # would otherwise be dropped. `names<-` coerces the same way.
+    if (is_named(graph)) as.character(vertex_attr(graph)[["name"]]) else NULL,
     attr(verts, "env"),
     attr(verts, "graph")
   )
