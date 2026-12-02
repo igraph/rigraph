@@ -920,11 +920,16 @@ sample_pa <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("out.dist", "out.seq", "out.pref", "zero.appeal", "directed", "algorithm", "start.graph")[base::pmatch(.arg_tags, base::c("out.dist", "out.seq", "out.pref", "zero.appeal", "directed", "algorithm", "start.graph"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_pa()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_pa(", base::paste(base::c("n", "power", "m", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_pa(", base::paste(base::c("n", "power", "m", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_pa(", base::paste(base::c("n", "power", "m", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1068,11 +1073,16 @@ pa <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("out.dist", "out.seq", "out.pref", "zero.appeal", "directed", "algorithm", "start.graph")[base::pmatch(.arg_tags, base::c("out.dist", "out.seq", "out.pref", "zero.appeal", "directed", "algorithm", "start.graph"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `pa()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  pa(", base::paste(base::c("n", "power", "m", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  pa(", base::paste(base::c("n", "power", "m", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    pa(", base::paste(base::c("n", "power", "m", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1166,11 +1176,16 @@ sample_gnp <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_gnp()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_gnp(", base::paste(base::c("n", "p", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_gnp(", base::paste(base::c("n", "p", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_gnp(", base::paste(base::c("n", "p", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1231,11 +1246,16 @@ gnp <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `gnp()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  gnp(", base::paste(base::c("n", "p", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  gnp(", base::paste(base::c("n", "p", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    gnp(", base::paste(base::c("n", "p", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1303,11 +1323,16 @@ sample_gnm <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_gnm()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_gnm(", base::paste(base::c("n", "m", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_gnm(", base::paste(base::c("n", "m", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_gnm(", base::paste(base::c("n", "m", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1368,11 +1393,16 @@ gnm <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `gnm()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  gnm(", base::paste(base::c("n", "m", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  gnm(", base::paste(base::c("n", "m", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    gnm(", base::paste(base::c("n", "m", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1666,11 +1696,16 @@ sample_degseq <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("method")[base::pmatch(.arg_tags, base::c("method"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_degseq()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_degseq(", base::paste(base::c("out.deg", "in.deg", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_degseq(", base::paste(base::c("out.deg", "in.deg", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_degseq(", base::paste(base::c("out.deg", "in.deg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1963,11 +1998,16 @@ sample_pa_age <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("aging.bin", "out.dist", "out.seq", "out.pref", "directed", "zero.deg.appeal", "zero.age.appeal", "deg.coef", "age.coef", "time.window")[base::pmatch(.arg_tags, base::c("aging.bin", "out.dist", "out.seq", "out.pref", "directed", "zero.deg.appeal", "zero.age.appeal", "deg.coef", "age.coef", "time.window"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_pa_age()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_pa_age(", base::paste(base::c("n", "pa.exp", "aging.exp", "m", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_pa_age(", base::paste(base::c("n", "pa.exp", "aging.exp", "m", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_pa_age(", base::paste(base::c("n", "pa.exp", "aging.exp", "m", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2153,11 +2193,16 @@ pa_age <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("aging.bin", "out.dist", "out.seq", "out.pref", "directed", "zero.deg.appeal", "zero.age.appeal", "deg.coef", "age.coef", "time.window")[base::pmatch(.arg_tags, base::c("aging.bin", "out.dist", "out.seq", "out.pref", "directed", "zero.deg.appeal", "zero.age.appeal", "deg.coef", "age.coef", "time.window"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `pa_age()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  pa_age(", base::paste(base::c("n", "pa.exp", "aging.exp", "m", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  pa_age(", base::paste(base::c("n", "pa.exp", "aging.exp", "m", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    pa_age(", base::paste(base::c("n", "pa.exp", "aging.exp", "m", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2266,11 +2311,16 @@ sample_traits_callaway <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("edge.per.step", "type.dist", "pref.matrix", "directed")[base::pmatch(.arg_tags, base::c("edge.per.step", "type.dist", "pref.matrix", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_traits_callaway()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_traits_callaway(", base::paste(base::c("nodes", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_traits_callaway(", base::paste(base::c("nodes", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_traits_callaway(", base::paste(base::c("nodes", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2350,11 +2400,16 @@ traits_callaway <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("edge.per.step", "type.dist", "pref.matrix", "directed")[base::pmatch(.arg_tags, base::c("edge.per.step", "type.dist", "pref.matrix", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `traits_callaway()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  traits_callaway(", base::paste(base::c("nodes", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  traits_callaway(", base::paste(base::c("nodes", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    traits_callaway(", base::paste(base::c("nodes", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2421,11 +2476,16 @@ sample_traits <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("type.dist", "pref.matrix", "directed")[base::pmatch(.arg_tags, base::c("type.dist", "pref.matrix", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_traits()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_traits(", base::paste(base::c("nodes", "types", "k", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_traits(", base::paste(base::c("nodes", "types", "k", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_traits(", base::paste(base::c("nodes", "types", "k", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2499,11 +2559,16 @@ traits <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("type.dist", "pref.matrix", "directed")[base::pmatch(.arg_tags, base::c("type.dist", "pref.matrix", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `traits()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  traits(", base::paste(base::c("nodes", "types", "k", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  traits(", base::paste(base::c("nodes", "types", "k", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    traits(", base::paste(base::c("nodes", "types", "k", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2593,11 +2658,16 @@ sample_grg <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("torus", "coords")[base::pmatch(.arg_tags, base::c("torus", "coords"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_grg()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_grg(", base::paste(base::c("nodes", "radius", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_grg(", base::paste(base::c("nodes", "radius", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_grg(", base::paste(base::c("nodes", "radius", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2660,11 +2730,16 @@ grg <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("torus", "coords")[base::pmatch(.arg_tags, base::c("torus", "coords"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `grg()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  grg(", base::paste(base::c("nodes", "radius", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  grg(", base::paste(base::c("nodes", "radius", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    grg(", base::paste(base::c("nodes", "radius", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2787,11 +2862,16 @@ sample_pref <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("type.dist", "fixed.sizes", "pref.matrix", "directed", "loops")[base::pmatch(.arg_tags, base::c("type.dist", "fixed.sizes", "pref.matrix", "directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_pref()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_pref(", base::paste(base::c("nodes", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_pref(", base::paste(base::c("nodes", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_pref(", base::paste(base::c("nodes", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2880,11 +2960,16 @@ pref <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("type.dist", "fixed.sizes", "pref.matrix", "directed", "loops")[base::pmatch(.arg_tags, base::c("type.dist", "fixed.sizes", "pref.matrix", "directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `pref()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  pref(", base::paste(base::c("nodes", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  pref(", base::paste(base::c("nodes", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    pref(", base::paste(base::c("nodes", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2951,11 +3036,16 @@ sample_asym_pref <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("type.dist.matrix", "pref.matrix", "loops")[base::pmatch(.arg_tags, base::c("type.dist.matrix", "pref.matrix", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_asym_pref()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_asym_pref(", base::paste(base::c("nodes", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_asym_pref(", base::paste(base::c("nodes", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_asym_pref(", base::paste(base::c("nodes", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3044,11 +3134,16 @@ asym_pref <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("type.dist.matrix", "pref.matrix", "loops")[base::pmatch(.arg_tags, base::c("type.dist.matrix", "pref.matrix", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `asym_pref()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  asym_pref(", base::paste(base::c("nodes", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  asym_pref(", base::paste(base::c("nodes", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    asym_pref(", base::paste(base::c("nodes", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3108,11 +3203,16 @@ connect <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode")[base::pmatch(.arg_tags, base::c("mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `connect()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  connect(", base::paste(base::c("graph", "order", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  connect(", base::paste(base::c("graph", "order", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    connect(", base::paste(base::c("graph", "order", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3211,11 +3311,16 @@ sample_smallworld <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops", "multiple")[base::pmatch(.arg_tags, base::c("loops", "multiple"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_smallworld()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_smallworld(", base::paste(base::c("dim", "size", "nei", "p", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_smallworld(", base::paste(base::c("dim", "size", "nei", "p", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_smallworld(", base::paste(base::c("dim", "size", "nei", "p", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3280,11 +3385,16 @@ smallworld <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops", "multiple")[base::pmatch(.arg_tags, base::c("loops", "multiple"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `smallworld()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  smallworld(", base::paste(base::c("dim", "size", "nei", "p", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  smallworld(", base::paste(base::c("dim", "size", "nei", "p", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    smallworld(", base::paste(base::c("dim", "size", "nei", "p", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3373,11 +3483,16 @@ sample_last_cit <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("agebins", "pref", "directed")[base::pmatch(.arg_tags, base::c("agebins", "pref", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_last_cit()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_last_cit(", base::paste(base::c("n", "edges", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_last_cit(", base::paste(base::c("n", "edges", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_last_cit(", base::paste(base::c("n", "edges", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3445,11 +3560,16 @@ last_cit <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("agebins", "pref", "directed")[base::pmatch(.arg_tags, base::c("agebins", "pref", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `last_cit()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  last_cit(", base::paste(base::c("n", "edges", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  last_cit(", base::paste(base::c("n", "edges", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    last_cit(", base::paste(base::c("n", "edges", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3513,11 +3633,16 @@ sample_cit_types <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("pref", "directed", "attr")[base::pmatch(.arg_tags, base::c("pref", "directed", "attr"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_cit_types()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_cit_types(", base::paste(base::c("n", "edges", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_cit_types(", base::paste(base::c("n", "edges", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_cit_types(", base::paste(base::c("n", "edges", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3588,11 +3713,16 @@ cit_types <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("pref", "directed", "attr")[base::pmatch(.arg_tags, base::c("pref", "directed", "attr"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cit_types()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cit_types(", base::paste(base::c("n", "edges", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cit_types(", base::paste(base::c("n", "edges", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cit_types(", base::paste(base::c("n", "edges", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3657,11 +3787,16 @@ sample_cit_cit_types <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("pref", "directed", "attr")[base::pmatch(.arg_tags, base::c("pref", "directed", "attr"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_cit_cit_types()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_cit_cit_types(", base::paste(base::c("n", "edges", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_cit_cit_types(", base::paste(base::c("n", "edges", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_cit_cit_types(", base::paste(base::c("n", "edges", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3733,11 +3868,16 @@ cit_cit_types <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("pref", "directed", "attr")[base::pmatch(.arg_tags, base::c("pref", "directed", "attr"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cit_cit_types()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cit_cit_types(", base::paste(base::c("n", "edges", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cit_cit_types(", base::paste(base::c("n", "edges", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cit_cit_types(", base::paste(base::c("n", "edges", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4070,11 +4210,16 @@ sample_sbm <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_sbm()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_sbm(", base::paste(base::c("n", "pref.matrix", "block.sizes", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_sbm(", base::paste(base::c("n", "pref.matrix", "block.sizes", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_sbm(", base::paste(base::c("n", "pref.matrix", "block.sizes", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4127,11 +4272,16 @@ sbm <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sbm()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sbm(", base::paste(base::c("n", "pref.matrix", "block.sizes", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sbm(", base::paste(base::c("n", "pref.matrix", "block.sizes", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sbm(", base::paste(base::c("n", "pref.matrix", "block.sizes", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4315,11 +4465,16 @@ sample_dot_product <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_dot_product()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_dot_product(", base::paste(base::c("vecs", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_dot_product(", base::paste(base::c("vecs", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_dot_product(", base::paste(base::c("vecs", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4364,11 +4519,16 @@ dot_product <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `dot_product()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  dot_product(", base::paste(base::c("vecs", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  dot_product(", base::paste(base::c("vecs", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    dot_product(", base::paste(base::c("vecs", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4491,11 +4651,16 @@ sample_k_regular <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "multiple")[base::pmatch(.arg_tags, base::c("directed", "multiple"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_k_regular()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_k_regular(", base::paste(base::c("no.of.nodes", "k", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_k_regular(", base::paste(base::c("no.of.nodes", "k", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_k_regular(", base::paste(base::c("no.of.nodes", "k", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4782,11 +4947,16 @@ sample_fitness <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops", "multiple")[base::pmatch(.arg_tags, base::c("loops", "multiple"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_fitness()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_fitness(", base::paste(base::c("no.of.edges", "fitness.out", "fitness.in", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_fitness(", base::paste(base::c("no.of.edges", "fitness.out", "fitness.in", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_fitness(", base::paste(base::c("no.of.edges", "fitness.out", "fitness.in", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -4902,11 +5072,16 @@ sample_fitness_pl <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops", "multiple", "finite.size.correction")[base::pmatch(.arg_tags, base::c("loops", "multiple", "finite.size.correction"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_fitness_pl()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_fitness_pl(", base::paste(base::c("no.of.nodes", "no.of.edges", "exponent.out", "exponent.in", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_fitness_pl(", base::paste(base::c("no.of.nodes", "no.of.edges", "exponent.out", "exponent.in", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_fitness_pl(", base::paste(base::c("no.of.nodes", "no.of.edges", "exponent.out", "exponent.in", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -5030,11 +5205,16 @@ sample_forestfire <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("bw.factor", "ambs", "directed")[base::pmatch(.arg_tags, base::c("bw.factor", "ambs", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_forestfire()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_forestfire(", base::paste(base::c("nodes", "fw.prob", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_forestfire(", base::paste(base::c("nodes", "fw.prob", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_forestfire(", base::paste(base::c("nodes", "fw.prob", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -5129,11 +5309,16 @@ sample_correlated_gnp <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("p", "permutation")[base::pmatch(.arg_tags, base::c("p", "permutation"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_correlated_gnp()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_correlated_gnp(", base::paste(base::c("old.graph", "corr", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_correlated_gnp(", base::paste(base::c("old.graph", "corr", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_correlated_gnp(", base::paste(base::c("old.graph", "corr", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
