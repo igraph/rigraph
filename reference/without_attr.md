@@ -25,7 +25,7 @@ Constructor modifiers (and related functions):
 ``` r
 g1 <- make_ring(10)
 g1
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 53f9904 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 5e9474d ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -38,7 +38,7 @@ g1
 
 g2 <- make_(ring(10), without_attr())
 g2
-#> ── <igraph> ───────────────────────────────────────────────────────── 102d366 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 749d06e ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
