@@ -115,7 +115,7 @@ on:
           - all
           - direct
           - none
-        default: all
+        default: direct
       depth:
         description: "Levels of reverse dependencies: 1 = direct, 2 = also revdeps of revdeps, ..., 'all' = the full transitive closure"
         type: string
@@ -192,7 +192,7 @@ env:
   REVDEPX_PACKAGES: ${{ inputs.packages || '' }}
   REVDEPX_WHICH: ${{ inputs.which || 'strong' }}
   REVDEPX_DEPTH: ${{ inputs.depth || '1' }}
-  REVDEPX_BIOC: ${{ inputs.bioconductor || 'all' }}
+  REVDEPX_BIOC: ${{ inputs.bioconductor || 'direct' }}
   REVDEPX_RETRY_RUN: ${{ inputs.retry-run || '' }}
   REVDEPX_PART: ${{ inputs.part || '' }}
   REVDEPX_R_VERSION_INPUT: ${{ inputs.r-version || '4.6.1' }}

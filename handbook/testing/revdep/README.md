@@ -4,8 +4,8 @@ Checking the packages that depend on igraph against a change, before a release.
 
 ## What a run covers
 
-* CRAN and Bioconductor packages alike, at every level up to `depth`.
-  The `bioconductor` input of `revdep4` narrows that to `direct` (Bioconductor at level 1 only) or `none` (CRAN only),
+* CRAN packages at every level up to `depth`, and Bioconductor packages at level 1, the ones that depend on igraph directly.
+  The `bioconductor` input of `revdep4` widens that to `all` (Bioconductor at every level, like CRAN) or narrows it to `none` (CRAN only),
   and `packages:` accepts a Bioconductor name too.
 * Bioconductor packages come from the release that R's version maps to, as do the Bioconductor dependencies of every package checked.
   Bioconductor devel is not checked.
