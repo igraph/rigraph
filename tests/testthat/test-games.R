@@ -1839,6 +1839,13 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
       "out_weights",
       c(2, 2, 2, 2)
     ),
+    list(
+      sample_spec(chung_lu),
+      list(c(2, 2, 2, 2)),
+      "in.weights",
+      "in_weights",
+      c(2, 2, 2, 2)
+    ),
     list(sample_pa, list(10), "out.seq", "out_seq", rep(1, 10)),
     list(sample_pa, list(10), "out.pref", "out_pref", TRUE),
     list(sample_pa, list(10), "zero.appeal", "zero_appeal", 2),
@@ -1873,6 +1880,14 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
     list(sample_pa_age, list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
     list(sample_pa_age, list(20, pa_exp = 1), "aging.exp", "aging_exp", 0),
     list(sample_spec(pa_age), list(20, 1, 0), "aging.bin", "aging_bin", 10),
+    list(sample_spec(pa_age), list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
+    list(
+      sample_spec(pa_age),
+      list(20, pa_exp = 1),
+      "aging.exp",
+      "aging_exp",
+      0
+    ),
     list(sample_pref, list(20, 2), "pref.matrix", "pref_matrix", pm),
     list(sample_pref, list(20, 2), "type.dist", "type_dist", c(1, 3)),
     list(
@@ -1897,6 +1912,13 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
       "block.sizes",
       "block_sizes",
       c(10, 10)
+    ),
+    list(
+      sample_spec(sbm),
+      list(20, block_sizes = c(10, 10)),
+      "pref.matrix",
+      "pref_matrix",
+      pm
     ),
     list(sample_traits, list(20, 2, 2), "type.dist", "type_dist", c(1, 3)),
     list(sample_traits, list(20, 2, 2), "pref.matrix", "pref_matrix", pm),
