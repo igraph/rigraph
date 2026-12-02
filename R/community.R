@@ -2198,7 +2198,7 @@ cluster_walktrap <- function(
 #'
 #' `cluster_edge_betweenness()` returns various information collected
 #' through the run of the algorithm. Specifically, `removed.edges` contains
-#' the edge IDs in order of the edges' removal; `edge_betweenness` contains
+#' the edge IDs in order of the edges' removal; `edge.betweenness` contains
 #' the betweenness of each of these at the time of their removal; and
 #' `bridges` contains the IDs of edges whose removal caused a split.
 #'
