@@ -6,6 +6,8 @@
 #'
 #' `igraph.console()` was renamed to [console()] to create a more
 #' consistent API.
+#' As [console()] is defunct,
+#' `igraph.console()` throws an error after its deprecation warning.
 #'
 #' @keywords internal
 #' @export
@@ -38,20 +40,16 @@ igraph.console <- function() {
 
 #' The igraph console
 #'
-#' The igraph console is a GUI window that shows what the currently running
-#' igraph function is doing.
+#' @description
+#' `r lifecycle::badge("defunct")`
 #'
-#' The console can be started by calling the `console()` function.
-#' Then it stays open, until the user closes it.
+#' `console()` used to open a Tcl/Tk window that showed what the currently
+#' running igraph function was doing.
+#' It is defunct since igraph 3.0.0 and throws an error when called.
+#' For text progress bars in the R console,
+#' set the `verbose` option to `TRUE` via [igraph_options()].
 #'
-#' Another way to start it to set the `verbose` igraph option to
-#' \dQuote{tkconsole} via `igraph_options()`. Then the console (re)opens
-#' each time an igraph function supporting it starts; to close it, set the
-#' `verbose` option to another value.
-#'
-#' The console is written in Tcl/Tk and required the `tcltk` package.
-#'
-#' @return `NULL`, invisibly.
+#' @return `console()` throws an error.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [igraph_options()] and the `verbose` option.
 #' @keywords graphs
@@ -64,15 +62,18 @@ console <- function() {
   )
 }
 
-.igraph.pb <- NULL
+# The current progress bar or console, kept in an environment rather than in
+# a binding of its own: the namespace is locked once loaded, and an
+# environment's contents stay writable without unlocking anything.
+.igraph.pb <- new.env(parent = emptyenv())
 
 #' igraph progress
 #' @param percent,message,clean Used internally by `.igraph.progress()` and `.igraph.status()`
 #' @dev
 .igraph.progress <- function(percent, message, clean = FALSE) {
   if (clean) {
-    if (!is.null(.igraph.pb)) {
-      close(.igraph.pb)
+    if (!is.null(.igraph.pb$bar)) {
+      close(.igraph.pb$bar)
     }
     return(invisible())
   }
@@ -115,7 +116,7 @@ console <- function() {
 
 #' @importFrom utils txtProgressBar setTxtProgressBar
 .igraph.progress.txt <- function(percent, message) {
-  pb <- get(".igraph.pb", asNamespace("igraph"))
+  pb <- .igraph.pb$bar
   if (percent == 0) {
     if (!is.null(pb)) {
       close(pb)
@@ -128,12 +129,12 @@ console <- function() {
     close(pb)
     pb <- NULL
   }
-  assign(".igraph.pb", pb, envir = asNamespace("igraph"))
+  .igraph.pb$bar <- pb
   0L
 }
 
 .igraph.progress.tk <- function(percent, message) {
-  pb <- get(".igraph.pb", asNamespace("igraph"))
+  pb <- .igraph.pb$bar
   if (percent == 0) {
     if (!is.null(pb)) {
       close(pb)
@@ -150,12 +151,12 @@ console <- function() {
     close(pb)
     pb <- NULL
   }
-  assign(".igraph.pb", pb, envir = asNamespace("igraph"))
+  .igraph.pb$bar <- pb
   0L
 }
 
 .igraph.progress.tkconsole <- function(percent, message) {
-  pb <- get(".igraph.pb", asNamespace("igraph"))
+  pb <- .igraph.pb$bar
   startmess <- FALSE
 
   ## Open the console, if it is not open
@@ -170,7 +171,7 @@ console <- function() {
   tcltk::tcl("update", "idletasks")
 
   ## Done
-  assign(".igraph.pb", pb, envir = asNamespace("igraph"))
+  .igraph.pb$bar <- pb
   if (startmess) {
     .igraph.progress.tkconsole.message("Console started.\n")
   }
@@ -188,7 +189,7 @@ console <- function() {
     "photo",
     "img",
     format = "gif",
-    file = system.file("igraph2.gif", package = "igraph")
+    file = system.file("igraph2.gif", package = get_package_name())
   )
   logo <- tcltk::tklabel(
     lfr,
@@ -247,7 +248,7 @@ console <- function() {
     if (!is.na(oldverb) && igraph_opt("verbose") == "tkconsole") {
       igraph_options(verbose = oldverb)
     }
-    assign(".igraph.pb", NULL, envir = asNamespace("igraph"))
+    .igraph.pb$bar <- NULL
   })
 
   res <- list(top = console, txt = txt, pb = pbar$pb, oldverb = oldverb)
@@ -256,11 +257,11 @@ console <- function() {
 }
 
 .igraph.progress.tkconsole.message <- function(message, start = FALSE) {
-  txt <- get(".igraph.pb", asNamespace("igraph"))$txt
+  txt <- .igraph.pb$bar$txt
   if (is.null(txt)) {
     if (start) {
       pb <- .igraph.progress.tkconsole.create(NA)
-      assign(".igraph.pb", pb, envir = asNamespace("igraph"))
+      .igraph.pb$bar <- pb
       txt <- pb$txt
     } else {
       return()

@@ -648,7 +648,7 @@ test_that("graph_from_adjacency_matrix() snapshot", {
 
   expect_false(igraph_opt("print.id"))
 
-  expect_snapshot({
+  expect_snapshot_igraph({
     igraph_opt("print.id")
 
     m <- matrix(c(0, 2.5, 0, 0), ncol = 2)
@@ -678,7 +678,7 @@ test_that("graph_from_adjacency_matrix() snapshot for sparse matrices", {
 
   expect_false(igraph_opt("print.id"))
 
-  expect_snapshot({
+  expect_snapshot_igraph({
     igraph_opt("print.id")
 
     m <- Matrix::sparseMatrix(2, 1, x = 2.5, dims = c(2, 2))
@@ -1001,4 +1001,11 @@ test_that("from_adjacency() covers tail args by name and recovers positional cal
     make_(spec_legacy),
     make_(from_adjacency(M, mode = "undirected"))
   )
+})
+
+test_that("graph_from_adjacency_matrix() creates edges row by row", {
+  # Pins the edge order of the C core for directed input.
+  m <- matrix(c(0, 1, 1, 1, 0, 1, 0, 0, 0), 3)
+  g <- graph_from_adjacency_matrix(m)
+  expect_equal(as_edgelist(g), rbind(c(1, 2), c(2, 1), c(3, 1), c(3, 2)))
 })
