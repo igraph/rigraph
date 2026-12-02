@@ -473,6 +473,15 @@ test_that("logical indices are not recycled", {
   g <- make_ring(5)
   expect_snapshot_igraph_error(V(g)[c(TRUE, FALSE)])
   expect_snapshot_igraph_error(E(g)[c(TRUE, FALSE)])
+  # A logical vector passed as a value bypasses the literal fast path.
+  expect_error(
+    do.call(`[`, list(V(g), c(TRUE, FALSE))),
+    "Recycling is not allowed"
+  )
+  expect_error(
+    rlang::inject(V(g)[!!c(TRUE, FALSE)]),
+    "Recycling is not allowed"
+  )
 })
 
 # ---- ellipsis migration: argument coverage ----------------------------

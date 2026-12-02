@@ -694,10 +694,14 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
   ## Special case: single literal argument (number, string or logical).
   ## A literal evaluates to itself in the data mask,
   ## so building the mask (which copies every vertex attribute) is wasted work.
-  first_arg_is_literal <- is.atomic(rlang::quo_get_expr(args[[1]])) &&
-    !is.null(rlang::quo_get_expr(args[[1]]))
+  ## A logical vector longer than one can only arrive as a value
+  ## (`do.call()`, `!!`) and still needs the recycling check below.
+  first_arg <- rlang::quo_get_expr(args[[1]])
+  first_arg_is_literal <- is.atomic(first_arg) &&
+    !is.null(first_arg) &&
+    !(is.logical(first_arg) && length(first_arg) != 1)
   if (length(args) == 1 && first_arg_is_literal) {
-    return(simple_vs_index(x, rlang::quo_get_expr(args[[1]]), na_ok))
+    return(simple_vs_index(x, first_arg, na_ok))
   }
 
   ## Special case: single symbol argument, no such attribute
