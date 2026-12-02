@@ -25,8 +25,11 @@
 # because the todo's `exec` lines run in the tree being rebased: its copy is
 # the one each replayed commit carries, older than this one, or none below the
 # commit that added it. A failed `exec` is rescheduled, so --continue runs it
-# again rather than past it. When the replay ends, every fold is checked in its
-# result: merging the fix into its target's replay again must change nothing.
+# again rather than past it. The copy runs under the bash running this script
+# (`$BASH`), not under its shebang: macOS's /bin/bash is 3.2, which lacks
+# `inherit_errexit`, so a fold started with a newer bash died in its copy.
+# When the replay ends, every fold is checked in its result: merging the fix
+# into its target's replay again must change nothing.
 # A fix that conflicted at its target and was resolved by hand is the
 # resolution's, and is not checked.
 #
@@ -177,7 +180,7 @@ finish() {
 if [ "${1:-}" = --continue ] || [ "${1:-}" = --abort ]; then
   [ $# -eq 1 ] || argerr
   [ -f "$DATE_FILE" ] || { echo "Error: no fold in progress here" >&2; exit 2; }
-  if [ -x "$COPY" ] && ! [ "$self" -ef "$COPY" ]; then exec "$COPY" "$1"; fi
+  if [ -r "$COPY" ] && ! [ "$self" -ef "$COPY" ]; then exec "$BASH" "$COPY" "$1"; fi
   if [ "$1" = --abort ]; then
     git rebase --abort
     rm -f "$DATE_FILE" "$PENDING" "$RESOLVED" "$PLAN" "$COPY"
@@ -249,7 +252,7 @@ while IFS= read -r c; do
   i=$((i + 1))
   echo "pick $c"
   if [ -n "${FIX[$c]+x}" ]; then
-    echo "exec $(q "$COPY") --apply ${FIX[$c]} $(q "${NOTE[$c]}")"
+    echo "exec $(q "$BASH") $(q "$COPY") --apply ${FIX[$c]} $(q "${NOTE[$c]}")"
     echo "$i $c ${FIX[$c]}" >> "$PLAN"
   fi
   [ -z "$exec_cmd" ] || echo "exec $exec_cmd"

@@ -180,29 +180,34 @@ bipartite_projection <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn bipartite_projection}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn bipartite_projection}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(multiplicity)) base::list(multiplicity = multiplicity),
-        if (!base::missing(probe1)) base::list(probe1 = probe1),
-        if (!base::missing(which)) base::list(which = which),
-        if (!base::missing(remove.type)) base::list(remove.type = remove.type)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(multiplicity)) "multiplicity",
-        if (!base::missing(probe1)) "probe1",
-        if (!base::missing(which)) "which",
-        if (!base::missing(remove.type)) "remove.type"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(multiplicity)) base::c(multiplicity = "multiplicity"),
+        if (!base::missing(probe1)) base::c(probe1 = "probe1"),
+        if (!base::missing(which)) base::c(which = "which"),
+        if (!base::missing(remove.type)) base::c(remove.type = "remove.type")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn bipartite_projection} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(multiplicity)) "multiplicity",
+      if (!base::missing(probe1)) "probe1",
+      if (!base::missing(which)) "which",
+      if (!base::missing(remove.type)) "remove.type"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("multiplicity", "probe1", "which", "remove.type")[base::pmatch(.arg_tags, base::c("multiplicity", "probe1", "which", "remove.type"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `bipartite_projection()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  bipartite_projection(", base::paste(base::c("graph", "types", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  bipartite_projection(", base::paste(base::c("graph", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    bipartite_projection(", base::paste(base::c("graph", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

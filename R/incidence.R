@@ -207,31 +207,36 @@ graph_from_biadjacency_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_biadjacency_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_biadjacency_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed),
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(multiple)) base::list(multiple = multiple),
-        if (!base::missing(weighted)) base::list(weighted = weighted),
-        if (!base::missing(add.names)) base::list(add.names = add.names)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed",
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(multiple)) "multiple",
-        if (!base::missing(weighted)) "weighted",
-        if (!base::missing(add.names)) "add.names"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(multiple)) base::c(multiple = "multiple"),
+        if (!base::missing(weighted)) base::c(weighted = "weighted"),
+        if (!base::missing(add.names)) base::c(add.names = "add.names")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_biadjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(multiple)) "multiple",
+      if (!base::missing(weighted)) "weighted",
+      if (!base::missing(add.names)) "add.names"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mode", "multiple", "weighted", "add.names")[base::pmatch(.arg_tags, base::c("directed", "mode", "multiple", "weighted", "add.names"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_biadjacency_matrix()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_biadjacency_matrix(", base::paste(base::c("incidence", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_biadjacency_matrix(", base::paste(base::c("incidence", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_biadjacency_matrix(", base::paste(base::c("incidence", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

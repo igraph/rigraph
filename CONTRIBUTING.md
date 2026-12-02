@@ -222,7 +222,7 @@ with `rlang::check_dots_empty()` guarding the ellipsis
 document the ellipsis with `@inheritParams rlang::args_dots_empty`.
 
 For existing functions, the signature change is *migrated*:
-a generated block recovers legacy positional or abbreviated calls
+a generated block recovers legacy positional, abbreviated or renamed arguments
 and emits a single soft deprecation,
 so old code keeps working during a transition period.
 See [Argument-migration blocks](tools/README.md#argument-migration-blocks)

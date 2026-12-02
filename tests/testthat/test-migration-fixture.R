@@ -134,6 +134,61 @@ test_that("an empty slot still consumes its position during recovery", {
   )
 })
 
+test_that("a kept name passed past `...` takes its slot by name, as before", {
+  # Old signature f(dimvector, p, dim, permutation): `dim =` bound `dim` by
+  # name, so the positional 2 went to `permutation`, not to `dim` (B·1).
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_prefix("x", 0.5, 2, dim = 3)
+  )
+  expect_equal(
+    res,
+    list(dimvector = "x", p = 0.5, dim = 3, permutation = 2)
+  )
+})
+
+test_that("a kept name passed past `...` beside a renamed one", {
+  # Old signature f(graph, attr, names, c): `names =` took its slot by name,
+  # so 1:3 went to `attr` (now `weights`) and 9 to `c`.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_shadow("g", 1:3, names = FALSE, 9)
+  )
+  expect_equal(res$weights, 1:3)
+  expect_false(res$names)
+  expect_equal(res$c, 9)
+})
+
+test_that("recovered values are evaluated lazily, once", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  forced <- 0L
+  res <- migration_fixture("g", 5, {
+    forced <- forced + 1L
+    1:3
+  })
+  expect_equal(res$weights, 1:3)
+  expect_identical(forced, 1L)
+})
+
+test_that("a recovered value the function never uses is never evaluated", {
+  # GWENA: `layout_as_bipartite(g) %>% norm_coords(l, xmin = , ...)` with `l`
+  # undefined. Under the old signature the stray `l` landed in the unused
+  # `zmin` of a two-column layout and was never evaluated.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  layout <- layout_in_circle(make_ring(4))
+  expect_equal(
+    norm_coords(
+      layout,
+      stop("never evaluated"),
+      xmin = -1,
+      xmax = 1,
+      ymin = -1,
+      ymax = 1
+    ),
+    norm_coords(layout, xmin = -1, xmax = 1, ymin = -1, ymax = 1)
+  )
+})
+
 test_that("several empty slots each consume a position", {
   rlang::local_options(lifecycle_verbosity = "warning")
   lifecycle::expect_deprecated(
@@ -169,6 +224,10 @@ test_that("empty argument slot messages", {
   expect_snapshot_igraph(migration_fixture("g", 5, , "in", TRUE))
   expect_snapshot_igraph(migration_fixture("g", 5, , , TRUE))
   expect_snapshot_igraph(migration_fixture("g", 5, kind = , 1:3))
+  # An empty named slot is filled by a later positional value, so that value is
+  # shown as positional, not under the empty tag.
+  expect_snapshot_igraph(migration_fixture("g", 5, weight = , 1:3))
+  expect_snapshot_igraph(migration_fixture("g", 5, kind = , "in", weight = 1))
 })
 
 test_that("a slot past the last recoverable one is surplus, empty or not", {
@@ -277,6 +336,27 @@ test_that("recovery deprecation messages", {
   expect_snapshot_igraph(migration_fixture("g", 5, dir = TRUE))
   # mixed: a positional value and a named abbreviation in the same call
   expect_snapshot_igraph(migration_fixture("g", 5, 1:3, dir = TRUE))
+  # named before positional: the positional value fills the first free slot
+  expect_snapshot_igraph(migration_fixture("g", 5, "in", weight = 1:3))
+  # several named and a positional one, shown in the old signature's order
+  expect_snapshot_igraph(migration_fixture(
+    "g",
+    5,
+    dir = TRUE,
+    kind = "in",
+    1:3
+  ))
+  # `directed` is bound by the host function, so only the legacy rest is shown
+  expect_snapshot_igraph(migration_fixture(
+    "g",
+    5,
+    1:3,
+    kin = "in",
+    directed = TRUE
+  ))
+  # tags survive being forwarded through another function's dots
+  wrapper <- function(...) migration_fixture("g", 5, ...)
+  expect_snapshot_igraph(wrapper(kin = "in"))
 })
 
 test_that("error message snapshots", {
@@ -506,7 +586,7 @@ test_that("shadow fixture messages", {
   expect_snapshot(migration_fixture_shadow("g", foo = 1), error = TRUE)
   expect_snapshot(migration_fixture_shadow("g", 1, 2, 3, 4), error = TRUE)
   expect_snapshot(
-    migration_fixture_shadow("g", 1:3, names = FALSE, 9),
+    migration_fixture_shadow("g", 1:3, weights = 9),
     error = TRUE
   )
 })
@@ -525,11 +605,11 @@ test_that("unasserted lifecycle deprecations are errors in tests when opted in",
 
   if (Sys.getenv("IGRAPH_LIFECYCLE_ERRORS") == "true") {
     expect_identical(getOption("lifecycle_verbosity"), "error")
-    expect_error(indirect(), "positional or abbreviated")
+    expect_error(indirect(), "positional, abbreviated or renamed")
   } else {
     # Vanilla testthat edition 3: deprecations signal as plain warnings.
     expect_identical(getOption("lifecycle_verbosity"), "warning")
-    expect_warning(indirect(), "positional or abbreviated")
+    expect_warning(indirect(), "positional, abbreviated or renamed")
   }
 
   # Asserted deprecations work in both modes: expect_deprecated() pins the

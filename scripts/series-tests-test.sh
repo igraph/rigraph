@@ -85,6 +85,8 @@ block "g one" > $T/test-g.R
 { block "q one"; block "q two"; } > $T/test-q.R
 { block "r keep one"; block "r gone"; block "r keep two"; block "r far"; } > $T/test-r.R
 { block "p one"; block "p gone"; } > $T/test-p.R
+# testthat allows two blocks of one name, and a removal can stand between them.
+{ block "u twice"; block "u gone"; block "u twice"; } > $T/test-u.R
 printf 'skip_if_no_x <- function() {\n  invisible()\n}\n' > $T/helper-x.R
 printf '# a one\n\n    Code\n      1\n\n# a two\n\n    Code\n      2\n\n' > $T/_snaps/a.md
 printf '# r keep one\n\n    Code\n      1\n\n# r gone\n\n    Code\n      2\n\n' > $T/_snaps/r.md
@@ -116,6 +118,9 @@ engine 1.0.1-5-g2222222
   block "r keep two"; } > $T/test-r.R
 printf '# r keep one\n\n    Code\n      1\n\n' > $T/_snaps/r.md
 { block "p one"; echo '# upstream igraph@2222222: p_gone() is removed.'; } > $T/test-p.R
+{ block "u twice"
+  printf '# upstream igraph@2222222: u_gone() is removed.\n\n'
+  block "u twice"; } > $T/test-u.R
 printf 'skip_if_no_x <- function() {\n  skip_if(TRUE, "not on this engine")\n}\n' > $T/helper-x.R
 commit 'vendor: Update vendored sources to igraph/igraph@2222222'
 V2=$(git rev-parse HEAD)
@@ -184,6 +189,7 @@ pout=$(run "$M" s --porcelain)
 [ -z "${KEEP:-}" ] || echo "$pout"
 has "a block noted where it stood is removed" "$pout" "$(tab removed $T/test-r.R 'test_that("r gone"' "$V2")"
 has "and so is its snapshot entry" "$pout" "$(tab removed $T/_snaps/r.md '# r gone')"
+has "so is a block between two of one name" "$pout" "$(tab removed $T/test-u.R 'test_that("u gone"' "$V2")"
 has "a block the same commit took elsewhere is lost" "$pout" "$(tab block $T/test-r.R 'test_that("r far"' "$V2")"
 has "a note naming another upstream commit makes no removal" "$pout" "$(tab block $T/test-q.R 'test_that("q two"' "$V3")"
 has "nor does a rewind's" "$pout" "$(tab block $T/test-c.R 'test_that("c two"' "$V1")"
@@ -237,7 +243,7 @@ echo
 echo "== a tree is read the same, with no culprit"
 TREE=$(git rev-parse "s^{tree}")
 out=$(run "$M" "$TREE")
-has "it is lost the same, and the removals by an earlier engine with it" "$out" "TESTS LOST: 16 test(s)"
+has "it is lost the same, and the removals by an earlier engine with it" "$out" "TESTS LOST: 17 test(s)"
 hasnt "with nobody named" "$out" "by $(short "$V1")"
 out=$(run "$M" "$TREE" --vendored)
 has "--vendored refuses one" "$out" "EXIT=2"
