@@ -267,18 +267,42 @@ c_docs_version <- function(version) {
   sub("-[0-9]+-g[0-9a-f]+(-dirty)?$", "", version)
 }
 
-# The releases of the C library vendored at `base_path`,
-# from the headings of its changelog, such as `## [0.10.17] - 2025-09-19`.
-c_releases <- function(base_path) {
-  lines <- readLines(file.path(
-    base_path,
-    "src",
-    "vendor",
-    "cigraph",
-    "CHANGELOG.md"
-  ))
-  headings <- regmatches(lines, regexec("^## \\[([0-9][^]]*)\\]", lines))
-  map_chr(compact(headings), \(x) x[[2]])
+# The releases of the C library: the version tags of igraph/igraph,
+# such as `0.10.17` or `1.0.0-rc1`, or none when GitHub cannot be reached.
+# Not the vendored changelog: vendoring keeps only what the build needs
+# (`series_keep` in scripts/series-config.sh), so no changelog is vendored.
+c_releases <- function(refs = c_release_refs()) {
+  tags <- sub("^.*\trefs/tags/", "", refs)
+  tags[grepl("^[0-9]+(\\.[0-9]+)+(-(rc|pre)[.0-9]*)?$", tags)]
+}
+
+# Never interactive: a git configured to fetch GitHub over SSH must not
+# prompt for a passphrase or a host key in the middle of `roxygenize()`.
+c_release_refs <- function() {
+  old <- Sys.getenv(c("GIT_TERMINAL_PROMPT", "GIT_SSH_COMMAND"), unset = NA)
+  on.exit({
+    Sys.unsetenv(names(old)[is.na(old)])
+    if (any(!is.na(old))) do.call(Sys.setenv, as.list(old[!is.na(old)]))
+  })
+  Sys.setenv(
+    GIT_TERMINAL_PROMPT = "0",
+    GIT_SSH_COMMAND = "ssh -o BatchMode=yes"
+  )
+
+  refs <- tryCatch(
+    suppressWarnings(system2(
+      "git",
+      c("ls-remote", "--tags", "--refs", "https://github.com/igraph/igraph"),
+      stdout = TRUE,
+      stderr = FALSE,
+      timeout = 30
+    )),
+    error = function(e) character()
+  )
+  if (!is.null(attr(refs, "status"))) {
+    return(character())
+  }
+  refs
 }
 
 # The directory caching the link tables, one per release of the C manual.
@@ -297,10 +321,20 @@ c_links_tables <- function() {
 # from the index igraph.org publishes for that release.
 # The release tarball of the C library carries the same index
 # as `doc/html/ix01.html`, which `index_url` can name instead.
+# `FALSE` when igraph.org has no manual for the release, as for 0.11.0;
+# `TRUE` once the table is cached; an error when igraph.org cannot be reached
+# or the index cannot be read.
 c_links_download <- function(
   version,
   index_url = sprintf("https://igraph.org/c/html/%s/ix01.html", version)
 ) {
+  if (
+    grepl("^https?://", index_url) &&
+      attr(curlGetHeaders(index_url), "status") == 404L
+  ) {
+    return(FALSE)
+  }
+
   index <- xml2::read_html(index_url)
   entries <- xml2::xml_find_all(index, ".//dt")
   href <- map_chr(entries, \(dt) xml2::xml_attr(xml2::xml_child(dt), "href"))
@@ -317,6 +351,7 @@ c_links_download <- function(
     file.path(dir, paste0(version, ".csv")),
     row.names = FALSE
   )
+  TRUE
 }
 
 # The release whose link table serves `version`:
@@ -340,19 +375,25 @@ c_links_release <- function(version, releases) {
 
 # The link table for the version of the C library vendored at `base_path`.
 # The table of its release is downloaded once and cached;
-# the links depend on the sources and that cache alone.
-c_links <- function(base_path) {
+# a version whose own table is cached needs no network.
+c_links <- function(base_path, releases = c_releases()) {
   engine <- igraph_c_version(base_path)
   version <- c_docs_version(engine)
 
-  # The newest release of the C library documenting `version`,
-  # as the changelog vendored with it lists the releases.
-  target <- c_links_release(version, c_releases(base_path))
-  if (!is.na(target) && !target %in% names(c_links_tables())) {
-    tryCatch(
-      c_links_download(target),
-      error = function(e) NULL
-    )
+  # The newest release of the C library with a published manual documents
+  # `version`: a release without one, such as 0.11.0, passes to the release
+  # before it. A failed download leaves the choice to the cache.
+  # `releases` is only asked for when `version` has no table yet.
+  while (!version %in% names(c_links_tables())) {
+    target <- c_links_release(version, releases)
+    if (is.na(target) || target %in% names(c_links_tables())) {
+      break
+    }
+    published <- tryCatch(c_links_download(target), error = function(e) NA)
+    if (!isFALSE(published)) {
+      break
+    }
+    releases <- setdiff(releases, target)
   }
 
   tables <- c_links_tables()
@@ -361,7 +402,7 @@ c_links <- function(base_path) {
   if (is.na(release)) {
     cli::cli_abort(c(
       "No link table for the C manual of igraph {version} or an earlier release.",
-      i = "Could not download it from igraph.org; check the network access."
+      i = "Could not download it: check the network access to github.com and igraph.org."
     ))
   }
 
@@ -369,11 +410,11 @@ c_links <- function(base_path) {
     # The links stay those of the newest release in the cache.
     # A development snapshot past that release is the normal state of a
     # vendoring series, whose manual is not published yet;
-    # a release whose manual cannot be downloaded is worth a warning.
+    # a release whose manual is missing is worth a warning.
     notify <- if (engine != version) cli::cli_inform else cli::cli_warn
     notify(c(
       "No link table for the C manual of igraph {version}, linking the manual of {release}.",
-      i = "It is downloaded from igraph.org once that manual is published."
+      i = "igraph.org publishes no manual for {version}, or it could not be downloaded."
     ))
   }
 
