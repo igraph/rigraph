@@ -350,7 +350,7 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.
 #' @return For `min_cut()` a nuieric constant, the value of the minimum
-#'   cut, except if `value.only = FALSE`. In this case a named list with
+#'   cut, except if `value_only = FALSE`. In this case a named list with
 #'   components:
 #'   \describe{
 #'     \item{value}{

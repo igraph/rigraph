@@ -85,7 +85,7 @@ power.law.fit <- function(
 #'
 #' `r lifecycle::badge("experimental")`
 #'
-#' Pass `p.value = TRUE` to include the p-value in the output.
+#' Pass `p_value = TRUE` to include the p-value in the output.
 #' This is not returned by default because the computation may be slow.
 #'
 #' @param x The data to fit, a numeric vector. For implementation
@@ -107,17 +107,17 @@ power.law.fit <- function(
 #'   is non-integer and assume a discrete distribution otherwise.
 #' @param force.continuous `r lifecycle::badge("deprecated")` Use `force_continuous` instead.
 #' @param p_value `r lifecycle::badge("experimental")`
-#' @param p.value `r lifecycle::badge("deprecated")` Use `p_value` instead.
 #'
 #'   Set to `TRUE` to compute the p-value with `algorithm = "plfit"`.
+#' @param p.value `r lifecycle::badge("deprecated")` Use `p_value` instead.
 #' @param p_precision `r lifecycle::badge("experimental")`
-#' @param p.precision `r lifecycle::badge("deprecated")` Use `p_precision` instead.
 #'
 #'   The desired precision of the p-value calculation. The
 #'   precision ultimately depends on the number of resampling attempts. The
 #'   number of resampling trials is determined by 0.25 divided by the square
 #'   of the required precision. For instance, a required precision of 0.01
 #'   means that 2500 samples will be drawn.
+#' @param p.precision `r lifecycle::badge("deprecated")` Use `p_precision` instead.
 #' @param algorithm Character scalar. Which implementation to use. See
 #'   details below.
 #' @param implementation `r lifecycle::badge("deprecated")` Use `algorithm` instead.
@@ -154,7 +154,7 @@ power.law.fit <- function(
 #'       Smaller scores denote better fit.
 #'     }
 #'     \item{KS.p}{
-#'       Only for `p.value = TRUE`. Numeric scalar, the p-value of the Kolmogorov-Smirnov
+#'       Only for `p_value = TRUE`. Numeric scalar, the p-value of the Kolmogorov-Smirnov
 #'       test. Small p-values (less than 0.05) indicate that the test rejected the
 #'       hypothesis that the original data could have been drawn from the fitted
 #'       power-law distribution.

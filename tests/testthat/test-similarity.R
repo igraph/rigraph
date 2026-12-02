@@ -64,3 +64,10 @@ test_that("similarity(method = ) is renamed to `measure`", {
   g <- make_ring(5)
   expect_legacy_arg(similarity, list(g), "method", "measure", "dice")
 })
+
+test_that("similarity(vids = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+  lifecycle::expect_deprecated(res_legacy <- similarity(g, vids = 1:5))
+  expect_identical(res_legacy, similarity(g, vertices = 1:5))
+})

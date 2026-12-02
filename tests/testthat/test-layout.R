@@ -229,6 +229,16 @@ test_that("layout_with_kk() deprecated arguments", {
   })
 })
 
+test_that("layout_with_kk(start = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  coords <- layout_in_circle(g)
+  lifecycle::expect_deprecated(
+    l_legacy <- layout_with_kk(g, start = coords)
+  )
+  expect_identical(l_legacy, layout_with_kk(g, coords = coords))
+})
+
 test_that("layout_with_sugiyama() does not demote matrices to vectors in res$layout.dummy", {
   ex <- graph_from_literal(A -+ B:C, B -+ C:D)
   layex <- layout_with_sugiyama(ex, layers = NULL)
@@ -982,6 +992,29 @@ test_that("legacy iteration argument names are deprecated but still work", {
   lifecycle::expect_deprecated(res <- layout_with_graphopt(g, niter = 50))
   igraph_local_seed(42)
   expect_equal(res, layout_with_graphopt(g, n_iter = 50))
+
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(res <- layout_with_gem(g, maxiter = 50))
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_gem(g, max_iter = 50))
+
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(res <- layout_with_lgl(g, maxiter = 50))
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_lgl(g, max_iter = 50))
+
+  bip <- make_bipartite_graph(c(0, 1, 0, 1), c(1, 2, 2, 3, 3, 4))
+  lifecycle::expect_deprecated(res <- layout_as_bipartite(bip, maxiter = 10))
+  expect_equal(res, layout_as_bipartite(bip, max_iter = 10))
+
+  tree <- make_tree(7)
+  lifecycle::expect_deprecated(
+    res <- layout_with_sugiyama(tree, maxiter = 10)
+  )
+  ref <- layout_with_sugiyama(tree, max_iter = 10)
+  expect_equal(res$layout, ref$layout)
+  expect_equal(res$layout.dummy, ref$layout.dummy)
+  expect_identical_graphs(res$extd_graph, ref$extd_graph)
 })
 
 test_that("snake_case renames in the layouts recover the legacy dotted names", {

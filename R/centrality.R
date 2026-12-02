@@ -415,7 +415,7 @@ betweenness.estimate <- estimate_betweenness
 #' @return A numeric vector with the betweenness score for each vertex in
 #'   `vertices` for `betweenness()`.
 #'
-#'   A numeric vector with the edge betweenness score for each edge in `e`
+#'   A numeric vector with the edge betweenness score for each edge in `edges`
 #'   for `edge_betweenness()`.
 #'
 #' @note `edge_betweenness()` might give false values for graphs with

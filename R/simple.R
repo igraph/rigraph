@@ -72,7 +72,7 @@ is.simple <- function(graph) {
 #' @param remove.multiple `r lifecycle::badge("deprecated")` Use `remove_multiple` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param edge_attr_combine Specifies what to do with edge attributes, if
-#'   `remove.multiple=TRUE`. In this case many edges might be mapped to a
+#'   `remove_multiple = TRUE`. In this case many edges might be mapped to a
 #'   single one in the new graph, and their attributes are combined. Please see
 #'   [attribute.combination()] for details on this. The default `NULL` uses
 #'   the `edge_attr_combine` igraph option.

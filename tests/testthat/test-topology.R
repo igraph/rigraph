@@ -953,3 +953,10 @@ test_that("isomorphism functions rename `method` to `algorithm`", {
     method = "bliss"
   ))
 })
+
+test_that("isomorphism_class(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+  lifecycle::expect_deprecated(res_legacy <- isomorphism_class(g, v = 1:3))
+  expect_identical(res_legacy, isomorphism_class(g, vertices = 1:3))
+})
