@@ -6,6 +6,33 @@ skip_if_no_graphml <- function() {
   if (!has_graphml()) skip("No GraphML support")
 }
 
+# graph_from_graphdb(...), skipping the test when the graph database cannot be
+# downloaded (offline, outage, sandboxed mirrors answering 403).
+# Before the error, an unreachable database makes file() warn
+# "cannot open URL", so warnings are held back until the call has returned;
+# after a successful download they are signalled again, so the caller still
+# sees every one (expect_silent() fails on them).
+graph_from_graphdb_or_skip <- function(...) {
+  warnings <- list()
+  g <- tryCatch(
+    withCallingHandlers(
+      graph_from_graphdb(...),
+      warning = function(w) {
+        warnings[[length(warnings) + 1L]] <<- w
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) e
+  )
+  if (inherits(g, "error")) {
+    skip(paste("graph database unreachable:", conditionMessage(g)))
+  }
+  for (w in warnings) {
+    warning(w)
+  }
+  g
+}
+
 # Drop-in replacement for withr::local_seed() in tests.
 # Sets the RNG seed (and optionally pins the RNG version via `rng_version`,
 # e.g. "3.5.0") and restores the pre-call global RNG state when `.local_envir`
@@ -126,11 +153,17 @@ scrub_igraph_file_paths <- function(y) {
   y
 }
 
+# What the two snapshot helpers below scrub: file paths and line numbers,
+# and the package name, which differs between flavors (helper-snapshot.R).
+scrub_igraph_snapshot <- function(y) {
+  transform_package_name(scrub_igraph_file_paths(y))
+}
+
 expect_snapshot_igraph_error <- function(x, ...) {
   inject(expect_snapshot(
     {{ x }},
     error = TRUE,
-    transform = scrub_igraph_file_paths,
+    transform = scrub_igraph_snapshot,
     ...
   ))
 }
@@ -138,7 +171,7 @@ expect_snapshot_igraph_error <- function(x, ...) {
 expect_snapshot_igraph <- function(x, ...) {
   inject(expect_snapshot(
     {{ x }},
-    transform = scrub_igraph_file_paths,
+    transform = scrub_igraph_snapshot,
     ...
   ))
 }

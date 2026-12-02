@@ -84,7 +84,7 @@ test_that("head args go through base R partial matching, not our recovery", {
     warnPartialMatchArgs = TRUE
   )
   expect_snapshot(migration_fixture(gr = "G", n = 5))
-  expect_snapshot(migration_fixture(g = "G", 5, kind = "in"))
+  expect_snapshot_igraph(migration_fixture(g = "G", 5, kind = "in"))
 })
 
 test_that("recovery emits a single deprecation warning, not one per slot", {
@@ -134,6 +134,61 @@ test_that("an empty slot still consumes its position during recovery", {
   )
 })
 
+test_that("a kept name passed past `...` takes its slot by name, as before", {
+  # Old signature f(dimvector, p, dim, permutation): `dim =` bound `dim` by
+  # name, so the positional 2 went to `permutation`, not to `dim` (B·1).
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_prefix("x", 0.5, 2, dim = 3)
+  )
+  expect_equal(
+    res,
+    list(dimvector = "x", p = 0.5, dim = 3, permutation = 2)
+  )
+})
+
+test_that("a kept name passed past `...` beside a renamed one", {
+  # Old signature f(graph, attr, names, c): `names =` took its slot by name,
+  # so 1:3 went to `attr` (now `weights`) and 9 to `c`.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_shadow("g", 1:3, names = FALSE, 9)
+  )
+  expect_equal(res$weights, 1:3)
+  expect_false(res$names)
+  expect_equal(res$c, 9)
+})
+
+test_that("recovered values are evaluated lazily, once", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  forced <- 0L
+  res <- migration_fixture("g", 5, {
+    forced <- forced + 1L
+    1:3
+  })
+  expect_equal(res$weights, 1:3)
+  expect_identical(forced, 1L)
+})
+
+test_that("a recovered value the function never uses is never evaluated", {
+  # GWENA: `layout_as_bipartite(g) %>% norm_coords(l, xmin = , ...)` with `l`
+  # undefined. Under the old signature the stray `l` landed in the unused
+  # `zmin` of a two-column layout and was never evaluated.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  layout <- layout_in_circle(make_ring(4))
+  expect_equal(
+    norm_coords(
+      layout,
+      stop("never evaluated"),
+      xmin = -1,
+      xmax = 1,
+      ymin = -1,
+      ymax = 1
+    ),
+    norm_coords(layout, xmin = -1, xmax = 1, ymin = -1, ymax = 1)
+  )
+})
+
 test_that("several empty slots each consume a position", {
   rlang::local_options(lifecycle_verbosity = "warning")
   lifecycle::expect_deprecated(
@@ -166,9 +221,9 @@ test_that("empty argument slot messages", {
   # so these read as the old-signature calls they are equivalent to.
   rlang::local_options(lifecycle_verbosity = "warning")
   expect_snapshot(migration_fixture("g", 5, ))
-  expect_snapshot(migration_fixture("g", 5, , "in", TRUE))
-  expect_snapshot(migration_fixture("g", 5, , , TRUE))
-  expect_snapshot(migration_fixture("g", 5, kind = , 1:3))
+  expect_snapshot_igraph(migration_fixture("g", 5, , "in", TRUE))
+  expect_snapshot_igraph(migration_fixture("g", 5, , , TRUE))
+  expect_snapshot_igraph(migration_fixture("g", 5, kind = , 1:3))
 })
 
 test_that("a slot past the last recoverable one is surplus, empty or not", {
@@ -269,14 +324,14 @@ test_that("recovery deprecation messages", {
   # No assignment, so the snapshot also shows the recovered values the call
   # resolved to.
   rlang::local_options(lifecycle_verbosity = "warning")
-  expect_snapshot(migration_fixture("g", 5, 1:3, "in", TRUE))
-  expect_snapshot(migration_fixture("g", 5, 1:3))
-  expect_snapshot(migration_fixture("g", 5, weight = 1:3))
-  expect_snapshot(migration_fixture("g", 5, kind = "in"))
-  expect_snapshot(migration_fixture("g", 5, kin = "in"))
-  expect_snapshot(migration_fixture("g", 5, dir = TRUE))
+  expect_snapshot_igraph(migration_fixture("g", 5, 1:3, "in", TRUE))
+  expect_snapshot_igraph(migration_fixture("g", 5, 1:3))
+  expect_snapshot_igraph(migration_fixture("g", 5, weight = 1:3))
+  expect_snapshot_igraph(migration_fixture("g", 5, kind = "in"))
+  expect_snapshot_igraph(migration_fixture("g", 5, kin = "in"))
+  expect_snapshot_igraph(migration_fixture("g", 5, dir = TRUE))
   # mixed: a positional value and a named abbreviation in the same call
-  expect_snapshot(migration_fixture("g", 5, 1:3, dir = TRUE))
+  expect_snapshot_igraph(migration_fixture("g", 5, 1:3, dir = TRUE))
 })
 
 test_that("error message snapshots", {
@@ -499,14 +554,14 @@ test_that("abbreviations of a renamed-away name are rejected", {
 
 test_that("shadow fixture messages", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  expect_snapshot(migration_fixture_shadow("g", 1:3))
-  expect_snapshot(migration_fixture_shadow("g", nam = FALSE))
-  expect_snapshot(migration_fixture_shadow("g", 1, 2, 3))
+  expect_snapshot_igraph(migration_fixture_shadow("g", 1:3))
+  expect_snapshot_igraph(migration_fixture_shadow("g", nam = FALSE))
+  expect_snapshot_igraph(migration_fixture_shadow("g", 1, 2, 3))
   expect_snapshot(migration_fixture_shadow("g", at = "w"), error = TRUE)
   expect_snapshot(migration_fixture_shadow("g", foo = 1), error = TRUE)
   expect_snapshot(migration_fixture_shadow("g", 1, 2, 3, 4), error = TRUE)
   expect_snapshot(
-    migration_fixture_shadow("g", 1:3, names = FALSE, 9),
+    migration_fixture_shadow("g", 1:3, weights = 9),
     error = TRUE
   )
 })
