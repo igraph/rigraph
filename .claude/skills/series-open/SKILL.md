@@ -20,7 +20,7 @@ igraph cuts no release branches the package serves.
 - **No `main-*` series refs exist in the fork.**
   `git ls-remote --heads origin 'main-*'` answers in one line.
   Refs that exist belong to a live series, and replacing them rewrites a green r-universe may be serving;
-  that is a forward, which is not ported, not an opening.
+  that is a forward ([`series-forward`](/.claude/skills/series-forward/SKILL.md)), not an opening.
 - **The canonical `main` carries the tooling**:
   `scripts/vendor-one.sh`, the `scripts/series-*.sh`, [`scripts/flavor.sh`](/scripts/flavor.sh) with its template,
   and [`.github/workflows/each.yaml`](/.github/workflows/each.yaml).

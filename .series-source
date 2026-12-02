@@ -47,6 +47,17 @@ ported:
     blob: 860f39a97156c7b370071fdf051c18a2572afc1e
   - path: scripts/series-land.sh
     blob: 1402518d57eaf412b3acc1c1bc0d1383695e16e7
+  # The forward's convergence read and cutover, ported on 2026-12-02 from the commit above,
+  # so that they match the scripts already ported from it; duckdb-r's main has since
+  # rewritten the cutover (--prepare/--confirm, pinned by stack pull requests), which a resync takes whole.
+  # rigraph diverges here: the Windows export list names its package in a `LIBRARY` line too,
+  # so both that line and the indented `R_init_` symbol are checked against `Package:`.
+  - path: scripts/series-converge.sh
+    blob: 1c4ae9d183002c1d9ef33642cce573e08c783933
+  # rigraph diverges here: no alpha strands among the forward's leftovers, and what it could not
+  # delete is printed as a `git push --delete`, where this blob names series-prune.sh, not ported.
+  - path: scripts/series-cutover.sh
+    blob: 4fd4ee73edb5a025d1db5691e3d2bd95f7bb4ea8
   - path: scripts/series-rc.sh
     blob: 57fb22389f706d1180fac8358f01be7351cd0474
   - path: scripts/flavor.sh
@@ -96,6 +107,10 @@ ported:
     blob: 7c8940d8db32049a966479eaad80f9698c3ab5b9
   - path: scripts/series-land-test.sh
     blob: 7b06fd5c4094e384639f4515c2531d57e0b8d121
+  # rigraph diverges here: the sixth check is the export list's rename, where this blob checks
+  # series-prune.sh, and the terminal is python3's pty, where this blob runs util-linux's `script`.
+  - path: scripts/series-cutover-test.sh
+    blob: 095506b7d21e3bb1cffdf61281916cec742bcf73
   - path: scripts/rcc-store-test.sh
     blob: ce2c5787a182151d5010f8d1c348bac815870991
   # rigraph diverges here: the plan, shard and follow-up jobs call cynkra/cynkratemplate's each-* actions,
@@ -116,6 +131,8 @@ ported:
     blob: 138ba6a5c0d1cff711a47388f883012b39a2941c
   - path: .claude/skills/series-loop/references/5-extend.md
     blob: 87e35faaa339c9c372fd0e13392aacb9d48e6c4a
+  - path: .claude/skills/series-loop/references/6-forwarding.md
+    blob: 6f42ec94ecfecf61234aa734685a9121654815cd
   - path: .claude/skills/series-loop/references/7-tooling-prs.md
     blob: 6a2b799bfc24444688165f9c1b71e7a74d48b3de
   - path: .claude/skills/series-loop/references/report.md
@@ -132,3 +149,10 @@ ported:
     blob: a0de35e67b98631d9e5dfd0c15eaba710cb873a0
   - path: .claude/skills/series-land/SKILL.md
     blob: 47103f5491d076ad5b4f9dab2caa74f50e80c704
+  # rigraph diverges here: series-glue.sh, series-learned.sh, series-prune.sh and the series-rebase skill
+  # are not ported, so the skill gives the `git log` that stands in for each, and a WIP forward is rebuilt;
+  # preview lines and grafts have no counterpart.
+  - path: .claude/skills/series-forward/SKILL.md
+    blob: a903b9cf1a242253ba833e1568a4a091b4b3884b
+  - path: .claude/skills/series-forward/references/create.md
+    blob: 384293c6dc3a391ca3d8af3441a50b731c7a4da4

@@ -294,9 +294,9 @@ pick a fourth component above any `main` carried before the landing.
 **Then the series.**
 `main` now carries the series' vendor commits under other SHAs, so every port lists them as VENDOR and never picks them,
 and the series stands on a `main` older than the one that carries its own work.
-Rebuilding it on the new `main` is a forward, which is not ported: this landing is the trigger to port it
-(duckdb-r's `series-forward` skill with `scripts/series-forward-build.sh`).
-Until then the loop keeps serving the series as it stands.
+Rebuilding it on the new `main` is a forward, built beside the series as `main-fwd` and cut over by hand
+([`series-forward`](/.claude/skills/series-forward/SKILL.md)).
+Until the cutover the loop keeps serving the series as it stands.
 
 **Delete the landing**: `main-land-dev` and `main-land-green` on the fork,
 `main-land-review` in `igraph/rigraph` with its draft pull request closed,
