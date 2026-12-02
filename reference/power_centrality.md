@@ -204,7 +204,7 @@ for (e in seq(-0.5, 0.5, by = 0.1)) {
 }
 #> Warning: Calling `power_centrality()` with positional or abbreviated arguments was
 #> deprecated in igraph 3.0.0.
-#> ℹ Detected call: power_centrality(graph, nodes, exponent)
+#> ℹ Detected call: power_centrality(graph, nodes, exp = )
 #> ℹ Use instead: power_centrality(graph, nodes, exponent = )
 #> [1] 0.00 1.58 0.00
 #> [1] 0.73 1.45 0.36
