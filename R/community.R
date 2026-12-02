@@ -809,11 +809,15 @@ make_clusters <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("algorithm", "merges", "modularity")[base::pmatch(.arg_tags, base::c("algorithm", "merges", "modularity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `make_clusters()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  make_clusters(", base::paste(base::c("graph", "membership", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  make_clusters(", base::paste(base::c("graph", "membership", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    make_clusters(", base::paste(base::c("graph", "membership", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1021,11 +1025,15 @@ modularity_matrix <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "resolution", "directed")[base::pmatch(.arg_tags, base::c("weights", "resolution", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `modularity_matrix()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  modularity_matrix(", base::paste(base::c("graph", "membership", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  modularity_matrix(", base::paste(base::c("graph", "membership", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    modularity_matrix(", base::paste(base::c("graph", "membership", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1626,11 +1634,15 @@ cluster_spinglass <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "vertex", "spins", "parupdate", "start.temp", "stop.temp", "cool.fact", "update.rule", "gamma", "implementation", "gamma.minus")[base::pmatch(.arg_tags, base::c("weights", "vertex", "spins", "parupdate", "start.temp", "stop.temp", "cool.fact", "update.rule", "gamma", "implementation", "gamma.minus"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_spinglass()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_spinglass(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_spinglass(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_spinglass(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2065,11 +2077,15 @@ cluster_walktrap <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "steps", "merges", "modularity", "membership")[base::pmatch(.arg_tags, base::c("weights", "steps", "merges", "modularity", "membership"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_walktrap()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_walktrap(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_walktrap(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_walktrap(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2248,11 +2264,15 @@ cluster_edge_betweenness <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "directed", "edge.betweenness", "merges", "bridges", "modularity", "membership")[base::pmatch(.arg_tags, base::c("weights", "directed", "edge.betweenness", "merges", "bridges", "modularity", "membership"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_edge_betweenness()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_edge_betweenness(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_edge_betweenness(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_edge_betweenness(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2385,11 +2405,15 @@ cluster_fast_greedy <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("merges", "modularity", "membership", "weights")[base::pmatch(.arg_tags, base::c("merges", "modularity", "membership", "weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_fast_greedy()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_fast_greedy(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_fast_greedy(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_fast_greedy(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2847,11 +2871,15 @@ cluster_louvain <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "resolution")[base::pmatch(.arg_tags, base::c("weights", "resolution"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_louvain()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_louvain(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_louvain(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_louvain(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2979,11 +3007,15 @@ cluster_optimal <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights")[base::pmatch(.arg_tags, base::c("weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_optimal()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_optimal(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_optimal(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_optimal(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3107,11 +3139,15 @@ cluster_infomap <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("e.weights", "v.weights", "nb.trials", "modularity")[base::pmatch(.arg_tags, base::c("e.weights", "v.weights", "nb.trials", "modularity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_infomap()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_infomap(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_infomap(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_infomap(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3692,11 +3728,15 @@ contract <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn contract} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.attr.comb")[base::pmatch(.arg_tags, base::c("vertex.attr.comb"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `contract()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  contract(", base::paste(base::c("graph", "mapping", base::c(vertex_attr_combine = "vertex.attr.comb")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  contract(", base::paste(base::c("graph", "mapping", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    contract(", base::paste(base::c("graph", "mapping", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

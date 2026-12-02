@@ -156,11 +156,15 @@ is_chordal <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("alpha", "alpham1", "fillin", "newgraph")[base::pmatch(.arg_tags, base::c("alpha", "alpham1", "fillin", "newgraph"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `is_chordal()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  is_chordal(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  is_chordal(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    is_chordal(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

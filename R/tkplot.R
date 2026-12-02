@@ -476,11 +476,15 @@ tk_close <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("window.close")[base::pmatch(.arg_tags, base::c("window.close"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `tk_close()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  tk_close(", base::paste(base::c("tkp.id", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  tk_close(", base::paste(base::c("tkp.id", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    tk_close(", base::paste(base::c("tkp.id", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -546,11 +550,15 @@ tk_fit <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("width", "height")[base::pmatch(.arg_tags, base::c("width", "height"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `tk_fit()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  tk_fit(", base::paste(base::c("tkp.id", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  tk_fit(", base::paste(base::c("tkp.id", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    tk_fit(", base::paste(base::c("tkp.id", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -676,11 +684,15 @@ tk_coords <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("norm")[base::pmatch(.arg_tags, base::c("norm"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `tk_coords()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  tk_coords(", base::paste(base::c("tkp.id", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  tk_coords(", base::paste(base::c("tkp.id", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    tk_coords(", base::paste(base::c("tkp.id", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -747,11 +759,15 @@ tk_rotate <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_tags <- base::as.character(base::names(base::substitute(...())))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("degree", "rad")[base::pmatch(.arg_tags, base::c("degree", "rad"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `tk_rotate()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  tk_rotate(", base::paste(base::c("tkp.id", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  tk_rotate(", base::paste(base::c("tkp.id", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    tk_rotate(", base::paste(base::c("tkp.id", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

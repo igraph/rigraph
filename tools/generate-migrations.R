@@ -627,16 +627,23 @@ render_arg_handle <- function(entry) {
     )
   }
 
-  # `detected` shows what the call looked like under the old signature, so a
-  # renamed argument is listed under its old name.
-  detected <- if (identical(old, new)) {
-    ".arg_names"
-  } else {
+  # The detected call shows each recovered argument the way it was passed, under
+  # the old signature: by its old name if it was positional, and by the tag the
+  # caller wrote (`algo = `, `alg = `) if it was named. The tags are matched to
+  # the old formals as R does, exactly first, then by unique prefix.
+  old_vector <- render_vector(quote_items(old))
+  detected_lines <- c(
+    "    .arg_tags <- base::as.character(base::names(base::substitute(...())))",
+    "    .arg_tags <- .arg_tags[base::nzchar(.arg_tags)]",
     paste0(
-      render_vector(paste0(new, " = \"", old, "\"")),
-      "[.arg_names]"
-    )
-  }
+      "    .arg_tag_of <- .arg_tags[base::match(.arg_recovered, ",
+      old_vector,
+      "[base::pmatch(.arg_tags, ",
+      old_vector,
+      ", duplicates.ok = TRUE)])]"
+    ),
+    "    .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, \" = \"))"
+  )
   in_call <- function(items) {
     paste0(
       "base::paste(",
@@ -695,6 +702,7 @@ render_arg_handle <- function(entry) {
     "    .arg_names <- base::names(.arg_recovered)",
     render_conflict(fn, new[old != new]),
     "    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call(\"[[\", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))",
+    detected_lines,
     "    lifecycle::deprecate_soft(",
     paste0("      \"", entry$when, "\","),
     paste0(
@@ -707,7 +715,7 @@ render_arg_handle <- function(entry) {
       "        i = base::paste0(\"Detected call:  ",
       fn,
       "(\", ",
-      in_call(detected),
+      in_call(".arg_shown"),
       ", \")\"),"
     ),
     paste0(
