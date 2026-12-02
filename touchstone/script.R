@@ -465,6 +465,28 @@ benchmark_run(
 )
 
 # ---------------------------------------------------------------------------
+# Group #7 - per-call argument overhead
+# A cheap query on a few vertices, so the fixed R cost of every call
+# (argument matching via `igraph_match_arg()`, vertex conversion) dominates
+# over the C work.
+# ---------------------------------------------------------------------------
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnm(1000L, 5000L)
+    for (i in 1:5) {
+      degree(g, 1:10, mode = "out")
+    }
+    gc(full = TRUE)
+  },
+  degree_few_vertices = for (i in 1:1230) {
+    degree(g, 1:10, mode = "out")
+  },
+  n = 20
+)
+
+# ---------------------------------------------------------------------------
 # Group #11 - reading the `weight` attribute of a named graph
 # Every weighted function used to read the default weights via
 # `E(graph)$weight`, which builds the full edge sequence including its
@@ -489,4 +511,4 @@ benchmark_run(
 )
 
 # Create the artifacts consumed by the GitHub Action.
-benchmark_analyze()
+benchmark_analyze(sorting = "incoming_running_time")
