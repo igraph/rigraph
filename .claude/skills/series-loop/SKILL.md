@@ -74,9 +74,11 @@ Reference: [`references/series.md`](references/series.md).
 
 What duckdb-r needs for more than one line is not ported, and nothing here calls it until its trigger fires:
 
-* **Forwarding** a series onto a newer `main`, with its convergence read, cutover, prune and mining scripts:
-  triggered by the first landing, after which `main` carries the series' vendor commits under other SHAs,
-  or by `main` moving so far under the seed that stage 4's ports stop applying.
+* **Forwarding's reading aids**: the glue forecast (`series-glue.sh`), the mining of what `-dev` learned (`series-learned.sh`),
+  the in-place rebase of a WIP forward (`series-rebase`) and the later litter listing (`series-prune.sh`).
+  Forwarding itself is ported, [`series-forward`](/.claude/skills/series-forward/SKILL.md) with its convergence read and its cutover,
+  and that skill gives the `git log` that stands in for each aid;
+  a forward that leans on one by hand more than once is the trigger.
 * **Release-branch series**, their cut, reflavor and preview prefix:
   igraph cuts no release branch the package serves; one that ever needs its own flavor is the trigger.
 * **The alpha strand**, which served duckdb's extension downloads: igraph has nothing like them.
@@ -390,10 +392,47 @@ Reference: [`references/4-port.md`](references/4-port.md).
 
 Reference: [`references/5-extend.md`](references/5-extend.md).
 
-### 6. Read the forwarding: not ported
+### 6. Read the forwarding, and suggest a cutover — never perform one
 
-rigraph has no forward series, so there is nothing to read and no cutover to suggest;
-`series-check.sh` prints a `CUTOVER` line only beside an `-fwd` series, and none exists.
+Work only while a forward series exists, `main-fwd`, which a person builds with [`series-forward`](/.claude/skills/series-forward/SKILL.md);
+without one there is nothing to read, and `series-check.sh` prints no `CUTOVER` line.
+
+```sh
+scripts/series-converge.sh main
+```
+
+* The forward is read on every firing, caught up or not;
+  a finding goes to the stage that should have moved it (a carry to 5, a port to 4, a one-sided fold to 2) and into the report.
+* **A caught-up forward is reported, not swapped.**
+  When `series-check.sh` prints a `CUTOVER` line, the firing carries this block into its summary whole,
+  with `$U` written out as the clone's absolute path, on every firing the condition holds:
+
+  ```sh
+  # Tooling from `main`, refs and tags from everywhere.
+  git fetch --prune --tags --all
+  git switch --detach upstream/main
+  git -C "$U" fetch --prune --tags origin
+
+  # Both halves of the question, before anything moves.
+  scripts/series-check.sh main main-fwd --upstream "$U"
+  scripts/series-converge.sh main --remote origin
+
+  # The gates, the convergence report, the review diff and the plan, with
+  # nothing moved: read it, then decide.
+  scripts/series-cutover.sh main --remote origin --upstream "$U" --prepare --out <dir>
+
+  # The swap. It asks for the series name, archives each replaced lineage as
+  # the head of a closed pull request, swaps the four refs and the vendor
+  # strand, moves igraph/rigraph's copy of main-green -- name that remote with
+  # --canonical where it is not `upstream` -- then deletes the forward's refs
+  # in both repositories.
+  scripts/series-cutover.sh main --remote origin --upstream "$U"
+  ```
+
+* The routine does not run the script and does not swap the refs by another route;
+  the script refuses to swap without a terminal, and that refusal is the answer.
+
+Reference: [`references/6-forwarding.md`](references/6-forwarding.md).
 
 ### 7. Open a pull request for whatever the tooling got wrong
 
@@ -418,6 +457,7 @@ Reference: [`references/7-tooling-prs.md`](references/7-tooling-prs.md).
 * The tooling pull requests opened or given evidence.
 * Once `main-green` vendors the seam, tag 1.0.1:
   the first landing has become possible ([`series-land`](/.claude/skills/series-land/SKILL.md)).
+* While `main-fwd` exists, stage 6's convergence read, and the cutover block whole whenever `series-check.sh` prints `CUTOVER`.
 * A `LATE TAG` line that stage 1 did not clear.
 * A reading that failed, reported as one.
 
@@ -471,9 +511,10 @@ generated files conflict on ports and are regenerated rather than merged.
 - `main-green` moves forward only.
   `main-build-base` does not: it is a marker with no consumer,
   recomputed from the vendored-SHA match every stage 3, and set, force-pushed where it has to be, rather than advanced.
-- Opening a series and landing one are manual
-  ([`series-open`](/.claude/skills/series-open/SKILL.md), [`series-land`](/.claude/skills/series-land/SKILL.md)).
-  The loop reports when a landing becomes possible and never performs one.
+- Opening a series, forwarding it, cutting a forward over and landing one are manual
+  ([`series-open`](/.claude/skills/series-open/SKILL.md), [`series-forward`](/.claude/skills/series-forward/SKILL.md),
+  [`series-land`](/.claude/skills/series-land/SKILL.md)).
+  The loop reports when a landing or a cutover becomes possible and never performs one.
   Every other ref move in this skill is the routine's to make.
 - Green is advanced on completed, successful verdicts, never on the absence of a failure.
 - Fixes are folded into the commit that needs them, never stacked on top:

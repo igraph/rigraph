@@ -68,13 +68,14 @@ out() { # <script> <args...> -> first line of stdout; the usage goes there
 # which is why they take no --remote; the option spelling and the exit status
 # are still shared.
 # The list is the series scripts this repository has: the port from
-# duckdb/duckdb-r (.series-source) left out series-alpha.sh, series-converge.sh,
-# series-cut.sh, series-cutover.sh, series-glue.sh, series-learned.sh and
-# series-prune.sh, and the standalone preview-prefix.sh and reflavor.sh, so
-# their checks are gone with them. series-vendor-audit.sh is rigraph's own.
+# duckdb/duckdb-r (.series-source) left out series-alpha.sh, series-cut.sh,
+# series-glue.sh, series-learned.sh and series-prune.sh, and the standalone
+# preview-prefix.sh and reflavor.sh, so their checks are gone with them. series-vendor-audit.sh is rigraph's own.
 scripts=(
   series-advance.sh
   series-check.sh
+  series-converge.sh
+  series-cutover.sh
   series-forward-build.sh
   series-land.sh
   series-patch-sync.sh
@@ -87,6 +88,8 @@ scripts=(
 remote_scripts=(
   series-advance.sh
   series-check.sh
+  series-converge.sh
+  series-cutover.sh
   series-land.sh
   series-patch-sync.sh
   series-port.sh
@@ -94,8 +97,8 @@ remote_scripts=(
   series-vendor.sh
   series-vendor-audit.sh
 )
-upstream_scripts=(series-check.sh series-vendor-audit.sh)
-canonical_scripts=(series-advance.sh series-check.sh series-land.sh series-port.sh)
+upstream_scripts=(series-check.sh series-cutover.sh series-vendor-audit.sh)
+canonical_scripts=(series-advance.sh series-check.sh series-cutover.sh series-land.sh series-port.sh)
 
 echo "== -h and --help print the usage and exit 0"
 for s in "${scripts[@]}"; do
@@ -131,12 +134,15 @@ is "series-land.sh --base (bare)"                "$(rc series-land.sh s --base)"
 is "series-land.sh --source (bare)"              "$(rc series-land.sh s --source)" 2
 is "series-land.sh --landing (bare)"             "$(rc series-land.sh s --landing)" 2
 is "series-land.sh --suffix (bare)"              "$(rc series-land.sh s --suffix)" 2
+is "series-cutover.sh --out (bare)"              "$(rc series-cutover.sh s --out)" 2
 
 echo
 echo "== the remote and the upstream clone are named, never positional"
 # The regression this suite is for: these are the old spellings, and taking them
 # quietly is how a remote name reached `git -C`.
 is "series-advance.sh <S> <chunk>"         "$(rc series-advance.sh s 25)" 2
+is "series-cutover.sh <S> <remote> <path>" "$(rc series-cutover.sh s origin /tmp)" 2
+is "series-converge.sh <S> <remote>"       "$(rc series-converge.sh s origin)" 2
 is "series-patch-sync.sh <S> <extra>"      "$(rc series-patch-sync.sh s x)" 2
 is "series-tests.sh <base>"                "$(rc series-tests.sh a)" 2
 is "series-tests.sh <base> <tip> <extra>"  "$(rc series-tests.sh a b c)" 2
@@ -174,7 +180,7 @@ is "series-advance.sh offers it" \
 
 echo
 echo "== a missing series is a usage error too"
-for s in series-advance.sh series-land.sh series-patch-sync.sh series-port.sh series-vendor-audit.sh; do
+for s in series-advance.sh series-converge.sh series-cutover.sh series-land.sh series-patch-sync.sh series-port.sh series-vendor-audit.sh; do
   is "$s with no series" "$(rc "$s")" 2
 done
 # series-check.sh is the one whose series list is optional: it discovers them.
