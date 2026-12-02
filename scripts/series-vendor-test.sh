@@ -14,8 +14,9 @@
 #   3. --forward onto a seed that vendors an engine the strand has: the commits
 #      above it are rebased, each twin equal under the vendor paths and the
 #      seed's own R side kept.
-#   4. --forward onto a seed off the strand, a rewind: the foot is written whole
-#      and the rest picked, with the same equalities.
+#   4. --forward onto a seed off the strand, a rewind: the foot is written whole,
+#      dropping what only the seed vendored, and the rest picked, with the same
+#      equalities.
 #   5. --forward onto a seed at the strand's tip: an empty strand at the seed.
 #   6. A pick that stopped is finished by the rerun before it moves on: one that
 #      conflicted is committed once resolved and added, or after
@@ -131,6 +132,8 @@ P1=$(commit 'chore(patch): Carry 0001-fix.patch onto the buffer')
 echo 'tool v2' > scripts/tool.sh
 commit 'chore: Sync tooling from main' > /dev/null
 engine bbbb003 1.0.1-3-gbbbb003; bump 3
+# Upstream drops a file, which the strand derived from the buffer drops too.
+rm src/vendor/io/parser.c
 V3=$(commit 'vendor: Update vendored sources to igraph/igraph@bbbb003 (#4)')
 git push -q origin "HEAD:refs/heads/v2.0-x-build" "$SEED:refs/heads/v2.0-x-dev" "$B:refs/heads/main"
 git fetch -q origin
@@ -153,6 +156,7 @@ n=0; for pair in "$V1 $VENDOR~3" "$V2 $VENDOR~2" "$P1 $VENDOR~1" "$V3 $VENDOR"; 
   same_vendor $pair && n=$((n + 1))
 done
 is "each strand commit carries its twin's vendor paths blob for blob" "$n" 4
+is "a file a buffer commit deleted is gone from its twin" "$(git ls-tree --name-only "$VENDOR" -- src/vendor/io/parser.c)" ""
 is "and never the counter" "$(git show "$VENDOR:DESCRIPTION" | sed -n 's/^Version: //p')" 1.99.99.9000.0
 is "nor the glue" "$(git show "$VENDOR:src/glue.cpp")" "glue 1"
 is "the authors travel" "$(git log -1 --format=%an "$VENDOR")" Test
@@ -228,6 +232,8 @@ echo
 echo "=== 4. --forward onto a seed off the strand: a rewind"
 git checkout -q --detach "$B"
 engine aaaa112 1.0.1
+# a file the strand's foot does not vendor, which the rewind must drop
+echo 'dropped upstream' > src/vendor/cigraph/dropped.c
 echo 'foo <- function() 3' > R/foo.R
 M2=$(commit 'vendor: Update vendored sources to igraph/igraph@aaaa112 (#7)')
 RWSEED=$(seed "$M2" igraph.2.0.dev)
@@ -240,6 +246,7 @@ git fetch -q origin
 FWD=origin/v2.0-x-fwd-vendor
 is "six commits on the rewind seed" "$(git rev-list --count "$RWSEED..$FWD")" 6
 yes "the foot carries the strand's first engine whole" same_vendor "$V1" "$FWD~5"
+is "and drops what only the seed vendored" "$(git ls-tree --name-only "$FWD~5" -- src/vendor/cigraph/dropped.c)" ""
 is "the foot's subject is the strand's" "$(git log -1 --format=%s "$FWD~5")" "$(git log -1 --format=%s "$V1")"
 n=0; for pair in "$V2 $FWD~4" "$P1 $FWD~3" "$V3 $FWD~2" "$V4 $FWD~1" "$P2 $FWD"; do
   # shellcheck disable=SC2086

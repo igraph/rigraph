@@ -93,7 +93,9 @@ splice() { # <base> <from> -> tree
   local idx
   idx=$(mktemp)
   GIT_INDEX_FILE=$idx git read-tree "$1"
-  GIT_INDEX_FILE=$idx git ls-files -z | awk -v RS='\0' -v ORS='\0' -v re="$vendor_re" '$0 ~ re' |
+  # The vendor paths as pathspecs, which for plain paths select what
+  # series_vendor_re() matches.
+  GIT_INDEX_FILE=$idx git ls-files -z -- "${series_vendor_paths[@]}" |
     GIT_INDEX_FILE=$idx git update-index --force-remove -z --stdin
   vendor_entries "$2" | GIT_INDEX_FILE=$idx git update-index --index-info
   GIT_INDEX_FILE=$idx git write-tree
