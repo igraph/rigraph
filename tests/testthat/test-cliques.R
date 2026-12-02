@@ -557,6 +557,14 @@ test_that("weighted_cliques(vertex.weights = ) is deprecated but still works", {
   expect_identical(res, weighted_cliques(g, vertex_weights = w, min_weight = 6))
 
   lifecycle::expect_deprecated(
+    res_max <- weighted_cliques(g, vertex_weights = w, max.weight = 6)
+  )
+  expect_identical(
+    res_max,
+    weighted_cliques(g, vertex_weights = w, max_weight = 6)
+  )
+
+  lifecycle::expect_deprecated(
     res_num <- weighted_clique_num(g, vertex.weights = w)
   )
   expect_identical(res_num, weighted_clique_num(g, vertex_weights = w))
