@@ -1,5 +1,7 @@
 # Implementing R Wrappers for Callback Functions
 
+*Handbook: [`architecture/glue/`](/handbook/architecture/glue/README.md) and [`architecture/stimulus/`](/handbook/architecture/stimulus/README.md) are the nodes this guide serves.*
+
 > **Note**: This document provides detailed guidance for implementing R wrappers for C callback functions in igraph. For general development guidelines, see [`../AGENTS.md`](../AGENTS.md) and [`README.md`](README.md).
 
 This guide documents the pattern for implementing R wrappers for C callback functions using the closure-based approach. This pattern was established in PR #2465 and extended to all callback functions in PR #2534.
@@ -183,7 +185,6 @@ In the appropriate R file (e.g., `R/cliques.R`), create a user-facing wrapper. E
 #'
 #' @export
 #' @family cliques
-#' @cdocs igraph_cliques_callback
 #'
 #' @examples
 #' g <- sample_gnp(20, 0.3)
@@ -224,7 +225,7 @@ cliques_callback <- function(graph, ..., min = NULL, max = NULL, callback = NULL
 
 Add tests in two locations:
 
-**A. Tests for `_impl` function in `tests/testthat/test-aaa-auto.R`:**
+**A. Tests for `_impl` function in `tests/testthat/test-aaa-<category>.R`, the file mirroring the `R/aaa-<category>.R` that defines it (here `test-aaa-cliques.R`):**
 
 ```r
 test_that("cliques_callback_closure_impl basic", {
@@ -314,7 +315,7 @@ test_that("cliques_callback handles errors in callback", {
 3. **UNPROTECT**: Match PROTECT calls with UNPROTECT (count carefully!)
 4. **Error Handling**: Check for errors from R callbacks via `Rf_inherits(result, "error")`
 5. **Return Values**: `TRUE` continues, `FALSE` stops early
-6. **Test Location**: `_impl` tests go in `test-aaa-auto.R`, wrapper tests in feature files
+6. **Test Location**: `_impl` tests go in `test-aaa-<category>.R`, wrapper tests in feature files
 
 ### Testing Pattern
 
