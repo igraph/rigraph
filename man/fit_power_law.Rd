@@ -43,9 +43,17 @@ is non-integer and assume a discrete distribution otherwise.}
 \item{implementation}{Character scalar. Which implementation to use. See
 details below.}
 
-\item{p_value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}}
+\item{p_value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-\item{p_precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}}
+Set to \code{TRUE} to compute the p-value with \code{implementation = "plfit"}.}
+
+\item{p_precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
+The desired precision of the p-value calculation. The
+precision ultimately depends on the number of resampling attempts. The
+number of resampling trials is determined by 0.25 divided by the square
+of the required precision. For instance, a required precision of 0.01
+means that 2500 samples will be drawn.}
 
 \item{\dots}{Additional arguments, passed to the maximum likelihood
 optimizing function, \code{\link[stats4:mle]{stats4::mle()}}, if the \sQuote{\code{R.mle}}
@@ -54,17 +62,9 @@ implementation.}
 
 \item{force.continuous}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{force_continuous} instead.}
 
-\item{p.value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_value} instead.
+\item{p.value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_value} instead.}
 
-Set to \code{TRUE} to compute the p-value with \code{implementation = "plfit"}.}
-
-\item{p.precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_precision} instead.
-
-The desired precision of the p-value calculation. The
-precision ultimately depends on the number of resampling attempts. The
-number of resampling trials is determined by 0.25 divided by the square
-of the required precision. For instance, a required precision of 0.01
-means that 2500 samples will be drawn.}
+\item{p.precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_precision} instead.}
 }
 \value{
 Depends on the \code{implementation} argument. If it is
@@ -96,7 +96,7 @@ that compares the fitted distribution with the input vector.
 Smaller scores denote better fit.
 }
 \item{KS.p}{
-Only for \code{p.value = TRUE}. Numeric scalar, the p-value of the Kolmogorov-Smirnov
+Only for \code{p_value = TRUE}. Numeric scalar, the p-value of the Kolmogorov-Smirnov
 test. Small p-values (less than 0.05) indicate that the test rejected the
 hypothesis that the original data could have been drawn from the fitted
 power-law distribution.
@@ -135,7 +135,7 @@ parameters of the fitted distribution. See references below for the details.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Pass \code{p.value = TRUE} to include the p-value in the output.
+Pass \code{p_value = TRUE} to include the p-value in the output.
 This is not returned by default because the computation may be slow.
 }
 \examples{

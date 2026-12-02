@@ -31,7 +31,7 @@ partitions are also returned.}
 }
 \value{
 For \code{min_cut()} a nuieric constant, the value of the minimum
-cut, except if \code{value.only = FALSE}. In this case a named list with
+cut, except if \code{value_only = FALSE}. In this case a named list with
 components:
 \describe{
 \item{value}{

@@ -81,7 +81,7 @@ vertices can be encoded as a dendrogram.
 
 \code{cluster_edge_betweenness()} returns various information collected
 through the run of the algorithm. Specifically, \code{removed.edges} contains
-the edge IDs in order of the edges' removal; \code{edge_betweenness} contains
+the edge IDs in order of the edges' removal; \code{edge.betweenness} contains
 the betweenness of each of these at the time of their removal; and
 \code{bridges} contains the IDs of edges whose removal caused a split.
 }
