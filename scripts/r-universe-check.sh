@@ -75,7 +75,12 @@ if [ "${1:-}" = "--log" ]; then
   done
   if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
     for universe in "${universes[@]}"; do
-      gh api "repos/r-universe/$universe/actions/jobs/$job/logs" 2>/dev/null && exit
+      # gh refuses to print a log's colour codes to a pipe without the flag;
+      # on a miss its error body goes to stdout, so print only on success.
+      if out=$(gh api --allow-escape-sequences "repos/r-universe/$universe/actions/jobs/$job/logs" 2>/dev/null); then
+        printf '%s\n' "$out"
+        exit
+      fi
     done
   fi
   echo "no universe served job $job; the job page opens in a browser:" >&2
@@ -118,7 +123,7 @@ for universe in "${universes[@]}"; do
     pkgs=("${wanted[@]}")
   else
     mapfile -t pkgs < <(
-      jq -r '.[] | select(._upstream | test("/rigraph$")) | .Package' <<<"$packages"
+      jq -r '.[] | select(._upstream // "" | test("/rigraph$")) | .Package' <<<"$packages"
     )
   fi
 
