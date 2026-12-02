@@ -1402,3 +1402,23 @@ test_that("eigen_centrality() on a disconnected graph does not warn", {
   expect_equal(res$vector[1:3], rep(res$vector[1], 3))
   expect_equal(res$vector[4:7], rep(res$vector[4], 4))
 })
+
+test_that("diversity(vids = ), harmonic_centrality(vids = ) and alpha_centrality(nodes = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  lifecycle::expect_deprecated(
+    res_div <- diversity(g, weights = 1:10, vids = 1:3)
+  )
+  expect_identical(res_div, diversity(g, weights = 1:10, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_harm <- harmonic_centrality(g, vids = 1:3)
+  )
+  expect_identical(res_harm, harmonic_centrality(g, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_alpha <- alpha_centrality(g, nodes = 1:3)
+  )
+  expect_identical(res_alpha, alpha_centrality(g, vertices = 1:3))
+})

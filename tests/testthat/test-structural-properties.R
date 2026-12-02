@@ -1649,3 +1649,24 @@ test_that("subcomponent(v = ) is deprecated but still works", {
   )
   expect_equal(res_legacy, subcomponent(g, vertex = 2, mode = "out"))
 })
+
+test_that("constraint(), ego_size(), make_ego_graph() and knn() accept their legacy selector names with a deprecation", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+
+  lifecycle::expect_deprecated(res_constraint <- constraint(g, nodes = 1:5))
+  expect_identical(res_constraint, constraint(g, vertices = 1:5))
+
+  lifecycle::expect_deprecated(res_size <- ego_size(g, nodes = 1:5))
+  expect_identical(res_size, ego_size(g, vertices = 1:5))
+
+  lifecycle::expect_deprecated(res_ego <- make_ego_graph(g, nodes = 1:5))
+  res <- make_ego_graph(g, vertices = 1:5)
+  expect_length(res_ego, length(res))
+  for (i in seq_along(res)) {
+    expect_identical_graphs(res_ego[[i]], res[[i]])
+  }
+
+  lifecycle::expect_deprecated(res_knn <- knn(g, vids = 1:5))
+  expect_identical(res_knn, knn(g, vertices = 1:5))
+})
