@@ -91,6 +91,9 @@ Issues with CRAN packages are summarised below.
 * SpaDES.core
   checking tests ... ERROR
 
+* specr
+  checking tests ... ERROR
+
 * tidygraph
   checking examples ... ERROR
   checking tests ... ERROR

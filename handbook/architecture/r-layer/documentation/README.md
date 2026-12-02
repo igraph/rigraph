@@ -4,9 +4,35 @@ How the reference pages are written: roxygen2 with Markdown syntax, regenerated 
 
 * A function documents every argument and its return value, with an explicit `@description`, and `@details` only for what does not fit there.
 * Formulas use `\eqn{...}` inline and `\deqn{...}` on their own line.
+* Examples read igraphdata's data sets with `data(karate, package = "igraphdata")` under `@examplesIf nzchar(system.file(package = "igraphdata"))`.
+  `library(igraphdata)` and `rlang::is_installed()` would load its namespace, and with it `igraph` beside a flavor ([#2975](https://github.com/igraph/rigraph/issues/2975)).
 * Each sentence of a roxygen comment takes its own line.
-* `@cdocs igraph_function_name` links the C library's documentation.
 * Prose writes "ID" and "IDs" for vertex and edge IDs; lowercase stays only where the token is code.
   `Rscript tools/check-id-casing.R` finds violations.
 
-*To deepen: absorb `CONTRIBUTING.md` § Documentation and § Maintaining igraph.r2cdocs, and document the devtag convention for internal functions once it settles.*
+**Links to the C manual are generated, not written.**
+The roclet `igraph:::docs_rd` runs in place of roxygen2's `rd`, as the `Roxygen` field of `DESCRIPTION` says.
+It follows each topic's aliases through the call graph of `R/` to the `*_impl()` functions they reach,
+and adds a section "Related documentation in the C library" that links the C function behind each.
+It reads the call graph from the sources, so documenting needs no installed igraph.
+Its name follows the flavor, which `scripts/flavor.patch` rewrites in `DESCRIPTION` ([`branches/flavors/`](/handbook/branches/flavors/README.md)).
+
+**The roclet is part of the sources, not of the package.**
+It is defined in `R/roxygen-cdocs.R` and tested in `tests/testthat/test-roxygen-cdocs.R`,
+both left out of the built package by `.Rbuildignore`, and the first left out of coverage by `codecov.yml`.
+roxygen2 from GitHub finds a roclet defined in the package it documents, after loading its code,
+so documenting needs only the dependencies in `Config/Needs/roxygen2`:
+
+```r
+pak::pak(dependencies = "Config/Needs/roxygen2")
+```
+
+**The links follow the vendored C library.**
+The roclet reads `IGRAPH_VERSION` from `src/vendor/igraph_version.h` and links the manual of the release that documents it.
+A development snapshot carries the version `git describe` gives its commit, such as `0.10.17-1-g16081ce60`, and links the manual of its tag.
+The release is the newest that the vendored `CHANGELOG.md` lists, up to that version.
+Its link table is read from the index igraph.org publishes for the release,
+once, into `tools::R_user_dir("igraph", "cache")/clinks/<release>.csv`.
+Where the download fails, the newest cached release before it serves, with a message for a snapshot and a warning for a release.
+
+*To deepen: document the devtag convention for internal functions once it settles.*
