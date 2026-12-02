@@ -132,3 +132,14 @@ test_that("assortativity(values.in = ) is renamed to `values_in`", {
   g <- make_ring(5, directed = TRUE)
   expect_legacy_arg(assortativity, list(g, 1:5), "values.in", "values_in", 5:1)
 })
+
+test_that("assortativity() and assortativity_nominal() ignore edge weights", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 3), directed = FALSE)
+  values <- c(1, 2, 3, 5)
+  types <- c(1, 1, 2, 2)
+  unweighted <- assortativity(g, values)
+  unweighted_nominal <- assortativity_nominal(g, types)
+  E(g)$weight <- c(1, 5, 1, 5, 10)
+  expect_equal(assortativity(g, values), unweighted)
+  expect_equal(assortativity_nominal(g, types), unweighted_nominal)
+})
