@@ -2377,13 +2377,93 @@ void Rx_igraph_error(void) {
   Rf_error("%s", Rx_igraph_error_reason);
 }
 
+/* Signalling a warning runs R code -- calling handlers, a testthat or knitr
+ * capture, `options(warn = 1)` printing -- while the C function that raised it
+ * is still on the stack: its vectors are registered on the finally stack,
+ * and the attributes of a graph it is about to return are kept alive only by
+ * the preserve list. That R code may call igraph again, and the nested call
+ * would free the outer vectors (`R_igraph_finalizer()` calls
+ * IGRAPH_FINALLY_FREE()), drop the preserve list and overwrite a pending
+ * error. The frame below saves that state, opens a new finally stack level so
+ * that nested calls only ever free their own entries, and restores everything
+ * once the warning has been signalled, also when a handler jumps out. */
+typedef struct {
+  char message[sizeof(Rx_igraph_warning_reason)];
+  char error_reason[sizeof(Rx_igraph_error_reason)];
+  int errors_count;
+  bool in_r_check;
+  SEXP preserved;
+} Rx_igraph_warning_frame_t;
+
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static SEXP Rx_igraph_warning_signal(void *data) {
+  Rx_igraph_warning_frame_t *frame = (Rx_igraph_warning_frame_t *) data;
+  /* Rf_warning() would take its call from the innermost context, which is
+   * now the one R_UnwindProtect() opened, and so lose the call of the R
+   * function that called into C unless that function is byte-compiled.
+   * base::warning() names the closure below it, as Rf_warning() did
+   * before; domain = NA leaves the message untranslated, as Rf_warning()
+   * does. */
+  SEXP message = PROTECT(Rf_mkString(frame->message));
+  SEXP domain = PROTECT(Rf_ScalarLogical(NA_LOGICAL));
+  SEXP expr = PROTECT(Rf_lang3(Rf_install("warning"), message, domain));
+  SET_TAG(CDDR(expr), Rf_install("domain"));
+  Rf_eval(expr, R_BaseEnv);
+  UNPROTECT(3);
+  return R_NilValue;
+}
+
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static void Rx_igraph_warning_restore(void *data, Rboolean jump) {
+  Rx_igraph_warning_frame_t *frame = (Rx_igraph_warning_frame_t *) data;
+
+  /* A nested call that left without its finalizer leaves entries
+   * at this level; they belong to nobody else. */
+  IGRAPH_FINALLY_FREE();
+  IGRAPH_FINALLY_EXIT();
+
+  /* A handler that jumps out (tryCatch(), stop(), a restart) unwinds the
+   * C function that warned, whose vectors are still registered on the
+   * finally stack. Free them now, while that frame is still on the stack:
+   * the R wrapper's on.exit() finalizer would otherwise destroy them after
+   * the frame is gone, reading freed stack memory. This mirrors
+   * Rx_igraph_error_handler(), which frees before Rf_error() jumps. */
+  if (jump) {
+    IGRAPH_FINALLY_FREE();
+  }
+
+  if (Rx_igraph_attribute_preserve_list) {
+    SETCDR(Rx_igraph_attribute_preserve_list, frame->preserved);
+  }
+  memcpy(Rx_igraph_error_reason, frame->error_reason, sizeof(Rx_igraph_error_reason));
+  Rx_igraph_errors_count = frame->errors_count;
+  Rx_igraph_in_r_check = frame->in_r_check;
+}
+
 /* HELPER: internal C; must use IGRAPH_CHECK */
 void Rx_igraph_warning(void) {
-  if (Rx_igraph_warnings_count > 0) {
-    Rx_igraph_warnings_count = 0;
-
-    Rf_warning("%s", Rx_igraph_warning_reason);
+  if (Rx_igraph_warnings_count == 0) {
+    return;
   }
+  Rx_igraph_warnings_count = 0;
+
+  Rx_igraph_warning_frame_t frame;
+  memcpy(frame.message, Rx_igraph_warning_reason, sizeof(frame.message));
+  memcpy(frame.error_reason, Rx_igraph_error_reason, sizeof(frame.error_reason));
+  frame.errors_count = Rx_igraph_errors_count;
+  frame.in_r_check = Rx_igraph_in_r_check;
+  frame.preserved = Rx_igraph_attribute_preserve_list ?
+    CDR(Rx_igraph_attribute_preserve_list) : R_NilValue;
+  PROTECT(frame.preserved);
+
+  SEXP cont = PROTECT(R_MakeUnwindCont());
+  IGRAPH_FINALLY_ENTER();
+  R_UnwindProtect(
+    Rx_igraph_warning_signal, &frame,
+    Rx_igraph_warning_restore, &frame,
+    cont
+  );
+  UNPROTECT(2);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
@@ -2509,21 +2589,36 @@ igraph_error_t Rx_igraph_interrupt_handler(void *data) {
   return IGRAPH_SUCCESS;
 }
 
+/* The namespace of this package,
+ * where the callbacks below find the R functions they call.
+ * The package is published under several names (`igraph`, `igraph.dev`),
+ * so it cannot be looked up by name here: `.onLoad()` hands it over instead.
+ * NULL until then, and the callbacks do nothing while it is. */
+static SEXP Rx_igraph_namespace = NULL;
+
+/* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
+SEXP Rx_igraph_set_namespace(SEXP ns) {
+  if (!Rf_isEnvironment(ns)) {
+    Rf_error("The package namespace must be an environment.");
+  }
+  R_PreserveObject(ns);
+  if (Rx_igraph_namespace != NULL) {
+    R_ReleaseObject(Rx_igraph_namespace);
+  }
+  Rx_igraph_namespace = ns;
+  return R_NilValue;
+}
+
 /* HELPER: internal C; must use IGRAPH_CHECK */
 igraph_error_t Rx_igraph_progress_handler(const char *message, double percent,
                               void * data) {
   SEXP ec;
   int ecint;
   int px = 0;
-  SEXP rho;
-#if R_VERSION >= R_Version(4, 6, 0)
-  rho = R_getRegisteredNamespace("igraph");
-#else
-  SEXP l1 = PROTECT(Rf_install("getNamespace")); px++;
-  SEXP l2 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar("igraph")))); px += 2;
-  SEXP l3 = PROTECT(Rf_lang2(l1, l2)); px++;
-  rho = PROTECT(Rf_eval(l3, R_BaseEnv)); px++;
-#endif
+  SEXP rho = Rx_igraph_namespace;
+  if (rho == NULL) {
+    return IGRAPH_SUCCESS;
+  }
 
   SEXP l4 = PROTECT(Rf_install(".igraph.progress")); px++;
   SEXP l5 = PROTECT(Rf_ScalarReal(percent)); px++;
@@ -2539,15 +2634,10 @@ igraph_error_t Rx_igraph_progress_handler(const char *message, double percent,
 /* HELPER: internal C; must use IGRAPH_CHECK */
 igraph_error_t Rx_igraph_status_handler(const char *message, void *data) {
   int px = 0;
-  SEXP rho;
-#if R_VERSION >= R_Version(4, 6, 0)
-  rho = R_getRegisteredNamespace("igraph");
-#else
-  SEXP l1 = PROTECT(Rf_install("getNamespace")); px++;
-  SEXP l2 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar("igraph")))); px += 2;
-  SEXP l3 = PROTECT(Rf_lang2(l1, l2)); px++;
-  rho = PROTECT(Rf_eval(l3, R_BaseEnv)); px++;
-#endif
+  SEXP rho = Rx_igraph_namespace;
+  if (rho == NULL) {
+    return IGRAPH_SUCCESS;
+  }
 
   SEXP l4 = PROTECT(Rf_install(".igraph.status")); px++;
   SEXP l5 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message)))); px += 2;
@@ -2718,15 +2808,10 @@ SEXP Rx_igraph_set_verbose(SEXP verbose) {
 SEXP R_igraph_finalizer(void) {
   IGRAPH_FINALLY_FREE();
   int px = 0;
-  SEXP rho;
-#if R_VERSION >= R_Version(4, 6, 0)
-  rho = R_getRegisteredNamespace("igraph");
-#else
-  SEXP l1 = PROTECT(Rf_install("getNamespace")); px++;
-  SEXP l2 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar("igraph")))); px += 2;
-  SEXP l3 = PROTECT(Rf_lang2(l1, l2)); px++;
-  rho = PROTECT(Rf_eval(l3, R_BaseEnv)); px++;
-#endif
+  SEXP rho = Rx_igraph_namespace;
+  if (rho == NULL) {
+    return R_NilValue;
+  }
 
   SEXP l4 = PROTECT(Rf_install(".igraph.progress")); px++;
   SEXP l5 = PROTECT(Rf_ScalarReal(0.0)); px++;

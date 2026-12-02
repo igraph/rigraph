@@ -96,18 +96,18 @@ identical_graphs <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn identical_graphs}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn identical_graphs}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(attrs)) base::list(attrs = attrs)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(attrs)) "attrs"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(attrs)) base::c(attrs = "attrs")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn identical_graphs} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(attrs)) "attrs"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `identical_graphs()` with positional or abbreviated arguments"),
@@ -191,10 +191,13 @@ set_complete_iterator <- function(x, value = TRUE) {
 }
 
 inside_square_error <- function(fn_name, call = rlang::caller_env()) {
+  # The help links need a qualified topic,
+  # and the qualifier is this package under whatever name it was installed.
+  pkg <- get_package_name()
   cli::cli_abort(
     c(
       "{.fun {fn_name}} must only be used inside index or vertex sequences like {.code E(g)[]} or {.code V(g)[]}.",
-      i = "See {.help [{.fun [.igraph.es}](igraph::`[.igraph.es`)} or {.help [{.fun [.igraph.vs}](igraph::`[.igraph.vs`)}."
+      i = "See {.help [{.fun [.igraph.es}]({pkg}::`[.igraph.es`)} or {.help [{.fun [.igraph.vs}]({pkg}::`[.igraph.vs`)}."
     ),
     call = call
   )
@@ -439,22 +442,22 @@ E <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn E}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn E}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(P)) base::list(P = P),
-        if (!base::missing(path)) base::list(path = path),
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(P)) "P",
-        if (!base::missing(path)) "path",
-        if (!base::missing(directed)) "directed"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(P)) base::c(P = "P"),
+        if (!base::missing(path)) base::c(path = "path"),
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn E} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(P)) "P",
+      if (!base::missing(path)) "path",
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `E()` with positional or abbreviated arguments"),
@@ -1268,17 +1271,17 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @name igraph-vs-attributes
 #' @export
 `[[<-.igraph.vs` <- function(x, i, value) {
-  if (!rlang::has_name(attributes(value), "attr_name")) {
+  if (!rlang::has_name(attributes(value), "name")) {
     cli::cli_abort("Can't find {.val name} for vertex attribute.")
   }
   if (
-    !rlang::has_name(attributes(value), "attr_value") &&
+    !rlang::has_name(attributes(value), "value") &&
       !is_complete_iterator(value)
   ) {
     cli::cli_abort(
       c(
-        "Can't find {.val value} for vertex attribute {.val {attr(value, 'attr_name')}}.",
-        i = "Removing an attribute is only supported for the whole vertex sequence, e.g. {.code V(g)${attr(value, 'attr_name')} <- NULL}, not a subset. Use {.fn delete_vertex_attr}."
+        "Can't find {.val value} for vertex attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole vertex sequence, e.g. {.code V(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_vertex_attr}."
       )
     )
   }
@@ -1298,17 +1301,17 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @name igraph-es-attributes
 #' @export
 `[[<-.igraph.es` <- function(x, i, value) {
-  if (!rlang::has_name(attributes(value), "attr_name")) {
+  if (!rlang::has_name(attributes(value), "name")) {
     cli::cli_abort("Can't find {.val name} for edge attribute.")
   }
   if (
-    !rlang::has_name(attributes(value), "attr_value") &&
+    !rlang::has_name(attributes(value), "value") &&
       !is_complete_iterator(value)
   ) {
     cli::cli_abort(
       c(
-        "Can't find {.val value} for edge attribute {.val {attr(value, 'attr_name')}}.",
-        i = "Removing an attribute is only supported for the whole edge sequence, e.g. {.code E(g)${attr(value, 'attr_name')} <- NULL}, not a subset. Use {.fn delete_edge_attr}."
+        "Can't find {.val value} for edge attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole edge sequence, e.g. {.code E(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_edge_attr}."
       )
     )
   }
@@ -1452,8 +1455,8 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
   if (is.null(get_vs_graph(x))) {
     cli::cli_abort("Can't find graph.")
   }
-  attr(x, "attr_name") <- name
-  attr(x, "attr_value") <- value
+  attr(x, "name") <- name
+  attr(x, "value") <- value
   x
 }
 
@@ -1467,8 +1470,8 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
   if (is.null(get_es_graph(x))) {
     cli::cli_abort("Can't find graph.")
   }
-  attr(x, "attr_name") <- name
-  attr(x, "attr_value") <- value
+  attr(x, "name") <- name
+  attr(x, "value") <- value
   x
 }
 
@@ -1476,25 +1479,25 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @export
 `V<-` <- function(x, value) {
   ensure_igraph(x)
-  if (!rlang::has_name(attributes(value), "attr_name")) {
+  if (!rlang::has_name(attributes(value), "name")) {
     cli::cli_abort("Can't find {.val name} for vertex attribute.")
   }
-  if (!rlang::has_name(attributes(value), "attr_value")) {
+  if (!rlang::has_name(attributes(value), "value")) {
     if (is_complete_iterator(value)) {
-      return(delete_vertex_attr(x, attr(value, "attr_name")))
+      return(delete_vertex_attr(x, attr(value, "name")))
     }
     cli::cli_abort(
       c(
-        "Can't find {.val value} for vertex attribute {.val {attr(value, 'attr_name')}}.",
-        i = "Removing an attribute is only supported for the whole vertex sequence, e.g. {.code V(g)${attr(value, 'attr_name')} <- NULL}, not a subset. Use {.fn delete_vertex_attr}."
+        "Can't find {.val value} for vertex attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole vertex sequence, e.g. {.code V(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_vertex_attr}."
       )
     )
   }
   i_set_vertex_attr(
     x,
-    name = attr(value, "attr_name"),
+    name = attr(value, "name"),
     index = value,
-    value = attr(value, "attr_value"),
+    value = attr(value, "value"),
     check = FALSE
   )
 }
@@ -1508,25 +1511,25 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @export
 `E<-` <- function(x, path = NULL, P = NULL, directed = NULL, value) {
   ensure_igraph(x)
-  if (!rlang::has_name(attributes(value), "attr_name")) {
+  if (!rlang::has_name(attributes(value), "name")) {
     cli::cli_abort("Can't find {.val name} for edge attribute.")
   }
-  if (!rlang::has_name(attributes(value), "attr_value")) {
+  if (!rlang::has_name(attributes(value), "value")) {
     if (is_complete_iterator(value)) {
-      return(delete_edge_attr(x, attr(value, "attr_name")))
+      return(delete_edge_attr(x, attr(value, "name")))
     }
     cli::cli_abort(
       c(
-        "Can't find {.val value} for edge attribute {.val {attr(value, 'attr_name')}}.",
-        i = "Removing an attribute is only supported for the whole edge sequence, e.g. {.code E(g)${attr(value, 'attr_name')} <- NULL}, not a subset. Use {.fn delete_edge_attr}."
+        "Can't find {.val value} for edge attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole edge sequence, e.g. {.code E(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_edge_attr}."
       )
     )
   }
   i_set_edge_attr(
     x,
-    name = attr(value, "attr_name"),
+    name = attr(value, "name"),
     index = value,
-    value = attr(value, "attr_value"),
+    value = attr(value, "value"),
     check = FALSE
   )
 }
@@ -1582,6 +1585,7 @@ print.igraph.vs <- function(
     return(print_igraph_vs_legacy(x, full = full, id = id, ...))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_vs_cli(x, full = full, id = id, ...)
 }
 
@@ -1712,6 +1716,7 @@ print.igraph.es <- function(
     return(print_igraph_es_legacy(x, full = full, id = id, ...))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_es_cli(x, full = full, id = id, ...)
 }
 
