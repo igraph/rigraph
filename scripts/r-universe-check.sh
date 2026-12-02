@@ -21,12 +21,13 @@
 #
 #   * **The greens are published in more than one universe**, so reading one of
 #     them answers for half the series. `igraph.r-universe.dev` builds the base
-#     series' greens, `krlmlr.r-universe.dev` builds the forward (`-fwd`) ones,
-#     and a default covering only the first reports "all targets OK" while a
-#     `-fwd-green` is failing (`main-fwd-green` bf48f2a8f, two macOS x86_64
-#     targets timed out, 2026-08-18). Both are read by default; `RUNIVERSE`
-#     takes a space-separated list to narrow or extend that. A universe holds
-#     packages from other repositories too -- `krlmlr` publishes a dozen -- so
+#     series' greens, `schochastics.r-universe.dev` builds the forward (`-fwd`)
+#     ones (`krlmlr.r-universe.dev` did until 2026-12), and a default covering
+#     only the first reports "all targets OK" while a `-fwd-green` is failing
+#     (`main-fwd-green` bf48f2a8f, two macOS x86_64 targets timed out,
+#     2026-08-18). Both are read by default; `RUNIVERSE` takes a
+#     space-separated list to narrow or extend that. A universe holds packages
+#     from other repositories too -- `schochastics` publishes over thirty -- so
 #     the default package list is filtered to those whose `_upstream` is a
 #     `rigraph`; naming packages explicitly overrides the filter.
 #   * The `/builds` dashboard answers 403 to some fetchers, and the apex
@@ -48,7 +49,7 @@
 
 set -euo pipefail
 
-read -r -a universes <<<"${RUNIVERSE:-igraph krlmlr}"
+read -r -a universes <<<"${RUNIVERSE:-igraph schochastics}"
 
 fetch() { curl -fsSL --retry 3 --max-time 120 "$1"; }
 

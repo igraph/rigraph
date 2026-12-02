@@ -808,7 +808,7 @@ jobs:
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          pak::pkg_install("krlmlr/revdepcheck")
+          pak::pkg_install("r-lib/revdepcheck")
         shell: Rscript {0}
 
       - name: Download the shard plan
