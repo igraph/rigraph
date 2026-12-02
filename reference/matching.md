@@ -107,9 +107,9 @@ algorithm with greedy initialization and a global relabeling after every
 [`is_matching()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_matching),
 [`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
 [`maximum_bipartite_matching()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_maximum_bipartite_matching),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
 [`is_maximal_matching()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_maximal_matching)
 
 ## See also
@@ -166,7 +166,7 @@ is_max_matching(g, m3)
 
 V(g)$type <- rep(c(FALSE, TRUE), 3)
 print_all(g, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 6c50cd7 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 78f4856 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 6 vertices · 5 edges
 #> 
@@ -199,7 +199,7 @@ max_bipartite_match(g)
 g2 <- graph_from_literal(a - b - c - d - e - f - g)
 V(g2)$type <- rep(c(FALSE, TRUE), length.out = vcount(g2))
 print_all(g2, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── d015549 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 8853806 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 7 vertices · 6 edges
 #> 

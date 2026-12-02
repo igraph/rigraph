@@ -104,10 +104,10 @@ canonical forms are compared. Extra arguments:
 [`isomorphic()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isomorphic),
 [`isomorphic_bliss()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isomorphic_bliss),
 [`isomorphic_vf2()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isomorphic_vf2),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount)
+[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
+[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
 
 ## References
 

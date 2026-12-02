@@ -132,9 +132,9 @@ with the `collapse` mode first.
 [`transitivity_local_undirected()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitivity_local_undirected),
 [`transitivity_undirected()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitivity_undirected),
 [`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount)
+[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
 
 ## References
 

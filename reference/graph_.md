@@ -23,22 +23,22 @@ TODO
 [`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
 [`simplify()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify),
 [`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount)
+[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
 
 ## Examples
 
 ``` r
 ## These are equivalent
 graph_(cbind(1:5, 2:6), from_edgelist(directed = FALSE))
-#> ── <igraph> ───────────────────────────────────────────────────────── ed1e629 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── d2ed51e ──
 #> ℹ undirected
 #> ℹ 6 vertices · 5 edges
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3  3 ─ 4  4 ─ 5  5 ─ 6 
 graph_(cbind(1:5, 2:6), from_edgelist(), directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 0c6662a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── adddd89 ──
 #> ℹ undirected
 #> ℹ 6 vertices · 5 edges
 #> 
