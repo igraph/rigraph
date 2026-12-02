@@ -742,7 +742,10 @@ else
       echo "upstream moves the same file repeatedly and only the last version of it" >&2
       echo "survives the range:" >&2
       echo >&2
-      echo "  scripts/series-glue.sh $base_dev" >&2
+      echo "  git log --reverse --format='%h %s' --grep='R-side fix' $remote/main..$base_dev" >&2
+      echo >&2
+      echo "(duckdb-r's series-glue.sh forecast is not ported; see" >&2
+      echo ".claude/skills/series-forward/references/create.md.)" >&2
     else
       echo "Error: $S — replaying $(git rev-parse --short "$2") conflicted:" >&2
       echo "  $(git log -1 --format=%s "$2")" >&2

@@ -4,15 +4,18 @@ The branches the fork carries that are not its own, and the one copy that travel
 
 **The fork's `main` is a mirror of `igraph/rigraph`'s `main`.**
 The series is seeded from it, and the per-commit CI that runs in the fork compares against branches of the fork.
-A mirror has one motion, it takes the canonical tip, by hard reset rather than merge,
-so a commit pushed onto it in the fork is discarded on the next sync, and it is never a branch to work on.
+A mirror has one motion, it takes the canonical tip, and nothing is ever committed onto it in the fork,
+so the sync is always a fast-forward; it is never a branch to work on.
 The forward-port stage reads `main` from the canonical repository rather than from the mirror, because a mirror is behind for most of its cycle.
 
-**The mechanism is the fork's own.**
-The [Pull app](https://github.com/wei/pull) keeps it level, configured by [`.github/pull.yml`](/.github/pull.yml),
-which is authored on the canonical `main` and read from the fork's default branch, a mirror of it.
-Pull acts only on a fork object of the repository it follows, which is why `krlmlr/rigraph` is one.
-It syncs every six hours, and creates no branch: a mirror is pushed once by hand and kept fresh afterwards.
+**The mechanism is GitHub's own fork sync.**
+Every firing of the series loop starts by asking GitHub to bring the fork's `main` level with the canonical one
+(`gh api -X POST repos/<fork>/merge-upstream -f branch=main`, stage 0 of [`series-loop`](/.claude/skills/series-loop/SKILL.md)),
+and the same call syncs it by hand at any time.
+It acts only on a fork object of the repository it follows, which is why the series fork, `schochastics/rigraph`, is one.
+Until December 2026 the [Pull app](https://github.com/wei/pull) did this every six hours, configured by a `.github/pull.yml`;
+the app no longer accepts installations, and a mirror that is behind between firings costs nothing,
+because nothing that runs between firings reads it.
 
 **`<S>-green` travels the other way.**
 r-universe reads ownership from the repository of the branch it builds,
