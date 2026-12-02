@@ -152,4 +152,14 @@ test_that("centr_*_tmax(nodes = ) is deprecated but still works", {
     res_degree,
     centr_degree_tmax(n = 5, mode = "all", loops = TRUE)
   )
+
+  lifecycle::expect_deprecated(
+    res_clo <- centr_clo_tmax(nodes = 5, mode = "all")
+  )
+  expect_identical(res_clo, centr_clo_tmax(n = 5, mode = "all"))
+
+  lifecycle::expect_deprecated(
+    res_eigen <- centr_eigen_tmax(nodes = 5, directed = FALSE)
+  )
+  expect_identical(res_eigen, centr_eigen_tmax(n = 5, directed = FALSE))
 })

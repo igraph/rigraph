@@ -79,6 +79,22 @@ test_that("graph_from_graphdb works", {
   expect_vcount(g, 1000)
 })
 
+test_that("graph_from_graphdb(nodes = ) is deprecated but still works", {
+  # An unknown prefix fails before any download, so no network is needed.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    err_legacy <- tryCatch(
+      graph_from_graphdb(nodes = 10, prefix = "not_existing"),
+      error = identity
+    )
+  )
+  err <- tryCatch(
+    graph_from_graphdb(n = 10, prefix = "not_existing"),
+    error = identity
+  )
+  expect_identical(conditionMessage(err_legacy), conditionMessage(err))
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------------
 
 test_that("graph_from_graphdb() accepts every tail argument by name", {
