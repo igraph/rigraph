@@ -351,11 +351,7 @@ test_that("the generated block is in sync with the registry", {
   # tools/ is excluded from the built package (.Rbuildignore), so this only runs
   # from a source checkout (local dev + CI). The after-install action guards
   # drift in CI.
-  generator <- test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
   registry <- gen_env$migration_registry_files(
     test_path("..", "..")
   )
@@ -372,10 +368,7 @@ test_that("the generated block is in sync with the registry", {
 })
 
 test_that("ambiguous_tags() only flags prefixes with distinct targets", {
-  generator <- test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
 
   # The old name is a prefix of the new one, so `alg` matches both -- but both
   # resolve to `algorithm`, and the call is recoverable.
@@ -408,10 +401,7 @@ test_that("normalise_migration() handles head/recoverable prefix overlaps", {
   # generator enumerates the forbidden prefixes (strict prefixes of a head
   # arg that also prefix a recoverable name) for the runtime guard, which
   # rejects them only when legacy arguments in `...` engage recovery.
-  generator <- test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
 
   # Head arg `type` is a prefix of the recoverable `typeof`: allowed. The
   # strict prefixes of `type` all prefix `typeof` too, so they are forbidden
@@ -492,10 +482,7 @@ test_that("normalise_migration() handles head/recoverable prefix overlaps", {
 })
 
 test_that("the BEGIN marker may carry a trailing note", {
-  generator <- test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
 
   marker <- "  # BEGIN GENERATED ARG_HANDLE: foo, do not edit, see x"
   m <- regmatches(marker, regexec(gen_env$begin_re, marker))[[1]]
