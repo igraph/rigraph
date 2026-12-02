@@ -583,6 +583,8 @@ get.edges <- function(graph, es) {
 #
 # Used by internal callers instead of passing a matrix to `add_edges()` etc.,
 # so that they do not depend on how matrices are interpreted there.
+# Passing an n x 2 edge list directly is not enough:
+# with exactly two edges it is a 2 x 2 matrix, which is ambiguous (#1827).
 to_vertex_pairs <- function(from, to) {
   c(rbind(from, to))
 }
