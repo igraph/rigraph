@@ -2050,14 +2050,14 @@ sample_pa_age <- function(
     )
   }
 
-  if (is.null(m) && is.null(out.dist) && is.null(out.seq)) {
+  # The C core ignores `m` when an out-degree sequence is given,
+  # but still needs a number.
+  if (is.null(m)) {
     m <- 1
   }
+  m <- as.numeric(m)
 
   n <- as.numeric(n)
-  if (!is.null(m)) {
-    m <- as.numeric(m)
-  }
   if (!is.null(out.dist)) {
     out.dist <- as.numeric(out.dist)
   }
@@ -2343,14 +2343,15 @@ sample_traits_callaway <- function(
     ),
     directed = directed
   )
+  V(res[[1]])$type <- res[[2]] + 1
   if (igraph_opt("add.params")) {
-    res$name <- "Trait-based Callaway graph"
-    res$types <- types
-    res$edge.per.step <- edge.per.step
-    res$type.dist <- type.dist
-    res$pref.matrix <- pref.matrix
+    res[[1]]$name <- "Trait-based Callaway graph"
+    res[[1]]$types <- types
+    res[[1]]$edge.per.step <- edge.per.step
+    res[[1]]$type.dist <- type.dist
+    res[[1]]$pref.matrix <- pref.matrix
   }
-  res
+  res[[1]]
 }
 
 #' @rdname sample_traits_callaway
@@ -2504,14 +2505,15 @@ sample_traits <- function(
     pref_matrix = matrix(as.double(pref.matrix), types, types),
     directed = directed
   )
+  V(res[[1]])$type <- res[[2]] + 1
   if (igraph_opt("add.params")) {
-    res$name <- "Trait-based growing graph"
-    res$types <- types
-    res$k <- k
-    res$type.dist <- type.dist
-    res$pref.matrix <- pref.matrix
+    res[[1]]$name <- "Trait-based growing graph"
+    res[[1]]$types <- types
+    res[[1]]$k <- k
+    res[[1]]$type.dist <- type.dist
+    res[[1]]$pref.matrix <- pref.matrix
   }
-  res
+  res[[1]]
 }
 
 #' @rdname sample_traits_callaway
