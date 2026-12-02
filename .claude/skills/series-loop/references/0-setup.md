@@ -15,7 +15,7 @@ and every one of those meets the graft boundary and answers wrong or refuses.
 
 **Both repositories, because `main` is one of them.**
 The series refs live in the fork, and `main` belongs to the canonical repository,
-which the fork mirrors on the Pull app's six-hour cycle ([`.github/pull.yml`](/.github/pull.yml)).
+which the fork mirrors, synced only at the start of each firing ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)).
 Every read of `main` a firing makes takes the canonical ref: stage 4's port and its tooling sync above all,
 because a port against a stale mirror reverts onto the series whatever merged since.
 A checkout that cannot reach it falls back to whatever the mirror last copied, and the scripts say so when they do.
@@ -28,7 +28,7 @@ where a session named them otherwise, pass those options rather than renaming.
 ## The upstream clone
 
 **History and tags**, because igraph's CMake writes `git describe --tags` into `IGRAPH_VERSION`,
-which every vendor commit carries and the engine gates of stage 2 compare against.
+which every vendor commit carries.
 A shallow clone answers `describe` from what it can reach, and a tagless one cannot answer at all,
 so `vendor-one.sh` refuses either with exit 6 before it vendors anything; fetch, do not work around it.
 `vendor-one.sh` pins `core.abbrev` to 9 in its own clone, so the version header depends on the upstream commit alone.
@@ -54,11 +54,16 @@ R with the package's dependencies and `decor`, which `cpp11::cpp_register()` nee
 `cmake`, for the version header;
 `flex` and `bison` on the PATH, which the scripts run with `DOCKER=` instead of the container `Makefile-cigraph` defaults to;
 and `python3` with `venv`, for the Stimulus virtualenv `Makefile-cigraph` builds from `tools/build-requirements.txt`.
+The cloud image ships all of them but `flex`, so a firing installs it before the vendor stage:
+
+```sh
+command -v flex >/dev/null || sudo apt-get install -y flex
+```
 
 ## How this firing reads results
 
 Verdicts and logs come from the `each-rcc` runs that produced them (stage 2),
-which needs Actions read access to `krlmlr/rigraph`, where those runs live.
+which needs Actions read access to `schochastics/rigraph`, where those runs live.
 Probe it here rather than per commit: list the most recent `each-rcc` runs.
 If that answers, the firing is on the run path for every stage below.
 If it does not, the firing falls back to the `rcc2` store, which still works inside its 180-day window,

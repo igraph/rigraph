@@ -14,7 +14,7 @@ refusing rather than guessing when the scan, bounded by `BASE_SCAN_DEPTH` (20), 
 A candidate is worth a commit when it is an exact tag or changes more than one file under `src/vendor/`,
 because `src/vendor/igraph_version.h` changes for every commit off a tag.
 
-**The upstream clone** is a full clone of igraph/igraph with its tags, plus the branch `replay-1.0.1` from `krlmlr/igraph`;
+**The upstream clone** is a full clone of igraph/igraph with its tags, plus the branch `v1.0-replay` from `krlmlr/igraph`;
 a shallow or tagless clone is refused, because igraph's CMake derives the version from `git describe --tags`.
 Its `HEAD` says how far to walk upstream `main`; on the replay the walk ends at the replay's tip whatever `HEAD` says
 ([`model/`](/handbook/operations/vendoring/model/README.md)).
@@ -40,6 +40,9 @@ The rest of `src/vendor/` (`config.h`, `igraph_config.h`, `igraph_export.h` and 
 
 **The glue gate** syntax-checks every C and C++ file directly in `src/` against the freshly vendored headers, after every buffer commit,
 and stops the walk at the first break with the breaking commit at `HEAD` (exit 3).
+In C it also fails what GCC 13 only warns of and GCC 14 rejects by default ([`scripts/vendor-lib.sh`](/scripts/vendor-lib.sh)).
+An implicit function declaration or an implicit `int` is how a macro upstream removed reads in the glue, and otherwise fails only the link.
+An incompatible pointer type or a conversion between an integer and a pointer is how a type upstream changed reads, and otherwise fails only GCC 14.
 A generator that fails (exit 7) stops before the commit, with the regenerated tree in place.
 On the strand that is CMake, flex or bison, and the fix goes into the strand commit;
 on the buffer it is Stimulus or cpp11, and the fix is usually a Stimulus definition that goes into the buffer commit

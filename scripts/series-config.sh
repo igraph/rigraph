@@ -4,7 +4,7 @@
 # and nothing else.
 #
 # Every scripts/series-*.sh that reads the engine, scripts/vendor-one.sh and
-# scripts/each-plan.sh read its names from here, through scripts/series-lib.sh
+# each-plan.sh read its names from here, through scripts/series-lib.sh
 # or scripts/vendor-lib.sh, and from nowhere else; scripts/vendor.sh, the
 # manual vendoring, reads them too. Paths are relative to the repository root,
 # each one a directory, a file, or a shell glob over either (`R/aaa-*.R`), read
@@ -45,7 +45,7 @@ series_sha_sed='s|^.*[A-Za-z0-9_.-]+/igraph@([0-9a-f]+).*$|\1|p'
 # scripts/vendor-one.sh decides which stretch it is on from the ancestry of the
 # newest vendored SHA, so nothing here changes when the seam has been crossed.
 series_replay_repo=krlmlr/igraph
-series_replay_branch=replay-1.0.1
+series_replay_branch=v1.0-replay
 series_replay_tip=3c54c752e63b96c0f0e81564a8f9fda3b8890919
 series_seam=7b4ae766cbdee6b2017aa5b76752457db2a2972f
 
@@ -69,12 +69,28 @@ series_keep=(src include vendor interfaces AUTHORS COPYING ACKNOWLEDGEMENTS.md C
 # (scripts/series-forward-build.sh).
 # The R/C interface, the cpp11 registration and the glue's source lists are
 # generated as well, but from tools/stimulus/ and the glue, which are `main`'s,
-# so they travel as a diff; a landing reviews them with the strand
-# (scripts/series-land.sh). duckdb-r's are its Makevars, hence the name.
+# as much as from the tree, so they travel as a diff. duckdb-r's are its
+# Makevars, hence the name.
 series_strand=(src/vendor/cigraph src/vendor/igraph_version.h src/vendor/igraph_threading.h
   src/vendor/io patch src/sources-igraph.mk src/sources-glpk.mk src/sources-mini-gmp.mk)
 series_makevars=(src/rinterface.c 'R/aaa-*.R' src/cpp11.cpp R/cpp11.R
   src/sources-glue-c.mk src/sources-glue-cpp.mk)
+
+# What a review of the R side hides besides the workflows and `DESCRIPTION`'s
+# version (scripts/series-land.sh --review).
+# Left undefined, it is the strand and `series_makevars`,
+# which suits duckdb-r, whose generated files change only with tools/stimulus/.
+# Here it is the strand and what is generated for the compiler,
+# but not `R/aaa-*.R` and not `man/`.
+# Stimulus also reads the vendored `interfaces/functions.yaml`,
+# so an `_impl()` function the engine adds or removes changes `R/aaa-*.R`
+# with no edit under tools/stimulus/,
+# and that is the one place the change shows in R terms.
+# `src/rinterface.c` says it again in C, and the registration, the source and
+# dependency lists are generated from what the review shows.
+# `man/` is shown, because a reviewer needs the rendered documentation changes.
+series_review_hidden=("${series_strand[@]}" src/rinterface.c src/cpp11.cpp R/cpp11.R
+  src/sources-glue-c.mk src/sources-glue-cpp.mk 'src/*.dd')
 
 # How vendoring regenerates the tree from an upstream checkout, in two phases
 # around the patch stack (scripts/vendor-one.sh, scripts/vendor.sh): the tree
@@ -95,7 +111,13 @@ series_generate_tree() { # <upstream checkout>
       keep+=("$p")
     fi
   done
-  git -C "$1" archive HEAD -- "${keep[@]}" | tar -x -C "$series_vendor_dir"
+  # Dated now (`-m`), not to the upstream commit as `git archive` stamps them:
+  # the replay's commits share one committer date, so an edit that kept a
+  # file's size would leave its size and its date as git last saw them, and
+  # where `core.checkStat=minimal` and `core.trustctime=false` leave git nothing
+  # else to compare, `git status` would call it unchanged and the vendor commit
+  # would drop it.
+  git -C "$1" archive HEAD -- "${keep[@]}" | tar -x -m -C "$series_vendor_dir"
   rm -rf "$build"
   cmake -S "$1" -B "$build" >/dev/null || return
   cp "$build/include/igraph_version.h" "$series_stamp_file"
@@ -107,9 +129,9 @@ series_generate_tree() { # <upstream checkout>
 # A whole buffer commit derives everything Makefile-cigraph writes, Stimulus's
 # R/C interface and the source lists among it, then the cpp11 registration and
 # the dependency lists. DOCKER= runs flex and bison from the PATH rather than
-# from a container. The inputs are forced (`-W`), because `git archive` dates
-# the extracted tree to the upstream commit and a patch dates only what it
-# touches, so make would read what is generated from them as up to date.
+# from a container. The inputs are forced (`-W`), because make compares dates
+# and a patch dates only what it touches, so make could read what is generated
+# from the tree as up to date.
 series_generate_derived() { # <strand|full>
   local force=(-W "$series_vendor_dir/include/igraph_threading.h.in")
   if [ "$1" = strand ]; then
@@ -228,12 +250,18 @@ series_tag_of_release() { # <X.Y.Z> -> the tag
 series_package=igraph
 series_canonical_repo=igraph/rigraph
 
-# Does the engine version $1 predate the version $2? The reading
-# `engine_before()` in tests/testthat/helper-skip.R makes, so an engine gate
-# expires in the scripts where it expires in the suite. igraph's CMake writes
-# `git describe --tags`: a release is `X.Y.Z`, and `X.Y.Z-N-g<sha>` is N commits
-# past it, so it follows `X.Y.Z` and precedes the next release. A string that
-# is not a version predates nothing.
+# The note a vendor commit leaves where it removed a test whose function
+# upstream removed, at the top level of the test file:
+#   # upstream igraph@<sha>: <what upstream removed>
+# scripts/series-tests.sh reads the SHA after this prefix, seven digits or more
+# (handbook/operations/vendoring/adaptation/README.md).
+series_test_note_prefix='# upstream igraph@'
+
+# Does the engine version $1 predate the version $2? scripts/series-tests.sh
+# asks it to tell a rewind, a commit vendoring an engine older than `main`'s.
+# igraph's CMake writes `git describe --tags`: a release is `X.Y.Z`, and
+# `X.Y.Z-N-g<sha>` is N commits past it, so it follows `X.Y.Z` and precedes the
+# next release. A string that is not a version predates nothing.
 series_version_before() { # <engine> <version>
   local re='^([0-9]+)\.([0-9]+)\.([0-9]+)(-([0-9]+)-g[0-9a-f]+)?$' i
   local -a lhs rhs
@@ -253,7 +281,7 @@ series_version_before() { # <engine> <version>
 # The subject is the anchor every seed-relative walk reads.
 series_seed_subject='chore: Add fifth version component'
 
-# The estimator scripts/each-plan.sh weighs commits with: a command whose `map`
+# The estimator each-plan.sh weighs commits with: a command whose `map`
 # and `batch` forms print the objects a commit invalidates. rigraph has no unity
 # build and no include graph worth reading, so scripts/each-cost.py answers the
 # same weight for every commit.

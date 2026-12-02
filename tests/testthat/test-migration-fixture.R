@@ -134,6 +134,61 @@ test_that("an empty slot still consumes its position during recovery", {
   )
 })
 
+test_that("a kept name passed past `...` takes its slot by name, as before", {
+  # Old signature f(dimvector, p, dim, permutation): `dim =` bound `dim` by
+  # name, so the positional 2 went to `permutation`, not to `dim` (B·1).
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_prefix("x", 0.5, 2, dim = 3)
+  )
+  expect_equal(
+    res,
+    list(dimvector = "x", p = 0.5, dim = 3, permutation = 2)
+  )
+})
+
+test_that("a kept name passed past `...` beside a renamed one", {
+  # Old signature f(graph, attr, names, c): `names =` took its slot by name,
+  # so 1:3 went to `attr` (now `weights`) and 9 to `c`.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_shadow("g", 1:3, names = FALSE, 9)
+  )
+  expect_equal(res$weights, 1:3)
+  expect_false(res$names)
+  expect_equal(res$c, 9)
+})
+
+test_that("recovered values are evaluated lazily, once", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  forced <- 0L
+  res <- migration_fixture("g", 5, {
+    forced <- forced + 1L
+    1:3
+  })
+  expect_equal(res$weights, 1:3)
+  expect_identical(forced, 1L)
+})
+
+test_that("a recovered value the function never uses is never evaluated", {
+  # GWENA: `layout_as_bipartite(g) %>% norm_coords(l, xmin = , ...)` with `l`
+  # undefined. Under the old signature the stray `l` landed in the unused
+  # `zmin` of a two-column layout and was never evaluated.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  layout <- layout_in_circle(make_ring(4))
+  expect_equal(
+    norm_coords(
+      layout,
+      stop("never evaluated"),
+      xmin = -1,
+      xmax = 1,
+      ymin = -1,
+      ymax = 1
+    ),
+    norm_coords(layout, xmin = -1, xmax = 1, ymin = -1, ymax = 1)
+  )
+})
+
 test_that("several empty slots each consume a position", {
   rlang::local_options(lifecycle_verbosity = "warning")
   lifecycle::expect_deprecated(
@@ -506,7 +561,7 @@ test_that("shadow fixture messages", {
   expect_snapshot(migration_fixture_shadow("g", foo = 1), error = TRUE)
   expect_snapshot(migration_fixture_shadow("g", 1, 2, 3, 4), error = TRUE)
   expect_snapshot(
-    migration_fixture_shadow("g", 1:3, names = FALSE, 9),
+    migration_fixture_shadow("g", 1:3, weights = 9),
     error = TRUE
   )
 })

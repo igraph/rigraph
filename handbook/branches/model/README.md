@@ -4,10 +4,14 @@ The series and its refs: what a series is, where its branches live, what each re
 
 **Two repositories.**
 `igraph/rigraph` is canonical: its `main` is what CRAN releases, and the source of truth for the R code, the tests, the CI and the tooling.
-`krlmlr/rigraph` is a fork of it, a fork object in the same fork network, used for the series and their per-commit CI,
-so that those builds do not consume the igraph organization's Actions quota.
+`schochastics/rigraph` is a fork of it, a fork object in the same fork network, used for the series and their per-commit CI,
+so that those builds do not consume the igraph organization's Actions capacity.
+Which fork that is follows the maintainer: `krlmlr/rigraph` until December 2026, `schochastics/rigraph` since.
+A fork opts in to the per-commit CI with a repository variable ([`operations/ci/per-commit/`](/handbook/operations/ci/per-commit/README.md)),
+so handing the series over means moving the refs and setting that variable, not editing a workflow.
 The fork carries the series refs, the `rcc2` verdict store, and mirrors of the canonical branches the series are seeded from ([`mirrors/`](/handbook/branches/mirrors/README.md)).
-What the fork carried before it was recreated as a fork stands in `krlmlr/rigraph-old`, an archive nothing reads or writes.
+The first generation's refs and verdicts stay in `krlmlr/rigraph`, and what that fork carried before it was recreated as a fork stands in `krlmlr/rigraph-old`;
+both are archives nothing reads or writes.
 
 **A series** is one upstream line together with the package branches that carry it.
 There is one: `main`, which tracks the replay of igraph 0.10.17 to 1.0.1 and then igraph/igraph's `main`
@@ -24,7 +28,8 @@ A series is discovered, not configured: the loop serves every `<S>-build` with a
 * `<S>-build`, the buffer: the strand picked commit by commit, with the R side regenerated, the version stamped and the glue compiling, and no CI.
   Appended to; force-pushed only to repair.
 * `<S>-dev`: what CI judges commit by commit.
-  The buffer consumed in chunks of at most 100, with what CI demanded folded in, and `main`'s own changes ported in.
+  The buffer consumed a chunk at a time ([`series-loop/`](/handbook/operations/vendoring/series-loop/README.md)),
+  with what CI demanded folded in, and `main`'s own changes ported in.
   Force-pushed when a repair folds a fix into an earlier commit.
 * `<S>-green`: the trusted frontier, the newest commit such that every commit up to it has a successful run.
   Fast-forward only; r-universe builds it.
@@ -45,6 +50,10 @@ what keeps CI off it is that the workflows it carries match no branch named `*-b
   It is cut when a landing is planned, not before, since CI then judges every commit twice.
 * `<L>-land-dev` and `<L>-land-green`, while a landing is in flight: the frozen `main` plus the series' vendor commits, unflavored,
   which `main` fast-forwards onto once CI has passed every one ([`series-land`](/.claude/skills/series-land/SKILL.md)).
+* `<L>-land-review`, in `igraph/rigraph` or the fork: `main` plus the R side of a landing without its engine,
+  the head of a draft pull request against `main` that is read and never merged.
+  A series is reviewed the same way before any landing, from `<S>-green` with `scripts/series-land.sh <S> --review --series`,
+  so that `main`'s maintainers can read what the series changes outside the engine long before `main` takes it.
 * `snapshot-<sha>-rcc-smoke-null`: snapshots the per-commit gate accepted ([`operations/ci/per-commit/`](/handbook/operations/ci/per-commit/README.md)).
 
 **`main` is the source of truth for everything but the vendored strand.**

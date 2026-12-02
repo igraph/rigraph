@@ -13,7 +13,7 @@ the moves that cannot be undone, opening the series and landing it on `main`, st
 **One series, `main`.**
 It tracks upstream `main` and is published as `igraph.dev` from `main-green` ([`branches/flavors/`](/handbook/branches/flavors/README.md));
 what each of its refs means and how far it may move is [`branches/model/`](/handbook/branches/model/README.md)'s.
-All of them live in the fork, `krlmlr/rigraph`, and the loop writes these:
+All of them live in the series fork, `schochastics/rigraph`, and the loop writes these:
 
 * `main-vendor`, `main-build`, `main-dev`, `main-green` and `main-build-base`, the series itself;
 * `retry-main-dev`, at a commit whose run failed for reasons the commit had no part in;
@@ -42,7 +42,8 @@ Setup always runs, so that every read below sees whole histories with every bran
 each stage after it is skipped when it has nothing to do, and they run in this order:
 
 * **Vendor onto `main-vendor`, then pick onto `main-build`.**
-  Each upstream commit is vendored once, onto the strand, as what upstream and `patch/` alone determine;
+  Each upstream commit is vendored once, onto the strand, as what upstream and `patch/` alone determine,
+  and the strand is pushed only once each new commit's tree has been checked against upstream's;
   the pick onto the buffer regenerates the R side, stamps the version and checks that the glue compiles,
   and a fix that check or the generator asks for rides in the buffer commit that needs it ([`pipeline/`](/handbook/operations/vendoring/pipeline/README.md)).
   CI never builds the buffer, so vendoring runs ahead of verification and red never blocks it.
@@ -57,15 +58,19 @@ each stage after it is skipped when it has nothing to do, and they run in this o
 * **Port `main`**, so that `.github/`, `scripts/` and `.claude/` on `main-dev` are byte-identical to `main`'s,
   and sync the buffer's tooling too, because a workflow fires from the branch it sits on.
 * **Extend `main-dev`** from the buffer while verdicts are pending, but never above a red.
-  A firing takes at most 100 commits, the default of `--chunk` in [`scripts/series-advance.sh`](/scripts/series-advance.sh),
+  A firing takes at most one chunk, the `chunk:` [`scripts/series.yaml`](/scripts/series.yaml) declares for the series, 10 for `main`,
+  kept small while the series adapts to a new engine, because a fold low in the window rewrites everything above it,
   and then realigns `main-rc-dev` where it exists.
+* **Read the forwarding**, while a forward `main-fwd` exists:
+  whether `main-dev` and `main-fwd-dev` still carry the same package, every difference sorted into explained and not,
+  and, once the forward has caught up, the cutover a person runs, reported whole and never run.
 * **Open a pull request** against igraph/rigraph's `main` for whatever the tooling got wrong and the firing had to work around.
 
 **A test a vendor commit stops would reach `main`.**
-The adaptation rules say a series never stops a test `main` runs, and the loop is where that binds:
+The adaptation rules say a series stops no test `main` runs but one whose function upstream removed, and the loop is where that binds:
 a landing replays vendor commits only, so a deletion or a skip folded into one travels to `main`,
 while a restore made later as a commit of its own travels with nothing.
-That is why a test an older engine cannot pass is gated inside the vendor commit, naming the version that ends the gate.
+That is why a test changes only inside the vendor commit whose engine asks for the change, never behind a check of the engine's version.
 
 When a stage stops, the cause is told apart in [`troubleshooting/`](/handbook/operations/vendoring/troubleshooting/README.md).
 
@@ -73,19 +78,30 @@ When a stage stops, the cause is told apart in [`troubleshooting/`](/handbook/op
 
 * **Land.**
   It reports that a landing has become possible, and a person runs it with `series-land`.
-* **Open the series.**
-  It serves the refs it finds, and seeding them is a person's, once, with `series-open`.
+* **Open the series, or forward it.**
+  It serves the refs it finds, and seeding them is a person's, once, with `series-open`;
+  so is building a forward beside the series, with `series-forward`.
+* **Cut a forward over.**
+  The swap moves `main-green` sideways, onto the forward's lineage, the one move that retires what r-universe builds from;
+  the loop reports it ready, and a person decides and runs `scripts/series-cutover.sh` from a terminal, on a typed confirmation.
 * **Write outside the fork**, but for two things that rewrite nothing:
-  `main-green`'s copy in igraph/rigraph, a plain push that is never forced ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)),
+  the copies of `main-green`, and of `main-fwd-green` while a forward exists, in igraph/rigraph,
+  plain pushes that are never forced ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)),
   and the tooling pull requests it opens against `main`, which it never merges.
 * **Move `main-green` backwards**, or over a commit without a completed, successful verdict.
 
+**Forwarding, after the first landing.**
+The first landing leaves `main` carrying the series' vendor commits under other SHAs,
+and rebuilding the series on that `main` is a forward:
+`main-fwd` is built beside the series out of `main-dev`'s own commits, verified by the same loop,
+and swapped in by hand once its green covers `main-green`'s, so `main-green` is never rewritten in place.
+The two must then carry the same package, a claim about trees that `scripts/series-converge.sh` reads,
+and the swap keeps every lineage it replaces as the head of a closed pull request.
+
 **What is not ported.**
 duckdb-r runs the same loop over several series, and what it needs for more than one line is not ported:
-forwarding a series onto a newer `main`, release-branch series, and the alpha strand.
+release-branch series, the alpha strand, and forwarding's reading aids beside the forward itself.
 The `series-loop` skill's *Not ported yet* names the trigger for each.
-The first landing is one of them, because `main` then carries the series' vendor commits under other SHAs,
-and rebuilding the series on that `main` is a forward.
 
 ## When it runs
 
@@ -102,6 +118,8 @@ The skills carry the commands, the verdicts and the stop rules; this page carrie
 * [`series-rc`](/.claude/skills/series-rc/SKILL.md): the unflavored strand a landing rests on,
   cut only when a landing is planned, because CI then judges every commit twice.
 * [`series-land`](/.claude/skills/series-land/SKILL.md): landing the series on `main`.
+* [`series-forward`](/.claude/skills/series-forward/SKILL.md): rebuilding the series beside itself on a newer `main`,
+  as `main-fwd`, and cutting it over by hand.
 
 The skills and the scripts they drive are ported from duckdb-r ([`meta/local/`](/handbook/meta/local/README.md)).
 
@@ -109,11 +127,12 @@ The skills and the scripts they drive are ported from duckdb-r ([`meta/local/`](
 
 Every `scripts/series-*.sh` takes the same options, so that one name is never passed where another belongs:
 
-* positional is only what the script names: a series, or the two refs `series-forward-build.sh` and `series-tests.sh` compare;
+* positional is only what the script names: a series, with the range `series-vendor-audit.sh` may take after it,
+  or the two refs `series-forward-build.sh` and `series-tests.sh` compare;
 * `--remote <name>`, the remote carrying the series refs: `$SERIES_REMOTE`, then `origin`;
 * `--canonical <name>`, the remote of igraph/rigraph, where `main` lives and `main-green`'s copy goes:
   `$SERIES_CANONICAL`, then `upstream`; an empty `SERIES_CANONICAL` turns the mirror off, and an unset one does not;
-* `--upstream <path>`, an igraph/igraph checkout on disk, read by `series-check.sh` alone: `$UPSTREAM_CLONE`;
+* `--upstream <path>`, an igraph/igraph checkout on disk, read by `series-check.sh`, `series-cutover.sh` and `series-vendor-audit.sh` alone: `$UPSTREAM_CLONE`;
 * `-h` and `--help` print the usage on stdout and exit 0 before the script touches git;
 * any other option, an option missing its value, or a positional the script does not name prints the usage on stderr and exits 2,
   so a caller can tell a wrong invocation from a wrong answer.
