@@ -20,7 +20,7 @@ igraph cuts no release branches the package serves.
 - **No `main-*` series refs exist in the fork.**
   `git ls-remote --heads origin 'main-*'` answers in one line.
   Refs that exist belong to a live series, and replacing them rewrites a green r-universe may be serving;
-  that is a forward, which is not ported, not an opening.
+  that is a forward ([`series-forward`](/.claude/skills/series-forward/SKILL.md)), not an opening.
 - **The canonical `main` carries the tooling**:
   `scripts/vendor-one.sh`, the `scripts/series-*.sh`, [`scripts/flavor.sh`](/scripts/flavor.sh) with its template,
   and [`.github/workflows/each.yaml`](/.github/workflows/each.yaml).
@@ -30,7 +30,7 @@ igraph cuts no release branches the package serves.
   `main` vendors 0.10.17 (`igraph/igraph@529e7be1`), which is where the replay of 0.10.17 to 1.0.1 starts.
   `git log -n 20 --format=%s upstream/main -- src/vendor | grep -m1 '/igraph@'` shows it.
 - **`scripts/series.yaml` declares `igraph.dev`** with `series: main` and `publishes_from: main-green`, and
-  [`.github/pull.yml`](/.github/pull.yml) mirrors `main` into the fork; both are on `main` already.
+  the fork mirrors `main` ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)); both are in place already.
 
 ## Steps
 
@@ -64,7 +64,7 @@ igraph cuts no release branches the package serves.
    ```
 
    `.0` is the vendor counter's zero: every vendor commit raises it, so every commit on the series is orderable by version.
-   The subject is exact, because [`scripts/each-plan.sh`](/scripts/each-plan.sh), `series-rc.sh` and
+   The subject is exact, because [`each-plan.sh`](https://github.com/cynkra/cynkratemplate/blob/main/.github/actions/each-plan/each-plan.sh), `series-rc.sh` and
    [`scripts/series-land.sh`](/scripts/series-land.sh) find the seed tip by it.
    `flavor.sh` never stamps it, and `main` keeps its four-component version.
 

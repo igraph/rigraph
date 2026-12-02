@@ -515,9 +515,9 @@
 ---
 
     Code
-      migration_fixture_shadow("g", 1:3, names = FALSE, 9)
+      migration_fixture_shadow("g", 1:3, weights = 9)
     Condition
       Error in `migration_fixture_shadow()`:
-      ! Argument `names` of `migration_fixture_shadow()` was supplied more than once.
-      i Pass it exactly once, by its new name `names`.
+      ! Argument `weights` of `migration_fixture_shadow()` was supplied more than once.
+      i Pass it exactly once, by its new name `weights`.
 

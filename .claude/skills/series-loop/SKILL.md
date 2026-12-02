@@ -12,7 +12,7 @@ lets CI judge every commit, and publishes the verified prefix.
 It is a scheduled agent routine, not a workflow:
 nothing under `.github/` starts it, and its schedule lives with the routine, outside this tree.
 Nothing is scheduled yet.
-A firing runs in a fresh cloud session with `krlmlr/rigraph`, `igraph/rigraph` and `igraph/igraph` attached;
+A firing runs in a fresh cloud session with `schochastics/rigraph`, `igraph/rigraph` and `igraph/igraph` attached;
 `krlmlr/igraph` is public and is read anonymously.
 It replaces the earlier manual playbook, which repaired by forking `broken-<sha>-dev` branches;
 this loop repairs in place.
@@ -28,8 +28,8 @@ a rule here that reads as arbitrary is explained there, never overridden here.
 
 * **`igraph/rigraph`** is canonical.
   Its `main` is the source of truth for R code, tests, CI, `scripts/` and these skills, and r-universe builds from it.
-* **`krlmlr/rigraph`** is a GitHub fork of it.
-  It mirrors `main` through the Pull app ([`.github/pull.yml`](/.github/pull.yml)), holds the series refs,
+* **`schochastics/rigraph`** is a GitHub fork of it.
+  It mirrors `main`, synced at the start of every firing ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)), holds the series refs,
   and runs the per-commit CI ([`.github/workflows/each.yaml`](/.github/workflows/each.yaml), `scripts/each-*.sh`, `scripts/rcc-*.sh`),
   which writes every verdict to the `rcc2` store branch.
 
@@ -74,9 +74,11 @@ Reference: [`references/series.md`](references/series.md).
 
 What duckdb-r needs for more than one line is not ported, and nothing here calls it until its trigger fires:
 
-* **Forwarding** a series onto a newer `main`, with its convergence read, cutover, prune and mining scripts:
-  triggered by the first landing, after which `main` carries the series' vendor commits under other SHAs,
-  or by `main` moving so far under the seed that stage 4's ports stop applying.
+* **Forwarding's reading aids**: the glue forecast (`series-glue.sh`), the mining of what `-dev` learned (`series-learned.sh`),
+  the in-place rebase of a WIP forward (`series-rebase`) and the later litter listing (`series-prune.sh`).
+  Forwarding itself is ported, [`series-forward`](/.claude/skills/series-forward/SKILL.md) with its convergence read and its cutover,
+  and that skill gives the `git log` that stands in for each aid;
+  a forward that leans on one by hand more than once is the trigger.
 * **Release-branch series**, their cut, reflavor and preview prefix:
   igraph cuts no release branch the package serves; one that ever needs its own flavor is the trigger.
 * **The alpha strand**, which served duckdb's extension downloads: igraph has nothing like them.
@@ -96,6 +98,8 @@ The ones a firing runs or reads on every pass:
   with a `PATCH DRIFT`, a `TESTS`, a `LATE TAG` and a `VENDOR` line where they apply,
   the third for a release the buffer vendored before upstream tagged it, the last for a strand missing, ahead of the buffer or behind it;
 * [`scripts/vendor-one.sh`](/scripts/vendor-one.sh) `--strand` and [`scripts/series-vendor.sh`](/scripts/series-vendor.sh), stage 1;
+* [`scripts/series-vendor-audit.sh`](/scripts/series-vendor-audit.sh), read-only, stages 1 and 2:
+  whether each vendor commit carries upstream's tree at the commit its subject names, with its `patch/` stack applied;
 * [`scripts/series-fold.sh`](/scripts/series-fold.sh) and [`scripts/rcc-one.sh`](/scripts/rcc-one.sh), stage 2;
 * [`scripts/series-advance.sh`](/scripts/series-advance.sh), stages 3 and 5:
   fast-forwards `-green` and mirrors it, sets `-build-base` to the vendored-SHA match, extends `-dev` by one chunk;
@@ -111,6 +115,9 @@ The fork and the canonical repository, every branch, whole history, with tags,
 and tooling run from the canonical `main`:
 
 ```sh
+# Bring the fork's mirror of `main` level with the canonical one (GitHub's fork sync, a fast-forward).
+gh api -X POST "repos/$(gh repo view "$(git remote get-url origin)" --json nameWithOwner -q .nameWithOwner)/merge-upstream" \
+  -f branch=main >/dev/null
 git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
 if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
   git fetch --unshallow origin
@@ -142,7 +149,7 @@ git -C "$U" checkout -q --detach origin/main
   A shallow or single-branch clone enumerates zero series or answers wrong.
 * A vendor run needs R with the package's dependencies and `decor`, `cmake`, `flex`, `bison`, and `python3` with `venv`;
   the cloud image lacks `flex`, which `command -v flex >/dev/null || sudo apt-get install -y flex` installs ([`references/0-setup.md`](references/0-setup.md)).
-* **Establish how this firing reads results, once**: list the most recent `each-rcc` runs of `krlmlr/rigraph`.
+* **Establish how this firing reads results, once**: list the most recent `each-rcc` runs of `schochastics/rigraph`.
   If that answers, the firing is on the run path for every stage below;
   if not, it falls back to the `rcc2` store, an emergency route inside its 180-day window, and says so in the report.
 * **Read the open pull requests** of `igraph/rigraph` touching `.github/`, `scripts/` or `.claude/`:
@@ -165,6 +172,7 @@ git worktree add --detach "$B" origin/main-build
 git -C "$U" fetch -q --prune --tags origin
 git -C "$U" checkout -q --detach origin/main
 VENDOR_REPO=$V scripts/vendor-one.sh --strand --commits 100 "$U"
+scripts/series-vendor-audit.sh main "origin/main-vendor..$(git -C "$V" rev-parse HEAD)" --upstream "$U"
 git -C "$V" push origin HEAD:refs/heads/main-vendor
 (cd "$B" && "$M"/scripts/series-vendor.sh main --push)
 ```
@@ -183,6 +191,10 @@ git -C "$V" push origin HEAD:refs/heads/main-vendor
   * **5** the strand is off the clone HEAD's line: check out igraph/igraph's `main`, rerun;
   * **6** a shallow or untagged clone (fix it as above);
   * **7** `GENERATOR FAILED`, CMake, flex or bison: install what is missing, or for a grammar add a `patch/` entry, then the strand fold-in.
+* **The audit gates the push of the strand.**
+  `series-vendor-audit.sh` exits 1 with a `DIVERGED` line for each new strand commit whose tree is not upstream's:
+  the vendor run is at fault, not upstream, so push nothing, keep `$V`, and stop the stage;
+  the cause is a stage 7 pull request.
 * The strand fold-in puts the fix into the strand commit that needs it, before anything picks it,
   and writes the message with `-F`, never an editor:
 
@@ -227,6 +239,10 @@ Every commit in `main-green..main-dev` is decided by an `each-rcc` leg, and that
   The run list says which kind of waiting it is.
   After **12 hours** with the run that should have decided it finished and silent, push `retry-main-dev` at it (below).
   Never amend a commit that has a record.
+* **Audit the vendored trees before folding anything**: `scripts/series-vendor-audit.sh main --upstream "$U"` reads `main-green..main-dev`.
+  A `DIVERGED` commit carries a tree upstream never had, whatever its verdict, and may be why the reds above it are red:
+  repair the oldest first, folding in the files it names as upstream has them
+  ([`references/1-vendor.md`](references/1-vendor.md#the-audit)), and audit again.
 * **Classify each `failure` by what the commit's log contains:**
 
   | evidence | meaning | action |
@@ -376,10 +392,47 @@ Reference: [`references/4-port.md`](references/4-port.md).
 
 Reference: [`references/5-extend.md`](references/5-extend.md).
 
-### 6. Read the forwarding: not ported
+### 6. Read the forwarding, and suggest a cutover — never perform one
 
-rigraph has no forward series, so there is nothing to read and no cutover to suggest;
-`series-check.sh` prints a `CUTOVER` line only beside an `-fwd` series, and none exists.
+Work only while a forward series exists, `main-fwd`, which a person builds with [`series-forward`](/.claude/skills/series-forward/SKILL.md);
+without one there is nothing to read, and `series-check.sh` prints no `CUTOVER` line.
+
+```sh
+scripts/series-converge.sh main
+```
+
+* The forward is read on every firing, caught up or not;
+  a finding goes to the stage that should have moved it (a carry to 5, a port to 4, a one-sided fold to 2) and into the report.
+* **A caught-up forward is reported, not swapped.**
+  When `series-check.sh` prints a `CUTOVER` line, the firing carries this block into its summary whole,
+  with `$U` written out as the clone's absolute path, on every firing the condition holds:
+
+  ```sh
+  # Tooling from `main`, refs and tags from everywhere.
+  git fetch --prune --tags --all
+  git switch --detach upstream/main
+  git -C "$U" fetch --prune --tags origin
+
+  # Both halves of the question, before anything moves.
+  scripts/series-check.sh main main-fwd --upstream "$U"
+  scripts/series-converge.sh main --remote origin
+
+  # The gates, the convergence report, the review diff and the plan, with
+  # nothing moved: read it, then decide.
+  scripts/series-cutover.sh main --remote origin --upstream "$U" --prepare --out <dir>
+
+  # The swap. It asks for the series name, archives each replaced lineage as
+  # the head of a closed pull request, swaps the four refs and the vendor
+  # strand, moves igraph/rigraph's copy of main-green -- name that remote with
+  # --canonical where it is not `upstream` -- then deletes the forward's refs
+  # in both repositories.
+  scripts/series-cutover.sh main --remote origin --upstream "$U"
+  ```
+
+* The routine does not run the script and does not swap the refs by another route;
+  the script refuses to swap without a terminal, and that refusal is the answer.
+
+Reference: [`references/6-forwarding.md`](references/6-forwarding.md).
 
 ### 7. Open a pull request for whatever the tooling got wrong
 
@@ -404,6 +457,7 @@ Reference: [`references/7-tooling-prs.md`](references/7-tooling-prs.md).
 * The tooling pull requests opened or given evidence.
 * Once `main-green` vendors the seam, tag 1.0.1:
   the first landing has become possible ([`series-land`](/.claude/skills/series-land/SKILL.md)).
+* While `main-fwd` exists, stage 6's convergence read, and the cutover block whole whenever `series-check.sh` prints `CUTOVER`.
 * A `LATE TAG` line that stage 1 did not clear.
 * A reading that failed, reported as one.
 
@@ -445,6 +499,7 @@ Read [`references/traps.md`](references/traps.md) before a vendor run, a local b
 Its entries:
 relative paths resolve against the buffer worktree;
 a remote-tracking or tagless replay is invisible to the vendor run;
+`git status` can miss an upstream edit that kept a file's size;
 clean every build product between local builds;
 the style gate must be clean;
 never `git reset --hard` while HEAD is on a branch you keep;
@@ -456,9 +511,10 @@ generated files conflict on ports and are regenerated rather than merged.
 - `main-green` moves forward only.
   `main-build-base` does not: it is a marker with no consumer,
   recomputed from the vendored-SHA match every stage 3, and set, force-pushed where it has to be, rather than advanced.
-- Opening a series and landing one are manual
-  ([`series-open`](/.claude/skills/series-open/SKILL.md), [`series-land`](/.claude/skills/series-land/SKILL.md)).
-  The loop reports when a landing becomes possible and never performs one.
+- Opening a series, forwarding it, cutting a forward over and landing one are manual
+  ([`series-open`](/.claude/skills/series-open/SKILL.md), [`series-forward`](/.claude/skills/series-forward/SKILL.md),
+  [`series-land`](/.claude/skills/series-land/SKILL.md)).
+  The loop reports when a landing or a cutover becomes possible and never performs one.
   Every other ref move in this skill is the routine's to make.
 - Green is advanced on completed, successful verdicts, never on the absence of a failure.
 - Fixes are folded into the commit that needs them, never stacked on top:
