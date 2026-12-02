@@ -97,3 +97,56 @@ test_that("cli print.igraph: truncation in auto mode", {
   g <- make_ring(200)
   expect_snapshot(print(g))
 })
+
+# Sweave ------------------------------------------------------------------
+
+# What one Sweave chunk prints, in the LaTeX Sweave writes. The chunk runs in
+# the global environment, so it assigns nothing there.
+sweave_output <- function(code) {
+  rnw <- withr::local_tempfile(fileext = ".Rnw")
+  tex <- withr::local_tempfile(fileext = ".tex")
+  writeLines(
+    c("\\documentclass{article}", "\\begin{document}", "<<>>=", code, "@", "\\end{document}"),
+    rnw
+  )
+  utils::Sweave(rnw, output = tex, quiet = TRUE)
+  readLines(tex, encoding = "UTF-8")
+}
+
+sweave_chunk <- c(
+  "print(make_ring(3, directed = TRUE))",
+  "summary(make_ring(3))",
+  "V(make_ring(3))",
+  "E(make_ring(3, directed = TRUE))"
+)
+
+test_that("cli printing is ASCII while Sweave runs", {
+  # pdflatex stops on the cli style's rules, arrows and symbols, and cli
+  # cannot tell Sweave apart from a UTF-8 console (PPInfer, STRINGdb).
+  skip_if_not(l10n_info()$`UTF-8`)
+  local_igraph_options(print.style = "cli")
+  withr::local_options(cli.unicode = NULL, cli.num_colors = 1)
+
+  # The same calls outside Sweave do print Unicode, so the check below is not
+  # vacuous.
+  console <- capture.output(
+    for (line in sweave_chunk) {
+      print(eval(parse(text = line)))
+    }
+  )
+  expect_true(any(grepl("[^\\x01-\\x7f]", console, perl = TRUE)))
+
+  out <- sweave_output(sweave_chunk)
+  expect_false(any(grepl("[^\\x01-\\x7f]", out, perl = TRUE)))
+  # Still the cli style, not the classic one.
+  expect_false(any(grepl("IGRAPH", out, fixed = TRUE)))
+})
+
+test_that("cli printing under Sweave respects a cli.unicode the user set", {
+  skip_if_not(l10n_info()$`UTF-8`)
+  local_igraph_options(print.style = "cli")
+  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1)
+
+  out <- sweave_output(sweave_chunk)
+  expect_true(any(grepl("[^\\x01-\\x7f]", out, perl = TRUE)))
+})
