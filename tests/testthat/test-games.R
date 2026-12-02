@@ -2023,6 +2023,63 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
   }
 })
 
+test_that("the remaining generators and spec twins accept `nodes = ` with a deprecation", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+
+  graph_cases <- list(
+    list(
+      quote(sample_asym_pref(nodes = 20, types = 2)),
+      quote(sample_asym_pref(n = 20, types = 2))
+    ),
+    list(
+      quote(sample_(grg(nodes = 20, radius = 0.3))),
+      quote(sample_(grg(n = 20, radius = 0.3)))
+    ),
+    list(
+      quote(sample_(pref(nodes = 20, types = 2))),
+      quote(sample_(pref(n = 20, types = 2)))
+    ),
+    list(
+      quote(sample_(asym_pref(nodes = 20, types = 2))),
+      quote(sample_(asym_pref(n = 20, types = 2)))
+    )
+  )
+  for (case in graph_cases) {
+    lifecycle::expect_deprecated(
+      g_legacy <- igraph_with_seed(1, eval(case[[1]]))
+    )
+    expect_identical_graphs(g_legacy, igraph_with_seed(1, eval(case[[2]])))
+  }
+
+  # The traits generators return a list holding the graph.
+  list_cases <- list(
+    list(
+      quote(sample_traits(nodes = 20, types = 2, k = 2)),
+      quote(sample_traits(n = 20, types = 2, k = 2))
+    ),
+    list(
+      quote(sample_(traits(nodes = 20, types = 2, k = 2))),
+      quote(sample_(traits(n = 20, types = 2, k = 2)))
+    ),
+    list(
+      quote(sample_traits_callaway(nodes = 20, types = 2)),
+      quote(sample_traits_callaway(n = 20, types = 2))
+    ),
+    list(
+      quote(sample_(traits_callaway(nodes = 20, types = 2))),
+      quote(sample_(traits_callaway(n = 20, types = 2)))
+    )
+  )
+  for (case in list_cases) {
+    lifecycle::expect_deprecated(
+      res_legacy <- igraph_with_seed(1, eval(case[[1]]))
+    )
+    res <- igraph_with_seed(1, eval(case[[2]]))
+    expect_identical_graphs(res_legacy$graph, res$graph)
+    expect_identical(res_legacy[-1], res[-1])
+  }
+})
+
 test_that("sample_islands() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this generator.
   igraph_local_seed(42)

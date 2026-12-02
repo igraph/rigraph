@@ -127,7 +127,7 @@ NULL
 #'   is the \sQuote{name} attribute. This is used for printing the graph
 #'   instead of the numerical IDs, if it exists. Vertex names can also be
 #'   used to specify a vector or set of vertices, in all igraph
-#'   functions. E.g. [degree()] has a `v` argument
+#'   functions. E.g. [degree()] has a `vertices` argument
 #'   that gives the vertices for which the degree is calculated. This
 #'   argument can be given as a character vector of vertex names.
 #'
