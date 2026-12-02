@@ -29,9 +29,9 @@ getIgraphOpt <- function(x, default = NULL) {
   lifecycle::deprecate_warn("2.0.0", "getIgraphOpt()", "igraph_opt()")
 
   if (missing(default)) {
-    get_config(paste0("igraph::", x), .igraph.pars[[x]])
+    get_config(igraph_par_key(x), .igraph.pars[[x]])
   } else {
-    get_config(paste0("igraph::", x), default)
+    get_config(igraph_par_key(x), default)
   }
 } # nocov end
 
@@ -75,6 +75,14 @@ getIgraphOpt <- function(x, default = NULL) {
   "print.id" = TRUE,
   "print.style" = "cli"
 )
+
+# The pkgconfig key an option is stored under.
+# It carries the package name,
+# so that flavors loaded side by side keep their options apart,
+# as they already keep the C state behind `verbose`.
+igraph_par_key <- function(x) {
+  paste0(get_package_name(), "::", x)
+}
 
 # Option keys that were renamed to snake_case. Reading or setting an option by
 # its old dotted name still works, but maps to the canonical key and emits a
@@ -304,7 +312,7 @@ igraph_i_options <- function(
   names(old) <- names(temp)
 
   ## Set them
-  names(temp) <- paste0("igraph::", names(temp))
+  names(temp) <- igraph_par_key(names(temp))
   do.call(set_config_in, c(temp, list(.in = .in)))
   invisible(old)
 }
@@ -318,7 +326,7 @@ local_igraph_options <- function(..., .in = parent.frame()) {
 #' @importFrom pkgconfig set_config get_config
 get_all_options <- function() {
   res <- lapply(names(.igraph.pars), function(n) {
-    nn <- paste0("igraph::", n)
+    nn <- igraph_par_key(n)
     get_config(nn, fallback = .igraph.pars[[n]])
   })
 
@@ -364,18 +372,18 @@ igraph_opt <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn igraph_opt}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn igraph_opt}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(default)) base::list(default = default)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(default)) "default"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(default)) base::c(default = "default")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn igraph_opt} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(default)) "default"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `igraph_opt()` with positional or abbreviated arguments"),
@@ -390,9 +398,9 @@ igraph_opt <- function(
 
   x <- igraph_normalize_par_name(x, parent.frame())
   if (missing(default)) {
-    get_config(paste0("igraph::", x), .igraph.pars[[x]])
+    get_config(igraph_par_key(x), .igraph.pars[[x]])
   } else {
-    get_config(paste0("igraph::", x), default)
+    get_config(igraph_par_key(x), default)
   }
 }
 
