@@ -134,7 +134,12 @@ Output style is controlled by the `print.style` igraph option. The
 default `"cli"` produces cli-styled output with section rules, typed
 attribute listings and Unicode arrows for edges. Set
 `igraph_options(print.style = "classic")` for the historical
-`IGRAPH ... DNW-` header relied on by parsers and tutorials.
+`IGRAPH ... DNW-` header relied on by parsers and tutorials. The cli
+style prints ASCII instead of Unicode where cli finds the output cannot
+take it, and while
+[`utils::Sweave()`](https://rdrr.io/r/utils/Sweave.html) runs, whose
+LaTeX output pdflatex cannot typeset otherwise; setting the
+`cli.unicode` option overrides both.
 
 ## Related documentation in the C library
 
@@ -155,7 +160,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- make_ring(10)
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 52efb15 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 11a6580 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -166,7 +171,7 @@ g
 #>  [1] 1 ─ 2   2 ─ 3   3 ─ 4   4 ─ 5   5 ─ 6   6 ─ 7   7 ─ 8   8 ─ 9   9 ─ 10 
 #> [10] 1 ─ 10 
 summary(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 52efb15 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 11a6580 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
