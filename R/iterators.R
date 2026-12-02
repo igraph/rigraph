@@ -528,7 +528,7 @@ create_es <- function(graph, idx, na_ok = FALSE) {
   if (na_ok) {
     idx <- ifelse(idx < 1 | idx > gsize(graph), NA, idx)
   }
-  simple_es_index(E(graph), idx)
+  simple_es_index(E(graph), idx, na_ok = na_ok)
 }
 
 simple_vs_index <- function(x, i, na_ok = FALSE) {
@@ -1888,9 +1888,18 @@ print_igraph_es_cli <- function(
 
   if (!is.null(graph)) {
     # Live graph: render endpoints with arrows.
+    # NA entries (e.g. "no inbound edge" from shortest_paths()) have no ends.
     arrow <- edge_arrow_cli(is_directed(graph))
-    endpoints <- ends(graph, x, names = has_vnames || is_named(graph))
-    body <- format_cli_edge_endpoints(endpoints, arrow)
+    ok <- !is.na(x)
+    body <- rep("NA", length(x))
+    if (any(ok)) {
+      endpoints <- ends(
+        graph,
+        as.vector(x)[ok],
+        names = has_vnames || is_named(graph)
+      )
+      body[ok] <- format_cli_edge_endpoints(endpoints, arrow)
+    }
   } else {
     # Graph was deleted: fall back to stored vertex names / ids.
     body <- if (!is.null(attr(x, "vnames"))) {

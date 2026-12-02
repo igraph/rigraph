@@ -381,7 +381,17 @@ print_edge_detail <- function(graph, edges) {
       } else if (q == "min_width") {
         5
       } else if (q == "width") {
-        el <<- ends(x, edges[seq_len(no)], names = names)
+        # NA entries (e.g. "no inbound edge" from shortest_paths()) have no ends.
+        ids <- as.vector(edges)[seq_len(no)]
+        ok <- !is.na(ids)
+        e <- ends(x, ids[ok], names = names)
+        # Keep the type of `e` so numeric ids stay right-aligned.
+        el <<- matrix(
+          if (is.character(e)) "NA" else NA_real_,
+          nrow = length(ids),
+          ncol = 2
+        )
+        el[ok, ] <<- e
         cummax(nchar(el[, 1])) + nchar(arrow) + cummax(nchar(el[, 2])) + 1
       } else if (q == "print") {
         el <<- el[seq_len(no), , drop = FALSE]
