@@ -2911,7 +2911,7 @@ void Rx_igraph_init_vector_class(DllInfo *dll) {
   R_set_altrep_Length_method(Rx_igraph_altrep_to_class, Rx_igraph_altrep_length);
   R_set_altvec_Dataptr_method(Rx_igraph_altrep_to_class, Rx_igraph_altrep_to);
 
-  Rx_igraph_lazy_names_class=R_make_altstring_class("igraph_lazy_names", "igraph", dll);
+  Rx_igraph_lazy_names_class=R_make_altstring_class("igraph_lazy_names", "base", dll);
   R_set_altrep_Length_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_length);
   R_set_altvec_Dataptr_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_dataptr);
   R_set_altvec_Dataptr_or_null_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_dataptr_or_null);
