@@ -1,4 +1,4 @@
-Package: igraph
+Package: igraph.dev
 Title: Network Analysis and Visualization
 Version: 2.99.99.9051
 Authors@R: c(
@@ -99,5 +99,5 @@ Config/testthat/start-first: aaa-*, vs-es, scan, vs-operators, weakref,
     watts.strogatz.game
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace",
-    "igraph:::docs_rd", "devtag::dev_roclet"))
+    "igraph.dev:::docs_rd", "devtag::dev_roclet"))
 SystemRequirements: libxml2 (optional), glpk (>= 4.57, optional)
