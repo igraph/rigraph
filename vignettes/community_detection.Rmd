@@ -208,4 +208,4 @@ In that case, the `resolution` parameter scales the random baseline of modularit
 ## Beyond communities
 
 Community detection assigns each vertex to exactly one group.
-If you are looking for groups that can overlap, or for groups that satisfy a precise definition of cohesion, such as cliques or k-cores, see `vignette("cohesive_subgroups", package = "igraph")`.
+If you are looking for groups that can overlap, or for groups that satisfy a precise definition of cohesion, such as cliques or k-cores, see `vignette("cohesive_subgroups")`.

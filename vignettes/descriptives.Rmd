@@ -93,7 +93,7 @@ is_connected(karate)
 count_components(karate)
 ```
 
-For more on paths, distances and connectivity, see `vignette("paths", package = "igraph")`.
+For more on paths, distances and connectivity, see `vignette("paths")`.
 
 ## Transitivity
 
@@ -183,7 +183,7 @@ triad_census(g)
 
 `triad_census()` returns the counts in the same order as the figure.
 Comparing them with the counts in random graphs shows which configurations are more or less common than expected.
-This is the idea behind motif analysis, described in `vignette("cohesive_subgroups", package = "igraph")`.
+This is the idea behind motif analysis, described in `vignette("cohesive_subgroups")`.
 
 ## Degree distributions
 
@@ -230,4 +230,4 @@ plot(
 
 `fit_power_law()` fits a power-law distribution to a degree sequence.
 Whether a real network is truly scale-free is often debated, so treat such fits with care.
-The graph generators used here are described in `vignette("graph_generators", package = "igraph")`.
+The graph generators used here are described in `vignette("graph_generators")`.

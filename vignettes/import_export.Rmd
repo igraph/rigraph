@@ -117,7 +117,7 @@ as_adjacency_matrix(g, weights = NA, sparse = FALSE)
 ```
 
 `graph_from_adjacency_matrix()` also accepts sparse matrices directly.
-For bipartite data stored as a matrix of rows and columns of different kinds, see `vignette("bipartite", package = "igraph")`.
+For bipartite data stored as a matrix of rows and columns of different kinds, see `vignette("bipartite")`.
 
 ## From adjacency lists
 

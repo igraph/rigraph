@@ -132,7 +132,7 @@ karate <- make_graph("Zachary")
 distance_table(karate)
 ```
 
-These functions are also the basis of distance-based centrality measures such as `closeness()` and `harmonic_centrality()`, which are described in `vignette("centrality", package = "igraph")`.
+These functions are also the basis of distance-based centrality measures such as `closeness()` and `harmonic_centrality()`, which are described in `vignette("centrality")`.
 
 ## All simple paths
 
@@ -238,7 +238,7 @@ bridges(g)
 ```
 
 `biconnected_components()` splits a graph into the parts that cannot be disconnected by removing a single vertex.
-For more on finding densely connected groups, see `vignette("cohesive_subgroups", package = "igraph")`.
+For more on finding densely connected groups, see `vignette("cohesive_subgroups")`.
 
 ## Summary
 

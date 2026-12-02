@@ -82,7 +82,7 @@ This makes it a good choice for graphs that are not connected.
 harmonic_centrality(g)
 ```
 
-Distances and shortest paths are described in more detail in `vignette("paths", package = "igraph")`.
+Distances and shortest paths are described in more detail in `vignette("paths")`.
 
 ### Eigenvector centrality
 

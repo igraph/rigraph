@@ -19,7 +19,7 @@ library(igraph)
 ```
 
 A **cohesive subgroup** is a set of vertices that are more tightly connected to each other than to the rest of the network.
-Community detection (see `vignette("community_detection", package = "igraph")`) looks for such groups by optimizing a score over the whole graph.
+Community detection (see `vignette("community_detection")`) looks for such groups by optimizing a score over the whole graph.
 The methods in this vignette take a different approach: they define precisely what it means for a group to be cohesive and then find all groups that satisfy the definition.
 The groups found this way can overlap, and not every vertex needs to belong to one.
 
@@ -146,7 +146,7 @@ graph_from_isomorphism_class(size = 3, number = 3, directed = FALSE)
 ```
 
 For undirected graphs on three vertices, class 2 is an open path and class 3 a triangle.
-These counts are the basis of the transitivity measures in `vignette("descriptives", package = "igraph")`.
+These counts are the basis of the transitivity measures in `vignette("descriptives")`.
 
 To decide whether a pattern is over-represented, compare its count with the counts in random graphs that share some basic properties with the observed one.
 A common choice is random graphs with the same degree sequence:
@@ -175,7 +175,7 @@ Values far from zero point to patterns that the degree sequence alone does not e
 One hundred random graphs are enough for a rough picture; use more for a careful analysis.
 
 For directed graphs, `triad_census()` counts all 16 patterns on three vertices, including disconnected ones.
-It is described in `vignette("descriptives", package = "igraph")`.
+It is described in `vignette("descriptives")`.
 
 ## Choosing a method
 

@@ -293,4 +293,4 @@ as_data_frame(g, what = "vertices")
 head(as_data_frame(g, what = "edges"))
 ```
 
-The vignette on importing and exporting graphs (`vignette("import_export", package = "igraph")`) shows how to go the other way and build a graph from data frames.
+The vignette on importing and exporting graphs (`vignette("import_export")`) shows how to go the other way and build a graph from data frames.
