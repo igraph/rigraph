@@ -837,12 +837,14 @@ plot.igraph <- function(
       )
     }
 
-    params <- i.parse.plot.params(graph, newdots)
+    na_warned <- environment(params)$na_warned
+    params <- i.parse.plot.params(graph, newdots, na_warned = na_warned)
   } else {
     newdots <- scaled$dots
     newdots$vertex.size <- VERTEX_SIZE_SCALE * vertex.size
     newdots$vertex.size2 <- VERTEX_SIZE_SCALE * params("vertex", "size2")
-    params <- i.parse.plot.params(graph, newdots)
+    na_warned <- environment(params)$na_warned
+    params <- i.parse.plot.params(graph, newdots, na_warned = na_warned)
     vertex.size <- VERTEX_SIZE_SCALE * vertex.size
   }
   ################################################################

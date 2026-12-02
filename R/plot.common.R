@@ -593,7 +593,10 @@ autocurve.edges <- function(graph, start = 0.5) {
 #
 # This closure is part of the public contract: user shapes registered via
 # add_shape() receive it as their `params` argument and call params("vertex", .).
-i.parse.plot.params <- function(graph, params) {
+# `na_warned` records which parameters already warned about NAs. Pass the one
+# from a previous `params()` closure when rebuilding it, so that a single plot
+# warns once.
+i.parse.plot.params <- function(graph, params, na_warned = new.env()) {
   ## store the arguments
   p <- list(vertex = list(), edge = list(), plot = list())
   for (n in names(params)) {
@@ -657,10 +660,14 @@ i.parse.plot.params <- function(graph, params) {
     if (!is.function(p[[type]][[name]])) {
       if (anyNA(p[[type]][[name]])) {
         if (name != "label") {
-          cli::cli_warn(
-            "{type} attribute {name} contains NAs. Replacing with default value {i.default.values[[type]][[name]]
+          key <- paste(type, name, sep = ".")
+          if (is.null(na_warned[[key]])) {
+            na_warned[[key]] <- TRUE
+            cli::cli_warn(
+              "{type} attribute {name} contains NAs. Replacing with default value {i.default.values[[type]][[name]]
         }"
-          )
+            )
+          }
           p[[type]][[name]][is.na(p[[type]][[name]])] <- i.default.values[[
             type
           ]][[name]]
