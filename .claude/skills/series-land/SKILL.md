@@ -35,7 +35,7 @@ flowchart LR
 ```
 
 * **`main-land-dev`**, in the fork: `main` plus the vendor commits, and nothing else.
-  CI judges it like any `-dev` ([`scripts/each-plan.sh`](/scripts/each-plan.sh)).
+  CI judges it like any `-dev` ([`each-plan.sh`](https://github.com/cynkra/cynkratemplate/blob/main/.github/actions/each-plan/each-plan.sh)).
 * **`main-land-green`**, in the fork: where CI's judgement starts.
   It is pushed at the frozen `main` and advanced over the commits that passed;
   the landing is ready when it equals `main-land-dev`.
@@ -182,7 +182,7 @@ The run prints the build's test report as well; it belongs in the pull request's
 because it is the one place a reviewer reads every test change the landing makes at once.
 It writes a local branch of the same name, and pushes only with `--push`,
 to `--review-remote`, `--canonical` by default.
-`--review-remote origin` puts it in the fork instead, and the run prints the head as `krlmlr:main-land-review`.
+`--review-remote origin` puts it in the fork instead, and the run prints the head as `schochastics:main-land-review`.
 
 `main-land-review` is the frozen `main`, one commit that removes every workflow,
 and one commit for each landing commit that changes anything the review shows,
@@ -209,9 +209,11 @@ scripts/series-land.sh main --remote origin --canonical upstream --review --seri
 It reviews the vendor commits above the series' base, its seed and the commits in front of its first vendor commit,
 and leaves out a tooling sync or a port of a commit `main` has, as the landing's replay does.
 Each review commit names its series commit in a `Series-commit:` trailer, where a landing's names its `Landing-commit:`.
-The run refuses, with nothing written, while `main` has a change the series has not ported:
+The run refuses, with nothing written, while its base has a change the series has not ported:
 outside what it hides, the review has to equal `main-green` without its flavor,
 but for `NEWS.md`, the READMEs and `DESCRIPTION`'s version.
+The base is `main`, or with `--base` the older `main` commit the series has ported, where `main` has moved on since its last port.
+A pull request against `main` still shows only the review's commits, because GitHub diffs from the merge base.
 Its findings are not folded into the running series one by one.
 Each is verified first, and those that hold are collected on `main-fwd-build`,
 together with what the [revdep checks](/handbook/testing/revdep/README.md) find.
@@ -292,9 +294,9 @@ pick a fourth component above any `main` carried before the landing.
 **Then the series.**
 `main` now carries the series' vendor commits under other SHAs, so every port lists them as VENDOR and never picks them,
 and the series stands on a `main` older than the one that carries its own work.
-Rebuilding it on the new `main` is a forward, which is not ported: this landing is the trigger to port it
-(duckdb-r's `series-forward` skill with `scripts/series-forward-build.sh`).
-Until then the loop keeps serving the series as it stands.
+Rebuilding it on the new `main` is a forward, built beside the series as `main-fwd` and cut over by hand
+([`series-forward`](/.claude/skills/series-forward/SKILL.md)).
+Until the cutover the loop keeps serving the series as it stands.
 
 **Delete the landing**: `main-land-dev` and `main-land-green` on the fork,
 `main-land-review` in `igraph/rigraph` with its draft pull request closed,

@@ -1,6 +1,6 @@
 Package: igraph
 Title: Network Analysis and Visualization
-Version: 2.99.99.9045
+Version: 2.99.99.9051
 Authors@R: c(
     person("Gábor", "Csárdi", , "csardi.gabor@gmail.com", role = "aut",
            comment = c(ORCID = "0000-0001-7098-9676")),
@@ -68,33 +68,36 @@ Enhances:
 LinkingTo: 
     cpp11 (>= 0.5.0)
 VignetteBuilder: 
-    knitr
+    knitr,
+    rmarkdown
 Config/build/compilation-database: false
 Config/build/never-clean: true
 Config/comment/compilation-database: Generate manually with
     pkgload:::generate_db() for faster pkgload::load_all()
-Config/gha/extra-packages: graph=?ignore-before-r=4.4.0
 Config/comment/gha/extra-packages: graph is an optional Enhances
     dependency published only on Bioconductor. The Bioconductor releases
     matching R 4.2 and R 4.3 (graph 3.16 / 3.18) are archived and return
     HTTP 404, which aborts pak dependency resolution on those jobs. The
     ?ignore-before-r pak parameter makes pak ignore graph on R older than
     4.4.0, where a published release still exists.
+Config/comment/Needs/roxygen2: The roclet igraph:::docs_rd that the
+    Roxygen field names is defined in R/roxygen-cdocs.R, which
+    .Rbuildignore leaves out of the package; treesitter, treesitter.r and
+    xml2 are what it needs, and roxygen2 from GitHub finds a roclet
+    defined in the package it documents. See
+    handbook/architecture/r-layer/documentation/.
+Config/gha/extra-packages: graph=?ignore-before-r=4.4.0
 Config/Needs/build: devtools, irlba, pkgconfig
 Config/Needs/coverage: covr
-Config/Needs/roxygen2: r-lib/roxygen2, moodymudskipper/devtag,
-    treesitter, treesitter.r
-Config/comment/Needs/roxygen2: The roclet igraph.r2cdocs::docs_rd that
-    the Roxygen field names is vendored in tools/igraph.r2cdocs and
-    installed from there; treesitter and treesitter.r are the dependencies
-    it adds. See handbook/architecture/r-layer/documentation/.
+Config/Needs/roxygen2: r-lib/roxygen2, moodymudskipper/devtag, treesitter,
+    treesitter.r, xml2
 Config/Needs/website: here, readr, tibble, xmlparsedata, xml2
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Config/testthat/parallel: true
-Config/testthat/start-first: aaa-auto, vs-es, scan, vs-operators, weakref,
+Config/testthat/start-first: aaa-*, vs-es, scan, vs-operators, weakref,
     watts.strogatz.game
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace",
-    "igraph.r2cdocs::docs_rd", "devtag::dev_roclet"))
+    "igraph:::docs_rd", "devtag::dev_roclet"))
 SystemRequirements: libxml2 (optional), glpk (>= 4.57, optional)
-Config/roxygen2/version: 8.1.2.9000

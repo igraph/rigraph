@@ -18,7 +18,7 @@ No `-rc-build`: CI never builds a buffer, and the rc strand is derived from `mai
 No `-rc-green` or `-rc-build-base`: nothing publishes it, so there is no frontier to hold.
 With no `-rc-build` beside it, the loop's discovery of `<X>-build` and `<X>-dev` pairs never mistakes it for a series.
 CI builds `main-rc-dev` as it builds any `-dev`,
-from the rc seed up rather than from a green ([`scripts/each-plan.sh`](/scripts/each-plan.sh)),
+from the rc seed up rather than from a green ([`each-plan.sh`](https://github.com/cynkra/cynkratemplate/blob/main/.github/actions/each-plan/each-plan.sh)),
 and each rc commit gets a verdict of its own.
 That is a second CI run for every commit of the series, and it is the point:
 the verdict on the unflavored tree is the one a landing rests on.
@@ -82,4 +82,5 @@ a red of the tree's is a fix on `main-dev`, which realigning re-mints.
 [`scripts/series-land.sh`](/scripts/series-land.sh) builds the landing from `main-rc-dev`,
 and once `main` has taken it the strand has done its job for that landing.
 Keep it aligned while another landing is planned, or delete it, and cut it again when the next one is.
-duckdb-r also swaps and re-cuts the strand at a forward's cutover; forwarding is not ported.
+A forward's cutover deletes the forward's rc strand and asks for the strand to be re-cut from the swapped-in series
+([`series-forward`](/.claude/skills/series-forward/SKILL.md)).
