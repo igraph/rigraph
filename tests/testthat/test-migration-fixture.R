@@ -351,13 +351,13 @@ test_that("the generated block is in sync with the registry", {
   # tools/ is excluded from the built package (.Rbuildignore), so this only runs
   # from a source checkout (local dev + CI). The after-install action guards
   # drift in CI.
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
+  generator <- test_path("..", "..", "tools", "generate-migrations.R")
   skip_if_not(file.exists(generator))
 
   gen_env <- new.env()
   sys.source(generator, envir = gen_env)
   registry <- gen_env$migration_registry_files(
-    testthat::test_path("..", "..")
+    test_path("..", "..")
   )
   migrations <- gen_env$load_migrations(registry)
   by_fn <- stats::setNames(
@@ -365,14 +365,14 @@ test_that("the generated block is in sync with the registry", {
     vapply(migrations, function(e) e$fn, character(1))
   )
 
-  fixture <- testthat::test_path("..", "..", "R", "migration-fixture.R")
+  fixture <- test_path("..", "..", "R", "migration-fixture.R")
   lines <- readLines(fixture, warn = FALSE)
   spliced <- gen_env$splice_blocks(lines, by_fn)
   expect_identical(spliced$lines, lines)
 })
 
 test_that("ambiguous_tags() only flags prefixes with distinct targets", {
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
+  generator <- test_path("..", "..", "tools", "generate-migrations.R")
   skip_if_not(file.exists(generator))
   gen_env <- new.env()
   sys.source(generator, envir = gen_env)
@@ -408,7 +408,7 @@ test_that("normalise_migration() handles head/recoverable prefix overlaps", {
   # generator enumerates the forbidden prefixes (strict prefixes of a head
   # arg that also prefix a recoverable name) for the runtime guard, which
   # rejects them only when legacy arguments in `...` engage recovery.
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
+  generator <- test_path("..", "..", "tools", "generate-migrations.R")
   skip_if_not(file.exists(generator))
   gen_env <- new.env()
   sys.source(generator, envir = gen_env)
@@ -492,7 +492,7 @@ test_that("normalise_migration() handles head/recoverable prefix overlaps", {
 })
 
 test_that("the BEGIN marker may carry a trailing note", {
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
+  generator <- test_path("..", "..", "tools", "generate-migrations.R")
   skip_if_not(file.exists(generator))
   gen_env <- new.env()
   sys.source(generator, envir = gen_env)
