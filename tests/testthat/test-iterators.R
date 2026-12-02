@@ -231,6 +231,22 @@ test_that("is_same_graph() respects edge multiplicities", {
   expect_false(is_same_graph(g1, g3))
 })
 
+test_that("is_same_graph() respects self-loops", {
+  g1 <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  g2 <- make_graph(c(2, 1, 1, 1), directed = FALSE)
+  g3 <- make_graph(c(2, 2, 1, 2), directed = FALSE)
+  expect_true(is_same_graph(g1, g2))
+  expect_false(is_same_graph(g1, g3))
+})
+
+test_that("is_same_graph() matches by name even when stored identically", {
+  g1 <- make_graph(~ a - b, b - c)
+  g2 <- set_vertex_attr(g1, "name", value = c("b", "a", "c"))
+  expect_true(identical_graphs(g1, g2, attrs = FALSE))
+  expect_false(is_same_graph(g1, g2))
+  expect_true(is_same_graph(g1, g2, use_names = FALSE))
+})
+
 test_that("is_same_graph() distinguishes isomorphic graphs", {
   g1 <- make_star(4, mode = "undirected")
   g2 <- permute(g1, c(2, 1, 3, 4))

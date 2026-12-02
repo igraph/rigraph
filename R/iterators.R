@@ -129,14 +129,17 @@ identical_graphs <- function(
 #' Decide if two graphs are the same as labelled graphs
 #'
 #' @description
+#' `r lifecycle::badge("experimental")`
+#'
 #' Two graphs are the same as labelled graphs if they have the same
 #' directedness, the same vertices and the same edges.
-#' Unlike [identical_graphs()], the order in which vertices and edges are
-#' stored does not matter.
+#' Unlike [identical_graphs()], the order in which edges are stored does not
+#' matter, and neither does the order of the vertices when they are matched
+#' by name.
 #' Unlike [isomorphic()], vertices are not relabelled.
 #'
 #' @details
-#' Vertices can be identified by their index or by their name,
+#' Vertices can be identified by their ID or by their name,
 #' and `use_names` controls which one is used.
 #' If `use_names` is `TRUE` and both graphs have a `name` vertex attribute,
 #' a vertex of `g1` corresponds to the vertex with the same name in `g2`,
@@ -167,7 +170,7 @@ identical_graphs <- function(
 #'   so that it becomes the same as the other?
 #'
 #' Each check is stricter than the next one:
-#' identical graphs are always the same,
+#' graphs that are identical, attributes included, are always the same,
 #' and graphs that are the same are always isomorphic,
 #' but not the other way round.
 #'
