@@ -16,8 +16,9 @@
 #   - each snapshot section moves to the snapshot file of its test,
 #     in the order of the tests, the order testthat writes them in;
 #   - every file starts with `header` below.
-# Any other top-level code, or a comment after the last block, is an error,
-# because it would have no file to move to.
+# Comment lines after the last block of a file, such as the note on a test
+# removed from its end, stay at the end of that file.
+# Any other top-level code is an error, because it would have no file to move to.
 # Shared helpers belong in tests/testthat/helper-*.R.
 #
 # Usage: Rscript tools/split-aaa-tests.R [--check]
@@ -60,6 +61,7 @@ for (path in list.files(
 
 test_files <- sort(list.files(TEST_DIR, "^test-aaa-.*\\.R$", full.names = TRUE))
 blocks <- list()
+tails <- list()
 for (path in test_files) {
   lines <- readLines(path, warn = FALSE)
   exprs <- parse(path, keep.source = TRUE)
@@ -103,14 +105,11 @@ for (path in test_files) {
       text = text
     )
   }
-  rest <- which(nzchar(trimws(lines[-seq_len(prev)]))) + prev
+  # Only comments can follow the last expression.
+  rest <- which(nzchar(trimws(lines)) & seq_along(lines) > prev)
   if (length(rest)) {
-    stop(
-      basename(path),
-      ":",
-      rest[1],
-      ": line after the last test_that() block"
-    )
+    tails[[sub("^test-aaa-(.*)\\.R$", "\\1", basename(path))]] <-
+      lines[rest[1]:rest[length(rest)]]
   }
 }
 
@@ -135,9 +134,21 @@ for (path in snap_files) {
 
 out <- list()
 cats <- sort(unique(vapply(blocks, `[[`, "", "cat")))
+lone <- setdiff(names(tails), cats)
+if (length(lone)) {
+  stop(
+    "test-aaa-",
+    lone[1],
+    ".R: no test stays in this file; ",
+    "move or delete the comments after its last test"
+  )
+}
 for (cat in cats) {
   mine <- Filter(function(b) b$cat == cat, blocks)
   body <- unlist(lapply(mine, function(b) c("", b$text)))
+  if (!is.null(tails[[cat]])) {
+    body <- c(body, "", tails[[cat]])
+  }
   out[[file.path(TEST_DIR, paste0("test-aaa-", cat, ".R"))]] <- c(header, body)
 
   descs <- unique(vapply(mine, `[[`, "", "desc"))
