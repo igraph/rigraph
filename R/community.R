@@ -797,22 +797,22 @@ make_clusters <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_clusters}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn make_clusters}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(algorithm)) base::list(algorithm = algorithm),
-        if (!base::missing(merges)) base::list(merges = merges),
-        if (!base::missing(modularity)) base::list(modularity = modularity)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(algorithm)) "algorithm",
-        if (!base::missing(merges)) "merges",
-        if (!base::missing(modularity)) "modularity"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(algorithm)) base::c(algorithm = "algorithm"),
+        if (!base::missing(merges)) base::c(merges = "merges"),
+        if (!base::missing(modularity)) base::c(modularity = "modularity")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn make_clusters} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(algorithm)) "algorithm",
+      if (!base::missing(merges)) "merges",
+      if (!base::missing(modularity)) "modularity"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `make_clusters()` with positional or abbreviated arguments"),
@@ -1009,22 +1009,22 @@ modularity_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn modularity_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn modularity_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(resolution)) base::list(resolution = resolution),
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(resolution)) "resolution",
-        if (!base::missing(directed)) "directed"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(resolution)) base::c(resolution = "resolution"),
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn modularity_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(resolution)) "resolution",
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `modularity_matrix()` with positional or abbreviated arguments"),
@@ -1598,38 +1598,38 @@ cluster_spinglass <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_spinglass}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_spinglass}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(vertex)) base::list(vertex = vertex),
-        if (!base::missing(spins)) base::list(spins = spins),
-        if (!base::missing(parupdate)) base::list(parupdate = parupdate),
-        if (!base::missing(start.temp)) base::list(start.temp = start.temp),
-        if (!base::missing(stop.temp)) base::list(stop.temp = stop.temp),
-        if (!base::missing(cool.fact)) base::list(cool.fact = cool.fact),
-        if (!base::missing(update.rule)) base::list(update.rule = update.rule),
-        if (!base::missing(gamma)) base::list(gamma = gamma),
-        if (!base::missing(implementation)) base::list(implementation = implementation),
-        if (!base::missing(gamma.minus)) base::list(gamma.minus = gamma.minus)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(vertex)) "vertex",
-        if (!base::missing(spins)) "spins",
-        if (!base::missing(parupdate)) "parupdate",
-        if (!base::missing(start.temp)) "start.temp",
-        if (!base::missing(stop.temp)) "stop.temp",
-        if (!base::missing(cool.fact)) "cool.fact",
-        if (!base::missing(update.rule)) "update.rule",
-        if (!base::missing(gamma)) "gamma",
-        if (!base::missing(implementation)) "implementation",
-        if (!base::missing(gamma.minus)) "gamma.minus"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(vertex)) base::c(vertex = "vertex"),
+        if (!base::missing(spins)) base::c(spins = "spins"),
+        if (!base::missing(parupdate)) base::c(parupdate = "parupdate"),
+        if (!base::missing(start.temp)) base::c(start.temp = "start.temp"),
+        if (!base::missing(stop.temp)) base::c(stop.temp = "stop.temp"),
+        if (!base::missing(cool.fact)) base::c(cool.fact = "cool.fact"),
+        if (!base::missing(update.rule)) base::c(update.rule = "update.rule"),
+        if (!base::missing(gamma)) base::c(gamma = "gamma"),
+        if (!base::missing(implementation)) base::c(implementation = "implementation"),
+        if (!base::missing(gamma.minus)) base::c(gamma.minus = "gamma.minus")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_spinglass} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(vertex)) "vertex",
+      if (!base::missing(spins)) "spins",
+      if (!base::missing(parupdate)) "parupdate",
+      if (!base::missing(start.temp)) "start.temp",
+      if (!base::missing(stop.temp)) "stop.temp",
+      if (!base::missing(cool.fact)) "cool.fact",
+      if (!base::missing(update.rule)) "update.rule",
+      if (!base::missing(gamma)) "gamma",
+      if (!base::missing(implementation)) "implementation",
+      if (!base::missing(gamma.minus)) "gamma.minus"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_spinglass()` with positional or abbreviated arguments"),
@@ -1825,28 +1825,31 @@ cluster_leiden <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_leiden}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_leiden}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(resolution_parameter)) base::list(resolution = resolution_parameter),
-        if (!base::missing(beta)) base::list(beta = beta),
-        if (!base::missing(initial_membership)) base::list(initial_membership = initial_membership),
-        if (!base::missing(n_iterations)) base::list(n_iterations = n_iterations),
-        if (!base::missing(vertex_weights)) base::list(vertex_weights = vertex_weights)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(resolution_parameter)) base::c(resolution = "resolution_parameter"),
+        if (!base::missing(beta)) base::c(beta = "beta"),
+        if (!base::missing(initial_membership)) base::c(initial_membership = "initial_membership"),
+        if (!base::missing(n_iterations)) base::c(n_iterations = "n_iterations"),
+        if (!base::missing(vertex_weights)) base::c(vertex_weights = "vertex_weights")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(beta)) "beta",
+      if (!base::missing(initial_membership)) "initial_membership",
+      if (!base::missing(n_iterations)) "n_iterations",
+      if (!base::missing(vertex_weights)) "vertex_weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(resolution)) "resolution",
-        if (!base::missing(beta)) "beta",
-        if (!base::missing(initial_membership)) "initial_membership",
-        if (!base::missing(n_iterations)) "n_iterations",
-        if (!base::missing(vertex_weights)) "vertex_weights"
+        if (!base::missing(resolution)) "resolution"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_leiden} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_leiden()` with positional or abbreviated arguments"),
@@ -1860,6 +1863,15 @@ cluster_leiden <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
+
+  # The C core accepts directed graphs since igraph 1.0,
+  # but this wrapper passes no in-weights and scales the resolution
+  # for undirected modularity, so it would silently compute the wrong objective.
+  if (is_directed(graph)) {
+    cli::cli_abort(
+      "Leiden algorithm is only implemented for undirected graphs."
+    )
+  }
 
   # Parse objective function argument
   objective_function <- igraph_match_arg(objective_function)
@@ -2072,26 +2084,26 @@ cluster_walktrap <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_walktrap}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_walktrap}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(steps)) base::list(steps = steps),
-        if (!base::missing(merges)) base::list(merges = merges),
-        if (!base::missing(modularity)) base::list(modularity = modularity),
-        if (!base::missing(membership)) base::list(membership = membership)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(steps)) "steps",
-        if (!base::missing(merges)) "merges",
-        if (!base::missing(modularity)) "modularity",
-        if (!base::missing(membership)) "membership"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(steps)) base::c(steps = "steps"),
+        if (!base::missing(merges)) base::c(merges = "merges"),
+        if (!base::missing(modularity)) base::c(modularity = "modularity"),
+        if (!base::missing(membership)) base::c(membership = "membership")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_walktrap} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(steps)) "steps",
+      if (!base::missing(merges)) "merges",
+      if (!base::missing(modularity)) "modularity",
+      if (!base::missing(membership)) "membership"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_walktrap()` with positional or abbreviated arguments"),
@@ -2251,30 +2263,30 @@ cluster_edge_betweenness <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_edge_betweenness}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_edge_betweenness}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(directed)) base::list(directed = directed),
-        if (!base::missing(edge.betweenness)) base::list(edge.betweenness = edge.betweenness),
-        if (!base::missing(merges)) base::list(merges = merges),
-        if (!base::missing(bridges)) base::list(bridges = bridges),
-        if (!base::missing(modularity)) base::list(modularity = modularity),
-        if (!base::missing(membership)) base::list(membership = membership)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(directed)) "directed",
-        if (!base::missing(edge.betweenness)) "edge.betweenness",
-        if (!base::missing(merges)) "merges",
-        if (!base::missing(bridges)) "bridges",
-        if (!base::missing(modularity)) "modularity",
-        if (!base::missing(membership)) "membership"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(edge.betweenness)) base::c(edge.betweenness = "edge.betweenness"),
+        if (!base::missing(merges)) base::c(merges = "merges"),
+        if (!base::missing(bridges)) base::c(bridges = "bridges"),
+        if (!base::missing(modularity)) base::c(modularity = "modularity"),
+        if (!base::missing(membership)) base::c(membership = "membership")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_edge_betweenness} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(edge.betweenness)) "edge.betweenness",
+      if (!base::missing(merges)) "merges",
+      if (!base::missing(bridges)) "bridges",
+      if (!base::missing(modularity)) "modularity",
+      if (!base::missing(membership)) "membership"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_edge_betweenness()` with positional or abbreviated arguments"),
@@ -2394,24 +2406,24 @@ cluster_fast_greedy <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_fast_greedy}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_fast_greedy}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(merges)) base::list(merges = merges),
-        if (!base::missing(modularity)) base::list(modularity = modularity),
-        if (!base::missing(membership)) base::list(membership = membership),
-        if (!base::missing(weights)) base::list(weights = weights)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(merges)) "merges",
-        if (!base::missing(modularity)) "modularity",
-        if (!base::missing(membership)) "membership",
-        if (!base::missing(weights)) "weights"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(merges)) base::c(merges = "merges"),
+        if (!base::missing(modularity)) base::c(modularity = "modularity"),
+        if (!base::missing(membership)) base::c(membership = "membership"),
+        if (!base::missing(weights)) base::c(weights = "weights")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_fast_greedy} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(merges)) "merges",
+      if (!base::missing(modularity)) "modularity",
+      if (!base::missing(membership)) "membership",
+      if (!base::missing(weights)) "weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_fast_greedy()` with positional or abbreviated arguments"),
@@ -2860,20 +2872,20 @@ cluster_louvain <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_louvain}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_louvain}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(resolution)) base::list(resolution = resolution)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(resolution)) "resolution"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(resolution)) base::c(resolution = "resolution")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_louvain} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(resolution)) "resolution"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_louvain()` with positional or abbreviated arguments"),
@@ -2994,18 +3006,18 @@ cluster_optimal <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_optimal}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_optimal}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_optimal} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_optimal()` with positional or abbreviated arguments"),
@@ -3116,24 +3128,27 @@ cluster_infomap <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_infomap}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_infomap}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(e.weights)) base::list(weights = e.weights),
-        if (!base::missing(v.weights)) base::list(vertex_weights = v.weights),
-        if (!base::missing(nb.trials)) base::list(nb.trials = nb.trials),
-        if (!base::missing(modularity)) base::list(modularity = modularity)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(e.weights)) base::c(weights = "e.weights"),
+        if (!base::missing(v.weights)) base::c(vertex_weights = "v.weights"),
+        if (!base::missing(nb.trials)) base::c(nb.trials = "nb.trials"),
+        if (!base::missing(modularity)) base::c(modularity = "modularity")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(nb.trials)) "nb.trials",
+      if (!base::missing(modularity)) "modularity"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
         if (!base::missing(weights)) "weights",
-        if (!base::missing(vertex_weights)) "vertex_weights",
-        if (!base::missing(nb.trials)) "nb.trials",
-        if (!base::missing(modularity)) "modularity"
+        if (!base::missing(vertex_weights)) "vertex_weights"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_infomap} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_infomap()` with positional or abbreviated arguments"),
@@ -3704,18 +3719,19 @@ contract <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn contract}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn contract}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.attr.comb)) base::list(vertex_attr_combine = vertex.attr.comb)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.attr.comb)) base::c(vertex_attr_combine = "vertex.attr.comb")
+      ))
     }
     .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_recovered <- .arg_handle$recovered
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
         if (!base::missing(vertex_attr_combine)) "vertex_attr_combine"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn contract} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `contract()` with positional or abbreviated arguments"),
