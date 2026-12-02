@@ -121,3 +121,19 @@ test_that("i.edge_label_pos returns x/y names even for named inputs", {
   expect_equal(pos[["x"]], 1 / 3)
   expect_equal(pos[["y"]], 1 / 3)
 })
+
+test_that("scales handle missing and non-finite data", {
+  g <- make_ring(5)
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_silent(plot(g, vertex.size = scale_size(c(1, 2, NA, 4, 5))))
+  expect_silent(
+    plot(g, vertex.size = scale_size(c(0, 1, 10, 100, 1000), trans = "log"))
+  )
+  expect_silent(plot(g, vertex.size = scale_size(rep(NA_real_, 5))))
+  expect_silent(plot(g, vertex.color = scale_color(rep(NA_real_, 5))))
+  expect_silent(plot(g, vertex.color = scale_color(c(1, Inf, 2, 3, 4))))
+  expect_silent(
+    plot(make_empty_graph(0), vertex.color = scale_color(character()))
+  )
+})

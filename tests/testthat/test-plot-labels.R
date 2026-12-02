@@ -52,8 +52,10 @@ test_that("label_top validates its arguments", {
 })
 
 test_that("label_top composes with plot.igraph (NA labels omitted)", {
-  g <- make_ring(6)
+  g <- make_star(6, mode = "undirected")
+  labels <- label_top(degree(g), n = 1)
+  expect_identical(sum(!is.na(labels)), 1L)
   grDevices::pdf(NULL)
   withr::defer(grDevices::dev.off())
-  expect_silent(plot(g, vertex.label = label_top(degree(g), n = 2)))
+  expect_silent(plot(g, vertex.label = labels))
 })

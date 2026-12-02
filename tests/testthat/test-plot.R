@@ -82,8 +82,11 @@ test_that("rglplot() works", {
   el <- cbind(sample(1:5), sample(1:5))
   g <- graph_from_edgelist(el)
 
-  expect_silent(rglplot(g))
-  expect_silent(rglplot(g, edge.label = letters[1:ecount(g)]))
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(rglplot(g))
+  lifecycle::expect_deprecated(
+    rglplot(g, edge.label = letters[1:ecount(g)])
+  )
 })
 
 test_that("label colors are correct when loops are present", {
@@ -816,4 +819,60 @@ test_that("edge label halo draws an outline", {
       )
     }
   )
+})
+
+test_that("a legend keeps par(mfrow) and the graph's coordinates", {
+  g <- make_ring(5)
+  grDevices::pdf(NULL, width = 14, height = 7)
+  withr::defer(grDevices::dev.off())
+  withr::local_par(mfrow = c(1, 2))
+  old_mar <- par("mar")
+
+  plot(g, vertex.color = scale_color(1:5), layout = layout_in_circle(g))
+  expect_identical(par("mfg"), c(1L, 1L, 1L, 2L))
+  expect_identical(par("mar"), old_mar)
+  # graph coordinates map into the left half of the device (the first panel)
+  x <- grconvertX(c(-1, 1), "user", "ndc")
+  expect_true(all(x > 0 & x < 0.5))
+
+  plot(g)
+  expect_identical(par("mfg"), c(1L, 2L, 1L, 2L))
+})
+
+test_that("new aesthetics are validated", {
+  g <- make_ring(5)
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_error(plot(g, edge.alpha = NA), "between 0 and 1")
+  expect_error(plot(g, vertex.alpha = 2), "between 0 and 1")
+  expect_error(plot(g, edge.gradient = NA), "missing values")
+  expect_error(plot(g, edge.style = c("elbow", "arc")), "Invalid length")
+  expect_error(plot(g, edge.alpha = c(0.5, 1)), "Invalid length")
+})
+
+test_that("edge.alpha keeps palette colours", {
+  g <- make_graph(~ a - b)
+  svg <- as_svg(g, edge.color = 2, edge.alpha = 0.5)
+  expect_match(svg, toupper(substr(categorical_pal(8)[2], 2, 7)), fixed = TRUE)
+})
+
+test_that("a single edge label is used for every edge", {
+  svg <- as_svg(make_ring(5), edge.label = "x")
+  expect_length(gregexpr(">x</text>", svg, fixed = TRUE)[[1]], 5)
+})
+
+test_that("NA in an attribute warns once per plot", {
+  g <- make_ring(3)
+  V(g)$color <- c("red", NA, "blue")
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  n <- 0
+  withCallingHandlers(
+    plot(g),
+    warning = function(w) {
+      n <<- n + 1
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_identical(n, 1)
 })

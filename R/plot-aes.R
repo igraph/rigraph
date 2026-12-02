@@ -47,6 +47,9 @@ i.check_aes_lengths <- function(
 ) {
   one_scope <- function(lst, n, scope, plural) {
     for (nm in names(lst)) {
+      if (is.null(lst[[nm]])) {
+        next
+      }
       len <- length(lst[[nm]])
       if (len != 1L && len != n) {
         cli::cli_abort(

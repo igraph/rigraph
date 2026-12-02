@@ -132,3 +132,39 @@ test_that("a label halo emits the offset copies plus the real label in SVG", {
   expect_gt(n_halo, n_plain)
   expect_match(haloed, ">aa<", fixed = TRUE)
 })
+
+test_that("as_svg() ids every vertex, whatever its shape", {
+  svg <- as_svg(
+    make_ring(3),
+    vertex.shape = c("circle", "pie", "square"),
+    vertex.pie = list(1, 1:2, 1)
+  )
+  ids <- regmatches(svg, gregexpr("id='vertex-[0-9]+'", svg))[[1]]
+  expect_identical(ids, sprintf("id='vertex-%d'", 1:3))
+})
+
+test_that("as_svg() uses one scale for x and y", {
+  g <- make_graph(~ a - b)
+  svg <- as_svg(g, layout = rbind(c(0, -1), c(0, 1)), vertex.size = 30)
+  circles <- regmatches(svg, gregexpr("<circle[^>]*>", svg))[[1]]
+  num <- function(attr) {
+    as.numeric(sub(paste0(".* ", attr, "='([-0-9.]+)'.*"), "\\1", circles))
+  }
+  # centres are 2 units apart; the radius is 30 / 200 units
+  px_per_unit_y <- abs(diff(num("cy"))) / 2
+  px_per_unit_r <- num("r")[1] / (30 / 200)
+  expect_equal(px_per_unit_y, px_per_unit_r, tolerance = 0.01)
+})
+
+test_that("as_svg() keeps the current device", {
+  grDevices::pdf(NULL)
+  first <- grDevices::dev.cur()
+  grDevices::pdf(NULL)
+  withr::defer({
+    grDevices::dev.off()
+    grDevices::dev.off()
+  })
+  grDevices::dev.set(first)
+  as_svg(make_ring(3))
+  expect_identical(grDevices::dev.cur(), first)
+})

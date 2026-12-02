@@ -223,7 +223,15 @@ i.renderer_record <- function() {
     ) {
       # establish the coordinate system (discarded device); record the range
       base$init_canvas(xlim, ylim, "", "", FALSE, FALSE, asp, "", "")
-      st$canvas <- list(usr = graphics::par("usr"))
+      usr <- graphics::par("usr")
+      st$canvas <- list(
+        usr = usr,
+        # where the plot region sits on the page, as fractions of the device
+        ndc = c(
+          graphics::grconvertX(usr[1:2], "user", "ndc"),
+          graphics::grconvertY(usr[3:4], "user", "ndc")
+        )
+      )
     },
     segments = function(x0, y0, x1, y1, col = NA, lwd = 1, lty = 1) {
       add(list(
@@ -366,13 +374,17 @@ i.svg_col <- function(hex) {
 # are wrapped per-edge group; everything else is grouped by phase.
 i.svg_from_record <- function(state, wpx, hpx) {
   usr <- state$canvas$usr
+  ndc <- state$canvas$ndc
   if (is.null(usr)) {
     usr <- c(-1, 1, -1, 1)
+    ndc <- c(0, 1, 0, 1)
   }
-  sxr <- wpx / (usr[2] - usr[1])
-  syr <- hpx / (usr[4] - usr[3])
-  X <- function(x) (x - usr[1]) * sxr
-  Y <- function(y) hpx - (y - usr[3]) * syr
+  # Map the user coordinates onto the plot region, not the whole canvas, so
+  # that the margins are kept and x and y share one scale, as on the device.
+  sxr <- wpx * diff(ndc[1:2]) / diff(usr[1:2])
+  syr <- hpx * diff(ndc[3:4]) / diff(usr[3:4])
+  X <- function(x) wpx * ndc[1] + (x - usr[1]) * sxr
+  Y <- function(y) hpx - (hpx * ndc[3] + (y - usr[3]) * syr)
   S <- function(s) s * sxr # user-length -> px (asp == 1)
 
   pts_str <- function(x, y) {
@@ -392,7 +404,7 @@ i.svg_from_record <- function(state, wpx, hpx) {
     sprintf("fill='%s' fill-opacity='%s'", fc[1], fc[2])
   }
 
-  one <- function(p, vtitle) {
+  one <- function(p) {
     # returns a character vector of SVG element strings
     switch(
       p$type,
@@ -470,19 +482,6 @@ i.svg_from_record <- function(state, wpx, hpx) {
         fg <- rep(p$fg, length.out = n)
         out <- character(n)
         for (k in seq_len(n)) {
-          idattr <- ""
-          if (!is.null(vtitle)) {
-            kk <- vtitle$counter
-            idattr <- sprintf(" id='vertex-%d'", kk)
-            ttl <- if (!is.null(vtitle$titles)) {
-              sprintf("<title>%s</title>", i.svg_attr_esc(vtitle$titles[kk]))
-            } else {
-              ""
-            }
-            vtitle$counter <- kk + 1L
-          } else {
-            ttl <- ""
-          }
           shp <- if (p$kind == "circles") {
             sprintf(
               "<circle cx='%.2f' cy='%.2f' r='%.2f' %s %s/>",
@@ -517,13 +516,7 @@ i.svg_from_record <- function(state, wpx, hpx) {
               stroke(fg[k], p$lwd)
             )
           }
-          out[k] <- paste0(
-            if (nzchar(idattr)) {
-              sprintf("<g%s>%s%s</g>", idattr, ttl, shp)
-            } else {
-              shp
-            }
-          )
+          out[k] <- shp
         }
         out
       },
@@ -543,7 +536,6 @@ i.svg_from_record <- function(state, wpx, hpx) {
   prims <- state$prims
   cur_key <- NA_character_
   open_g <- FALSE
-  vtitle <- NULL # environment-like tracker for vertex ids within a vertices group
 
   group_key <- function(g) {
     if (is.null(g)) "" else paste0(g$type, ":", if (is.null(g$id)) "" else g$id)
@@ -557,13 +549,21 @@ i.svg_from_record <- function(state, wpx, hpx) {
         body <- c(body, "</g>")
         open_g <- FALSE
       }
-      vtitle <- NULL
       if (!is.null(g)) {
-        if (identical(g$type, "vertices")) {
-          body <- c(body, "<g class='igraph-vertices'>")
-          vtitle <- new.env(parent = emptyenv())
-          vtitle$counter <- 1L
-          vtitle$titles <- g$title
+        if (identical(g$type, "vertex")) {
+          ttl <- if (!is.null(g$title) && !is.na(g$title)) {
+            sprintf("<title>%s</title>", i.svg_attr_esc(as.character(g$title)))
+          } else {
+            ""
+          }
+          body <- c(
+            body,
+            sprintf(
+              "<g id='vertex-%s' class='igraph-vertex'>%s",
+              as.character(g$id),
+              ttl
+            )
+          )
         } else if (identical(g$type, "edge")) {
           ttl <- if (!is.null(g$title)) {
             sprintf("<title>%s</title>", i.svg_attr_esc(as.character(g$title)))
@@ -578,7 +578,7 @@ i.svg_from_record <- function(state, wpx, hpx) {
       }
       cur_key <- key
     }
-    body <- c(body, one(p, vtitle))
+    body <- c(body, one(p))
   }
   if (open_g) {
     body <- c(body, "</g>")
@@ -632,8 +632,16 @@ as_svg <- function(
   }
 
   rec <- i.renderer_record()
+  old_dev <- grDevices::dev.cur()
   grDevices::pdf(NULL, width = width, height = height)
-  on.exit(grDevices::dev.off(), add = TRUE)
+  rec_dev <- grDevices::dev.cur()
+  on.exit(
+    {
+      grDevices::dev.off(rec_dev)
+      if (old_dev > 1) grDevices::dev.set(old_dev)
+    },
+    add = TRUE
+  )
 
   # plot.igraph() reads i.render_state$vertex_titles to title the per-vertex SVG
   # groups; set it here (and reset on exit) rather than inside i.with_renderer().

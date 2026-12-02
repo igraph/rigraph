@@ -68,6 +68,20 @@ test_that("add_shape() validates clip/plot signatures", {
     add_shape("bad_plot", plot = function(coords, v) invisible()),
     "missing required argument"
   )
+  # `v` is optional for plot
+  expect_true(
+    add_shape(
+      "no_v_shape",
+      clip = shape_noclip,
+      plot = function(coords, params) invisible()
+    )
+  )
+  withr::defer(rm(list = "no_v_shape", envir = .igraph.shapes))
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_silent(
+    plot(make_ring(3), vertex.shape = c("no_v_shape", "circle", "circle"))
+  )
   # functions taking ... are accepted
   expect_true(
     add_shape(

@@ -481,7 +481,8 @@ add_shape <- function(
   # clip(coords, el, params =, end =) and a plot function as
   # plot(coords, v =, params =); functions taking `...` are exempt.
   i.check_shape_fun(clip, "clip", c("params", "end"))
-  i.check_shape_fun(plot, "plot", c("params", "v"))
+  # `v` is optional: it is only passed when vertices are drawn one at a time.
+  i.check_shape_fun(plot, "plot", "params")
 
   assign(shape, value = list(clip = clip, plot = plot), envir = .igraph.shapes)
   do.call(igraph_options, parameters)

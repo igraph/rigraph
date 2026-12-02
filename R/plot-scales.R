@@ -34,7 +34,8 @@ is_igraph_scale <- function(x) inherits(x, "igraph_scale")
 #' @param palette Colours to map to. For discrete `x`, a vector of colours (one
 #'   per level, recycled); defaults to [categorical_pal()]. For numeric `x`, the
 #'   anchor colours of the ramp; defaults to [sequential_pal()].
-#' @param na.value Colour used for `NA` entries in `x`.
+#' @param na.value Colour used for `NA` entries in `x` (and, for numeric `x`,
+#'   infinite ones).
 #' @param name Optional guide title; defaults to the name of the argument the
 #'   scale is assigned to (e.g. `"vertex.color"`).
 #' @return An `igraph_scale` object.
@@ -46,7 +47,9 @@ scale_color <- function(x, palette = NULL, na.value = "grey70", name = NULL) {
 
   if (is.numeric(x)) {
     ramp_cols <- if (is.null(palette)) sequential_pal(9) else palette
-    rng <- range(x, na.rm = TRUE)
+    # Infinite values cannot be placed on the ramp either.
+    na <- !is.finite(x)
+    rng <- if (all(na)) c(0, 0) else range(x[!na])
     norm <- if (diff(rng) == 0) {
       rep(0.5, n)
     } else {
@@ -57,13 +60,15 @@ scale_color <- function(x, palette = NULL, na.value = "grey70", name = NULL) {
       m <- grDevices::colorRamp(ramp_cols)(norm[!na])
       vals[!na] <- grDevices::rgb(m[, 1], m[, 2], m[, 3], maxColorValue = 255)
     }
-    guide <- list(
-      aesthetic = "color",
-      type = "continuous",
-      name = name,
-      limits = rng,
-      ramp = ramp_cols
-    )
+    guide <- if (any(!na)) {
+      list(
+        aesthetic = "color",
+        type = "continuous",
+        name = name,
+        limits = rng,
+        ramp = ramp_cols
+      )
+    }
   } else {
     xc <- as.character(x)
     levels <- if (is.factor(x)) {
@@ -72,7 +77,13 @@ scale_color <- function(x, palette = NULL, na.value = "grey70", name = NULL) {
     } else {
       sort(unique(xc[!na]))
     }
-    cols <- if (is.null(palette)) categorical_pal(length(levels)) else palette
+    cols <- if (length(levels) == 0) {
+      character()
+    } else if (is.null(palette)) {
+      categorical_pal(length(levels))
+    } else {
+      palette
+    }
     cols <- rep(cols, length.out = length(levels))
     map <- stats::setNames(cols, levels)
     vals <- unname(map[xc])
@@ -103,7 +114,9 @@ scale_colour <- scale_color
 #' @param x A numeric data vector to map. Its length must be 1 or the number of
 #'   vertices/edges of the graph it is used with.
 #' @param range Numeric length-2 vector giving the output size range.
-#' @param na.value Size used for `NA` entries in `x`.
+#' @param na.value Size used for `NA` entries in `x`, and for entries that the
+#'   transformation maps to a non-finite value (such as `0` under `"log"`).
+#'   Defaults to the smallest size of `range`.
 #' @param name Optional guide title; defaults to the argument name.
 #' @param trans Optional transformation applied to `x` before rescaling, given
 #'   as a function or its name (e.g. `"sqrt"`, `"log"`).
@@ -113,18 +126,19 @@ scale_colour <- scale_color
 scale_size <- function(
   x,
   range = c(2, 15),
-  na.value = NA,
+  na.value = range[1],
   name = NULL,
   trans = NULL
 ) {
   if (!is.numeric(x)) {
     cli::cli_abort("{.arg x} must be numeric for {.fn scale_size}.")
   }
-  n <- length(x)
-  na <- is.na(x)
   tfun <- if (is.null(trans)) identity else match.fun(trans)
   xt <- tfun(x)
-  rng <- range(xt, na.rm = TRUE)
+  # NA, and values the transformation cannot place (log(0) = -Inf), get
+  # `na.value`: a non-finite size would break the plot's limits.
+  na <- !is.finite(xt)
+  rng <- if (all(na)) c(0, 0) else range(xt[!na])
 
   rescale <- function(v) {
     if (diff(rng) == 0) {
@@ -137,10 +151,10 @@ scale_size <- function(
   vals <- rescale(xt)
   vals[na] <- na.value
 
-  breaks <- pretty(x[!na], n = 3)
-  breaks <- breaks[
-    breaks >= min(x, na.rm = TRUE) & breaks <= max(x, na.rm = TRUE)
-  ]
+  ok <- x[!na]
+  breaks <- if (length(ok) > 0) pretty(ok, n = 3) else numeric()
+  breaks <- breaks[breaks >= min(ok, Inf) & breaks <= max(ok, -Inf)]
+  breaks <- breaks[is.finite(tfun(breaks))]
   guide <- list(
     aesthetic = "size",
     type = "discrete",
@@ -162,10 +176,17 @@ i.apply_scales <- function(dots) {
     val <- dots[[nm]]
     if (is_igraph_scale(val)) {
       guide <- val$guide
-      if (is.null(guide$name)) {
-        guide$name <- nm
+      # No guide when there is nothing to show: no finite data, or a discrete
+      # guide without entries.
+      if (
+        !is.null(guide) &&
+          (guide$type == "continuous" || length(guide$labels) > 0)
+      ) {
+        if (is.null(guide$name)) {
+          guide$name <- nm
+        }
+        guides[[length(guides) + 1L]] <- guide
       }
-      guides[[length(guides) + 1L]] <- guide
       dots[[nm]] <- val$values
     }
   }
@@ -202,30 +223,45 @@ i.legend_side <- function(legend, guides) {
   "right"
 }
 
-# Split the device into a plot region and a guide region, as device-relative
-# (NDC) fractions for par("fig"). Using fig regions (rather than data-coordinate
-# offsets) keeps the guide put and correctly sized when the device is resized.
-i.legend_fig <- function(side) {
+# Split the plot region `plt` (as fractions of the figure region, see
+# `par("plt")`) into a region for the graph and one for the guides.
+i.legend_plt <- function(side, plt) {
   frac_v <- 0.22 # width fraction for a left/right guide
   frac_h <- 0.18 # height fraction for a top/bottom guide
+  x <- plt[1:2]
+  y <- plt[3:4]
+  xs <- x[1] + (1 - frac_v) * diff(x)
+  xl <- x[1] + frac_v * diff(x)
+  yt <- y[1] + (1 - frac_h) * diff(y)
+  yb <- y[1] + frac_h * diff(y)
   switch(
     side,
-    right = list(plot = c(0, 1 - frac_v, 0, 1), guide = c(1 - frac_v, 1, 0, 1)),
-    left = list(plot = c(frac_v, 1, 0, 1), guide = c(0, frac_v, 0, 1)),
-    top = list(plot = c(0, 1, 0, 1 - frac_h), guide = c(0, 1, 1 - frac_h, 1)),
-    bottom = list(plot = c(0, 1, frac_h, 1), guide = c(0, 1, 0, frac_h))
+    right = list(plot = c(x[1], xs, y), guide = c(xs, x[2], y)),
+    left = list(plot = c(xl, x[2], y), guide = c(x[1], xl, y)),
+    top = list(plot = c(x, y[1], yt), guide = c(x, yt, y[2])),
+    bottom = list(plot = c(x, yb, y[2]), guide = c(x, y[1], yb))
   )
 }
 
-# Draw the guides in the current figure region (set by the caller via par(fig)).
+# User coordinates for plot region `plt` such that the coordinates `usr`,
+# which were set up for the plot region `sub`, keep their position.
+i.usr_for_plt <- function(usr, sub, plt) {
+  extend <- function(u, s, p) {
+    per <- diff(u) / diff(s)
+    c(u[1] - (s[1] - p[1]) * per, u[2] + (p[2] - s[2]) * per)
+  }
+  c(extend(usr[1:2], sub[1:2], plt[1:2]), extend(usr[3:4], sub[3:4], plt[3:4]))
+}
+
+# Draw the guides in the current plot region (set by the caller via par(plt)).
 # A fresh [0, 1] x [0, 1] window is set up and the guides are centred in it:
 # stacked vertically for left/right, laid out in a row for top/bottom (with each
 # guide's own entries arranged horizontally).
 i.draw_guides_region <- function(guides, side) {
-  graphics::par(mar = c(0.4, 0.4, 0.4, 0.4))
   graphics::plot.new()
-  graphics::plot.window(xlim = c(0, 1), ylim = c(0, 1))
-  graphics::par(xpd = NA)
+  graphics::plot.window(xlim = c(0, 1), ylim = c(0, 1), xaxs = "i", yaxs = "i")
+  old_xpd <- graphics::par(xpd = NA)
+  on.exit(graphics::par(old_xpd), add = TRUE)
 
   horiz <- side %in% c("top", "bottom")
   # Measure each guide first so the whole stack can be centred.

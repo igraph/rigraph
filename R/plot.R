@@ -635,8 +635,10 @@ plot.igraph <- function(
 
   edge.color <- params("edge", "color")
   edge.alpha <- params("edge", "alpha")
-  edge.color <- i.apply_alpha(edge.color, edge.alpha)
   edge.gradient <- as.logical(params("edge", "gradient"))
+  if (anyNA(edge.gradient)) {
+    cli::cli_abort("{.arg edge.gradient} must not contain missing values.")
+  }
   # Base per-vertex fill colour (before vertex.alpha), only needed for gradients.
   vcol_base <- if (any(edge.gradient)) {
     rep(params("vertex", "color"), length.out = vc)
@@ -695,6 +697,11 @@ plot.igraph <- function(
     on.exit(palette(old_palette), add = TRUE)
   }
 
+  # After the palette is set, so that numeric colours resolve against it.
+  i.check_alpha(vertex.alpha, "vertex.alpha")
+  i.check_alpha(edge.alpha, "edge.alpha")
+  edge.color <- i.apply_alpha(edge.color, edge.alpha)
+
   # the new style parameters can't do this yet
   arrow.mode <- i.get.arrow.mode(graph, arrow.mode)
 
@@ -717,7 +724,9 @@ plot.igraph <- function(
       label.font = label.font,
       label.family = label.family,
       label.halo = label.halo,
-      label.halo.width = label.halo.width
+      label.halo.width = label.halo.width,
+      label.repel = label.repel,
+      alpha = vertex.alpha
     ),
     edge = list(
       color = edge.color,
@@ -731,7 +740,13 @@ plot.igraph <- function(
       label.font = edge.label.font,
       label.family = edge.label.family,
       label.halo = edge.label.halo,
-      label.halo.width = edge.label.halo.width
+      label.halo.width = edge.label.halo.width,
+      label.x = elab.x,
+      label.y = elab.y,
+      style = edge.style,
+      alpha = edge.alpha,
+      gradient = edge.gradient,
+      curved = curved
     ),
     vc = vc,
     ec = ecount(graph)
@@ -766,15 +781,18 @@ plot.igraph <- function(
       ylim <- range(layout[, 2]) + c(-margin[1], margin[3])
     }
   }
-  # When a scale legend is drawn, split the device into a plot region and a
-  # guide region (device-relative, so it survives resizing). The graph is drawn
-  # in the plot region; the guides are drawn into the guide region at the end.
-  legend_fig <- NULL
+  # When a scale legend is drawn, split the plot region of the current figure
+  # into a part for the graph and a part for the guides, which are drawn at the
+  # end. Splitting `plt` rather than `fig` keeps `par(mfrow)` and `layout()`
+  # working: `plot.new()` moves on to the next figure first, and the canvas is
+  # then drawn into it.
+  legend_plt <- NULL
   if (!add && !is.null(legend_side)) {
-    legend_fig <- i.legend_fig(legend_side)
-    old_par <- graphics::par(no.readonly = TRUE)
-    on.exit(graphics::par(old_par), add = TRUE)
-    graphics::par(fig = legend_fig$plot)
+    graphics::plot.new()
+    legend_plt <- i.legend_plt(legend_side, graphics::par("plt"))
+    old_mar <- graphics::par("mar")
+    on.exit(graphics::par(mar = old_mar), add = TRUE)
+    graphics::par(plt = legend_plt$plot, new = TRUE)
   }
   if (!add) {
     i.init_plot_canvas(
@@ -893,6 +911,17 @@ plot.igraph <- function(
   loops.e <- which(el[, 1] == el[, 2])
   nonloops.e <- which(el[, 1] != el[, 2])
   loops.v <- el[, 1][loops.e]
+  # Length-1 label settings apply to every edge.
+  ec <- ecount(graph)
+  if (length(edge.labels) == 1) {
+    edge.labels <- rep(edge.labels, ec)
+  }
+  if (length(elab.x) == 1) {
+    elab.x <- rep(elab.x, ec)
+  }
+  if (length(elab.y) == 1) {
+    elab.y <- rep(elab.y, ec)
+  }
   loop.labels <- edge.labels[loops.e]
   loop.labx <- if (is.null(elab.x)) {
     rep(NA, length(loops.e))
@@ -1220,26 +1249,28 @@ plot.igraph <- function(
   ################################################################
   # add the vertices
   if (vc > 0) {
-    vtitles <- if (!is.null(i.render_state$vertex_titles)) {
-      i.render_state$vertex_titles
-    } else if ("name" %in% vertex_attr_names(graph)) {
-      as.character(V(graph)$name)
-    } else {
-      as.character(seq_len(vc))
-    }
-    i.r_group_begin("vertices", title = vtitles)
-    if (length(unique(shape)) == 1) {
+    # as_svg() asks for vertex titles; it then needs each vertex in a group of
+    # its own, whatever primitives its shape draws.
+    vtitles <- i.render_state$vertex_titles
+    if (is.null(vtitles) && length(unique(shape)) == 1) {
+      i.r_group_begin("vertices")
       .igraph.shapes[[shape[1]]]$plot(layout, params = params)
+      i.r_group_end()
     } else {
-      sapply(seq(length.out = vcount(graph)), function(x) {
-        .igraph.shapes[[shape[x]]]$plot(
-          layout[x, , drop = FALSE],
-          v = x,
-          params = params
-        )
-      })
+      shape_v <- rep(shape, length.out = vc)
+      for (x in seq_len(vc)) {
+        plot_fn <- .igraph.shapes[[shape_v[x]]]$plot
+        args <- list(layout[x, , drop = FALSE], params = params)
+        # Custom shapes need not take `v`; such a shape then sees all vertices'
+        # parameters, as when all vertices share it.
+        if (any(c("v", "...") %in% names(formals(plot_fn)))) {
+          args$v <- x
+        }
+        i.r_group_begin("vertex", id = x, title = vtitles[x])
+        do.call(plot_fn, args)
+        i.r_group_end()
+      }
     }
-    i.r_group_end()
   }
 
   ################################################################
@@ -1263,9 +1294,16 @@ plot.igraph <- function(
 
   ################################################################
   # draw legends / colorbars for any scale_*() aesthetics, in the guide region
-  if (!is.null(legend_fig)) {
-    graphics::par(fig = legend_fig$guide, new = TRUE)
+  if (!is.null(legend_plt)) {
+    graph_usr <- graphics::par("usr")
+    graphics::par(plt = legend_plt$guide, new = TRUE)
     i.draw_guides_region(guides, legend_side)
+    # Back to the caller's margins, with user coordinates that still place the
+    # graph's coordinates where the graph was drawn, so overlays line up.
+    graphics::par(mar = old_mar)
+    graphics::par(
+      usr = i.usr_for_plt(graph_usr, legend_plt$plot, graphics::par("plt"))
+    )
   }
 
   invisible(NULL)
@@ -2299,6 +2337,16 @@ i.axis_clip_endpoints <- function(edge.coords, el, shape, params, vertical) {
 # Apply a per-element alpha (transparency, in [0, 1]) to a colour vector by
 # multiplying any existing alpha. A no-op when every alpha is 1, so the default
 # leaves colours — and snapshots — byte-identical.
+# Alpha values must be in [0, 1] and not missing.
+i.check_alpha <- function(alpha, arg, call = rlang::caller_env()) {
+  if (!is.numeric(alpha) || anyNA(alpha) || any(alpha < 0 | alpha > 1)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be numeric values between 0 and 1, without missing values.",
+      call = call
+    )
+  }
+}
+
 i.apply_alpha <- function(col, alpha) {
   if (length(col) == 0 || all(alpha == 1)) {
     return(col)
