@@ -1586,6 +1586,7 @@ print.igraph.vs <- function(
     return(print_igraph_vs_legacy(x, full = full, id = id, ...))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_vs_cli(x, full = full, id = id, ...)
 }
 
@@ -1716,6 +1717,7 @@ print.igraph.es <- function(
     return(print_igraph_es_legacy(x, full = full, id = id, ...))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_es_cli(x, full = full, id = id, ...)
 }
 
