@@ -4,10 +4,12 @@
 \alias{as_svg}
 \title{Render a graph to SVG}
 \usage{
-as_svg(graph, file = NULL, width = 7, height = 7, tooltips = NULL, ...)
+as_svg(graph, ..., file = NULL, width = 7, height = 7, tooltips = NULL)
 }
 \arguments{
 \item{graph}{The graph to plot.}
+
+\item{...}{Plotting parameters passed to \code{\link[=plot.igraph]{plot.igraph()}}.}
 
 \item{file}{Optional path to write the SVG to. If \code{NULL} (default) the SVG
 string is returned invisibly.}
@@ -16,8 +18,6 @@ string is returned invisibly.}
 
 \item{tooltips}{Optional vertex attribute name to use for the \verb{<title>}
 tooltips; defaults to the vertex \code{name} attribute (or vertex index).}
-
-\item{...}{Further plotting parameters passed to \code{\link[=plot.igraph]{plot.igraph()}}.}
 }
 \value{
 The SVG string, invisibly (also written to \code{file} if given).
@@ -30,9 +30,11 @@ as \code{\link[=plot.igraph]{plot.igraph()}}, but emits per-vertex \verb{<g id="
 \code{...}.
 }
 \details{
-Vertices, edges (all styles), arrowheads, labels, mark groups and pie shapes
-are rendered; \code{sphere}/\code{raster} vertex shapes are drawn as a placeholder box
-in this version.
+Vertices, edges (all styles, with their line types), arrowheads, labels
+(with their font family and face), mark groups, pie shapes and the legends
+of \code{\link[=scale_vertex_color]{scale_vertex_color()}} and friends are rendered; \code{sphere}/\code{raster} vertex
+shapes are drawn as a placeholder box in this version. Axes, titles and
+frames are not included.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}

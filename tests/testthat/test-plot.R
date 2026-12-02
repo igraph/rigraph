@@ -466,7 +466,12 @@ test_that("scales draw matching legends and colorbars", {
 
   vdiffr::expect_doppelganger("scale-continuous-colorbar-top", function() {
     g <- ring10()
-    plot(g, vertex.color = scale_vertex_color(1:10), vertex.size = 20, legend = "top")
+    plot(
+      g,
+      vertex.color = scale_vertex_color(1:10),
+      vertex.size = 20,
+      legend = "top"
+    )
   })
 
   vdiffr::expect_doppelganger("scale-edge-color", function() {

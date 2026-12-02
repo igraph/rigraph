@@ -71,7 +71,7 @@ of the network. The default loop size is 1. Larger values will produce larger
 loops.}
 
 \item{legend}{Controls drawing of legends/colorbars for any aesthetics
-supplied via \code{\link[=scale_color]{scale_color()}} / \code{\link[=scale_size]{scale_size()}}. The guide is drawn in the
+supplied via \code{\link[=scale_vertex_color]{scale_vertex_color()}} and friends. The guide is drawn in the
 reserved outer margin on one side of the plot: \code{TRUE} (default) or
 \code{"right"} places it to the right, \code{"left"}/\code{"top"}/\code{"bottom"} on the
 corresponding side (\code{"top"}/\code{"bottom"} arrange entries horizontally);

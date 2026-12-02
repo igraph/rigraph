@@ -4,14 +4,17 @@
 \alias{label_top}
 \title{Keep only the most prominent labels}
 \usage{
-label_top(by, n = NULL, prop = NULL, labels = NULL, decreasing = TRUE)
+label_top(by, ..., n = NULL, prop = NULL, labels = NULL, decreasing = TRUE)
 }
 \arguments{
 \item{by}{A numeric vector of scores to rank by, e.g. \code{degree(g)} or
 \code{betweenness(g)}. One score per vertex (or edge).}
 
-\item{n}{Number of labels to keep (the top \code{n} by \code{by}). Give either \code{n} or
-\code{prop}, not both. If neither is given, all labels are kept.}
+\item{...}{These dots are for future extensions and must be empty.}
+
+\item{n}{Number of labels to keep (the top \code{n} by \code{by}). Entries tied with
+the \code{n}-th are kept too, so more than \code{n} labels may remain. Give either
+\code{n} or \code{prop}, not both. If neither is given, all labels are kept.}
 
 \item{prop}{Proportion of labels to keep, between 0 and 1; rounded up. Give
 either \code{n} or \code{prop}, not both.}
@@ -38,6 +41,6 @@ To label everything above a fixed cutoff instead of a fixed count, you do not
 need this helper: \code{ifelse(metric > cutoff, labels, NA)} works directly.
 }
 \examples{
-g <- make_ring(10)
+g <- make_graph("Zachary")
 plot(g, vertex.label = label_top(degree(g), n = 3))
 }
