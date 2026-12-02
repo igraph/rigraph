@@ -317,6 +317,82 @@ test_that("vs/es keeps names after graph is deleted", {
   expect_named(es2, LETTERS[4:7])
 })
 
+test_that("vs/es names stay right through subsetting", {
+  g <- make_ring(5)
+  V(g)$name <- c("a", "b", "a", NA, "e")
+  vs <- V(g)
+
+  expect_named(vs[c(3, 1, 3)], c("a", "a", "a"))
+  expect_named(vs[2:5][c(3, 3, 1)], c(NA, NA, "b"))
+  expect_named(vs[-(1:3)], c(NA, "e"))
+  expect_identical(
+    names(unclass(vs)[c(2, NA, 7)]),
+    c("b", NA, NA)
+  )
+  expect_identical(names(vs[2:3]), c("b", "a"))
+  for (cl in max_cliques(g)) {
+    expect_identical(names(cl), V(g)$name[as.integer(cl)])
+  }
+})
+
+test_that("vs/es names are coerced to character like `names<-`", {
+  g <- make_ring(4)
+  V(g)$name <- 11:14
+  E(g)$name <- 21:24
+
+  expect_named(V(g), c("11", "12", "13", "14"))
+  expect_named(V(g)[2:3], c("12", "13"))
+  expect_named(max_cliques(g)[[1]], c("11", "14"))
+  expect_named(E(g), c("21", "22", "23", "24"))
+  expect_named(E(g)[2:3], c("22", "23"))
+
+  V(g)$name <- factor(c("x", "y", "z", "w"))
+  expect_named(V(g), c("x", "y", "z", "w"))
+  expect_named(max_cliques(g)[[1]], c("x", "w"))
+})
+
+test_that("vs/es names do not follow later changes of the graph", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  vs <- V(g)
+  sub <- vs[2:3]
+  cl <- max_cliques(g)
+
+  V(g)$name <- LETTERS[1:5]
+
+  expect_named(vs, letters[1:5])
+  expect_named(sub, c("b", "c"))
+  expect_true(all(unlist(lapply(cl, names)) %in% letters[1:5]))
+  expect_named(V(g), LETTERS[1:5])
+})
+
+test_that("vs names survive serialization as plain names", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  cl <- max_cliques(g)
+  sub <- V(g)[c(4, 2)]
+
+  cl2 <- unserialize(serialize(cl, NULL))
+  sub2 <- unserialize(serialize(sub, NULL))
+
+  expect_identical(lapply(cl2, names), lapply(cl, names))
+  expect_named(sub2, c("d", "b"))
+})
+
+test_that("writing into lazy names never changes the graph's names", {
+  source <- letters[1:5]
+
+  x <- lazy_index_names(source, c(2L, 4L))
+  x[1] <- "z"
+  expect_identical(x, c("z", "d"))
+
+  y <- lazy_index_names(source)
+  y[1] <- "z"
+  expect_identical(y, c("z", "b", "c", "d", "e"))
+
+  expect_identical(source, letters[1:5])
+})
+
 test_that("both edge and vertex names", {
   g <- make_ring(10)
   V(g)$name <- letters[1:10]

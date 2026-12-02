@@ -148,7 +148,9 @@ lazy_index_names <- function(source, idx = NULL) {
   if (is.null(source)) {
     return(NULL)
   }
-  .Call(Rx_igraph_lazy_names, source, idx)
+  # `names<-` coerces to character, so numeric or factor names must too.
+  # A plain character vector is returned as is, without a copy.
+  .Call(Rx_igraph_lazy_names, as.character(source), idx)
 }
 
 add_vses_graph_ref <- function(vses, graph) {
@@ -319,9 +321,7 @@ V <- function(graph) {
   update_vs_ref(graph)
 
   res <- seq_len(vcount(graph))
-  if (is_named(graph)) {
-    names(res) <- lazy_index_names(vertex_attr(graph)$name)
-  }
+  names(res) <- lazy_index_names(vertex_attr(graph)[["name"]])
   class(res) <- "igraph.vs"
   res <- set_complete_iterator(res)
   add_vses_graph_ref(res, graph)
@@ -383,7 +383,7 @@ create_vs_list <- function(graph, idx_list) {
   .Call(
     Rx_igraph_vs_list,
     idx_list,
-    if (is_named(graph)) vertex_attr(graph)$name else NULL,
+    if (is_named(graph)) as.character(vertex_attr(graph)[["name"]]),
     attr(verts, "env"),
     attr(verts, "graph")
   )

@@ -2753,18 +2753,25 @@ static SEXP Rx_igraph_lazy_names_materialize(SEXP vec) {
   return data;
 }
 
+/* The materialized cache, made safe to write to. An identity vector caches
+ * the graph's own name vector (see Rx_igraph_lazy_names()), which is shared
+ * with the graph and every other sequence of it; copy it before any write. */
+static SEXP Rx_igraph_lazy_names_writable(SEXP vec) {
+  SEXP data=Rx_igraph_lazy_names_materialize(vec);
+  if (data == VECTOR_ELT(R_altrep_data1(vec), 0)) {
+    data=Rf_duplicate(data);
+    R_set_altrep_data2(vec, data);
+  }
+  return data;
+}
+
 /* DATAPTR_RO / DATAPTR_OR_NULL are used here rather than DATAPTR: the latter
  * is non-API as of R 4.5. The materialized cache is a standard read-only name
  * vector, so a read-only data pointer is all callers (as.vector(), coercion)
  * need. */
 static void *Rx_igraph_lazy_names_dataptr(SEXP vec, Rboolean writeable) {
-  SEXP data=Rx_igraph_lazy_names_materialize(vec);
-  /* An identity vector caches the graph's own name vector (see
-   * Rx_igraph_lazy_names()); never hand out a writable pointer into it. */
-  if (writeable && data == VECTOR_ELT(R_altrep_data1(vec), 0)) {
-    data=Rf_duplicate(data);
-    R_set_altrep_data2(vec, data);
-  }
+  SEXP data=writeable ? Rx_igraph_lazy_names_writable(vec)
+                      : Rx_igraph_lazy_names_materialize(vec);
   return (void *) DATAPTR_RO(data);
 }
 
@@ -2778,6 +2785,16 @@ static const void *Rx_igraph_lazy_names_dataptr_or_null(SEXP vec) {
 
 static SEXP Rx_igraph_lazy_names_elt(SEXP vec, R_xlen_t i) {
   return STRING_ELT(Rx_igraph_lazy_names_materialize(vec), i);
+}
+
+/* R modifies a names vector in place when nothing else references it, e.g.
+ * `x <- names(V(g)[1:3]); x[1] <- "z"` once the sequence is gone. ALTSTRING
+ * classes without this method make that an error. `v` is protected because
+ * materializing and copying allocate. */
+static void Rx_igraph_lazy_names_set_elt(SEXP vec, R_xlen_t i, SEXP v) {
+  PROTECT(v);
+  SET_STRING_ELT(Rx_igraph_lazy_names_writable(vec), i, v);
+  UNPROTECT(1);
 }
 
 /* Subsetting stays lazy: return a fresh lazy-names vector with composed
@@ -2917,6 +2934,7 @@ void Rx_igraph_init_vector_class(DllInfo *dll) {
   R_set_altvec_Dataptr_or_null_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_dataptr_or_null);
   R_set_altvec_Extract_subset_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_extract_subset);
   R_set_altstring_Elt_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_elt);
+  R_set_altstring_Set_elt_method(Rx_igraph_lazy_names_class, Rx_igraph_lazy_names_set_elt);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
