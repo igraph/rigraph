@@ -917,18 +917,18 @@ complementer <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn complementer}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn complementer}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(loops)) base::list(loops = loops)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(loops)) "loops"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(loops)) base::c(loops = "loops")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn complementer} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(loops)) "loops"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `complementer()` with positional or abbreviated arguments"),
@@ -1039,24 +1039,27 @@ compose <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn compose}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn compose}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(byname)) base::list(byname = byname),
-        if (!base::missing(graph.attr.comb)) base::list(graph_attr_combine = graph.attr.comb),
-        if (!base::missing(vertex.attr.comb)) base::list(vertex_attr_combine = vertex.attr.comb),
-        if (!base::missing(edge.attr.comb)) base::list(edge_attr_combine = edge.attr.comb)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(byname)) base::c(byname = "byname"),
+        if (!base::missing(graph.attr.comb)) base::c(graph_attr_combine = "graph.attr.comb"),
+        if (!base::missing(vertex.attr.comb)) base::c(vertex_attr_combine = "vertex.attr.comb"),
+        if (!base::missing(edge.attr.comb)) base::c(edge_attr_combine = "edge.attr.comb")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(byname)) "byname"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(byname)) "byname",
         if (!base::missing(graph_attr_combine)) "graph_attr_combine",
         if (!base::missing(vertex_attr_combine)) "vertex_attr_combine",
         if (!base::missing(edge_attr_combine)) "edge_attr_combine"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn compose} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `compose()` with positional or abbreviated arguments"),

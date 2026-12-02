@@ -366,18 +366,18 @@ neighbors <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn neighbors}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn neighbors}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn neighbors} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `neighbors()` with positional or abbreviated arguments"),
@@ -438,18 +438,18 @@ incident <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn incident}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn incident}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn incident} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `incident()` with positional or abbreviated arguments"),
@@ -530,18 +530,18 @@ ends <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn ends}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn ends}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(names)) base::list(names = names)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(names)) "names"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(names)) base::c(names = "names")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn ends} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(names)) "names"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `ends()` with positional or abbreviated arguments"),
@@ -685,20 +685,20 @@ get_edge_ids <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn get_edge_ids}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn get_edge_ids}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed),
-        if (!base::missing(error)) base::list(error = error)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed",
-        if (!base::missing(error)) "error"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(error)) base::c(error = "error")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn get_edge_ids} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(error)) "error"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `get_edge_ids()` with positional or abbreviated arguments"),
@@ -814,18 +814,18 @@ adjacent_vertices <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn adjacent_vertices}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn adjacent_vertices}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn adjacent_vertices} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `adjacent_vertices()` with positional or abbreviated arguments"),
@@ -892,18 +892,18 @@ incident_edges <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn incident_edges}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn incident_edges}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn incident_edges} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `incident_edges()` with positional or abbreviated arguments"),

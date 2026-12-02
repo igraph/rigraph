@@ -849,32 +849,32 @@ graph_from_graphdb <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_graphdb}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_graphdb}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(prefix)) base::list(prefix = prefix),
-        if (!base::missing(type)) base::list(type = type),
-        if (!base::missing(nodes)) base::list(nodes = nodes),
-        if (!base::missing(pair)) base::list(pair = pair),
-        if (!base::missing(which)) base::list(which = which),
-        if (!base::missing(base)) base::list(base = base),
-        if (!base::missing(compressed)) base::list(compressed = compressed),
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(prefix)) "prefix",
-        if (!base::missing(type)) "type",
-        if (!base::missing(nodes)) "nodes",
-        if (!base::missing(pair)) "pair",
-        if (!base::missing(which)) "which",
-        if (!base::missing(base)) "base",
-        if (!base::missing(compressed)) "compressed",
-        if (!base::missing(directed)) "directed"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(prefix)) base::c(prefix = "prefix"),
+        if (!base::missing(type)) base::c(type = "type"),
+        if (!base::missing(nodes)) base::c(nodes = "nodes"),
+        if (!base::missing(pair)) base::c(pair = "pair"),
+        if (!base::missing(which)) base::c(which = "which"),
+        if (!base::missing(base)) base::c(base = "base"),
+        if (!base::missing(compressed)) base::c(compressed = "compressed"),
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_graphdb} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(prefix)) "prefix",
+      if (!base::missing(type)) "type",
+      if (!base::missing(nodes)) "nodes",
+      if (!base::missing(pair)) "pair",
+      if (!base::missing(which)) "which",
+      if (!base::missing(base)) "base",
+      if (!base::missing(compressed)) "compressed",
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_graphdb()` with positional or abbreviated arguments"),

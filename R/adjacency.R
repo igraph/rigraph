@@ -306,26 +306,26 @@ graph_from_adjacency_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_adjacency_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_adjacency_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(weighted)) base::list(weighted = weighted),
-        if (!base::missing(diag)) base::list(diag = diag),
-        if (!base::missing(add.colnames)) base::list(add.colnames = add.colnames),
-        if (!base::missing(add.rownames)) base::list(add.rownames = add.rownames)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(weighted)) "weighted",
-        if (!base::missing(diag)) "diag",
-        if (!base::missing(add.colnames)) "add.colnames",
-        if (!base::missing(add.rownames)) "add.rownames"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(weighted)) base::c(weighted = "weighted"),
+        if (!base::missing(diag)) base::c(diag = "diag"),
+        if (!base::missing(add.colnames)) base::c(add.colnames = "add.colnames"),
+        if (!base::missing(add.rownames)) base::c(add.rownames = "add.rownames")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_adjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(weighted)) "weighted",
+      if (!base::missing(diag)) "diag",
+      if (!base::missing(add.colnames)) "add.colnames",
+      if (!base::missing(add.rownames)) "add.rownames"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_adjacency_matrix()` with positional or abbreviated arguments"),
@@ -464,26 +464,26 @@ from_adjacency <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn from_adjacency}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn from_adjacency}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(weighted)) base::list(weighted = weighted),
-        if (!base::missing(diag)) base::list(diag = diag),
-        if (!base::missing(add.colnames)) base::list(add.colnames = add.colnames),
-        if (!base::missing(add.rownames)) base::list(add.rownames = add.rownames)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(weighted)) "weighted",
-        if (!base::missing(diag)) "diag",
-        if (!base::missing(add.colnames)) "add.colnames",
-        if (!base::missing(add.rownames)) "add.rownames"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(weighted)) base::c(weighted = "weighted"),
+        if (!base::missing(diag)) base::c(diag = "diag"),
+        if (!base::missing(add.colnames)) base::c(add.colnames = "add.colnames"),
+        if (!base::missing(add.rownames)) base::c(add.rownames = "add.rownames")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn from_adjacency} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(weighted)) "weighted",
+      if (!base::missing(diag)) "diag",
+      if (!base::missing(add.colnames)) "add.colnames",
+      if (!base::missing(add.rownames)) "add.rownames"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `from_adjacency()` with positional or abbreviated arguments"),

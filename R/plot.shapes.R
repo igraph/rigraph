@@ -393,22 +393,22 @@ add_shape <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn add_shape}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn add_shape}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(clip)) base::list(clip = clip),
-        if (!base::missing(plot)) base::list(plot = plot),
-        if (!base::missing(parameters)) base::list(parameters = parameters)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(clip)) "clip",
-        if (!base::missing(plot)) "plot",
-        if (!base::missing(parameters)) "parameters"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(clip)) base::c(clip = "clip"),
+        if (!base::missing(plot)) base::c(plot = "plot"),
+        if (!base::missing(parameters)) base::c(parameters = "parameters")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn add_shape} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(clip)) "clip",
+      if (!base::missing(plot)) "plot",
+      if (!base::missing(parameters)) "parameters"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `add_shape()` with positional or abbreviated arguments"),

@@ -127,26 +127,26 @@ embed_adjacency_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn embed_adjacency_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn embed_adjacency_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(which)) base::list(which = which),
-        if (!base::missing(scaled)) base::list(scaled = scaled),
-        if (!base::missing(cvec)) base::list(cvec = cvec),
-        if (!base::missing(options)) base::list(options = options)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(which)) "which",
-        if (!base::missing(scaled)) "scaled",
-        if (!base::missing(cvec)) "cvec",
-        if (!base::missing(options)) "options"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(which)) base::c(which = "which"),
+        if (!base::missing(scaled)) base::c(scaled = "scaled"),
+        if (!base::missing(cvec)) base::c(cvec = "cvec"),
+        if (!base::missing(options)) base::c(options = "options")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn embed_adjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(which)) "which",
+      if (!base::missing(scaled)) "scaled",
+      if (!base::missing(cvec)) "cvec",
+      if (!base::missing(options)) "options"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `embed_adjacency_matrix()` with positional or abbreviated arguments"),
@@ -355,26 +355,26 @@ embed_laplacian_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn embed_laplacian_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn embed_laplacian_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(which)) base::list(which = which),
-        if (!base::missing(type)) base::list(type = type),
-        if (!base::missing(scaled)) base::list(scaled = scaled),
-        if (!base::missing(options)) base::list(options = options)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(which)) "which",
-        if (!base::missing(type)) "type",
-        if (!base::missing(scaled)) "scaled",
-        if (!base::missing(options)) "options"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(which)) base::c(which = "which"),
+        if (!base::missing(type)) base::c(type = "type"),
+        if (!base::missing(scaled)) base::c(scaled = "scaled"),
+        if (!base::missing(options)) base::c(options = "options")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn embed_laplacian_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(which)) "which",
+      if (!base::missing(type)) "type",
+      if (!base::missing(scaled)) "scaled",
+      if (!base::missing(options)) "options"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `embed_laplacian_matrix()` with positional or abbreviated arguments"),
@@ -450,20 +450,20 @@ sample_sphere_surface <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn sample_sphere_surface}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn sample_sphere_surface}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(radius)) base::list(radius = radius),
-        if (!base::missing(positive)) base::list(positive = positive)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(radius)) "radius",
-        if (!base::missing(positive)) "positive"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(radius)) base::c(radius = "radius"),
+        if (!base::missing(positive)) base::c(positive = "positive")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_sphere_surface} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(radius)) "radius",
+      if (!base::missing(positive)) "positive"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_sphere_surface()` with positional or abbreviated arguments"),
@@ -532,20 +532,20 @@ sample_sphere_volume <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn sample_sphere_volume}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn sample_sphere_volume}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(radius)) base::list(radius = radius),
-        if (!base::missing(positive)) base::list(positive = positive)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(radius)) "radius",
-        if (!base::missing(positive)) "positive"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(radius)) base::c(radius = "radius"),
+        if (!base::missing(positive)) base::c(positive = "positive")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_sphere_volume} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(radius)) "radius",
+      if (!base::missing(positive)) "positive"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::delayedAssign(.arg_names[[.arg_i]], .arg_env[[.arg_old]], eval.env = base::list2env(base::list(.arg_env = .arg_handle$env, .arg_old = .arg_recovered[[.arg_i]])), assign.env = base::environment())
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_sphere_volume()` with positional or abbreviated arguments"),
