@@ -70,7 +70,7 @@ The default \code{NULL} selects all edges.}
 A numeric vector with the betweenness score for each vertex in
 \code{vertices} for \code{betweenness()}.
 
-A numeric vector with the edge betweenness score for each edge in \code{e}
+A numeric vector with the edge betweenness score for each edge in \code{edges}
 for \code{edge_betweenness()}.
 }
 \description{
