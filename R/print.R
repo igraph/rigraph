@@ -560,6 +560,10 @@ print_all <- function(object, ...) {
 #' listings and Unicode arrows for edges. Set
 #' `igraph_options(print.style = "classic")` for the historical
 #' `IGRAPH ... DNW-` header relied on by parsers and tutorials.
+#' The cli style prints ASCII instead of Unicode where cli finds the output
+#' cannot take it, and while [utils::Sweave()] runs, whose LaTeX output
+#' pdflatex cannot typeset otherwise; setting the `cli.unicode` option
+#' overrides both.
 #'
 #' @aliases print.igraph print_all summary.igraph str.igraph
 #' @param x The graph to print.
@@ -642,6 +646,7 @@ print.igraph <- function(
     ))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_cli(
     x,
     full = full,
@@ -705,6 +710,7 @@ summary.igraph <- function(object, ...) {
   if (!is_cli_style()) {
     return(summary_igraph_legacy(object))
   }
+  local_cli_ascii_under_sweave()
   summary_igraph_cli(object)
 }
 
@@ -718,6 +724,31 @@ summary_igraph_legacy <- function(object, ...) {
 # igraph_opt() may return NULL; NULL == "cli" breaks if(), so use identical()
 is_cli_style <- function() {
   identical(igraph_opt("print.style"), "cli")
+}
+
+# cli falls back to ASCII where the output cannot take Unicode -- a non-UTF-8
+# session, LaTeX output under knitr -- but it cannot tell when Sweave is
+# running. Sweave writes the box-drawing rules, arrows and symbols into LaTeX,
+# where pdflatex stops on them (the vignettes of PPInfer and STRINGdb). So
+# while Sweave runs, the cli style prints ASCII for the caller's frame, unless
+# the user has set `cli.unicode` themselves.
+local_cli_ascii_under_sweave <- function(.local_envir = parent.frame()) {
+  if (is.null(getOption("cli.unicode")) && in_sweave()) {
+    rlang::local_options(cli.unicode = FALSE, .frame = .local_envir)
+  }
+  invisible()
+}
+
+# Whether `utils::Sweave()` is on the call stack, which it is while a chunk's
+# code runs (also when R CMD build or tools::buildVignettes() weaves an .Rnw).
+in_sweave <- function() {
+  sweave <- utils::Sweave
+  for (n in seq_len(sys.nframe())) {
+    if (identical(sys.function(n), sweave)) {
+      return(TRUE)
+    }
+  }
+  FALSE
 }
 
 # Emit a cli section rule. The leading blank line separates this section from
