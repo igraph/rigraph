@@ -590,3 +590,35 @@ test_that("querying one attribute without an index returns it for all vertices/e
   expect_null(vertex_attr(empty, "x"))
   expect_null(edge_attr(empty, "w"))
 })
+
+test_that("querying one attribute without an index keeps list and factor values", {
+  g <- make_ring(3)
+  V(g)$l <- list(1, "a", NULL)
+  E(g)$f <- factor(c("x", "y", "x"))
+
+  expect_identical(vertex_attr(g, "l"), V(g)$l)
+  expect_identical(vertex_attr(g, "l"), list(1, "a", NULL))
+  expect_identical(edge_attr(g, "f"), E(g)$f)
+  expect_identical(edge_attr(g, "f"), factor(c("x", "y", "x")))
+
+  no_edges <- make_empty_graph(3)
+  E(no_edges)$w <- numeric()
+  expect_identical(edge_attr(no_edges, "w"), E(no_edges)$w)
+})
+
+test_that("querying one attribute without an index points older sequences at the graph", {
+  g <- make_ring(3)
+  V(g)$x <- 1:3
+  vs <- V(g)
+  es <- E(g)
+
+  g2 <- set_vertex_attr(g, "x", value = 4:6)
+  expect_identical(vs$x, 1:3)
+
+  vertex_attr(g2, "x")
+  expect_identical(vs$x, 4:6)
+
+  g3 <- set_vertex_attr(g2, "x", value = 7:9)
+  edge_attr(g3, "x")
+  expect_identical(vertex_attr(get_es_graph(es), "x"), 7:9)
+})

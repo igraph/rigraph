@@ -2078,7 +2078,7 @@ local_scan_0_them_impl <- function(
   ensure_igraph(us)
   ensure_igraph(them)
   if (is.null(weights_them) && "weight" %in% edge_attr_names(them)) {
-    weights_them <- E(them)$weight
+    weights_them <- edge_attr(them, "weight")
   }
   if (!is.null(weights_them) && !all(is.na(weights_them))) {
     weights_them <- as.numeric(weights_them)
@@ -2116,7 +2116,7 @@ local_scan_1_ecount_them_impl <- function(
   ensure_igraph(us)
   ensure_igraph(them)
   if (is.null(weights_them) && "weight" %in% edge_attr_names(them)) {
-    weights_them <- E(them)$weight
+    weights_them <- edge_attr(them, "weight")
   }
   if (!is.null(weights_them) && !all(is.na(weights_them))) {
     weights_them <- as.numeric(weights_them)
@@ -2156,7 +2156,7 @@ local_scan_k_ecount_them_impl <- function(
   ensure_igraph(them)
   k <- as.numeric(k)
   if (is.null(weights_them) && "weight" %in% edge_attr_names(them)) {
-    weights_them <- E(them)$weight
+    weights_them <- edge_attr(them, "weight")
   }
   if (!is.null(weights_them) && !all(is.na(weights_them))) {
     weights_them <- as.numeric(weights_them)
