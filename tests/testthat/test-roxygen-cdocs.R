@@ -10,18 +10,10 @@ skip_if_not_installed("treesitter")
 skip_if_not_installed("treesitter.r")
 skip_if_not_installed("xml2")
 
-# A package root whose vendored C library reports `version`,
-# and whose changelog lists `releases`.
-local_engine <- function(
-  version,
-  releases = "0.10.17",
-  env = parent.frame()
-) {
+# A package root whose vendored C library reports `version`.
+local_engine <- function(version, env = parent.frame()) {
   base_path <- withr::local_tempdir(.local_envir = env)
-  dir.create(
-    file.path(base_path, "src", "vendor", "cigraph"),
-    recursive = TRUE
-  )
+  dir.create(file.path(base_path, "src", "vendor"), recursive = TRUE)
   writeLines(
     c(
       "#ifndef IGRAPH_VERSION_H",
@@ -29,14 +21,6 @@ local_engine <- function(
       "#define IGRAPH_VERSION_MAJOR 0"
     ),
     file.path(base_path, "src", "vendor", "igraph_version.h")
-  )
-  writeLines(
-    c(
-      "# igraph C library changelog",
-      "## [master]",
-      sprintf("## [%s] - 2025-09-19", releases)
-    ),
-    file.path(base_path, "src", "vendor", "cigraph", "CHANGELOG.md")
   )
   base_path
 }
@@ -50,19 +34,40 @@ local_clinks_cache <- function(releases = "0.10.17", env = parent.frame()) {
   )
   dir.create(c_links_cache_dir(), recursive = TRUE)
   for (release in releases) {
-    utils::write.csv(
-      data.frame(
-        method = c("igraph_degree", "igraph_vcount"),
-        url = sprintf(
-          "https://igraph.org/c/html/%s/igraph-Basic.html#%s",
-          release,
-          c("igraph_degree", "igraph_vcount")
-        )
-      ),
-      file.path(c_links_cache_dir(), paste0(release, ".csv")),
-      row.names = FALSE
-    )
+    write_clinks_table(release)
   }
+}
+
+write_clinks_table <- function(release) {
+  utils::write.csv(
+    data.frame(
+      method = c("igraph_degree", "igraph_vcount"),
+      url = sprintf(
+        "https://igraph.org/c/html/%s/igraph-Basic.html#%s",
+        release,
+        c("igraph_degree", "igraph_vcount")
+      )
+    ),
+    file.path(c_links_cache_dir(), paste0(release, ".csv")),
+    row.names = FALSE
+  )
+}
+
+# Records the releases `c_links()` asks for in `downloads` in the caller,
+# serving those in `published` and reporting the others as not published.
+local_downloads <- function(published, env = parent.frame()) {
+  env$downloads <- character()
+  local_mocked_bindings(
+    c_links_download = function(version, ...) {
+      env$downloads <- c(env$downloads, version)
+      if (!version %in% published) {
+        return(FALSE)
+      }
+      write_clinks_table(version)
+      TRUE
+    },
+    .env = env
+  )
 }
 
 test_that("a development snapshot maps to the release of its tag", {
@@ -90,72 +95,140 @@ test_that("a version without a table is served by the newest release before it",
   expect_identical(c_links_release("0.10.15", releases), NA_character_)
 })
 
-test_that("the releases come from the vendored changelog", {
-  base_path <- local_engine("0.10.17", releases = c("0.10.17", "0.10.16"))
-  expect_equal(c_releases(base_path), c("0.10.17", "0.10.16"))
+test_that("the releases are the version tags of igraph/igraph", {
+  refs <- paste0(
+    "0123456789abcdef\trefs/tags/",
+    c(
+      "0.6-attributes",
+      "0.6.6-post",
+      "0.8.0-pre",
+      "0.10.0-rc.1",
+      "0.10.17",
+      "1.0.0-rc1",
+      "1.0.1",
+      "flpa"
+    )
+  )
+
+  expect_equal(
+    c_releases(refs),
+    c("0.8.0-pre", "0.10.0-rc.1", "0.10.17", "1.0.0-rc1", "1.0.1")
+  )
+})
+
+test_that("no releases are known when git is not available", {
+  withr::local_envvar(PATH = "")
+  expect_equal(c_releases(), character())
 })
 
 test_that("a release links the cached table for it", {
   local_clinks_cache()
-  clinks <- c_links(local_engine("0.10.17"))
+  clinks <- c_links(local_engine("0.10.17"), releases = "0.10.17")
 
   expect_named(clinks, c("method", "url"))
   expect_contains(clinks$method, "igraph_degree")
   expect_true(all(startsWith(clinks$url, "https://igraph.org/c/html/0.10.17/")))
 })
 
+test_that("a version whose table is cached asks for no releases", {
+  local_clinks_cache()
+  clinks <- c_links(local_engine("0.10.17"), releases = stop("no network"))
+  expect_contains(clinks$method, "igraph_degree")
+})
+
 test_that("a development snapshot links the manual of its tag, quietly", {
   local_clinks_cache()
-  expect_silent(clinks <- c_links(local_engine("0.10.17-1-g16081ce60")))
-  expect_identical(clinks, c_links(local_engine("0.10.17")))
+  expect_silent(
+    clinks <- c_links(
+      local_engine("0.10.17-1-g16081ce60"),
+      releases = "0.10.17"
+    )
+  )
+  expect_identical(clinks, c_links(local_engine("0.10.17"), "0.10.17"))
+})
+
+test_that("without the releases, the cache decides", {
+  local_clinks_cache()
+  local_downloads(published = character())
+  expect_silent(
+    clinks <- c_links(
+      local_engine("0.10.17-1-g16081ce60"),
+      releases = character()
+    )
+  )
+  expect_identical(clinks, c_links(local_engine("0.10.17"), "0.10.17"))
+  expect_equal(downloads, character())
 })
 
 test_that("a snapshot past the newest table keeps that table, and says so", {
   local_clinks_cache()
   expect_message(
-    clinks <- c_links(local_engine("0.11.0-156-g4b67f79d4")),
+    clinks <- c_links(
+      local_engine("0.11.0-156-g4b67f79d4"),
+      releases = "0.10.17"
+    ),
     "linking the manual of 0.10.17"
   )
-  expect_identical(clinks, c_links(local_engine("0.10.17")))
+  expect_identical(clinks, c_links(local_engine("0.10.17"), "0.10.17"))
+})
+
+test_that("a release without a published manual passes to the release before it", {
+  local_clinks_cache(releases = character())
+  local_downloads(published = "0.10.17")
+  releases <- c("0.10.16", "0.10.17", "0.11.0", "1.0.0")
+
+  expect_message(
+    clinks <- c_links(local_engine("0.11.0-156-g4b67f79d4"), releases),
+    "linking the manual of 0.10.17"
+  )
+  expect_equal(downloads, c("0.11.0", "0.10.17"))
+  expect_true(all(startsWith(clinks$url, "https://igraph.org/c/html/0.10.17/")))
 })
 
 test_that("a release whose table cannot be downloaded keeps the newest one before it, with a warning", {
   local_clinks_cache()
-  local_mocked_bindings(c_links_download = function(...) stop("offline"))
+  attempts <- character()
+  local_mocked_bindings(c_links_download = function(version, ...) {
+    attempts <<- c(attempts, version)
+    stop("offline")
+  })
   expect_warning(
-    clinks <- c_links(local_engine(
-      "99.0.0",
-      releases = c("99.0.0", "0.10.17")
-    )),
+    clinks <- c_links(
+      local_engine("99.0.0"),
+      releases = c("0.10.16", "0.10.17", "98.0.0", "99.0.0")
+    ),
     "linking the manual of 0.10.17"
   )
-  expect_identical(clinks, c_links(local_engine("0.10.17")))
+  # A failed download is not a missing manual: no older release is tried.
+  expect_equal(attempts, "99.0.0")
+  expect_identical(clinks, c_links(local_engine("0.10.17"), "0.10.17"))
 })
 
 test_that("a version before every table is an error", {
   local_clinks_cache()
   local_mocked_bindings(c_links_download = function(...) stop("offline"))
   expect_error(
-    c_links(local_engine("0.9.0", releases = "0.9.0")),
+    c_links(local_engine("0.9.0"), releases = "0.9.0"),
     "or an earlier release"
   )
 })
 
 test_that("a release missing from the cache is downloaded once", {
   local_clinks_cache(releases = character())
-  downloaded <- character()
-  local_mocked_bindings(c_links_download = function(version, ...) {
-    downloaded <<- c(downloaded, version)
-    utils::write.csv(
-      data.frame(method = "igraph_degree", url = "u"),
-      file.path(c_links_cache_dir(), paste0(version, ".csv")),
-      row.names = FALSE
-    )
-  })
+  local_downloads(published = "0.10.17")
 
-  c_links(local_engine("0.10.17-1-g16081ce60"))
-  c_links(local_engine("0.10.17"))
-  expect_equal(downloaded, "0.10.17")
+  c_links(local_engine("0.10.17-1-g16081ce60"), releases = "0.10.17")
+  c_links(local_engine("0.10.17"), releases = "0.10.17")
+  expect_equal(downloads, "0.10.17")
+})
+
+test_that("igraph.org has no manual for 0.11.0", {
+  skip_on_cran()
+  skip_if_offline("igraph.org")
+  local_clinks_cache(releases = character())
+
+  expect_false(c_links_download("0.11.0"))
+  expect_equal(names(c_links_tables()), character())
 })
 
 test_that("callees are visited breadth first, by vertex index", {
@@ -226,6 +299,7 @@ test_that("the call graph comes from the function definitions under R/", {
 
 test_that("the roclet links the C functions a topic reaches", {
   local_clinks_cache()
+  local_mocked_bindings(c_releases = function(...) "0.10.17")
   base_path <- local_engine("0.10.17-1-g16081ce60")
   writeLines(
     c(
