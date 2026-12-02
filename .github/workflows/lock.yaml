@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15 # longest run seen: 2 min
     steps:
-      # Pinned to a commit, not to `@patch-1`: a branch ref is mutable, so
-      # anything landing on that branch would run here with write access to
+      # Pinned to a commit, not to the `v6` tag: a tag can be moved, so
+      # anything it is moved to would run here with write access to
       # issues, pull requests and discussions.
-      - uses: krlmlr/lock-threads@cf0b2ef2052cc3189765bb2e9c24033039bbfab8 # patch-1
+      - uses: dessant/lock-threads@89ae32b08ed1a541efecbab17912962a5e38981c # v6.0.2
         with:
           github-token: ${{ github.token }}
           issue-inactive-days: "365"
