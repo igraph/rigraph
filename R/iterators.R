@@ -108,11 +108,16 @@ identical_graphs <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("attrs")[base::pmatch(.arg_tags, base::c("attrs"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `identical_graphs()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  identical_graphs(", base::paste(base::c("g1", "g2", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  identical_graphs(", base::paste(base::c("g1", "g2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    identical_graphs(", base::paste(base::c("g1", "g2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -460,11 +465,16 @@ E <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("P", "path", "directed")[base::pmatch(.arg_tags, base::c("P", "path", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `E()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  E(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  E(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    E(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -693,14 +703,17 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
     return(x)
   }
 
-  ## Special case: single numeric argument
-  first_arg_is_numericish <- inherits(
-    rlang::quo_get_expr(args[[1]]),
-    "numeric"
-  ) ||
-    inherits(rlang::quo_get_expr(args[[1]]), "integer")
-  if (length(args) == 1 && first_arg_is_numericish) {
-    return(simple_vs_index(x, rlang::quo_get_expr(args[[1]]), na_ok))
+  ## Special case: single literal argument (number, string or logical).
+  ## A literal evaluates to itself in the data mask,
+  ## so building the mask (which copies every vertex attribute) is wasted work.
+  ## A logical vector longer than one can only arrive as a value
+  ## (`do.call()`, `!!`) and still needs the recycling check below.
+  first_arg <- rlang::quo_get_expr(args[[1]])
+  first_arg_is_literal <- is.atomic(first_arg) &&
+    !is.null(first_arg) &&
+    !(is.logical(first_arg) && length(first_arg) != 1)
+  if (length(args) == 1 && first_arg_is_literal) {
+    return(simple_vs_index(x, first_arg, na_ok))
   }
 
   ## Special case: single symbol argument, no such attribute
@@ -872,7 +885,9 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
   }
 
   res <- drop_null(res)
-  if (length(res)) {
+  if (length(res) == 1) {
+    res[[1]]
+  } else if (length(res)) {
     do_call(c, res)
   } else {
     x[FALSE]
@@ -1906,7 +1921,7 @@ as_igraph_vs <- function(graph, v, na.ok = FALSE) {
     }
   }
   if (is.character(v) && "name" %in% vertex_attr_names(graph)) {
-    v <- as.numeric(match(v, V(graph)$name))
+    v <- as.numeric(match(v, vertex_attr(graph)$name))
     if (!na.ok && anyNA(v)) {
       cli::cli_abort("Invalid vertex names")
     }
@@ -1954,7 +1969,7 @@ as_igraph_es <- function(graph, e) {
     ## Based on edge ids/names
     if (length(Names) != 0) {
       if ("name" %in% edge_attr_names(graph)) {
-        res[Names] <- as.numeric(match(e[Names], E(graph)$name))
+        res[Names] <- as.numeric(match(e[Names], edge_attr(graph, "name")))
       } else {
         res[Names] <- as.numeric(e[Names])
       }
