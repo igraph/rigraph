@@ -659,7 +659,10 @@ test_that("vertex sequence lists keep non-character vertex names", {
   g <- make_ring(4)
   V(g)$name <- c(11, 12, 13, 14)
   expect_equal(names(ego(g, order = 1, nodes = 1)[[1]]), c("11", "12", "14"))
-  expect_equal(names(max_cliques(g)[[1]]), names(V(g))[as.integer(max_cliques(g)[[1]])])
+  expect_equal(
+    names(max_cliques(g)[[1]]),
+    names(V(g))[as.integer(max_cliques(g)[[1]])]
+  )
 
   V(g)$name <- factor(c("a", "b", "c", "d"))
   expect_equal(names(ego(g, order = 1, nodes = 1)[[1]]), c("a", "b", "d"))
