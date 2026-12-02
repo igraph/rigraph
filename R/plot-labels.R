@@ -25,8 +25,10 @@
 #'
 #' @param by A numeric vector of scores to rank by, e.g. `degree(g)` or
 #'   `betweenness(g)`. One score per vertex (or edge).
-#' @param n Number of labels to keep (the top `n` by `by`). Give either `n` or
-#'   `prop`, not both. If neither is given, all labels are kept.
+#' @inheritParams rlang::args_dots_empty
+#' @param n Number of labels to keep (the top `n` by `by`). Entries tied with
+#'   the `n`-th are kept too, so more than `n` labels may remain. Give either
+#'   `n` or `prop`, not both. If neither is given, all labels are kept.
 #' @param prop Proportion of labels to keep, between 0 and 1; rounded up. Give
 #'   either `n` or `prop`, not both.
 #' @param labels The labels to thin. Defaults to `names(by)` if present,
@@ -36,16 +38,18 @@
 #' @return A character vector the same length as `by`, with `NA` in the
 #'   positions that are not kept.
 #' @examples
-#' g <- make_ring(10)
+#' g <- make_graph("Zachary")
 #' plot(g, vertex.label = label_top(degree(g), n = 3))
 #' @export
 label_top <- function(
   by,
+  ...,
   n = NULL,
   prop = NULL,
   labels = NULL,
   decreasing = TRUE
 ) {
+  rlang::check_dots_empty()
   if (!is.numeric(by)) {
     cli::cli_abort("{.arg by} must be a numeric vector.")
   }

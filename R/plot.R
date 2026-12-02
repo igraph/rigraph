@@ -304,29 +304,28 @@ i.repel_labels <- function(x, y, hw, hh, iter = 200, spring = 0.04) {
   }
   px <- x
   py <- y
+  # Pairwise quantities are computed as n x n matrices, once per iteration.
+  # For coincident labels, the lower index is pushed in the positive direction,
+  # as in a pairwise loop over i < j.
+  tie_sign <- 2 * outer(seq_len(n), seq_len(n), "<") - 1
+  wsum <- outer(hw, hw, "+")
+  hsum <- outer(hh, hh, "+")
   for (it in seq_len(iter)) {
-    fx <- numeric(n)
-    fy <- numeric(n)
-    for (i in seq_len(n - 1)) {
-      for (j in (i + 1):n) {
-        dx <- px[i] - px[j]
-        dy <- py[i] - py[j]
-        ox <- (hw[i] + hw[j]) - abs(dx) # overlap along x
-        oy <- (hh[i] + hh[j]) - abs(dy) # overlap along y
-        if (ox > 0 && oy > 0) {
-          # separate along the axis of smaller overlap (cheaper move)
-          if (ox <= oy) {
-            s <- if (dx >= 0) 1 else -1
-            fx[i] <- fx[i] + s * ox * 0.5
-            fx[j] <- fx[j] - s * ox * 0.5
-          } else {
-            s <- if (dy >= 0) 1 else -1
-            fy[i] <- fy[i] + s * oy * 0.5
-            fy[j] <- fy[j] - s * oy * 0.5
-          }
-        }
-      }
-    }
+    dx <- outer(px, px, "-")
+    dy <- outer(py, py, "-")
+    ox <- wsum - abs(dx) # overlap along x
+    oy <- hsum - abs(dy) # overlap along y
+    overlap <- ox > 0 & oy > 0
+    diag(overlap) <- FALSE
+    # separate along the axis of smaller overlap (cheaper move)
+    along_x <- overlap & ox <= oy
+    along_y <- overlap & ox > oy
+    sx <- sign(dx)
+    sx[sx == 0] <- tie_sign[sx == 0]
+    sy <- sign(dy)
+    sy[sy == 0] <- tie_sign[sy == 0]
+    fx <- 0.5 * rowSums(along_x * sx * ox)
+    fy <- 0.5 * rowSums(along_y * sy * oy)
     # spring back toward the original anchor
     fx <- fx + (x - px) * spring
     fy <- fy + (y - py) * spring
@@ -559,7 +558,7 @@ i.r_text_halo <- function(
 #'   of the network. The default loop size is 1. Larger values will produce larger
 #'   loops.
 #' @param legend Controls drawing of legends/colorbars for any aesthetics
-#'   supplied via [scale_color()] / [scale_size()]. The guide is drawn in the
+#'   supplied via [scale_vertex_color()] and friends. The guide is drawn in the
 #'   reserved outer margin on one side of the plot: `TRUE` (default) or
 #'   `"right"` places it to the right, `"left"`/`"top"`/`"bottom"` on the
 #'   corresponding side (`"top"`/`"bottom"` arrange entries horizontally);
@@ -2224,7 +2223,7 @@ i.edge_label_pos <- function(x1, y1, x2, y2) {
   phi <- atan2(y1 - y2, x1 - x2)
   r <- sqrt((x1 - x2)^2 + (y1 - y2)^2)
   # unname() the components: when the coordinates carry names (e.g. a named
-  # vertex.size such as scale_size(degree(g)) propagates names through edge
+  # vertex.size such as scale_vertex_size(degree(g)) propagates names through edge
   # clipping), `c(x = <named>, y = <named>)` would yield names like "x.Alice"
   # instead of "x"/"y", breaking the lab[["x"]] / lab[["y"]] lookups downstream.
   c(

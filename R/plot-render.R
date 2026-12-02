@@ -205,6 +205,9 @@ i.renderer_record <- function() {
   st$group <- NULL
   add <- function(p) {
     p$group <- st$group
+    # The coordinate frame in effect: guides are drawn in a region of their own,
+    # with their own user coordinates.
+    p$frame <- i.current_frame()
     st$prims[[length(st$prims) + 1L]] <- p
   }
   base <- i.renderer_base()
@@ -223,15 +226,7 @@ i.renderer_record <- function() {
     ) {
       # establish the coordinate system (discarded device); record the range
       base$init_canvas(xlim, ylim, "", "", FALSE, FALSE, asp, "", "")
-      usr <- graphics::par("usr")
-      st$canvas <- list(
-        usr = usr,
-        # where the plot region sits on the page, as fractions of the device
-        ndc = c(
-          graphics::grconvertX(usr[1:2], "user", "ndc"),
-          graphics::grconvertY(usr[3:4], "user", "ndc")
-        )
-      )
+      st$canvas <- i.current_frame()
     },
     segments = function(x0, y0, x1, y1, col = NA, lwd = 1, lty = 1) {
       add(list(
@@ -241,7 +236,8 @@ i.renderer_record <- function() {
         x1 = x1,
         y1 = y1,
         col = i.col_to_hex(col),
-        lwd = lwd
+        lwd = lwd,
+        lty = lty
       ))
     },
     polyline = function(x, y = NULL, col = NA, lwd = 1, lty = 1) {
@@ -251,7 +247,8 @@ i.renderer_record <- function() {
         x = xy$x,
         y = xy$y,
         col = i.col_to_hex(col),
-        lwd = lwd
+        lwd = lwd,
+        lty = lty
       ))
     },
     polygon = function(
@@ -272,7 +269,8 @@ i.renderer_record <- function() {
         y = xy$y,
         col = i.col_to_hex(col),
         border = i.col_to_hex(border),
-        lwd = lwd
+        lwd = lwd,
+        lty = lty
       ))
     },
     xspline = function(
@@ -311,6 +309,8 @@ i.renderer_record <- function() {
         y = y,
         labels = labels,
         col = i.col_to_hex(col),
+        family = family,
+        font = font,
         cex = cex,
         srt = srt,
         adj = adj
@@ -348,6 +348,73 @@ i.renderer_record <- function() {
 
 # ---- SVG writer -------------------------------------------------------------
 
+# The current user coordinates and where they sit on the page (as fractions of
+# the device), for mapping recorded primitives to SVG pixels.
+i.current_frame <- function() {
+  usr <- graphics::par("usr")
+  list(
+    usr = usr,
+    ndc = c(
+      graphics::grconvertX(usr[1:2], "user", "ndc"),
+      graphics::grconvertY(usr[3:4], "user", "ndc")
+    )
+  )
+}
+
+i.lty_blank <- function(lty) {
+  isTRUE(lty %in% list(0, "0", "blank"))
+}
+
+# An SVG stroke-dasharray attribute for an R line type: the named types and
+# integer codes 1-6 map to their dash patterns, and hex strings such as "44"
+# are read as on/off lengths in units of the line width, as R does.
+i.svg_dash <- function(lty, lwd) {
+  if (is.null(lty) || length(lty) == 0 || is.na(lty)) {
+    return("")
+  }
+  named <- c(
+    solid = "",
+    dashed = "44",
+    dotted = "13",
+    dotdash = "1343",
+    longdash = "73",
+    twodash = "2262"
+  )
+  if (is.numeric(lty)) {
+    lty <- names(named)[[(lty - 1) %% 6 + 1]]
+  }
+  pattern <- if (lty %in% names(named)) named[[lty]] else lty
+  if (!nzchar(pattern) || !grepl("^[0-9A-Fa-f]+$", pattern)) {
+    return("")
+  }
+  units <- strtoi(strsplit(pattern, "")[[1]], 16L)
+  sprintf(
+    " stroke-dasharray='%s'",
+    paste(format(units * max(lwd, 1), trim = TRUE), collapse = " ")
+  )
+}
+
+i.svg_font_family <- function(family) {
+  if (is.null(family) || length(family) == 0) {
+    return("sans-serif")
+  }
+  family <- as.character(family)
+  family[is.na(family) | family %in% c("", "sans")] <- "sans-serif"
+  family[family == "mono"] <- "monospace"
+  i.svg_attr_esc(family)
+}
+
+# SVG font attributes for an R font face: 2 bold, 3 italic, 4 bold italic.
+i.svg_font_face <- function(font) {
+  switch(
+    as.character(font),
+    "2" = " font-weight='bold'",
+    "3" = " font-style='italic'",
+    "4" = " font-weight='bold' font-style='italic'",
+    ""
+  )
+}
+
 i.svg_attr_esc <- function(x) {
   x <- gsub("&", "&amp;", x, fixed = TRUE)
   x <- gsub("<", "&lt;", x, fixed = TRUE)
@@ -373,30 +440,43 @@ i.svg_col <- function(hex) {
 # usr range with the y axis flipped. Vertices get per-element ids/titles; edges
 # are wrapped per-edge group; everything else is grouped by phase.
 i.svg_from_record <- function(state, wpx, hpx) {
-  usr <- state$canvas$usr
-  ndc <- state$canvas$ndc
-  if (is.null(usr)) {
-    usr <- c(-1, 1, -1, 1)
-    ndc <- c(0, 1, 0, 1)
+  # Each primitive carries the frame it was drawn in: its user coordinates
+  # `usr` and where they sit on the page (`ndc`). Mapping through the plot
+  # region rather than the whole canvas keeps the margins, and keeps one scale
+  # for x and y, as on the device.
+  usr <- ndc <- sxr <- syr <- NULL
+  set_frame <- function(frame) {
+    if (is.null(frame)) {
+      frame <- state$canvas
+    }
+    if (is.null(frame)) {
+      frame <- list(usr = c(-1, 1, -1, 1), ndc = c(0, 1, 0, 1))
+    }
+    usr <<- frame$usr
+    ndc <<- frame$ndc
+    sxr <<- wpx * diff(ndc[1:2]) / diff(usr[1:2])
+    syr <<- hpx * diff(ndc[3:4]) / diff(usr[3:4])
   }
-  # Map the user coordinates onto the plot region, not the whole canvas, so
-  # that the margins are kept and x and y share one scale, as on the device.
-  sxr <- wpx * diff(ndc[1:2]) / diff(usr[1:2])
-  syr <- hpx * diff(ndc[3:4]) / diff(usr[3:4])
   X <- function(x) wpx * ndc[1] + (x - usr[1]) * sxr
   Y <- function(y) hpx - (hpx * ndc[3] + (y - usr[3]) * syr)
-  S <- function(s) s * sxr # user-length -> px (asp == 1)
+  S <- function(s) s * sxr # user-length -> px (x scale)
 
   pts_str <- function(x, y) {
     paste(sprintf("%.2f,%.2f", X(x), Y(y)), collapse = " ")
   }
-  stroke <- function(hex, lwd) {
+  stroke <- function(hex, lwd, lty = 1) {
     sc <- i.svg_col(hex)
-    sprintf(
-      "stroke='%s' stroke-opacity='%s' stroke-width='%.2f'",
-      sc[1],
-      sc[2],
-      max(lwd, 0.1)
+    if (identical(sc[1], "none") || i.lty_blank(lty)) {
+      return("stroke='none'")
+    }
+    paste0(
+      sprintf(
+        "stroke='%s' stroke-opacity='%s' stroke-width='%.2f'",
+        sc[1],
+        sc[2],
+        max(lwd, 0.1)
+      ),
+      i.svg_dash(lty, lwd)
     )
   }
   fillattr <- function(hex) {
@@ -411,6 +491,8 @@ i.svg_from_record <- function(state, wpx, hpx) {
       segments = {
         n <- length(p$x0)
         col <- rep(p$col, length.out = n)
+        lwd <- rep(p$lwd, length.out = n)
+        lty <- rep(p$lty, length.out = n)
         vapply(
           seq_len(n),
           function(k) {
@@ -420,7 +502,7 @@ i.svg_from_record <- function(state, wpx, hpx) {
               Y(p$y0[k]),
               X(p$x1[k]),
               Y(p$y1[k]),
-              stroke(col[k], p$lwd)
+              stroke(col[k], lwd[k], lty[k])
             )
           },
           character(1)
@@ -429,24 +511,26 @@ i.svg_from_record <- function(state, wpx, hpx) {
       polyline = sprintf(
         "<polyline points='%s' fill='none' %s/>",
         pts_str(p$x, p$y),
-        stroke(p$col, p$lwd)
+        stroke(p$col[1], p$lwd[1], p$lty[1])
       ),
       polygon = sprintf(
         "<polygon points='%s' %s %s/>",
         pts_str(p$x, p$y),
-        fillattr(p$col),
-        stroke(p$border, p$lwd)
+        fillattr(p$col[1]),
+        stroke(p$border[1], p$lwd[1], p$lty[1])
       ),
       text = {
         n <- length(p$x)
         col <- rep(p$col, length.out = n)
+        cex <- rep(p$cex, length.out = n)
+        family <- rep(i.svg_font_family(p$family), length.out = n)
+        font <- rep(if (is.null(p$font)) 1 else p$font, length.out = n)
         adj <- if (is.null(p$adj)) 0.5 else p$adj[1]
         anchor <- c("start", "middle", "end")[findInterval(
           adj,
           c(-Inf, 0.25, 0.75, Inf)
         )]
-        fc <- i.svg_col(col[1])
-        lab <- as.character(p$labels)
+        lab <- rep(as.character(p$labels), length.out = n)
         keep <- which(!is.na(lab) & nzchar(lab)) # base skips NA/empty labels
         vapply(
           keep,
@@ -461,11 +545,14 @@ i.svg_from_record <- function(state, wpx, hpx) {
             } else {
               ""
             }
+            fc <- i.svg_col(col[k])
             sprintf(
-              "<text x='%.2f' y='%.2f' font-size='%.1f' text-anchor='%s' dominant-baseline='central' fill='%s' fill-opacity='%s'%s>%s</text>",
+              "<text x='%.2f' y='%.2f' font-size='%.1f' font-family='%s'%s text-anchor='%s' dominant-baseline='central' fill='%s' fill-opacity='%s'%s>%s</text>",
               X(p$x[k]),
               Y(p$y[k]),
-              p$cex * 12,
+              cex[k] * 12,
+              family[k],
+              i.svg_font_face(font[k]),
               anchor,
               fc[1],
               fc[2],
@@ -578,6 +665,7 @@ i.svg_from_record <- function(state, wpx, hpx) {
       }
       cur_key <- key
     }
+    set_frame(p$frame)
     body <- c(body, one(p))
   }
   if (open_g) {
@@ -600,26 +688,28 @@ i.svg_from_record <- function(state, wpx, hpx) {
 #' (hover) with no JavaScript. It accepts the usual plotting parameters via
 #' `...`.
 #'
-#' Vertices, edges (all styles), arrowheads, labels, mark groups and pie shapes
-#' are rendered; `sphere`/`raster` vertex shapes are drawn as a placeholder box
-#' in this version.
+#' Vertices, edges (all styles, with their line types), arrowheads, labels
+#' (with their font family and face), mark groups, pie shapes and the legends
+#' of [scale_vertex_color()] and friends are rendered; `sphere`/`raster` vertex
+#' shapes are drawn as a placeholder box in this version. Axes, titles and
+#' frames are not included.
 #'
 #' @param graph The graph to plot.
+#' @param ... Plotting parameters passed to [plot.igraph()].
 #' @param file Optional path to write the SVG to. If `NULL` (default) the SVG
 #'   string is returned invisibly.
 #' @param width,height Size in inches (the SVG is `width*72` x `height*72` px).
 #' @param tooltips Optional vertex attribute name to use for the `<title>`
 #'   tooltips; defaults to the vertex `name` attribute (or vertex index).
-#' @param ... Further plotting parameters passed to [plot.igraph()].
 #' @return The SVG string, invisibly (also written to `file` if given).
 #' @export
 as_svg <- function(
   graph,
+  ...,
   file = NULL,
   width = 7,
   height = 7,
-  tooltips = NULL,
-  ...
+  tooltips = NULL
 ) {
   ensure_igraph(graph)
 

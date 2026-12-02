@@ -220,7 +220,9 @@ plot(
 
 On dense graphs labels collide. Set `vertex.label.repel = TRUE` to iteratively
 nudge overlapping labels apart, drawing a thin leader line from each moved label
-back to its vertex:
+back to its vertex. Every iteration compares all pairs of labels, so this is
+meant for up to a few hundred labels; on larger graphs, label fewer vertices
+(see [`label_top()`](#decluttering-with-label_top)):
 
 ```{r}
 gr <- make_full_graph(25)
@@ -401,16 +403,26 @@ plot(
 ## Scales and legends
 
 Passing a raw colour vector means igraph never learns what the colours *mean*,
-so it cannot explain them. The `scale_*()` helpers fix this: they map a data
-column to an aesthetic **and record the mapping**, so `plot()` can draw a
-matching guide automatically.
+so it cannot explain them. The scale helpers fix this: they map a data column to
+an aesthetic **and record the mapping**, so `plot()` can draw a matching guide
+automatically. There is one helper per kind of aesthetic:
 
-`scale_color()` on a discrete variable produces a categorical legend:
+| Helper                 | Use with                        | Guide                          |
+|------------------------|---------------------------------|--------------------------------|
+| `scale_vertex_color()` | `vertex.color` (and other `vertex.*` colours) | legend or colourbar |
+| `scale_edge_color()`   | `edge.color`                    | legend or colourbar            |
+| `scale_vertex_size()`  | `vertex.size`                   | size legend                    |
+| `scale_edge_width()`   | `edge.width`                    | width legend                   |
+
+A vertex scale only works with a `vertex.*` argument and an edge scale only with
+an `edge.*` argument; `plot()` tells you if they are mixed up.
+
+`scale_vertex_color()` on a discrete variable produces a categorical legend:
 
 ```{r}
 plot(
   g,
-  vertex.color = scale_color(V(g)$gender, name = "Gender"),
+  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
   vertex.size = 30
 )
 ```
@@ -420,18 +432,34 @@ On a numeric variable it produces a continuous **colourbar**:
 ```{r}
 plot(
   g,
-  vertex.color = scale_color(degree(g), name = "Degree"),
+  vertex.color = scale_vertex_color(degree(g), name = "Degree"),
   vertex.size = 30
 )
 ```
 
-`scale_size()` maps a numeric variable to a size range and draws a size legend:
+`scale_vertex_size()` maps a numeric variable to a size range and draws a size
+legend. Its `trans` argument transforms the data first, e.g. `"sqrt"` or
+`"log10"` for skewed data such as degrees in a large network; the legend then
+uses breaks that are evenly spaced on the transformed scale.
 
 ```{r}
 plot(
   g,
-  vertex.size = scale_size(degree(g), range = c(10, 35), name = "Degree"),
+  vertex.size = scale_vertex_size(degree(g), range = c(10, 35), name = "Degree"),
   vertex.color = "lightgrey"
+)
+```
+
+The edge helpers work the same way:
+
+```{r}
+E(g)$weight <- seq_len(ecount(g))
+plot(
+  g,
+  vertex.size = 25,
+  vertex.color = "lightgrey",
+  edge.color = scale_edge_color(E(g)$kind, name = "Tie"),
+  edge.width = scale_edge_width(E(g)$weight, range = c(1, 6), name = "Weight")
 )
 ```
 
@@ -442,11 +470,14 @@ combine into one guide region:
 ```{r}
 plot(
   g,
-  vertex.color = scale_color(V(g)$gender, name = "Gender"),
-  vertex.size = scale_size(degree(g), range = c(12, 34), name = "Degree"),
+  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
+  vertex.size = scale_vertex_size(degree(g), range = c(12, 34), name = "Degree"),
   legend = "bottom"
 )
 ```
+
+The guide takes its space from the current figure, so plots with legends can be
+arranged with `par(mfrow = )` or `layout()` like any other plot.
 
 ## Decluttering with `label_top()`
 
@@ -523,7 +554,9 @@ plot(
 You can register your own shape with `add_shape()`. A shape is defined by a
 *clip* function (where edges stop) and a *plot* function (how the vertex is
 drawn); `shape_noclip` and `shape_noplot` are no-op building blocks, and
-`shapes("circle")$clip` reuses an existing clipper.
+`shapes("circle")$clip` reuses an existing clipper. The plot function receives
+the coordinates and `params`, a function to look up plotting parameters; it may
+also take `v`, the vertex being drawn when vertices are drawn one at a time.
 
 ```{r}
 mytriangle <- function(coords, v = NULL, params) {
@@ -594,14 +627,14 @@ figure with the graph's name and its vertex/edge counts by default.
 
 `as_svg()` renders a graph to a standalone SVG. Beyond crisp vector output, it
 tags each vertex and edge with element IDs and a `<title>`, so the SVG has
-hover tooltips with **no JavaScript dependency**. The `tooltips` argument picks
-which vertex attribute to use for the titles (defaulting to the vertex name).
+hover tooltips with **no JavaScript dependency**. It takes the same plotting
+parameters as `plot()`, scale legends, line types and label fonts included. The
+`tooltips` argument picks which vertex attribute to use for the titles
+(defaulting to the vertex name), and `file` writes the SVG to a file.
 
 ```{r}
-svg <- as_svg(g, width = 6, height = 6, tooltips = "gender")
-# write to a file ...
 tmp <- tempfile(fileext = ".svg")
-cat(svg, file = tmp)
+svg <- as_svg(g, file = tmp, width = 6, height = 6, tooltips = "gender")
 substr(svg, 1, 60)
 ```
 
@@ -611,8 +644,19 @@ interactions. Embedded directly into this page, hovering a vertex shows its
 tooltip:
 
 ```{r results = "asis", echo = TRUE}
-cat(as_svg(g, width = 6, height = 6, tooltips = "gender", vertex.size = 30))
+cat(as_svg(
+  g,
+  vertex.size = 30,
+  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
+  width = 6,
+  height = 6,
+  tooltips = "gender"
+))
 ```
+
+`as_svg()` records what igraph draws itself. Axes and titles are left out, and
+so is anything a custom shape draws by calling base graphics directly (like the
+triangle above).
 
 ## Where to go next
 

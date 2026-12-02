@@ -430,17 +430,17 @@ test_that("scales draw matching legends and colorbars", {
   vdiffr::expect_doppelganger("scale-discrete-color", function() {
     g <- ring10()
     V(g)$grp <- rep(c("alpha", "beta"), 5)
-    plot(g, vertex.color = scale_color(V(g)$grp), vertex.size = 20)
+    plot(g, vertex.color = scale_vertex_color(V(g)$grp), vertex.size = 20)
   })
 
   vdiffr::expect_doppelganger("scale-continuous-colorbar", function() {
     g <- ring10()
-    plot(g, vertex.color = scale_color(1:10), vertex.size = 20)
+    plot(g, vertex.color = scale_vertex_color(1:10), vertex.size = 20)
   })
 
   vdiffr::expect_doppelganger("scale-size-legend", function() {
     g <- ring10()
-    plot(g, vertex.size = scale_size(1:10, range = c(5, 25)))
+    plot(g, vertex.size = scale_vertex_size(1:10, range = c(5, 25)))
   })
 
   vdiffr::expect_doppelganger("scale-color-and-size", function() {
@@ -448,8 +448,8 @@ test_that("scales draw matching legends and colorbars", {
     V(g)$grp <- rep(c("alpha", "beta"), 5)
     plot(
       g,
-      vertex.color = scale_color(V(g)$grp),
-      vertex.size = scale_size(1:10, range = c(5, 25))
+      vertex.color = scale_vertex_color(V(g)$grp),
+      vertex.size = scale_vertex_size(1:10, range = c(5, 25))
     )
   })
 
@@ -458,7 +458,7 @@ test_that("scales draw matching legends and colorbars", {
     V(g)$grp <- rep(c("alpha", "beta"), 5)
     plot(
       g,
-      vertex.color = scale_color(V(g)$grp),
+      vertex.color = scale_vertex_color(V(g)$grp),
       vertex.size = 20,
       legend = "bottom"
     )
@@ -466,7 +466,7 @@ test_that("scales draw matching legends and colorbars", {
 
   vdiffr::expect_doppelganger("scale-continuous-colorbar-top", function() {
     g <- ring10()
-    plot(g, vertex.color = scale_color(1:10), vertex.size = 20, legend = "top")
+    plot(g, vertex.color = scale_vertex_color(1:10), vertex.size = 20, legend = "top")
   })
 
   vdiffr::expect_doppelganger("scale-edge-color", function() {
@@ -474,7 +474,7 @@ test_that("scales draw matching legends and colorbars", {
     E(g)$type <- rep(c("x", "y"), length.out = ecount(g))
     plot(
       g,
-      edge.color = scale_color(E(g)$type),
+      edge.color = scale_edge_color(E(g)$type),
       edge.width = 2,
       vertex.size = 15
     )
@@ -507,7 +507,7 @@ test_that("legend = FALSE suppresses the guide", {
     V(g)$grp <- rep(c("alpha", "beta"), 5)
     plot(
       g,
-      vertex.color = scale_color(V(g)$grp),
+      vertex.color = scale_vertex_color(V(g)$grp),
       vertex.size = 20,
       legend = FALSE
     )
@@ -828,7 +828,7 @@ test_that("a legend keeps par(mfrow) and the graph's coordinates", {
   withr::local_par(mfrow = c(1, 2))
   old_mar <- par("mar")
 
-  plot(g, vertex.color = scale_color(1:5), layout = layout_in_circle(g))
+  plot(g, vertex.color = scale_vertex_color(1:5), layout = layout_in_circle(g))
   expect_identical(par("mfg"), c(1L, 1L, 1L, 2L))
   expect_identical(par("mar"), old_mar)
   # graph coordinates map into the left half of the device (the first panel)

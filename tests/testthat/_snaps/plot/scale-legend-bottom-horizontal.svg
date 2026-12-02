@@ -57,10 +57,10 @@
 <text x='327.10' y='398.08' text-anchor='middle' style='font-size: 12.00px; fill: #00008B; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>8</text>
 <text x='421.70' y='398.08' text-anchor='middle' style='font-size: 12.00px; fill: #00008B; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>9</text>
 <text x='498.23' y='339.62' text-anchor='middle' style='font-size: 12.00px; fill: #00008B; font-family: sans;' textLength='13.35px' lengthAdjust='spacingAndGlyphs'>10</text>
-<circle cx='331.54' cy='469.84' r='4.86' style='stroke-width: 0.75; fill: #E69F00;' />
-<circle cx='382.50' cy='469.84' r='4.86' style='stroke-width: 0.75; fill: #56B4E9;' />
-<text x='374.40' y='455.44' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='62.04px' lengthAdjust='spacingAndGlyphs'>vertex.color</text>
-<text x='342.34' y='473.97' style='font-size: 12.00px; font-family: sans;' textLength='29.36px' lengthAdjust='spacingAndGlyphs'>alpha</text>
-<text x='393.30' y='473.97' style='font-size: 12.00px; font-family: sans;' textLength='23.36px' lengthAdjust='spacingAndGlyphs'>beta</text>
+<text x='333.15' y='461.49' style='font-size: 12.00px; font-family: sans;' textLength='62.04px' lengthAdjust='spacingAndGlyphs'>vertex.color</text>
+<circle cx='337.47' cy='469.25' r='4.32' style='stroke-width: 0.75; fill: #E69F00;' />
+<circle cx='386.88' cy='469.25' r='4.32' style='stroke-width: 0.75; fill: #56B4E9;' />
+<text x='347.55' y='472.55' style='font-size: 9.60px; font-family: sans;' textLength='23.49px' lengthAdjust='spacingAndGlyphs'>alpha</text>
+<text x='396.96' y='472.55' style='font-size: 9.60px; font-family: sans;' textLength='18.69px' lengthAdjust='spacingAndGlyphs'>beta</text>
 </g>
 </svg>

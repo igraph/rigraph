@@ -168,3 +168,34 @@ test_that("as_svg() keeps the current device", {
   as_svg(make_ring(3))
   expect_identical(grDevices::dev.cur(), first)
 })
+
+test_that("as_svg() includes scale legends", {
+  g <- make_ring(4)
+  svg <- as_svg(
+    g,
+    vertex.color = scale_vertex_color(c("a", "b", "a", "b"), name = "Group"),
+    edge.width = scale_edge_width(1:4, name = "Weight")
+  )
+  expect_match(svg, ">Group</text>", fixed = TRUE)
+  expect_match(svg, ">Weight</text>", fixed = TRUE)
+  # legend keys: 4 vertices plus 2 legend circles
+  expect_length(gregexpr("<circle", svg, fixed = TRUE)[[1]], 6)
+})
+
+test_that("as_svg() keeps line types, fonts and per-label colours", {
+  g <- make_ring(3)
+  svg <- as_svg(
+    g,
+    edge.lty = c(1, 2, 3),
+    vertex.label.color = c("red", "green", "blue"),
+    vertex.label.font = 2,
+    vertex.label.family = "serif"
+  )
+  expect_match(svg, "stroke-dasharray='4 4'", fixed = TRUE)
+  expect_match(svg, "stroke-dasharray='1 3'", fixed = TRUE)
+  expect_match(svg, "font-weight='bold'", fixed = TRUE)
+  expect_match(svg, "font-family='serif'", fixed = TRUE)
+  for (col in c("#FF0000", "#00FF00", "#0000FF")) {
+    expect_match(svg, paste0("fill='", col, "'"), fixed = TRUE)
+  }
+})

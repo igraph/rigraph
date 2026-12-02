@@ -57,10 +57,10 @@
 <text x='246.00' y='475.94' text-anchor='middle' style='font-size: 12.00px; fill: #00008B; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>8</text>
 <text x='364.05' y='475.94' text-anchor='middle' style='font-size: 12.00px; fill: #00008B; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>9</text>
 <text x='459.55' y='402.98' text-anchor='middle' style='font-size: 12.00px; fill: #00008B; font-family: sans;' textLength='13.35px' lengthAdjust='spacingAndGlyphs'>10</text>
-<circle cx='614.68' cy='280.80' r='4.86' style='stroke-width: 0.75; fill: #E69F00;' />
-<circle cx='614.68' cy='295.20' r='4.86' style='stroke-width: 0.75; fill: #56B4E9;' />
-<text x='620.38' y='266.40' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='56.04px' lengthAdjust='spacingAndGlyphs'>edge.color</text>
-<text x='625.48' y='284.93' style='font-size: 12.00px; font-family: sans;' textLength='6.00px' lengthAdjust='spacingAndGlyphs'>x</text>
-<text x='625.48' y='299.33' style='font-size: 12.00px; font-family: sans;' textLength='6.00px' lengthAdjust='spacingAndGlyphs'>y</text>
+<text x='592.36' y='274.36' style='font-size: 12.00px; font-family: sans;' textLength='56.04px' lengthAdjust='spacingAndGlyphs'>edge.color</text>
+<circle cx='596.68' cy='282.12' r='4.32' style='stroke-width: 0.75; fill: #E69F00;' />
+<circle cx='596.68' cy='292.69' r='4.32' style='stroke-width: 0.75; fill: #56B4E9;' />
+<text x='606.76' y='285.42' style='font-size: 9.60px; font-family: sans;' textLength='4.80px' lengthAdjust='spacingAndGlyphs'>x</text>
+<text x='606.76' y='296.00' style='font-size: 9.60px; font-family: sans;' textLength='4.80px' lengthAdjust='spacingAndGlyphs'>y</text>
 </g>
 </svg>
