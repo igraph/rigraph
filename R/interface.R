@@ -611,12 +611,18 @@ edgelist_to_vertex_pairs <- function(el) {
 # to edge lists (#1827), with a warning, so that callers can migrate first.
 # `user_env` must be the environment of whoever passed the matrix,
 # so that the warning names that package and not igraph.
-edge_pairs_arg <- function(x, arg, fn, user_env = rlang::caller_env(2)) {
+edge_pairs_arg <- function(
+  x,
+  arg,
+  fn,
+  user_env = rlang::caller_env(2),
+  call = rlang::caller_env()
+) {
   if (is_legacy_edge_matrix(x)) {
     warn_legacy_edge_matrix(x, arg, fn, user_env = user_env)
     c(x)
   } else if (is.data.frame(x) || inherits(x, "matrix")) {
-    el_to_vec(x, arg = arg, fn = fn)
+    el_to_vec(x, arg = arg, fn = fn, call = call)
   } else {
     x
   }
@@ -660,11 +666,27 @@ el_to_vec <- function(
   call = rlang::caller_env()
 ) {
   if (is.data.frame(x)) {
-    if (typeof(x[[1]]) == typeof(x[[2]])) {
-      c(rbind(x[[1]], x[[2]]))
+    if (length(x) < 2) {
+      cli::cli_abort(
+        "{.arg {arg}} must have two columns when supplied as a data frame, not {length(x)}.",
+        call = call
+      )
+    }
+    from <- x[[1]]
+    to <- x[[2]]
+    # Factor codes depend on each column's levels, so match by label instead.
+    if (is.factor(from)) {
+      from <- as.character(from)
+    }
+    if (is.factor(to)) {
+      to <- as.character(to)
+    }
+    if (typeof(from) == typeof(to) || (is.numeric(from) && is.numeric(to))) {
+      to_vertex_pairs(from, to)
     } else {
       cli::cli_abort(
-        "The columns of the data.frame are of different type ({typeof(x[[1]])} and {typeof(x[[2]])}) "
+        "The columns of the data.frame are of different type ({typeof(from)} and {typeof(to)}) ",
+        call = call
       )
     }
   } else if (inherits(x, "matrix")) {
@@ -798,7 +820,7 @@ get_edge_ids <- function(
 
   ensure_igraph(graph)
 
-  vp <- el_to_vec(vp, call = rlang::caller_env())
+  vp <- el_to_vec(vp, call = rlang::current_env())
 
   with_igraph_opt(
     list(return.vs.es = FALSE),

@@ -1,3 +1,11 @@
+# edge list data frames need two columns (#1827)
+
+    Code
+      add_edges(make_empty_graph(4), data.frame(from = 1:3))
+    Condition
+      Error in `add_edges()`:
+      ! `edges` must have two columns when supplied as a data frame, not 1.
+
 # add_edges warning for legacy matrices
 
     Code
@@ -43,7 +51,7 @@
     Code
       get_edge_ids(g, el_g)
     Condition
-      Error:
+      Error in `get_edge_ids()`:
       ! Only two-column data.frames and matrices, and vectors are allowed for vp
 
 ---
@@ -51,6 +59,6 @@
     Code
       get_edge_ids(g, df)
     Condition
-      Error in `el_to_vec()`:
+      Error in `get_edge_ids()`:
       ! The columns of the data.frame are of different type (character and double)
 

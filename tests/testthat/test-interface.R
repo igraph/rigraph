@@ -55,6 +55,28 @@ test_that("add_edges accepts a two-column matrix or data frame (#1827)", {
   expect_equal(as_edgelist(g_df), mat)
 })
 
+test_that("edge list data frames match factor columns by label (#1827)", {
+  df <- data.frame(from = factor(c("a", "b")), to = factor(c("b", "c")))
+  g <- make_graph(df, directed = FALSE)
+  expect_equal(as_edgelist(g), rbind(c("a", "b"), c("b", "c")))
+
+  g <- make_graph(~ a - b - c)
+  g2 <- add_edges(g, data.frame(from = factor("a"), to = factor("c")))
+  expect_equal(as_edgelist(g2)[3, ], c("a", "c"))
+  expect_equal(get_edge_ids(g, df), 1:2)
+})
+
+test_that("edge list data frames accept integer and double columns (#1827)", {
+  g <- add_edges(make_empty_graph(4), data.frame(from = 1:3, to = c(2, 3, 4)))
+  expect_equal(as_edgelist(g), cbind(1:3, 2:4))
+})
+
+test_that("edge list data frames need two columns (#1827)", {
+  expect_snapshot(error = TRUE, {
+    add_edges(make_empty_graph(4), data.frame(from = 1:3))
+  })
+})
+
 test_that("add_edges still accepts vectors and vertex sequences", {
   g <- make_empty_graph(5)
   expect_ecount(add_edges(g, c(1, 2, 2, 3)), 2)
