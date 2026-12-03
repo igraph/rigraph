@@ -718,7 +718,7 @@ render_arg_handle <- function(entry) {
 # positional values may sit in the wrong new formals -- in
 # `set_vertex_attr(g, "x", index = i, v)`, `v` filled `vertices` where the old
 # signature gave it to `value`. Such a call is matched again, whole, against the
-# old signature: `sys.call()` with `.old_signature()` at its head, evaluated in
+# old signature: `sys.call()` with a local `.legacy_signature()` at its head, evaluated in
 # the caller's frame, so `...` forwarded by a wrapper expands there and every
 # argument becomes a fresh promise evaluated at most once (the host's own
 # promises are never forced). Each old formal the call supplied is then bound to
@@ -756,7 +756,7 @@ render_legacy_call <- function(entry) {
       ")"
     ),
     paste0(
-      "  .old_signature <- function(",
+      "  .legacy_signature <- function(",
       paste(c(old, "..."), collapse = ", "),
       ") {"
     ),
@@ -774,7 +774,7 @@ render_legacy_call <- function(entry) {
     "    ))",
     "  }",
     "  .arg_call <- base::sys.call()",
-    "  .arg_call[[1L]] <- .old_signature",
+    "  .arg_call[[1L]] <- .legacy_signature",
     "  .arg_handle <- base::eval(.arg_call, base::parent.frame())",
     "  .arg_extra <- .arg_handle$extra",
     if (entry$passthrough_dots) {

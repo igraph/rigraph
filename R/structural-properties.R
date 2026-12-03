@@ -1113,7 +1113,7 @@ degree <- function(
   # fmt: skip
   if (!base::missing(v)) {
     # Pre-3.0.0 signature: degree(graph, v, mode, loops, normalized)
-    .old_signature <- function(graph, v, mode, loops, normalized, ...) {
+    .legacy_signature <- function(graph, v, mode, loops, normalized, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(v)) base::c(vertices = "v"),
@@ -1123,7 +1123,7 @@ degree <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn degree}.")
@@ -1554,7 +1554,7 @@ distances <- function(
   # fmt: skip
   if (!base::missing(v)) {
     # Pre-3.0.0 signature: distances(graph, v, to, mode, weights, algorithm)
-    .old_signature <- function(graph, v, to, mode, weights, algorithm, ...) {
+    .legacy_signature <- function(graph, v, to, mode, weights, algorithm, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(v)) base::c(vertices = "v"),
@@ -1565,7 +1565,7 @@ distances <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn distances}.")
@@ -2064,7 +2064,7 @@ subcomponent <- function(
   # fmt: skip
   if (!base::missing(v)) {
     # Pre-3.0.0 signature: subcomponent(graph, v, mode)
-    .old_signature <- function(graph, v, mode, ...) {
+    .legacy_signature <- function(graph, v, mode, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(v)) base::c(vertex = "v"),
@@ -2072,7 +2072,7 @@ subcomponent <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn subcomponent}.")
@@ -2219,7 +2219,7 @@ induced_subgraph <- function(
   # fmt: skip
   if (!base::missing(vids)) {
     # Pre-3.0.0 signature: induced_subgraph(graph, vids, impl)
-    .old_signature <- function(graph, vids, impl, ...) {
+    .legacy_signature <- function(graph, vids, impl, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
@@ -2227,7 +2227,7 @@ induced_subgraph <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn induced_subgraph}.")
@@ -2743,7 +2743,7 @@ constraint <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: constraint(graph, nodes, weights)
-    .old_signature <- function(graph, nodes, weights, ...) {
+    .legacy_signature <- function(graph, nodes, weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(vertices = "nodes"),
@@ -2751,7 +2751,7 @@ constraint <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn constraint}.")
@@ -3037,7 +3037,7 @@ ego_size <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: ego_size(graph, order, nodes, mode, mindist)
-    .old_signature <- function(graph, order, nodes, mode, mindist, ...) {
+    .legacy_signature <- function(graph, order, nodes, mode, mindist, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(order)) base::c(order = "order"),
@@ -3047,7 +3047,7 @@ ego_size <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn ego_size}.")
@@ -3244,7 +3244,7 @@ ego <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: ego(graph, order, nodes, mode, mindist)
-    .old_signature <- function(graph, order, nodes, mode, mindist, ...) {
+    .legacy_signature <- function(graph, order, nodes, mode, mindist, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(order)) base::c(order = "order"),
@@ -3254,7 +3254,7 @@ ego <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn ego}.")
@@ -3370,7 +3370,7 @@ make_ego_graph <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: make_ego_graph(graph, order, nodes, mode, mindist)
-    .old_signature <- function(graph, order, nodes, mode, mindist, ...) {
+    .legacy_signature <- function(graph, order, nodes, mode, mindist, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(order)) base::c(order = "order"),
@@ -3380,7 +3380,7 @@ make_ego_graph <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn make_ego_graph}.")
@@ -5527,7 +5527,7 @@ knn <- function(
   # fmt: skip
   if (!base::missing(vids)) {
     # Pre-3.0.0 signature: knn(graph, vids, mode, neighbor.degree.mode, weights)
-    .old_signature <- function(graph, vids, mode, neighbor.degree.mode, weights, ...) {
+    .legacy_signature <- function(graph, vids, mode, neighbor.degree.mode, weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
@@ -5537,7 +5537,7 @@ knn <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn knn}.")
