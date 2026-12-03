@@ -505,7 +505,7 @@ centr_degree_tmax <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: centr_degree_tmax(graph, nodes, mode, loops)
-    .old_signature <- function(graph, nodes, mode, loops, ...) {
+    .legacy_signature <- function(graph, nodes, mode, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(n = "nodes"),
@@ -514,7 +514,7 @@ centr_degree_tmax <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn centr_degree_tmax}.")
@@ -749,7 +749,7 @@ centr_betw_tmax <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: centr_betw_tmax(graph, nodes, directed)
-    .old_signature <- function(graph, nodes, directed, ...) {
+    .legacy_signature <- function(graph, nodes, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(n = "nodes"),
@@ -757,7 +757,7 @@ centr_betw_tmax <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn centr_betw_tmax}.")
@@ -960,7 +960,7 @@ centr_clo_tmax <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: centr_clo_tmax(graph, nodes, mode)
-    .old_signature <- function(graph, nodes, mode, ...) {
+    .legacy_signature <- function(graph, nodes, mode, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(n = "nodes"),
@@ -968,7 +968,7 @@ centr_clo_tmax <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn centr_clo_tmax}.")
@@ -1156,7 +1156,7 @@ centr_eigen_tmax <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: centr_eigen_tmax(graph, nodes, directed, scale)
-    .old_signature <- function(graph, nodes, directed, scale, ...) {
+    .legacy_signature <- function(graph, nodes, directed, scale, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(n = "nodes"),
@@ -1165,7 +1165,7 @@ centr_eigen_tmax <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn centr_eigen_tmax}.")
