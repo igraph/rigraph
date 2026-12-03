@@ -27,15 +27,6 @@ repulsion. The default is 0.001.}
 
 \item{mass}{The mass of the vertices, used for the spring forces. The
 default is 30.}
-
-\item{spring.length}{The length of the springs, an integer number. The
-default value is zero.}
-
-\item{spring.constant}{The spring constant, the default value is one.}
-
-\item{max.sa.movement}{Real constant, it gives the maximum amount of
-movement allowed in a single step along a single axis. The default value is
-5.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

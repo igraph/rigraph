@@ -11,9 +11,9 @@ layout_with_graphopt(
   n_iter = 500,
   charge = 0.001,
   mass = 30,
-  spring.length = 0,
-  spring.constant = 1,
-  max.sa.movement = 5
+  spring_length = 0,
+  spring_constant = 1,
+  max_sa_movement = 5
 )
 }
 \arguments{
@@ -37,12 +37,12 @@ repulsion. The default is 0.001.}
 \item{mass}{The mass of the vertices, used for the spring forces. The
 default is 30.}
 
-\item{spring.length}{The length of the springs, an integer number. The
+\item{spring_length}{The length of the springs, an integer number. The
 default value is zero.}
 
-\item{spring.constant}{The spring constant, the default value is one.}
+\item{spring_constant}{The spring constant, the default value is one.}
 
-\item{max.sa.movement}{Real constant, it gives the maximum amount of
+\item{max_sa_movement}{Real constant, it gives the maximum amount of
 movement allowed in a single step along a single axis. The default value is
 5.}
 }
