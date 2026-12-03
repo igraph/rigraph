@@ -549,7 +549,7 @@
       sample_sphere_surface_impl(dim = -1, n = 5)
     Condition
       Error in `sample_sphere_surface_impl()`:
-      ! Sphere must be at least two dimensional to sample from surface. Invalid value
+      ! Sphere must be at least two-dimensional to sample from surface. Invalid value
       Source: <file>:<line>
 
 # sample_sphere_volume_impl basic
@@ -578,7 +578,7 @@
       sample_sphere_volume_impl(dim = -1, n = 5)
     Condition
       Error in `sample_sphere_volume_impl()`:
-      ! Sphere must be at least two dimensional to sample from surface. Invalid value
+      ! Sphere must be at least two-dimensional to sample from surface. Invalid value
       Source: <file>:<line>
 
 # sample_dirichlet_impl basic
