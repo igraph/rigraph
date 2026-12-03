@@ -113,8 +113,10 @@ add.edges <- function(graph, edges, ..., attr = list()) {
 #' their values for the original edges of the graph are set to `NA`.
 #'
 #' @param graph The input graph
-#' @param edges The edges to add, a vertex sequence with even number
-#'   of vertices.
+#' @param edges The edges to add. Either a two-column matrix or data frame, each
+#'   row giving the two endpoints of an edge, or a vertex sequence with an even
+#'   number of vertices, interpreted pairwise (the first and second vertices
+#'   form the first edge, the third and fourth the second edge, etc.).
 #' @param ... Additional arguments, they must be named,
 #'   and they will be added as edge attributes, for the newly added
 #'   edges. See also details below.
@@ -148,6 +150,8 @@ add_edges <- function(graph, edges, ..., attr = list()) {
   if (length(attrs) != 0 && (is.null(nam) || !all(nzchar(nam)))) {
     cli::cli_abort("All attributes must be named.")
   }
+
+  edges <- edge_pairs_arg(edges, arg = "edges", fn = "add_edges")
 
   edges.orig <- ecount(graph)
   on.exit(.Call(Rx_igraph_finalizer))
@@ -245,7 +249,8 @@ add_vertices <- function(graph, nv, ..., attr = list()) {
 #' @param edges The edges to remove, specified as an edge sequence. Typically
 #'   this is either a numeric vector containing edge IDs, or a character vector
 #'   containing the IDs or names of the source and target vertices, separated by
-#'   `|`
+#'   `|`. A two-column matrix or data frame is also accepted, each row giving the
+#'   two endpoints of an edge to remove.
 #' @return The graph, with the edges removed.
 #'
 #' @family functions for manipulating graph structure
@@ -264,6 +269,14 @@ add_vertices <- function(graph, nv, ..., attr = list()) {
 #' g <- delete_edges(g, get_edge_ids(g, c(1, 5, 4, 5)))
 #' g
 delete_edges <- function(graph, edges) {
+  ensure_igraph(graph)
+  if (is_legacy_edge_matrix(edges)) {
+    # Matrices used to be read as edge IDs here.
+    warn_legacy_edge_matrix(edges, "edges", "delete_edges")
+    edges <- c(edges)
+  } else if (is.data.frame(edges) || inherits(edges, "matrix")) {
+    edges <- get_edge_ids(graph, edges, error = TRUE)
+  }
   delete_edges_impl(
     graph = graph,
     edges = edges
@@ -593,13 +606,104 @@ get.edges <- function(graph, es) {
   ends(graph, es, names = FALSE)
 }
 
-el_to_vec <- function(x, call = rlang::caller_env()) {
+# Flatten a pair of vertex vectors into the interleaved
+# `c(from1, to1, from2, to2, ...)` form that the C layer expects.
+#
+# Used by internal callers instead of passing a matrix to `add_edges()` etc.,
+# so that they do not depend on how matrices are interpreted there.
+# Passing an n x 2 edge list directly is not enough:
+# with exactly two edges it is a 2 x 2 matrix, which is ambiguous (#1827).
+to_vertex_pairs <- function(from, to) {
+  c(rbind(from, to))
+}
+
+# Flatten an n x 2 edge list matrix into the same interleaved form.
+edgelist_to_vertex_pairs <- function(el) {
+  c(t(el))
+}
+
+# Normalize the vertex pairs passed to an edge function.
+# Data frames and n x 2 matrices are edge lists, one edge per row.
+# Other matrices kept their old column-major meaning during the transition
+# to edge lists (#1827), with a warning, so that callers can migrate first.
+# `user_env` must be the environment of whoever passed the matrix,
+# so that the warning names that package and not igraph.
+edge_pairs_arg <- function(
+  x,
+  arg,
+  fn,
+  user_env = rlang::caller_env(2),
+  call = rlang::caller_env()
+) {
+  if (is_legacy_edge_matrix(x)) {
+    warn_legacy_edge_matrix(x, arg, fn, user_env = user_env)
+    c(x)
+  } else if (is.data.frame(x) || inherits(x, "matrix")) {
+    el_to_vec(x, arg = arg, fn = fn, call = call)
+  } else {
+    x
+  }
+}
+
+is_legacy_edge_matrix <- function(x) {
+  inherits(x, "matrix") && (nrow(x) == 2 || ncol(x) != 2)
+}
+
+warn_legacy_edge_matrix <- function(
+  x,
+  arg,
+  fn,
+  user_env = rlang::caller_env(2)
+) {
+  details <- if (nrow(x) == 2 && ncol(x) == 2) {
+    "A 2 times 2 matrix is ambiguous and is read column by column for now. Pass a data frame with two columns instead."
+  } else if (nrow(x) == 2) {
+    "It is read column by column for now. Transpose the matrix with t(), or pass a data frame with two columns."
+  } else {
+    "It is read column by column for now. Pass an n times 2 matrix or a data frame with two columns."
+  }
+  lifecycle::deprecate_warn(
+    "3.0.0",
+    paste0(
+      fn,
+      "(",
+      arg,
+      " = 'should be an n times 2 matrix with one edge per row')"
+    ),
+    details = details,
+    user_env = user_env,
+    always = TRUE
+  )
+}
+
+el_to_vec <- function(
+  x,
+  arg = "vp",
+  fn = "get_edge_ids",
+  call = rlang::caller_env()
+) {
   if (is.data.frame(x)) {
-    if (typeof(x[[1]]) == typeof(x[[2]])) {
-      c(rbind(x[[1]], x[[2]]))
+    if (length(x) < 2) {
+      cli::cli_abort(
+        "{.arg {arg}} must have two columns when supplied as a data frame, not {length(x)}.",
+        call = call
+      )
+    }
+    from <- x[[1]]
+    to <- x[[2]]
+    # Factor codes depend on each column's levels, so match by label instead.
+    if (is.factor(from)) {
+      from <- as.character(from)
+    }
+    if (is.factor(to)) {
+      to <- as.character(to)
+    }
+    if (typeof(from) == typeof(to) || (is.numeric(from) && is.numeric(to))) {
+      to_vertex_pairs(from, to)
     } else {
       cli::cli_abort(
-        "The columns of the data.frame are of different type ({typeof(x[[1]])} and {typeof(x[[2]])}) "
+        "The columns of the data.frame are of different type ({typeof(from)} and {typeof(to)}) ",
+        call = call
       )
     }
   } else if (inherits(x, "matrix")) {
@@ -609,26 +713,31 @@ el_to_vec <- function(x, call = rlang::caller_env()) {
     if (nrow == 2 && ncol == 2) {
       lifecycle::deprecate_stop(
         "2.1.5",
-        "get_edge_ids(vp = 'is not allowed to be a 2 times 2 matrix')"
+        paste0(fn, "(", arg, " = 'is not allowed to be a 2 times 2 matrix')")
       )
     } else if (nrow == 2) {
       lifecycle::deprecate_stop(
         "2.1.5",
-        "get_edge_ids(vp = 'supplied as a matrix should be a n times 2 matrix, not 2 times n')",
+        paste0(
+          fn,
+          "(",
+          arg,
+          " = 'supplied as a matrix should be a n times 2 matrix, not 2 times n')"
+        ),
         details = "either transpose the matrix with t() or convert it to a data.frame with two columns."
       )
     } else if (ncol == 2) {
       c(t(x))
     } else {
       cli::cli_abort(
-        "{.args vp} was supplied as a {dimx[1]} times {dimx[2]} matrix. Only n times 2 matrices are allowed"
+        "{.args {arg}} was supplied as a {dimx[1]} times {dimx[2]} matrix. Only n times 2 matrices are allowed"
       )
     }
   } else if (is.vector(x)) {
     x
   } else {
     cli::cli_abort(
-      "Only two-column data.frames and matrices, and vectors are allowed for {.args vp}",
+      "Only two-column data.frames and matrices, and vectors are allowed for {.args {arg}}",
       call = call
     )
   }
@@ -733,7 +842,7 @@ get_edge_ids <- function(
 
   ensure_igraph(graph)
 
-  vp <- el_to_vec(vp, call = rlang::caller_env())
+  vp <- el_to_vec(vp, call = rlang::current_env())
 
   with_igraph_opt(
     list(return.vs.es = FALSE),
