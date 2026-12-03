@@ -98,6 +98,7 @@ reference:
 - contents:
   - graph_id
   - identical_graphs
+  - equal_graphs
   - is_igraph
   - is_named
   - is_weighted
