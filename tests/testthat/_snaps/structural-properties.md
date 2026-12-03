@@ -86,6 +86,22 @@
       The `normalized` argument of `laplacian_matrix()` is deprecated as of igraph 2.0.3.
       i Please use the `normalization` argument instead.
 
+# shortest_paths() returns inbound edges as an edge sequence
+
+    Code
+      print(res$inbound_edges)
+    Output
+      + 5/5 edges:
+      [1] NA->NA  1-> 2  2-> 3 NA->NA NA->NA
+
+---
+
+    Code
+      print(res$inbound_edges)
+    Output
+      -- <edge sequence> 5/5 ---------------------------------------------------------
+      [1] NA      1 -> 2  2 -> 3  NA      NA     
+
 # degree(v = ) is deprecated but still works
 
     Code
@@ -103,20 +119,4 @@
       Error in `degree()`:
       ! Argument `vertices` of `degree()` was supplied more than once.
       i It was also supplied via its legacy name `v`.
-
-# shortest_paths() returns inbound edges as an edge sequence
-
-    Code
-      print(res$inbound_edges)
-    Output
-      + 5/5 edges:
-      [1] NA->NA  1-> 2  2-> 3 NA->NA NA->NA
-
----
-
-    Code
-      print(res$inbound_edges)
-    Output
-      -- <edge sequence> 5/5 ---------------------------------------------------------
-      [1] NA      1 -> 2  2 -> 3  NA      NA     
 
