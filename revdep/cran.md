@@ -37,6 +37,9 @@ Issues with CRAN packages are summarised below.
   checking examples ... ERROR
   checking tests ... ERROR
 
+* FrF2
+  checking tests ... NOTE
+
 * ggm
   checking examples ... ERROR
 

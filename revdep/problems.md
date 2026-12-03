@@ -474,6 +474,45 @@ Run `revdepcheck::revdep_details(, "ECoL")` for more info
        Execution halted
      ```
 
+# FrF2 (2.3-5)
+
+* Email: <mailto:ulrike.groemping@bht-berlin.de>
+* GitHub mirror: <https://github.com/cran/FrF2>
+
+Run `revdepcheck::revdep_details(, "FrF2")` for more info
+
+## Newly broken
+
+*   checking tests ... NOTE
+     ```
+     ...
+     < Warning messages:
+     < 1: The `edges` argument of `add_edges()` should be an n times 2 matrix with one
+     < edge per row as of igraph 3.0.0.
+     < ℹ A 2 times 2 matrix is ambiguous and is read column by column for now. Pass a
+     <   data frame with two columns instead.
+     < ℹ The deprecated feature was likely used in the igraph package.
+     <   Please report the issue at <https://github.com/igraph/rigraph/issues>. 
+     < 2: The `edges` argument of `add_edges()` should be an n times 2 matrix with one
+     < edge per row as of igraph 3.0.0.
+     < ℹ It is read column by column for now. Transpose the matrix with t(), or pass a
+     <   data frame with two columns.
+     < ℹ The deprecated feature was likely used in the igraph package.
+     <   Please report the issue at <https://github.com/igraph/rigraph/issues>. 
+       Running ‘godolphintest.R’
+       Comparing ‘godolphintest.Rout’ to ‘godolphintest.Rout.save’ ...
+     49,55d48
+     < Warning message:
+     < The `edges` argument of `add_edges()` should be an n times 2 matrix with one
+     < edge per row as of igraph 3.0.0.
+     < ℹ It is read column by column for now. Transpose the matrix with t(), or pass a
+     <   data frame with two columns.
+     < ℹ The deprecated feature was likely used in the igraph package.
+     <   Please report the issue at <https://github.com/igraph/rigraph/issues>. 
+       Running ‘pbtest.R’
+       Comparing ‘pbtest.Rout’ to ‘pbtest.Rout.save’ ... OK
+     ```
+
 # ggm (2.5.4)
 
 * Email: <mailto:giovanni.marchetti@unifi.it>
@@ -704,7 +743,7 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
         4. └─manynet:::check_tute_functions(tute)
         5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
        
-       [ FAIL 8 | WARN 1336 | SKIP 108 | PASS 7573 ]
+       [ FAIL 8 | WARN 1337 | SKIP 107 | PASS 7574 ]
        Error:
        ! Test failures.
        Warning messages:
@@ -853,7 +892,7 @@ Run `revdepcheck::revdep_details(, "nat")` for more info
         8.       └─lifecycle:::deprecate_stop0(msg)
         9.         └─rlang::cnd_signal(...)
        
-       [ FAIL 38 | WARN 2 | SKIP 6 | PASS 585 ]
+       [ FAIL 38 | WARN 3 | SKIP 6 | PASS 585 ]
        Error:
        ! Test failures.
        Execution halted
@@ -894,8 +933,7 @@ Run `revdepcheck::revdep_details(, "nat")` for more info
 *   checking for detritus in the temp directory ... NOTE
      ```
      Found the following files/directories:
-       ‘org.chromium.Chromium.RnBV89’
-       ‘org.chromium.Chromium.chromium_chrome_Unpacker_BeginUnzipping.jUHsmg’
+       ‘org.chromium.Chromium.7TENun’
      ```
 
 # nethist (1.0.0)
@@ -1287,46 +1325,6 @@ Run `revdepcheck::revdep_details(, "SpaDES.core")` for more info
        Ran 1/1 deferred expressions
      ```
 
-# specr (1.1.0)
-
-* GitHub: <https://github.com/masurp/specr>
-* Email: <mailto:phil.masur@gmail.com>
-* GitHub mirror: <https://github.com/cran/specr>
-
-Run `revdepcheck::revdep_details(, "specr")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       
-       Models fitted based on 32 specifications
-       Number of cores used: 1 
-       
-       Descriptive summary of the specification curve:
-       
-        median  mad  min  max  q25 q75
-          0.44 0.26 0.16 0.66 0.23 0.6
-       boundary (singular) fit: see help('isSingular')
-       boundary (singular) fit: see help('isSingular')
-       [ FAIL 1 | WARN 0 | SKIP 4 | PASS 273 ]
-       
-       ══ Skipped tests (4) ═══════════════════════════════════════════════════════════
-       • On CRAN (4): 'test-infer_curve.R:136:3', 'test-infer_curve.R:224:3',
-         'test-specr.R:60:3', 'test-specr.R:174:3'
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Failure ('test-deprecated.R:44:3'): the plot functions still work ───────────
-       Expected `deprecations(p <- plot_decisiontree(results_old))` to have length 1.
-       Actual length: 2.
-       
-       [ FAIL 1 | WARN 0 | SKIP 4 | PASS 273 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
 # tidygraph (1.3.1)
 
 * GitHub: <https://github.com/thomasp85/tidygraph>
@@ -1391,7 +1389,7 @@ Run `revdepcheck::revdep_details(, "tidygraph")` for more info
        ! The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is now defunct.
        i Please use the `parent` argument instead.
        
-       [ FAIL 6 | WARN 58 | SKIP 1 | PASS 423 ]
+       [ FAIL 6 | WARN 60 | SKIP 1 | PASS 423 ]
        Error:
        ! Test failures.
        Execution halted
