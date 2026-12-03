@@ -622,3 +622,56 @@ test_that("attribute accessors keep positional selectors", {
   g2 <- set_edge_attr(g, "x", 1:2, 1)
   expect_equal(E(g2)$x, c(1, 1, NA, NA, NA))
 })
+
+test_that("querying one attribute without an index returns it for all vertices/edges", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  V(g)$x <- 1:5
+  E(g)$w <- 5:1
+
+  expect_identical(vertex_attr(g, "x"), 1:5)
+  expect_identical(vertex_attr(g, "x"), vertex_attr(g, "x", V(g)))
+  expect_identical(vertex_attr(g, "x", V(g)[2:3]), 2:3)
+  expect_null(vertex_attr(g, "nonexistent"))
+
+  expect_identical(edge_attr(g, "w"), 5:1)
+  expect_identical(edge_attr(g, "w"), edge_attr(g, "w", E(g)))
+  expect_identical(edge_attr(g, "w", E(g)[2:3]), 4:3)
+  expect_null(edge_attr(g, "nonexistent"))
+
+  empty <- make_empty_graph()
+  expect_null(vertex_attr(empty, "x"))
+  expect_null(edge_attr(empty, "w"))
+})
+
+test_that("querying one attribute without an index keeps list and factor values", {
+  g <- make_ring(3)
+  V(g)$l <- list(1, "a", NULL)
+  E(g)$f <- factor(c("x", "y", "x"))
+
+  expect_identical(vertex_attr(g, "l"), V(g)$l)
+  expect_identical(vertex_attr(g, "l"), list(1, "a", NULL))
+  expect_identical(edge_attr(g, "f"), E(g)$f)
+  expect_identical(edge_attr(g, "f"), factor(c("x", "y", "x")))
+
+  no_edges <- make_empty_graph(3)
+  E(no_edges)$w <- numeric()
+  expect_identical(edge_attr(no_edges, "w"), E(no_edges)$w)
+})
+
+test_that("querying one attribute without an index points older sequences at the graph", {
+  g <- make_ring(3)
+  V(g)$x <- 1:3
+  vs <- V(g)
+  es <- E(g)
+
+  g2 <- set_vertex_attr(g, "x", value = 4:6)
+  expect_identical(vs$x, 1:3)
+
+  vertex_attr(g2, "x")
+  expect_identical(vs$x, 4:6)
+
+  g3 <- set_vertex_attr(g2, "x", value = 7:9)
+  edge_attr(g3, "x")
+  expect_identical(vertex_attr(get_es_graph(es), "x"), 7:9)
+})

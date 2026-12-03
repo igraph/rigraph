@@ -758,11 +758,16 @@ layout_as_bipartite <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_as_bipartite} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("hgap", "vgap", "maxiter")[base::pmatch(.arg_tags, base::c("hgap", "vgap", "maxiter"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_as_bipartite()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_as_bipartite()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_as_bipartite(", base::paste(base::c("graph", "types", base::c(hgap = "hgap", vgap = "vgap", max_iter = "maxiter")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_as_bipartite(", base::paste(base::c("graph", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_as_bipartite(", base::paste(base::c("graph", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -893,11 +898,16 @@ layout_as_star <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("center", "order")[base::pmatch(.arg_tags, base::c("center", "order"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `layout_as_star()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_as_star(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_as_star(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_as_star(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1035,11 +1045,16 @@ layout_as_tree <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_as_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("root", "circular", "rootlevel", "mode", "flip.y")[base::pmatch(.arg_tags, base::c("root", "circular", "rootlevel", "mode", "flip.y"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_as_tree()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_as_tree()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_as_tree(", base::paste(base::c("graph", base::c(root = "root", circular = "circular", rootlevel = "rootlevel", mode = "mode", flip_y = "flip.y")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_as_tree(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_as_tree(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1240,15 +1255,19 @@ layout_nicely <- function(graph, dim = 2, ...) {
 
   if (all(c("x", "y") %in% vertex_attr_names(graph))) {
     if ("z" %in% vertex_attr_names(graph)) {
-      cbind(V(graph)$x, V(graph)$y, V(graph)$z)
+      cbind(
+        vertex_attr(graph, "x"),
+        vertex_attr(graph, "y"),
+        vertex_attr(graph, "z")
+      )
     } else {
-      cbind(V(graph)$x, V(graph)$y)
+      cbind(vertex_attr(graph, "x"), vertex_attr(graph, "y"))
     }
   } else {
     args <- list(...)
     if (!("weights" %in% names(args)) || is.null(args$weights)) {
       if ("weight" %in% edge_attr_names(graph)) {
-        weights <- E(graph)$weight
+        weights <- edge_attr(graph, "weight")
         if (any(weights <= 0, na.rm = TRUE)) {
           cli::cli_warn(
             "Non-positive edge weight found, ignoring all weights during graph layout."
@@ -1357,11 +1376,16 @@ layout_on_grid <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("width", "height", "dim")[base::pmatch(.arg_tags, base::c("width", "height", "dim"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `layout_on_grid()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_on_grid(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_on_grid(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_on_grid(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1496,11 +1520,16 @@ layout_randomly <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("dim")[base::pmatch(.arg_tags, base::c("dim"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `layout_randomly()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_randomly(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_randomly(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_randomly(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1717,11 +1746,16 @@ layout_with_dh <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_dh} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "maxiter", "fineiter", "cool.fact", "weight.node.dist", "weight.border", "weight.edge.lengths", "weight.edge.crossings", "weight.node.edge.dist")[base::pmatch(.arg_tags, base::c("coords", "maxiter", "fineiter", "cool.fact", "weight.node.dist", "weight.border", "weight.edge.lengths", "weight.edge.crossings", "weight.node.edge.dist"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_dh()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_dh()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_dh(", base::paste(base::c("graph", base::c(coords = "coords", n_iter = "maxiter", n_fine_iter = "fineiter", cool_fact = "cool.fact", weight_node_dist = "weight.node.dist", weight_border = "weight.border", weight_edge_lengths = "weight.edge.lengths", weight_edge_crossings = "weight.edge.crossings", weight_node_edge_dist = "weight.node.edge.dist")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_dh(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_dh(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1934,11 +1968,16 @@ layout_with_fr <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_fr} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "dim", "niter", "start.temp", "grid", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "coolexp", "maxdelta", "area", "repulserad", "maxiter")[base::pmatch(.arg_tags, base::c("coords", "dim", "niter", "start.temp", "grid", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "coolexp", "maxdelta", "area", "repulserad", "maxiter"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_fr()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_fr()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_fr(", base::paste(base::c("graph", base::c(coords = "coords", dim = "dim", n_iter = "niter", start_temp = "start.temp", grid = "grid", weights = "weights", minx = "minx", maxx = "maxx", miny = "miny", maxy = "maxy", minz = "minz", maxz = "maxz", coolexp = "coolexp", maxdelta = "maxdelta", area = "area", repulserad = "repulserad", n_iter = "maxiter")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_fr(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_fr(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1961,7 +2000,7 @@ layout_with_fr <- function(
   grid <- switch(grid, "grid" = 0L, "nogrid" = 1L, "auto" = 2L)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2144,11 +2183,16 @@ layout_with_gem <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_gem} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "maxiter", "temp.max", "temp.min", "temp.init")[base::pmatch(.arg_tags, base::c("coords", "maxiter", "temp.max", "temp.min", "temp.init"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_gem()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_gem()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_gem(", base::paste(base::c("graph", base::c(coords = "coords", max_iter = "maxiter", temp_max = "temp.max", temp_min = "temp.min", temp_init = "temp.init")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_gem(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_gem(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2286,11 +2330,16 @@ layout_with_graphopt <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_graphopt} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("start", "niter", "charge", "mass", "spring.length", "spring.constant", "max.sa.movement")[base::pmatch(.arg_tags, base::c("start", "niter", "charge", "mass", "spring.length", "spring.constant", "max.sa.movement"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_graphopt()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_graphopt()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_graphopt(", base::paste(base::c("graph", base::c(start = "start", n_iter = "niter", charge = "charge", mass = "mass", spring_length = "spring.length", spring_constant = "spring.constant", max_sa_movement = "max.sa.movement")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_graphopt(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_graphopt(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2474,11 +2523,16 @@ layout_with_kk <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_kk} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("coords", "dim", "maxiter", "epsilon", "kkconst", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "niter", "sigma", "initemp", "coolexp", "start")[base::pmatch(.arg_tags, base::c("coords", "dim", "maxiter", "epsilon", "kkconst", "weights", "minx", "maxx", "miny", "maxy", "minz", "maxz", "niter", "sigma", "initemp", "coolexp", "start"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_kk()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_kk()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_kk(", base::paste(base::c("graph", base::c(coords = "coords", dim = "dim", max_iter = "maxiter", epsilon = "epsilon", kkconst = "kkconst", weights = "weights", minx = "minx", maxx = "maxx", miny = "miny", maxy = "maxy", minz = "minz", maxz = "maxz", niter = "niter", sigma = "sigma", initemp = "initemp", coolexp = "coolexp", start = "start")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_kk(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_kk(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2517,7 +2571,7 @@ layout_with_kk <- function(
   epsilon <- as.numeric(epsilon)
   kkconst <- as.numeric(kkconst)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2701,11 +2755,16 @@ layout_with_lgl <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_lgl} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("maxiter", "maxdelta", "area", "coolexp", "repulserad", "cellsize", "root")[base::pmatch(.arg_tags, base::c("maxiter", "maxdelta", "area", "coolexp", "repulserad", "cellsize", "root"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_lgl()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_lgl()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_lgl(", base::paste(base::c("graph", base::c(max_iter = "maxiter", maxdelta = "maxdelta", area = "area", coolexp = "coolexp", repulserad = "repulserad", cellsize = "cellsize", root = "root")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_lgl(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_lgl(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3098,11 +3157,16 @@ layout_with_sugiyama <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_sugiyama} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("layers", "hgap", "vgap", "maxiter", "weights", "attributes")[base::pmatch(.arg_tags, base::c("layers", "hgap", "vgap", "maxiter", "weights", "attributes"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_sugiyama()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_sugiyama()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_sugiyama(", base::paste(base::c("graph", base::c(layers = "layers", hgap = "hgap", vgap = "vgap", max_iter = "maxiter", weights = "weights", attributes = "attributes")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_sugiyama(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_sugiyama(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3154,34 +3218,55 @@ layout_with_sugiyama <- function(
   if (attributes == "default" || attributes == "all") {
     if ("size" %in% vertex_attr_names(graph)) {
       V(res$extd_graph)$size <- 0
-      V(res$extd_graph)$size[!V(res$extd_graph)$dummy] <- V(graph)$size
+      V(res$extd_graph)$size[!V(res$extd_graph)$dummy] <- vertex_attr(
+        graph,
+        "size"
+      )
     }
     if ("size2" %in% vertex_attr_names(graph)) {
       V(res$extd_graph)$size2 <- 0
-      V(res$extd_graph)$size2[!V(res$extd_graph)$dummy] <- V(graph)$size2
+      V(res$extd_graph)$size2[!V(res$extd_graph)$dummy] <- vertex_attr(
+        graph,
+        "size2"
+      )
     }
     if ("shape" %in% vertex_attr_names(graph)) {
       V(res$extd_graph)$shape <- "none"
-      V(res$extd_graph)$shape[!V(res$extd_graph)$dummy] <- V(graph)$shape
+      V(res$extd_graph)$shape[!V(res$extd_graph)$dummy] <- vertex_attr(
+        graph,
+        "shape"
+      )
     }
     if ("label" %in% vertex_attr_names(graph)) {
       V(res$extd_graph)$label <- ""
-      V(res$extd_graph)$label[!V(res$extd_graph)$dummy] <- V(graph)$label
+      V(res$extd_graph)$label[!V(res$extd_graph)$dummy] <- vertex_attr(
+        graph,
+        "label"
+      )
     }
     if ("color" %in% vertex_attr_names(graph)) {
-      V(res$extd_graph)$color <- head(V(graph)$color, 1)
-      V(res$extd_graph)$color[!V(res$extd_graph)$dummy] <- V(graph)$color
+      V(res$extd_graph)$color <- head(vertex_attr(graph, "color"), 1)
+      V(res$extd_graph)$color[!V(res$extd_graph)$dummy] <- vertex_attr(
+        graph,
+        "color"
+      )
     }
     eetar <- as_edgelist(res$extd_graph, names = FALSE)[, 2]
     E(res$extd_graph)$arrow.mode <- 0
     if ("arrow.mode" %in% edge_attr_names(graph)) {
-      E(res$extd_graph)$arrow.mode[eetar <= vc] <- E(graph)$arrow.mode
+      E(res$extd_graph)$arrow.mode[eetar <= vc] <- edge_attr(
+        graph,
+        "arrow.mode"
+      )
     } else {
       E(res$extd_graph)$arrow.mode[eetar <= vc] <- is_directed(graph) * 2
     }
     if ("arrow.size" %in% edge_attr_names(graph)) {
       E(res$extd_graph)$arrow.size <- 0
-      E(res$extd_graph)$arrow.size[eetar <= vc] <- E(graph)$arrow.size
+      E(res$extd_graph)$arrow.size[eetar <= vc] <- edge_attr(
+        graph,
+        "arrow.size"
+      )
     }
   }
 
@@ -3309,11 +3394,16 @@ merge_coords <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn merge_coords} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("method")[base::pmatch(.arg_tags, base::c("method"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `merge_coords()` with positional or abbreviated arguments"),
+        what = base::I("Calling `merge_coords()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  merge_coords(", base::paste(base::c("graphs", "layouts", base::c(algorithm = "method")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  merge_coords(", base::paste(base::c("graphs", "layouts", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    merge_coords(", base::paste(base::c("graphs", "layouts", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3401,11 +3491,16 @@ norm_coords <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("xmin", "xmax", "ymin", "ymax", "zmin", "zmax")[base::pmatch(.arg_tags, base::c("xmin", "xmax", "ymin", "ymax", "zmin", "zmax"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `norm_coords()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  norm_coords(", base::paste(base::c("layout", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  norm_coords(", base::paste(base::c("layout", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    norm_coords(", base::paste(base::c("layout", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3737,11 +3832,16 @@ layout_with_drl <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn layout_with_drl} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("use.seed", "seed", "options", "weights", "dim")[base::pmatch(.arg_tags, base::c("use.seed", "seed", "options", "weights", "dim"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `layout_with_drl()` with positional or abbreviated arguments"),
+        what = base::I("Calling `layout_with_drl()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  layout_with_drl(", base::paste(base::c("graph", base::c(use_seed = "use.seed", seed = "seed", options = "options", weights = "weights", dim = "dim")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  layout_with_drl(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    layout_with_drl(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3766,7 +3866,7 @@ layout_with_drl <- function(
   options <- modify_list(drl_defaults$default, options)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !anyNA(weights)) {
     weights <- as.numeric(weights)
