@@ -1783,9 +1783,20 @@ test_that("sample_grg(nodes = ) is deprecated but still works", {
 test_that("sample_grg() rejects `n` supplied both directly and as `nodes`", {
   rlang::local_options(lifecycle_verbosity = "warning")
   expect_snapshot(
-    sample_grg(10, radius = 1, nodes = 10),
+    sample_grg(n = 10, radius = 1, nodes = 10),
     error = TRUE
   )
+})
+
+test_that("sample_grg(nodes = ) keeps the old order for positional values", {
+  # A call naming `nodes` was written against the old signature
+  # sample_grg(nodes, radius, torus, coords): a positional value fills the
+  # next old slot, not `n`.
+  igraph_local_seed(1)
+  expected <- sample_grg(10, 0.5, torus = TRUE)
+  igraph_local_seed(1)
+  lifecycle::expect_deprecated(g <- sample_grg(nodes = 10, 0.5, TRUE))
+  expect_identical_graphs(g, expected)
 })
 
 test_that("sample_pref(nodes = ) and sample_forestfire(nodes = ) are deprecated but still work", {

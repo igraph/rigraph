@@ -108,7 +108,7 @@
 # sample_grg() rejects `n` supplied both directly and as `nodes`
 
     Code
-      sample_grg(10, radius = 1, nodes = 10)
+      sample_grg(n = 10, radius = 1, nodes = 10)
     Condition
       Error in `sample_grg()`:
       ! Argument `n` of `sample_grg()` was supplied more than once.

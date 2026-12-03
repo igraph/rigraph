@@ -207,3 +207,75 @@ test_that("non-constant defaults are rejected, with no escape hatch", {
     "not supported"
   )
 })
+
+test_that("head renames are derived from the deprecated formals", {
+  gen <- local_generator()
+  norm <- gen$normalise_migration(
+    "fn_hr",
+    list(
+      old = function(graph, index, value) {},
+      new = function(
+        graph,
+        vertices = NULL,
+        value,
+        ...,
+        index = deprecated()
+      ) {}
+    )
+  )
+  expect_identical(norm$head_renames, c(index = "vertices"))
+  expect_identical(
+    norm$old_to_new,
+    c(graph = "graph", index = "vertices", value = "value")
+  )
+
+  # A head slot renamed without a deprecated formal is no head rename: the old
+  # name could not be passed any more, so there is nothing to re-match.
+  norm <- gen$normalise_migration(
+    "fn_hr",
+    list(
+      old = function(graph, index, value) {},
+      new = function(graph, vertices = NULL, value, ...) {}
+    )
+  )
+  expect_length(norm$head_renames, 0L)
+})
+
+test_that("a migration without `...` must be a head rename", {
+  gen <- local_generator()
+  norm <- gen$normalise_migration(
+    "fn_nd",
+    list(
+      old = function(graph, index, value) {},
+      new = function(graph, vertices = NULL, value, index = deprecated()) {}
+    )
+  )
+  expect_false(norm$has_dots)
+  expect_identical(norm$head, c("graph", "vertices", "value"))
+  expect_identical(norm$tail, "index")
+
+  expect_error(
+    gen$normalise_migration(
+      "fn_nd",
+      list(old = function(graph, x) {}, new = function(graph, x) {})
+    ),
+    "must rename a head argument"
+  )
+  expect_error(
+    gen$normalise_migration(
+      "fn_nd",
+      list(
+        old = function(graph, index, value, extra) {},
+        new = function(graph, vertices = NULL, value, index = deprecated()) {}
+      )
+    ),
+    "must not be longer than its head"
+  )
+  expect_error(
+    gen$normalise_migration(
+      "fn_nd",
+      list(old = function(graph, ...) {}, new = function(graph, ...) {})
+    ),
+    "must not contain `...`"
+  )
+})
