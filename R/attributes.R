@@ -533,7 +533,7 @@ vertex_attr <- function(graph, name, vertices = NULL, index = deprecated()) {
   # fmt: skip
   if (!base::missing(index)) {
     # Pre-3.0.0 signature: vertex_attr<-(graph, name, index, value)
-    .old_signature <- function(graph, name, index, value, ...) {
+    .legacy_signature <- function(graph, name, index, value, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(name)) base::c(name = "name"),
@@ -542,7 +542,7 @@ vertex_attr <- function(graph, name, vertices = NULL, index = deprecated()) {
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn vertex_attr<-}.")
@@ -604,7 +604,7 @@ set_vertex_attr <- function(
   # fmt: skip
   if (!base::missing(index)) {
     # Pre-3.0.0 signature: set_vertex_attr(graph, name, index, value)
-    .old_signature <- function(graph, name, index, value, ...) {
+    .legacy_signature <- function(graph, name, index, value, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(name)) base::c(name = "name"),
@@ -613,7 +613,7 @@ set_vertex_attr <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn set_vertex_attr}.")
@@ -978,7 +978,7 @@ edge_attr <- function(graph, name, edges = NULL, index = deprecated()) {
   # fmt: skip
   if (!base::missing(index)) {
     # Pre-3.0.0 signature: edge_attr<-(graph, name, index, value)
-    .old_signature <- function(graph, name, index, value, ...) {
+    .legacy_signature <- function(graph, name, index, value, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(name)) base::c(name = "name"),
@@ -987,7 +987,7 @@ edge_attr <- function(graph, name, edges = NULL, index = deprecated()) {
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_attr<-}.")
@@ -1048,7 +1048,7 @@ set_edge_attr <- function(
   # fmt: skip
   if (!base::missing(index)) {
     # Pre-3.0.0 signature: set_edge_attr(graph, name, index, value)
-    .old_signature <- function(graph, name, index, value, ...) {
+    .legacy_signature <- function(graph, name, index, value, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(name)) base::c(name = "name"),
@@ -1057,7 +1057,7 @@ set_edge_attr <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn set_edge_attr}.")
