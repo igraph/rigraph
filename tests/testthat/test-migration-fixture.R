@@ -224,6 +224,10 @@ test_that("empty argument slot messages", {
   expect_snapshot_igraph(migration_fixture("g", 5, , "in", TRUE))
   expect_snapshot_igraph(migration_fixture("g", 5, , , TRUE))
   expect_snapshot_igraph(migration_fixture("g", 5, kind = , 1:3))
+  # An empty named slot is filled by a later positional value, so that value is
+  # shown as positional, not under the empty tag.
+  expect_snapshot_igraph(migration_fixture("g", 5, weight = , 1:3))
+  expect_snapshot_igraph(migration_fixture("g", 5, kind = , "in", weight = 1))
 })
 
 test_that("a slot past the last recoverable one is surplus, empty or not", {
@@ -335,6 +339,27 @@ test_that("recovery deprecation messages", {
   expect_snapshot_igraph(migration_fixture("g", 5, weig = 1))
   # mixed: a positional value and a named abbreviation in the same call
   expect_snapshot_igraph(migration_fixture("g", 5, 1:3, dir = TRUE))
+  # named before positional: the positional value fills the first free slot
+  expect_snapshot_igraph(migration_fixture("g", 5, "in", weight = 1:3))
+  # several named and a positional one, shown in the old signature's order
+  expect_snapshot_igraph(migration_fixture(
+    "g",
+    5,
+    dir = TRUE,
+    kind = "in",
+    1:3
+  ))
+  # `directed` is bound by the host function, so only the legacy rest is shown
+  expect_snapshot_igraph(migration_fixture(
+    "g",
+    5,
+    1:3,
+    kin = "in",
+    directed = TRUE
+  ))
+  # tags survive being forwarded through another function's dots
+  wrapper <- function(...) migration_fixture("g", 5, ...)
+  expect_snapshot_igraph(wrapper(kin = "in"))
 })
 
 test_that("error message snapshots", {
@@ -597,11 +622,11 @@ test_that("unasserted lifecycle deprecations are errors in tests when opted in",
 
   if (Sys.getenv("IGRAPH_LIFECYCLE_ERRORS") == "true") {
     expect_identical(getOption("lifecycle_verbosity"), "error")
-    expect_error(indirect(), "positional or abbreviated")
+    expect_error(indirect(), "positional, abbreviated or renamed")
   } else {
     # Vanilla testthat edition 3: deprecations signal as plain warnings.
     expect_identical(getOption("lifecycle_verbosity"), "warning")
-    expect_warning(indirect(), "positional or abbreviated")
+    expect_warning(indirect(), "positional, abbreviated or renamed")
   }
 
   # Asserted deprecations work in both modes: expect_deprecated() pins the
