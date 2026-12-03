@@ -147,11 +147,16 @@ embed_adjacency_matrix <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "which", "scaled", "cvec", "options")[base::pmatch(.arg_tags, base::c("weights", "which", "scaled", "cvec", "options"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `embed_adjacency_matrix()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  embed_adjacency_matrix(", base::paste(base::c("graph", "no", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  embed_adjacency_matrix(", base::paste(base::c("graph", "no", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    embed_adjacency_matrix(", base::paste(base::c("graph", "no", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -375,11 +380,16 @@ embed_laplacian_matrix <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "which", "type", "scaled", "options")[base::pmatch(.arg_tags, base::c("weights", "which", "type", "scaled", "options"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `embed_laplacian_matrix()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  embed_laplacian_matrix(", base::paste(base::c("graph", "no", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  embed_laplacian_matrix(", base::paste(base::c("graph", "no", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    embed_laplacian_matrix(", base::paste(base::c("graph", "no", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -464,11 +474,16 @@ sample_sphere_surface <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("radius", "positive")[base::pmatch(.arg_tags, base::c("radius", "positive"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_sphere_surface()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_sphere_surface(", base::paste(base::c("dim", "n", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_sphere_surface(", base::paste(base::c("dim", "n", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_sphere_surface(", base::paste(base::c("dim", "n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -546,11 +561,16 @@ sample_sphere_volume <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("radius", "positive")[base::pmatch(.arg_tags, base::c("radius", "positive"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_sphere_volume()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_sphere_volume(", base::paste(base::c("dim", "n", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_sphere_volume(", base::paste(base::c("dim", "n", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_sphere_volume(", base::paste(base::c("dim", "n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
