@@ -104,3 +104,19 @@
       ! Argument `vertices` of `degree()` was supplied more than once.
       i It was also supplied via its legacy name `v`.
 
+# shortest_paths() returns inbound edges as an edge sequence
+
+    Code
+      print(res$inbound_edges)
+    Output
+      + 5/5 edges:
+      [1] NA->NA  1-> 2  2-> 3 NA->NA NA->NA
+
+---
+
+    Code
+      print(res$inbound_edges)
+    Output
+      -- <edge sequence> 5/5 ---------------------------------------------------------
+      [1] NA      1 -> 2  2 -> 3  NA      NA     
+
