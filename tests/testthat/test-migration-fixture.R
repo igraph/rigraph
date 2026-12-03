@@ -707,6 +707,7 @@ test_that("a re-matched call reports what the old signature cannot take", {
   rlang::local_options(lifecycle_verbosity = "quiet")
   expect_snapshot(error = TRUE, {
     migration_fixture_rename("g", from = 1, vertices = 2)
+    migration_fixture_rename("g", from = 1, 2, "in", type = "out")
     migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
     migration_fixture_rename("g", from = 1, bogus = 3)
   })

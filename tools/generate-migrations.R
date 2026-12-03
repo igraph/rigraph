@@ -769,11 +769,15 @@ render_legacy_call <- function(entry) {
     "  .arg_recovered <- .arg_handle$recovered",
     "  .arg_names <- base::names(.arg_recovered)",
     "  .arg_conflict <- base::intersect(.arg_names, .arg_explicit)",
+    "  if (base::length(.arg_conflict) > 0L) {",
+    "    .arg_conflict <- .arg_conflict[[1L]]",
+    "    .arg_via <- .arg_recovered[[.arg_conflict]]",
     paste0(
-      "  if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c(\"Argument {.arg {(.arg_conflict)}} of {.fn ",
+      "    cli::cli_abort(base::c(\"Argument {.arg {(.arg_conflict)}} of {.fn ",
       fn,
-      "} was supplied more than once.\", i = \"Pass it exactly once, by its new name {.arg {(.arg_conflict)}}.\"))"
+      "} was supplied more than once.\", i = if (base::is.element(.arg_via, base::names(.arg_call))) \"It was also supplied via its legacy name {.arg {(.arg_via)}}.\" else \"It was also passed by position, as {.arg {(.arg_via)}} of the old signature.\"))"
     ),
+    "  }",
     "  for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call(\"[[\", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))",
     paste0(
       "  if (!base::missing(",

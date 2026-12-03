@@ -696,7 +696,13 @@
     Condition
       Error in `migration_fixture_rename()`:
       ! Argument `vertices` of `migration_fixture_rename()` was supplied more than once.
-      i Pass it exactly once, by its new name `vertices`.
+      i It was also supplied via its legacy name `from`.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", type = "out")
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `type` of `migration_fixture_rename()` was supplied more than once.
+      i It was also passed by position, as `kind` of the old signature.
     Code
       migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
     Condition

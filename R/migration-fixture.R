@@ -244,7 +244,11 @@ migration_fixture_rename <- function(
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
     .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
-    if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_rename} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_rename} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
     for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
     if (!base::missing(from)) lifecycle::deprecate_soft("3.0.0", "migration_fixture_rename(from = )", "migration_fixture_rename(vertices = )")
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("kind", "directed"))]
@@ -343,7 +347,11 @@ migration_fixture_rename_nodots <- function(
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
     .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
-    if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_rename_nodots} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_rename_nodots} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
     for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
     if (!base::missing(index)) lifecycle::deprecate_soft("3.0.0", "migration_fixture_rename_nodots(index = )", "migration_fixture_rename_nodots(vertices = )")
   }
@@ -383,7 +391,11 @@ migration_fixture_rename_nodots <- function(
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
     .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
-    if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_rename<-} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_rename<-} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
     for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
     if (!base::missing(index)) lifecycle::deprecate_soft("3.0.0", "`migration_fixture_rename<-`(index = )", "`migration_fixture_rename<-`(vertices = )")
   }
