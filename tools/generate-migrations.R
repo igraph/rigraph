@@ -377,6 +377,29 @@ normalise_migration <- function(fn, entry) {
     entry$old
   )
 
+  # A function that passes its `...` on keeps it: no recovery out of `...`, so
+  # only head renames, and the old signature must not reach past the head.
+  entry$passthrough_dots <- isTRUE(entry$passthrough_dots)
+  if (entry$passthrough_dots) {
+    if (!entry$has_dots) {
+      stop(
+        "Migration `",
+        fn,
+        "`: `passthrough_dots` needs `...` in `new`.",
+        call. = FALSE
+      )
+    }
+    if (length(entry$recover_old) || length(entry$head_renames) == 0L) {
+      stop(
+        "Migration `",
+        fn,
+        "`: with `passthrough_dots`, the migration may only rename head ",
+        "arguments, and `old` must not be longer than the head.",
+        call. = FALSE
+      )
+    }
+  }
+
   if (!entry$has_dots) {
     if (length(entry$recover_old)) {
       stop(
@@ -672,7 +695,7 @@ render_vector <- function(items) {
 # globals.
 render_arg_handle <- function(entry) {
   legacy <- render_legacy_call(entry)
-  if (!entry$has_dots) {
+  if (!entry$has_dots || entry$passthrough_dots) {
     return(c("# fmt: skip", legacy, "}"))
   }
   dots <- render_dots(entry)
@@ -749,11 +772,15 @@ render_legacy_call <- function(entry) {
     "  .arg_call[[1L]] <- .old_signature",
     "  .arg_handle <- base::eval(.arg_call, base::parent.frame())",
     "  .arg_extra <- .arg_handle$extra",
-    paste0(
-      "  if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort(\"Too many arguments passed to {.fn ",
-      fn,
-      "}.\")"
-    ),
+    if (entry$passthrough_dots) {
+      "  if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep(\"\", .arg_handle$n_extra)"
+    } else {
+      paste0(
+        "  if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort(\"Too many arguments passed to {.fn ",
+        fn,
+        "}.\")"
+      )
+    },
     paste0(
       "  .arg_explicit <- ",
       render_vector(quote_items(entry$new_args)),
@@ -761,11 +788,27 @@ render_legacy_call <- function(entry) {
       render_vector(quote_items(entry$new_args)),
       ", duplicates.ok = TRUE)]"
     ),
-    paste0(
-      "  if (base::anyNA(.arg_explicit)) cli::cli_abort(\"Unexpected argument passed to {.fn ",
-      fn,
-      "}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.\")"
-    ),
+    if (entry$passthrough_dots) {
+      # What the old signature left in its `...` is what the function passes
+      # on. The host's own `...` holds the same values only if as many landed
+      # there; a long positional call can shift one more in or out.
+      c(
+        paste0(
+          "  if (base::sum(base::is.na(.arg_explicit)) != ...length()) cli::cli_abort(base::c(\"Can't match this call to the pre-",
+          entry$when,
+          " signature of {.fn ",
+          fn,
+          "}.\", i = \"Name its arguments.\"))"
+        ),
+        "  .arg_explicit <- .arg_explicit[!base::is.na(.arg_explicit)]"
+      )
+    } else {
+      paste0(
+        "  if (base::anyNA(.arg_explicit)) cli::cli_abort(\"Unexpected argument passed to {.fn ",
+        fn,
+        "}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.\")"
+      )
+    },
     "  .arg_recovered <- .arg_handle$recovered",
     "  .arg_names <- base::names(.arg_recovered)",
     "  .arg_conflict <- base::intersect(.arg_names, .arg_explicit)",

@@ -715,3 +715,12 @@
       Error in `migration_fixture_rename()`:
       ! Unexpected argument passed to `migration_fixture_rename()`: `bogus`.
 
+# a passed-on `...` that would shift is reported
+
+    Code
+      migration_fixture_passthrough(1, from = 2, 3, 4)
+    Condition
+      Error in `migration_fixture_passthrough()`:
+      ! Can't match this call to the pre-3.0.0 signature of `migration_fixture_passthrough()`.
+      i Name its arguments.
+

@@ -732,3 +732,24 @@ test_that("a replacement function keeps the old order too", {
   )
   expect_equal(x$a, list(vertices = 2, value = 9))
 })
+
+test_that("a function that passes `...` on keeps it next to an old head name", {
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_passthrough(1, from = 2, 3, extra = 4)
+  )
+  expect_equal(res, list(x = 1, vertices = 2, to = 3, dots = list(extra = 4)))
+
+  # Without an old head name, `...` is left alone entirely.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_passthrough(1, 2, 3, 4, extra = 5))
+  expect_equal(res$dots, list(4, extra = 5))
+})
+
+test_that("a passed-on `...` that would shift is reported", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  # The old signature gives `4` to `...`; base R has already bound it to `to`.
+  expect_snapshot(
+    migration_fixture_passthrough(1, from = 2, 3, 4),
+    error = TRUE
+  )
+})

@@ -408,3 +408,49 @@ migration_fixture_rename_nodots <- function(
   graph[[name]] <- list(vertices = vertices, value = value)
   graph
 }
+
+# `migration_fixture_passthrough()`: pre-3.0.0 signature f(x, from, to, ...),
+# now f(x, vertices, to, ...) with `from` renamed to `vertices` and `...`
+# passed on.
+#' @noRd
+migration_fixture_passthrough <- function(
+  x,
+  vertices = NULL,
+  to = NULL,
+  ...,
+  from = deprecated()
+) {
+  # BEGIN GENERATED ARG_HANDLE: migration_fixture_passthrough, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(from)) {
+    # Pre-3.0.0 signature: migration_fixture_passthrough(x, from, to)
+    .old_signature <- function(x, from, to, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(x)) base::c(x = "x"),
+        if (!base::missing(from)) base::c(vertices = "from"),
+        if (!base::missing(to)) base::c(to = "to")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)
+    .arg_explicit <- base::c("x", "vertices", "to", "from")[base::pmatch(.arg_extra, base::c("x", "vertices", "to", "from"), duplicates.ok = TRUE)]
+    if (base::sum(base::is.na(.arg_explicit)) != ...length()) cli::cli_abort(base::c("Can't match this call to the pre-3.0.0 signature of {.fn migration_fixture_passthrough}.", i = "Name its arguments."))
+    .arg_explicit <- .arg_explicit[!base::is.na(.arg_explicit)]
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn migration_fixture_passthrough} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(from)) lifecycle::deprecate_soft("3.0.0", "migration_fixture_passthrough(from = )", "migration_fixture_passthrough(vertices = )")
+  }
+  # END GENERATED ARG_HANDLE
+
+  list(x = x, vertices = vertices, to = to, dots = list(...))
+}
