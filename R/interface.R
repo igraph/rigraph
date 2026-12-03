@@ -375,7 +375,42 @@ neighbors <- function(
 ) {
   # BEGIN GENERATED ARG_HANDLE: neighbors, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(v)) {
+    # Pre-3.0.0 signature: neighbors(graph, v, mode)
+    .old_signature <- function(graph, v, mode, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(v)) base::c(vertex = "v"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn neighbors}.")
+    .arg_explicit <- base::c("graph", "vertex", "mode", "v")[base::pmatch(.arg_extra, base::c("graph", "vertex", "mode", "v"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn neighbors}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn neighbors} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(v)) lifecycle::deprecate_soft("3.0.0", "neighbors(v = )", "neighbors(vertex = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `neighbors()` with positional, abbreviated or renamed arguments"),
+        details = base::c(i = base::paste0("Use instead:    neighbors(", base::paste(base::c("graph", "vertex", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: neighbors(graph, v, mode)
     .old_signature <- function(mode, ...) {
       if (...length() > 0L) {
@@ -412,21 +447,6 @@ neighbors <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(v)) {
-    if (!missing(vertex)) {
-      cli::cli_abort(c(
-        "Argument {.arg vertex} of {.fn neighbors} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg v}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "neighbors(v = )",
-      "neighbors(vertex = )"
-    )
-    vertex <- v
-  }
 
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
@@ -468,7 +488,42 @@ incident <- function(
 ) {
   # BEGIN GENERATED ARG_HANDLE: incident, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(v)) {
+    # Pre-3.0.0 signature: incident(graph, v, mode)
+    .old_signature <- function(graph, v, mode, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(v)) base::c(vertex = "v"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn incident}.")
+    .arg_explicit <- base::c("graph", "vertex", "mode", "v")[base::pmatch(.arg_extra, base::c("graph", "vertex", "mode", "v"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn incident}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn incident} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(v)) lifecycle::deprecate_soft("3.0.0", "incident(v = )", "incident(vertex = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `incident()` with positional, abbreviated or renamed arguments"),
+        details = base::c(i = base::paste0("Use instead:    incident(", base::paste(base::c("graph", "vertex", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: incident(graph, v, mode)
     .old_signature <- function(mode, ...) {
       if (...length() > 0L) {
@@ -505,17 +560,6 @@ incident <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(v)) {
-    if (!missing(vertex)) {
-      cli::cli_abort(c(
-        "Argument {.arg vertex} of {.fn incident} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg v}."
-      ))
-    }
-    lifecycle::deprecate_soft("3.0.0", "incident(v = )", "incident(vertex = )")
-    vertex <- v
-  }
 
   # For undirected graphs, mode doesn't matter, use "all"
   if (!is_directed(graph)) {
@@ -578,7 +622,42 @@ ends <- function(
 ) {
   # BEGIN GENERATED ARG_HANDLE: ends, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(es)) {
+    # Pre-3.0.0 signature: ends(graph, es, names)
+    .old_signature <- function(graph, es, names, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(es)) base::c(edges = "es"),
+        if (!base::missing(names)) base::c(names = "names")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn ends}.")
+    .arg_explicit <- base::c("graph", "edges", "names", "es")[base::pmatch(.arg_extra, base::c("graph", "edges", "names", "es"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn ends}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn ends} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(es)) lifecycle::deprecate_soft("3.0.0", "ends(es = )", "ends(edges = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("names"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `ends()` with positional, abbreviated or renamed arguments"),
+        details = base::c(i = base::paste0("Use instead:    ends(", base::paste(base::c("graph", "edges", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+      )
+    }
+  } else if (...length() > 0L) {
     .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("e"))
     if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn ends}.", i = "Spell out the full argument name."))
     # Pre-3.0.0 signature: ends(graph, es, names)
@@ -617,17 +696,6 @@ ends <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(es)) {
-    if (!missing(edges)) {
-      cli::cli_abort(c(
-        "Argument {.arg edges} of {.fn ends} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg es}."
-      ))
-    }
-    lifecycle::deprecate_soft("3.0.0", "ends(es = )", "ends(edges = )")
-    edges <- es
-  }
 
   ensure_igraph(graph)
 
@@ -887,7 +955,42 @@ adjacent_vertices <- function(
 ) {
   # BEGIN GENERATED ARG_HANDLE: adjacent_vertices, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(v)) {
+    # Pre-3.0.0 signature: adjacent_vertices(graph, v, mode)
+    .old_signature <- function(graph, v, mode, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(v)) base::c(vertices = "v"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn adjacent_vertices}.")
+    .arg_explicit <- base::c("graph", "vertices", "mode", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "v"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn adjacent_vertices}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn adjacent_vertices} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(v)) lifecycle::deprecate_soft("3.0.0", "adjacent_vertices(v = )", "adjacent_vertices(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `adjacent_vertices()` with positional, abbreviated or renamed arguments"),
+        details = base::c(i = base::paste0("Use instead:    adjacent_vertices(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: adjacent_vertices(graph, v, mode)
     .old_signature <- function(mode, ...) {
       if (...length() > 0L) {
@@ -924,21 +1027,6 @@ adjacent_vertices <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(v)) {
-    if (!missing(vertices)) {
-      cli::cli_abort(c(
-        "Argument {.arg vertices} of {.fn adjacent_vertices} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg v}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "adjacent_vertices(v = )",
-      "adjacent_vertices(vertices = )"
-    )
-    vertices <- v
-  }
 
   ensure_igraph(graph)
 
@@ -987,7 +1075,42 @@ incident_edges <- function(
 ) {
   # BEGIN GENERATED ARG_HANDLE: incident_edges, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(v)) {
+    # Pre-3.0.0 signature: incident_edges(graph, v, mode)
+    .old_signature <- function(graph, v, mode, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(v)) base::c(vertices = "v"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn incident_edges}.")
+    .arg_explicit <- base::c("graph", "vertices", "mode", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "v"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn incident_edges}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn incident_edges} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(v)) lifecycle::deprecate_soft("3.0.0", "incident_edges(v = )", "incident_edges(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `incident_edges()` with positional, abbreviated or renamed arguments"),
+        details = base::c(i = base::paste0("Use instead:    incident_edges(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: incident_edges(graph, v, mode)
     .old_signature <- function(mode, ...) {
       if (...length() > 0L) {
@@ -1024,21 +1147,6 @@ incident_edges <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(v)) {
-    if (!missing(vertices)) {
-      cli::cli_abort(c(
-        "Argument {.arg vertices} of {.fn incident_edges} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg v}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "incident_edges(v = )",
-      "incident_edges(vertices = )"
-    )
-    vertices <- v
-  }
 
   ensure_igraph(graph)
 
