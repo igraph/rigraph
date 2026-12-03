@@ -2335,7 +2335,7 @@ i.axis_clip_endpoints <- function(edge.coords, el, shape, params, vertical) {
 
 # Apply a per-element alpha (transparency, in [0, 1]) to a colour vector by
 # multiplying any existing alpha. A no-op when every alpha is 1, so the default
-# leaves colours — and snapshots — byte-identical.
+# leaves colours, and hence snapshots, byte-identical.
 # Alpha values must be in [0, 1] and not missing.
 i.check_alpha <- function(alpha, arg, call = rlang::caller_env()) {
   if (!is.numeric(alpha) || anyNA(alpha) || any(alpha < 0 | alpha > 1)) {

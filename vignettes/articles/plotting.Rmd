@@ -19,8 +19,8 @@ library(igraph)
 ```
 
 `igraph` ships a native, dependency-light plotting engine built on base R
-graphics. A single call to `plot()` "just works", and every visual detail —
-vertex shapes, edge routing, colours, labels, legends — is controllable through
+graphics. A single call to `plot()` "just works", and every visual detail
+(vertex shapes, edge routing, colours, labels, legends) is controllable through
 arguments to `plot()` or through vertex/edge/graph attributes.
 
 This article is a complete tour of that engine: it walks through both the
@@ -284,11 +284,11 @@ plot(multi, edge.curved = curve_multiple(multi), edge.arrow.size = 0.6)
 
 The `edge.style` argument selects an edge-routing style:
 
-* `"auto"` (default) — straight, or an arc when `edge.curved` is non-zero
-* `"straight"` — always straight
-* `"arc"` — a curved arc whose height comes from `edge.curved`
-* `"elbow"` — a two-corner orthogonal (right-angle) connector
-* `"diagonal"` — a smooth S-curve with axis-aligned ends
+* `"auto"` (default): straight, or an arc when `edge.curved` is non-zero
+* `"straight"`: always straight
+* `"arc"`: a curved arc whose height comes from `edge.curved`
+* `"elbow"`: a two-corner orthogonal (right-angle) connector
+* `"diagonal"`: a smooth S-curve with axis-aligned ends
 
 The orthogonal and diagonal styles are well suited to tree- and grid-like
 layouts:
@@ -305,7 +305,7 @@ par(op)
 ### Transparency and colour gradients
 
 `edge.alpha` sets edge opacity. `edge.gradient = TRUE` colours each edge with a
-gradient running from the source vertex's colour to the target's — a way to show
+gradient running from the source vertex's colour to the target's, a way to show
 direction without arrowheads:
 
 ```{r}
@@ -509,7 +509,7 @@ plot(
 )
 ```
 
-To label everything above a fixed cutoff you don't need the helper —
+To label everything above a fixed cutoff you don't need the helper:
 `ifelse(metric > cutoff, labels, NA)` works directly.
 
 ## Highlighting groups

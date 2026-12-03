@@ -131,7 +131,7 @@ test_that("i.edge_aes_table expands scalars and is sliceable by edge index", {
 })
 
 # ---------------------------------------------------------------------------
-# i.check_aes_lengths() — strict recycling (igraph 3.0.0)
+# i.check_aes_lengths(): strict recycling (igraph 3.0.0)
 # ---------------------------------------------------------------------------
 
 test_that("i.check_aes_lengths accepts length 1 and length n", {
