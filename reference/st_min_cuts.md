@@ -114,29 +114,29 @@ st_min_cuts(g, source = "s", target = "t")
 #> 
 #> $cuts
 #> $cuts[[1]]
-#> ── <edge sequence> 2/14 · vertex names · from d752935 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 1ef0178 ──────────────────────────
 #> [1] s → a  s → b 
 #> 
 #> $cuts[[2]]
-#> ── <edge sequence> 2/14 · vertex names · from d752935 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 1ef0178 ──────────────────────────
 #> [1] s → a  b → t 
 #> 
 #> $cuts[[3]]
-#> ── <edge sequence> 2/14 · vertex names · from d752935 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 1ef0178 ──────────────────────────
 #> [1] a → t  b → t 
 #> 
 #> 
 #> $partition1s
 #> $partition1s[[1]]
-#> ── <vertex sequence> 1/9 · named · from d752935 ────────────────────────────────
+#> ── <vertex sequence> 1/9 · named · from 1ef0178 ────────────────────────────────
 #> [1] s
 #> 
 #> $partition1s[[2]]
-#> ── <vertex sequence> 2/9 · named · from d752935 ────────────────────────────────
+#> ── <vertex sequence> 2/9 · named · from 1ef0178 ────────────────────────────────
 #> [1] s b
 #> 
 #> $partition1s[[3]]
-#> ── <vertex sequence> 8/9 · named · from d752935 ────────────────────────────────
+#> ── <vertex sequence> 8/9 · named · from 1ef0178 ────────────────────────────────
 #> [1] s b a 5 4 3 2 1
 #> 
 #> 

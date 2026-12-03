@@ -88,7 +88,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_ring(10)
 ei <- get_edge_ids(g, c(1, 2, 4, 5))
 E(g)[ei]
-#> ── <edge sequence> 2/10 · from 2baf5b4 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 2caf416 ─────────────────────────────────────────
 #> [1] 1 ─ 2  4 ─ 5 
 
 ## non-existant edge
@@ -102,6 +102,6 @@ eis <- get_edge_ids(g, c(1, 2, 1, 2))
 eis
 #> [1] 5 5
 E(g)[eis]
-#> ── <edge sequence> 2/5 · from 5b95887 ──────────────────────────────────────────
+#> ── <edge sequence> 2/5 · from a8a8aff ──────────────────────────────────────────
 #> [1] 1 → 2  1 → 2 
 ```

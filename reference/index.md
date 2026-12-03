@@ -569,6 +569,9 @@
   ID of a graph
 - [`identical_graphs()`](https://r.igraph.org/reference/identical_graphs.md)
   : Decide if two graphs are identical
+- [`equal_graphs()`](https://r.igraph.org/reference/equal_graphs.md)
+  **\[experimental\]** : Decide if two graphs are equal as labelled
+  graphs
 - [`is_igraph()`](https://r.igraph.org/reference/is_igraph.md) : Is this
   object an igraph graph?
 - [`is_named()`](https://r.igraph.org/reference/is_named.md) : Named
@@ -1258,6 +1261,9 @@
 
 - [`count_reachable()`](https://r.igraph.org/reference/count_reachable.md)
   **\[experimental\]** : Count reachable vertices
+- [`equal_graphs()`](https://r.igraph.org/reference/equal_graphs.md)
+  **\[experimental\]** : Decide if two graphs are equal as labelled
+  graphs
 - [`feedback_vertex_set()`](https://r.igraph.org/reference/feedback_vertex_set.md)
   **\[experimental\]** : Finding a feedback vertex set in a graph
 - [`find_cycle()`](https://r.igraph.org/reference/find_cycle.md)
