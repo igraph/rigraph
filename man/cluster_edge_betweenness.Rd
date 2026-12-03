@@ -9,7 +9,7 @@ cluster_edge_betweenness(
   ...,
   weights = NULL,
   directed = TRUE,
-  edge.betweenness = TRUE,
+  edge_betweenness = TRUE,
   merges = TRUE,
   bridges = TRUE,
   modularity = TRUE,
@@ -33,7 +33,7 @@ interpreted as distances, not as connection strengths.}
 \item{directed}{Logical, whether to calculate directed edge
 betweenness for directed graphs. It is ignored for undirected graphs.}
 
-\item{edge.betweenness}{Logical, whether to return the edge
+\item{edge_betweenness}{Logical, whether to return the edge
 betweenness of the edges at the time of their removal.}
 
 \item{merges}{Logical, whether to return the merge matrix
