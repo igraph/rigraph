@@ -23,7 +23,7 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
         4. └─manynet:::check_tute_functions(tute)
         5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
        
-       [ FAIL 8 | WARN 1336 | SKIP 108 | PASS 7573 ]
+       [ FAIL 8 | WARN 1337 | SKIP 107 | PASS 7574 ]
        Error:
        ! Test failures.
        Warning messages:
