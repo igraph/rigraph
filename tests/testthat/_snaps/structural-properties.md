@@ -128,5 +128,4 @@
       Warning:
       The `eids` argument of `which_multiple()` is deprecated as of igraph 3.0.0.
       i Please use the `edges` argument instead.
-    
 
