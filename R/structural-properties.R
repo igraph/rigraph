@@ -2336,7 +2336,7 @@ subgraph_from_edges <- function(
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(eids)) base::c(edges = "eids"),
-        if (!base::missing(delete.vertices)) base::c(delete.vertices = "delete.vertices")
+        if (!base::missing(delete.vertices)) base::c(delete_vertices = "delete.vertices")
       ))
     }
     .arg_call <- base::sys.call()
@@ -2344,7 +2344,7 @@ subgraph_from_edges <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn subgraph_from_edges}.")
-    .arg_explicit <- base::c("graph", "edges", "delete.vertices", "eids")[base::pmatch(.arg_extra, base::c("graph", "edges", "delete.vertices", "eids"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "edges", "delete_vertices", "eids")[base::pmatch(.arg_extra, base::c("graph", "edges", "delete_vertices", "eids"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn subgraph_from_edges}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -5717,7 +5717,7 @@ knn <- function(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
         if (!base::missing(mode)) base::c(mode = "mode"),
-        if (!base::missing(neighbor.degree.mode)) base::c(neighbor.degree.mode = "neighbor.degree.mode"),
+        if (!base::missing(neighbor.degree.mode)) base::c(neighbor_degree_mode = "neighbor.degree.mode"),
         if (!base::missing(weights)) base::c(weights = "weights")
       ))
     }
@@ -5726,7 +5726,7 @@ knn <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn knn}.")
-    .arg_explicit <- base::c("graph", "vertices", "mode", "neighbor.degree.mode", "weights", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "neighbor.degree.mode", "weights", "vids"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "mode", "neighbor_degree_mode", "weights", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "neighbor_degree_mode", "weights", "vids"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn knn}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
