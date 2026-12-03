@@ -140,7 +140,7 @@ Run `revdepcheck::revdep_details(, "CBNplot")` for more info
         4.       └─lifecycle:::deprecate_stop0(msg)
         5.         └─rlang::cnd_signal(...)
        
-       [ FAIL 18 | WARN 156 | SKIP 0 | PASS 1 ]
+       [ FAIL 18 | WARN 152 | SKIP 0 | PASS 1 ]
        Error:
        ! Test failures.
        Execution halted
@@ -176,7 +176,7 @@ Run `revdepcheck::revdep_details(, "CBNplot")` for more info
      Execution halted
      ```
 
-# cfid (0.1.8)
+# cfid (0.2.0)
 
 * GitHub: <https://github.com/santikka/cfid>
 * Email: <mailto:santtuth@gmail.com>
@@ -210,7 +210,7 @@ Run `revdepcheck::revdep_details(, "cfid")` for more info
        `expected[2:16]`: 0 0 1 1 0 0 0 0 1 0            ...
        
        
-       [ FAIL 1 | WARN 0 | SKIP 0 | PASS 204 ]
+       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 221 ]
        Error:
        ! Test failures.
        Execution halted
@@ -463,45 +463,6 @@ Run `revdepcheck::revdep_details(, "cranly")` for more info
      Execution halted
      ```
 
-# CurricularComplexity (1.1.0)
-
-* Email: <mailto:reepindp@ucmail.uc.edu>
-* GitHub mirror: <https://github.com/cran/CurricularComplexity>
-
-Run `revdepcheck::revdep_details(, "CurricularComplexity")` for more info
-
-## Newly broken
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-     
-     Quitting from CurricularComplexity-demo.Rmd:67-69 [unnamed-chunk-5]
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     <error/rlang_error>
-     Error in `set_vertex_attr()`:
-     ! Argument `vertices` of `set_vertex_attr()` was supplied more than
-       once.
-     ℹ It was also supplied via its legacy name `index`.
-     ---
-     Backtrace:
-         ▆
-      1. └─CurricularComplexity::plot_plan_of_study(example_plan_of_study)
-      2.   └─igraph::set_vertex_attr(plan_of_study, "cruciality", index = V(plan_of_study), crucialities)
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'CurricularComplexity-demo.Rmd' failed with diagnostics:
-     Argument `vertices` of `set_vertex_attr()` was supplied more than once.
-     ℹ It was also supplied via its legacy name `index`.
-     --- failed re-building ‘CurricularComplexity-demo.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘CurricularComplexity-demo.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
 # dci (1.0.3)
 
 * GitHub: <https://github.com/aarkilanian/dci>
@@ -741,7 +702,7 @@ Run `revdepcheck::revdep_details(, "FELLA")` for more info
      ...
        Please report the issue to the authors.
      Computing probabilities for random subgraphs... (this may take a while)
-     Directory /tmp/RtmpveL1CZ/working_dir/RtmpiVFeBi/my_database does not exist. Creating it...
+     Directory /tmp/RtmpXj3COt/working_dir/RtmpyJ0aZ4/my_database does not exist. Creating it...
      Done.
      Done.
      Computing diffusion.matrix... (this may take a while and use some memory)
@@ -803,55 +764,6 @@ Run `revdepcheck::revdep_details(, "FELLA")` for more info
      The \usage entries must correspond to syntactically valid R code.
      See chapter ‘Writing R documentation files’ in the ‘Writing R
      Extensions’ manual.
-     ```
-
-# fgga (1.20.0)
-
-* GitHub: <https://github.com/fspetale/fgga>
-* Email: <mailto:spetale@cifasis-conicet.gov.ar>
-* GitHub mirror: <https://github.com/cran/fgga>
-
-Run `revdepcheck::revdep_details(, "fgga")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       
-       
-       
-       RUNIT TEST PROTOCOL -- Thu Dec  3 10:57:22 2026 
-       *********************************************** 
-       Number of test functions: 11 
-       Number of errors: 0 
-       Number of failures: 1 
-       
-        
-       1 Test Suite : 
-       fgga RUnit Tests - 11 test functions, 0 errors, 1 failure
-       FAILURE in test_svm: Error in checkEquals(mT[1, 6], 0.9999) : 
-         Mean relative difference: 7719.352
-       
-       
-       Test files with failing tests
-       
-          test_svm.R 
-            test_svm 
-       
-       
-       Error in BiocGenerics:::testPackage("fgga") : 
-         unit tests failed for package fgga
-       Execution halted
-     ```
-
-## In both
-
-*   checking R code for possible problems ... NOTE
-     ```
-     Found the following assignments to the global environment:
-     File ‘fgga/R/preCoreFG.R’:
-       assign("bfc", BiocFileCache(), envir = .GlobalEnv)
      ```
 
 # ggm (2.5.4)
@@ -1098,12 +1010,12 @@ Run `revdepcheck::revdep_details(, "glymotif")` for more info
        ══ Failed tests ════════════════════════════════════════════════════════════════
        ── Failure ('test-igraph-utils.R:89:3'): repeated matching does not retain graph weak references ──
        Expected `unname(retained[["Ncells"]])` < 1000.
-       Actual comparison: 856964.0 >= 1000.0
-       Difference: 855964.0 >= 0
+       Actual comparison: 856910.0 >= 1000.0
+       Difference: 855910.0 >= 0
        ── Failure ('test-igraph-utils.R:90:3'): repeated matching does not retain graph weak references ──
        Expected `unname(retained[["Vcells"]])` < 4000.
-       Actual comparison: 925609.0 >= 4000.0
-       Difference: 921609.0 >= 0
+       Actual comparison: 925519.0 >= 4000.0
+       Difference: 921519.0 >= 0
        
        [ FAIL 2 | WARN 10697 | SKIP 11 | PASS 650 ]
        Error:
@@ -1363,204 +1275,6 @@ Run `revdepcheck::revdep_details(, "MetaNet")` for more info
      Execution halted
      ```
 
-# migraph (1.7.0)
-
-* GitHub: <https://github.com/stocnet/migraph>
-* Email: <mailto:james.hollway@graduateinstitute.ch>
-* GitHub mirror: <https://github.com/cran/migraph>
-
-Run `revdepcheck::revdep_details(, "migraph")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       ══ Skipped tests (3) ═══════════════════════════════════════════════════════════
-       • On Linux (1): 'test-model_tests.R:58:3'
-       • Skipping slow functions in diffusion.Rmd (1): 'test-tutorials_migraph.R:12:5'
-       • empty test (1): 'test-measure_over.R:1:1'
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Failure ('test-tutorials_migraph.R:12:5'): migraph tutorial code runs without warnings or errors ──
-       Expected `w` to be NULL.
-       Differences:
-       `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
-       `expected` is NULL
-       
-       Warning in expression 17 : rg <- create_ring(32, width = 2)
-       Backtrace:
-           ▆
-        1. ├─testthat::expect_null(...) at test-tutorials_migraph.R:12:5
-        2. │ └─testthat::quasi_label(enquo(object), label)
-        3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
-        4. └─migraph:::check_tute_functions(tute, skip = "ergm\\(|play_diffusions\\(")
-        5.   └─testthat::expect_null(...) at ./helper-functions.R:126:5
-       
-       [ FAIL 1 | WARN 0 | SKIP 3 | PASS 276 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-# miloR (2.8.1)
-
-* GitHub: <https://github.com/MarioniLab/miloR>
-* Email: <mailto:michael.morgan@abdn.ac.uk>
-* GitHub mirror: <https://github.com/cran/miloR>
-
-Run `revdepcheck::revdep_details(, "miloR")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       - Guides are collected
-       
-       Layout:
-       2 patch areas, spanning 2 columns and 1 rows
-       
-           t l b r
-       1:  1 1 1 1
-       2:  1 2 1 2
-       Coefficients not estimable: ConditionA 
-       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 205 ]
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Error ('test_makeNhoods.R:100:5'): No errors arise with any of the possible inputs (igraph or milo object, named or unnamed) ──
-       Error in `set_vertex_attr(sim1.graph, "name", index = V(sim1.graph), as.character(colnames(sim1.mylo)))`: Argument `vertices` of `set_vertex_attr()` was supplied more than once.
-       ℹ It was also supplied via its legacy name `index`.
-       Backtrace:
-           ▆
-        1. └─igraph::set_vertex_attr(sim1.graph, "name", index = V(sim1.graph), as.character(colnames(sim1.mylo))) at test_makeNhoods.R:100:5
-        2.   └─cli::cli_abort(...)
-        3.     └─rlang::abort(...)
-       
-       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 205 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-     
-     Quitting from milo_gastrulation.Rmd:420-426 [unnamed-chunk-36]
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     <error/rlang_error>
-     Error in `plotNhoodExpressionGroups()`:
-     ! features is empty
-     ---
-     Backtrace:
-         ▆
-      1. └─miloR::plotNhoodExpressionGroups(...)
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'milo_gastrulation.Rmd' failed with diagnostics:
-     features is empty
-     --- failed re-building ‘milo_gastrulation.Rmd’
-     
-     --- re-building ‘milo_glmm.Rmd’ using rmarkdown
-     Warning: call dbDisconnect() when finished working with a connection
-     --- finished re-building ‘milo_glmm.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘milo_gastrulation.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-## In both
-
-*   checking top-level files ... NOTE
-     ```
-     Non-standard files/directories found at top level:
-       ‘codecov.yml’ ‘miloR.R’ ‘miloR_sticker.png’ ‘milo_schematic.png’
-     ```
-
-*   checking dependencies in R code ... NOTE
-     ```
-     Unexported object imported by a ':::' call: ‘S4Vectors:::disableValidity’
-       See the note in ?`:::` about the use of this operator.
-     ```
-
-*   checking R code for possible problems ... NOTE
-     ```
-     ...
-     plotNhoodExpressionGroups: no visible binding for global variable
-       ‘feature’
-     plotNhoodExpressionGroups: no visible binding for global variable
-       ‘logFC_rank’
-     plotNhoodExpressionGroups: no visible binding for global variable
-       ‘avg_expr’
-     plotNhoodExpressionGroups: no visible binding for global variable ‘.’
-     plotNhoodExpressionGroups: no visible binding for global variable
-       ‘label’
-     plotNhoodGraph: no visible binding for global variable ‘weight’
-     plotNhoodGraph: no visible binding for global variable ‘size’
-     plotNhoodGraphDA: no visible binding for global variable ‘layout’
-     plotNhoodGroups: no visible binding for global variable ‘layout’
-     plotNhoodMA: no visible binding for global variable ‘logCPM’
-     plotNhoodMA: no visible binding for global variable ‘logFC’
-     plotNhoodMA: no visible binding for global variable ‘Sig’
-     plotNhoodSizeHist: no visible binding for global variable ‘nh_size’
-     testNhoods: no visible global function definition for ‘type’
-     Undefined global functions or variables:
-       . Nhood NhoodGroup Sig SpatialFDR avg_expr cond feature is_signif
-       label layout logCPM logFC logFC_color logFC_rank nh_size size type
-       values weight y
-     Consider adding
-       importFrom("graphics", "layout")
-     to your NAMESPACE file.
-     ```
-
-*   checking Rd line widths ... NOTE
-     ```
-     Rd file 'checkSeparation.Rd':
-       \examples lines wider than 100 characters:
-          test.meta <- data.frame("Condition"=c(rep("A", 3), rep("B", 3)), "Replicate"=rep(c("R1", "R2", "R3"), 2))
-     
-     Rd file 'findNhoodMarkers.Rd':
-       \examples lines wider than 100 characters:
-          test.meta <- data.frame("Condition"=c(rep("A", 3), rep("B", 3)), "Replicate"=rep(c("R1", "R2", "R3"), 2))
-          da.res <- testNhoods(milo, design=~0 + Condition, design.df=test.meta[colnames(nhoodCounts(milo)), ])
-     
-     Rd file 'fitGLMM.Rd':
-       \examples lines wider than 100 characters:
-                                REML = TRUE, glmm.control=glmm.control, dispersion=dispersion, solver="Fisher")
-     
-     Rd file 'testDiffExp.Rd':
-       \examples lines wider than 100 characters:
-          test.meta <- data.frame("Condition"=c(rep("A", 3), rep("B", 3)), "Replicate"=rep(c("R1", "R2", "R3"), 2))
-     
-     Rd file 'testNhoods.Rd':
-       \examples lines wider than 100 characters:
-          test.meta <- data.frame("Condition"=c(rep("A", 3), rep("B", 3)), "Replicate"=rep(c("R1", "R2", "R3"), 2))
-          da.res <- testNhoods(milo, design=~Condition, design.df=test.meta[colnames(nhoodCounts(milo)), ], norm.method="TMM")
-     
-     These lines will be truncated in the PDF manual.
-     ```
-
-*   checking Rd cross-references ... NOTE
-     ```
-     Found the following Rd file(s) with Rd \link{} targets missing package
-     anchors:
-       Milo.Rd: SingleCellExperiment-class
-       buildGraph.Rd: SingleCellExperiment-class
-       testNhoods.Rd: BiocParallelParam-class
-     Please provide package anchors for all Rd \link{} targets not in the
-     package itself and the base packages.
-     ```
-
-*   checking compilation flags used ... NOTE
-     ```
-     Compilation used the following non-portable flag(s):
-       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
-     ```
-
 # nat (1.8.26)
 
 * GitHub: <https://github.com/natverse/nat>
@@ -1666,7 +1380,7 @@ Run `revdepcheck::revdep_details(, "nat")` for more info
 *   checking for detritus in the temp directory ... NOTE
      ```
      Found the following files/directories:
-       ‘org.chromium.Chromium.3VKvqw’
+       ‘org.chromium.Chromium.8lzHiF’
      ```
 
 # nethist (1.2.0)
@@ -2028,54 +1742,6 @@ Run `revdepcheck::revdep_details(, "phyloseq")` for more info
        tree_layout.Rd: data.table, ape-package
      Please provide package anchors for all Rd \link{} targets not in the
      package itself and the base packages.
-     ```
-
-# postNet (1.0.0)
-
-* GitHub: <https://github.com/kszkop/postNet>
-* Email: <mailto:krzysztof.szkop@gmail.com>
-* GitHub mirror: <https://github.com/cran/postNet>
-
-Run `revdepcheck::revdep_details(, "postNet")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       Found more than one class "Anota2seqDataSet" in cache; using the first, from namespace 'postNet'
-       Also defined by 'anota2seq'
-       Found more than one class "Anota2seqDataSet" in cache; using the first, from namespace 'postNet'
-       Also defined by 'anota2seq'
-       Found more than one class "Anota2seqDataSet" in cache; using the first, from namespace 'postNet'
-       Also defined by 'anota2seq'
-       found 2 rows with classes: character, character, character, integer, integer, character, character, character, character
-       [ FAIL 1 | WARN 6 | SKIP 0 | PASS 522 ]
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Error ('test-analysis-workflows.R:2108:5'): codonUsage covers additional mouse and message branches ──
-       Error: Failed to download 'CCDS.current.txt': bfcadd() failed; see warnings()
-       Backtrace:
-           ▆
-        1. └─postNet::codonUsage(...) at test-analysis-workflows.R:2108:5
-        2.   └─postNet:::cached_download(...)
-        3.     └─base::tryCatch(...)
-        4.       └─base (local) tryCatchList(expr, classes, parentenv, handlers)
-        5.         └─base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
-        6.           └─value[[3L]](cond)
-       
-       [ FAIL 1 | WARN 6 | SKIP 0 | PASS 522 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-## In both
-
-*   checking compilation flags used ... NOTE
-     ```
-     Compilation used the following non-portable flag(s):
-       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
 # R6causal (0.8.3)

@@ -25,12 +25,12 @@ Run `revdepcheck::revdep_details(, "glymotif")` for more info
        ══ Failed tests ════════════════════════════════════════════════════════════════
        ── Failure ('test-igraph-utils.R:89:3'): repeated matching does not retain graph weak references ──
        Expected `unname(retained[["Ncells"]])` < 1000.
-       Actual comparison: 856964.0 >= 1000.0
-       Difference: 855964.0 >= 0
+       Actual comparison: 856910.0 >= 1000.0
+       Difference: 855910.0 >= 0
        ── Failure ('test-igraph-utils.R:90:3'): repeated matching does not retain graph weak references ──
        Expected `unname(retained[["Vcells"]])` < 4000.
-       Actual comparison: 925609.0 >= 4000.0
-       Difference: 921609.0 >= 0
+       Actual comparison: 925519.0 >= 4000.0
+       Difference: 921519.0 >= 0
        
        [ FAIL 2 | WARN 10697 | SKIP 11 | PASS 650 ]
        Error:

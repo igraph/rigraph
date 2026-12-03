@@ -62,7 +62,7 @@ Run `revdepcheck::revdep_details(, "CBNplot")` for more info
         4.       └─lifecycle:::deprecate_stop0(msg)
         5.         └─rlang::cnd_signal(...)
        
-       [ FAIL 18 | WARN 156 | SKIP 0 | PASS 1 ]
+       [ FAIL 18 | WARN 152 | SKIP 0 | PASS 1 ]
        Error:
        ! Test failures.
        Execution halted

@@ -1,9 +1,9 @@
 ## revdepcheck results
 
-We checked 1039 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
+We checked 1042 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
 
- * We saw 38 new problems
- * We failed to check 22 packages
+ * We saw 35 new problems
+ * We failed to check 25 packages
 
 Issues with CRAN packages are summarised below.
 
@@ -21,6 +21,9 @@ Issues with CRAN packages are summarised below.
   checking tests ... ERROR
   checking re-building of vignette outputs ... ERROR
 
+* cfid
+  checking tests ... ERROR
+
 * comato
   checking examples ... ERROR
 
@@ -30,9 +33,6 @@ Issues with CRAN packages are summarised below.
   checking re-building of vignette outputs ... ERROR
 
 * cranly
-  checking re-building of vignette outputs ... ERROR
-
-* CurricularComplexity
   checking re-building of vignette outputs ... ERROR
 
 * dci
@@ -49,9 +49,6 @@ Issues with CRAN packages are summarised below.
 
 * FELLA
   checking whether package ‘FELLA’ can be installed ... WARNING
-
-* fgga
-  checking tests ... ERROR
 
 * ggm
   checking examples ... ERROR
@@ -74,16 +71,8 @@ Issues with CRAN packages are summarised below.
 * manynet
   checking tests ... ERROR
 
-* martini
-  checking examples ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
 * MetaNet
   checking examples ... ERROR
-
-* miloR
-  checking tests ... ERROR
-  checking re-building of vignette outputs ... ERROR
 
 * nat
   checking examples ... ERROR
@@ -107,9 +96,6 @@ Issues with CRAN packages are summarised below.
 
 * phyloseq
   checking examples ... ERROR
-
-* postNet
-  checking tests ... ERROR
 
 * R6causal
   checking whether package ‘R6causal’ can be installed ... WARNING
@@ -142,6 +128,9 @@ Issues with CRAN packages are summarised below.
   checking examples ... ERROR
   checking re-building of vignette outputs ... ERROR
 
+* vkR
+  checking dependencies in R code ... WARNING
+
 ### Failed to check
 
 * anansi               (NA)
@@ -157,12 +146,15 @@ Issues with CRAN packages are summarised below.
 * MBNMAtime            (NA)
 * metainsight          (NA)
 * mixOmics             (NA)
+* mosbi                (NA)
 * OmnipathR            (NA)
 * pageRank             (NA)
 * PlackettLuce         (NA)
 * poem                 (NA)
+* postNet              (NA)
 * RcmdrPlugin.RMTCJags (NA)
 * rnmamod              (NA)
 * satdad               (NA)
+* scRepertoire         (NA)
 * singleCellTK         (NA)
 * ssifs                (NA)

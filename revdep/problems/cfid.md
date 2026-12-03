@@ -1,4 +1,4 @@
-# cfid (0.1.8)
+# cfid (0.2.0)
 
 * GitHub: <https://github.com/santikka/cfid>
 * Email: <mailto:santtuth@gmail.com>
@@ -32,7 +32,7 @@ Run `revdepcheck::revdep_details(, "cfid")` for more info
        `expected[2:16]`: 0 0 1 1 0 0 0 0 1 0            ...
        
        
-       [ FAIL 1 | WARN 0 | SKIP 0 | PASS 204 ]
+       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 221 ]
        Error:
        ! Test failures.
        Execution halted
