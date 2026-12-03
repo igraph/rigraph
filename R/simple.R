@@ -105,7 +105,48 @@ simplify <- function(
 ) {
   # BEGIN GENERATED ARG_HANDLE: simplify, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(remove.multiple) || !base::missing(remove.loops)) {
+    # Pre-3.0.0 signature: simplify(graph, remove.multiple, remove.loops, edge.attr.comb)
+    .old_signature <- function(graph, remove.multiple, remove.loops, edge.attr.comb, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(remove.multiple)) base::c(remove_multiple = "remove.multiple"),
+        if (!base::missing(remove.loops)) base::c(remove_loops = "remove.loops"),
+        if (!base::missing(edge.attr.comb)) base::c(edge_attr_combine = "edge.attr.comb")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn simplify}.")
+    .arg_explicit <- base::c("graph", "remove_multiple", "remove_loops", "edge_attr_combine", "remove.multiple", "remove.loops")[base::pmatch(.arg_extra, base::c("graph", "remove_multiple", "remove_loops", "edge_attr_combine", "remove.multiple", "remove.loops"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn simplify}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn simplify} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(remove.multiple)) lifecycle::deprecate_soft("3.0.0", "simplify(remove.multiple = )", "simplify(remove_multiple = )")
+    if (!base::missing(remove.loops)) lifecycle::deprecate_soft("3.0.0", "simplify(remove.loops = )", "simplify(remove_loops = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("edge.attr.comb"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `simplify()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  simplify(", base::paste(base::c("graph", "remove_multiple", "remove_loops", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    simplify(", base::paste(base::c("graph", "remove_multiple", "remove_loops", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
     .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("r", "re", "rem", "remo", "remov", "remove", "remove."))
     if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn simplify}.")
     # Pre-3.0.0 signature: simplify(graph, remove.multiple, remove.loops, edge.attr.comb)
@@ -145,36 +186,6 @@ simplify <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(remove.loops)) {
-    if (!missing(remove_loops)) {
-      cli::cli_abort(c(
-        "Argument {.arg remove_loops} of {.fn simplify} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg remove.loops}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "simplify(remove.loops = )",
-      "simplify(remove_loops = )"
-    )
-    remove_loops <- remove.loops
-  }
-
-  if (lifecycle::is_present(remove.multiple)) {
-    if (!missing(remove_multiple)) {
-      cli::cli_abort(c(
-        "Argument {.arg remove_multiple} of {.fn simplify} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg remove.multiple}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "simplify(remove.multiple = )",
-      "simplify(remove_multiple = )"
-    )
-    remove_multiple <- remove.multiple
-  }
 
   # There was a short-circuit here -- `if (is_simple(graph)) return(graph)` --
   # on the grounds that a graph with no loops and no multiple edges has

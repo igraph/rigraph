@@ -35,5 +35,16 @@ migrations <- list(
       in.deg = deprecated()
     ) {},
     when = "3.0.0"
+  ),
+
+  is_degseq = list(
+    old = function(out.deg, in.deg) {},
+    new = function(
+      out_deg,
+      in_deg = NULL,
+      out.deg = deprecated(),
+      in.deg = deprecated()
+    ) {},
+    when = "3.0.0"
   )
 )

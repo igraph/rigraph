@@ -633,3 +633,123 @@ test_that("unasserted lifecycle deprecations are errors in tests when opted in",
   # verbosity back to "warning" internally.
   lifecycle::expect_deprecated(indirect())
 })
+
+# ---- head renames -------------------------------------------------------------
+#
+# `migration_fixture_rename()`: old f(graph, from, to, kind, directed), new
+# f(graph, vertices, to, ..., type, directed) with `from` kept behind as a
+# deprecated formal. A call naming `from` was written against the old
+# signature and is matched again, whole, against it.
+
+test_that("an old head name binds its new name", {
+  lifecycle::expect_deprecated(res <- migration_fixture_rename("g", from = 1))
+  expect_equal(res$vertices, 1)
+  expect_null(res$to)
+})
+
+test_that("an old head name followed by a positional value keeps the old order", {
+  # Under the new signature base R hands `2` to `vertices`; the old one gave it
+  # to `to`.
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_rename("g", from = 1, 2)
+  )
+  expect_equal(
+    res,
+    list(graph = "g", vertices = 1, to = 2, type = "out", directed = FALSE)
+  )
+})
+
+test_that("positional old tail arguments are recovered on the same path", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_snapshot(res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE))
+  expect_equal(
+    res,
+    list(graph = "g", vertices = 1, to = 2, type = "in", directed = TRUE)
+  )
+})
+
+test_that("new names past `...` keep their binding next to an old head name", {
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_rename("g", from = 1, 2, directed = TRUE)
+  )
+  expect_equal(res$to, 2)
+  expect_true(res$directed)
+})
+
+test_that("an old head name is matched through a wrapper's `...`", {
+  wrapper <- function(...) migration_fixture_rename(...)
+  lifecycle::expect_deprecated(res <- wrapper("g", from = 1, 2))
+  expect_equal(res$vertices, 1)
+  expect_equal(res$to, 2)
+})
+
+test_that("each argument of a re-matched call is evaluated once", {
+  count <- 0
+  bump <- function(x) {
+    count <<- count + 1
+    x
+  }
+  lifecycle::expect_deprecated(
+    migration_fixture_rename(bump("g"), from = bump(1), bump(2))
+  )
+  expect_equal(count, 3)
+})
+
+test_that("a call without an old head name takes the `...` path", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_rename("g", 1, 2, type = "in"))
+  expect_equal(res$vertices, 1)
+  lifecycle::expect_deprecated(res <- migration_fixture_rename("g", 1, 2, "in"))
+  expect_equal(res$type, "in")
+})
+
+test_that("a re-matched call reports what the old signature cannot take", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  expect_snapshot(error = TRUE, {
+    migration_fixture_rename("g", from = 1, vertices = 2)
+    migration_fixture_rename("g", from = 1, 2, "in", type = "out")
+    migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
+    migration_fixture_rename("g", from = 1, bogus = 3)
+  })
+})
+
+test_that("a rename-only migration without `...` keeps the old order", {
+  # The set_vertex_attr(g, "x", index = i, v) shape.
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_rename_nodots("g", "x", index = 1:3, 4:6)
+  )
+  expect_equal(res, list(graph = "g", name = "x", vertices = 1:3, value = 4:6))
+
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_rename_nodots("g", "x", 1:3, 4:6))
+  expect_equal(res$vertices, 1:3)
+})
+
+test_that("a replacement function keeps the old order too", {
+  x <- list()
+  lifecycle::expect_deprecated(
+    migration_fixture_rename(x, "a", index = 2) <- 9
+  )
+  expect_equal(x$a, list(vertices = 2, value = 9))
+})
+
+test_that("a function that passes `...` on keeps it next to an old head name", {
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_passthrough(1, from = 2, 3, extra = 4)
+  )
+  expect_equal(res, list(x = 1, vertices = 2, to = 3, dots = list(extra = 4)))
+
+  # Without an old head name, `...` is left alone entirely.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_passthrough(1, 2, 3, 4, extra = 5))
+  expect_equal(res$dots, list(4, extra = 5))
+})
+
+test_that("a passed-on `...` that would shift is reported", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  # The old signature gives `4` to `...`; base R has already bound it to `to`.
+  expect_snapshot(
+    migration_fixture_passthrough(1, from = 2, 3, 4),
+    error = TRUE
+  )
+})

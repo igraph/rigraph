@@ -118,35 +118,43 @@ local_scan <- function(
   graph.us = deprecated(),
   graph.them = deprecated()
 ) {
-  if (lifecycle::is_present(graph.them)) {
-    if (!missing(graph_them)) {
-      cli::cli_abort(c(
-        "Argument {.arg graph_them} of {.fn local_scan} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg graph.them}."
+  # BEGIN GENERATED ARG_HANDLE: local_scan, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(graph.us) || !base::missing(graph.them)) {
+    # Pre-3.0.0 signature: local_scan(graph.us, graph.them, k, FUN, weighted, mode, neighborhoods, weights)
+    .old_signature <- function(graph.us, graph.them, k, FUN, weighted, mode, neighborhoods, weights, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph.us)) base::c(graph_us = "graph.us"),
+        if (!base::missing(graph.them)) base::c(graph_them = "graph.them"),
+        if (!base::missing(k)) base::c(k = "k"),
+        if (!base::missing(FUN)) base::c(FUN = "FUN"),
+        if (!base::missing(weighted)) base::c(weighted = "weighted"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(neighborhoods)) base::c(neighborhoods = "neighborhoods"),
+        if (!base::missing(weights)) base::c(weights = "weights")
       ))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "local_scan(graph.them = )",
-      "local_scan(graph_them = )"
-    )
-    graph_them <- graph.them
-  }
-
-  if (lifecycle::is_present(graph.us)) {
-    if (!missing(graph_us)) {
-      cli::cli_abort(c(
-        "Argument {.arg graph_us} of {.fn local_scan} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg graph.us}."
-      ))
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)
+    .arg_explicit <- base::c("graph_us", "graph_them", "k", "FUN", "weighted", "mode", "neighborhoods", "weights", "graph.us", "graph.them")[base::pmatch(.arg_extra, base::c("graph_us", "graph_them", "k", "FUN", "weighted", "mode", "neighborhoods", "weights", "graph.us", "graph.them"), duplicates.ok = TRUE)]
+    if (base::sum(base::is.na(.arg_explicit)) != ...length()) cli::cli_abort(base::c("Can't match this call to the pre-3.0.0 signature of {.fn local_scan}.", i = "Name its arguments."))
+    .arg_explicit <- .arg_explicit[!base::is.na(.arg_explicit)]
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn local_scan} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "local_scan(graph.us = )",
-      "local_scan(graph_us = )"
-    )
-    graph_us <- graph.us
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(graph.us)) lifecycle::deprecate_soft("3.0.0", "local_scan(graph.us = )", "local_scan(graph_us = )")
+    if (!base::missing(graph.them)) lifecycle::deprecate_soft("3.0.0", "local_scan(graph.them = )", "local_scan(graph_them = )")
   }
+  # END GENERATED ARG_HANDLE
 
   ## Must be igraph object
   stopifnot(is_igraph(graph_us))

@@ -654,5 +654,48 @@ migrations <- list(
       nodes = deprecated()
     ) {},
     when = "3.0.0"
+  ),
+
+  # `out.weights`/`in.weights` became `out_weights`/`in_weights` in their
+  # slots.
+  chung_lu = list(
+    old = function(out.weights, in.weights) {},
+    new = function(
+      out_weights,
+      in_weights = NULL,
+      ...,
+      loops = TRUE,
+      variant = c("original", "maxent", "nr"),
+      out.weights = deprecated(),
+      in.weights = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+  sample_chung_lu = list(
+    old = function(out.weights, in.weights) {},
+    new = function(
+      out_weights,
+      in_weights = NULL,
+      ...,
+      loops = TRUE,
+      variant = c("original", "maxent", "nr"),
+      out.weights = deprecated(),
+      in.weights = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+  sample_islands = list(
+    old = function(islands.n, islands.size, islands.pin, n.inter) {},
+    new = function(
+      n_islands,
+      islands_size,
+      islands_pin,
+      n_inter,
+      islands.n = deprecated(),
+      islands.size = deprecated(),
+      islands.pin = deprecated(),
+      n.inter = deprecated()
+    ) {},
+    when = "3.0.0"
   )
 )

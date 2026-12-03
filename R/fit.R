@@ -198,6 +198,9 @@ fit_power_law <- function(
   p.precision = deprecated(),
   implementation = deprecated()
 ) {
+  # BEGIN GENERATED ARG_HANDLE: fit_power_law, do not edit, see tools/generate-migrations.R
+  # END GENERATED ARG_HANDLE
+
   if (lifecycle::is_present(implementation)) {
     if (!missing(algorithm)) {
       cli::cli_abort(c(
