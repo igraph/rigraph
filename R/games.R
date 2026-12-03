@@ -1713,10 +1713,14 @@ sample_degseq <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("method"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_degseq()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_degseq(", base::paste(base::c("out_deg", "in_deg", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_degseq(", base::paste(base::c("out_deg", "in_deg", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_degseq(", base::paste(base::c("out_deg", "in_deg", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2046,10 +2050,14 @@ sample_pa_age <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("aging.bin", "out.dist", "out.seq", "out.pref", "directed", "zero.deg.appeal", "zero.age.appeal", "deg.coef", "age.coef", "time.window"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_pa_age()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_pa_age(", base::paste(base::c("n", "pa_exp", "aging_exp", "m", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_pa_age(", base::paste(base::c("n", "pa_exp", "aging_exp", "m", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_pa_age(", base::paste(base::c("n", "pa_exp", "aging_exp", "m", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2291,10 +2299,14 @@ pa_age <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("aging.bin", "out.dist", "out.seq", "out.pref", "directed", "zero.deg.appeal", "zero.age.appeal", "deg.coef", "age.coef", "time.window"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `pa_age()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    pa_age(", base::paste(base::c("n", "pa_exp", "aging_exp", "m", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  pa_age(", base::paste(base::c("n", "pa_exp", "aging_exp", "m", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    pa_age(", base::paste(base::c("n", "pa_exp", "aging_exp", "m", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2466,10 +2478,14 @@ sample_traits_callaway <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("edge.per.step", "type.dist", "pref.matrix", "directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_traits_callaway()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_traits_callaway(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_traits_callaway(", base::paste(base::c("n", "types", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_traits_callaway(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2598,10 +2614,14 @@ traits_callaway <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("edge.per.step", "type.dist", "pref.matrix", "directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `traits_callaway()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    traits_callaway(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  traits_callaway(", base::paste(base::c("n", "types", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    traits_callaway(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2718,10 +2738,14 @@ sample_traits <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("type.dist", "pref.matrix", "directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_traits()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_traits(", base::paste(base::c("n", "types", "k", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_traits(", base::paste(base::c("n", "types", "k", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_traits(", base::paste(base::c("n", "types", "k", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2844,10 +2868,14 @@ traits <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("type.dist", "pref.matrix", "directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `traits()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    traits(", base::paste(base::c("n", "types", "k", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  traits(", base::paste(base::c("n", "types", "k", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    traits(", base::paste(base::c("n", "types", "k", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2988,10 +3016,14 @@ sample_grg <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("torus", "coords"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_grg()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_grg(", base::paste(base::c("n", "radius", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_grg(", base::paste(base::c("n", "radius", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_grg(", base::paste(base::c("n", "radius", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3097,10 +3129,14 @@ grg <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("torus", "coords"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `grg()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    grg(", base::paste(base::c("n", "radius", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  grg(", base::paste(base::c("n", "radius", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    grg(", base::paste(base::c("n", "radius", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3262,10 +3298,14 @@ sample_pref <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("type.dist", "fixed.sizes", "pref.matrix", "directed", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_pref()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_pref(", base::paste(base::c("n", "types", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3403,10 +3443,14 @@ pref <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("type.dist", "fixed.sizes", "pref.matrix", "directed", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `pref()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  pref(", base::paste(base::c("n", "types", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3524,10 +3568,14 @@ sample_asym_pref <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("type.dist.matrix", "pref.matrix", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_asym_pref()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_asym_pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_asym_pref(", base::paste(base::c("n", "types", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_asym_pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3663,10 +3711,14 @@ asym_pref <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("type.dist.matrix", "pref.matrix", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `asym_pref()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    asym_pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  asym_pref(", base::paste(base::c("n", "types", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    asym_pref(", base::paste(base::c("n", "types", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -4788,10 +4840,14 @@ sample_sbm <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_sbm()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_sbm(", base::paste(base::c("n", "pref_matrix", "block_sizes", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_sbm(", base::paste(base::c("n", "pref_matrix", "block_sizes", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_sbm(", base::paste(base::c("n", "pref_matrix", "block_sizes", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -4892,10 +4948,14 @@ sbm <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sbm()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sbm(", base::paste(base::c("n", "pref_matrix", "block_sizes", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sbm(", base::paste(base::c("n", "pref_matrix", "block_sizes", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sbm(", base::paste(base::c("n", "pref_matrix", "block_sizes", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -5384,10 +5444,14 @@ sample_k_regular <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "multiple"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_k_regular()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_k_regular(", base::paste(base::c("n", "k", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_k_regular(", base::paste(base::c("n", "k", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_k_regular(", base::paste(base::c("n", "k", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -5791,10 +5855,14 @@ sample_fitness <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("loops", "multiple"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_fitness()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_fitness(", base::paste(base::c("n_edges", "fitness_out", "fitness_in", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_fitness(", base::paste(base::c("n_edges", "fitness_out", "fitness_in", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_fitness(", base::paste(base::c("n_edges", "fitness_out", "fitness_in", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -5968,10 +6036,14 @@ sample_fitness_pl <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("loops", "multiple", "finite.size.correction"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_fitness_pl()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_fitness_pl(", base::paste(base::c("n", "n_edges", "exponent_out", "exponent_in", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_fitness_pl(", base::paste(base::c("n", "n_edges", "exponent_out", "exponent_in", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_fitness_pl(", base::paste(base::c("n", "n_edges", "exponent_out", "exponent_in", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -6148,10 +6220,14 @@ sample_forestfire <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("bw.factor", "ambs", "directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_forestfire()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_forestfire(", base::paste(base::c("n", "fw_prob", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_forestfire(", base::paste(base::c("n", "fw_prob", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_forestfire(", base::paste(base::c("n", "fw_prob", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -6297,10 +6373,14 @@ sample_correlated_gnp <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("p", "permutation"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `sample_correlated_gnp()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    sample_correlated_gnp(", base::paste(base::c("old_graph", "corr", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  sample_correlated_gnp(", base::paste(base::c("old_graph", "corr", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_correlated_gnp(", base::paste(base::c("old_graph", "corr", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {

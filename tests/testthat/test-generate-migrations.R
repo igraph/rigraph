@@ -279,3 +279,29 @@ test_that("a migration without `...` must be a head rename", {
     "must not contain `...`"
   )
 })
+
+test_that("a head rename with nothing past the head renders no `...` recovery", {
+  gen <- local_generator()
+  entry <- gen$normalise_migration(
+    "fn_hd",
+    list(
+      old = function(out.w, in.w) {},
+      new = function(
+        out_w,
+        in_w = NULL,
+        ...,
+        loops = TRUE,
+        out.w = deprecated(),
+        in.w = deprecated()
+      ) {}
+    )
+  )
+  block <- gen$render_arg_handle(entry)
+  expect_true(any(grepl(
+    "!base::missing(out.w) || !base::missing(in.w)",
+    block,
+    fixed = TRUE
+  )))
+  expect_false(any(grepl("...length() > 0L) {", block, fixed = TRUE)))
+  expect_identical(block[[length(block)]], "}")
+})

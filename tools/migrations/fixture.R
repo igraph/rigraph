@@ -106,5 +106,14 @@ migrations <- list(
       index = deprecated()
     ) {},
     when = "3.0.0"
+  ),
+  # Exercises a head rename in a function that passes its `...` on (the
+  # fit_power_law() and local_scan() shape): no recovery out of `...`, and
+  # named arguments the old signature did not know are left to `...`.
+  migration_fixture_passthrough = list(
+    old = function(x, from, to) {},
+    new = function(x, vertices = NULL, to = NULL, ..., from = deprecated()) {},
+    passthrough_dots = TRUE,
+    when = "3.0.0"
   )
 )

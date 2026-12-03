@@ -169,10 +169,14 @@ local_efficiency <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("weights", "directed", "mode"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `local_efficiency()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    local_efficiency(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  local_efficiency(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    local_efficiency(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
