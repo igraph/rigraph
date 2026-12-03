@@ -64,8 +64,8 @@ additional vertex attributes. If \code{vertices} is not \code{NULL} then the
 symbolic edge list given in \code{d} is checked to contain only vertex names
 listed in \code{vertices}.
 
-If \code{vertex_ids} is \code{TRUE}, the first two columns of \code{d} are interpreted as
-numeric vertex IDs instead of symbolic vertex names.
+If \code{vertex_ids} is \code{TRUE}, the first two columns of the edge data frame \code{d}
+are interpreted as numeric vertex IDs instead of symbolic vertex names.
 In this case, the rows of \code{vertices} correspond to the vertices in the order
 of their IDs, all columns of \code{vertices} are added as vertex attributes, and
 no \sQuote{\code{name}} attribute is created unless \code{vertices} has a \code{name}
