@@ -19,16 +19,6 @@ layout.gem(
 \item{coords}{Starting coordinates in a two or three column matrix,
 depending on the \code{dim} argument.
 Default: \code{NULL}.}
-
-\item{temp.max}{The maximum allowed local temperature. The default \code{NULL}
-uses the number of vertices.}
-
-\item{temp.min}{The global temperature at which the algorithm terminates
-(even before reaching \code{max_iter} iterations). A reasonable default is
-1/10.}
-
-\item{temp.init}{Initial local temperature of all vertices. The default
-\code{NULL} uses the square root of the number of vertices.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

@@ -9,9 +9,9 @@ layout_with_gem(
   ...,
   coords = NULL,
   max_iter = NULL,
-  temp.max = NULL,
-  temp.min = 0.1,
-  temp.init = NULL
+  temp_max = NULL,
+  temp_min = 0.1,
+  temp_init = NULL
 )
 }
 \arguments{
@@ -28,14 +28,14 @@ single vertex counts as an iteration. The default \code{NULL} uses 40 * n * n,
 where n is the number of vertices. The original paper suggests 4 * n * n,
 but this usually only works if the other parameters are set up carefully.}
 
-\item{temp.max}{The maximum allowed local temperature. The default \code{NULL}
+\item{temp_max}{The maximum allowed local temperature. The default \code{NULL}
 uses the number of vertices.}
 
-\item{temp.min}{The global temperature at which the algorithm terminates
+\item{temp_min}{The global temperature at which the algorithm terminates
 (even before reaching \code{max_iter} iterations). A reasonable default is
 1/10.}
 
-\item{temp.init}{Initial local temperature of all vertices. The default
+\item{temp_init}{Initial local temperature of all vertices. The default
 \code{NULL} uses the square root of the number of vertices.}
 }
 \value{
