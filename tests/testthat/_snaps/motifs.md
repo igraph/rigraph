@@ -24,3 +24,19 @@
       
       
 
+# count_motifs() and sample_motifs() check the length of cut.prob
+
+    Code
+      count_motifs(g, 3, cut.prob = c(0, 0))
+    Condition
+      Error in `count_motifs()`:
+      ! `cut.prob` must be the same length as `size`
+
+---
+
+    Code
+      sample_motifs(g, 3, cut.prob = c(0, 0))
+    Condition
+      Error in `sample_motifs()`:
+      ! `cut.prob` must be the same length as `size`
+
