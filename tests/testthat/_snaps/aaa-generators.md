@@ -104,7 +104,7 @@
       triangular_lattice_impl(dimvector = -1)
     Condition
       Error in `triangular_lattice_impl()`:
-      ! Invalid dimension vector. Invalid value
+      ! Lattice dimensions must not be negative. Invalid value
       Source: <file>:<line>
 
 # path_graph_impl basic
