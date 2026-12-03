@@ -695,7 +695,12 @@ render_vector <- function(items) {
 # globals.
 render_arg_handle <- function(entry) {
   legacy <- render_legacy_call(entry)
-  if (!entry$has_dots || entry$passthrough_dots) {
+  # Nothing to recover out of `...` when the old signature ends with the head
+  # (a head rename in a function that already had `...`).
+  no_dots_block <- !entry$has_dots ||
+    entry$passthrough_dots ||
+    (length(entry$recover_old) == 0L && length(legacy) > 0L)
+  if (no_dots_block) {
     return(c("# fmt: skip", legacy, "}"))
   }
   dots <- render_dots(entry)
