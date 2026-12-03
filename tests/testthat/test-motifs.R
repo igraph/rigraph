@@ -343,8 +343,8 @@ test_that("snake_case renames in the motif functions recover the legacy dotted n
   expect_legacy_arg(sample_motifs, list(g, 3), "sample.size", "sample_size", 5)
 })
 
-test_that("count_motifs() and sample_motifs() check the length of cut.prob", {
+test_that("count_motifs() and sample_motifs() check the length of cut_prob", {
   g <- make_ring(5)
-  expect_snapshot(count_motifs(g, 3, cut.prob = c(0, 0)), error = TRUE)
-  expect_snapshot(sample_motifs(g, 3, cut.prob = c(0, 0)), error = TRUE)
+  expect_snapshot(count_motifs(g, 3, cut_prob = c(0, 0)), error = TRUE)
+  expect_snapshot(sample_motifs(g, 3, cut_prob = c(0, 0)), error = TRUE)
 })
