@@ -60,6 +60,12 @@ get_es_graph_id <- get_vs_graph_id <- function(seq) {
 
 #' Decide if two graphs are identical
 #'
+#' `identical_graphs()` compares igraph data structures,
+#' not graphs in the mathematical sense.
+#' It is meant for programming purposes, e.g. in tests.
+#' To check whether two graphs have the same vertices and edges,
+#' regardless of the order in which they are stored, use [equal_graphs()].
+#'
 #' Two graphs are considered identical by this function if and only if
 #' they are represented in exactly the same way in the internal R
 #' representation. This means that the two graphs must have the same
@@ -78,7 +84,7 @@ get_es_graph_id <- get_vs_graph_id <- function(seq) {
 #' @inheritParams rlang::args_dots_empty
 #' @param attrs Whether to compare the attributes of the graphs
 #' @return Logical scalar
-#' @seealso [is_same_graph()] to ignore the order of vertices and edges,
+#' @seealso [equal_graphs()] to ignore the order of vertices and edges,
 #'   [isomorphic()] to ignore vertex labels altogether.
 #' @export
 identical_graphs <- function(
@@ -126,13 +132,16 @@ identical_graphs <- function(
   .Call(Rx_igraph_identical_graphs, g1, g2, as.logical(attrs))
 }
 
-#' Decide if two graphs are the same as labelled graphs
+#' Decide if two graphs are equal as labelled graphs
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
 #'
-#' Two graphs are the same as labelled graphs if they have the same
+#' Two graphs are equal as labelled graphs if they have the same
 #' directedness, the same vertices and the same edges.
+#' `identical_graphs()` and `equal_graphs()` relate to each other like
+#' [identical()] and [all.equal()] in base R:
+#' `equal_graphs()` is the looser check.
 #' Unlike [identical_graphs()], the order in which edges are stored does not
 #' matter, and neither does the order of the vertices when they are matched
 #' by name.
@@ -165,13 +174,13 @@ identical_graphs <- function(
 #'   This is mostly useful in tests,
 #'   or before transferring edge attributes from one graph to the other by
 #'   position.
-#' - `is_same_graph()`: do the same vertices have the same connections?
+#' - `equal_graphs()`: do the same vertices have the same connections?
 #' - [isomorphic()]: is there any way to relabel the vertices of one graph
 #'   so that it becomes the same as the other?
 #'
 #' Each check is stricter than the next one:
-#' graphs that are identical, attributes included, are always the same,
-#' and graphs that are the same are always isomorphic,
+#' graphs that are identical, attributes included, are always equal,
+#' and graphs that are equal are always isomorphic,
 #' but not the other way round.
 #'
 #' @param g1,g2 The two graphs.
@@ -183,46 +192,46 @@ identical_graphs <- function(
 #'   Every attribute must exist in both graphs.
 #'   Including `"name"` is only meaningful with `use_names = FALSE`,
 #'   otherwise names match by construction.
-#' @return A logical scalar, `TRUE` if the two graphs are the same.
+#' @return A logical scalar, `TRUE` if the two graphs are equal.
 #' @seealso [identical_graphs()] for comparing the internal representation,
 #'   [isomorphic()] for comparing graphs up to relabelling of the vertices.
 #' @export
 #' @examples
 #' # 1-2, 3-2 and 2-3, 1-2 only differ in the order of the edges and of
-#' # their endpoints, so they are the same graph.
+#' # their endpoints, so they are equal.
 #' g1 <- make_graph(c(1, 2, 3, 2), directed = FALSE)
 #' g2 <- make_graph(c(2, 3, 1, 2), directed = FALSE)
 #' identical_graphs(g1, g2)
-#' is_same_graph(g1, g2)
+#' equal_graphs(g1, g2)
 #'
-#' # 1-3, 2-3 is isomorphic to them, but not the same:
+#' # 1-3, 2-3 is isomorphic to them, but not equal:
 #' # it contains the edge 1-3, which g1 does not.
 #' g3 <- make_graph(c(1, 3, 2, 3), directed = FALSE)
-#' is_same_graph(g1, g3)
+#' equal_graphs(g1, g3)
 #' isomorphic(g1, g3)
 #'
 #' # After bringing both graphs into canonical form,
-#' # is_same_graph() tests for isomorphism.
+#' # equal_graphs() tests for isomorphism.
 #' # For named graphs, use `use_names = FALSE`:
 #' # matching vertices by name would undo the reordering.
 #' canon <- function(g) permute(g, canonical_permutation(g)$labeling)
-#' is_same_graph(canon(g1), canon(g3))
+#' equal_graphs(canon(g1), canon(g3))
 #'
 #' # Named vertices stored in a different order
 #' edges <- data.frame(from = c("a", "b"), to = c("b", "c"))
 #' g4 <- graph_from_data_frame(edges, vertices = c("a", "b", "c"))
 #' g5 <- graph_from_data_frame(edges, vertices = c("c", "b", "a"))
 #' identical_graphs(g4, g5)
-#' is_same_graph(g4, g5)
-#' is_same_graph(g4, g5, use_names = FALSE)
+#' equal_graphs(g4, g5)
+#' equal_graphs(g4, g5, use_names = FALSE)
 #'
 #' # Vertex-coloured graphs: same edges, different colours
 #' star <- make_star(4, mode = "undirected")
 #' c1 <- set_vertex_attr(star, "color", value = c(1, 2, 2, 2))
 #' c2 <- set_vertex_attr(star, "color", value = c(1, 3, 3, 3))
-#' is_same_graph(c1, c2)
-#' is_same_graph(c1, c2, vertex_attrs = "color")
-is_same_graph <- function(g1, g2, ..., use_names = TRUE, vertex_attrs = NULL) {
+#' equal_graphs(c1, c2)
+#' equal_graphs(c1, c2, vertex_attrs = "color")
+equal_graphs <- function(g1, g2, ..., use_names = TRUE, vertex_attrs = NULL) {
   check_dots_empty()
   ensure_igraph(g1)
   ensure_igraph(g2)

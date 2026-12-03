@@ -24,7 +24,7 @@ igraph_get_all_eids_between:
     DEPS: from ON graph, to ON graph, eids ON graph
 
 igraph_is_same_graph:
-    # Used by is_same_graph(), which matches vertices by name before calling
+    # Used by equal_graphs(), which matches vertices by name before calling
     # into C
 
 #######################################
