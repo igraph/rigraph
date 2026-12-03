@@ -80,72 +80,72 @@ mw5 <- induced_subgraph(mw, as.character(1:7))
 
 min_separators(mw)
 #> [[1]]
-#> ── <vertex sequence> 1/23 · named · from 9ddf331 ───────────────────────────────
+#> ── <vertex sequence> 1/23 · named · from 3bd8fbd ───────────────────────────────
 #> [1] 7
 #> 
 min_separators(mw1)
 #> [[1]]
-#> ── <vertex sequence> 2/14 · named · from 83cc905 ───────────────────────────────
+#> ── <vertex sequence> 2/14 · named · from bbd0a88 ───────────────────────────────
 #> [1] 5  19
 #> 
 #> [[2]]
-#> ── <vertex sequence> 2/14 · named · from 83cc905 ───────────────────────────────
+#> ── <vertex sequence> 2/14 · named · from bbd0a88 ───────────────────────────────
 #> [1] 5 7
 #> 
 #> [[3]]
-#> ── <vertex sequence> 2/14 · named · from 83cc905 ───────────────────────────────
+#> ── <vertex sequence> 2/14 · named · from bbd0a88 ───────────────────────────────
 #> [1] 7  21
 #> 
 #> [[4]]
-#> ── <vertex sequence> 2/14 · named · from 83cc905 ───────────────────────────────
+#> ── <vertex sequence> 2/14 · named · from bbd0a88 ───────────────────────────────
 #> [1] 21 19
 #> 
 min_separators(mw2)
 #> [[1]]
-#> ── <vertex sequence> 2/10 · named · from ffd6a25 ───────────────────────────────
+#> ── <vertex sequence> 2/10 · named · from 8181fb9 ───────────────────────────────
 #> [1] 10 16
 #> 
 #> [[2]]
-#> ── <vertex sequence> 2/10 · named · from ffd6a25 ───────────────────────────────
+#> ── <vertex sequence> 2/10 · named · from 8181fb9 ───────────────────────────────
 #> [1] 14 16
 #> 
 #> [[3]]
-#> ── <vertex sequence> 2/10 · named · from ffd6a25 ───────────────────────────────
+#> ── <vertex sequence> 2/10 · named · from 8181fb9 ───────────────────────────────
 #> [1] 8  10
 #> 
 min_separators(mw3)
 #> [[1]]
-#> ── <vertex sequence> 2/7 · named · from 1e4a523 ────────────────────────────────
+#> ── <vertex sequence> 2/7 · named · from c6021f3 ────────────────────────────────
 #> [1] 21 19
 #> 
 min_separators(mw4)
 #> [[1]]
-#> ── <vertex sequence> 3/4 · named · from 01036ff ────────────────────────────────
+#> ── <vertex sequence> 3/4 · named · from 48b7cbc ────────────────────────────────
 #> [1] 8  11 14
 #> 
 #> [[2]]
-#> ── <vertex sequence> 3/4 · named · from 01036ff ────────────────────────────────
+#> ── <vertex sequence> 3/4 · named · from 48b7cbc ────────────────────────────────
 #> [1] 7  11 14
 #> 
 #> [[3]]
-#> ── <vertex sequence> 3/4 · named · from 01036ff ────────────────────────────────
+#> ── <vertex sequence> 3/4 · named · from 48b7cbc ────────────────────────────────
 #> [1] 7  8  14
 #> 
 #> [[4]]
-#> ── <vertex sequence> 3/4 · named · from 01036ff ────────────────────────────────
+#> ── <vertex sequence> 3/4 · named · from 48b7cbc ────────────────────────────────
 #> [1] 7  8  11
 #> 
 min_separators(mw5)
 #> [[1]]
-#> ── <vertex sequence> 5/7 · named · from 6b7d61c ────────────────────────────────
+#> ── <vertex sequence> 5/7 · named · from c644c1b ────────────────────────────────
 #> [1] 2 3 4 5 6
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/7 · named · from 6b7d61c ────────────────────────────────
+#> ── <vertex sequence> 5/7 · named · from c644c1b ────────────────────────────────
 #> [1] 1 3 4 5 7
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/7 · named · from 6b7d61c ────────────────────────────────
+#> ── <vertex sequence> 5/7 · named · from c644c1b ────────────────────────────────
 #> [1] 1 2 4 6 7
 #> 
 
@@ -166,47 +166,47 @@ camp <- graph_from_literal(
 )
 min_separators(camp)
 #> [[1]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Pat   Holly
 #> 
 #> [[2]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Pat     Michael
 #> 
 #> [[3]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Pat  John
 #> 
 #> [[4]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Holly Gery 
 #> 
 #> [[5]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Michael Gery   
 #> 
 #> [[6]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] John Gery
 #> 
 #> [[7]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Gery Russ
 #> 
 #> [[8]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Holly   Michael
 #> 
 #> [[9]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Holly John 
 #> 
 #> [[10]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Steve Bert 
 #> 
 #> [[11]]
-#> ── <vertex sequence> 2/18 · named · from bdfe3f6 ───────────────────────────────
+#> ── <vertex sequence> 2/18 · named · from b27242d ───────────────────────────────
 #> [1] Steve Russ 
 #> 
 ```

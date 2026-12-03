@@ -31,10 +31,14 @@ When adding edges via `+`, all unnamed arguments of `edge()` (or
 [`add_edges()`](https://r.igraph.org/reference/add_edges.md). They are
 interpreted as pairs of vertex IDs, and an edge will added between each
 pair. Named arguments will be used as edge attributes for the new edges.
+Alternatively, a single two-column matrix or data frame of edge
+endpoints can be passed as the only unnamed argument.
 
 When deleting edges via `-`, all arguments of `edge()` (or `edges()`)
 are concatenated via [`c()`](https://rdrr.io/r/base/c.html) and passed
-to [`delete_edges()`](https://r.igraph.org/reference/delete_edges.md).
+to [`delete_edges()`](https://r.igraph.org/reference/delete_edges.md). A
+single two-column matrix or data frame of edge endpoints can also be
+passed as the only argument.
 
 ## See also
 
@@ -75,7 +79,7 @@ g <- g + edge(1, 5, color = "green") +
   edge("8|9")
 
 E(g)[[]]
-#> ── <edge sequence> 11/11 · from d119e65 ────────────────────────────────────────
+#> ── <edge sequence> 11/11 · from 19ce76a ────────────────────────────────────────
 #>    tail head tid hid color
 #> 1     1    2   1   2   red
 #> 2     2    3   2   3   red

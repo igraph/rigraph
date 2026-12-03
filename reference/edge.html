@@ -83,10 +83,13 @@ igraph graphs and the plus and minus operators.</p>
 <code>edge()</code> (or <code>edges()</code>) are concatenated, and then passed to
 <code><a href="add_edges.html">add_edges()</a></code>. They are interpreted as pairs of vertex IDs,
 and an edge will added between each pair. Named arguments will be
-used as edge attributes for the new edges.</p>
+used as edge attributes for the new edges. Alternatively, a single
+two-column matrix or data frame of edge endpoints can be passed as the
+only unnamed argument.</p>
 <p>When deleting edges via <code>-</code>, all arguments of <code>edge()</code> (or
 <code>edges()</code>) are concatenated via <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> and passed to
-<code><a href="delete_edges.html">delete_edges()</a></code>.</p>
+<code><a href="delete_edges.html">delete_edges()</a></code>. A single two-column matrix or data frame of edge
+endpoints can also be passed as the only argument.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -127,7 +130,7 @@ used as edge attributes for the new edges.</p>
 <span class="r-in"><span>  <span class="fu">edge</span><span class="op">(</span><span class="st">"8|9"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 11/11 · from d119e65 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 11/11 · from 19ce76a ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    tail head tid hid color</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     1    2   1   2   red</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2     2    3   2   3   red</span>

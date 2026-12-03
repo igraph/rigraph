@@ -32,6 +32,8 @@ undirected_graph(...)
   element to the second, the second edge from the third to the fourth,
   etc. For a numeric vector, these are interpreted as internal vertex
   IDs. For character vectors, they are interpreted as vertex names.
+  Alternatively, a two-column matrix or data frame can be given, each
+  row defining the two endpoints of an edge.
 
   Alternatively, this can be a character scalar, the name of a notable
   graph. See Notable graphs below. The name is case insensitive.
@@ -295,14 +297,14 @@ Other deterministic constructors:
 
 ``` r
 make_graph(c(1, 2, 2, 3, 3, 4, 5, 6), directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 5429284 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e07076d ──
 #> ℹ undirected
 #> ℹ 6 vertices · 4 edges
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3  3 ─ 4  5 ─ 6 
 make_graph(c("A", "B", "B", "C", "C", "D"), directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 07f14dd ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 58446e2 ──
 #> ℹ undirected · named
 #> ℹ 4 vertices · 3 edges
 #> 
