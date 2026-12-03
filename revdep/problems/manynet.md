@@ -1,4 +1,4 @@
-# manynet (2.4.0)
+# manynet (2.5.0)
 
 * GitHub: <https://github.com/stocnet/manynet>
 * Email: <mailto:james.hollway@graduateinstitute.ch>
@@ -14,7 +14,7 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
        `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
        `expected` is NULL
        
-       Warning in expression 83 : to_giant(to_undirected(irps_blogs))
+       Warning in expression 90 : to_giant(to_undirected(irps_blogs))
        Backtrace:
            ▆
         1. ├─testthat::expect_null(...) at test-tutorials_manynet.R:4:5
@@ -23,7 +23,7 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
         4. └─manynet:::check_tute_functions(tute)
         5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
        
-       [ FAIL 8 | WARN 1337 | SKIP 107 | PASS 7574 ]
+       [ FAIL 10 | WARN 4586 | SKIP 128 | PASS 9052 ]
        Error:
        ! Test failures.
        Warning messages:

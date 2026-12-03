@@ -272,12 +272,12 @@ migrations <- list(
   ),
 
   induced_subgraph = list(
-    old = function(graph, vids, impl) {},
+    old = function(graph, vids, impl = algorithm) {},
     new = function(
       graph,
       vertices,
       ...,
-      impl = c("auto", "copy_and_delete", "create_from_scratch"),
+      algorithm = c("auto", "copy_and_delete", "create_from_scratch"),
       vids = deprecated()
     ) {},
     when = "3.0.0"

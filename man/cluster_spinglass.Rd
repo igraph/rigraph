@@ -16,7 +16,7 @@ cluster_spinglass(
   cool_fact = 0.99,
   update_rule = c("config", "random", "simple"),
   gamma = 1,
-  implementation = c("orig", "neg"),
+  algorithm = c("orig", "neg"),
   gamma_minus = 1
 )
 }
@@ -74,7 +74,7 @@ edges inside the community and few edges outside the community. The default
 values make the existing links, greater values the missing links more
 important.}
 
-\item{implementation}{Character scalar. Currently igraph contains two
+\item{algorithm}{Character scalar. Currently igraph contains two
 implementations for the Spin-glass community finding algorithm. The faster
 original implementation is the default. The other implementation, that takes
 into account negative weights, can be chosen by supplying \sQuote{neg} here.}

@@ -51,11 +51,6 @@ edges inside the community and few edges outside the community. The default
 1.0 value makes existing and non-existing links equally important. Smaller
 values make the existing links, greater values the missing links more
 important.}
-
-\item{implementation}{Character scalar. Currently igraph contains two
-implementations for the Spin-glass community finding algorithm. The faster
-original implementation is the default. The other implementation, that takes
-into account negative weights, can be chosen by supplying \sQuote{neg} here.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

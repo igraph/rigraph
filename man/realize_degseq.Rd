@@ -9,7 +9,7 @@ realize_degseq(
   in_deg = NULL,
   ...,
   allowed_edge_types = c("simple", "loops", "multi", "all"),
-  method = c("smallest", "largest", "index"),
+  algorithm = c("smallest", "largest", "index"),
   out.deg = deprecated(),
   in.deg = deprecated()
 )
@@ -32,7 +32,7 @@ should be even. For directed graphs its sum should be the same as the sum of
 unimplemented). \dQuote{all} allows all types of edges. The default is
 \dQuote{simple}.}
 
-\item{method}{Character, the method for generating the graph; see below.}
+\item{algorithm}{Character, the method for generating the graph; see below.}
 
 \item{out.deg}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{out_deg} instead.}
 
@@ -86,7 +86,7 @@ degs <- sample(1:100, 100, replace = TRUE, prob = exp(-0.5 * (1:100)))
 if (sum(degs) \%\% 2 != 0) {
   degs[1] <- degs[1] + 1
 }
-g4 <- realize_degseq(degs, method = "largest", allowed_edge_types = "all")
+g4 <- realize_degseq(degs, algorithm = "largest", allowed_edge_types = "all")
 all(degree(g4) == degs)
 
 ## Power-law degree distribution, no loops allowed but multiple edges

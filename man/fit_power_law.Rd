@@ -9,13 +9,14 @@ fit_power_law(
   xmin = NULL,
   start = 2,
   force_continuous = FALSE,
-  implementation = c("plfit", "R.mle"),
+  algorithm = c("plfit", "R.mle"),
   p_value = FALSE,
   p_precision = NULL,
   ...,
   force.continuous = deprecated(),
   p.value = deprecated(),
-  p.precision = deprecated()
+  p.precision = deprecated(),
+  implementation = deprecated()
 )
 }
 \arguments{
@@ -40,12 +41,12 @@ sample vector contains integer values only (by chance). If this argument is
 false, igraph will assume a continuous distribution if at least one sample
 is non-integer and assume a discrete distribution otherwise.}
 
-\item{implementation}{Character scalar. Which implementation to use. See
+\item{algorithm}{Character scalar. Which implementation to use. See
 details below.}
 
 \item{p_value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Set to \code{TRUE} to compute the p-value with \code{implementation = "plfit"}.}
+Set to \code{TRUE} to compute the p-value with \code{algorithm = "plfit"}.}
 
 \item{p_precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
@@ -65,14 +66,16 @@ implementation.}
 \item{p.value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_value} instead.}
 
 \item{p.precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_precision} instead.}
+
+\item{implementation}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{algorithm} instead.}
 }
 \value{
-Depends on the \code{implementation} argument. If it is
+Depends on the \code{algorithm} argument. If it is
 \sQuote{\code{R.mle}}, then an object with class \sQuote{\code{mle}}. It can
 be used to calculate confidence intervals and log-likelihood. See
 \code{\link[stats4:mle-class]{stats4::mle-class()}} for details.
 
-If \code{implementation} is \sQuote{\code{plfit}}, then the result is a
+If \code{algorithm} is \sQuote{\code{plfit}}, then the result is a
 named list with entries:
 \describe{
 \item{continuous}{
@@ -118,7 +121,7 @@ the power-law behaviour kicks in only above a threshold value
 \eqn{x_\text{min}}{xmin} and the corresponding value of \eqn{\alpha}{alpha}.
 
 \code{fit_power_law()} provides two maximum likelihood implementations.  If
-the \code{implementation} argument is \sQuote{\code{R.mle}}, then the BFGS
+the \code{algorithm} argument is \sQuote{\code{R.mle}}, then the BFGS
 optimization (see \code{\link[stats4:mle]{stats4::mle()}}) algorithm is applied.  The additional
 arguments are passed to the mle function, so it is possible to change the
 optimization method and/or its parameters.  This implementation can
@@ -144,7 +147,7 @@ This is not returned by default because the computation may be slow.
 g <- sample_pa(1000) # increase this number to have a better estimate
 d <- degree(g, mode = "in")
 fit1 <- fit_power_law(d + 1, 10)
-fit2 <- fit_power_law(d + 1, 10, implementation = "R.mle")
+fit2 <- fit_power_law(d + 1, 10, algorithm = "R.mle")
 
 fit1$alpha
 stats4::coef(fit2)
