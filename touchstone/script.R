@@ -486,5 +486,97 @@ benchmark_run(
   n = 20
 )
 
+# ---------------------------------------------------------------------------
+# Group #12 - what lazy names specifically buy
+# Two cases where the name vector is never actually read, so with an ALTREP
+# `names` attribute it is never built:
+#   * construct many sequences but only ask for their lengths;
+#   * subset a large named vertex sequence positionally (Extract_subset
+#     composes indices in O(1) instead of copying a subset of the names).
+# ---------------------------------------------------------------------------
+
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnp(200L, 0.16, directed = FALSE)
+    V(g)$name <- paste0("v", seq_len(gorder(g)))
+    for (i in 1:2) {
+      lengths(max_cliques(g))
+    }
+    gc(full = TRUE)
+  },
+  max_cliques_sizes_named = for (i in 1:30) {
+    lengths(max_cliques(g))
+  },
+  n = 20
+)
+
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnm(50000L, 100000L)
+    V(g)$name <- paste0("v", seq_len(50000L))
+    v <- V(g)
+    pick <- sample(50000L, 10000L)
+    for (i in 1:5) {
+      v[pick]
+    }
+    gc(full = TRUE)
+  },
+  vs_subset_positional = for (i in 1:880) {
+    v[pick]
+  },
+  n = 20
+)
+
+# ---------------------------------------------------------------------------
+# Group #10 - indexing by a literal
+# `V(g)["v500"]` and `V(g)[TRUE]` used to build the full attribute data mask,
+# although a literal evaluates to itself.
+# ---------------------------------------------------------------------------
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnm(1000L, 5000L)
+    V(g)$name <- paste0("v", seq_len(1000L))
+    V(g)$color <- sample(c("red", "blue", "green"), 1000L, replace = TRUE)
+    for (i in 1:5) {
+      V(g)["v500"]
+    }
+    gc(full = TRUE)
+  },
+  vs_by_literal_name = for (i in 1:770) {
+    V(g)["v500"]
+  },
+  n = 20
+)
+
+# ---------------------------------------------------------------------------
+# Group #11 - reading the `weight` attribute of a named graph
+# Every weighted function used to read the default weights via
+# `E(graph)$weight`, which builds the full edge sequence including its
+# "from|to" names on a graph with vertex names.
+# ---------------------------------------------------------------------------
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnm(1000L, 5000L)
+    V(g)$name <- paste0("v", seq_len(1000L))
+    E(g)$weight <- runif(5000L)
+    for (i in 1:5) {
+      strength(g, 1:10)
+    }
+    gc(full = TRUE)
+  },
+  strength_weighted_named = for (i in 1:150) {
+    strength(g, 1:10)
+  },
+  n = 20
+)
+
 # Create the artifacts consumed by the GitHub Action.
 benchmark_analyze(sorting = "incoming_running_time")
