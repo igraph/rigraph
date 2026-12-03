@@ -153,7 +153,7 @@ component_distribution <- function(
   cs <- components(graph, ...)$csize
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (mul.size) {
-    hi <- hi * 1:max(cs)
+    hi <- hi * 0:max(cs)
     hi <- hi / sum(hi)
   }
   if (!cumulative) {
