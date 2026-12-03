@@ -60,7 +60,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 # de Bruijn graphs can be created recursively by line graphs as well
 g <- make_de_bruijn_graph(2, 1)
 make_de_bruijn_graph(2, 2)
-#> ── <igraph> De-Bruijn graph 2-2 ───────────────────────────────────── 68f2ca7 ──
+#> ── <igraph> De-Bruijn graph 2-2 ───────────────────────────────────── d458619 ──
 #> ℹ directed
 #> ℹ 4 vertices · 8 edges
 #> 
@@ -70,7 +70,7 @@ make_de_bruijn_graph(2, 2)
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 1  1 → 2  2 → 3  2 → 4  3 → 1  3 → 2  4 → 3  4 → 4 
 make_line_graph(g)
-#> ── <igraph> Line graph ────────────────────────────────────────────── 05bc710 ──
+#> ── <igraph> Line graph ────────────────────────────────────────────── 53ed48e ──
 #> ℹ directed
 #> ℹ 4 vertices · 8 edges
 #> 
