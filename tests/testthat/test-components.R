@@ -94,6 +94,24 @@ test_that("component_distribution() finds correct distribution", {
   expect_equal(component_distribution(g), ref)
 })
 
+test_that("component_distribution(mul_size = TRUE) weights by component size", {
+  g <- graph_from_literal(
+    A,
+    B - C,
+    D - E - F,
+    G - H
+  )
+
+  # Share of the 8 vertices that sit in components of size 0, 1, 2, 3.
+  ref <- c(0, 1, 4, 3) / 8
+
+  expect_equal(component_distribution(g, mul_size = TRUE), ref)
+  expect_equal(
+    component_distribution(g, cumulative = TRUE, mul_size = TRUE),
+    rev(cumsum(rev(ref)))
+  )
+})
+
 test_that("largest component is actually the largest", {
   star <- make_star(20, mode = "undirected")
   ring <- make_ring(10)
