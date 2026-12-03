@@ -2198,8 +2198,11 @@ test_that("eigen_adjacency_impl basic", {
     n = 3
   )
 
+  # The path is bipartite, so its largest-magnitude eigenvalues +-sqrt(2) tie and
+  # platforms pick different ones; ask for the largest algebraic one.
   expect_snapshot(eigen_adjacency_impl(
-    graph = g
+    graph = g,
+    which = list(pos = "LA")
   ))
   expect_snapshot_igraph_error(
     eigen_adjacency_impl(
