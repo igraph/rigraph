@@ -3,7 +3,7 @@
 #   Rscript tools/generate-migrations.R
 
 migrations <- list(
-# `...` is passed on to the old implementation, so only the head renames
+  # `...` is passed on to the old implementation, so only the head renames
   # are re-matched.
   fit_power_law = list(
     old = function(

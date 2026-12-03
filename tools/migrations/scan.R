@@ -3,7 +3,7 @@
 #   Rscript tools/generate-migrations.R
 
 migrations <- list(
-# `...` is passed on to `FUN`, so only the head renames are re-matched.
+  # `...` is passed on to `FUN`, so only the head renames are re-matched.
   local_scan = list(
     old = function(
       graph.us,
