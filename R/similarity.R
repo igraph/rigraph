@@ -74,7 +74,7 @@ similarity <- function(
   # fmt: skip
   if (!base::missing(vids)) {
     # Pre-3.0.0 signature: similarity(graph, vids, mode, loops, method)
-    .old_signature <- function(graph, vids, mode, loops, method, ...) {
+    .legacy_signature <- function(graph, vids, mode, loops, method, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
@@ -84,7 +84,7 @@ similarity <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn similarity}.")

@@ -1685,7 +1685,7 @@ sample_degseq <- function(
   # fmt: skip
   if (!base::missing(out.deg) || !base::missing(in.deg)) {
     # Pre-3.0.0 signature: sample_degseq(out.deg, in.deg, method)
-    .old_signature <- function(out.deg, in.deg, method, ...) {
+    .legacy_signature <- function(out.deg, in.deg, method, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
         if (!base::missing(in.deg)) base::c(in_deg = "in.deg"),
@@ -1693,7 +1693,7 @@ sample_degseq <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_degseq}.")
@@ -2012,7 +2012,7 @@ sample_pa_age <- function(
   # fmt: skip
   if (!base::missing(pa.exp) || !base::missing(aging.exp)) {
     # Pre-3.0.0 signature: sample_pa_age(n, pa.exp, aging.exp, m, aging.bin, out.dist, out.seq, out.pref, directed, zero.deg.appeal, zero.age.appeal, deg.coef, age.coef, time.window)
-    .old_signature <- function(n, pa.exp, aging.exp, m, aging.bin, out.dist, out.seq, out.pref, directed, zero.deg.appeal, zero.age.appeal, deg.coef, age.coef, time.window, ...) {
+    .legacy_signature <- function(n, pa.exp, aging.exp, m, aging.bin, out.dist, out.seq, out.pref, directed, zero.deg.appeal, zero.age.appeal, deg.coef, age.coef, time.window, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(n)) base::c(n = "n"),
         if (!base::missing(pa.exp)) base::c(pa_exp = "pa.exp"),
@@ -2031,7 +2031,7 @@ sample_pa_age <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_pa_age}.")
@@ -2261,7 +2261,7 @@ pa_age <- function(
   # fmt: skip
   if (!base::missing(pa.exp) || !base::missing(aging.exp)) {
     # Pre-3.0.0 signature: pa_age(n, pa.exp, aging.exp, m, aging.bin, out.dist, out.seq, out.pref, directed, zero.deg.appeal, zero.age.appeal, deg.coef, age.coef, time.window)
-    .old_signature <- function(n, pa.exp, aging.exp, m, aging.bin, out.dist, out.seq, out.pref, directed, zero.deg.appeal, zero.age.appeal, deg.coef, age.coef, time.window, ...) {
+    .legacy_signature <- function(n, pa.exp, aging.exp, m, aging.bin, out.dist, out.seq, out.pref, directed, zero.deg.appeal, zero.age.appeal, deg.coef, age.coef, time.window, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(n)) base::c(n = "n"),
         if (!base::missing(pa.exp)) base::c(pa_exp = "pa.exp"),
@@ -2280,7 +2280,7 @@ pa_age <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn pa_age}.")
@@ -2449,7 +2449,7 @@ sample_traits_callaway <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: sample_traits_callaway(nodes, types, edge.per.step, type.dist, pref.matrix, directed)
-    .old_signature <- function(nodes, types, edge.per.step, type.dist, pref.matrix, directed, ...) {
+    .legacy_signature <- function(nodes, types, edge.per.step, type.dist, pref.matrix, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -2460,7 +2460,7 @@ sample_traits_callaway <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_traits_callaway}.")
@@ -2585,7 +2585,7 @@ traits_callaway <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: traits_callaway(nodes, types, edge.per.step, type.dist, pref.matrix, directed)
-    .old_signature <- function(nodes, types, edge.per.step, type.dist, pref.matrix, directed, ...) {
+    .legacy_signature <- function(nodes, types, edge.per.step, type.dist, pref.matrix, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -2596,7 +2596,7 @@ traits_callaway <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn traits_callaway}.")
@@ -2709,7 +2709,7 @@ sample_traits <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: sample_traits(nodes, types, k, type.dist, pref.matrix, directed)
-    .old_signature <- function(nodes, types, k, type.dist, pref.matrix, directed, ...) {
+    .legacy_signature <- function(nodes, types, k, type.dist, pref.matrix, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -2720,7 +2720,7 @@ sample_traits <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_traits}.")
@@ -2839,7 +2839,7 @@ traits <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: traits(nodes, types, k, type.dist, pref.matrix, directed)
-    .old_signature <- function(nodes, types, k, type.dist, pref.matrix, directed, ...) {
+    .legacy_signature <- function(nodes, types, k, type.dist, pref.matrix, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -2850,7 +2850,7 @@ traits <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn traits}.")
@@ -2989,7 +2989,7 @@ sample_grg <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: sample_grg(nodes, radius, torus, coords)
-    .old_signature <- function(nodes, radius, torus, coords, ...) {
+    .legacy_signature <- function(nodes, radius, torus, coords, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(radius)) base::c(radius = "radius"),
@@ -2998,7 +2998,7 @@ sample_grg <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_grg}.")
@@ -3102,7 +3102,7 @@ grg <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: grg(nodes, radius, torus, coords)
-    .old_signature <- function(nodes, radius, torus, coords, ...) {
+    .legacy_signature <- function(nodes, radius, torus, coords, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(radius)) base::c(radius = "radius"),
@@ -3111,7 +3111,7 @@ grg <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn grg}.")
@@ -3268,7 +3268,7 @@ sample_pref <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: sample_pref(nodes, types, type.dist, fixed.sizes, pref.matrix, directed, loops)
-    .old_signature <- function(nodes, types, type.dist, fixed.sizes, pref.matrix, directed, loops, ...) {
+    .legacy_signature <- function(nodes, types, type.dist, fixed.sizes, pref.matrix, directed, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -3280,7 +3280,7 @@ sample_pref <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_pref}.")
@@ -3413,7 +3413,7 @@ pref <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: pref(nodes, types, type.dist, fixed.sizes, pref.matrix, directed, loops)
-    .old_signature <- function(nodes, types, type.dist, fixed.sizes, pref.matrix, directed, loops, ...) {
+    .legacy_signature <- function(nodes, types, type.dist, fixed.sizes, pref.matrix, directed, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -3425,7 +3425,7 @@ pref <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn pref}.")
@@ -3540,7 +3540,7 @@ sample_asym_pref <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: sample_asym_pref(nodes, types, type.dist.matrix, pref.matrix, loops)
-    .old_signature <- function(nodes, types, type.dist.matrix, pref.matrix, loops, ...) {
+    .legacy_signature <- function(nodes, types, type.dist.matrix, pref.matrix, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -3550,7 +3550,7 @@ sample_asym_pref <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_asym_pref}.")
@@ -3683,7 +3683,7 @@ asym_pref <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: asym_pref(nodes, types, type.dist.matrix, pref.matrix, loops)
-    .old_signature <- function(nodes, types, type.dist.matrix, pref.matrix, loops, ...) {
+    .legacy_signature <- function(nodes, types, type.dist.matrix, pref.matrix, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(types)) base::c(types = "types"),
@@ -3693,7 +3693,7 @@ asym_pref <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn asym_pref}.")
@@ -4811,7 +4811,7 @@ sample_sbm <- function(
   # fmt: skip
   if (!base::missing(pref.matrix) || !base::missing(block.sizes)) {
     # Pre-3.0.0 signature: sample_sbm(n, pref.matrix, block.sizes, directed, loops)
-    .old_signature <- function(n, pref.matrix, block.sizes, directed, loops, ...) {
+    .legacy_signature <- function(n, pref.matrix, block.sizes, directed, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(n)) base::c(n = "n"),
         if (!base::missing(pref.matrix)) base::c(pref_matrix = "pref.matrix"),
@@ -4821,7 +4821,7 @@ sample_sbm <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_sbm}.")
@@ -4919,7 +4919,7 @@ sbm <- function(
   # fmt: skip
   if (!base::missing(pref.matrix) || !base::missing(block.sizes)) {
     # Pre-3.0.0 signature: sbm(n, pref.matrix, block.sizes, directed, loops)
-    .old_signature <- function(n, pref.matrix, block.sizes, directed, loops, ...) {
+    .legacy_signature <- function(n, pref.matrix, block.sizes, directed, loops, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(n)) base::c(n = "n"),
         if (!base::missing(pref.matrix)) base::c(pref_matrix = "pref.matrix"),
@@ -4929,7 +4929,7 @@ sbm <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sbm}.")
@@ -5293,7 +5293,7 @@ sample_islands <- function(
   # fmt: skip
   if (!base::missing(islands.n) || !base::missing(islands.size) || !base::missing(islands.pin) || !base::missing(n.inter)) {
     # Pre-3.0.0 signature: sample_islands(islands.n, islands.size, islands.pin, n.inter)
-    .old_signature <- function(islands.n, islands.size, islands.pin, n.inter, ...) {
+    .legacy_signature <- function(islands.n, islands.size, islands.pin, n.inter, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(islands.n)) base::c(n_islands = "islands.n"),
         if (!base::missing(islands.size)) base::c(islands_size = "islands.size"),
@@ -5302,7 +5302,7 @@ sample_islands <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_islands}.")
@@ -5392,7 +5392,7 @@ sample_k_regular <- function(
   # fmt: skip
   if (!base::missing(no.of.nodes)) {
     # Pre-3.0.0 signature: sample_k_regular(no.of.nodes, k, directed, multiple)
-    .old_signature <- function(no.of.nodes, k, directed, multiple, ...) {
+    .legacy_signature <- function(no.of.nodes, k, directed, multiple, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(no.of.nodes)) base::c(n = "no.of.nodes"),
         if (!base::missing(k)) base::c(k = "k"),
@@ -5401,7 +5401,7 @@ sample_k_regular <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_k_regular}.")
@@ -5639,14 +5639,14 @@ sample_chung_lu <- function(
   # fmt: skip
   if (!base::missing(out.weights) || !base::missing(in.weights)) {
     # Pre-3.0.0 signature: sample_chung_lu(out.weights, in.weights)
-    .old_signature <- function(out.weights, in.weights, ...) {
+    .legacy_signature <- function(out.weights, in.weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(out.weights)) base::c(out_weights = "out.weights"),
         if (!base::missing(in.weights)) base::c(in_weights = "in.weights")
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_chung_lu}.")
@@ -5689,14 +5689,14 @@ chung_lu <- function(
   # fmt: skip
   if (!base::missing(out.weights) || !base::missing(in.weights)) {
     # Pre-3.0.0 signature: chung_lu(out.weights, in.weights)
-    .old_signature <- function(out.weights, in.weights, ...) {
+    .legacy_signature <- function(out.weights, in.weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(out.weights)) base::c(out_weights = "out.weights"),
         if (!base::missing(in.weights)) base::c(in_weights = "in.weights")
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn chung_lu}.")
@@ -5802,7 +5802,7 @@ sample_fitness <- function(
   # fmt: skip
   if (!base::missing(no.of.edges) || !base::missing(fitness.out) || !base::missing(fitness.in)) {
     # Pre-3.0.0 signature: sample_fitness(no.of.edges, fitness.out, fitness.in, loops, multiple)
-    .old_signature <- function(no.of.edges, fitness.out, fitness.in, loops, multiple, ...) {
+    .legacy_signature <- function(no.of.edges, fitness.out, fitness.in, loops, multiple, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(no.of.edges)) base::c(n_edges = "no.of.edges"),
         if (!base::missing(fitness.out)) base::c(fitness_out = "fitness.out"),
@@ -5812,7 +5812,7 @@ sample_fitness <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_fitness}.")
@@ -5980,7 +5980,7 @@ sample_fitness_pl <- function(
   # fmt: skip
   if (!base::missing(no.of.nodes) || !base::missing(no.of.edges) || !base::missing(exponent.out) || !base::missing(exponent.in)) {
     # Pre-3.0.0 signature: sample_fitness_pl(no.of.nodes, no.of.edges, exponent.out, exponent.in, loops, multiple, finite.size.correction)
-    .old_signature <- function(no.of.nodes, no.of.edges, exponent.out, exponent.in, loops, multiple, finite.size.correction, ...) {
+    .legacy_signature <- function(no.of.nodes, no.of.edges, exponent.out, exponent.in, loops, multiple, finite.size.correction, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(no.of.nodes)) base::c(n = "no.of.nodes"),
         if (!base::missing(no.of.edges)) base::c(n_edges = "no.of.edges"),
@@ -5992,7 +5992,7 @@ sample_fitness_pl <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_fitness_pl}.")
@@ -6168,7 +6168,7 @@ sample_forestfire <- function(
   # fmt: skip
   if (!base::missing(nodes) || !base::missing(fw.prob)) {
     # Pre-3.0.0 signature: sample_forestfire(nodes, fw.prob, bw.factor, ambs, directed)
-    .old_signature <- function(nodes, fw.prob, bw.factor, ambs, directed, ...) {
+    .legacy_signature <- function(nodes, fw.prob, bw.factor, ambs, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(nodes)) base::c(n = "nodes"),
         if (!base::missing(fw.prob)) base::c(fw_prob = "fw.prob"),
@@ -6178,7 +6178,7 @@ sample_forestfire <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_forestfire}.")
@@ -6323,7 +6323,7 @@ sample_correlated_gnp <- function(
   # fmt: skip
   if (!base::missing(old.graph)) {
     # Pre-3.0.0 signature: sample_correlated_gnp(old.graph, corr, p, permutation)
-    .old_signature <- function(old.graph, corr, p, permutation, ...) {
+    .legacy_signature <- function(old.graph, corr, p, permutation, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(old.graph)) base::c(old_graph = "old.graph"),
         if (!base::missing(corr)) base::c(corr = "corr"),
@@ -6332,7 +6332,7 @@ sample_correlated_gnp <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_correlated_gnp}.")

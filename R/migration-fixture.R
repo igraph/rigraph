@@ -225,7 +225,7 @@ migration_fixture_rename <- function(
   # fmt: skip
   if (!base::missing(from)) {
     # Pre-3.0.0 signature: migration_fixture_rename(graph, from, to, kind, directed)
-    .old_signature <- function(graph, from, to, kind, directed, ...) {
+    .legacy_signature <- function(graph, from, to, kind, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(from)) base::c(vertices = "from"),
@@ -235,7 +235,7 @@ migration_fixture_rename <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn migration_fixture_rename}.")
@@ -333,7 +333,7 @@ migration_fixture_rename_nodots <- function(
   # fmt: skip
   if (!base::missing(index)) {
     # Pre-3.0.0 signature: migration_fixture_rename_nodots(graph, name, index, value)
-    .old_signature <- function(graph, name, index, value, ...) {
+    .legacy_signature <- function(graph, name, index, value, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(name)) base::c(name = "name"),
@@ -342,7 +342,7 @@ migration_fixture_rename_nodots <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn migration_fixture_rename_nodots}.")
@@ -377,7 +377,7 @@ migration_fixture_rename_nodots <- function(
   # fmt: skip
   if (!base::missing(index)) {
     # Pre-3.0.0 signature: migration_fixture_rename<-(graph, name, index, value)
-    .old_signature <- function(graph, name, index, value, ...) {
+    .legacy_signature <- function(graph, name, index, value, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(name)) base::c(name = "name"),
@@ -386,7 +386,7 @@ migration_fixture_rename_nodots <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn migration_fixture_rename<-}.")
@@ -424,7 +424,7 @@ migration_fixture_passthrough <- function(
   # fmt: skip
   if (!base::missing(from)) {
     # Pre-3.0.0 signature: migration_fixture_passthrough(x, from, to)
-    .old_signature <- function(x, from, to, ...) {
+    .legacy_signature <- function(x, from, to, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(x)) base::c(x = "x"),
         if (!base::missing(from)) base::c(vertices = "from"),
@@ -432,7 +432,7 @@ migration_fixture_passthrough <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)

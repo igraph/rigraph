@@ -202,7 +202,7 @@ fit_power_law <- function(
   # fmt: skip
   if (!base::missing(force.continuous) || !base::missing(implementation) || !base::missing(p.value) || !base::missing(p.precision)) {
     # Pre-3.0.0 signature: fit_power_law(x, xmin, start, force.continuous, implementation, p.value, p.precision)
-    .old_signature <- function(x, xmin, start, force.continuous, implementation, p.value, p.precision, ...) {
+    .legacy_signature <- function(x, xmin, start, force.continuous, implementation, p.value, p.precision, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(x)) base::c(x = "x"),
         if (!base::missing(xmin)) base::c(xmin = "xmin"),
@@ -214,7 +214,7 @@ fit_power_law <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)

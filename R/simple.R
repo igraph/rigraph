@@ -107,7 +107,7 @@ simplify <- function(
   # fmt: skip
   if (!base::missing(remove.multiple) || !base::missing(remove.loops)) {
     # Pre-3.0.0 signature: simplify(graph, remove.multiple, remove.loops, edge.attr.comb)
-    .old_signature <- function(graph, remove.multiple, remove.loops, edge.attr.comb, ...) {
+    .legacy_signature <- function(graph, remove.multiple, remove.loops, edge.attr.comb, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(remove.multiple)) base::c(remove_multiple = "remove.multiple"),
@@ -116,7 +116,7 @@ simplify <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn simplify}.")
