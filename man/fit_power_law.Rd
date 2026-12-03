@@ -8,11 +8,14 @@ fit_power_law(
   x,
   xmin = NULL,
   start = 2,
-  force.continuous = FALSE,
+  force_continuous = FALSE,
   implementation = c("plfit", "R.mle"),
-  p.value = FALSE,
-  p.precision = NULL,
-  ...
+  p_value = FALSE,
+  p_precision = NULL,
+  ...,
+  force.continuous = deprecated(),
+  p.value = deprecated(),
+  p.precision = deprecated()
 )
 }
 \arguments{
@@ -31,7 +34,7 @@ argument makes it possible to fit only the tail of the distribution.}
 minimizing function, for the \sQuote{\code{R.mle}} implementation. Usually
 it is safe to leave this untouched.}
 
-\item{force.continuous}{Logical. Whether to force a continuous
+\item{force_continuous}{Logical. Whether to force a continuous
 distribution for the \sQuote{\code{plfit}} implementation, even if the
 sample vector contains integer values only (by chance). If this argument is
 false, igraph will assume a continuous distribution if at least one sample
@@ -40,11 +43,11 @@ is non-integer and assume a discrete distribution otherwise.}
 \item{implementation}{Character scalar. Which implementation to use. See
 details below.}
 
-\item{p.value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\item{p_value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 Set to \code{TRUE} to compute the p-value with \code{implementation = "plfit"}.}
 
-\item{p.precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+\item{p_precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 The desired precision of the p-value calculation. The
 precision ultimately depends on the number of resampling attempts. The
@@ -56,6 +59,12 @@ means that 2500 samples will be drawn.}
 optimizing function, \code{\link[stats4:mle]{stats4::mle()}}, if the \sQuote{\code{R.mle}}
 implementation is chosen. It is ignored by the \sQuote{\code{plfit}}
 implementation.}
+
+\item{force.continuous}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{force_continuous} instead.}
+
+\item{p.value}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_value} instead.}
+
+\item{p.precision}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{p_precision} instead.}
 }
 \value{
 Depends on the \code{implementation} argument. If it is
@@ -87,7 +96,7 @@ that compares the fitted distribution with the input vector.
 Smaller scores denote better fit.
 }
 \item{KS.p}{
-Only for \code{p.value = TRUE}. Numeric scalar, the p-value of the Kolmogorov-Smirnov
+Only for \code{p_value = TRUE}. Numeric scalar, the p-value of the Kolmogorov-Smirnov
 test. Small p-values (less than 0.05) indicate that the test rejected the
 hypothesis that the original data could have been drawn from the fitted
 power-law distribution.
@@ -126,7 +135,7 @@ parameters of the fitted distribution. See references below for the details.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Pass \code{p.value = TRUE} to include the p-value in the output.
+Pass \code{p_value = TRUE} to include the p-value in the output.
 This is not returned by default because the computation may be slow.
 }
 \examples{
