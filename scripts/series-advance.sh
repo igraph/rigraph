@@ -820,7 +820,7 @@ else
     # a red there is repaired in stage 2.
     mapfile -t tpaths < <(printf '%s\n' "${paths[@]}" | grep '^tests/' || true)
     if [ ${#tpaths[@]} -gt 0 ]; then
-      out=$("$(dirname "$0")/series-tests.sh" "$(git -C "$wt" rev-parse HEAD)" \
+      out=$("$BASH" "$(dirname "$0")/series-tests.sh" "$(git -C "$wt" rev-parse HEAD)" \
         "$(git -C "$wt" write-tree)" --porcelain -- "${tpaths[@]}") || st=$?
       if [ "$st" -gt 1 ]; then
         echo "Error: $S: could not read what the carry does to the tests" >&2
