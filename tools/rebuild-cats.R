@@ -210,6 +210,7 @@ placements <- rbind(
   c("community", "community-structure-based-on-the-optimization-of-modularity", "igraph_community_leiden_simple"),
   c("games", "erdos-renyi-games", "igraph_iea_game"),
   c("generators", "regular-structure-generators", "igraph_hamming"),
+  c("generators", "regular-structure-generators", "igraph_hexagonal_lattice"),
   c("motifs", "finding-triangles", "igraph_is_triangle_free"),
   c("spatial", "proximity-graphs", "igraph_beta_weighted_gabriel_graph"),
   c("spatial", "proximity-graphs", "igraph_circle_beta_skeleton"),
