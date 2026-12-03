@@ -11,6 +11,7 @@ cluster_leiden(
   ...,
   weights = NULL,
   resolution = 1,
+  resolution_parameter = deprecated(),
   beta = 0.01,
   initial_membership = NULL,
   n_iter = 2,
