@@ -68,7 +68,7 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #' @param weights Edge weights. If the graph has a `weight` edge attribute
 #'   and this argument is `NULL` (the default), then the `weight` edge
 #'   attribute is used.
-#' @param niter Integer scalar, the number of iterations to perform.
+#' @param n_iter Integer scalar, the number of iterations to perform.
 #' @param cliques A list of vertex IDs, the graphlet basis to use for the
 #'   projection.
 #' @param Mu Starting weights for the projection. The default `NULL` uses a
@@ -120,7 +120,7 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #' plot(g, layout = co)
 #'
 #' ## Calculate graphlets
-#' gl <- graphlets(g, niter = 1000)
+#' gl <- graphlets(g, n_iter = 1000)
 #'
 #' ## Plot graphlets
 #' for (i in seq_along(gl$cliques)) {
@@ -196,7 +196,7 @@ graphlet_proj <- function(
   ...,
   weights = NULL,
   cliques,
-  niter = 1000,
+  n_iter = 1000,
   Mu = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: graphlet_proj, do not edit, see tools/generate-migrations.R
@@ -213,20 +213,23 @@ graphlet_proj <- function(
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(weights)) base::c(weights = "weights"),
         if (!base::missing(cliques)) base::c(cliques = "cliques"),
-        if (!base::missing(niter)) base::c(niter = "niter"),
+        if (!base::missing(niter)) base::c(n_iter = "niter"),
         if (!base::missing(Mu)) base::c(Mu = "Mu")
       ))
     }
     .arg_given <- base::c(
       if (!base::missing(weights)) "weights",
       if (!base::missing(cliques)) "cliques",
-      if (!base::missing(niter)) "niter",
       if (!base::missing(Mu)) "Mu"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n_iter)) "n_iter"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graphlet_proj} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -235,7 +238,7 @@ graphlet_proj <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `graphlet_proj()` with positional or abbreviated arguments"),
+        what = base::I("Calling `graphlet_proj()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  graphlet_proj(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graphlet_proj(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -260,14 +263,14 @@ graphlet_proj <- function(
     weights <- NULL
   }
   Mu <- as.numeric(Mu)
-  niter <- as.numeric(niter)
+  n_iter <- as.numeric(n_iter)
 
   graphlets_project_impl(
     graph = graph,
     weights = weights,
     cliques = cliques,
     Muc = Mu,
-    niter = niter
+    niter = n_iter
   )
 }
 
@@ -330,7 +333,7 @@ graphlets <- function(
   graph,
   ...,
   weights = NULL,
-  niter = 1000
+  n_iter = 1000
 ) {
   # BEGIN GENERATED ARG_HANDLE: graphlets, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -345,17 +348,20 @@ graphlets <- function(
       }
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(weights)) base::c(weights = "weights"),
-        if (!base::missing(niter)) base::c(niter = "niter")
+        if (!base::missing(niter)) base::c(n_iter = "niter")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(weights)) "weights",
-      if (!base::missing(niter)) "niter"
+      if (!base::missing(weights)) "weights"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n_iter)) "n_iter"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graphlets} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -364,7 +370,7 @@ graphlets <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `graphlets()` with positional or abbreviated arguments"),
+        what = base::I("Calling `graphlets()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  graphlets(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graphlets(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -377,6 +383,6 @@ graphlets <- function(
   graphlets_impl(
     graph = graph,
     weights = weights,
-    niter = niter
+    niter = n_iter
   )
 }
