@@ -59,3 +59,15 @@ test_that("label_top composes with plot.igraph (NA labels omitted)", {
   withr::defer(grDevices::dev.off())
   expect_silent(plot(g, vertex.label = labels))
 })
+
+test_that("label_top never keeps entries with a missing score", {
+  by <- c(a = 1, b = NA, c = 3)
+  expect_equal(label_top(by, n = 5), c("a", NA, "c"))
+  expect_equal(label_top(by), c("a", NA, "c"))
+})
+
+test_that("label_top requires a non-negative whole n", {
+  expect_error(label_top(1:3, n = -1))
+  expect_error(label_top(1:3, n = 1.5))
+  expect_equal(label_top(1:3, n = 0), rep(NA_character_, 3))
+})

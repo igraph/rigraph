@@ -199,3 +199,28 @@ test_that("as_svg() keeps line types, fonts and per-label colours", {
     expect_match(svg, paste0("fill='", col, "'"), fixed = TRUE)
   }
 })
+
+test_that("a label halo works with expression labels", {
+  g <- make_ring(2)
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  expect_silent(
+    plot(g, vertex.label = expression(alpha, beta), vertex.label.halo = "white")
+  )
+})
+
+test_that("an explicit arc has the same strength for curved = FALSE and 0", {
+  g <- make_ring(3)
+  g$layout <- layout_in_circle(g)
+  record <- function(curved) {
+    rec <- i.renderer_record()
+    grDevices::pdf(NULL)
+    withr::defer(grDevices::dev.off())
+    i.with_renderer(
+      rec,
+      plot(g, edge.style = "arc", edge.curved = curved, vertex.label = NA)
+    )
+    rec$.state$prims
+  }
+  expect_equal(record(FALSE), record(0))
+})

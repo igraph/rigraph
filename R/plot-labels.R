@@ -1,12 +1,3 @@
-#   IGraph R package
-#   Copyright (C) 2003-2012  Gabor Csardi <csardi.gabor@gmail.com>
-#
-#   This program is free software; you can redistribute it and/or modify
-#   it under the terms of the GNU General Public License as published by
-#   the Free Software Foundation; either version 2 of the License, or
-#   (at your option) any later version.
-###################################################################
-
 # Label decluttering: a helper that keeps only the most prominent labels and
 # blanks the rest with NA. Because plot.igraph() omits NA labels,
 # the result can be passed straight to a label argument, e.g.
@@ -24,11 +15,13 @@
 #' need this helper: `ifelse(metric > cutoff, labels, NA)` works directly.
 #'
 #' @param by A numeric vector of scores to rank by, e.g. `degree(g)` or
-#'   `betweenness(g)`. One score per vertex (or edge).
+#'   `betweenness(g)`. One score per vertex (or edge). Entries with a missing
+#'   score are never kept.
 #' @inheritParams rlang::args_dots_empty
-#' @param n Number of labels to keep (the top `n` by `by`). Entries tied with
-#'   the `n`-th are kept too, so more than `n` labels may remain. Give either
-#'   `n` or `prop`, not both. If neither is given, all labels are kept.
+#' @param n Number of labels to keep (the top `n` by `by`), a non-negative
+#'   whole number. Entries tied with the `n`-th are kept too, so more than `n`
+#'   labels may remain. Give either `n` or `prop`, not both. If neither is
+#'   given, all labels with a score are kept.
 #' @param prop Proportion of labels to keep, between 0 and 1; rounded up. Give
 #'   either `n` or `prop`, not both.
 #' @param labels The labels to thin. Defaults to `names(by)` if present,
@@ -56,6 +49,7 @@ label_top <- function(
   if (!is.null(n) && !is.null(prop)) {
     cli::cli_abort("Give either {.arg n} or {.arg prop}, not both.")
   }
+  check_number_whole(n, min = 0, allow_null = TRUE)
 
   labels <- labels %||% names(by) %||% as.character(seq_along(by))
   if (length(labels) != length(by)) {
@@ -79,6 +73,9 @@ label_top <- function(
     na.last = TRUE
   ) <=
     k
+  # A missing score never earns a label, even when `k` exceeds the number of
+  # scored entries (na.last = TRUE still gives NAs a rank).
+  keep <- keep & !is.na(by)
   out <- as.character(labels)
   out[!keep] <- NA_character_
   out

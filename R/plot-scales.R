@@ -1,12 +1,3 @@
-#   IGraph R package
-#   Copyright (C) 2003-2012  Gabor Csardi <csardi.gabor@gmail.com>
-#
-#   This program is free software; you can redistribute it and/or modify
-#   it under the terms of the GNU General Public License as published by
-#   the Free Software Foundation; either version 2 of the License, or
-#   (at your option) any later version.
-###################################################################
-
 # Scales: map a data vector to a plotting aesthetic (colour or size) AND record
 # a "guide" describing the mapping, so that plot.igraph() can
 # draw a matching legend or colorbar. A scale is passed to an existing argument,
@@ -142,6 +133,11 @@ i.scale_color <- function(x, palette, na_value, name, target, fn) {
 #' vector to a size range and record the mapping so that [plot.igraph()] draws a
 #' matching legend. Pass the result to `vertex.size` or `edge.width`, e.g.
 #' `plot(g, vertex.size = scale_vertex_size(degree(g)))`.
+#'
+#' The keys of a vertex size legend are proportional to one another but are
+#' not drawn at the size of the plotted vertices, which depends on the device
+#' and the layout; they are kept within a legible range instead. The line
+#' samples of an edge width legend use the mapped widths directly.
 #'
 #' @param x A numeric data vector to map. Its length must be 1 or the number of
 #'   vertices (edges) of the graph it is used with.

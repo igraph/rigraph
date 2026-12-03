@@ -479,7 +479,7 @@ i.r_text_halo <- function(
 ) {
   if (
     !is.na(halo) &&
-      !is.na(labels) &&
+      (is.language(labels) || !is.na(labels)) &&
       nzchar(as.character(labels))
   ) {
     r <- halo.width * graphics::strheight(labels, cex = cex)
@@ -562,7 +562,8 @@ i.r_text_halo <- function(
 #'   reserved outer margin on one side of the plot: `TRUE` (default) or
 #'   `"right"` places it to the right, `"left"`/`"top"`/`"bottom"` on the
 #'   corresponding side (`"top"`/`"bottom"` arrange entries horizontally);
-#'   `FALSE` suppresses it. Has no effect when no scale is used.
+#'   `FALSE` suppresses it. Has no effect when no scale is used, and with
+#'   `add = TRUE`, where no region can be reserved for the guide.
 #' @param \dots Additional plotting parameters. See [igraph.plotting] for
 #'   the complete list.
 #' @return Returns `NULL`, invisibly.
@@ -2487,9 +2488,18 @@ igraph.Arrows <- function(
       label_x[i] <- lab[["x"]]
       label_y[i] <- lab[["y"]]
     } else if (eff_style == "arc") {
-      lambda <- if (is.numeric(curved)) curved[i] else 0.5
+      # A logical `curved = TRUE` means the historical default strength; FALSE
+      # (like a numeric 0) means "no curvature requested".
+      lambda <- if (is.numeric(curved)) {
+        curved[i]
+      } else if (isTRUE(curved[i])) {
+        0.5
+      } else {
+        0
+      }
       if (style[i] == "arc" && lambda == 0) {
-        # an explicit arc on an otherwise-straight edge needs a strength
+        # an explicit arc on an otherwise-straight edge needs a strength,
+        # whether `curved` was given as FALSE or as 0
         lambda <- 0.3
       }
       spl <- i.curved_spline(
