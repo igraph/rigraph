@@ -282,6 +282,10 @@ is.hierarchical <- function(communities) {
 #' `infomap.community()` was renamed to [cluster_infomap()] to create a more
 #' consistent API.
 #' @inheritParams cluster_infomap
+#' @param e.weights `r lifecycle::badge("deprecated")` Use `weights` in
+#'   [cluster_infomap()] instead.
+#' @param v.weights `r lifecycle::badge("deprecated")` Use `vertex_weights` in
+#'   [cluster_infomap()] instead.
 #' @keywords internal
 #' @export
 infomap.community <- function(
@@ -295,8 +299,8 @@ infomap.community <- function(
   lifecycle::deprecate_warn("2.0.0", "infomap.community()", "cluster_infomap()")
   cluster_infomap(
     graph = graph,
-    e.weights = e.weights,
-    v.weights = v.weights,
+    weights = e.weights,
+    vertex_weights = v.weights,
     nb.trials = nb.trials,
     modularity = modularity
   )
@@ -3070,12 +3074,12 @@ cluster_optimal <- function(
 #'
 #' @param graph The input graph. Edge directions will be taken into account.
 #' @inheritParams rlang::args_dots_empty
-#' @param e.weights Numeric vector of edge weights.
+#' @param weights Numeric vector of edge weights.
 #'   The length must match the number of edges in the graph.  By default (`NULL`) the
 #'   \sQuote{`weight`} edge attribute is used as weights. If it is not
 #'   present, then all edges are considered to have the same weight.
 #'   Larger edge weights correspond to stronger connections.
-#' @param v.weights Numeric vector of vertex
+#' @param vertex_weights Numeric vector of vertex
 #'   weights. The length must match the number of vertices in the graph.  By
 #'   default (`NULL`) the \sQuote{`weight`} vertex attribute is used as weights. If
 #'   it is not present, then all vertices are considered to have the same weight.
@@ -3113,8 +3117,8 @@ cluster_optimal <- function(
 cluster_infomap <- function(
   graph,
   ...,
-  e.weights = NULL,
-  v.weights = NULL,
+  weights = NULL,
+  vertex_weights = NULL,
   nb.trials = 10,
   modularity = TRUE
 ) {
@@ -3130,15 +3134,13 @@ cluster_infomap <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_infomap}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(e.weights)) base::c(e.weights = "e.weights"),
-        if (!base::missing(v.weights)) base::c(v.weights = "v.weights"),
+        if (!base::missing(e.weights)) base::c(weights = "e.weights"),
+        if (!base::missing(v.weights)) base::c(vertex_weights = "v.weights"),
         if (!base::missing(nb.trials)) base::c(nb.trials = "nb.trials"),
         if (!base::missing(modularity)) base::c(modularity = "modularity")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(e.weights)) "e.weights",
-      if (!base::missing(v.weights)) "v.weights",
       if (!base::missing(nb.trials)) "nb.trials",
       if (!base::missing(modularity)) "modularity"
     )
@@ -3146,6 +3148,11 @@ cluster_infomap <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(weights)) "weights",
+        if (!base::missing(vertex_weights)) "vertex_weights"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_infomap} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -3154,7 +3161,7 @@ cluster_infomap <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `cluster_infomap()` with positional or abbreviated arguments"),
+        what = base::I("Calling `cluster_infomap()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  cluster_infomap(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_infomap(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -3166,8 +3173,8 @@ cluster_infomap <- function(
 
   res <- community_infomap_impl(
     graph = graph,
-    e_weights = e.weights,
-    v_weights = v.weights,
+    e_weights = weights,
+    v_weights = vertex_weights,
     nb_trials = nb.trials
   )
 
@@ -3178,7 +3185,7 @@ cluster_infomap <- function(
   res$algorithm <- "infomap"
   res$membership <- res$membership + 1
   if (modularity) {
-    res$modularity <- modularity(graph, res$membership, weights = e.weights)
+    res$modularity <- modularity(graph, res$membership, weights = weights)
   }
   class(res) <- "communities"
   res
