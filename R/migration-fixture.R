@@ -370,8 +370,8 @@ migration_fixture_rename_nodots <- function(
   graph,
   name,
   vertices = NULL,
-  value,
-  index = deprecated()
+  index = deprecated(),
+  value
 ) {
   # BEGIN GENERATED ARG_HANDLE: migration_fixture_rename<-, do not edit, see tools/generate-migrations.R
   # fmt: skip
