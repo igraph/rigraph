@@ -326,11 +326,16 @@ graph_from_adjacency_matrix <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "weighted", "diag", "add.colnames", "add.rownames")[base::pmatch(.arg_tags, base::c("mode", "weighted", "diag", "add.colnames", "add.rownames"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_adjacency_matrix()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_adjacency_matrix(", base::paste(base::c("adjmatrix", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_adjacency_matrix(", base::paste(base::c("adjmatrix", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_adjacency_matrix(", base::paste(base::c("adjmatrix", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -484,11 +489,16 @@ from_adjacency <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "weighted", "diag", "add.colnames", "add.rownames")[base::pmatch(.arg_tags, base::c("mode", "weighted", "diag", "add.colnames", "add.rownames"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `from_adjacency()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  from_adjacency(", base::paste(base::c("adjmatrix", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  from_adjacency(", base::paste(base::c("adjmatrix", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    from_adjacency(", base::paste(base::c("adjmatrix", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -646,7 +656,7 @@ graph.adjacency.sparse <- function(
       attr = weight
     )
   } else {
-    if (max(el[, 3]) == 1) {
+    if (all(el[, 3] == 1)) {
       edges <- as.vector(t(el[, 1:2]))
     } else {
       row_repeats <- rep(seq_len(nrow(el)), times = el[, 3])
