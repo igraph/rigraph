@@ -585,6 +585,28 @@ hamming_impl <- function(
   res
 }
 
+hexagonal_lattice_impl <- function(
+  dims,
+  directed = FALSE,
+  mutual = FALSE
+) {
+  # Argument checks
+  dims <- as.numeric(dims)
+  directed <- as.logical(directed)
+  mutual <- as.logical(mutual)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_hexagonal_lattice,
+    dims,
+    directed,
+    mutual
+  )
+
+  res
+}
+
 hypercube_impl <- function(
   n,
   directed = FALSE
