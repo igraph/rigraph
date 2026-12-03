@@ -1,10 +1,5 @@
 ---
 title: "Importing, Exporting and Converting Graphs"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Importing, Exporting and Converting Graphs}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -117,7 +112,7 @@ as_adjacency_matrix(g, weights = NA, sparse = FALSE)
 ```
 
 `graph_from_adjacency_matrix()` also accepts sparse matrices directly.
-For bipartite data stored as a matrix of rows and columns of different kinds, see `vignette("bipartite")`.
+For bipartite data stored as a matrix of rows and columns of different kinds, see [Bipartite Networks](bipartite.html).
 
 ## From adjacency lists
 

@@ -1,10 +1,5 @@
 ---
 title: "Descriptive Statistics for Graphs"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Descriptive Statistics for Graphs}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -93,7 +88,7 @@ is_connected(karate)
 count_components(karate)
 ```
 
-For more on paths, distances and connectivity, see `vignette("paths")`.
+For more on paths, distances and connectivity, see [Paths, Distances and Flows](paths.html).
 
 ## Transitivity
 
@@ -183,7 +178,7 @@ triad_census(g)
 
 `triad_census()` returns the counts in the same order as the figure.
 Comparing them with the counts in random graphs shows which configurations are more or less common than expected.
-This is the idea behind motif analysis, described in `vignette("cohesive_subgroups")`.
+This is the idea behind motif analysis, described in [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).
 
 ## Degree distributions
 
@@ -230,4 +225,4 @@ plot(
 
 `fit_power_law()` fits a power-law distribution to a degree sequence.
 Whether a real network is truly scale-free is often debated, so treat such fits with care.
-The graph generators used here are described in `vignette("graph_generators")`.
+The graph generators used here are described in [Generators for Graphs](graph_generators.html).

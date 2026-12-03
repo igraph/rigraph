@@ -645,15 +645,15 @@ This tutorial is a brief introduction to `igraph` in R. We sincerely hope you en
 
 The following vignettes cover specific topics in more depth:
 
-- `vignette("vertices_edges")`: selecting vertices and edges, and working with attributes.
-- `vignette("import_export")`: creating graphs from data frames, matrices and files, and converting them back.
-- `vignette("graph_generators")`: deterministic graphs and random graph models.
-- `vignette("descriptives")`: density, distances, transitivity, and other summary statistics.
-- `vignette("paths")`: shortest paths, distances, traversal, flows and cuts.
-- `vignette("centrality")`: measuring the importance of vertices.
-- `vignette("community_detection")`: finding communities.
-- `vignette("cohesive_subgroups")`: cliques, k-cores, cohesive blocks and motifs.
-- `vignette("bipartite")`: two-mode networks and projections.
+- [Vertices, Edges and Attributes](https://r.igraph.org/articles/vertices_edges.html): selecting vertices and edges, and working with attributes.
+- [Importing, Exporting and Converting Graphs](https://r.igraph.org/articles/import_export.html): creating graphs from data frames, matrices and files, and converting them back.
+- [Generators for Graphs](https://r.igraph.org/articles/graph_generators.html): deterministic graphs and random graph models.
+- [Descriptive Statistics for Graphs](https://r.igraph.org/articles/descriptives.html): density, distances, transitivity, and other summary statistics.
+- [Paths, Distances and Flows](https://r.igraph.org/articles/paths.html): shortest paths, distances, traversal, flows and cuts.
+- [Centrality](https://r.igraph.org/articles/centrality.html): measuring the importance of vertices.
+- [Community Detection](https://r.igraph.org/articles/community_detection.html): finding communities.
+- [Cliques, Cores and Cohesive Subgroups](https://r.igraph.org/articles/cohesive_subgroups.html): cliques, k-cores, cohesive blocks and motifs.
+- [Bipartite Networks](https://r.igraph.org/articles/bipartite.html): two-mode networks and projections.
 
 For a detailed description of specific functions, see <https://r.igraph.org/reference/>. For questions on how to use `igraph`, please visit our [Forum](https://igraph.discourse.group). To report a bug, open a [Github issue](https://github.com/igraph/rigraph/issues). Please do not ask usage questions on Github directly as it's meant for developers rather than users.
 

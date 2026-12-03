@@ -1,10 +1,5 @@
 ---
 title: "Centrality"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Centrality}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -82,7 +77,7 @@ This makes it a good choice for graphs that are not connected.
 harmonic_centrality(g)
 ```
 
-Distances and shortest paths are described in more detail in `vignette("paths")`.
+Distances and shortest paths are described in more detail in [Paths, Distances and Flows](paths.html).
 
 ### Eigenvector centrality
 

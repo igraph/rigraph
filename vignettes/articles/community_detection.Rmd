@@ -1,10 +1,5 @@
 ---
 title: "Community Detection"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Community Detection}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -208,4 +203,4 @@ In that case, the `resolution` parameter scales the random baseline of modularit
 ## Beyond communities
 
 Community detection assigns each vertex to exactly one group.
-If you are looking for groups that can overlap, or for groups that satisfy a precise definition of cohesion, such as cliques or k-cores, see `vignette("cohesive_subgroups")`.
+If you are looking for groups that can overlap, or for groups that satisfy a precise definition of cohesion, such as cliques or k-cores, see [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).

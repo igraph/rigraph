@@ -1,10 +1,5 @@
 ---
 title: "Vertices, Edges and Attributes"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Vertices, Edges and Attributes}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -293,4 +288,4 @@ as_data_frame(g, what = "vertices")
 head(as_data_frame(g, what = "edges"))
 ```
 
-The vignette on importing and exporting graphs (`vignette("import_export")`) shows how to go the other way and build a graph from data frames.
+[Importing, Exporting and Converting Graphs](import_export.html) shows how to go the other way and build a graph from data frames.

@@ -1,10 +1,5 @@
 ---
 title: "Generators for Graphs"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Generators for Graphs}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -188,7 +183,7 @@ data.frame(
 
 The preferential attachment graph has hubs with very high degrees, and the small-world graph is far more clustered than the other two.
 Its mean distance is somewhat longer, but still very short compared to the lattice it started from, in which the mean distance between 1000 vertices is about 125.
-Degree distributions and clustering are described further in `vignette("descriptives")`.
+Degree distributions and clustering are described further in [Descriptive Statistics for Graphs](descriptives.html).
 
 Many more generators are available, for example for geometric graphs (`sample_grg()`), graphs with given vertex fitness (`sample_fitness()`), forest-fire growth (`sample_forestfire()`), and bipartite graphs (`sample_bipartite_gnp()`).
 See the reference documentation for the full list.

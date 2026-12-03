@@ -1,10 +1,5 @@
 ---
 title: "Paths, Distances and Flows"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Paths, Distances and Flows}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -132,7 +127,7 @@ karate <- make_graph("Zachary")
 distance_table(karate)
 ```
 
-These functions are also the basis of distance-based centrality measures such as `closeness()` and `harmonic_centrality()`, which are described in `vignette("centrality")`.
+These functions are also the basis of distance-based centrality measures such as `closeness()` and `harmonic_centrality()`, which are described in [Centrality](centrality.html).
 
 ## All simple paths
 
@@ -238,7 +233,7 @@ bridges(g)
 ```
 
 `biconnected_components()` splits a graph into the parts that cannot be disconnected by removing a single vertex.
-For more on finding densely connected groups, see `vignette("cohesive_subgroups")`.
+For more on finding densely connected groups, see [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).
 
 ## Summary
 
