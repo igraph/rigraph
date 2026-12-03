@@ -8,7 +8,7 @@
 \usage{
 graphlet_basis(graph, ..., weights = NULL)
 
-graphlet_proj(graph, ..., weights = NULL, cliques, n_iter = 1000, Mu = NULL)
+graphlet_proj(graph, ..., weights = NULL, cliques, n_iter = 1000, mu = NULL)
 
 graphlets(graph, ..., weights = NULL, n_iter = 1000)
 }
@@ -27,7 +27,7 @@ projection.}
 
 \item{n_iter}{Integer scalar, the number of iterations to perform.}
 
-\item{Mu}{Starting weights for the projection. The default \code{NULL} uses a
+\item{mu}{Starting weights for the projection. The default \code{NULL} uses a
 weight of one for each clique.}
 }
 \value{
