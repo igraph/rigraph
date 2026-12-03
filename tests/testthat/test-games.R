@@ -1835,7 +1835,7 @@ test_that("the remaining generators and spec twins accept `nodes = ` with a depr
     expect_identical_graphs(g_legacy, igraph_with_seed(1, eval(case[[2]])))
   }
 
-  # The traits generators return a list holding the graph.
+  # The traits generators store the vertex types as a vertex attribute.
   list_cases <- list(
     list(
       quote(sample_traits(nodes = 20, types = 2, k = 2)),
@@ -1859,8 +1859,8 @@ test_that("the remaining generators and spec twins accept `nodes = ` with a depr
       res_legacy <- igraph_with_seed(1, eval(case[[1]]))
     )
     res <- igraph_with_seed(1, eval(case[[2]]))
-    expect_identical_graphs(res_legacy$graph, res$graph)
-    expect_identical(res_legacy[-1], res[-1])
+    expect_identical_graphs(res_legacy, res)
+    expect_identical(V(res_legacy)$type, V(res)$type)
   }
 })
 
