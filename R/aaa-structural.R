@@ -102,6 +102,41 @@ is_graphical_impl <- function(
   res
 }
 
+is_potentially_connected_impl <- function(
+  out_deg,
+  in_deg = NULL,
+  allowed_edge_types = c("simple", "loops", "multi", "all"),
+  mode = c("weak", "strong")
+) {
+  # Argument checks
+  out_deg <- as.numeric(out_deg)
+  if (!is.null(in_deg)) {
+    in_deg <- as.numeric(in_deg)
+  }
+  allowed_edge_types <- switch_igraph_arg(
+    allowed_edge_types,
+    "simple" = 0L,
+    "loop" = 1L,
+    "loops" = 1L,
+    "multi" = 6L,
+    "multiple" = 6L,
+    "all" = 7L
+  )
+  mode <- switch_igraph_arg(mode, "weak" = 1L, "strong" = 2L)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_is_potentially_connected,
+    out_deg,
+    in_deg,
+    allowed_edge_types,
+    mode
+  )
+
+  res
+}
+
 # ==== directedness-conversion ====
 
 to_directed_impl <- function(
