@@ -856,7 +856,7 @@ test_that("custom replacement functions following the `V<-` protocol work", {
     set_vertex_attr(
       x,
       attr(value, "name"),
-      index = value,
+      vertices = value,
       value = attr(value, "value")
     )
   }
