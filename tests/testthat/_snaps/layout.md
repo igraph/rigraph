@@ -38,7 +38,7 @@
       res <- layout_with_fr(g, coords = coords, niter = 20)
     Condition
       Warning:
-      Calling `layout_with_fr()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: layout_with_fr(graph, niter)
+      Calling `layout_with_fr()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: layout_with_fr(graph, niter = )
       i Use instead: layout_with_fr(graph, n_iter = )
 
