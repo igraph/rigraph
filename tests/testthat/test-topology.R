@@ -954,3 +954,10 @@ test_that("automorphism_group() tail arguments and legacy positional recovery", 
   ref <- automorphism_group(ring, NULL, sh = "fl")
   expect_identical(lapply(res2, as.vector), lapply(ref, as.vector))
 })
+
+test_that("isomorphism_class(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+  lifecycle::expect_deprecated(res_legacy <- isomorphism_class(g, v = 1:3))
+  expect_identical(res_legacy, isomorphism_class(g, vertices = 1:3))
+})
