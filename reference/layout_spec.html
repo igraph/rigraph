@@ -57,7 +57,8 @@ layout_with_sugiyama() and layout_with_drl()."><meta property="og:image" content
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+    <li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul></li>
@@ -171,17 +172,17 @@ to a graph.</p></div>
 <span class="r-in"><span><span class="co"># ... or store the layout in the graph with add_layout_()</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="add_layout_.html">add_layout_</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu">with_fr</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g</span><span class="op">$</span><span class="va">layout</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]      [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1,]  2.1589144 5.0455664</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [2,]  0.6153014 5.5901174</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [3,] -0.9613473 5.0937165</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4,] -1.9602256 3.7750304</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,] -2.0241154 2.1178486</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,] -1.1213869 0.7424174</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,]  0.4242262 0.1852660</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,]  2.0005392 0.6732554</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,]  3.0006237 2.0049026</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10,]  3.0596746 3.6628926</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]     [,2]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1,] -3.5509573 5.367380</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2,] -2.7713515 6.825958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3,] -1.2835331 7.561120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4,]  0.3555279 7.313410</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,]  1.5548799 6.164423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,]  1.8127404 4.540874</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,]  1.0336646 3.088662</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,] -0.4548399 2.355286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,] -2.0967084 2.606827</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10,] -3.2905307 3.745526</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Specifications take the arguments of the layout function they wrap</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="layout_.html">layout_</a></span><span class="op">(</span><span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, <span class="fu">as_star</span><span class="op">(</span>center <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -199,22 +200,22 @@ to a graph.</p></div>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># and can be combined with layout modifiers</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="layout_.html">layout_</a></span><span class="op">(</span><span class="fu"><a href="make_ring.html">make_ring</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="make_ring.html">make_ring</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, <span class="fu">with_fr</span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="component_wise.html">component_wise</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              [,1]       [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1,]   2.2726310  3.3459645</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [2,]   3.8908190  1.4414705</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [3,]   3.9931438 -1.0449162</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4,]   2.5486627 -3.1041705</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,]   0.1808773 -3.9594923</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,]  -2.2711595 -3.3148546</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,]  -3.8867528 -1.4043254</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,]  -3.9931438  1.0738821</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,]  -2.5509091  3.1195990</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10,]  -0.1711416  3.9594923</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [11,] -11.1463682  2.8128001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [12,]  -9.6713544  0.2448092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13,]  -6.7676000  0.8401237</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [14,]  -6.4439238  3.7885464</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [15,]  -9.1493723  4.9996359</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]        [,2]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1,] -3.0379467  -2.7347452</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2,] -0.8332196  -3.8535744</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3,]  1.6312223  -3.5055521</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4,]  3.5175278  -1.8688744</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,]  4.0954537   0.5303292</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,]  3.0392610   2.7383262</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,]  0.8331768   3.8535744</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,] -1.6303732   3.4954541</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,] -3.5137102   1.8592354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10,] -4.0954537  -0.5252396</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11,]  4.5329846  -5.5768745</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [12,]  7.1052445  -7.0673753</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13,]  6.5162521  -9.9749461</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [14,]  3.5644071 -10.2686873</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [15,]  2.3399268  -7.5596633</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

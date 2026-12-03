@@ -472,6 +472,20 @@ specification. Contributions of any kind are welcome!
   particularly useful with force-directed layouts such as
   [`layout_with_fr()`](https://r.igraph.org/reference/layout_with_fr.md).
 
+- [`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+  [`scale_edge_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+  : Map data to vertex or edge colours with an automatic legend
+
+- [`scale_vertex_size()`](https://r.igraph.org/reference/scale_vertex_size.md)
+  [`scale_edge_width()`](https://r.igraph.org/reference/scale_vertex_size.md)
+  : Map data to vertex sizes or edge widths with an automatic legend
+
+- [`label_top()`](https://r.igraph.org/reference/label_top.md) : Keep
+  only the most prominent labels
+
+- [`as_svg()`](https://r.igraph.org/reference/as_svg.md) : Render a
+  graph to SVG
+
 ### Graph coloring
 
 - [`greedy_vertex_coloring()`](https://r.igraph.org/reference/greedy_vertex_coloring.md)
@@ -1391,3 +1405,4 @@ specification. Contributions of any kind are welcome!
 - [igraph (R interface)](https://r.igraph.org/articles/igraph.md):
 - [Installation
   troubleshooting](https://r.igraph.org/articles/installation-troubleshooting.md):
+- [Plotting graphs](https://r.igraph.org/articles/plotting.md):

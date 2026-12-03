@@ -9,6 +9,7 @@
 <url><loc>https://r.igraph.org/articles/igraph_ES.html</loc></url>
 <url><loc>https://r.igraph.org/articles/index.html</loc></url>
 <url><loc>https://r.igraph.org/articles/installation-troubleshooting.html</loc></url>
+<url><loc>https://r.igraph.org/articles/plotting.html</loc></url>
 <url><loc>https://r.igraph.org/authors.html</loc></url>
 <url><loc>https://r.igraph.org/copilot-instructions.html</loc></url>
 <url><loc>https://r.igraph.org/cran-comments.template.html</loc></url>
@@ -53,6 +54,7 @@
 <url><loc>https://r.igraph.org/reference/as_long_data_frame.html</loc></url>
 <url><loc>https://r.igraph.org/reference/as_membership.html</loc></url>
 <url><loc>https://r.igraph.org/reference/as_phylo.html</loc></url>
+<url><loc>https://r.igraph.org/reference/as_svg.html</loc></url>
 <url><loc>https://r.igraph.org/reference/assortativity.degree.html</loc></url>
 <url><loc>https://r.igraph.org/reference/assortativity.html</loc></url>
 <url><loc>https://r.igraph.org/reference/assortativity.nominal.html</loc></url>
@@ -408,6 +410,7 @@
 <url><loc>https://r.igraph.org/reference/keeping_degseq.html</loc></url>
 <url><loc>https://r.igraph.org/reference/knn.html</loc></url>
 <url><loc>https://r.igraph.org/reference/label.propagation.community.html</loc></url>
+<url><loc>https://r.igraph.org/reference/label_top.html</loc></url>
 <url><loc>https://r.igraph.org/reference/laplacian_matrix.html</loc></url>
 <url><loc>https://r.igraph.org/reference/largest.cliques.html</loc></url>
 <url><loc>https://r.igraph.org/reference/largest.independent.vertex.sets.html</loc></url>
@@ -588,6 +591,8 @@
 <url><loc>https://r.igraph.org/reference/sample_traits_callaway.html</loc></url>
 <url><loc>https://r.igraph.org/reference/sample_tree.html</loc></url>
 <url><loc>https://r.igraph.org/reference/sbm.game.html</loc></url>
+<url><loc>https://r.igraph.org/reference/scale_vertex_color.html</loc></url>
+<url><loc>https://r.igraph.org/reference/scale_vertex_size.html</loc></url>
 <url><loc>https://r.igraph.org/reference/scan_stat.html</loc></url>
 <url><loc>https://r.igraph.org/reference/sequential_pal.html</loc></url>
 <url><loc>https://r.igraph.org/reference/set.edge.attribute.html</loc></url>

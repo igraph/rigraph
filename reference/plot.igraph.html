@@ -31,7 +31,8 @@ non-interactive companion of the tkplot() function."><meta property="og:image" c
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+    <li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul></li>
@@ -72,6 +73,7 @@ non-interactive companion of the <code><a href="tkplot.html">tkplot()</a></code>
 <span>  mark.expand <span class="op">=</span> <span class="fl">15</span>,</span>
 <span>  mark.lwd <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  loop.size <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -151,6 +153,16 @@ of the network. The default loop size is 1. Larger values will produce larger
 loops.</p></dd>
 
 
+<dt id="arg-legend">legend<a class="anchor" aria-label="anchor" href="#arg-legend"></a></dt>
+<dd><p>Controls drawing of legends/colorbars for any aesthetics
+supplied via <code><a href="scale_vertex_color.html">scale_vertex_color()</a></code> and friends. The guide is drawn in the
+reserved outer margin on one side of the plot: <code>TRUE</code> (default) or
+<code>"right"</code> places it to the right, <code>"left"</code>/<code>"top"</code>/<code>"bottom"</code> on the
+corresponding side (<code>"top"</code>/<code>"bottom"</code> arrange entries horizontally);
+<code>FALSE</code> suppresses it. Has no effect when no scale is used, and with
+<code>add = TRUE</code>, where no region can be reserved for the guide.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional plotting parameters. See <a href="plot.common.html">igraph.plotting</a> for
 the complete list.</p></dd>
@@ -169,7 +181,7 @@ plot the graph to any R device.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist" class="external-link"><code>get_edgelist()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_incident" class="external-link"><code>incident()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_loop" class="external-link"><code>is_loop()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_convex_hull_2d" class="external-link"><code>convex_hull_2d()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a></p>
+    <p><a href="https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist" class="external-link"><code>get_edgelist()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_incident" class="external-link"><code>incident()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_loop" class="external-link"><code>is_loop()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_convex_hull_2d" class="external-link"><code>convex_hull_2d()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

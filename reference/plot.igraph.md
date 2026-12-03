@@ -21,6 +21,7 @@ plot(
   mark.expand = 15,
   mark.lwd = 1,
   loop.size = 1,
+  legend = TRUE,
   ...
 )
 ```
@@ -98,6 +99,17 @@ plot(
   network. The default loop size is 1. Larger values will produce larger
   loops.
 
+- legend:
+
+  Controls drawing of legends/colorbars for any aesthetics supplied via
+  [`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+  and friends. The guide is drawn in the reserved outer margin on one
+  side of the plot: `TRUE` (default) or `"right"` places it to the
+  right, `"left"`/`"top"`/`"bottom"` on the corresponding side
+  (`"top"`/`"bottom"` arrange entries horizontally); `FALSE` suppresses
+  it. Has no effect when no scale is used, and with `add = TRUE`, where
+  no region can be reserved for the guide.
+
 - ...:
 
   Additional plotting parameters. See
@@ -120,14 +132,14 @@ to plot the graph to any R device.
 ## Related documentation in the C library
 
 [`get_edgelist()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist),
+[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
 [`incident()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_incident),
 [`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
 [`is_loop()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_loop),
-[`is_directed()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed),
 [`convex_hull_2d()`](https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_convex_hull_2d),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids)
+[`is_directed()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed),
+[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount)
 
 ## See also
 

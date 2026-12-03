@@ -50,7 +50,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
+<li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+    <li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul>
@@ -150,7 +151,7 @@ directed graph: that is to say to create the same graph as above:</p>
 <p>We can print the graph to get a summary of its nodes and edges:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 11a0d95 ──</span></span>
+<pre><code><span><span class="co">## ── &lt;igraph&gt; ───────────────────────────────────────────────────────── d984602 ──</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> undirected · named</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> 10 vertices · 2 edges</span></span>
 <span><span class="co">## </span></span>
@@ -169,7 +170,7 @@ edges, which is convenient for large graphs with millions of edges:</p>
 <hr>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 11a0d95 ──</span></span>
+<pre><code><span><span class="co">## ── &lt;igraph&gt; ───────────────────────────────────────────────────────── d984602 ──</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> undirected · named</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> 10 vertices · 2 edges</span></span>
 <span><span class="co">## </span></span>
@@ -256,7 +257,7 @@ provides a mechanism for chaining commands with the operator
 <span>  <span class="fu"><a href="../reference/add_vertices.html">add_vertices</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/add_edges.html">add_edges</a></span><span class="op">(</span>edges <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">38</span>, <span class="fl">39</span>, <span class="fl">39</span>, <span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">38</span>, <span class="fl">40</span>, <span class="fl">37</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">g</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;igraph&gt; Zachary ───────────────────────────────────────────────── 7e60454 ──</span></span>
+<pre><code><span><span class="co">## ── &lt;igraph&gt; Zachary ───────────────────────────────────────────────── 8a4c6a6 ──</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> undirected</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> 40 vertices · 86 edges</span></span>
 <span><span class="co">## </span></span>
@@ -357,7 +358,7 @@ graph each single time, for instance <code><a href="../reference/make_tree.html"
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">graph1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">127</span>, <span class="fl">2</span>, mode <span class="op">=</span> <span class="st">"undirected"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">graph1</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;igraph&gt; Tree ──────────────────────────────────────────────────── bcc7f8f ──</span></span>
+<pre><code><span><span class="co">## ── &lt;igraph&gt; Tree ──────────────────────────────────────────────────── 005b5f2 ──</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> undirected</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> 127 vertices · 126 edges</span></span>
 <span><span class="co">## </span></span>
@@ -378,7 +379,7 @@ they produce a different graph each time. For instance
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">graph1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_grg.html">sample_grg</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">graph1</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;igraph&gt; Geometric random graph ────────────────────────────────── 9e78ea5 ──</span></span>
+<pre><code><span><span class="co">## ── &lt;igraph&gt; Geometric random graph ────────────────────────────────── 58b6f11 ──</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> undirected</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> 100 vertices · 499 edges</span></span>
 <span><span class="co">## </span></span>
@@ -437,7 +438,7 @@ and just as readable as <code><a href="../reference/graph_attr.html">graph_attr(
 <span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span>, <span class="st">"f"</span>, <span class="st">"m"</span>, <span class="st">"m"</span>, <span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">is_formal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;igraph&gt; ───────────────────────────────────────────────────────── e82ba12 ──</span></span>
+<pre><code><span><span class="co">## ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 3968620 ──</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> undirected · named</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> 7 vertices · 9 edges</span></span>
 <span><span class="co">## </span></span>
@@ -486,7 +487,7 @@ use:</p>
 <div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Alejandra"</span>, <span class="st">"Bruno"</span>, <span class="st">"Carmina"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;vertex sequence&gt; 7/7 · named · from e82ba12 ────────────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;vertex sequence&gt; 7/7 · named · from 3968620 ────────────────────────────────</span></span>
 <span><span class="co">## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim</span></span></code></pre>
 <p>To delete attributes:</p>
 <div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
@@ -603,12 +604,12 @@ indices:</p>
 <div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">seq</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">graph</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">7</span><span class="op">]</span></span>
 <span><span class="va">seq</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;vertex sequence&gt; 3/10 · from cd64483 ───────────────────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;vertex sequence&gt; 3/10 · from 97fb3fd ───────────────────────────────────────</span></span>
 <span><span class="co">## [1] 2 3 7</span></span></code></pre>
 <div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">seq</span> <span class="op">&lt;-</span> <span class="va">seq</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">]</span> <span class="co"># filtering an existing vertex set</span></span>
 <span><span class="va">seq</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;vertex sequence&gt; 2/10 · from cd64483 ───────────────────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;vertex sequence&gt; 2/10 · from 97fb3fd ───────────────────────────────────────</span></span>
 <span><span class="co">## [1] 2 7</span></span></code></pre>
 <p>Selecting a vertex that does not exist results in an error:</p>
 <div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
@@ -704,13 +705,13 @@ based on the source vertices of the edges. For instance, to select all
 the edges originating from Carmina (who has vertex index 3):</p>
 <div class="sourceCode" id="cb90"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.from</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 4/9 · vertex names · from e82ba12 ───────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 4/9 · vertex names · from 3968620 ───────────────────────────</span></span>
 <span><span class="co">## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      </span></span>
 <span><span class="co">## [4] Carmina ─ Samira</span></span></code></pre>
 <p>Of course it also works with vertex names:</p>
 <div class="sourceCode" id="cb92"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.from</a></span><span class="op">(</span><span class="st">"Carmina"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 4/9 · vertex names · from e82ba12 ───────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 4/9 · vertex names · from 3968620 ───────────────────────────</span></span>
 <span><span class="co">## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      </span></span>
 <span><span class="co">## [4] Carmina ─ Samira</span></span></code></pre>
 <p>Using <code><a href="../reference/inside-square-error.html">.to()</a></code> filters edge sequences based on the target
@@ -726,7 +727,7 @@ between Carmina (vertex index 3), Nang (vertex index 5) and Samira
 (vertex index 6):</p>
 <div class="sourceCode" id="cb94"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">5</span> <span class="op"><a href="../reference/igraph-es-indexing.html">%--%</a></span> <span class="fl">5</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 3/9 · vertex names · from e82ba12 ───────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 3/9 · vertex names · from 3968620 ───────────────────────────</span></span>
 <span><span class="co">## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira</span></span></code></pre>
 <p>To make the <code>%--%</code> operator work with names, you can build
 string vectors containing the names and then use these vectors as
@@ -745,7 +746,7 @@ we deleted earlier:</p>
 <pre><code><span><span class="co">## [1] "Alejandra" "Carmina"   "Samira"</span></span></code></pre>
 <div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">men</span> <span class="op"><a href="../reference/igraph-es-indexing.html">%--%</a></span> <span class="va">women</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 5/9 · vertex names · from e82ba12 ───────────────────────────</span></span>
+<pre><code><span><span class="co">## ── &lt;edge sequence&gt; 5/9 · vertex names · from 3968620 ───────────────────────────</span></span>
 <span><span class="co">## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    </span></span>
 <span><span class="co">## [5] Nang ─ Samira</span></span></code></pre>
 </div>
@@ -915,198 +916,13 @@ itself.</p>
 <p>In summary, there are special vertex and edge properties that
 correspond to the visual representation of the graph. These attributes
 override the default settings of igraph (i.e color, weight, name, shape,
-layout, etc.). The following two tables summarise the most frequently
-used visual attributes for vertices and edges, respectively:</p>
-</div>
-<div class="section level3">
-<h3 id="vertex-attributes-controlling-graph-plots">Vertex attributes controlling graph plots<a class="anchor" aria-label="anchor" href="#vertex-attributes-controlling-graph-plots"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="30%">
-<col width="30%">
-<col width="39%">
-</colgroup>
-<thead><tr class="header">
-<th>Attribute name</th>
-<th>Keyword argument</th>
-<th>Purpose</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>color</code></td>
-<td><code>vertex.color</code></td>
-<td>Color of the vertex</td>
-</tr>
-<tr class="even">
-<td><code>label</code></td>
-<td><code>vertex.label</code></td>
-<td>Label of the vertex. They will be converted to character. Specify NA
-to omit vertex labels. The default vertex labels are the vertex
-ids.</td>
-</tr>
-<tr class="odd">
-<td><code>label.cex</code></td>
-<td><code>vertex.label.cex</code></td>
-<td>Font size of the vertex label, interpreted as a multiplicative
-factor, similarly to R’s <code>text</code> function</td>
-</tr>
-<tr class="even">
-<td><code>label.color</code></td>
-<td><code>vertex.label.color</code></td>
-<td>Color of the vertex label</td>
-</tr>
-<tr class="odd">
-<td><code>label.degree</code></td>
-<td><code>vertex.label.degree</code></td>
-<td>It defines the position of the vertex labels, relative to the center
-of the vertices. It is interpreted as an angle in radian, zero means ‘to
-the right’, and ‘pi’ means to the left, up is -pi/2 and down is pi/2.
-The default value is -pi/4</td>
-</tr>
-<tr class="even">
-<td><code>label.dist</code></td>
-<td><code>vertex.label.dist</code></td>
-<td>Distance of the vertex label from the vertex itself, relative to the
-vertex size</td>
-</tr>
-<tr class="odd">
-<td><code>label.family</code></td>
-<td><code>vertex.label.family</code></td>
-<td>Font family of the vertex, similarly to R’s <code>text</code>
-function</td>
-</tr>
-<tr class="even">
-<td><code>label.font</code></td>
-<td><code>vertex.label.font</code></td>
-<td>Font within the font family of the vertex, similarly to R’s
-<code>text</code> function</td>
-</tr>
-<tr class="odd">
-<td><code>shape</code></td>
-<td><code>vertex.shape</code></td>
-<td>The shape of the vertex, currently “circle”, “square”, “csquare”,
-“rectangle”, “crectangle”, “vrectangle”, “pie” (see vertex.shape.pie),
-‘sphere’, and “none” are supported, and only by the plot.igraph
-command.</td>
-</tr>
-<tr class="even">
-<td><code>size</code></td>
-<td><code>vertex.size</code></td>
-<td>The size of the vertex, a numeric scalar or vector, in the latter
-case each vertex sizes may differ</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="edge-attributes-controlling-graph-plots">Edge attributes controlling graph plots<a class="anchor" aria-label="anchor" href="#edge-attributes-controlling-graph-plots"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="34%">
-<col width="40%">
-<col width="25%">
-</colgroup>
-<thead><tr class="header">
-<th>Attribute name</th>
-<th>Keyword argument</th>
-<th>Purpose</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>color</code></td>
-<td><code>edge.color</code></td>
-<td>Color of the edge</td>
-</tr>
-<tr class="even">
-<td><code>curved</code></td>
-<td><code>edge.curved</code></td>
-<td>A numeric value specifies the curvature of the edge; zero curvature
-means straight edges, negative values means the edge bends clockwise,
-positive values the opposite. TRUE means curvature 0.5, FALSE means
-curvature zero</td>
-</tr>
-<tr class="odd">
-<td><code>arrow.size</code></td>
-<td><code>edge.arrow.size</code></td>
-<td>Currently this is a constant, so it is the same for every edge. If a
-vector is submitted then only the first element is used, that is to say
-if this is taken from an edge attribute then only the attribute of the
-first edge is used for all arrows.</td>
-</tr>
-<tr class="even">
-<td><code>arrow.width</code></td>
-<td><code>edge.arrow.width</code></td>
-<td>The width of the arrows. Currently this is a constant, so it is the
-same for every edge</td>
-</tr>
-<tr class="odd">
-<td><code>width</code></td>
-<td><code>edge.width</code></td>
-<td>Width of the edge in pixels</td>
-</tr>
-<tr class="even">
-<td><code>label</code></td>
-<td><code>edge.label</code></td>
-<td>If specified, it adds a label to the edge.</td>
-</tr>
-<tr class="odd">
-<td><code>label.cex</code></td>
-<td><code>edge.label.cex</code></td>
-<td>Font size of the edge label, interpreted as a multiplicative factor,
-similarly to R’s <code>text</code> function</td>
-</tr>
-<tr class="even">
-<td><code>label.color</code></td>
-<td><code>edge.label.color</code></td>
-<td>Color of the edge label</td>
-</tr>
-<tr class="odd">
-<td><code>label.family</code></td>
-<td><code>edge.label.family</code></td>
-<td>Font family of the edge, similarly to R’s <code>text</code>
-function</td>
-</tr>
-<tr class="even">
-<td><code>label.font</code></td>
-<td><code>edge.label.font</code></td>
-<td>Font within the font family of the edge, similarly to R’s
-<code>text</code> function</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="generic-arguments-of-plot">Generic arguments of <code>plot()</code><a class="anchor" aria-label="anchor" href="#generic-arguments-of-plot"></a>
-</h3>
-<p>These settings can be specified as arguments to the <code>plot</code>
-function to control the overall appearance of the plot.</p>
-<table class="table">
-<colgroup>
-<col width="44%">
-<col width="55%">
-</colgroup>
-<thead><tr class="header">
-<th>Keyword argument</th>
-<th>Purpose</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>layout</code></td>
-<td>The layout to be used. It can be an instance of <code>Layout</code>,
-a list of tuples containing X-Y coordinates, or the name of a layout
-algorithm. The default is <code>auto</code>, which selects a layout
-algorithm automatically based on the size and connectedness of the
-graph.</td>
-</tr>
-<tr class="even">
-<td><code>margin</code></td>
-<td>The amount of empty space below, over, at the left and right of the
-plot, it is a numeric vector of length four.</td>
-</tr>
-</tbody>
-</table>
+layout, etc.).</p>
+<p>igraph’s plotting engine is far richer than this short overview:
+vertex shapes, colour scales with automatic legends, edge styles and
+gradients, label repelling and halos, group highlighting, custom shapes
+and SVG export are all supported. For a complete, runnable tour of every
+plotting feature, see the <a href="plotting.html"><strong>Plotting
+graphs</strong></a> article.</p>
 </div>
 </div>
 <div class="section level2">

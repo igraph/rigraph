@@ -8,3 +8,4 @@
 - [igraph (R interface)](https://r.igraph.org/articles/igraph.md):
 - [Installation
   troubleshooting](https://r.igraph.org/articles/installation-troubleshooting.md):
+- [Plotting graphs](https://r.igraph.org/articles/plotting.md):

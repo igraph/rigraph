@@ -96,7 +96,7 @@ We can print the graph to get a summary of its nodes and edges:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 11a0d95 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── d984602 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -123,7 +123,7 @@ edges:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 11a0d95 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── d984602 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -252,7 +252,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── 7e60454 ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── 8a4c6a6 ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -393,7 +393,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(graph1)
 ```
 
-    ## ── <igraph> Tree ──────────────────────────────────────────────────── bcc7f8f ──
+    ## ── <igraph> Tree ──────────────────────────────────────────────────── 005b5f2 ──
     ## ℹ undirected
     ## ℹ 127 vertices · 126 edges
     ## 
@@ -427,7 +427,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── 9e78ea5 ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── 58b6f11 ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -504,7 +504,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── e82ba12 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 3968620 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -585,7 +585,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from e82ba12 ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from 3968620 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 To delete attributes:
@@ -760,7 +760,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from cd64483 ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from 97fb3fd ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -769,7 +769,7 @@ seq <- seq[1, 3] # filtering an existing vertex set
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from cd64483 ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from 97fb3fd ───────────────────────────────────────
     ## [1] 2 7
 
 Selecting a vertex that does not exist results in an error:
@@ -853,7 +853,7 @@ Carmina (who has vertex index 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from e82ba12 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 3968620 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -864,7 +864,7 @@ Of course it also works with vertex names:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from e82ba12 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 3968620 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -887,7 +887,7 @@ index 3), Nang (vertex index 5) and Samira (vertex index 6):
 E(g)[3:5 %--% 5:6]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from e82ba12 ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from 3968620 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 To make the `%--%` operator work with names, you can build string
@@ -922,7 +922,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from e82ba12 ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from 3968620 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 
@@ -1089,48 +1089,14 @@ the visual representation of your graph separate from the graph itself.
 In summary, there are special vertex and edge properties that correspond
 to the visual representation of the graph. These attributes override the
 default settings of igraph (i.e color, weight, name, shape, layout,
-etc.). The following two tables summarise the most frequently used
-visual attributes for vertices and edges, respectively:
+etc.).
 
-### Vertex attributes controlling graph plots
-
-| Attribute name | Keyword argument | Purpose |
-|----|----|----|
-| `color` | `vertex.color` | Color of the vertex |
-| `label` | `vertex.label` | Label of the vertex. They will be converted to character. Specify NA to omit vertex labels. The default vertex labels are the vertex ids. |
-| `label.cex` | `vertex.label.cex` | Font size of the vertex label, interpreted as a multiplicative factor, similarly to R’s `text` function |
-| `label.color` | `vertex.label.color` | Color of the vertex label |
-| `label.degree` | `vertex.label.degree` | It defines the position of the vertex labels, relative to the center of the vertices. It is interpreted as an angle in radian, zero means ‘to the right’, and ‘pi’ means to the left, up is -pi/2 and down is pi/2. The default value is -pi/4 |
-| `label.dist` | `vertex.label.dist` | Distance of the vertex label from the vertex itself, relative to the vertex size |
-| `label.family` | `vertex.label.family` | Font family of the vertex, similarly to R’s `text` function |
-| `label.font` | `vertex.label.font` | Font within the font family of the vertex, similarly to R’s `text` function |
-| `shape` | `vertex.shape` | The shape of the vertex, currently “circle”, “square”, “csquare”, “rectangle”, “crectangle”, “vrectangle”, “pie” (see vertex.shape.pie), ‘sphere’, and “none” are supported, and only by the plot.igraph command. |
-| `size` | `vertex.size` | The size of the vertex, a numeric scalar or vector, in the latter case each vertex sizes may differ |
-
-### Edge attributes controlling graph plots
-
-| Attribute name | Keyword argument | Purpose |
-|----|----|----|
-| `color` | `edge.color` | Color of the edge |
-| `curved` | `edge.curved` | A numeric value specifies the curvature of the edge; zero curvature means straight edges, negative values means the edge bends clockwise, positive values the opposite. TRUE means curvature 0.5, FALSE means curvature zero |
-| `arrow.size` | `edge.arrow.size` | Currently this is a constant, so it is the same for every edge. If a vector is submitted then only the first element is used, that is to say if this is taken from an edge attribute then only the attribute of the first edge is used for all arrows. |
-| `arrow.width` | `edge.arrow.width` | The width of the arrows. Currently this is a constant, so it is the same for every edge |
-| `width` | `edge.width` | Width of the edge in pixels |
-| `label` | `edge.label` | If specified, it adds a label to the edge. |
-| `label.cex` | `edge.label.cex` | Font size of the edge label, interpreted as a multiplicative factor, similarly to R’s `text` function |
-| `label.color` | `edge.label.color` | Color of the edge label |
-| `label.family` | `edge.label.family` | Font family of the edge, similarly to R’s `text` function |
-| `label.font` | `edge.label.font` | Font within the font family of the edge, similarly to R’s `text` function |
-
-### Generic arguments of `plot()`
-
-These settings can be specified as arguments to the `plot` function to
-control the overall appearance of the plot.
-
-| Keyword argument | Purpose |
-|----|----|
-| `layout` | The layout to be used. It can be an instance of `Layout`, a list of tuples containing X-Y coordinates, or the name of a layout algorithm. The default is `auto`, which selects a layout algorithm automatically based on the size and connectedness of the graph. |
-| `margin` | The amount of empty space below, over, at the left and right of the plot, it is a numeric vector of length four. |
+igraph’s plotting engine is far richer than this short overview: vertex
+shapes, colour scales with automatic legends, edge styles and gradients,
+label repelling and halos, group highlighting, custom shapes and SVG
+export are all supported. For a complete, runnable tour of every
+plotting feature, see the [**Plotting
+graphs**](https://r.igraph.org/articles/plotting.md) article.
 
 ## igraph and the outside world
 

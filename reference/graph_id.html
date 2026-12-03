@@ -35,7 +35,8 @@ Changing the attributes will not change the ID."><meta property="og:image" conte
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+    <li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul></li>
@@ -89,15 +90,15 @@ vertex and edge sequences the ID of the graph they were created from.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_ring.html">make_ring</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "82568be4-bbe4-47ee-ac69-5fe8bfe1b72a"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a9dcafdc-e8d9-4f2a-af4f-6769f8afd89c"</span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="fu"><a href="V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "82568be4-bbe4-47ee-ac69-5fe8bfe1b72a"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a9dcafdc-e8d9-4f2a-af4f-6769f8afd89c"</span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "82568be4-bbe4-47ee-ac69-5fe8bfe1b72a"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a9dcafdc-e8d9-4f2a-af4f-6769f8afd89c"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="va">g</span> <span class="op">+</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="va">g2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a8da997a-19df-44b7-84cc-8728efd1758a"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "4e40105f-e897-4d57-bc09-7232a26a71f8"</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

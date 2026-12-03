@@ -31,7 +31,8 @@ tkplot and rglplot are discussed in this manual page."><meta property="og:image"
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+    <li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul></li>
@@ -160,6 +161,11 @@ from the R palette.</p>
 color name.</p>
 <p>The default value is “<code>SkyBlue2</code>”.</p></dd>
 
+<dt>alpha</dt>
+<dd><p>Opacity of the vertex fill, a number (or vector) in <code>[0, 1]</code>, multiplied
+into any alpha already present in <code>color</code>. <code>1</code> (the default) means fully
+opaque. Frame colour, pie slices and labels are not affected.</p></dd>
+
 <dt>frame.color</dt>
 <dd><p>The color of the frame of the vertices, the same formats are allowed as for the fill color.</p>
 <p>If you don't want vertices to have a frame, supply <code>NA</code> as the color name.</p>
@@ -258,6 +264,21 @@ discussed earlier for the possible values.</p>
 <dt>label.adj</dt>
 <dd><p>one or two numeric values, giving the horizontal and vertical adjustment of the vertex labels. See also <code>adj</code> in <code><a href="https://rdrr.io/r/graphics/text.html" class="external-link">graphics::text()</a></code>.</p></dd>
 
+<dt>label.repel</dt>
+<dd><p>Logical scalar. If <code>TRUE</code>, overlapping vertex labels are iteratively nudged
+apart (in the spirit of <span class="pkg">ggrepel</span>) and a thin leader line connects each
+moved label to its original position. The default is <code>FALSE</code>.</p></dd>
+
+<dt>label.halo</dt>
+<dd><p>The colour of a legibility halo (outline) drawn behind the vertex label
+text, so labels remain readable over edges and other vertices. The halo is
+drawn shadowtext-style: the glyphs are repeated, offset in a ring, in this
+colour, with the real label on top. <code>NA</code> (the default) draws no halo.</p></dd>
+
+<dt>label.halo.width</dt>
+<dd><p>The width of the label halo, as a fraction of the label height. Only has an
+effect when <code>label.halo</code> is not <code>NA</code>. The default is <code>0.15</code>.</p></dd>
+
 <dt>size.scaling</dt>
 <dd><p>Switches between absolute vertex sizing (FALSE,default) and relative (TRUE).
 If FALSE, <code>vertex.size</code> and <code>vertex.size2</code> are used as is.
@@ -316,6 +337,15 @@ They will be converted to character. Specify <code>NA</code> to omit edge labels
 <dt>label.color</dt>
 <dd><p>The color of the edge labels, see the <code>color</code> vertex parameters on how to specify colors.</p></dd>
 
+<dt>label.halo</dt>
+<dd><p>The colour of a legibility halo (outline) drawn behind the edge label text.
+See the vertex parameter with the same name for details. <code>NA</code> (the default)
+draws no halo.</p></dd>
+
+<dt>label.halo.width</dt>
+<dd><p>The width of the edge label halo, as a fraction of the label height. Only
+has an effect when <code>label.halo</code> is not <code>NA</code>. The default is <code>0.15</code>.</p></dd>
+
 <dt>label.x</dt>
 <dd><p>The horizontal <code>NA</code> elements will be replaced by automatically calculated coordinates.
 If <code>NULL</code>, then all edge horizontal coordinates are calculated automatically.
@@ -337,6 +367,40 @@ This function makes sure that multiple edges are curved and are all visible.
 This parameter is ignored for loop edges.</p>
 <p>The default value is <code>FALSE</code>.</p>
 <p>This parameter is currently ignored by <code><a href="rglplot.html">rglplot()</a></code>.</p></dd>
+
+<dt>style</dt>
+<dd><p>The routing style for (non-loop) edges, a character scalar or vector,
+replicated to the number of edges. One of:</p><dl><dt><code>"auto"</code></dt>
+<dd><p>(default) straight, unless <code>curved</code> is non-zero (in which
+case an arc), reproducing the historical behaviour.</p></dd>
+
+<dt><code>"straight"</code></dt>
+<dd><p>a straight segment.</p></dd>
+
+<dt><code>"arc"</code></dt>
+<dd><p>a curved arc; the strength is taken from <code>curved</code> if it is
+non-zero, otherwise a default is used.</p></dd>
+
+<dt><code>"elbow"</code></dt>
+<dd><p>a two-corner orthogonal (right-angle) connector.</p></dd>
+
+<dt><code>"diagonal"</code></dt>
+<dd><p>a smooth S-curve with axis-aligned ends.</p></dd>
+
+
+</dl><p>This parameter is ignored for loop edges and by <code><a href="rglplot.html">rglplot()</a></code>.</p></dd>
+
+<dt>alpha</dt>
+<dd><p>Opacity of the edge, a number (or vector) in <code>[0, 1]</code>, multiplied into any
+alpha already present in <code>color</code> (and in the gradient endpoint colours).
+<code>1</code> (the default) means fully opaque.</p></dd>
+
+<dt>gradient</dt>
+<dd><p>Logical scalar or vector. If <code>TRUE</code>, the edge is drawn as a colour gradient
+running from its source vertex's colour to its target vertex's colour (a
+direction cue), and the arrowhead takes the target colour; <code>color</code> is then
+ignored for that edge's shaft. The default is <code>FALSE</code>. Ignored for loop
+edges and by <code><a href="rglplot.html">rglplot()</a></code>.</p></dd>
 
 <dt>arrow.mode</dt>
 <dd><p>This parameter can be used to specify for which edges should arrows be drawn.

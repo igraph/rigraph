@@ -134,6 +134,13 @@ recycled.)
 
   The default value is “`SkyBlue2`”.
 
+- alpha:
+
+  Opacity of the vertex fill, a number (or vector) in `[0, 1]`,
+  multiplied into any alpha already present in `color`. `1` (the
+  default) means fully opaque. Frame colour, pie slices and labels are
+  not affected.
+
 - frame.color:
 
   The color of the frame of the vertices, the same formats are allowed
@@ -288,6 +295,26 @@ recycled.)
   adjustment of the vertex labels. See also `adj` in
   [`graphics::text()`](https://rdrr.io/r/graphics/text.html).
 
+- label.repel:
+
+  Logical scalar. If `TRUE`, overlapping vertex labels are iteratively
+  nudged apart (in the spirit of ggrepel) and a thin leader line
+  connects each moved label to its original position. The default is
+  `FALSE`.
+
+- label.halo:
+
+  The colour of a legibility halo (outline) drawn behind the vertex
+  label text, so labels remain readable over edges and other vertices.
+  The halo is drawn shadowtext-style: the glyphs are repeated, offset in
+  a ring, in this colour, with the real label on top. `NA` (the default)
+  draws no halo.
+
+- label.halo.width:
+
+  The width of the label halo, as a fraction of the label height. Only
+  has an effect when `label.halo` is not `NA`. The default is `0.15`.
+
 - size.scaling:
 
   Switches between absolute vertex sizing (FALSE,default) and relative
@@ -371,6 +398,18 @@ The edge parameters:
   The color of the edge labels, see the `color` vertex parameters on how
   to specify colors.
 
+- label.halo:
+
+  The colour of a legibility halo (outline) drawn behind the edge label
+  text. See the vertex parameter with the same name for details. `NA`
+  (the default) draws no halo.
+
+- label.halo.width:
+
+  The width of the edge label halo, as a fraction of the label height.
+  Only has an effect when `label.halo` is not `NA`. The default is
+  `0.15`.
+
 - label.x:
 
   The horizontal `NA` elements will be replaced by automatically
@@ -403,6 +442,51 @@ The edge parameters:
   The default value is `FALSE`.
 
   This parameter is currently ignored by
+  [`rglplot()`](https://r.igraph.org/reference/rglplot.md).
+
+- style:
+
+  The routing style for (non-loop) edges, a character scalar or vector,
+  replicated to the number of edges. One of:
+
+  `"auto"`
+
+  :   (default) straight, unless `curved` is non-zero (in which case an
+      arc), reproducing the historical behaviour.
+
+  `"straight"`
+
+  :   a straight segment.
+
+  `"arc"`
+
+  :   a curved arc; the strength is taken from `curved` if it is
+      non-zero, otherwise a default is used.
+
+  `"elbow"`
+
+  :   a two-corner orthogonal (right-angle) connector.
+
+  `"diagonal"`
+
+  :   a smooth S-curve with axis-aligned ends.
+
+  This parameter is ignored for loop edges and by
+  [`rglplot()`](https://r.igraph.org/reference/rglplot.md).
+
+- alpha:
+
+  Opacity of the edge, a number (or vector) in `[0, 1]`, multiplied into
+  any alpha already present in `color` (and in the gradient endpoint
+  colours). `1` (the default) means fully opaque.
+
+- gradient:
+
+  Logical scalar or vector. If `TRUE`, the edge is drawn as a colour
+  gradient running from its source vertex's colour to its target
+  vertex's colour (a direction cue), and the arrowhead takes the target
+  colour; `color` is then ignored for that edge's shaft. The default is
+  `FALSE`. Ignored for loop edges and by
   [`rglplot()`](https://r.igraph.org/reference/rglplot.md).
 
 - arrow.mode:
