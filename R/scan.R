@@ -122,7 +122,7 @@ local_scan <- function(
   # fmt: skip
   if (!base::missing(graph.us) || !base::missing(graph.them)) {
     # Pre-3.0.0 signature: local_scan(graph.us, graph.them, k, FUN, weighted, mode, neighborhoods, weights)
-    .old_signature <- function(graph.us, graph.them, k, FUN, weighted, mode, neighborhoods, weights, ...) {
+    .legacy_signature <- function(graph.us, graph.them, k, FUN, weighted, mode, neighborhoods, weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph.us)) base::c(graph_us = "graph.us"),
         if (!base::missing(graph.them)) base::c(graph_them = "graph.them"),
@@ -135,7 +135,7 @@ local_scan <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)
