@@ -9,12 +9,13 @@ considered to be zero.
 ``` r
 harmonic_centrality(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("out", "in", "all", "total"),
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  vids = deprecated()
 )
 ```
 
@@ -24,7 +25,7 @@ harmonic_centrality(
 
   The graph to analyze.
 
-- vids:
+- vertices:
 
   The vertices for which harmonic centrality will be calculated. The
   default `NULL` selects all vertices.
@@ -62,10 +63,14 @@ harmonic_centrality(
   that zero cutoff means that only paths of at most length 0 are
   considered.
 
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 ## Value
 
 Numeric vector with the harmonic centrality scores of all the vertices
-in `v`.
+in `vertices`.
 
 ## Details
 

@@ -32,7 +32,7 @@ tk_reshape(tkp.id, newlayout, ..., params)
 
 tk_postscript(tkp.id)
 
-tk_coords(tkp.id, ..., norm = FALSE)
+tk_coords(tkp.id, ..., normalized = FALSE)
 
 tk_set_coords(tkp.id, coords)
 
@@ -76,7 +76,7 @@ tk_canvas(tkp.id)
 
   Extra parameters in a list, to pass to the layout function.
 
-- norm:
+- normalized:
 
   Logical, should we norm the coordinates.
 

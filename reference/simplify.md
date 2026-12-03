@@ -7,10 +7,12 @@ Simple graphs are graphs which do not contain loop and multiple edges.
 ``` r
 simplify(
   graph,
-  remove.multiple = TRUE,
-  remove.loops = TRUE,
+  remove_multiple = TRUE,
+  remove_loops = TRUE,
   ...,
-  edge_attr_combine = NULL
+  edge_attr_combine = NULL,
+  remove.multiple = deprecated(),
+  remove.loops = deprecated()
 )
 
 is_simple(graph)
@@ -24,11 +26,11 @@ simplify_and_colorize(graph)
 
   The graph to work on.
 
-- remove.multiple:
+- remove_multiple:
 
   Logical, whether the multiple edges are to be removed.
 
-- remove.loops:
+- remove_loops:
 
   Logical, whether the loop edges are to be removed.
 
@@ -38,12 +40,21 @@ simplify_and_colorize(graph)
 
 - edge_attr_combine:
 
-  Specifies what to do with edge attributes, if `remove.multiple=TRUE`.
-  In this case many edges might be mapped to a single one in the new
-  graph, and their attributes are combined. Please see
+  Specifies what to do with edge attributes, if
+  `remove_multiple = TRUE`. In this case many edges might be mapped to a
+  single one in the new graph, and their attributes are combined. Please
+  see
   [`attribute.combination()`](https://r.igraph.org/reference/igraph-attribute-combination.md)
   for details on this. The default `NULL` uses the `edge_attr_combine`
   igraph option.
+
+- remove.multiple:
+
+  **\[deprecated\]** Use `remove_multiple` instead.
+
+- remove.loops:
+
+  **\[deprecated\]** Use `remove_loops` instead.
 
 ## Value
 
@@ -60,7 +71,7 @@ not contain loop edges and multiple edges.
 `is_simple()` checks whether a graph is simple.
 
 `simplify()` removes the loop and/or multiple edges from a graph. If
-both `remove.loops` and `remove.multiple` are `TRUE` the function
+both `remove_loops` and `remove_multiple` are `TRUE` the function
 returns a simple graph. If the graph is already simple, it is returned
 unchanged.
 
@@ -131,9 +142,9 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_graph(c(1, 2, 1, 2, 3, 3))
 is_simple(g)
 #> [1] FALSE
-is_simple(simplify(g, remove.loops = FALSE))
+is_simple(simplify(g, remove_loops = FALSE))
 #> [1] FALSE
-is_simple(simplify(g, remove.multiple = FALSE))
+is_simple(simplify(g, remove_multiple = FALSE))
 #> [1] FALSE
 is_simple(simplify(g))
 #> [1] TRUE

@@ -16,13 +16,11 @@ is.degree.sequence(out.deg, in.deg = NULL)
 
 - out.deg:
 
-  Integer vector, the degree sequence for undirected graphs, or the
-  out-degree sequence for directed graphs.
+  **\[deprecated\]** Use `out_deg` instead.
 
 - in.deg:
 
-  `NULL` or an integer vector. For undirected graphs, it should be
-  `NULL`. For directed graphs it specifies the in-degrees.
+  **\[deprecated\]** Use `in_deg` instead.
 
 ## Related documentation in the C library
 

@@ -5,7 +5,13 @@ Count the number of isomorphic mappings between two graphs
 ## Usage
 
 ``` r
-count_isomorphisms(graph1, graph2, method = "vf2", ...)
+count_isomorphisms(
+  graph1,
+  graph2,
+  algorithm = "vf2",
+  ...,
+  method = deprecated()
+)
 ```
 
 ## Arguments
@@ -18,7 +24,7 @@ count_isomorphisms(graph1, graph2, method = "vf2", ...)
 
   The second graph.
 
-- method:
+- algorithm:
 
   Currently only ‘vf2’ is supported, see
   [`isomorphic()`](https://r.igraph.org/reference/isomorphic.md) for
@@ -27,6 +33,10 @@ count_isomorphisms(graph1, graph2, method = "vf2", ...)
 - ...:
 
   Passed to the individual methods.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 

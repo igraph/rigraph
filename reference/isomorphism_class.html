@@ -68,7 +68,7 @@ vertices and undirected graphs with 3 to 6 vertices.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">isomorphism_class</span><span class="op">(</span><span class="va">graph</span>, <span class="va">v</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">isomorphism_class</span><span class="op">(</span><span class="va">graph</span>, <span class="va">vertices</span>, v <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -79,9 +79,13 @@ vertices and undirected graphs with 3 to 6 vertices.</p>
 <dd><p>The input graph.</p></dd>
 
 
+<dt id="arg-vertices">vertices<a class="anchor" aria-label="anchor" href="#arg-vertices"></a></dt>
+<dd><p>Optionally a vertex sequence. If not missing, then an
+induced subgraph of the input graph, consisting of this vertices, is used.</p></dd>
+
+
 <dt id="arg-v">v<a class="anchor" aria-label="anchor" href="#arg-v"></a></dt>
-<dd><p>Optionally a vertex sequence. If not missing, then an induced
-subgraph of the input graph, consisting of this vertices, is used.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

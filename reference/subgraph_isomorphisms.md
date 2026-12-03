@@ -8,9 +8,10 @@ All isomorphic mappings between a graph and subgraphs of another graph
 subgraph_isomorphisms(
   pattern,
   target,
-  method = c("lad", "vf2"),
+  algorithm = c("lad", "vf2"),
   ...,
-  callback = NULL
+  callback = NULL,
+  method = deprecated()
 )
 ```
 
@@ -26,7 +27,7 @@ subgraph_isomorphisms(
   The bigger graph, it might be directed or undirected. Undirected
   graphs are treated as directed graphs with mutual edges.
 
-- method:
+- algorithm:
 
   The method to use. Possible values: ‘auto’, ‘lad’, ‘vf2’. See their
   details below.
@@ -44,7 +45,7 @@ subgraph_isomorphisms(
   1-based indexing). The function should return `FALSE` to continue the
   search or `TRUE` to stop it. If `NULL` (the default), all
   subisomorphisms are collected and returned as a list. Only supported
-  for `method = "vf2"`.
+  for `algorithm = "vf2"`.
 
   **Important limitation:** Callback functions must NOT call any igraph
   functions (including simple queries like
@@ -53,6 +54,10 @@ subgraph_isomorphisms(
   cause R to crash due to reentrancy issues. Extract any needed graph
   information before calling the function with a callback, or use
   collector mode (the default) and process results afterward.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 

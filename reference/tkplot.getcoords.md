@@ -22,4 +22,5 @@ tkplot.getcoords(tkp.id, norm = FALSE)
 
 - norm:
 
-  Logical, should we norm the coordinates.
+  **\[deprecated\]** Use `normalized` in
+  [`tk_coords()`](https://r.igraph.org/reference/tkplot.md) instead.

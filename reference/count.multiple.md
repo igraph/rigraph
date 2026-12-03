@@ -20,8 +20,7 @@ count.multiple(graph, eids = E(graph))
 
 - eids:
 
-  The edges to which the query is restricted. The default `NULL` selects
-  all edges.
+  **\[deprecated\]** Use `edges` instead.
 
 ## Related documentation in the C library
 

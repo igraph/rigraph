@@ -78,19 +78,7 @@ consistent API.</p>
 
 
 <dt id="arg-vids">vids<a class="anchor" aria-label="anchor" href="#arg-vids"></a></dt>
-<dd><p>Numeric vector, the vertices of the original graph which will
-form the subgraph.</p></dd>
-
-
-<dt id="arg-impl">impl<a class="anchor" aria-label="anchor" href="#arg-impl"></a></dt>
-<dd><p>Character scalar, to choose between two implementation of the
-subgraph calculation. ‘<code>copy_and_delete</code>’ copies the graph
-first, and then deletes the vertices and edges that are not included in the
-result graph. ‘<code>create_from_scratch</code>’ searches for all vertices
-and edges that must be kept and then uses them to create the graph from
-scratch. ‘<code>auto</code>’ chooses between the two implementations
-automatically, using heuristics based on the size of the original and the
-result graph.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

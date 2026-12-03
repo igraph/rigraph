@@ -6,14 +6,14 @@ square
 ## Usage
 
 ``` r
-sample_grg(nodes, radius, ..., torus = FALSE, coords = FALSE)
+sample_grg(n, radius, ..., torus = FALSE, coords = FALSE, nodes = deprecated())
 
-grg(nodes, radius, ..., torus = FALSE, coords = FALSE)
+grg(n, radius, ..., torus = FALSE, coords = FALSE, nodes = deprecated())
 ```
 
 ## Arguments
 
-- nodes:
+- n:
 
   The number of vertices in the graph.
 
@@ -33,6 +33,10 @@ grg(nodes, radius, ..., torus = FALSE, coords = FALSE)
 
   Logical, whether to add the positions of the vertices as vertex
   attributes called ‘`x`’ and ‘`y`’.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 ## Value
 

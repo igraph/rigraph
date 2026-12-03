@@ -63,12 +63,19 @@ vertices and all the edges among them.</p>
 <span></span>
 <span><span class="fu">induced_subgraph</span><span class="op">(</span></span>
 <span>  <span class="va">graph</span>,</span>
-<span>  <span class="va">vids</span>,</span>
+<span>  <span class="va">vertices</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  impl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"copy_and_delete"</span>, <span class="st">"create_from_scratch"</span><span class="op">)</span></span>
+<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"copy_and_delete"</span>, <span class="st">"create_from_scratch"</span><span class="op">)</span>,</span>
+<span>  vids <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">subgraph_from_edges</span><span class="op">(</span><span class="va">graph</span>, <span class="va">eids</span>, <span class="va">...</span>, delete.vertices <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">subgraph_from_edges</span><span class="op">(</span></span>
+<span>  <span class="va">graph</span>,</span>
+<span>  <span class="va">edges</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  delete_vertices <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  eids <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -80,15 +87,19 @@ vertices and all the edges among them.</p>
 
 
 <dt id="arg-vids">vids<a class="anchor" aria-label="anchor" href="#arg-vids"></a></dt>
-<dd><p>Numeric vector, the vertices of the original graph which will
-form the subgraph.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
+
+
+<dt id="arg-vertices">vertices<a class="anchor" aria-label="anchor" href="#arg-vertices"></a></dt>
+<dd><p>Numeric vector, the vertices of the original graph which
+will form the subgraph.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-impl">impl<a class="anchor" aria-label="anchor" href="#arg-impl"></a></dt>
+<dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>Character scalar, to choose between two implementation of the
 subgraph calculation. ‘<code>copy_and_delete</code>’ copies the graph
 first, and then deletes the vertices and edges that are not included in the
@@ -99,13 +110,17 @@ automatically, using heuristics based on the size of the original and the
 result graph.</p></dd>
 
 
-<dt id="arg-eids">eids<a class="anchor" aria-label="anchor" href="#arg-eids"></a></dt>
+<dt id="arg-edges">edges<a class="anchor" aria-label="anchor" href="#arg-edges"></a></dt>
 <dd><p>The edge IDs of the edges that will be kept in the result graph.</p></dd>
 
 
-<dt id="arg-delete-vertices">delete.vertices<a class="anchor" aria-label="anchor" href="#arg-delete-vertices"></a></dt>
+<dt id="arg-delete-vertices">delete_vertices<a class="anchor" aria-label="anchor" href="#arg-delete-vertices"></a></dt>
 <dd><p>Logical, whether to remove vertices that do
-not have any adjacent edges in <code>eids</code>.</p></dd>
+not have any adjacent edges in <code>edges</code>.</p></dd>
+
+
+<dt id="arg-eids">eids<a class="anchor" aria-label="anchor" href="#arg-eids"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>edges</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -121,7 +136,7 @@ between them will be kept in the result graph.</p>
 one can specify the vertices and edges to keep. This function will be
 renamed to <code>subgraph()</code> in the next major version of igraph.</p>
 <p>The <code>subgraph()</code> function currently does the same as <code>induced_subgraph()</code>
-(assuming ‘<code>auto</code>’ as the <code>impl</code> argument), but this behaviour
+(assuming ‘<code>auto</code>’ as the <code>algorithm</code> argument), but this behaviour
 is deprecated. In the next major version, <code>subgraph()</code> will overtake the
 functionality of <code>subgraph_from_edges()</code>.</p>
     </div>

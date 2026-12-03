@@ -60,14 +60,18 @@ degree distributions.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_fitness_pl</span><span class="op">(</span></span>
-<span>  <span class="va">no.of.nodes</span>,</span>
-<span>  <span class="va">no.of.edges</span>,</span>
-<span>  <span class="va">exponent.out</span>,</span>
-<span>  exponent.in <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>,</span>
+<span>  <span class="va">n</span>,</span>
+<span>  <span class="va">n_edges</span>,</span>
+<span>  <span class="va">exponent_out</span>,</span>
+<span>  exponent_in <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  loops <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  multiple <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  finite.size.correction <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  finite_size_correction <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  no.of.nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  no.of.edges <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  exponent.out <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  exponent.in <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -75,22 +79,22 @@ degree distributions.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-no-of-nodes">no.of.nodes<a class="anchor" aria-label="anchor" href="#arg-no-of-nodes"></a></dt>
+<dl><dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>The number of vertices in the generated graph.</p></dd>
 
 
-<dt id="arg-no-of-edges">no.of.edges<a class="anchor" aria-label="anchor" href="#arg-no-of-edges"></a></dt>
+<dt id="arg-n-edges">n_edges<a class="anchor" aria-label="anchor" href="#arg-n-edges"></a></dt>
 <dd><p>The number of edges in the generated graph.</p></dd>
 
 
-<dt id="arg-exponent-out">exponent.out<a class="anchor" aria-label="anchor" href="#arg-exponent-out"></a></dt>
+<dt id="arg-exponent-out">exponent_out<a class="anchor" aria-label="anchor" href="#arg-exponent-out"></a></dt>
 <dd><p>Numeric scalar, the power law exponent of the degree
 distribution. For directed graphs, this specifies the exponent of the
 out-degree distribution. It must be greater than or equal to 2. If you pass
 <code>Inf</code> here, you will get back an Erdős-Rényi random network.</p></dd>
 
 
-<dt id="arg-exponent-in">exponent.in<a class="anchor" aria-label="anchor" href="#arg-exponent-in"></a></dt>
+<dt id="arg-exponent-in">exponent_in<a class="anchor" aria-label="anchor" href="#arg-exponent-in"></a></dt>
 <dd><p>Numeric scalar. If negative, the generated graph will be
 undirected. If greater than or equal to 2, this argument specifies the
 exponent of the in-degree distribution. If non-negative but less than 2, an
@@ -110,9 +114,25 @@ error will be generated.</p></dd>
 graph.</p></dd>
 
 
-<dt id="arg-finite-size-correction">finite.size.correction<a class="anchor" aria-label="anchor" href="#arg-finite-size-correction"></a></dt>
+<dt id="arg-finite-size-correction">finite_size_correction<a class="anchor" aria-label="anchor" href="#arg-finite-size-correction"></a></dt>
 <dd><p>Logical, whether to use the proposed
 finite size correction of Cho et al., see references below.</p></dd>
+
+
+<dt id="arg-no-of-nodes">no.of.nodes<a class="anchor" aria-label="anchor" href="#arg-no-of-nodes"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n</code> instead.</p></dd>
+
+
+<dt id="arg-no-of-edges">no.of.edges<a class="anchor" aria-label="anchor" href="#arg-no-of-edges"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_edges</code> instead.</p></dd>
+
+
+<dt id="arg-exponent-out">exponent.out<a class="anchor" aria-label="anchor" href="#arg-exponent-out"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>exponent_out</code> instead.</p></dd>
+
+
+<dt id="arg-exponent-in">exponent.in<a class="anchor" aria-label="anchor" href="#arg-exponent-in"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>exponent_in</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

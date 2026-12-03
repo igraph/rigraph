@@ -36,12 +36,6 @@ graph.motifs.est(
   motif (the `size` argument). If `rep(0, size))`, the default, no cuts
   are made.
 
-- sample.size:
-
-  The number of vertices to use as a starting point for finding motifs.
-  Only used if the `sample` argument is `NULL`. The default is
-  `ceiling(vcount(graph) / 10)` .
-
 - sample:
 
   Vertices to use as a starting point for finding motifs. Default:

@@ -13,8 +13,10 @@ realize_bipartite_degseq(
   degrees1,
   degrees2,
   ...,
-  allowed.edge.types = c("simple", "multiple"),
-  method = c("smallest", "largest", "index")
+  allowed_edge_types = c("simple", "multiple"),
+  algorithm = c("smallest", "largest", "index"),
+  allowed.edge.types = deprecated(),
+  method = deprecated()
 )
 ```
 
@@ -32,15 +34,23 @@ realize_bipartite_degseq(
 
   These dots are for future extensions and must be empty.
 
-- allowed.edge.types:
+- allowed_edge_types:
 
   Character, specifies the types of allowed edges. “simple” allows
   simple graphs only (no multiple edges). “multiple” allows multiple
   edges.
 
-- method:
+- algorithm:
 
   Character, the method for generating the graph; see below.
+
+- allowed.edge.types:
+
+  **\[deprecated\]** Use `allowed_edge_types` instead.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 

@@ -5,7 +5,7 @@ Set one or more vertex attributes
 ## Usage
 
 ``` r
-vertex_attr(graph, name, index = NULL) <- value
+vertex_attr(graph, name, vertices = NULL, index = deprecated()) <- value
 ```
 
 ## Arguments
@@ -19,14 +19,18 @@ vertex_attr(graph, name, index = NULL) <- value
   The name of the vertex attribute to set. If missing, then `value` must
   be a named list, and its entries are set as vertex attributes.
 
-- index:
+- vertices:
 
   An optional vertex sequence to set the attributes of a subset of
   vertices. The default `NULL` selects all vertices.
 
+- index:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 - value:
 
-  The new value of the attribute(s) for all (or `index`) vertices.
+  The new value of the attribute(s) for all (or `vertices`) vertices.
 
 ## Value
 
@@ -64,7 +68,7 @@ vertex_attr(g) <- list(
 )
 vertex_attr(g, "label") <- V(g)$name
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── b11e7ad ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 549e604 ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 

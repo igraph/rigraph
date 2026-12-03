@@ -8,11 +8,12 @@ connection patterns.
 ``` r
 similarity(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
   loops = FALSE,
-  method = c("jaccard", "dice", "invlogweighted")
+  measure = c("jaccard", "dice", "invlogweighted"),
+  vids = deprecated()
 )
 ```
 
@@ -22,7 +23,7 @@ similarity(
 
   The input graph.
 
-- vids:
+- vertices:
 
   The vertex IDs for which the similarity is calculated. The default
   `NULL` selects all vertices.
@@ -40,13 +41,17 @@ similarity(
 
   Whether to include vertices themselves in the neighbor sets.
 
-- method:
+- measure:
 
   The method to use.
 
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 ## Value
 
-A `length(vids)` by `length(vids)` numeric matrix containing the
+A `length(vertices)` by `length(vertices)` numeric matrix containing the
 similarity scores. This argument is ignored by the `invlogweighted`
 method.
 
@@ -100,14 +105,14 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 ``` r
 
 g <- make_ring(5)
-similarity(g, method = "dice")
+similarity(g, measure = "dice")
 #>      [,1] [,2] [,3] [,4] [,5]
 #> [1,]  1.0  0.0  0.5  0.5  0.0
 #> [2,]  0.0  1.0  0.0  0.5  0.5
 #> [3,]  0.5  0.0  1.0  0.0  0.5
 #> [4,]  0.5  0.5  0.0  1.0  0.0
 #> [5,]  0.0  0.5  0.5  0.0  1.0
-similarity(g, method = "jaccard")
+similarity(g, measure = "jaccard")
 #>           [,1]      [,2]      [,3]      [,4]      [,5]
 #> [1,] 1.0000000 0.0000000 0.3333333 0.3333333 0.0000000
 #> [2,] 0.0000000 1.0000000 0.0000000 0.3333333 0.3333333

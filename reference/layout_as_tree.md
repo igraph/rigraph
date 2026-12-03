@@ -13,7 +13,7 @@ layout_as_tree(
   circular = FALSE,
   rootlevel = numeric(),
   mode = c("out", "in", "all"),
-  flip.y = TRUE
+  flip_y = TRUE
 )
 ```
 
@@ -41,7 +41,7 @@ layout_as_tree(
 
   Logical, whether to plot the tree in a circular fashion. Defaults to
   `FALSE`, so the tree branches are going bottom-up (or top-down, see
-  the `flip.y` argument.
+  the `flip_y` argument.
 
 - rootlevel:
 
@@ -59,7 +59,7 @@ layout_as_tree(
   also influences how the root vertices are calculated, if they are not
   given. See the `roots` parameter.
 
-- flip.y:
+- flip_y:
 
   Logical, whether to flip the ‘y’ coordinates. The default is flipping
   because that puts the root vertex on the top.
@@ -127,7 +127,7 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 tree <- make_tree(20, 3)
 plot(tree, layout = layout_as_tree)
 
-plot(tree, layout = layout_as_tree(tree, flip.y = FALSE))
+plot(tree, layout = layout_as_tree(tree, flip_y = FALSE))
 
 plot(tree, layout = layout_as_tree(tree, circular = TRUE))
 

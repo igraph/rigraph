@@ -63,11 +63,12 @@ external property) tend to connect to each, and negative otherwise.</p>
 <span>  <span class="va">graph</span>,</span>
 <span>  <span class="va">values</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  values.in <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  values_in <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  directed <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  normalized <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  types1 <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  types2 <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  types2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  values.in <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">assortativity_nominal</span><span class="op">(</span><span class="va">graph</span>, <span class="va">types</span>, <span class="va">...</span>, directed <span class="op">=</span> <span class="cn">TRUE</span>, normalized <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -91,7 +92,7 @@ external property) tend to connect to each, and negative otherwise.</p>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-values-in">values.in<a class="anchor" aria-label="anchor" href="#arg-values-in"></a></dt>
+<dt id="arg-values-in">values_in<a class="anchor" aria-label="anchor" href="#arg-values-in"></a></dt>
 <dd><p>A second value vector to use for the incoming edges when
 calculating assortativity for a directed graph.
 Supply <code>NULL</code> here if
@@ -120,7 +121,11 @@ values at the two ends of edges.</p></dd>
 
 <dt id="arg-types-types-">types1, types2<a class="anchor" aria-label="anchor" href="#arg-types-types-"></a></dt>
 <dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a>
-Deprecated aliases for <code>values</code> and <code>values.in</code>, respectively.</p></dd>
+Deprecated aliases for <code>values</code> and <code>values_in</code>, respectively.</p></dd>
+
+
+<dt id="arg-values-in">values.in<a class="anchor" aria-label="anchor" href="#arg-values-in"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>values_in</code> instead.</p></dd>
 
 
 <dt id="arg-types">types<a class="anchor" aria-label="anchor" href="#arg-types"></a></dt>

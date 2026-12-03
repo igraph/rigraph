@@ -18,13 +18,6 @@ centralize.scores(scores, theoretical.max = 0, normalized = TRUE)
 
   The vertex level centrality scores.
 
-- theoretical.max:
-
-  Real scalar. The graph-level centralization measure of the most
-  centralized graph with the same number of vertices as the graph under
-  study. This is only used if the `normalized` argument is set to
-  `TRUE`.
-
 - normalized:
 
   Logical. Whether to normalize the graph level centrality score by

@@ -81,7 +81,7 @@ l <- make_(lattice(c(3, 3, 3)))
 r2 <- make_(ring(10), with_vertex_(color = "red", name = LETTERS[1:10]))
 l2 <- make_(lattice(c(3, 3, 3)), with_edge_(weight = 2))
 
-ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), method = "configuration"), simplified())
+ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), algorithm = "configuration"), simplified())
 degree(ran)
 #> [1] 3 3 3 1 3 3
 is_simple(ran)

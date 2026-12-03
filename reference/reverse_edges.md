@@ -2,13 +2,13 @@
 
 The new graph will contain the same vertices, edges and attributes as
 the original graph, except that the direction of the edges selected by
-their edge IDs in the `eids` argument will be reversed. When reversing
+their edge IDs in the `edges` argument will be reversed. When reversing
 all edges, this operation is also known as graph transpose.
 
 ## Usage
 
 ``` r
-reverse_edges(graph, eids = NULL)
+reverse_edges(graph, edges = NULL, eids = deprecated())
 
 # S3 method for class 'igraph'
 t(x)
@@ -20,10 +20,14 @@ t(x)
 
   The input graph.
 
-- eids:
+- edges:
 
   The edge IDs of the edges to reverse. The default `NULL` reverses all
   edges.
+
+- eids:
+
+  **\[deprecated\]** Use `edges` instead.
 
 - x:
 
@@ -76,7 +80,7 @@ Other functions for manipulating graph structure:
 
 g <- make_graph(~ 1 -+ 2, 2 -+ 3, 3 -+ 4)
 reverse_edges(g, 2)
-#> ── <igraph> ───────────────────────────────────────────────────────── 64e18b0 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 7a0db6f ──
 #> ℹ directed · named
 #> ℹ 4 vertices · 3 edges
 #> 

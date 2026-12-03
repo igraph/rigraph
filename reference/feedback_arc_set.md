@@ -10,7 +10,7 @@ feedback_arc_set(
   graph,
   ...,
   weights = NULL,
-  algo = c("approx_eades", "exact_ip")
+  algorithm = c("approx_eades", "exact_ip")
 )
 ```
 
@@ -31,7 +31,7 @@ feedback_arc_set(
   used automatically. The goal of the feedback arc set problem is to
   find a feedback arc set with the smallest total weight.
 
-- algo:
+- algorithm:
 
   Specifies the algorithm to use. “`exact_ip`” solves the feedback arc
   set problem with an exact integer programming algorithm that
@@ -111,9 +111,9 @@ Graph cycles:
 
 g <- sample_gnm(20, 40, directed = TRUE)
 feedback_arc_set(g)
-#> ── <edge sequence> 6/40 · from a80facb ─────────────────────────────────────────
+#> ── <edge sequence> 6/40 · from 44aa2cd ─────────────────────────────────────────
 #> [1] 6 → 15   6 → 19   9 → 15   11 → 3   16 → 10  17 → 5  
-feedback_arc_set(g, algo = "approx_eades")
-#> ── <edge sequence> 6/40 · from a80facb ─────────────────────────────────────────
+feedback_arc_set(g, algorithm = "approx_eades")
+#> ── <edge sequence> 6/40 · from 44aa2cd ─────────────────────────────────────────
 #> [1] 6 → 15   6 → 19   9 → 15   11 → 3   16 → 10  17 → 5  
 ```

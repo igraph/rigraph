@@ -26,22 +26,13 @@ graph.knn(
 
 - vids:
 
-  The vertices for which the calculation is performed. The default
-  `NULL` includes all vertices. Note, that if not all vertices are given
-  here, then both ‘`knn`’ and ‘`knnk`’ will be calculated based on the
-  given vertices only.
+  **\[deprecated\]** Use `vertices` instead.
 
 - mode:
 
   Character constant to indicate the type of neighbors to consider in
   directed graphs. `out` considers out-neighbors, `in` considers
   in-neighbors and `all` ignores edge directions.
-
-- neighbor.degree.mode:
-
-  The type of degree to average in directed graphs. `out` averages
-  out-degrees, `in` averages in-degrees and `all` ignores edge
-  directions for the degree calculation.
 
 - weights:
 

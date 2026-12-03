@@ -6,7 +6,13 @@ graph
 ## Usage
 
 ``` r
-component_distribution(graph, cumulative = FALSE, mul.size = FALSE, ...)
+component_distribution(
+  graph,
+  cumulative = FALSE,
+  mul_size = FALSE,
+  ...,
+  mul.size = deprecated()
+)
 
 largest_component(graph, ..., mode = c("weak", "strong"))
 
@@ -28,7 +34,7 @@ count_components(graph, ..., mode = c("weak", "strong"))
   Logical, if TRUE the cumulative distirubution (relative frequency) is
   calculated.
 
-- mul.size:
+- mul_size:
 
   Logical. If TRUE the relative frequencies will be multiplied by the
   cluster sizes.
@@ -38,6 +44,10 @@ count_components(graph, ..., mode = c("weak", "strong"))
   For `component_distribution()`, forwarded to `components()`. For
   `components()`, `is_connected()`, `count_components()` and
   `largest_component()`, these dots must be empty.
+
+- mul.size:
+
+  **\[deprecated\]** Use `mul_size` instead.
 
 - mode:
 
@@ -180,7 +190,7 @@ groups(clu)
 #> [1] 17
 #> 
 largest_component(g)
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 3c38326 ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 621c99f ──
 #> ℹ undirected
 #> ℹ 8 vertices · 7 edges
 #> 

@@ -30,9 +30,7 @@ alpha.centrality(
 
 - nodes:
 
-  Vertex sequence, the vertices for which the alpha centrality values
-  are returned. The default `NULL` selects all vertices. (For technical
-  reasons they will be calculated for all vertices, anyway.)
+  **\[deprecated\]** Use `vertices` instead.
 
 - alpha:
 

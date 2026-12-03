@@ -61,11 +61,12 @@ same quantity in the function of vertex degree</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">knn</span><span class="op">(</span></span>
 <span>  <span class="va">graph</span>,</span>
-<span>  vids <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vertices <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"out"</span>, <span class="st">"in"</span>, <span class="st">"total"</span><span class="op">)</span>,</span>
-<span>  neighbor.degree.mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"out"</span>, <span class="st">"in"</span>, <span class="st">"total"</span><span class="op">)</span>,</span>
-<span>  weights <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  neighbor_degree_mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"out"</span>, <span class="st">"in"</span>, <span class="st">"total"</span><span class="op">)</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vids <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -77,7 +78,7 @@ same quantity in the function of vertex degree</p>
 <dd><p>The input graph. It may be directed.</p></dd>
 
 
-<dt id="arg-vids">vids<a class="anchor" aria-label="anchor" href="#arg-vids"></a></dt>
+<dt id="arg-vertices">vertices<a class="anchor" aria-label="anchor" href="#arg-vertices"></a></dt>
 <dd><p>The vertices for which the calculation is performed.
 The default <code>NULL</code> includes all vertices. Note, that if not all vertices are given here, then
 both ‘<code>knn</code>’ and ‘<code>knnk</code>’ will be calculated based
@@ -94,7 +95,7 @@ in directed graphs. <code>out</code> considers out-neighbors, <code>in</code> co
 in-neighbors and <code>all</code> ignores edge directions.</p></dd>
 
 
-<dt id="arg-neighbor-degree-mode">neighbor.degree.mode<a class="anchor" aria-label="anchor" href="#arg-neighbor-degree-mode"></a></dt>
+<dt id="arg-neighbor-degree-mode">neighbor_degree_mode<a class="anchor" aria-label="anchor" href="#arg-neighbor-degree-mode"></a></dt>
 <dd><p>The type of degree to average in directed graphs.
 <code>out</code> averages out-degrees, <code>in</code> averages in-degrees and <code>all</code>
 ignores edge directions for the degree calculation.</p></dd>
@@ -109,11 +110,15 @@ normal vertex degree.
 Weights are are used to calculate a weighted degree (also called
 <code><a href="strength.html">strength()</a></code>) instead of the degree.</p></dd>
 
+
+<dt id="arg-vids">vids<a class="anchor" aria-label="anchor" href="#arg-vids"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with two members:</p><dl><dt>knn</dt>
-<dd><p>A numeric vector giving the average nearest neighbor degree for all vertices in <code>vids</code>.</p></dd>
+<dd><p>A numeric vector giving the average nearest neighbor degree for all vertices in <code>vertices</code>.</p></dd>
 
 <dt>knnk</dt>
 <dd><p>A numeric vector, its length is the maximum (total) vertex degree in the graph.

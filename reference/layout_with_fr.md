@@ -11,8 +11,8 @@ layout_with_fr(
   ...,
   coords = NULL,
   dim = c(2, 3),
-  niter = 500,
-  start.temp = NULL,
+  n_iter = 500,
+  start_temp = NULL,
   grid = c("auto", "grid", "nogrid"),
   weights = NULL,
   minx = NULL,
@@ -24,8 +24,7 @@ layout_with_fr(
   coolexp = deprecated(),
   maxdelta = deprecated(),
   area = deprecated(),
-  repulserad = deprecated(),
-  maxiter = deprecated()
+  repulserad = deprecated()
 )
 ```
 
@@ -50,11 +49,11 @@ layout_with_fr(
   Integer scalar, 2 or 3, the dimension of the layout. Two dimensional
   layouts are places on a plane, three dimensional ones in the 3d space.
 
-- niter:
+- n_iter:
 
   Integer scalar, the number of iterations to perform.
 
-- start.temp:
+- start_temp:
 
   Real scalar, the start temperature. This is the maximum amount of
   movement alloved along one axis, within one step, for a vertex.
@@ -110,10 +109,6 @@ layout_with_fr(
 
   **\[deprecated\]** These arguments are not supported from igraph
   version 0.8.0 and are ignored (with a warning).
-
-- maxiter:
-
-  A deprecated synonym of `niter`, for compatibility.
 
 ## Value
 

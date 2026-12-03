@@ -22,22 +22,11 @@ asymmetric.preference.game(
 
 - nodes:
 
-  The number of vertices in the graphs.
+  **\[deprecated\]** Use `n` instead.
 
 - types:
 
   The number of different vertex types.
-
-- type.dist.matrix:
-
-  The joint distribution of the in- and out-vertex types. The default
-  `NULL` gives a uniform distribution.
-
-- pref.matrix:
-
-  A square matrix giving the preferences of the vertex types. The matrix
-  has ‘types’ rows and columns. When generating an undirected graph, it
-  must be symmetric. The default `NULL` sets all preferences to one.
 
 - loops:
 

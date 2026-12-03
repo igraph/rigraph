@@ -66,7 +66,7 @@ matrix.</p>
 <span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"out"</span>, <span class="st">"in"</span>, <span class="st">"total"</span><span class="op">)</span>,</span>
 <span>  multiple <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  weighted <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  add.names <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  add_names <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -112,7 +112,7 @@ weighted graph is created and the name of the edge attribute will be
 ‘<code>weight</code>’.</p></dd>
 
 
-<dt id="arg-add-names">add.names<a class="anchor" aria-label="anchor" href="#arg-add-names"></a></dt>
+<dt id="arg-add-names">add_names<a class="anchor" aria-label="anchor" href="#arg-add-names"></a></dt>
 <dd><p>A character constant, <code>NA</code> or <code>NULL</code>.
 <code>graph_from_biadjacency_matrix()</code> can add the row and column names of the incidence
 matrix as vertex attributes. If this argument is <code>NULL</code> (the default)
@@ -166,7 +166,7 @@ graphs</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">inc</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">inc</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">graph_from_biadjacency_matrix</span><span class="op">(</span><span class="va">inc</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 895ea65 ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 8055b29 ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> undirected · named · bipartite</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 8 vertices · 5 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

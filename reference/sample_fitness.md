@@ -7,27 +7,30 @@ probabilities proportional to node fitness scores.
 
 ``` r
 sample_fitness(
-  no.of.edges,
-  fitness.out,
-  fitness.in = NULL,
+  n_edges,
+  fitness_out,
+  fitness_in = NULL,
   ...,
   loops = FALSE,
-  multiple = FALSE
+  multiple = FALSE,
+  no.of.edges = deprecated(),
+  fitness.out = deprecated(),
+  fitness.in = deprecated()
 )
 ```
 
 ## Arguments
 
-- no.of.edges:
+- n_edges:
 
   The number of edges in the generated graph.
 
-- fitness.out:
+- fitness_out:
 
   A numeric vector containing the fitness of each vertex. For directed
   graphs, this specifies the out-fitness of each vertex.
 
-- fitness.in:
+- fitness_in:
 
   Numeric vector that specifies the in-fitness of each vertex. The
   generated graph will be directed. Default: `NULL`, the generated graph
@@ -44,6 +47,18 @@ sample_fitness(
 - multiple:
 
   Logical, whether to allow multiple edges in the graph.
+
+- no.of.edges:
+
+  **\[deprecated\]** Use `n_edges` instead.
+
+- fitness.out:
+
+  **\[deprecated\]** Use `fitness_out` instead.
+
+- fitness.in:
+
+  **\[deprecated\]** Use `fitness_in` instead.
 
 ## Value
 

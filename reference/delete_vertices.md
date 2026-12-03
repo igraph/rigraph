@@ -5,7 +5,7 @@ Delete vertices from a graph
 ## Usage
 
 ``` r
-delete_vertices(graph, v)
+delete_vertices(graph, vertices, v = deprecated())
 ```
 
 ## Arguments
@@ -14,9 +14,13 @@ delete_vertices(graph, v)
 
   The input graph.
 
-- v:
+- vertices:
 
   The vertices to remove, a vertex sequence.
+
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 
@@ -61,7 +65,7 @@ Other functions for manipulating graph structure:
 g <- make_ring(10) %>%
   set_vertex_attr("name", value = LETTERS[1:10])
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 1fcc2a4 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 7a80adf ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -72,13 +76,13 @@ g
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  D ─ E  E ─ F  F ─ G  G ─ H  H ─ I  I ─ J  A ─ J 
 V(g)
-#> ── <vertex sequence> 10/10 · named · from 1fcc2a4 ──────────────────────────────
+#> ── <vertex sequence> 10/10 · named · from 7a80adf ──────────────────────────────
 #>  [1] A B C D E F G H I J
 
 g2 <- delete_vertices(g, c(1, 5)) %>%
   delete_vertices("B")
 g2
-#> ── <igraph> Ring graph ────────────────────────────────────────────── cf0d6c0 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── b66608b ──
 #> ℹ undirected · named
 #> ℹ 7 vertices · 5 edges
 #> 
@@ -89,6 +93,6 @@ g2
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #> [1] C ─ D  F ─ G  G ─ H  H ─ I  I ─ J 
 V(g2)
-#> ── <vertex sequence> 7/7 · named · from cf0d6c0 ────────────────────────────────
+#> ── <vertex sequence> 7/7 · named · from b66608b ────────────────────────────────
 #> [1] C D F G H I J
 ```

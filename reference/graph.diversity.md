@@ -26,8 +26,8 @@ graph.diversity(graph, weights = NULL, vids = V(graph))
 
 - vids:
 
-  The vertex IDs for which to calculate the measure. The default `NULL`
-  selects all vertices.
+  **\[deprecated\]** Use `vertices` in
+  [`diversity()`](https://r.igraph.org/reference/diversity.md) instead.
 
 ## Related documentation in the C library
 

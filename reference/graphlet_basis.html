@@ -73,9 +73,9 @@ coefficient for each clique in the candidate basis.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">graphlet_basis</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">graphlet_proj</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">cliques</span>, niter <span class="op">=</span> <span class="fl">1000</span>, Mu <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu">graphlet_proj</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">cliques</span>, n_iter <span class="op">=</span> <span class="fl">1000</span>, mu <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">graphlets</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span>, niter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">graphlets</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span>, n_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -102,11 +102,11 @@ attribute is used.</p></dd>
 projection.</p></dd>
 
 
-<dt id="arg-niter">niter<a class="anchor" aria-label="anchor" href="#arg-niter"></a></dt>
+<dt id="arg-n-iter">n_iter<a class="anchor" aria-label="anchor" href="#arg-n-iter"></a></dt>
 <dd><p>Integer scalar, the number of iterations to perform.</p></dd>
 
 
-<dt id="arg-mu">Mu<a class="anchor" aria-label="anchor" href="#arg-mu"></a></dt>
+<dt id="arg-mu">mu<a class="anchor" aria-label="anchor" href="#arg-mu"></a></dt>
 <dd><p>Starting weights for the projection. The default <code>NULL</code> uses a
 weight of one for each clique.</p></dd>
 
@@ -170,7 +170,7 @@ individually: <code>graphlet_basis()</code> and <code>graphlet_proj()</code>.</p
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span>, layout <span class="op">=</span> <span class="va">co</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Calculate graphlets</span></span></span>
-<span class="r-in"><span><span class="va">gl</span> <span class="op">&lt;-</span> <span class="fu">graphlets</span><span class="op">(</span><span class="va">g</span>, niter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">gl</span> <span class="op">&lt;-</span> <span class="fu">graphlets</span><span class="op">(</span><span class="va">g</span>, n_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Plot graphlets</span></span></span>
 <span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">gl</span><span class="op">$</span><span class="va">cliques</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>

@@ -88,14 +88,6 @@ line for each vertex. This matrix will be used as starting positions for the
 algorithm. If not given, then a random starting matrix is used.</p></dd>
 
 
-<dt id="arg-niter">niter<a class="anchor" aria-label="anchor" href="#arg-niter"></a></dt>
-<dd><p>Integer scalar, the number of iterations to perform.  Should be
-a couple of hundred in general. If you have a large graph then you might
-want to only do a few iterations and then check the result. If it is not
-good enough you can feed it in again in the <code>start</code> argument. The
-default value is 500.</p></dd>
-
-
 <dt id="arg-charge">charge<a class="anchor" aria-label="anchor" href="#arg-charge"></a></dt>
 <dd><p>The charge of the vertices, used to calculate electric
 repulsion. The default is 0.001.</p></dd>
@@ -104,21 +96,6 @@ repulsion. The default is 0.001.</p></dd>
 <dt id="arg-mass">mass<a class="anchor" aria-label="anchor" href="#arg-mass"></a></dt>
 <dd><p>The mass of the vertices, used for the spring forces. The
 default is 30.</p></dd>
-
-
-<dt id="arg-spring-length">spring.length<a class="anchor" aria-label="anchor" href="#arg-spring-length"></a></dt>
-<dd><p>The length of the springs, an integer number. The
-default value is zero.</p></dd>
-
-
-<dt id="arg-spring-constant">spring.constant<a class="anchor" aria-label="anchor" href="#arg-spring-constant"></a></dt>
-<dd><p>The spring constant, the default value is one.</p></dd>
-
-
-<dt id="arg-max-sa-movement">max.sa.movement<a class="anchor" aria-label="anchor" href="#arg-max-sa-movement"></a></dt>
-<dd><p>Real constant, it gives the maximum amount of
-movement allowed in a single step along a single axis. The default value is
-5.</p></dd>
 
 </dl></div>
 

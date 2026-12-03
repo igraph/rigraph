@@ -8,11 +8,12 @@ the same quantity in the function of vertex degree
 ``` r
 knn(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
-  neighbor.degree.mode = c("all", "out", "in", "total"),
-  weights = NULL
+  neighbor_degree_mode = c("all", "out", "in", "total"),
+  weights = NULL,
+  vids = deprecated()
 )
 ```
 
@@ -22,7 +23,7 @@ knn(
 
   The input graph. It may be directed.
 
-- vids:
+- vertices:
 
   The vertices for which the calculation is performed. The default
   `NULL` includes all vertices. Note, that if not all vertices are given
@@ -39,7 +40,7 @@ knn(
   directed graphs. `out` considers out-neighbors, `in` considers
   in-neighbors and `all` ignores edge directions.
 
-- neighbor.degree.mode:
+- neighbor_degree_mode:
 
   The type of degree to average in directed graphs. `out` averages
   out-degrees, `in` averages in-degrees and `all` ignores edge
@@ -56,6 +57,10 @@ knn(
   [`strength()`](https://r.igraph.org/reference/strength.md)) instead of
   the degree.
 
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 ## Value
 
 A list with two members:
@@ -63,7 +68,7 @@ A list with two members:
 - knn:
 
   A numeric vector giving the average nearest neighbor degree for all
-  vertices in `vids`.
+  vertices in `vertices`.
 
 - knnk:
 

@@ -6,7 +6,13 @@ vertices from which a given vertex is reachable via a directed path.
 ## Usage
 
 ``` r
-subcomponent(graph, v, ..., mode = c("all", "out", "in"))
+subcomponent(
+  graph,
+  vertex,
+  ...,
+  mode = c("all", "out", "in"),
+  v = deprecated()
+)
 ```
 
 ## Arguments
@@ -15,7 +21,7 @@ subcomponent(graph, v, ..., mode = c("all", "out", "in"))
 
   The graph to analyze.
 
-- v:
+- vertex:
 
   The vertex to start the search from.
 
@@ -26,17 +32,22 @@ subcomponent(graph, v, ..., mode = c("all", "out", "in"))
 - mode:
 
   Character string, either “in”, “out” or “all”. If “in” all vertices
-  from which `v` is reachable are listed. If “out” all vertices
-  reachable from `v` are returned. If “all” returns the union of these.
-  It is ignored for undirected graphs.
+  from which `vertex` is reachable are listed. If “out” all vertices
+  reachable from `vertex` are returned. If “all” returns the union of
+  these. It is ignored for undirected graphs.
+
+- v:
+
+  **\[deprecated\]** Use `vertex` instead.
 
 ## Value
 
-Numeric vector, the IDs of the vertices in the same component as `v`.
+Numeric vector, the IDs of the vertices in the same component as
+`vertex`.
 
 ## Details
 
-A breadth-first search is conducted starting from vertex `v`.
+A breadth-first search is conducted starting from vertex `vertex`.
 
 ## Related documentation in the C library
 
@@ -84,14 +95,14 @@ g <- sample_gnp(100, 1 / 200)
 subcomponent(g, 1, "in")
 #> Warning: Calling `subcomponent()` with positional or abbreviated arguments was
 #> deprecated in igraph 3.0.0.
-#> ℹ Detected call: subcomponent(graph, v, mode)
-#> ℹ Use instead: subcomponent(graph, v, mode = )
-#> ── <vertex sequence> 1/100 · from 0f91eb4 ──────────────────────────────────────
+#> ℹ Detected call: subcomponent(graph, vertex, mode)
+#> ℹ Use instead: subcomponent(graph, vertex, mode = )
+#> ── <vertex sequence> 1/100 · from 3a32d9b ──────────────────────────────────────
 #> [1] 1
 subcomponent(g, 1, "out")
-#> ── <vertex sequence> 1/100 · from 0f91eb4 ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from 3a32d9b ──────────────────────────────────────
 #> [1] 1
 subcomponent(g, 1, "all")
-#> ── <vertex sequence> 1/100 · from 0f91eb4 ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from 3a32d9b ──────────────────────────────────────
 #> [1] 1
 ```

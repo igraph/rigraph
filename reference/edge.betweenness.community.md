@@ -43,11 +43,6 @@ edge.betweenness.community(
   Logical, whether to calculate directed edge betweenness for directed
   graphs. It is ignored for undirected graphs.
 
-- edge.betweenness:
-
-  Logical, whether to return the edge betweenness of the edges at the
-  time of their removal.
-
 - merges:
 
   Logical, whether to return the merge matrix representing the

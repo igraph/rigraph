@@ -11,7 +11,7 @@ graph_from_graphdb(
   ...,
   prefix = "iso",
   type = "r001",
-  nodes = NULL,
+  n = NULL,
   pair = "A",
   which = 0,
   base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
@@ -42,7 +42,7 @@ graph_from_graphdb(
   `m3Dr2`, `m3Dr4`, `m3Dr6`, `m4D`, `m4Dr2`, `m4Dr4`, `m4Dr6`, `b03`,
   `b03m`, `b06`, `b06m`, `b09`, `b09m`.
 
-- nodes:
+- n:
 
   The number of vertices in the graph.
 
@@ -85,7 +85,7 @@ local or remote graph database file. In this case we simply call
 proper arguments to read the file.
 
 If `url` is `NULL`, and this is the default, then the filename is
-assembled from the `base`, `prefix`, `type`, `nodes`, `pair` and `which`
+assembled from the `base`, `prefix`, `type`, `n`, `pair` and `which`
 arguments.
 
 Unfortunately the original graph database homepage is now defunct, but

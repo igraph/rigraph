@@ -6,49 +6,53 @@ Generation of random graphs based on different vertex types.
 
 ``` r
 sample_pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist = NULL,
-  fixed.sizes = FALSE,
-  pref.matrix = NULL,
+  type_dist = NULL,
+  fixed_sizes = FALSE,
+  pref_matrix = NULL,
   directed = FALSE,
-  loops = FALSE
+  loops = FALSE,
+  nodes = deprecated()
 )
 
 pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist = NULL,
-  fixed.sizes = FALSE,
-  pref.matrix = NULL,
+  type_dist = NULL,
+  fixed_sizes = FALSE,
+  pref_matrix = NULL,
   directed = FALSE,
-  loops = FALSE
+  loops = FALSE,
+  nodes = deprecated()
 )
 
 sample_asym_pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist.matrix = NULL,
-  pref.matrix = NULL,
-  loops = FALSE
+  type_dist_matrix = NULL,
+  pref_matrix = NULL,
+  loops = FALSE,
+  nodes = deprecated()
 )
 
 asym_pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist.matrix = NULL,
-  pref.matrix = NULL,
-  loops = FALSE
+  type_dist_matrix = NULL,
+  pref_matrix = NULL,
+  loops = FALSE,
+  nodes = deprecated()
 )
 ```
 
 ## Arguments
 
-- nodes:
+- n:
 
   The number of vertices in the graphs.
 
@@ -60,19 +64,19 @@ asym_pref(
 
   These dots are for future extensions and must be empty.
 
-- type.dist:
+- type_dist:
 
   The distribution of the vertex types, a numeric vector of length
   ‘types’ containing non-negative numbers. The vector will be normed to
   obtain probabilities. The default `NULL` gives a uniform distribution.
 
-- fixed.sizes:
+- fixed_sizes:
 
   Fix the number of vertices with a given vertex type label. The
-  `type.dist` argument gives the group sizes (i.e. number of vertices
+  `type_dist` argument gives the group sizes (i.e. number of vertices
   with the different labels) in this case.
 
-- pref.matrix:
+- pref_matrix:
 
   A square matrix giving the preferences of the vertex types. The matrix
   has ‘types’ rows and columns. When generating an undirected graph, it
@@ -86,7 +90,11 @@ asym_pref(
 
   Logical, whether self-loops are allowed in the graph.
 
-- type.dist.matrix:
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
+
+- type_dist_matrix:
 
   The joint distribution of the in- and out-vertex types. The default
   `NULL` gives a uniform distribution.
@@ -161,7 +169,7 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 ``` r
 
 pf <- matrix(c(1, 0, 0, 1), nrow = 2)
-g <- sample_pref(20, 2, pref.matrix = pf)
+g <- sample_pref(20, 2, pref_matrix = pf)
 if (FALSE) { # rlang::is_installed("tcltk") && rlang::is_interactive()
 # example code
 
@@ -169,7 +177,7 @@ tkplot(g, layout = layout_with_fr)
 }
 
 pf <- matrix(c(0, 1, 0, 0), nrow = 2)
-g <- sample_asym_pref(20, 2, pref.matrix = pf)
+g <- sample_asym_pref(20, 2, pref_matrix = pf)
 if (FALSE) { # rlang::is_installed("tcltk") && rlang::is_interactive()
 tkplot(g, layout = layout_in_circle)
 }

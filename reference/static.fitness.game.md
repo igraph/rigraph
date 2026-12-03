@@ -22,18 +22,15 @@ static.fitness.game(
 
 - no.of.edges:
 
-  The number of edges in the generated graph.
+  **\[deprecated\]** Use `n_edges` instead.
 
 - fitness.out:
 
-  A numeric vector containing the fitness of each vertex. For directed
-  graphs, this specifies the out-fitness of each vertex.
+  **\[deprecated\]** Use `fitness_out` instead.
 
 - fitness.in:
 
-  Numeric vector that specifies the in-fitness of each vertex. The
-  generated graph will be directed. Default: `NULL`, the generated graph
-  will be undirected.
+  **\[deprecated\]** Use `fitness_in` instead.
 
 - loops:
 

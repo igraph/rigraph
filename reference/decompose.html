@@ -60,8 +60,8 @@
 <span>  <span class="va">graph</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"weak"</span>, <span class="st">"strong"</span><span class="op">)</span>,</span>
-<span>  max.comps <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  min.vertices <span class="op">=</span> <span class="fl">0</span></span>
+<span>  max_comps <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  min_vertices <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,15 +83,15 @@
 connected components.</p></dd>
 
 
-<dt id="arg-max-comps">max.comps<a class="anchor" aria-label="anchor" href="#arg-max-comps"></a></dt>
+<dt id="arg-max-comps">max_comps<a class="anchor" aria-label="anchor" href="#arg-max-comps"></a></dt>
 <dd><p>The maximum number of components to return. The first
-<code>max.comps</code> components will be returned (which hold at least
-<code>min.vertices</code> vertices, see the next parameter), the others will be
+<code>max_comps</code> components will be returned (which hold at least
+<code>min_vertices</code> vertices, see the next parameter), the others will be
 ignored. Supply <code>NA</code> here if you don't want to limit the number of
 components.</p></dd>
 
 
-<dt id="arg-min-vertices">min.vertices<a class="anchor" aria-label="anchor" href="#arg-min-vertices"></a></dt>
+<dt id="arg-min-vertices">min_vertices<a class="anchor" aria-label="anchor" href="#arg-min-vertices"></a></dt>
 <dd><p>The minimum number of vertices a component should
 contain in order to place it in the result list. E.g. supply 2 here to ignore
 isolate vertices.</p></dd>
@@ -126,7 +126,7 @@ isolate vertices.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the diameter of each component in a random graph</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_gnp.html">sample_gnp</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">1000</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">components</span> <span class="op">&lt;-</span> <span class="fu">decompose</span><span class="op">(</span><span class="va">g</span>, min.vertices <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">components</span> <span class="op">&lt;-</span> <span class="fu">decompose</span><span class="op">(</span><span class="va">g</span>, min_vertices <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">components</span>, <span class="va">diameter</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [1]  1  2  1 15 11 14  1  4 20  3  1  8  5  5 14  1  2  8  6  2  4  3  2  4  2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [26]  6 15  1  4  1  1  2  1  6  4  5  1  1  7  2  1  2  1  1  1  1  1  5  1  2</span>

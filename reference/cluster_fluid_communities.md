@@ -8,7 +8,11 @@ density.
 ## Usage
 
 ``` r
-cluster_fluid_communities(graph, no.of.communities)
+cluster_fluid_communities(
+  graph,
+  n_communities,
+  no.of.communities = deprecated()
+)
 ```
 
 ## Arguments
@@ -19,10 +23,14 @@ cluster_fluid_communities(graph, no.of.communities)
   are not supported as well as single vertex graphs. Edge directions are
   ignored. Weights are not considered.
 
-- no.of.communities:
+- n_communities:
 
   The number of communities to be found. Must be greater than 0 and
   fewer than number of vertices in the graph.
+
+- no.of.communities:
+
+  **\[deprecated\]** Use `n_communities` instead.
 
 ## Value
 

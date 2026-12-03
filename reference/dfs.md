@@ -13,15 +13,18 @@ dfs(
   ...,
   unreachable = TRUE,
   order = TRUE,
-  order.out = FALSE,
+  order_out = FALSE,
   parent = FALSE,
   dist = FALSE,
-  in.callback = NULL,
-  out.callback = NULL,
+  in_callback = NULL,
+  out_callback = NULL,
   extra = NULL,
   rho = NULL,
   neimode = deprecated(),
-  father = deprecated()
+  father = deprecated(),
+  order.out = deprecated(),
+  in.callback = deprecated(),
+  out.callback = deprecated()
 )
 ```
 
@@ -56,7 +59,7 @@ dfs(
 
   Logical, whether to return the DFS ordering of the vertices.
 
-- order.out:
+- order_out:
 
   Logical, whether to return the ordering based on leaving the subtree
   of the vertex.
@@ -70,12 +73,12 @@ dfs(
   Logical, whether to return the distance from the root of the search
   tree.
 
-- in.callback:
+- in_callback:
 
   Callback function. This is called whenever a vertex is visited. See
   details below. Default: `NULL`.
 
-- out.callback:
+- out_callback:
 
   Callback function. This is called whenever the subtree of a vertex is
   completed by the algorithm. See details below. Default: `NULL`.
@@ -97,6 +100,18 @@ dfs(
 - father:
 
   **\[deprecated\]**, use `parent` instead.
+
+- order.out:
+
+  **\[deprecated\]** Use `order_out` instead.
+
+- in.callback:
+
+  **\[deprecated\]** Use `in_callback` instead.
+
+- out.callback:
+
+  **\[deprecated\]** Use `out_callback` instead.
 
 ## Value
 
@@ -137,7 +152,7 @@ A named list with the following entries:
   Numeric vector, for each vertex its distance from the root of the
   search tree.
 
-Note that `order`, `order.out`, `parent`, and `dist` might be `NULL` if
+Note that `order`, `order_out`, `parent`, and `dist` might be `NULL` if
 their corresponding argument is `FALSE`, i.e. if their calculation is
 not requested.
 
@@ -211,7 +226,7 @@ dfs(
   root = 1, mode = "out",
   unreachable = TRUE,
   order = TRUE,
-  order.out = TRUE,
+  order_out = TRUE,
   parent = TRUE
 )
 #> $root
@@ -221,15 +236,15 @@ dfs(
 #> [1] "out"
 #> 
 #> $order
-#> ── <vertex sequence> 20/20 · from fcfa6fd ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 7822482 ──────────────────────────────────────
 #>  [1]  1  2  4  8  9  5 10  3  6  7 11 12 14 18 19 15 20 13 16 17
 #> 
 #> $order.out
-#> ── <vertex sequence> 20/20 · from fcfa6fd ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 7822482 ──────────────────────────────────────
 #>  [1]  8  9  4 10  5  2  6  7  3  1 18 19 14 20 15 12 16 17 13 11
 #> 
 #> $parent
-#> ── <vertex sequence> 20/20 · from fcfa6fd ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 7822482 ──────────────────────────────────────
 #>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15
 #> 
 #> $dist
@@ -239,7 +254,7 @@ dfs(
 #> [1] "out"
 #> 
 #> $father
-#> ── <vertex sequence> 20/20 · from fcfa6fd ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 7822482 ──────────────────────────────────────
 #>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15
 #> 
 
@@ -255,7 +270,7 @@ f.out <- function(graph, data, extra) {
 tmp <- dfs(
   graph = make_tree(10),
   root = 1, mode = "out",
-  in.callback = f.in, out.callback = f.out
+  in_callback = f.in, out_callback = f.out
 )
 #> in: 1, 0 
 #> in: 2, 1 
@@ -285,6 +300,6 @@ f.out <- function(graph, data, extra) {
 tmp <- dfs(
   graph = make_tree(10) %du% make_tree(10),
   root = 1,
-  out.callback = f.out
+  out_callback = f.out
 )
 ```

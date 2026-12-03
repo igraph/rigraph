@@ -37,12 +37,6 @@ graph.mincut(
   Vector giving the capacity of the edges. If this is `NULL` (the
   default) then the `capacity` edge attribute is used.
 
-- value.only:
-
-  Logical, if `TRUE` only the minimum cut value is returned, if `FALSE`
-  the edges in the cut and a the two (or more) partitions are also
-  returned.
-
 ## Related documentation in the C library
 
 [`mincut()`](https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_mincut),

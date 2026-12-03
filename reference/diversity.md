@@ -5,7 +5,7 @@ Calculates a measure of diversity for all vertices.
 ## Usage
 
 ``` r
-diversity(graph, ..., weights = NULL, vids = NULL)
+diversity(graph, ..., weights = NULL, vertices = NULL)
 ```
 
 ## Arguments
@@ -24,7 +24,7 @@ diversity(graph, ..., weights = NULL, vids = NULL)
   `NULL`, then the ‘weight’ attibute is used. Note that this measure is
   not defined for unweighted graphs.
 
-- vids:
+- vertices:
 
   The vertex IDs for which to calculate the measure. The default `NULL`
   selects all vertices.

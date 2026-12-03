@@ -20,21 +20,11 @@ is.graphical.degree.sequence(
 
 - out.deg:
 
-  Integer vector, the degree sequence for undirected graphs, or the
-  out-degree sequence for directed graphs.
+  **\[deprecated\]** Use `out_deg` instead.
 
 - in.deg:
 
-  `NULL` or an integer vector. For undirected graphs, it should be
-  `NULL`. For directed graphs it specifies the in-degrees.
-
-- allowed.edge.types:
-
-  The allowed edge types in the graph. ‘simple’ means that neither loop
-  nor multiple edges are allowed (i.e. the graph must be simple).
-  ‘loops’ means that loop edges are allowed but mutiple edges are not.
-  ‘multi’ means that multiple edges are allowed but loop edges are not.
-  ‘all’ means that both loop edges and multiple edges are allowed.
+  **\[deprecated\]** Use `in_deg` instead.
 
 ## Related documentation in the C library
 

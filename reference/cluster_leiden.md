@@ -18,7 +18,7 @@ cluster_leiden(
   resolution_parameter = deprecated(),
   beta = 0.01,
   initial_membership = NULL,
-  n_iterations = 2,
+  n_iter = 2,
   vertex_weights = NULL
 )
 ```
@@ -56,7 +56,7 @@ cluster_leiden(
 
 - resolution_parameter:
 
-  **\[superseded\]** Use `resolution` instead.
+  **\[deprecated\]** Use `resolution` instead.
 
 - beta:
 
@@ -69,7 +69,7 @@ cluster_leiden(
   membership. If no argument is provided, the aglorithm simply starts
   from the singleton partition.
 
-- n_iterations:
+- n_iter:
 
   the number of iterations to iterate the Leiden algorithm. Each
   iteration may improve the partition further.

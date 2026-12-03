@@ -66,15 +66,18 @@ root vertex and tries to go quickly as far from as possible.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  unreachable <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  order <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  order.out <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  order_out <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  parent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  dist <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  in.callback <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  out.callback <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  in_callback <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  out_callback <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  extra <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rho <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  neimode <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  father <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span>  father <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  order.out <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  in.callback <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  out.callback <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -113,7 +116,7 @@ visited.</p></dd>
 vertices.</p></dd>
 
 
-<dt id="arg-order-out">order.out<a class="anchor" aria-label="anchor" href="#arg-order-out"></a></dt>
+<dt id="arg-order-out">order_out<a class="anchor" aria-label="anchor" href="#arg-order-out"></a></dt>
 <dd><p>Logical, whether to return the ordering based on
 leaving the subtree of the vertex.</p></dd>
 
@@ -127,13 +130,13 @@ leaving the subtree of the vertex.</p></dd>
 the search tree.</p></dd>
 
 
-<dt id="arg-in-callback">in.callback<a class="anchor" aria-label="anchor" href="#arg-in-callback"></a></dt>
+<dt id="arg-in-callback">in_callback<a class="anchor" aria-label="anchor" href="#arg-in-callback"></a></dt>
 <dd><p>Callback function.
 This is called whenever a vertex is visited. See details below.
 Default: <code>NULL</code>.</p></dd>
 
 
-<dt id="arg-out-callback">out.callback<a class="anchor" aria-label="anchor" href="#arg-out-callback"></a></dt>
+<dt id="arg-out-callback">out_callback<a class="anchor" aria-label="anchor" href="#arg-out-callback"></a></dt>
 <dd><p>Callback function.
 This is called whenever the subtree of a vertex is completed by the
 algorithm. See details below.
@@ -156,6 +159,18 @@ The default <code>NULL</code> uses the caller's environment.</p></dd>
 
 <dt id="arg-father">father<a class="anchor" aria-label="anchor" href="#arg-father"></a></dt>
 <dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a>, use <code>parent</code> instead.</p></dd>
+
+
+<dt id="arg-order-out">order.out<a class="anchor" aria-label="anchor" href="#arg-order-out"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>order_out</code> instead.</p></dd>
+
+
+<dt id="arg-in-callback">in.callback<a class="anchor" aria-label="anchor" href="#arg-in-callback"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>in_callback</code> instead.</p></dd>
+
+
+<dt id="arg-out-callback">out.callback<a class="anchor" aria-label="anchor" href="#arg-out-callback"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>out_callback</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -183,7 +198,7 @@ Note that for undirected graphs this is always ‘all’, irrespectively of the 
 <dd><p>Numeric vector, for each vertex its distance from the root of the search tree.</p></dd>
 
 
-</dl><p>Note that <code>order</code>, <code>order.out</code>, <code>parent</code>, and <code>dist</code>
+</dl><p>Note that <code>order</code>, <code>order_out</code>, <code>parent</code>, and <code>dist</code>
 might be <code>NULL</code> if their corresponding argument is <code>FALSE</code>, i.e.
 if their calculation is not requested.</p>
     </div>
@@ -251,7 +266,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-in"><span>  root <span class="op">=</span> <span class="fl">1</span>, mode <span class="op">=</span> <span class="st">"out"</span>,</span></span>
 <span class="r-in"><span>  unreachable <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  order <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  order.out <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  order_out <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  parent <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $root</span>
@@ -261,15 +276,15 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "out"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $order</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from fcfa6fd ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 7822482 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  1  2  4  8  9  5 10  3  6  7 11 12 14 18 19 15 20 13 16 17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $order.out</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from fcfa6fd ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 7822482 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  8  9  4 10  5  2  6  7  3  1 18 19 14 20 15 12 16 17 13 11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $parent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from fcfa6fd ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 7822482 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dist</span>
@@ -279,7 +294,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "out"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $father</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from fcfa6fd ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 7822482 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
@@ -295,7 +310,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-in"><span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu">dfs</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  root <span class="op">=</span> <span class="fl">1</span>, mode <span class="op">=</span> <span class="st">"out"</span>,</span></span>
-<span class="r-in"><span>  in.callback <span class="op">=</span> <span class="va">f.in</span>, out.callback <span class="op">=</span> <span class="va">f.out</span></span></span>
+<span class="r-in"><span>  in_callback <span class="op">=</span> <span class="va">f.in</span>, out_callback <span class="op">=</span> <span class="va">f.out</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> in: 1, 0 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> in: 2, 1 </span>
@@ -325,7 +340,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-in"><span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu">dfs</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op"><a href="disjoint_union.html">%du%</a></span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  root <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>  out.callback <span class="op">=</span> <span class="va">f.out</span></span></span>
+<span class="r-in"><span>  out_callback <span class="op">=</span> <span class="va">f.out</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

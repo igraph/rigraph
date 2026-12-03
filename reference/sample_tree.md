@@ -6,7 +6,7 @@ at random from the set of labelled trees.
 ## Usage
 
 ``` r
-sample_tree(n, ..., directed = FALSE, method = c("lerw", "prufer"))
+sample_tree(n, ..., directed = FALSE, algorithm = c("lerw", "prufer"))
 ```
 
 ## Arguments
@@ -24,7 +24,7 @@ sample_tree(n, ..., directed = FALSE, method = c("lerw", "prufer"))
   Whether to create a directed tree. The edges of the tree are oriented
   away from the root.
 
-- method:
+- algorithm:
 
   The algorithm to use to generate the tree. ‘prufer’ samples Prüfer
   sequences uniformly and then converts the sampled sequence to a tree.
@@ -80,5 +80,5 @@ Random graph models (games):
 
 ``` r
 
-g <- sample_tree(100, method = "lerw")
+g <- sample_tree(100, algorithm = "lerw")
 ```

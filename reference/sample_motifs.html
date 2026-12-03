@@ -63,8 +63,8 @@ structure.  These functions search a graph for various motifs.</p>
 <span>  <span class="va">graph</span>,</span>
 <span>  size <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  cut.prob <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  sample.size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cut_prob <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sample_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sample <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -86,14 +86,14 @@ in directed graphs and sizes 3-6 in undirected graphs.</p></dd>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-cut-prob">cut.prob<a class="anchor" aria-label="anchor" href="#arg-cut-prob"></a></dt>
+<dt id="arg-cut-prob">cut_prob<a class="anchor" aria-label="anchor" href="#arg-cut-prob"></a></dt>
 <dd><p>Numeric vector giving the probabilities that the search
 graph is cut at a certain level. Its length should be the same as the size
 of the motif (the <code>size</code> argument).
 If <code>NULL</code>, the default, no cuts are made.</p></dd>
 
 
-<dt id="arg-sample-size">sample.size<a class="anchor" aria-label="anchor" href="#arg-sample-size"></a></dt>
+<dt id="arg-sample-size">sample_size<a class="anchor" aria-label="anchor" href="#arg-sample-size"></a></dt>
 <dd><p>The number of vertices to use as a starting point for
 finding motifs. Only used if the <code>sample</code> argument is <code>NULL</code>.
 The default is <code>ceiling(vcount(graph) / 10)</code> .</p></dd>

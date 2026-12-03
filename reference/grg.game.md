@@ -16,7 +16,7 @@ grg.game(nodes, radius, torus = FALSE, coords = FALSE)
 
 - nodes:
 
-  The number of vertices in the graph.
+  **\[deprecated\]** Use `n` instead.
 
 - radius:
 

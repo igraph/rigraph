@@ -116,33 +116,6 @@ second form of the function is used (i.e. the ‘<code>vertex</code>’ argument
 is present). It is also not implemented in the “neg” implementation.</p></dd>
 
 
-<dt id="arg-start-temp">start.temp<a class="anchor" aria-label="anchor" href="#arg-start-temp"></a></dt>
-<dd><p>Real constant, the start temperature.  This argument is
-ignored if the second form of the function is used (i.e. the
-‘<code>vertex</code>’ argument is present).</p></dd>
-
-
-<dt id="arg-stop-temp">stop.temp<a class="anchor" aria-label="anchor" href="#arg-stop-temp"></a></dt>
-<dd><p>Real constant, the stop temperature. The simulation
-terminates if the temperature lowers below this level.  This argument is
-ignored if the second form of the function is used (i.e. the
-‘<code>vertex</code>’ argument is present).</p></dd>
-
-
-<dt id="arg-cool-fact">cool.fact<a class="anchor" aria-label="anchor" href="#arg-cool-fact"></a></dt>
-<dd><p>Cooling factor for the simulated annealing.  This argument
-is ignored if the second form of the function is used (i.e. the
-‘<code>vertex</code>’ argument is present).</p></dd>
-
-
-<dt id="arg-update-rule">update.rule<a class="anchor" aria-label="anchor" href="#arg-update-rule"></a></dt>
-<dd><p>Character constant giving the ‘null-model’ of the
-simulation. Possible values: “simple” and “config”.
-“simple” uses a random graph with the same number of edges as the
-baseline probability and “config” uses a random graph with the same
-vertex degrees as the input graph.</p></dd>
-
-
 <dt id="arg-gamma">gamma<a class="anchor" aria-label="anchor" href="#arg-gamma"></a></dt>
 <dd><p>Real constant, the gamma argument of the algorithm. This
 specifies the balance between the importance of present and non-present
@@ -151,23 +124,6 @@ edges inside the community and few edges outside the community. The default
 1.0 value makes existing and non-existing links equally important. Smaller
 values make the existing links, greater values the missing links more
 important.</p></dd>
-
-
-<dt id="arg-implementation">implementation<a class="anchor" aria-label="anchor" href="#arg-implementation"></a></dt>
-<dd><p>Character scalar. Currently igraph contains two
-implementations for the Spin-glass community finding algorithm. The faster
-original implementation is the default. The other implementation, that takes
-into account negative weights, can be chosen by supplying ‘neg’ here.</p></dd>
-
-
-<dt id="arg-gamma-minus">gamma.minus<a class="anchor" aria-label="anchor" href="#arg-gamma-minus"></a></dt>
-<dd><p>Real constant, the gamma.minus parameter of the
-algorithm. This specifies the balance between the importance of present and
-non-present negative weighted edges in a community. Smaller values of
-gamma.minus, leads to communities with lesser negative intra-connectivity.
-If this argument is set to zero, the algorithm reduces to a graph coloring
-algorithm, using the number of spins as the number of colors. This argument
-is ignored if the ‘orig’ implementation is chosen.</p></dd>
 
 </dl></div>
     <div class="section level2">

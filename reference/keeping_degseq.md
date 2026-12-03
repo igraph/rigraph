@@ -8,7 +8,7 @@ distribution.
 ## Usage
 
 ``` r
-keeping_degseq(loops = FALSE, niter = 100)
+keeping_degseq(loops = FALSE, n_iter = 100, niter = deprecated())
 ```
 
 ## Arguments
@@ -17,9 +17,13 @@ keeping_degseq(loops = FALSE, niter = 100)
 
   Whether to allow destroying and creating loop edges.
 
-- niter:
+- n_iter:
 
   Number of rewiring trials to perform.
+
+- niter:
+
+  **\[deprecated\]** Use `n_iter` instead.
 
 ## Details
 
@@ -46,11 +50,11 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 ``` r
 g <- make_ring(10)
 g %>%
-  rewire(keeping_degseq(niter = 20)) %>%
+  rewire(keeping_degseq(n_iter = 20)) %>%
   degree()
 #>  [1] 2 2 2 2 2 2 2 2 2 2
-print_all(rewire(g, with = keeping_degseq(niter = vcount(g) * 10)))
-#> ── <igraph> Ring graph ────────────────────────────────────────────── d68b060 ──
+print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 40c11f6 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

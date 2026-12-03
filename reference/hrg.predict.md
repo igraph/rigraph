@@ -38,16 +38,6 @@ hrg.predict(
   Logical, whether to start the fitting/sampling from the supplied
   `igraphHRG` object, or from a random starting point.
 
-- num.samples:
-
-  Number of samples to use for consensus generation or missing edge
-  prediction.
-
-- num.bins:
-
-  Number of bins for the edge probabilities. Give a higher number for a
-  more accurate prediction.
-
 ## Related documentation in the C library
 
 [`hrg_predict()`](https://igraph.org/c/html/0.10.17/igraph-HRG.html#igraph_hrg_predict),

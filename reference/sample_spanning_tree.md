@@ -6,7 +6,7 @@ randomly and uniformly, using loop-erased random walks.
 ## Usage
 
 ``` r
-sample_spanning_tree(graph, ..., vid = 0)
+sample_spanning_tree(graph, ..., vertex = 0)
 ```
 
 ## Arguments
@@ -20,7 +20,7 @@ sample_spanning_tree(graph, ..., vid = 0)
 
   These dots are for future extensions and must be empty.
 
-- vid:
+- vertex:
 
   When the graph is disconnected, this argument specifies how to handle
   the situation. When the argument is zero (the default), the sampling

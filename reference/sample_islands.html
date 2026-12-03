@@ -59,28 +59,53 @@ connect them with the specified number of edges.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_islands</span><span class="op">(</span><span class="va">islands.n</span>, <span class="va">islands.size</span>, <span class="va">islands.pin</span>, <span class="va">n.inter</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_islands</span><span class="op">(</span></span>
+<span>  <span class="va">n_islands</span>,</span>
+<span>  <span class="va">islands_size</span>,</span>
+<span>  <span class="va">islands_pin</span>,</span>
+<span>  <span class="va">n_inter</span>,</span>
+<span>  islands.n <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  islands.size <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  islands.pin <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  n.inter <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-islands-n">islands.n<a class="anchor" aria-label="anchor" href="#arg-islands-n"></a></dt>
+<dl><dt id="arg-n-islands">n_islands<a class="anchor" aria-label="anchor" href="#arg-n-islands"></a></dt>
 <dd><p>The number of islands in the graph.</p></dd>
 
 
-<dt id="arg-islands-size">islands.size<a class="anchor" aria-label="anchor" href="#arg-islands-size"></a></dt>
+<dt id="arg-islands-size">islands_size<a class="anchor" aria-label="anchor" href="#arg-islands-size"></a></dt>
 <dd><p>The size of islands in the graph.</p></dd>
 
 
-<dt id="arg-islands-pin">islands.pin<a class="anchor" aria-label="anchor" href="#arg-islands-pin"></a></dt>
+<dt id="arg-islands-pin">islands_pin<a class="anchor" aria-label="anchor" href="#arg-islands-pin"></a></dt>
 <dd><p>The probability to create each possible edge into each
 island.</p></dd>
 
 
-<dt id="arg-n-inter">n.inter<a class="anchor" aria-label="anchor" href="#arg-n-inter"></a></dt>
+<dt id="arg-n-inter">n_inter<a class="anchor" aria-label="anchor" href="#arg-n-inter"></a></dt>
 <dd><p>The number of edges to create between two islands.</p></dd>
+
+
+<dt id="arg-islands-n">islands.n<a class="anchor" aria-label="anchor" href="#arg-islands-n"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_islands</code> instead.</p></dd>
+
+
+<dt id="arg-islands-size">islands.size<a class="anchor" aria-label="anchor" href="#arg-islands-size"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>islands_size</code> instead.</p></dd>
+
+
+<dt id="arg-islands-pin">islands.pin<a class="anchor" aria-label="anchor" href="#arg-islands-pin"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>islands_pin</code> instead.</p></dd>
+
+
+<dt id="arg-n-inter">n.inter<a class="anchor" aria-label="anchor" href="#arg-n-inter"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_inter</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

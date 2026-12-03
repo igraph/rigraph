@@ -10,10 +10,10 @@ layout_with_gem(
   graph,
   ...,
   coords = NULL,
-  maxiter = NULL,
-  temp.max = NULL,
-  temp.min = 0.1,
-  temp.init = NULL
+  max_iter = NULL,
+  temp_max = NULL,
+  temp_min = 0.1,
+  temp_init = NULL
 )
 ```
 
@@ -32,7 +32,7 @@ layout_with_gem(
   Starting coordinates in a two or three column matrix, depending on the
   `dim` argument. Default: `NULL`.
 
-- maxiter:
+- max_iter:
 
   The maximum number of iterations to perform. Updating a single vertex
   counts as an iteration. The default `NULL` uses 40 \* n \* n, where n
@@ -40,17 +40,17 @@ layout_with_gem(
   but this usually only works if the other parameters are set up
   carefully.
 
-- temp.max:
+- temp_max:
 
   The maximum allowed local temperature. The default `NULL` uses the
   number of vertices.
 
-- temp.min:
+- temp_min:
 
   The global temperature at which the algorithm terminates (even before
-  reaching `maxiter` iterations). A reasonable default is 1/10.
+  reaching `max_iter` iterations). A reasonable default is 1/10.
 
-- temp.init:
+- temp_init:
 
   Initial local temperature of all vertices. The default `NULL` uses the
   square root of the number of vertices.

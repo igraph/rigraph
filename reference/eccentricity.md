@@ -8,10 +8,11 @@ farthest other node in the graph.
 ``` r
 eccentricity(
   graph,
-  vids = V(graph),
+  vertices = NULL,
   ...,
   weights = NULL,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  vids = deprecated()
 )
 ```
 
@@ -21,9 +22,10 @@ eccentricity(
 
   The input graph, it can be directed or undirected.
 
-- vids:
+- vertices:
 
-  The vertices for which the eccentricity is calculated.
+  The vertices for which the eccentricity is calculated. The default
+  `NULL` selects all vertices.
 
 - ...:
 
@@ -45,6 +47,10 @@ eccentricity(
   considered. If `all`, the default, then the graph is treated as
   undirected, i.e. edge directions are not taken into account. This
   argument is ignored for undirected graphs.
+
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

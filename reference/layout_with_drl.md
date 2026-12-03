@@ -10,7 +10,7 @@ National Laboratories.
 layout_with_drl(
   graph,
   ...,
-  use.seed = FALSE,
+  use_seed = FALSE,
   seed = NULL,
   options = NULL,
   weights = NULL,
@@ -28,7 +28,7 @@ layout_with_drl(
 
   These dots are for future extensions and must be empty.
 
-- use.seed:
+- use_seed:
 
   Logical, whether to use the coordinates given in the `seed` argument
   as a starting point.
@@ -36,7 +36,7 @@ layout_with_drl(
 - seed:
 
   A matrix with two columns, the starting coordinates for the vertices
-  is `use.seed` is `TRUE`. It is ignored otherwise. The default `NULL`
+  is `use_seed` is `TRUE`. It is ignored otherwise. The default `NULL`
   draws uniformly random starting coordinates.
 
 - options:

@@ -7,7 +7,7 @@ first `m` rows (and columns) of the adjacency matrices.
 ## Usage
 
 ``` r
-match_vertices(A, B, m, start, iteration)
+match_vertices(A, B, m, start, max_iter, iteration = deprecated())
 ```
 
 ## Arguments
@@ -30,9 +30,13 @@ match_vertices(A, B, m, start, iteration)
   a numeric matrix, the permutation matrix estimate is initialized with
   `start`
 
-- iteration:
+- max_iter:
 
   The number of iterations for the Frank-Wolfe algorithm
+
+- iteration:
+
+  **\[deprecated\]** Use `max_iter` instead.
 
 ## Value
 

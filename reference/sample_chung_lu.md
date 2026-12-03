@@ -11,31 +11,35 @@ properties.
 
 ``` r
 sample_chung_lu(
-  out.weights,
-  in.weights = NULL,
+  out_weights,
+  in_weights = NULL,
   ...,
   loops = TRUE,
-  variant = c("original", "maxent", "nr")
+  variant = c("original", "maxent", "nr"),
+  out.weights = deprecated(),
+  in.weights = deprecated()
 )
 
 chung_lu(
-  out.weights,
-  in.weights = NULL,
+  out_weights,
+  in_weights = NULL,
   ...,
   loops = TRUE,
-  variant = c("original", "maxent", "nr")
+  variant = c("original", "maxent", "nr"),
+  out.weights = deprecated(),
+  in.weights = deprecated()
 )
 ```
 
 ## Arguments
 
-- out.weights:
+- out_weights:
 
   A vector of non-negative vertex weights (or out-weights). In sparse
   graphs, these will be approximately equal to the expected
   (out-)degrees.
 
-- in.weights:
+- in_weights:
 
   A vector of non-negative in-weights, approximately equal to the
   expected in-degrees in sparse graphs. May be set to `NULL`, in which
@@ -71,6 +75,14 @@ chung_lu(
   “nr”
 
   :   Norros and Reittu's model, \\p\_{ij} = 1 - \exp(-q\_{ij})\\.
+
+- out.weights:
+
+  **\[deprecated\]** Use `out_weights` instead.
+
+- in.weights:
+
+  **\[deprecated\]** Use `in_weights` instead.
 
 ## Value
 

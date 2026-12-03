@@ -26,8 +26,7 @@ graph.strength(
 
 - vids:
 
-  The vertices for which the strength will be calculated. The default
-  `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` instead.
 
 - mode:
 

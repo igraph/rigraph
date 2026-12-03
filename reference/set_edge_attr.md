@@ -5,7 +5,7 @@ Set edge attributes
 ## Usage
 
 ``` r
-set_edge_attr(graph, name, index = NULL, value)
+set_edge_attr(graph, name, edges = NULL, value, index = deprecated())
 ```
 
 ## Arguments
@@ -18,15 +18,19 @@ set_edge_attr(graph, name, index = NULL, value)
 
   The name of the attribute to set.
 
-- index:
+- edges:
 
   An optional edge sequence to set the attributes of a subset of edges.
   The default `NULL` selects all edges.
 
 - value:
 
-  The new value of the attribute for all (or `index`) edges. If `NULL`,
+  The new value of the attribute for all (or `edges`) edges. If `NULL`,
   the input is returned unchanged.
+
+- index:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 
@@ -67,7 +71,7 @@ Vertex, edge and graph attributes:
 g <- make_ring(10) %>%
   set_edge_attr("label", value = LETTERS[1:10])
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 78eefb3 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── f44c409 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

@@ -9,11 +9,15 @@ fit_power_law(
   x,
   xmin = NULL,
   start = 2,
-  force.continuous = FALSE,
-  implementation = c("plfit", "R.mle"),
-  p.value = FALSE,
-  p.precision = NULL,
-  ...
+  force_continuous = FALSE,
+  algorithm = c("plfit", "R.mle"),
+  p_value = FALSE,
+  p_precision = NULL,
+  ...,
+  force.continuous = deprecated(),
+  p.value = deprecated(),
+  p.precision = deprecated(),
+  implementation = deprecated()
 )
 ```
 
@@ -40,7 +44,7 @@ fit_power_law(
   function, for the ‘`R.mle`’ implementation. Usually it is safe to
   leave this untouched.
 
-- force.continuous:
+- force_continuous:
 
   Logical. Whether to force a continuous distribution for the ‘`plfit`’
   implementation, even if the sample vector contains integer values only
@@ -48,17 +52,17 @@ fit_power_law(
   continuous distribution if at least one sample is non-integer and
   assume a discrete distribution otherwise.
 
-- implementation:
+- algorithm:
 
   Character scalar. Which implementation to use. See details below.
 
-- p.value:
+- p_value:
 
   **\[experimental\]**
 
-  Set to `TRUE` to compute the p-value with `implementation = "plfit"`.
+  Set to `TRUE` to compute the p-value with `algorithm = "plfit"`.
 
-- p.precision:
+- p_precision:
 
   **\[experimental\]**
 
@@ -75,15 +79,31 @@ fit_power_law(
   ‘`R.mle`’ implementation is chosen. It is ignored by the ‘`plfit`’
   implementation.
 
+- force.continuous:
+
+  **\[deprecated\]** Use `force_continuous` instead.
+
+- p.value:
+
+  **\[deprecated\]** Use `p_value` instead.
+
+- p.precision:
+
+  **\[deprecated\]** Use `p_precision` instead.
+
+- implementation:
+
+  **\[deprecated\]** Use `algorithm` instead.
+
 ## Value
 
-Depends on the `implementation` argument. If it is ‘`R.mle`’, then an
-object with class ‘`mle`’. It can be used to calculate confidence
-intervals and log-likelihood. See
+Depends on the `algorithm` argument. If it is ‘`R.mle`’, then an object
+with class ‘`mle`’. It can be used to calculate confidence intervals and
+log-likelihood. See
 [`stats4::mle-class()`](https://rdrr.io/r/stats4/mle-class.html) for
 details.
 
-If `implementation` is ‘`plfit`’, then the result is a named list with
+If `algorithm` is ‘`plfit`’, then the result is a named list with
 entries:
 
 - continuous:
@@ -113,7 +133,7 @@ entries:
 
 - KS.p:
 
-  Only for `p.value = TRUE`. Numeric scalar, the p-value of the
+  Only for `p_value = TRUE`. Numeric scalar, the p-value of the
   Kolmogorov-Smirnov test. Small p-values (less than 0.05) indicate that
   the test rejected the hypothesis that the original data could have
   been drawn from the fitted power-law distribution.
@@ -131,8 +151,8 @@ if \\x\_\text{min}\\ is given, or to determine \\x\_\text{min}\\ and the
 corresponding value of \\\alpha\\.
 
 `fit_power_law()` provides two maximum likelihood implementations. If
-the `implementation` argument is ‘`R.mle`’, then the BFGS optimization
-(see [`stats4::mle()`](https://rdrr.io/r/stats4/mle.html)) algorithm is
+the `algorithm` argument is ‘`R.mle`’, then the BFGS optimization (see
+[`stats4::mle()`](https://rdrr.io/r/stats4/mle.html)) algorithm is
 applied. The additional arguments are passed to the mle function, so it
 is possible to change the optimization method and/or its parameters.
 This implementation can *not* to fit the \\x\_\text{min}\\ argument, so
@@ -149,7 +169,7 @@ below for the details.
 
 **\[experimental\]**
 
-Pass `p.value = TRUE` to include the p-value in the output. This is not
+Pass `p_value = TRUE` to include the p-value in the output. This is not
 returned by default because the computation may be slow.
 
 ## References
@@ -177,7 +197,7 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 g <- sample_pa(1000) # increase this number to have a better estimate
 d <- degree(g, mode = "in")
 fit1 <- fit_power_law(d + 1, 10)
-fit2 <- fit_power_law(d + 1, 10, implementation = "R.mle")
+fit2 <- fit_power_law(d + 1, 10, algorithm = "R.mle")
 
 fit1$alpha
 #> [1] 2.866642

@@ -7,11 +7,12 @@ Summing up the edge weights of the adjacent edges for each vertex.
 ``` r
 strength(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
   loops = TRUE,
-  weights = NULL
+  weights = NULL,
+  vids = deprecated()
 )
 ```
 
@@ -21,7 +22,7 @@ strength(
 
   The input graph.
 
-- vids:
+- vertices:
 
   The vertices for which the strength will be calculated. The default
   `NULL` selects all vertices.
@@ -48,6 +49,10 @@ strength(
   [`degree()`](https://r.igraph.org/reference/degree.md) is called. If
   this is `NA`, then no edge weights are used (even if the graph has a
   `weight` edge attribute).
+
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

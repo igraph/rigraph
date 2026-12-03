@@ -24,29 +24,11 @@ preference.game(
 
 - nodes:
 
-  The number of vertices in the graphs.
+  **\[deprecated\]** Use `n` instead.
 
 - types:
 
   The number of different vertex types.
-
-- type.dist:
-
-  The distribution of the vertex types, a numeric vector of length
-  ‘types’ containing non-negative numbers. The vector will be normed to
-  obtain probabilities. The default `NULL` gives a uniform distribution.
-
-- fixed.sizes:
-
-  Fix the number of vertices with a given vertex type label. The
-  `type.dist` argument gives the group sizes (i.e. number of vertices
-  with the different labels) in this case.
-
-- pref.matrix:
-
-  A square matrix giving the preferences of the vertex types. The matrix
-  has ‘types’ rows and columns. When generating an undirected graph, it
-  must be symmetric. The default `NULL` sets all preferences to one.
 
 - directed:
 

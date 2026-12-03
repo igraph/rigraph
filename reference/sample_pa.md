@@ -12,13 +12,13 @@ sample_pa(
   power = 1,
   m = NULL,
   ...,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
-  zero.appeal = 1,
+  out_dist = NULL,
+  out_seq = NULL,
+  out_pref = FALSE,
+  zero_appeal = 1,
   directed = TRUE,
   algorithm = c("psumtree", "psumtree-multiple", "bag"),
-  start.graph = NULL
+  start_graph = NULL
 )
 
 pa(
@@ -26,13 +26,13 @@ pa(
   power = 1,
   m = NULL,
   ...,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
-  zero.appeal = 1,
+  out_dist = NULL,
+  out_seq = NULL,
+  out_pref = FALSE,
+  zero_appeal = 1,
   directed = TRUE,
   algorithm = c("psumtree", "psumtree-multiple", "bag"),
-  start.graph = NULL
+  start_graph = NULL
 )
 ```
 
@@ -50,31 +50,31 @@ pa(
 - m:
 
   Numeric constant, the number of edges to add in each time step,
-  defaults to 1. This argument is only used if both `out.dist` and
-  `out.seq` are omitted or NULL.
+  defaults to 1. This argument is only used if both `out_dist` and
+  `out_seq` are omitted or NULL.
 
 - ...:
 
   These dots are for future extensions and must be empty.
 
-- out.dist:
+- out_dist:
 
   Numeric vector, the distribution of the number of edges to add in each
-  time step. This argument is only used if the `out.seq` argument is
+  time step. This argument is only used if the `out_seq` argument is
   omitted or NULL.
 
-- out.seq:
+- out_seq:
 
   Numeric vector giving the number of edges to add in each time step.
   Its first element is ignored as no edges are added in the first time
   step.
 
-- out.pref:
+- out_pref:
 
   Logical, if true the total degree is used for calculating the citation
   probability, otherwise the in-degree is used.
 
-- zero.appeal:
+- zero_appeal:
 
   The ‘attractiveness’ of the vertices with no adjacent edges. See
   details below.
@@ -87,25 +87,25 @@ pa(
 
   The algorithm to use for the graph generation. `psumtree` uses a
   partial prefix-sum tree to generate the graph, this algorithm can
-  handle any `power` and `zero.appeal` values and never generates
+  handle any `power` and `zero_appeal` values and never generates
   multiple edges. `psumtree-multiple` also uses a partial prefix-sum
   tree, but the generation of multiple edges is allowed. Before the 0.6
   version igraph used this algorithm if `power` was not one, or
-  `zero.appeal` was not one. `bag` is the algorithm that was previously
-  (before version 0.6) used if `power` was one and `zero.appeal` was one
+  `zero_appeal` was not one. `bag` is the algorithm that was previously
+  (before version 0.6) used if `power` was one and `zero_appeal` was one
   as well. It works by putting the IDs of the vertices into a bag
   (multiset, really), exactly as many times as their (in-)degree, plus
   once more. Then the required number of cited vertices are drawn from
   the bag, with replacement. This method might generate multiple edges.
-  It only works if `power` and `zero.appeal` are equal one.
+  It only works if `power` and `zero_appeal` are equal one.
 
-- start.graph:
+- start_graph:
 
   `NULL` or an igraph graph. If a graph, then the supplied graph is used
   as a starting graph for the preferential attachment algorithm. The
   graph should have at least one vertex. If a graph is supplied here and
-  the `out.seq` argument is not `NULL`, then it should contain the out
-  degrees of the new vertices only, not the ones in the `start.graph`.
+  the `out_seq` argument is not `NULL`, then it should contain the out
+  degrees of the new vertices only, not the ones in the `start_graph`.
 
 ## Value
 
@@ -123,21 +123,21 @@ given by \$\$P\[i\] \sim k_i^\alpha+a\$\$ where \\k_i\\ is the in-degree
 of vertex \\i\\ in the current time step (more precisely the number of
 adjacent edges of \\i\\ which were not initiated by \\i\\ itself) and
 \\\alpha\\ and \\a\\ are parameters given by the `power` and
-`zero.appeal` arguments.
+`zero_appeal` arguments.
 
 The number of edges initiated in a time step is given by the `m`,
-`out.dist` and `out.seq` arguments. If `out.seq` is given and not NULL
+`out_dist` and `out_seq` arguments. If `out_seq` is given and not NULL
 then it gives the number of edges to add in a vector, the first element
 is ignored, the second is the number of edges to add in the second time
-step and so on. If `out.seq` is not given or null and `out.dist` is
+step and so on. If `out_seq` is not given or null and `out_dist` is
 given and not NULL then it is used as a discrete distribution to
 generate the number of edges in each time step. Its first element is the
 probability that no edges will be added, the second is the probability
-that one edge is added, etc. (`out.dist` does not need to sum up to one,
-it normalized automatically.) `out.dist` should contain non-negative
+that one edge is added, etc. (`out_dist` does not need to sum up to one,
+it normalized automatically.) `out_dist` should contain non-negative
 numbers and at east one element should be positive.
 
-If both `out.seq` and `out.dist` are omitted or NULL then `m` will be
+If both `out_seq` and `out_dist` are omitted or NULL then `m` will be
 used, it should be a positive integer constant and `m` edges will be
 added in each time step.
 
@@ -145,7 +145,7 @@ added in each time step.
 `FALSE` to generate an undirected graph. Note that even if an undirected
 graph is generated \\k_i\\ denotes the number of adjacent edges not
 initiated by the vertex itself and not the total (in- + out-) degree of
-the vertex, unless the `out.pref` argument is set to `TRUE`.
+the vertex, unless the `out_pref` argument is set to `TRUE`.
 
 ## Related documentation in the C library
 

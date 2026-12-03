@@ -11,7 +11,7 @@ layout_with_kk(
   ...,
   coords = NULL,
   dim = c(2, 3),
-  maxiter = NULL,
+  max_iter = NULL,
   epsilon = 0,
   kkconst = NULL,
   weights = NULL,
@@ -49,7 +49,7 @@ layout_with_kk(
   Integer scalar, 2 or 3, the dimension of the layout. Two dimensional
   layouts are places on a plane, three dimensional ones in the 3d space.
 
-- maxiter:
+- max_iter:
 
   The maximum number of iterations to perform. The algorithm might
   terminate earlier, see the `epsilon` argument. The default `NULL` uses
@@ -59,7 +59,7 @@ layout_with_kk(
 
   Numeric scalar, the algorithm terminates, if the maximal delta is less
   than this. (See the reference below for what delta means.) If you set
-  this to zero, then the function always performs `maxiter` iterations.
+  this to zero, then the function always performs `max_iter` iterations.
 
 - kkconst:
 
@@ -111,7 +111,7 @@ layout_with_kk(
 
 - start:
 
-  Deprecated synonym for `coords`, for compatibility.
+  **\[deprecated\]** Use `coords` instead.
 
 ## Value
 

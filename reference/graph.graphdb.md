@@ -42,7 +42,9 @@ graph.graphdb(
 
 - nodes:
 
-  The number of vertices in the graph.
+  **\[deprecated\]** Use `n` in
+  [`graph_from_graphdb()`](https://r.igraph.org/reference/graph_from_graphdb.md)
+  instead.
 
 - pair:
 

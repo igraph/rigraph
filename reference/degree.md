@@ -8,19 +8,21 @@ of its adjacent edges.
 ``` r
 degree(
   graph,
-  v = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
   loops = TRUE,
-  normalized = FALSE
+  normalized = FALSE,
+  v = deprecated()
 )
 
 max_degree(
   graph,
   ...,
-  v = NULL,
+  vertices = NULL,
   mode = c("all", "out", "in", "total"),
-  loops = TRUE
+  loops = TRUE,
+  v = deprecated()
 )
 
 mean_degree(graph, ..., loops = TRUE)
@@ -34,7 +36,7 @@ degree_distribution(graph, cumulative = FALSE, ...)
 
   The graph to analyze.
 
-- v:
+- vertices:
 
   The IDs of vertices of which the degree will be calculated. The
   default `NULL` selects all vertices.
@@ -59,6 +61,10 @@ degree_distribution(graph, cumulative = FALSE, ...)
   divided by \\n-1\\, where \\n\\ is the number of vertices in the
   graph.
 
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 - cumulative:
 
   Logical; whether the cumulative degree distribution is to be
@@ -66,7 +72,8 @@ degree_distribution(graph, cumulative = FALSE, ...)
 
 ## Value
 
-For `degree()` a numeric vector of the same length as argument `v`.
+For `degree()` a numeric vector of the same length as argument
+`vertices`.
 
 For `degree_distribution()` a numeric vector of the same length as the
 maximum degree plus one. The first element is the relative frequency

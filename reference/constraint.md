@@ -6,7 +6,7 @@ vertex.
 ## Usage
 
 ``` r
-constraint(graph, nodes = NULL, ..., weights = NULL)
+constraint(graph, vertices = NULL, ..., weights = NULL, nodes = deprecated())
 ```
 
 ## Arguments
@@ -15,7 +15,7 @@ constraint(graph, nodes = NULL, ..., weights = NULL)
 
   A graph object, the input graph.
 
-- nodes:
+- vertices:
 
   The vertices for which the constraint will be calculated. The default
   `NULL` selects all vertices.
@@ -29,6 +29,10 @@ constraint(graph, nodes = NULL, ..., weights = NULL)
   The weights of the edges. If this is `NULL` and there is a `weight`
   edge attribute this is used. If there is no such edge attribute all
   edges will have the same weight.
+
+- nodes:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

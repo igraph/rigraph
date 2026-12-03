@@ -5,7 +5,7 @@ Retrieves the stochastic matrix of a graph of class `igraph`.
 ## Usage
 
 ``` r
-stochastic_matrix(graph, ..., column.wise = FALSE, sparse = NULL)
+stochastic_matrix(graph, ..., column_wise = FALSE, sparse = NULL)
 ```
 
 ## Arguments
@@ -18,7 +18,7 @@ stochastic_matrix(graph, ..., column.wise = FALSE, sparse = NULL)
 
   These dots are for future extensions and must be empty.
 
-- column.wise:
+- column_wise:
 
   If `FALSE`, then the rows of the stochastic matrix sum up to one;
   otherwise it is the columns.

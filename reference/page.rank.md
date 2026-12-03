@@ -29,19 +29,13 @@ page.rank(
 
 - algo:
 
-  Character scalar, which implementation to use to carry out the
-  calculation. The default is `"prpack"`, which uses the PRPACK library
-  (<https://github.com/dgleich/prpack>) to calculate PageRank scores by
-  solving a set of linear equations. This is a new implementation in
-  igraph version 0.7, and the suggested one, as it is the most stable
-  and the fastest for all but small graphs. `"arpack"` uses the ARPACK
-  library, the default implementation from igraph version 0.5 until
-  version 0.7. It computes PageRank scores by solving an eingevalue
-  problem.
+  **\[deprecated\]** Use `algorithm` in
+  [`page_rank()`](https://r.igraph.org/reference/page_rank.md) instead.
 
 - vids:
 
-  The vertices of interest. The default `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` in
+  [`page_rank()`](https://r.igraph.org/reference/page_rank.md) instead.
 
 - directed:
 

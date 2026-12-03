@@ -77,15 +77,6 @@ get.shortest.paths(
   search. Note that the search terminates if all the vertices in `to`
   are reached.
 
-- inbound.edges:
-
-  Logical, whether to return the inbound edge for each vertex. The
-  inbound edge of vertex `i` in the tree is the edge via which vertex
-  `i` was reached. The start vertex and vertices that were not reached
-  during the search will have zero in the corresponding entry of the
-  vector. Note that the search terminates if all the vertices in `to`
-  are reached.
-
 - algorithm:
 
   Which algorithm to use for the calculation. By default igraph tries to

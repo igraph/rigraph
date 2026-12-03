@@ -16,7 +16,7 @@ k.regular.game(no.of.nodes, k, directed = FALSE, multiple = FALSE)
 
 - no.of.nodes:
 
-  Integer scalar, the number of vertices in the generated graph.
+  **\[deprecated\]** Use `n` instead.
 
 - k:
 

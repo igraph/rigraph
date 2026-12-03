@@ -8,12 +8,13 @@ every other vertex from a given vertex.
 ``` r
 closeness(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("out", "in", "all", "total"),
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  vids = deprecated()
 )
 ```
 
@@ -23,7 +24,7 @@ closeness(
 
   The graph to analyze.
 
-- vids:
+- vertices:
 
   The vertices for which closeness will be calculated. The default
   `NULL` selects all vertices.
@@ -58,9 +59,14 @@ closeness(
   The maximum path length to consider when calculating the closeness. If
   zero or negative then there is no such limit.
 
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 ## Value
 
-Numeric vector with the closeness values of all the vertices in `v`.
+Numeric vector with the closeness values of all the vertices in
+`vertices`.
 
 ## Details
 

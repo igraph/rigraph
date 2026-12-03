@@ -11,11 +11,12 @@ global_efficiency(graph, ..., weights = NULL, directed = TRUE)
 
 local_efficiency(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   weights = NULL,
   directed = TRUE,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  vids = deprecated()
 )
 
 average_local_efficiency(
@@ -48,7 +49,7 @@ average_local_efficiency(
   Logical, whether to consider directed paths. Ignored for undirected
   graphs.
 
-- vids:
+- vertices:
 
   The vertex IDs of the vertices for which the calculation will be done.
   Applies to the local efficiency calculation only. The default `NULL`
@@ -59,6 +60,10 @@ average_local_efficiency(
   Specifies how to define the local neighborhood of a vertex in directed
   graphs. “out” considers out-neighbors only, “in” considers
   in-neighbors only, “all” considers both.
+
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

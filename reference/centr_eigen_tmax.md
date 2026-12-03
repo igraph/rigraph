@@ -8,9 +8,11 @@ summary of graph centralization.
 ``` r
 centr_eigen_tmax(
   graph = NULL,
-  nodes = 0,
+  n = 0,
+  ...,
   directed = FALSE,
-  scale = deprecated()
+  scale = deprecated(),
+  nodes = deprecated()
 )
 ```
 
@@ -18,11 +20,15 @@ centr_eigen_tmax(
 
 - graph:
 
-  The input graph. It can also be `NULL`, if `nodes` is given.
+  The input graph. It can also be `NULL`, if `n` is given.
 
-- nodes:
+- n:
 
   The number of vertices. This is ignored if the graph is given.
+
+- ...:
+
+  These dots are for future extensions and must be empty.
 
 - directed:
 
@@ -33,6 +39,10 @@ centr_eigen_tmax(
 
   **\[deprecated\]** Ignored. Computing eigenvector centralization
   requires normalized eigenvector centrality scores.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 ## Value
 

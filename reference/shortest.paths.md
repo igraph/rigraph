@@ -27,8 +27,7 @@ shortest.paths(
 
 - v:
 
-  Numeric vector, the vertices from which the shortest paths will be
-  calculated. The default `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` instead.
 
 - to:
 

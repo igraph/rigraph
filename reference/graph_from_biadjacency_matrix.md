@@ -13,7 +13,7 @@ graph_from_biadjacency_matrix(
   mode = c("all", "out", "in", "total"),
   multiple = FALSE,
   weighted = NULL,
-  add.names = NULL
+  add_names = NULL
 )
 ```
 
@@ -57,7 +57,7 @@ graph_from_biadjacency_matrix(
   then a weighted graph is created and the name of the edge attribute
   will be ‘`weight`’.
 
-- add.names:
+- add_names:
 
   A character constant, `NA` or `NULL`.
   `graph_from_biadjacency_matrix()` can add the row and column names of
@@ -123,7 +123,7 @@ inc <- matrix(sample(0:1, 15, repl = TRUE), 3, 5)
 colnames(inc) <- letters[1:5]
 rownames(inc) <- LETTERS[1:3]
 graph_from_biadjacency_matrix(inc)
-#> ── <igraph> ───────────────────────────────────────────────────────── 895ea65 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 8055b29 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 8 vertices · 5 edges
 #> 

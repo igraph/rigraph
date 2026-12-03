@@ -16,16 +16,11 @@ forest.fire.game(nodes, fw.prob, bw.factor = 1, ambs = 1, directed = TRUE)
 
 - nodes:
 
-  The number of vertices in the graph.
+  **\[deprecated\]** Use `n` instead.
 
 - fw.prob:
 
-  The forward burning probability, see details below.
-
-- bw.factor:
-
-  The backward burning ratio. The backward burning probability is
-  calculated as `bw.factor*fw.prob`.
+  **\[deprecated\]** Use `fw_prob` instead.
 
 - ambs:
 

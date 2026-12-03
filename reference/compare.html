@@ -59,7 +59,8 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">compare</span><span class="op">(</span></span>
 <span>  <span class="va">comm1</span>,</span>
 <span>  <span class="va">comm2</span>,</span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vi"</span>, <span class="st">"nmi"</span>, <span class="st">"split.join"</span>, <span class="st">"rand"</span>, <span class="st">"adjusted.rand"</span><span class="op">)</span></span>
+<span>  measure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vi"</span>, <span class="st">"nmi"</span>, <span class="st">"split.join"</span>, <span class="st">"rand"</span>, <span class="st">"adjusted.rand"</span><span class="op">)</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -80,7 +81,7 @@ structure; or a numeric vector, the membership vector of the second
 community structure, in the same format as for the previous argument.</p></dd>
 
 
-<dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
+<dt id="arg-measure">measure<a class="anchor" aria-label="anchor" href="#arg-measure"></a></dt>
 <dd><p>Character scalar, the comparison method to use. Possible
 values: ‘vi’ is the variation of information (VI) metric of Meila
 (2003), ‘nmi’ is the normalized mutual information measure proposed
@@ -88,6 +89,10 @@ by Danon et al. (2005), ‘split.join’ is the split-join distance of
 can Dongen (2000), ‘rand’ is the Rand index of Rand (1971),
 ‘adjusted.rand’ is the adjusted Rand index by Hubert and Arabie
 (1985).</p></dd>
+
+
+<dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>measure</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -149,7 +154,7 @@ Classification</em> 2:193-218, 1985.</p>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="st">"Zachary"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sg</span> <span class="op">&lt;-</span> <span class="fu"><a href="cluster_spinglass.html">cluster_spinglass</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">le</span> <span class="op">&lt;-</span> <span class="fu"><a href="cluster_leading_eigen.html">cluster_leading_eigen</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">compare</span><span class="op">(</span><span class="va">sg</span>, <span class="va">le</span>, method <span class="op">=</span> <span class="st">"rand"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">compare</span><span class="op">(</span><span class="va">sg</span>, <span class="va">le</span>, measure <span class="op">=</span> <span class="st">"rand"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.9500891</span>
 <span class="r-in"><span><span class="fu">compare</span><span class="op">(</span><span class="fu"><a href="communities.html">membership</a></span><span class="op">(</span><span class="va">sg</span><span class="op">)</span>, <span class="fu"><a href="communities.html">membership</a></span><span class="op">(</span><span class="va">le</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.2765712</span>

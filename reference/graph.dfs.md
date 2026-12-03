@@ -55,8 +55,7 @@ graph.dfs(
 
 - order.out:
 
-  Logical, whether to return the ordering based on leaving the subtree
-  of the vertex.
+  **\[deprecated\]** Use `order_out` instead.
 
 - father:
 
@@ -69,13 +68,11 @@ graph.dfs(
 
 - in.callback:
 
-  Callback function. This is called whenever a vertex is visited. See
-  details below. Default: `NULL`.
+  **\[deprecated\]** Use `in_callback` instead.
 
 - out.callback:
 
-  Callback function. This is called whenever the subtree of a vertex is
-  completed by the algorithm. See details below. Default: `NULL`.
+  **\[deprecated\]** Use `out_callback` instead.
 
 - extra:
 

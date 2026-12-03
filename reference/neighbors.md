@@ -6,7 +6,13 @@ are adjacent), if they are incident to the same edge.
 ## Usage
 
 ``` r
-neighbors(graph, v, ..., mode = c("out", "in", "all", "total"))
+neighbors(
+  graph,
+  vertex,
+  ...,
+  mode = c("out", "in", "all", "total"),
+  v = deprecated()
+)
 ```
 
 ## Arguments
@@ -15,7 +21,7 @@ neighbors(graph, v, ..., mode = c("out", "in", "all", "total"))
 
   The input graph.
 
-- v:
+- vertex:
 
   The vertex of which the adjacent vertices are queried.
 
@@ -27,6 +33,10 @@ neighbors(graph, v, ..., mode = c("out", "in", "all", "total"))
 
   Whether to query outgoing (‘out’), incoming (‘in’) edges, or both
   types (‘all’). This is ignored for undirected graphs.
+
+- v:
+
+  **\[deprecated\]** Use `vertex` instead.
 
 ## Value
 
@@ -61,6 +71,6 @@ g <- make_graph("Zachary")
 n1 <- neighbors(g, 1)
 n34 <- neighbors(g, 34)
 intersection(n1, n34)
-#> ── <vertex sequence> 4/34 · from fb326d8 ───────────────────────────────────────
+#> ── <vertex sequence> 4/34 · from de5678f ───────────────────────────────────────
 #> [1]  9 14 20 32
 ```

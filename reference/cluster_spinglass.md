@@ -13,13 +13,13 @@ cluster_spinglass(
   vertex = NULL,
   spins = 25,
   parupdate = FALSE,
-  start.temp = 1,
-  stop.temp = 0.01,
-  cool.fact = 0.99,
-  update.rule = c("config", "random", "simple"),
+  start_temp = 1,
+  stop_temp = 0.01,
+  cool_fact = 0.99,
+  update_rule = c("config", "random", "simple"),
   gamma = 1,
-  implementation = c("orig", "neg"),
-  gamma.minus = 1
+  algorithm = c("orig", "neg"),
+  gamma_minus = 1
 )
 ```
 
@@ -63,26 +63,26 @@ cluster_spinglass(
   the function is used (i.e. the ‘`vertex`’ argument is present). It is
   also not implemented in the “neg” implementation.
 
-- start.temp:
+- start_temp:
 
   Real constant, the start temperature. This argument is ignored if the
   second form of the function is used (i.e. the ‘`vertex`’ argument is
   present).
 
-- stop.temp:
+- stop_temp:
 
   Real constant, the stop temperature. The simulation terminates if the
   temperature lowers below this level. This argument is ignored if the
   second form of the function is used (i.e. the ‘`vertex`’ argument is
   present).
 
-- cool.fact:
+- cool_fact:
 
   Cooling factor for the simulated annealing. This argument is ignored
   if the second form of the function is used (i.e. the ‘`vertex`’
   argument is present).
 
-- update.rule:
+- update_rule:
 
   Character constant giving the ‘null-model’ of the simulation. Possible
   values: “simple” and “config”. “simple” uses a random graph with the
@@ -99,14 +99,14 @@ cluster_spinglass(
   Smaller values make the existing links, greater values the missing
   links more important.
 
-- implementation:
+- algorithm:
 
   Character scalar. Currently igraph contains two implementations for
   the Spin-glass community finding algorithm. The faster original
   implementation is the default. The other implementation, that takes
   into account negative weights, can be chosen by supplying ‘neg’ here.
 
-- gamma.minus:
+- gamma_minus:
 
   Real constant, the gamma.minus parameter of the algorithm. This
   specifies the balance between the importance of present and

@@ -62,7 +62,14 @@ graph.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hits_scores</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, scale <span class="op">=</span> <span class="cn">TRUE</span>, weights <span class="op">=</span> <span class="cn">NULL</span>, options <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hits_scores</span><span class="op">(</span></span>
+<span>  <span class="va">graph</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  normalized <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  options <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  scale <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -77,7 +84,7 @@ graph.</p>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
+<dt id="arg-normalized">normalized<a class="anchor" aria-label="anchor" href="#arg-normalized"></a></dt>
 <dd><p>Logical, whether to scale the result to have a maximum
 score of one. If no scaling is used then the result vector has unit length
 in the Euclidean norm.</p></dd>
@@ -94,6 +101,10 @@ edges are effectively added up.</p></dd>
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>
 <dd><p>A named list, to override some ARPACK options. See
 <code><a href="arpack.html">arpack()</a></code> for details. The default <code>NULL</code> uses <code><a href="arpack.html">arpack_defaults()</a></code>.</p></dd>
+
+
+<dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>normalized</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -233,10 +244,12 @@ the underlining machinery of the computation.</p>
 <span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_ring.html">make_ring</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">hits_scores</span><span class="op">(</span><span class="va">g2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $hub</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1 0 1 0 1 0 1 0 1 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0.999997 1.000000 0.999997 1.000000 0.999997 1.000000 0.999997 1.000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 0.999997 1.000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $authority</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0 1 0 1 0 1 0 1 0 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 0.999997 1.000000 0.999997 1.000000 0.999997 1.000000 0.999997</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 0.999997</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
@@ -300,7 +313,7 @@ the underlining machinery of the computation.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $options$numreo</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>

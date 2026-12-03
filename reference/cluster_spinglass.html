@@ -66,13 +66,13 @@ simulated annealing.</p>
 <span>  vertex <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  spins <span class="op">=</span> <span class="fl">25</span>,</span>
 <span>  parupdate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  start.temp <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  stop.temp <span class="op">=</span> <span class="fl">0.01</span>,</span>
-<span>  cool.fact <span class="op">=</span> <span class="fl">0.99</span>,</span>
-<span>  update.rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"config"</span>, <span class="st">"random"</span>, <span class="st">"simple"</span><span class="op">)</span>,</span>
+<span>  start_temp <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  stop_temp <span class="op">=</span> <span class="fl">0.01</span>,</span>
+<span>  cool_fact <span class="op">=</span> <span class="fl">0.99</span>,</span>
+<span>  update_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"config"</span>, <span class="st">"random"</span>, <span class="st">"simple"</span><span class="op">)</span>,</span>
 <span>  gamma <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  implementation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"orig"</span>, <span class="st">"neg"</span><span class="op">)</span>,</span>
-<span>  gamma.minus <span class="op">=</span> <span class="fl">1</span></span>
+<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"orig"</span>, <span class="st">"neg"</span><span class="op">)</span>,</span>
+<span>  gamma_minus <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,26 +118,26 @@ second form of the function is used (i.e. the ‘<code>vertex</code>’ argument
 is present). It is also not implemented in the “neg” implementation.</p></dd>
 
 
-<dt id="arg-start-temp">start.temp<a class="anchor" aria-label="anchor" href="#arg-start-temp"></a></dt>
+<dt id="arg-start-temp">start_temp<a class="anchor" aria-label="anchor" href="#arg-start-temp"></a></dt>
 <dd><p>Real constant, the start temperature.  This argument is
 ignored if the second form of the function is used (i.e. the
 ‘<code>vertex</code>’ argument is present).</p></dd>
 
 
-<dt id="arg-stop-temp">stop.temp<a class="anchor" aria-label="anchor" href="#arg-stop-temp"></a></dt>
+<dt id="arg-stop-temp">stop_temp<a class="anchor" aria-label="anchor" href="#arg-stop-temp"></a></dt>
 <dd><p>Real constant, the stop temperature. The simulation
 terminates if the temperature lowers below this level.  This argument is
 ignored if the second form of the function is used (i.e. the
 ‘<code>vertex</code>’ argument is present).</p></dd>
 
 
-<dt id="arg-cool-fact">cool.fact<a class="anchor" aria-label="anchor" href="#arg-cool-fact"></a></dt>
+<dt id="arg-cool-fact">cool_fact<a class="anchor" aria-label="anchor" href="#arg-cool-fact"></a></dt>
 <dd><p>Cooling factor for the simulated annealing.  This argument
 is ignored if the second form of the function is used (i.e. the
 ‘<code>vertex</code>’ argument is present).</p></dd>
 
 
-<dt id="arg-update-rule">update.rule<a class="anchor" aria-label="anchor" href="#arg-update-rule"></a></dt>
+<dt id="arg-update-rule">update_rule<a class="anchor" aria-label="anchor" href="#arg-update-rule"></a></dt>
 <dd><p>Character constant giving the ‘null-model’ of the
 simulation. Possible values: “simple” and “config”.
 “simple” uses a random graph with the same number of edges as the
@@ -155,14 +155,14 @@ values make the existing links, greater values the missing links more
 important.</p></dd>
 
 
-<dt id="arg-implementation">implementation<a class="anchor" aria-label="anchor" href="#arg-implementation"></a></dt>
+<dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>Character scalar. Currently igraph contains two
 implementations for the Spin-glass community finding algorithm. The faster
 original implementation is the default. The other implementation, that takes
 into account negative weights, can be chosen by supplying ‘neg’ here.</p></dd>
 
 
-<dt id="arg-gamma-minus">gamma.minus<a class="anchor" aria-label="anchor" href="#arg-gamma-minus"></a></dt>
+<dt id="arg-gamma-minus">gamma_minus<a class="anchor" aria-label="anchor" href="#arg-gamma-minus"></a></dt>
 <dd><p>Real constant, the gamma.minus parameter of the
 algorithm. This specifies the balance between the importance of present and
 non-present negative weighted edges in a community. Smaller values of

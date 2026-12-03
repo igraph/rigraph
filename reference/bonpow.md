@@ -28,8 +28,7 @@ bonpow(
 
 - nodes:
 
-  vertex sequence indicating which vertices are to be included in the
-  calculation. The default `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` instead.
 
 - loops:
 
@@ -44,7 +43,9 @@ bonpow(
 
 - rescale:
 
-  if true, centrality scores are rescaled such that they sum to 1.
+  **\[deprecated\]** Use `normalized` in
+  [`power_centrality()`](https://r.igraph.org/reference/power_centrality.md)
+  instead.
 
 - tol:
 

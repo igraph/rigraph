@@ -21,13 +21,14 @@ mean_distance(
 
 distances(
   graph,
-  v = NULL,
+  vertices = NULL,
   to = NULL,
   ...,
   mode = c("all", "out", "in"),
   weights = NULL,
   algorithm = c("automatic", "unweighted", "dijkstra", "bellman-ford", "johnson",
-    "floyd-warshall")
+    "floyd-warshall"),
+  v = deprecated()
 )
 
 shortest_paths(
@@ -39,7 +40,7 @@ shortest_paths(
   weights = NULL,
   output = c("vpath", "epath", "both"),
   predecessors = FALSE,
-  inbound.edges = FALSE,
+  inbound_edges = FALSE,
   algorithm = c("automatic", "unweighted", "dijkstra", "bellman-ford")
 )
 
@@ -91,7 +92,7 @@ all_shortest_paths(
   information like the number of disconnected vertex pairs in the result
   when this parameter is set to `TRUE`.
 
-- v:
+- vertices:
 
   Numeric vector, the vertices from which the shortest paths will be
   calculated. The default `NULL` selects all vertices.
@@ -125,6 +126,10 @@ all_shortest_paths(
   choice in obvious cases, i.e. if there are no edge weights, then the
   unweighted algorithm will be used, regardless of this argument.
 
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 - from:
 
   Numeric constant, the vertex from or to the shortest paths will be
@@ -149,7 +154,7 @@ all_shortest_paths(
   search. Note that the search terminates if all the vertices in `to`
   are reached.
 
-- inbound.edges:
+- inbound_edges:
 
   Logical, whether to return the inbound edge for each vertex. The
   inbound edge of vertex `i` in the tree is the edge via which vertex
@@ -161,8 +166,8 @@ all_shortest_paths(
 ## Value
 
 For `distances()` a numeric matrix with `length(to)` columns and
-`length(v)` rows. The shortest path length from a vertex to itself is
-always zero. For unreachable vertices `Inf` is included.
+`length(vertices)` rows. The shortest path length from a vertex to
+itself is always zero. For unreachable vertices `Inf` is included.
 
 For `shortest_paths()` a named list with four entries is returned:
 
@@ -371,43 +376,43 @@ distances(g)
 shortest_paths(g, 5)
 #> $vpath
 #> $vpath[[1]]
-#> ── <vertex sequence> 5/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 4 3 2 1
 #> 
 #> $vpath[[2]]
-#> ── <vertex sequence> 4/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 4/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 4 3 2
 #> 
 #> $vpath[[3]]
-#> ── <vertex sequence> 3/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 3/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 4 3
 #> 
 #> $vpath[[4]]
-#> ── <vertex sequence> 2/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 4
 #> 
 #> $vpath[[5]]
-#> ── <vertex sequence> 1/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 1/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5
 #> 
 #> $vpath[[6]]
-#> ── <vertex sequence> 2/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 6
 #> 
 #> $vpath[[7]]
-#> ── <vertex sequence> 3/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 3/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 6 7
 #> 
 #> $vpath[[8]]
-#> ── <vertex sequence> 4/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 4/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 6 7 8
 #> 
 #> $vpath[[9]]
-#> ── <vertex sequence> 5/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 5 6 7 8 9
 #> 
 #> $vpath[[10]]
-#> ── <vertex sequence> 6/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  5  4  3  2  1 10
 #> 
 #> 
@@ -423,37 +428,37 @@ shortest_paths(g, 5)
 all_shortest_paths(g, 1, 6:8)
 #> $vpaths
 #> $vpaths[[1]]
-#> ── <vertex sequence> 6/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  1 10  9  8  7  6
 #> 
 #> $vpaths[[2]]
-#> ── <vertex sequence> 6/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 1 2 3 4 5 6
 #> 
 #> $vpaths[[3]]
-#> ── <vertex sequence> 5/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  1 10  9  8  7
 #> 
 #> $vpaths[[4]]
-#> ── <vertex sequence> 4/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 4/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  1 10  9  8
 #> 
 #> 
 #> $epaths
 #> $epaths[[1]]
-#> ── <edge sequence> 5/10 · from 9f9860a ─────────────────────────────────────────
+#> ── <edge sequence> 5/10 · from 26f9f05 ─────────────────────────────────────────
 #> [1] 1 ─ 10  9 ─ 10  8 ─ 9   7 ─ 8   6 ─ 7  
 #> 
 #> $epaths[[2]]
-#> ── <edge sequence> 5/10 · from 9f9860a ─────────────────────────────────────────
+#> ── <edge sequence> 5/10 · from 26f9f05 ─────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3  3 ─ 4  4 ─ 5  5 ─ 6 
 #> 
 #> $epaths[[3]]
-#> ── <edge sequence> 4/10 · from 9f9860a ─────────────────────────────────────────
+#> ── <edge sequence> 4/10 · from 26f9f05 ─────────────────────────────────────────
 #> [1] 1 ─ 10  9 ─ 10  8 ─ 9   7 ─ 8  
 #> 
 #> $epaths[[4]]
-#> ── <edge sequence> 3/10 · from 9f9860a ─────────────────────────────────────────
+#> ── <edge sequence> 3/10 · from 26f9f05 ─────────────────────────────────────────
 #> [1] 1 ─ 10  9 ─ 10  8 ─ 9  
 #> 
 #> 
@@ -462,19 +467,19 @@ all_shortest_paths(g, 1, 6:8)
 #> 
 #> $res
 #> $res[[1]]
-#> ── <vertex sequence> 6/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  1 10  9  8  7  6
 #> 
 #> $res[[2]]
-#> ── <vertex sequence> 6/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 26f9f05 ───────────────────────────────────────
 #> [1] 1 2 3 4 5 6
 #> 
 #> $res[[3]]
-#> ── <vertex sequence> 5/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  1 10  9  8  7
 #> 
 #> $res[[4]]
-#> ── <vertex sequence> 4/10 · from 9f9860a ───────────────────────────────────────
+#> ── <vertex sequence> 4/10 · from 26f9f05 ───────────────────────────────────────
 #> [1]  1 10  9  8
 #> 
 #> 

@@ -4,7 +4,7 @@
 
 Please use
 [`similarity()`](https://r.igraph.org/reference/similarity.md) with
-`method = "dice"` instead.
+`measure = "dice"` instead.
 
 ## Usage
 
@@ -25,8 +25,7 @@ similarity.dice(
 
 - vids:
 
-  The vertex IDs for which the similarity is calculated. The default
-  `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` instead.
 
 - mode:
 

@@ -8,9 +8,10 @@ summary of graph centralization.
 ``` r
 centr_clo_tmax(
   graph = NULL,
-  nodes = 0,
+  n = 0,
   ...,
-  mode = c("out", "in", "all", "total")
+  mode = c("out", "in", "all", "total"),
+  nodes = deprecated()
 )
 ```
 
@@ -18,9 +19,9 @@ centr_clo_tmax(
 
 - graph:
 
-  The input graph. It can also be `NULL` if `nodes` is given.
+  The input graph. It can also be `NULL` if `n` is given.
 
-- nodes:
+- n:
 
   The number of vertices. This is ignored if the graph is given.
 
@@ -33,6 +34,10 @@ centr_clo_tmax(
   This is the same as the `mode` argument of
   [`closeness()`](https://r.igraph.org/reference/closeness.md). Ignored
   if an undirected graph is given.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 ## Value
 

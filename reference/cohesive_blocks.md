@@ -39,7 +39,7 @@ plot(
 
 plot_hierarchy(blocks, layout = NULL, ...)
 
-export_pajek(blocks, graph, file, ..., project.file = TRUE)
+export_pajek(blocks, graph, file, ..., project_file = TRUE)
 
 max_cohesion(blocks)
 ```
@@ -113,18 +113,18 @@ max_cohesion(blocks)
 
   Defines the file (or connection) the Pajek file is written to.
 
-  If the `project.file` argument is `TRUE`, then it can be a filename
+  If the `project_file` argument is `TRUE`, then it can be a filename
   (with extension), a file object, or in general any king of connection
   object. The file/connection will be opened if it wasn't already.
 
-  If the `project.file` argument is `FALSE`, then several files are
+  If the `project_file` argument is `FALSE`, then several files are
   created and `file` must be a character scalar containing the base name
   of the files, without extension. (But it can contain the path to the
   files.)
 
   See also details below.
 
-- project.file:
+- project_file:
 
   Logical, whether to create a single Pajek project file containing all
   the data, or to create separated files for each item. See details
@@ -211,12 +211,12 @@ the active graphics device, by calling `igraph.plot`.
 The `export_pajek()` function can be used to export the graph and its
 cohesive blocks in Pajek format. It can either export a single Pajek
 project file with all the information, or a set of files, depending on
-its `project.file` argument. If `project.file` is `TRUE`, then the
+its `project_file` argument. If `project_file` is `TRUE`, then the
 following information is written to the file (or connection) given in
 the `file` argument: (1) the input graph, together with its attributes,
 see [`write_graph()`](https://r.igraph.org/reference/write_graph.md) for
 details; (2) the hierarchy graph; and (3) one binary partition for each
-cohesive block. If `project.file` is `FALSE`, then the `file` argument
+cohesive block. If `project_file` is `FALSE`, then the `file` argument
 must be a character scalar and it is used as the base name for the
 generated files. If `file` is ‘basename’, then the following files are
 created: (1) ‘basename.net’ for the original graph; (2)
@@ -313,23 +313,23 @@ mwBlocks
 #>    '- B-5   c 3, n  4   ......o.oo o......... ... 
 blocks(mwBlocks)
 #> [[1]]
-#> ── <vertex sequence> 23/23 · named · from 2841c91 ──────────────────────────────
+#> ── <vertex sequence> 23/23 · named · from 2a979a0 ──────────────────────────────
 #>  [1] 1  2  3  4  5  6  7  21 8  11 14 19 9  10 12 13 16 15 17 18 20 22 23
 #> 
 #> [[2]]
-#> ── <vertex sequence> 14/23 · named · from 2841c91 ──────────────────────────────
+#> ── <vertex sequence> 14/23 · named · from 2a979a0 ──────────────────────────────
 #>  [1] 1  2  3  4  5  6  7  21 19 17 18 20 22 23
 #> 
 #> [[3]]
-#> ── <vertex sequence> 10/23 · named · from 2841c91 ──────────────────────────────
+#> ── <vertex sequence> 10/23 · named · from 2a979a0 ──────────────────────────────
 #>  [1] 7  8  11 14 9  10 12 13 16 15
 #> 
 #> [[4]]
-#> ── <vertex sequence> 7/23 · named · from 2841c91 ───────────────────────────────
+#> ── <vertex sequence> 7/23 · named · from 2a979a0 ───────────────────────────────
 #> [1] 1 2 3 4 5 6 7
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/23 · named · from 2841c91 ───────────────────────────────
+#> ── <vertex sequence> 4/23 · named · from 2a979a0 ───────────────────────────────
 #> [1] 7  8  11 14
 #> 
 cohesion(mwBlocks)

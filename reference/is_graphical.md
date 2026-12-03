@@ -7,21 +7,23 @@ directed graphs) can be realized by a graph.
 
 ``` r
 is_graphical(
-  out.deg,
-  in.deg = NULL,
+  out_deg,
+  in_deg = NULL,
   ...,
-  allowed.edge.types = c("simple", "loops", "multi", "all")
+  allowed_edge_types = c("simple", "loops", "multi", "all"),
+  out.deg = deprecated(),
+  in.deg = deprecated()
 )
 ```
 
 ## Arguments
 
-- out.deg:
+- out_deg:
 
   Integer vector, the degree sequence for undirected graphs, or the
   out-degree sequence for directed graphs.
 
-- in.deg:
+- in_deg:
 
   `NULL` or an integer vector. For undirected graphs, it should be
   `NULL`. For directed graphs it specifies the in-degrees.
@@ -30,13 +32,21 @@ is_graphical(
 
   These dots are for future extensions and must be empty.
 
-- allowed.edge.types:
+- allowed_edge_types:
 
   The allowed edge types in the graph. ‘simple’ means that neither loop
   nor multiple edges are allowed (i.e. the graph must be simple).
   ‘loops’ means that loop edges are allowed but mutiple edges are not.
   ‘multi’ means that multiple edges are allowed but loop edges are not.
   ‘all’ means that both loop edges and multiple edges are allowed.
+
+- out.deg:
+
+  **\[deprecated\]** Use `out_deg` instead.
+
+- in.deg:
+
+  **\[deprecated\]** Use `in_deg` instead.
 
 ## Value
 

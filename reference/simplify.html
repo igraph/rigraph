@@ -58,10 +58,12 @@
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">simplify</span><span class="op">(</span></span>
 <span>  <span class="va">graph</span>,</span>
-<span>  remove.multiple <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  remove.loops <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  remove_multiple <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  remove_loops <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  edge_attr_combine <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  edge_attr_combine <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  remove.multiple <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  remove.loops <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">is_simple</span><span class="op">(</span><span class="va">graph</span><span class="op">)</span></span>
@@ -77,12 +79,12 @@
 <dd><p>The graph to work on.</p></dd>
 
 
-<dt id="arg-remove-multiple">remove.multiple<a class="anchor" aria-label="anchor" href="#arg-remove-multiple"></a></dt>
+<dt id="arg-remove-multiple">remove_multiple<a class="anchor" aria-label="anchor" href="#arg-remove-multiple"></a></dt>
 <dd><p>Logical, whether the multiple edges are to be
 removed.</p></dd>
 
 
-<dt id="arg-remove-loops">remove.loops<a class="anchor" aria-label="anchor" href="#arg-remove-loops"></a></dt>
+<dt id="arg-remove-loops">remove_loops<a class="anchor" aria-label="anchor" href="#arg-remove-loops"></a></dt>
 <dd><p>Logical, whether the loop edges are to be removed.</p></dd>
 
 
@@ -92,10 +94,18 @@ removed.</p></dd>
 
 <dt id="arg-edge-attr-combine">edge_attr_combine<a class="anchor" aria-label="anchor" href="#arg-edge-attr-combine"></a></dt>
 <dd><p>Specifies what to do with edge attributes, if
-<code>remove.multiple=TRUE</code>. In this case many edges might be mapped to a
+<code>remove_multiple = TRUE</code>. In this case many edges might be mapped to a
 single one in the new graph, and their attributes are combined. Please see
 <code><a href="igraph-attribute-combination.html">attribute.combination()</a></code> for details on this. The default <code>NULL</code> uses
 the <code>edge_attr_combine</code> igraph option.</p></dd>
+
+
+<dt id="arg-remove-multiple">remove.multiple<a class="anchor" aria-label="anchor" href="#arg-remove-multiple"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>remove_multiple</code> instead.</p></dd>
+
+
+<dt id="arg-remove-loops">remove.loops<a class="anchor" aria-label="anchor" href="#arg-remove-loops"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>remove_loops</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -111,7 +121,7 @@ endpoints (for directed graphs order does matter). A graph is simple is
 it does not contain loop edges and multiple edges.</p>
 <p><code>is_simple()</code> checks whether a graph is simple.</p>
 <p><code>simplify()</code> removes the loop and/or multiple edges from a graph.  If
-both <code>remove.loops</code> and <code>remove.multiple</code> are <code>TRUE</code> the
+both <code>remove_loops</code> and <code>remove_multiple</code> are <code>TRUE</code> the
 function returns a simple graph. If the graph is already simple, it is
 returned unchanged.</p>
 <p><code>simplify_and_colorize()</code> constructs a new, simple graph from a graph and
@@ -170,9 +180,9 @@ to facilitate the usage of multigraphs with the VF2 algorithm.</p>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">is_simple</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-in"><span><span class="fu">is_simple</span><span class="op">(</span><span class="fu">simplify</span><span class="op">(</span><span class="va">g</span>, remove.loops <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">is_simple</span><span class="op">(</span><span class="fu">simplify</span><span class="op">(</span><span class="va">g</span>, remove_loops <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-in"><span><span class="fu">is_simple</span><span class="op">(</span><span class="fu">simplify</span><span class="op">(</span><span class="va">g</span>, remove.multiple <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">is_simple</span><span class="op">(</span><span class="fu">simplify</span><span class="op">(</span><span class="va">g</span>, remove_multiple <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-in"><span><span class="fu">is_simple</span><span class="op">(</span><span class="fu">simplify</span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>

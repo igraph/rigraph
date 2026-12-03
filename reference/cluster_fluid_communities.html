@@ -65,7 +65,11 @@ interaction and density.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cluster_fluid_communities</span><span class="op">(</span><span class="va">graph</span>, <span class="va">no.of.communities</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cluster_fluid_communities</span><span class="op">(</span></span>
+<span>  <span class="va">graph</span>,</span>
+<span>  <span class="va">n_communities</span>,</span>
+<span>  no.of.communities <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -78,9 +82,13 @@ Empty graphs are not supported as well as single vertex graphs.
 Edge directions are ignored. Weights are not considered.</p></dd>
 
 
-<dt id="arg-no-of-communities">no.of.communities<a class="anchor" aria-label="anchor" href="#arg-no-of-communities"></a></dt>
+<dt id="arg-n-communities">n_communities<a class="anchor" aria-label="anchor" href="#arg-n-communities"></a></dt>
 <dd><p>The number of communities to be found. Must be
 greater than 0 and fewer than number of vertices in the graph.</p></dd>
+
+
+<dt id="arg-no-of-communities">no.of.communities<a class="anchor" aria-label="anchor" href="#arg-no-of-communities"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_communities</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

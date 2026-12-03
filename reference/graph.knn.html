@@ -80,22 +80,13 @@ consistent API.</p>
 
 
 <dt id="arg-vids">vids<a class="anchor" aria-label="anchor" href="#arg-vids"></a></dt>
-<dd><p>The vertices for which the calculation is performed.
-The default <code>NULL</code> includes all vertices. Note, that if not all vertices are given here, then
-both ‘<code>knn</code>’ and ‘<code>knnk</code>’ will be calculated based
-on the given vertices only.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
 
 
 <dt id="arg-mode">mode<a class="anchor" aria-label="anchor" href="#arg-mode"></a></dt>
 <dd><p>Character constant to indicate the type of neighbors to consider
 in directed graphs. <code>out</code> considers out-neighbors, <code>in</code> considers
 in-neighbors and <code>all</code> ignores edge directions.</p></dd>
-
-
-<dt id="arg-neighbor-degree-mode">neighbor.degree.mode<a class="anchor" aria-label="anchor" href="#arg-neighbor-degree-mode"></a></dt>
-<dd><p>The type of degree to average in directed graphs.
-<code>out</code> averages out-degrees, <code>in</code> averages in-degrees and <code>all</code>
-ignores edge directions for the degree calculation.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>

@@ -20,12 +20,7 @@ subgraph.edges(graph, eids, delete.vertices = TRUE)
 
 - eids:
 
-  The edge IDs of the edges that will be kept in the result graph.
-
-- delete.vertices:
-
-  Logical, whether to remove vertices that do not have any adjacent
-  edges in `eids`.
+  **\[deprecated\]** Use `edges` instead.
 
 ## Related documentation in the C library
 

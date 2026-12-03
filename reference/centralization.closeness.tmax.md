@@ -20,11 +20,11 @@ centralization.closeness.tmax(
 
 - graph:
 
-  The input graph. It can also be `NULL` if `nodes` is given.
+  The input graph. It can also be `NULL` if `n` is given.
 
 - nodes:
 
-  The number of vertices. This is ignored if the graph is given.
+  **\[deprecated\]** Use `n` instead.
 
 - mode:
 

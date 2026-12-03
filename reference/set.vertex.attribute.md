@@ -24,12 +24,11 @@ set.vertex.attribute(graph, name, index = V(graph), value)
 
 - index:
 
-  An optional vertex sequence to set the attributes of a subset of
-  vertices. The default `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` instead.
 
 - value:
 
-  The new value of the attribute for all (or `index`) vertices. If
+  The new value of the attribute for all (or `vertices`) vertices. If
   `NULL`, the input is returned unchanged.
 
 ## Related documentation in the C library

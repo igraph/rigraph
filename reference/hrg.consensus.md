@@ -31,11 +31,6 @@ hrg.consensus(graph, hrg = NULL, start = FALSE, num.samples = 10000)
   Logical, whether to start the fitting/sampling from the supplied
   `igraphHRG` object, or from a random starting point.
 
-- num.samples:
-
-  Number of samples to use for consensus generation or missing edge
-  prediction.
-
 ## Related documentation in the C library
 
 [`hrg_consensus()`](https://igraph.org/c/html/0.10.17/igraph-HRG.html#igraph_hrg_consensus)

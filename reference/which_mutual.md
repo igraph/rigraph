@@ -5,7 +5,7 @@ This function checks the reciprocal pair of the supplied edges.
 ## Usage
 
 ``` r
-which_mutual(graph, eids = NULL, ..., loops = TRUE)
+which_mutual(graph, edges = NULL, ..., loops = TRUE, eids = deprecated())
 ```
 
 ## Arguments
@@ -14,7 +14,7 @@ which_mutual(graph, eids = NULL, ..., loops = TRUE)
 
   The input graph.
 
-- eids:
+- edges:
 
   Edge sequence, the edges that will be probed. The default `NULL`
   includes all edges in the order of their IDs.
@@ -26,6 +26,10 @@ which_mutual(graph, eids = NULL, ..., loops = TRUE)
 - loops:
 
   Logical, whether to consider directed self-loops to be mutual.
+
+- eids:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 

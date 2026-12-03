@@ -7,22 +7,24 @@ spreads by igniting trees close by.
 
 ``` r
 sample_forestfire(
-  nodes,
-  fw.prob,
+  n,
+  fw_prob,
   ...,
-  bw.factor = 1,
+  bw_factor = 1,
   ambs = 1,
-  directed = TRUE
+  directed = TRUE,
+  nodes = deprecated(),
+  fw.prob = deprecated()
 )
 ```
 
 ## Arguments
 
-- nodes:
+- n:
 
   The number of vertices in the graph.
 
-- fw.prob:
+- fw_prob:
 
   The forward burning probability, see details below.
 
@@ -30,7 +32,7 @@ sample_forestfire(
 
   These dots are for future extensions and must be empty.
 
-- bw.factor:
+- bw_factor:
 
   The backward burning ratio. The backward burning probability is
   calculated as `bw.factor*fw.prob`.
@@ -42,6 +44,14 @@ sample_forestfire(
 - directed:
 
   Logical, whether to create a directed graph.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
+
+- fw.prob:
+
+  **\[deprecated\]** Use `fw_prob` instead.
 
 ## Value
 
@@ -70,7 +80,7 @@ we do the following procedure:
 
 1.  We generate two random number, \\x\\ and \\y\\, that are
     geometrically distributed with means \\p/(1-p)\\ and \\rp(1-rp)\\.
-    (\\p\\ is `fw.prob`, \\r\\ is `bw.factor`.) The new vertex cites
+    (\\p\\ is `fw_prob`, \\r\\ is `bw_factor`.) The new vertex cites
     \\x\\ outgoing neighbors and \\y\\ incoming neighbors of \\v\\, from
     those which are not yet cited by the new vertex. If there are less
     than \\x\\ or \\y\\ such vertices available then we cite all of
@@ -138,11 +148,11 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-fire <- sample_forestfire(50, fw.prob = 0.37, bw.factor = 0.32 / 0.37)
+fire <- sample_forestfire(50, fw_prob = 0.37, bw_factor = 0.32 / 0.37)
 plot(fire)
 
 
-g <- sample_forestfire(10000, fw.prob = 0.37, bw.factor = 0.32 / 0.37)
+g <- sample_forestfire(10000, fw_prob = 0.37, bw_factor = 0.32 / 0.37)
 dd1 <- degree_distribution(g, mode = "in")
 dd2 <- degree_distribution(g, mode = "out")
 # The forest fire model produces graphs with a heavy tail degree distribution.

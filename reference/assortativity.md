@@ -10,11 +10,12 @@ assortativity(
   graph,
   values,
   ...,
-  values.in = NULL,
+  values_in = NULL,
   directed = TRUE,
   normalized = TRUE,
   types1 = NULL,
-  types2 = NULL
+  types2 = NULL,
+  values.in = deprecated()
 )
 
 assortativity_nominal(graph, types, ..., directed = TRUE, normalized = TRUE)
@@ -36,7 +37,7 @@ assortativity_degree(graph, ..., directed = TRUE)
 
   These dots are for future extensions and must be empty.
 
-- values.in:
+- values_in:
 
   A second value vector to use for the incoming edges when calculating
   assortativity for a directed graph. Supply `NULL` here if you want to
@@ -60,8 +61,12 @@ assortativity_degree(graph, ..., directed = TRUE)
 
 - types1, types2:
 
-  **\[deprecated\]** Deprecated aliases for `values` and `values.in`,
+  **\[deprecated\]** Deprecated aliases for `values` and `values_in`,
   respectively.
+
+- values.in:
+
+  **\[deprecated\]** Use `values_in` instead.
 
 - types:
 

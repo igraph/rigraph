@@ -57,43 +57,47 @@
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_pref</span><span class="op">(</span></span>
-<span>  <span class="va">nodes</span>,</span>
+<span>  <span class="va">n</span>,</span>
 <span>  <span class="va">types</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  type.dist <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fixed.sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  pref.matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type_dist <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fixed_sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  pref_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  directed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  loops <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  loops <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">pref</span><span class="op">(</span></span>
-<span>  <span class="va">nodes</span>,</span>
+<span>  <span class="va">n</span>,</span>
 <span>  <span class="va">types</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  type.dist <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fixed.sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  pref.matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type_dist <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fixed_sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  pref_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  directed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  loops <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  loops <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">sample_asym_pref</span><span class="op">(</span></span>
-<span>  <span class="va">nodes</span>,</span>
+<span>  <span class="va">n</span>,</span>
 <span>  <span class="va">types</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  type.dist.matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  pref.matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  loops <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  type_dist_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  pref_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  loops <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">asym_pref</span><span class="op">(</span></span>
-<span>  <span class="va">nodes</span>,</span>
+<span>  <span class="va">n</span>,</span>
 <span>  <span class="va">types</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  type.dist.matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  pref.matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  loops <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  type_dist_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  pref_matrix <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  loops <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,7 +105,7 @@
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dl><dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>The number of vertices in the graphs.</p></dd>
 
 
@@ -113,20 +117,20 @@
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-type-dist">type.dist<a class="anchor" aria-label="anchor" href="#arg-type-dist"></a></dt>
+<dt id="arg-type-dist">type_dist<a class="anchor" aria-label="anchor" href="#arg-type-dist"></a></dt>
 <dd><p>The distribution of the vertex types, a numeric vector of
 length ‘types’ containing non-negative numbers. The vector will be
 normed to obtain probabilities. The default <code>NULL</code> gives a uniform
 distribution.</p></dd>
 
 
-<dt id="arg-fixed-sizes">fixed.sizes<a class="anchor" aria-label="anchor" href="#arg-fixed-sizes"></a></dt>
+<dt id="arg-fixed-sizes">fixed_sizes<a class="anchor" aria-label="anchor" href="#arg-fixed-sizes"></a></dt>
 <dd><p>Fix the number of vertices with a given vertex type
-label. The <code>type.dist</code> argument gives the group sizes (i.e. number of
+label. The <code>type_dist</code> argument gives the group sizes (i.e. number of
 vertices with the different labels) in this case.</p></dd>
 
 
-<dt id="arg-pref-matrix">pref.matrix<a class="anchor" aria-label="anchor" href="#arg-pref-matrix"></a></dt>
+<dt id="arg-pref-matrix">pref_matrix<a class="anchor" aria-label="anchor" href="#arg-pref-matrix"></a></dt>
 <dd><p>A square matrix giving the preferences of the vertex
 types. The matrix has ‘types’ rows and columns. When generating
 an undirected graph, it must be symmetric. The default <code>NULL</code> sets all
@@ -141,7 +145,11 @@ preferences to one.</p></dd>
 <dd><p>Logical, whether self-loops are allowed in the graph.</p></dd>
 
 
-<dt id="arg-type-dist-matrix">type.dist.matrix<a class="anchor" aria-label="anchor" href="#arg-type-dist-matrix"></a></dt>
+<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n</code> instead.</p></dd>
+
+
+<dt id="arg-type-dist-matrix">type_dist_matrix<a class="anchor" aria-label="anchor" href="#arg-type-dist-matrix"></a></dt>
 <dd><p>The joint distribution of the in- and out-vertex
 types. The default <code>NULL</code> gives a uniform distribution.</p></dd>
 
@@ -212,7 +220,7 @@ asymmetric. The joint distribution for the in- and out-types is given in the
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">pf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_pref</span><span class="op">(</span><span class="fl">20</span>, <span class="fl">2</span>, pref.matrix <span class="op">=</span> <span class="va">pf</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_pref</span><span class="op">(</span><span class="fl">20</span>, <span class="fl">2</span>, pref_matrix <span class="op">=</span> <span class="va">pf</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># rlang::is_installed("tcltk") &amp;&amp; rlang::is_interactive()</span></span></span>
 <span class="r-in"><span><span class="co"># example code</span></span></span>
 <span class="r-in"><span></span></span>
@@ -220,7 +228,7 @@ asymmetric. The joint distribution for the in- and out-types is given in the
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">pf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_asym_pref</span><span class="op">(</span><span class="fl">20</span>, <span class="fl">2</span>, pref.matrix <span class="op">=</span> <span class="va">pf</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_asym_pref</span><span class="op">(</span><span class="fl">20</span>, <span class="fl">2</span>, pref_matrix <span class="op">=</span> <span class="va">pf</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># rlang::is_installed("tcltk") &amp;&amp; rlang::is_interactive()</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="tkplot.html">tkplot</a></span><span class="op">(</span><span class="va">g</span>, layout <span class="op">=</span> <span class="va">layout_in_circle</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>

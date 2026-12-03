@@ -6,7 +6,7 @@ graph
 ## Usage
 
 ``` r
-sir(graph, beta, gamma, ..., no.sim = 100)
+sir(graph, beta, gamma, ..., n_sim = 100)
 
 time_bins(x, ..., middle = TRUE)
 
@@ -42,7 +42,7 @@ quantile(x, comp = c("NI", "NS", "NR"), prob, ...)
   `median.sir()` and `quantile.sir()`, unused, present for S3 method
   consistency.
 
-- no.sim:
+- n_sim:
 
   Integer scalar, the number simulation runs to perform.
 

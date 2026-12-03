@@ -8,21 +8,23 @@ geodesics (shortest paths) going through a vertex or an edge.
 ``` r
 betweenness(
   graph,
-  v = NULL,
+  vertices = NULL,
   ...,
   directed = TRUE,
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  v = deprecated()
 )
 
 edge_betweenness(
   graph,
-  e = NULL,
+  edges = NULL,
   ...,
   directed = TRUE,
   weights = NULL,
-  cutoff = -1
+  cutoff = -1,
+  e = deprecated()
 )
 ```
 
@@ -32,7 +34,7 @@ edge_betweenness(
 
   The graph to analyze.
 
-- v:
+- vertices:
 
   The vertices for which the vertex betweenness will be calculated. The
   default `NULL` selects all vertices.
@@ -70,18 +72,26 @@ edge_betweenness(
   The maximum shortest path length to consider when calculating
   betweenness. If negative, then there is no such limit.
 
-- e:
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
+
+- edges:
 
   The edges for which the edge betweenness will be calculated. The
   default `NULL` selects all edges.
 
+- e:
+
+  **\[deprecated\]** Use `edges` instead.
+
 ## Value
 
-A numeric vector with the betweenness score for each vertex in `v` for
-`betweenness()`.
+A numeric vector with the betweenness score for each vertex in
+`vertices` for `betweenness()`.
 
-A numeric vector with the edge betweenness score for each edge in `e`
-for `edge_betweenness()`.
+A numeric vector with the edge betweenness score for each edge in
+`edges` for `edge_betweenness()`.
 
 ## Details
 

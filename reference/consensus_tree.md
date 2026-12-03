@@ -10,7 +10,7 @@ starting from the optimum.
 ## Usage
 
 ``` r
-consensus_tree(graph, hrg = NULL, ..., start = FALSE, num.samples = 10000)
+consensus_tree(graph, hrg = NULL, ..., start = FALSE, n_samples = 10000)
 ```
 
 ## Arguments
@@ -34,7 +34,7 @@ consensus_tree(graph, hrg = NULL, ..., start = FALSE, num.samples = 10000)
   Logical, whether to start the fitting/sampling from the supplied
   `igraphHRG` object, or from a random starting point.
 
-- num.samples:
+- n_samples:
 
   Number of samples to use for consensus generation or missing edge
   prediction.

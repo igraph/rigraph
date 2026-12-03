@@ -8,8 +8,8 @@ Calculates the Google PageRank for the specified vertices.
 page_rank(
   graph,
   ...,
-  algo = c("prpack", "arpack"),
-  vids = NULL,
+  algorithm = c("prpack", "arpack"),
+  vertices = NULL,
   directed = TRUE,
   damping = 0.85,
   personalized = NULL,
@@ -28,7 +28,7 @@ page_rank(
 
   These dots are for future extensions and must be empty.
 
-- algo:
+- algorithm:
 
   Character scalar, which implementation to use to carry out the
   calculation. The default is `"prpack"`, which uses the PRPACK library
@@ -40,7 +40,7 @@ page_rank(
   version 0.7. It computes PageRank scores by solving an eingevalue
   problem.
 
-- vids:
+- vertices:
 
   The vertices of interest. The default `NULL` selects all vertices.
 

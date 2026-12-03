@@ -62,7 +62,7 @@ to the first <code>m</code> rows (and columns) of the adjacency matrices.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">match_vertices</span><span class="op">(</span><span class="va">A</span>, <span class="va">B</span>, <span class="va">m</span>, <span class="va">start</span>, <span class="va">iteration</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">match_vertices</span><span class="op">(</span><span class="va">A</span>, <span class="va">B</span>, <span class="va">m</span>, <span class="va">start</span>, <span class="va">max_iter</span>, iteration <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -87,8 +87,12 @@ matched.</p></dd>
 initialized with <code>start</code></p></dd>
 
 
-<dt id="arg-iteration">iteration<a class="anchor" aria-label="anchor" href="#arg-iteration"></a></dt>
+<dt id="arg-max-iter">max_iter<a class="anchor" aria-label="anchor" href="#arg-max-iter"></a></dt>
 <dd><p>The number of iterations for the Frank-Wolfe algorithm</p></dd>
+
+
+<dt id="arg-iteration">iteration<a class="anchor" aria-label="anchor" href="#arg-iteration"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>max_iter</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

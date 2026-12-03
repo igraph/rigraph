@@ -59,14 +59,21 @@ and shuffling its vertices.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_correlated_gnp</span><span class="op">(</span><span class="va">old.graph</span>, <span class="va">corr</span>, <span class="va">...</span>, p <span class="op">=</span> <span class="cn">NULL</span>, permutation <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_correlated_gnp</span><span class="op">(</span></span>
+<span>  <span class="va">old_graph</span>,</span>
+<span>  <span class="va">corr</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  p <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  permutation <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  old.graph <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-old-graph">old.graph<a class="anchor" aria-label="anchor" href="#arg-old-graph"></a></dt>
+<dl><dt id="arg-old-graph">old_graph<a class="anchor" aria-label="anchor" href="#arg-old-graph"></a></dt>
 <dd><p>The original graph.</p></dd>
 
 
@@ -93,10 +100,14 @@ supply that explicitly.</p></dd>
 applied on the vertices of the first graph, to get the second graph.  If
 <code>NULL</code>, the vertices are not permuted.</p></dd>
 
+
+<dt id="arg-old-graph">old.graph<a class="anchor" aria-label="anchor" href="#arg-old-graph"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>old_graph</code> instead.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An unweighted graph of the same size as <code>old.graph</code> such
+    <p>An unweighted graph of the same size as <code>old_graph</code> such
 that the correlation coefficient between the entries of the two
 adjacency matrices is <code>corr</code>.  Note each pair of corresponding
 matrix entries is a pair of correlated Bernoulli random variables.</p>
@@ -153,7 +164,7 @@ graph matching for correlated Erdős-Rényi graphs.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">g</span><span class="op">[</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">g2</span><span class="op">[</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5028799</span>
 <span class="r-in"><span><span class="va">g</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; Erdos-Renyi (gnp) graph ───────────────────────────────── b945c59 ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; Erdos-Renyi (gnp) graph ───────────────────────────────── ae052f4 ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> undirected</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1000 vertices · 49890 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -173,7 +184,7 @@ graph matching for correlated Erdős-Rényi graphs.
 <span class="r-out co"><span class="r-pr">#&gt;</span>    [55] 23 ─ 31     2 ─ 32      4 ─ 32      9 ─ 32      12 ─ 32     15 ─ 32    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + ... omitted several edges</span>
 <span class="r-in"><span><span class="va">g2</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; Correlated random graph ───────────────────────────────── 5ff3c9c ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; Correlated random graph ───────────────────────────────── 27a5b28 ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> undirected</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1000 vertices · 50075 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

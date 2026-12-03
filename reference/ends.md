@@ -5,7 +5,7 @@ Incident vertices of some graph edges
 ## Usage
 
 ``` r
-ends(graph, es, ..., names = TRUE)
+ends(graph, edges, ..., names = TRUE, es = deprecated())
 ```
 
 ## Arguments
@@ -14,7 +14,7 @@ ends(graph, es, ..., names = TRUE)
 
   The input graph
 
-- es:
+- edges:
 
   The sequence of edges to query
 
@@ -26,6 +26,10 @@ ends(graph, es, ..., names = TRUE)
 
   Whether to return vertex names or numeric vertex IDs. By default
   vertex names are used.
+
+- es:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 

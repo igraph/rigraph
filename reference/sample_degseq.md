@@ -7,24 +7,26 @@ function creates such a graph in a randomized manner.
 
 ``` r
 sample_degseq(
-  out.deg,
-  in.deg = NULL,
+  out_deg,
+  in_deg = NULL,
   ...,
-  method = c("configuration", "vl", "fast.heur.simple", "configuration.simple",
-    "edge.switching.simple")
+  algorithm = c("configuration", "vl", "fast.heur.simple", "configuration.simple",
+    "edge.switching.simple"),
+  out.deg = deprecated(),
+  in.deg = deprecated()
 )
 ```
 
 ## Arguments
 
-- out.deg:
+- out_deg:
 
   Numeric vector, the sequence of degrees (for undirected graphs) or
   out-degrees (for directed graphs). For undirected graphs its sum
   should be even. For directed graphs its sum should be the same as the
-  sum of `in.deg`.
+  sum of `in_deg`.
 
-- in.deg:
+- in_deg:
 
   For directed graph, the in-degree sequence. By default this is `NULL`
   and an undirected graph is created.
@@ -33,9 +35,17 @@ sample_degseq(
 
   These dots are for future extensions and must be empty.
 
-- method:
+- algorithm:
 
   Character, the method for generating the graph. See Details.
+
+- out.deg:
+
+  **\[deprecated\]** Use `out_deg` instead.
+
+- in.deg:
+
+  **\[deprecated\]** Use `in_deg` instead.
 
 ## Value
 
@@ -153,7 +163,7 @@ degree(directed_graph, mode = "in")
 #>  [1] 10  9  8  7  6  5  4  3  2  1
 
 ## The vl generator
-vl_graph <- sample_degseq(rep(2, 100), method = "vl")
+vl_graph <- sample_degseq(rep(2, 100), algorithm = "vl")
 degree(vl_graph)
 #>   [1] 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 #>  [38] 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
@@ -182,7 +192,7 @@ is_exponential_degrees_sum_odd <- (sum(exponential_degrees) %% 2 != 0)
 if (is_exponential_degrees_sum_odd) {
   exponential_degrees[1] <- exponential_degrees[1] + 1
 }
-exp_vl_graph <- sample_degseq(exponential_degrees, method = "vl")
+exp_vl_graph <- sample_degseq(exponential_degrees, algorithm = "vl")
 all(degree(exp_vl_graph) == exponential_degrees)
 #> [1] TRUE
 
@@ -205,7 +215,7 @@ is_exponential_degrees_sum_odd <- (sum(exponential_degrees) %% 2 != 0)
 if (is_exponential_degrees_sum_odd) {
   exponential_degrees[1] <- exponential_degrees[1] + 1
 }
-exp_vl_graph <- sample_degseq(exponential_degrees, method = "vl")
+exp_vl_graph <- sample_degseq(exponential_degrees, algorithm = "vl")
 }
 ## Power-law degree distribution
 ## We fix the seed as there's no guarantee
@@ -228,7 +238,7 @@ is_exponential_degrees_sum_odd <- (sum(powerlaw_degrees) %% 2 != 0)
 if (is_exponential_degrees_sum_odd) {
   powerlaw_degrees[1] <- powerlaw_degrees[1] + 1
 }
-powerlaw_vl_graph <- sample_degseq(powerlaw_degrees, method = "vl")
+powerlaw_vl_graph <- sample_degseq(powerlaw_degrees, algorithm = "vl")
 all(degree(powerlaw_vl_graph) == powerlaw_degrees)
 #> [1] TRUE
 
@@ -251,7 +261,7 @@ is_exponential_degrees_sum_odd <- (sum(powerlaw_degrees) %% 2 != 0)
 if (is_exponential_degrees_sum_odd) {
   powerlaw_degrees[1] <- powerlaw_degrees[1] + 1
 }
-powerlaw_vl_graph <- sample_degseq(powerlaw_degrees, method = "vl")
+powerlaw_vl_graph <- sample_degseq(powerlaw_degrees, algorithm = "vl")
 all(degree(powerlaw_vl_graph) == powerlaw_degrees)
 }
 ```

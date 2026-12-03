@@ -7,7 +7,13 @@ queries the adjacent vertices for multiple vertices at once.
 ## Usage
 
 ``` r
-adjacent_vertices(graph, v, ..., mode = c("out", "in", "all", "total"))
+adjacent_vertices(
+  graph,
+  vertices,
+  ...,
+  mode = c("out", "in", "all", "total"),
+  v = deprecated()
+)
 ```
 
 ## Arguments
@@ -16,7 +22,7 @@ adjacent_vertices(graph, v, ..., mode = c("out", "in", "all", "total"))
 
   Input graph.
 
-- v:
+- vertices:
 
   The vertices to query.
 
@@ -28,6 +34,10 @@ adjacent_vertices(graph, v, ..., mode = c("out", "in", "all", "total"))
 
   Whether to query outgoing (‘out’), incoming (‘in’) edges, or both
   types (‘all’). This is ignored for undirected graphs.
+
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 
@@ -60,11 +70,11 @@ Other structural queries:
 g <- make_graph("Zachary")
 adjacent_vertices(g, c(1, 34))
 #> [[1]]
-#> ── <vertex sequence> 16/34 · from 315e528 ──────────────────────────────────────
+#> ── <vertex sequence> 16/34 · from 627e591 ──────────────────────────────────────
 #>  [1]  2  3  4  5  6  7  8  9 11 12 13 14 18 20 22 32
 #> 
 #> [[2]]
-#> ── <vertex sequence> 17/34 · from 315e528 ──────────────────────────────────────
+#> ── <vertex sequence> 17/34 · from 627e591 ──────────────────────────────────────
 #>  [1]  9 10 14 15 16 19 20 21 23 24 27 28 29 30 31 32 33
 #> 
 ```

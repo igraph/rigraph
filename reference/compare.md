@@ -8,7 +8,8 @@ This function assesses the distance between two community structures.
 compare(
   comm1,
   comm2,
-  method = c("vi", "nmi", "split.join", "rand", "adjusted.rand")
+  measure = c("vi", "nmi", "split.join", "rand", "adjusted.rand"),
+  method = deprecated()
 )
 ```
 
@@ -29,7 +30,7 @@ compare(
   membership vector of the second community structure, in the same
   format as for the previous argument.
 
-- method:
+- measure:
 
   Character scalar, the comparison method to use. Possible values: ‘vi’
   is the variation of information (VI) metric of Meila (2003), ‘nmi’ is
@@ -37,6 +38,10 @@ compare(
   (2005), ‘split.join’ is the split-join distance of can Dongen (2000),
   ‘rand’ is the Rand index of Rand (1971), ‘adjusted.rand’ is the
   adjusted Rand index by Hubert and Arabie (1985).
+
+- method:
+
+  **\[deprecated\]** Use `measure` instead.
 
 ## Value
 
@@ -102,7 +107,7 @@ Tamas Nepusz <ntamas@gmail.com>
 g <- make_graph("Zachary")
 sg <- cluster_spinglass(g)
 le <- cluster_leading_eigen(g)
-compare(sg, le, method = "rand")
+compare(sg, le, measure = "rand")
 #> [1] 0.9500891
 compare(membership(sg), membership(le))
 #> [1] 0.2765712

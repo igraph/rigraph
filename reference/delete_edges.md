@@ -68,7 +68,7 @@ Other functions for manipulating graph structure:
 g <- make_ring(10) %>%
   delete_edges(seq(1, 9, by = 2))
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 218bce0 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 0652a2a ──
 #> ℹ undirected
 #> ℹ 10 vertices · 5 edges
 #> 
@@ -81,7 +81,7 @@ g
 g <- make_ring(10) %>%
   delete_edges("10|1")
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── b086cf1 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── b3d8df1 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 9 edges
 #> 
@@ -94,7 +94,7 @@ g
 g <- make_ring(5)
 g <- delete_edges(g, get_edge_ids(g, c(1, 5, 4, 5)))
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── e15f28c ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 6c48342 ──
 #> ℹ undirected
 #> ℹ 5 vertices · 3 edges
 #> 

@@ -24,12 +24,11 @@ set.edge.attribute(graph, name, index = E(graph), value)
 
 - index:
 
-  An optional edge sequence to set the attributes of a subset of edges.
-  The default `NULL` selects all edges.
+  **\[deprecated\]** Use `edges` instead.
 
 - value:
 
-  The new value of the attribute for all (or `index`) edges. If `NULL`,
+  The new value of the attribute for all (or `edges`) edges. If `NULL`,
   the input is returned unchanged.
 
 ## Related documentation in the C library

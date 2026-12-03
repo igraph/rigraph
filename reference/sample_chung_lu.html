@@ -66,19 +66,23 @@ well as some additional variants with useful properties.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_chung_lu</span><span class="op">(</span></span>
-<span>  <span class="va">out.weights</span>,</span>
-<span>  in.weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">out_weights</span>,</span>
+<span>  in_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  loops <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"original"</span>, <span class="st">"maxent"</span>, <span class="st">"nr"</span><span class="op">)</span></span>
+<span>  variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"original"</span>, <span class="st">"maxent"</span>, <span class="st">"nr"</span><span class="op">)</span>,</span>
+<span>  out.weights <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  in.weights <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">chung_lu</span><span class="op">(</span></span>
-<span>  <span class="va">out.weights</span>,</span>
-<span>  in.weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">out_weights</span>,</span>
+<span>  in_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  loops <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"original"</span>, <span class="st">"maxent"</span>, <span class="st">"nr"</span><span class="op">)</span></span>
+<span>  variant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"original"</span>, <span class="st">"maxent"</span>, <span class="st">"nr"</span><span class="op">)</span>,</span>
+<span>  out.weights <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  in.weights <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -86,13 +90,13 @@ well as some additional variants with useful properties.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-out-weights">out.weights<a class="anchor" aria-label="anchor" href="#arg-out-weights"></a></dt>
+<dl><dt id="arg-out-weights">out_weights<a class="anchor" aria-label="anchor" href="#arg-out-weights"></a></dt>
 <dd><p>A vector of non-negative vertex weights (or out-weights).
 In sparse graphs, these will be approximately equal to the expected
 (out-)degrees.</p></dd>
 
 
-<dt id="arg-in-weights">in.weights<a class="anchor" aria-label="anchor" href="#arg-in-weights"></a></dt>
+<dt id="arg-in-weights">in_weights<a class="anchor" aria-label="anchor" href="#arg-in-weights"></a></dt>
 <dd><p>A vector of non-negative in-weights, approximately equal to
 the expected in-degrees in sparse graphs. May be set to <code>NULL</code>, in
 which case undirected graphs are generated.</p></dd>
@@ -125,6 +129,14 @@ formulations are available:</p><dl><dt>“original”</dt>
 
 
 </dl></dd>
+
+
+<dt id="arg-out-weights">out.weights<a class="anchor" aria-label="anchor" href="#arg-out-weights"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>out_weights</code> instead.</p></dd>
+
+
+<dt id="arg-in-weights">in.weights<a class="anchor" aria-label="anchor" href="#arg-in-weights"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>in_weights</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

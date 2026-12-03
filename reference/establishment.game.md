@@ -23,7 +23,7 @@ establishment.game(
 
 - nodes:
 
-  The number of vertices in the graph.
+  **\[deprecated\]** Use `n` instead.
 
 - types:
 
@@ -32,17 +32,6 @@ establishment.game(
 - k:
 
   The number of trials per time step, see details below.
-
-- type.dist:
-
-  The distribution of the vertex types. This is assumed to be stationary
-  in time. The default `NULL` gives a uniform distribution.
-
-- pref.matrix:
-
-  A matrix giving the preferences of the given vertex types. These
-  should be probabilities, i.e. numbers between zero and one. The
-  default `NULL` sets all preferences to one.
 
 - directed:
 

@@ -12,20 +12,33 @@ sequence to be valid.
 ## Usage
 
 ``` r
-is_degseq(out.deg, in.deg = NULL)
+is_degseq(
+  out_deg,
+  in_deg = NULL,
+  out.deg = deprecated(),
+  in.deg = deprecated()
+)
 ```
 
 ## Arguments
 
-- out.deg:
+- out_deg:
 
   Integer vector, the degree sequence for undirected graphs, or the
   out-degree sequence for directed graphs.
 
-- in.deg:
+- in_deg:
 
   `NULL` or an integer vector. For undirected graphs, it should be
   `NULL`. For directed graphs it specifies the in-degrees.
+
+- out.deg:
+
+  **\[deprecated\]** Use `out_deg` instead.
+
+- in.deg:
+
+  **\[deprecated\]** Use `in_deg` instead.
 
 ## Value
 

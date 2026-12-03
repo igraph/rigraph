@@ -9,30 +9,32 @@ neighborhood size and the statistic function.
 
 ``` r
 local_scan(
-  graph.us,
-  graph.them = NULL,
+  graph_us,
+  graph_them = NULL,
   k = 1,
   FUN = NULL,
   weighted = FALSE,
   mode = c("out", "in", "all"),
   neighborhoods = NULL,
   weights = NULL,
-  ...
+  ...,
+  graph.us = deprecated(),
+  graph.them = deprecated()
 )
 ```
 
 ## Arguments
 
-- graph.us, graph:
+- graph_us, graph:
 
   An igraph object, the graph for which the scan statistics will be
   computed
 
-- graph.them:
+- graph_them:
 
   An igraph object on which the ‘them’ statistics is computed, i.e. the
-  neighborhoods calculated from `graph.us` are evaluated on
-  `graph.them`. Default: `NULL`.
+  neighborhoods calculated from `graph_us` are evaluated on
+  `graph_them`. Default: `NULL`.
 
 - k:
 
@@ -67,10 +69,10 @@ local_scan(
   `NULL`, then the function is evaluated on the induced subgraphs
   specified by these neighborhoods.
 
-  In theory this could be useful if the same `graph.us` graph is used
-  for multiple `graph.them` arguments. Then the neighborhoods can be
-  calculated on `graph.us` and used with multiple graphs. In practice,
-  this is currently slower than simply using `graph.them` multiple
+  In theory this could be useful if the same `graph_us` graph is used
+  for multiple `graph_them` arguments. Then the neighborhoods can be
+  calculated on `graph_us` and used with multiple graphs. In practice,
+  this is currently slower than simply using `graph_them` multiple
   times.
 
 - weights:
@@ -83,6 +85,14 @@ local_scan(
 
   Arguments passed to `FUN`, the function that computes the local
   statistics.
+
+- graph.us:
+
+  **\[deprecated\]** Use `graph_us` instead.
+
+- graph.them:
+
+  **\[deprecated\]** Use `graph_them` instead.
 
 ## Value
 
@@ -97,11 +107,11 @@ statistics.
 
 `local_scan()` calculates exact local scan statistics.
 
-If `graph.them` is `NULL`, then `local_scan()` computes the ‘us’ variant
-of the scan statistics. Otherwise, `graph.them` should be an igraph
-object and the ‘them’ variant is computed using `graph.us` to extract
+If `graph_them` is `NULL`, then `local_scan()` computes the ‘us’ variant
+of the scan statistics. Otherwise, `graph_them` should be an igraph
+object and the ‘them’ variant is computed using `graph_us` to extract
 the neighborhood information, and applying `FUN` on these neighborhoods
-in `graph.them`.
+in `graph_them`.
 
 ## Related documentation in the C library
 
@@ -133,22 +143,22 @@ Other scan statistics:
 
 ``` r
 pair <- sample_correlated_gnp_pair(n = 10^3, corr = 0.8, p = 0.1)
-local_0_us <- local_scan(graph.us = pair$graph1, k = 0)
-local_1_us <- local_scan(graph.us = pair$graph1, k = 1)
+local_0_us <- local_scan(graph_us = pair$graph1, k = 0)
+local_1_us <- local_scan(graph_us = pair$graph1, k = 1)
 
 local_0_them <- local_scan(
-  graph.us = pair$graph1,
-  graph.them = pair$graph2, k = 0
+  graph_us = pair$graph1,
+  graph_them = pair$graph2, k = 0
 )
 local_1_them <- local_scan(
-  graph.us = pair$graph1,
-  graph.them = pair$graph2, k = 1
+  graph_us = pair$graph1,
+  graph_them = pair$graph2, k = 1
 )
 
 Neigh_1 <- neighborhood(pair$graph1, order = 1)
 local_1_them_nhood <- local_scan(
-  graph.us = pair$graph1,
-  graph.them = pair$graph2,
+  graph_us = pair$graph1,
+  graph_them = pair$graph2,
   neighborhoods = Neigh_1
 )
 ```

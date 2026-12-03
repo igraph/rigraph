@@ -41,12 +41,6 @@ layout.sugiyama(
 
   Real scalar, the distance between layers.
 
-- maxiter:
-
-  Integer scalar, the maximum number of iterations in the crossing
-  minimization stage. 100 is a reasonable default; if you feel that you
-  have too many edge crossings, increase this.
-
 - weights:
 
   Optional edge weight vector. If `NULL`, then the 'weight' edge

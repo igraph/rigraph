@@ -12,8 +12,8 @@ graph_from_adjacency_matrix(
   mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
   weighted = NULL,
   diag = TRUE,
-  add.colnames = NULL,
-  add.rownames = NA
+  add_colnames = NULL,
+  add_rownames = NA
 )
 
 from_adjacency(
@@ -22,8 +22,8 @@ from_adjacency(
   mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
   weighted = NULL,
   diag = TRUE,
-  add.colnames = NULL,
-  add.rownames = NA
+  add_colnames = NULL,
+  add_rownames = NA
 )
 ```
 
@@ -61,7 +61,7 @@ from_adjacency(
   Logical, whether to include the diagonal of the matrix in the
   calculation. If this is `FALSE` then the diagonal is zerod out first.
 
-- add.colnames:
+- add_colnames:
 
   Character scalar, whether to add the column names as vertex
   attributes. If it is `NULL` (the default) then, if present, column
@@ -69,11 +69,11 @@ from_adjacency(
   they will not be added. If a character constant, then it gives the
   name of the vertex attribute to add.
 
-- add.rownames:
+- add_rownames:
 
   Character scalar, whether to add the row names as vertex attributes.
   Possible values the same as the previous argument. By default row
-  names are not added. If ‘`add.rownames`’ and ‘`add.colnames`’ specify
+  names are not added. If ‘`add_rownames`’ and ‘`add_colnames`’ specify
   the same vertex attribute, then the former is ignored.
 
 ## Value
@@ -302,10 +302,10 @@ colnames(adj_matrix) <- seq_len(ncol(adj_matrix))
 g10 <- graph_from_adjacency_matrix(
   adj_matrix,
   weighted = TRUE,
-  add.rownames = "code"
+  add_rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── 6113b8d ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 785426b ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 57 edges
 #> 

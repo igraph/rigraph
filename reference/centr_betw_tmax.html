@@ -56,7 +56,13 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">centr_betw_tmax</span><span class="op">(</span>graph <span class="op">=</span> <span class="cn">NULL</span>, nodes <span class="op">=</span> <span class="fl">0</span>, <span class="va">...</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">centr_betw_tmax</span><span class="op">(</span></span>
+<span>  graph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  directed <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,10 +71,10 @@
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
 <dd><p>The input graph. It can also be <code>NULL</code> if
-<code>nodes</code> and <code>directed</code> are both given.</p></dd>
+<code>n</code> and <code>directed</code> are both given.</p></dd>
 
 
-<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
 <dd><p>The number of vertices. This is ignored if the graph is
 given.</p></dd>
 
@@ -81,6 +87,10 @@ given.</p></dd>
 <dd><p>Logical, whether to use directed shortest paths
 for calculating betweenness. Ignored if an undirected graph was
 given.</p></dd>
+
+
+<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

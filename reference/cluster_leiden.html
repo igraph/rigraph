@@ -77,7 +77,7 @@ which does not suffer from the resolution-limit (see preprint
 <span>  resolution_parameter <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  beta <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  initial_membership <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_iterations <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  n_iter <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  vertex_weights <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -116,7 +116,8 @@ to fewer larger communities.</p></dd>
 
 
 <dt id="arg-resolution-parameter">resolution_parameter<a class="anchor" aria-label="anchor" href="#arg-resolution-parameter"></a></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#superseded" class="external-link"><img src="figures/lifecycle-superseded.svg" alt="[Superseded]"></a> Use <code>resolution</code> instead.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use
+<code>resolution</code> instead.</p></dd>
 
 
 <dt id="arg-beta">beta<a class="anchor" aria-label="anchor" href="#arg-beta"></a></dt>
@@ -130,7 +131,7 @@ will try to improve this provided membership. If no argument is
 provided, the aglorithm simply starts from the singleton partition.</p></dd>
 
 
-<dt id="arg-n-iterations">n_iterations<a class="anchor" aria-label="anchor" href="#arg-n-iterations"></a></dt>
+<dt id="arg-n-iter">n_iter<a class="anchor" aria-label="anchor" href="#arg-n-iter"></a></dt>
 <dd><p>the number of iterations to iterate the Leiden
 algorithm. Each iteration may improve the partition further.</p></dd>
 

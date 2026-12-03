@@ -8,14 +8,15 @@ vertices in a graph.
 ``` r
 alpha_centrality(
   graph,
-  nodes = NULL,
+  vertices = NULL,
   ...,
   alpha = 1,
   loops = FALSE,
   exo = 1,
   weights = NULL,
   tol = 1e-07,
-  sparse = TRUE
+  sparse = TRUE,
+  nodes = deprecated()
 )
 ```
 
@@ -26,7 +27,7 @@ alpha_centrality(
   The input graph, can be directed or undirected. In undirected graphs,
   edges are treated as if they were reciprocal directed ones.
 
-- nodes:
+- vertices:
 
   Vertex sequence, the vertices for which the alpha centrality values
   are returned. The default `NULL` selects all vertices. (For technical
@@ -81,6 +82,10 @@ alpha_centrality(
 
   Logical, whether to use sparse matrices for the calculation. The
   ‘Matrix’ package is required for sparse matrix support
+
+- nodes:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

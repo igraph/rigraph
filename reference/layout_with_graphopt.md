@@ -10,12 +10,12 @@ layout_with_graphopt(
   graph,
   ...,
   start = NULL,
-  niter = 500,
+  n_iter = 500,
   charge = 0.001,
   mass = 30,
-  spring.length = 0,
-  spring.constant = 1,
-  max.sa.movement = 5
+  spring_length = 0,
+  spring_constant = 1,
+  max_sa_movement = 5
 )
 ```
 
@@ -35,7 +35,7 @@ layout_with_graphopt(
   each vertex. This matrix will be used as starting positions for the
   algorithm. If not given, then a random starting matrix is used.
 
-- niter:
+- n_iter:
 
   Integer scalar, the number of iterations to perform. Should be a
   couple of hundred in general. If you have a large graph then you might
@@ -53,16 +53,16 @@ layout_with_graphopt(
   The mass of the vertices, used for the spring forces. The default is
   30.
 
-- spring.length:
+- spring_length:
 
   The length of the springs, an integer number. The default value is
   zero.
 
-- spring.constant:
+- spring_constant:
 
   The spring constant, the default value is one.
 
-- max.sa.movement:
+- max_sa_movement:
 
   Real constant, it gives the maximum amount of movement allowed in a
   single step along a single axis. The default value is 5.

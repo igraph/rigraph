@@ -6,17 +6,23 @@ summary of graph centralization.
 ## Usage
 
 ``` r
-centr_betw_tmax(graph = NULL, nodes = 0, ..., directed = TRUE)
+centr_betw_tmax(
+  graph = NULL,
+  n = 0,
+  ...,
+  directed = TRUE,
+  nodes = deprecated()
+)
 ```
 
 ## Arguments
 
 - graph:
 
-  The input graph. It can also be `NULL` if `nodes` and `directed` are
-  both given.
+  The input graph. It can also be `NULL` if `n` and `directed` are both
+  given.
 
-- nodes:
+- n:
 
   The number of vertices. This is ignored if the graph is given.
 
@@ -28,6 +34,10 @@ centr_betw_tmax(graph = NULL, nodes = 0, ..., directed = TRUE)
 
   Logical, whether to use directed shortest paths for calculating
   betweenness. Ignored if an undirected graph was given.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 ## Value
 

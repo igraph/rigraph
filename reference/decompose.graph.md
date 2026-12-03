@@ -29,19 +29,6 @@ decompose.graph(
   for weakly connected components or `strong` for strongly connected
   components.
 
-- max.comps:
-
-  The maximum number of components to return. The first `max.comps`
-  components will be returned (which hold at least `min.vertices`
-  vertices, see the next parameter), the others will be ignored. Supply
-  `NA` here if you don't want to limit the number of components.
-
-- min.vertices:
-
-  The minimum number of vertices a component should contain in order to
-  place it in the result list. E.g. supply 2 here to ignore isolate
-  vertices.
-
 ## Related documentation in the C library
 
 [`decompose()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_decompose)

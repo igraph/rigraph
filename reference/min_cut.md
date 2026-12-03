@@ -13,7 +13,7 @@ min_cut(
   target = NULL,
   ...,
   capacity = NULL,
-  value.only = TRUE
+  value_only = TRUE
 )
 ```
 
@@ -40,7 +40,7 @@ min_cut(
   Vector giving the capacity of the edges. If this is `NULL` (the
   default) then the `capacity` edge attribute is used.
 
-- value.only:
+- value_only:
 
   Logical, if `TRUE` only the minimum cut value is returned, if `FALSE`
   the edges in the cut and a the two (or more) partitions are also
@@ -49,7 +49,7 @@ min_cut(
 ## Value
 
 For `min_cut()` a nuieric constant, the value of the minimum cut, except
-if `value.only = FALSE`. In this case a named list with components:
+if `value_only = FALSE`. In this case a named list with components:
 
 - value:
 
@@ -131,16 +131,16 @@ Other flow:
 g <- make_ring(100)
 min_cut(g, capacity = rep(1, vcount(g)))
 #> [1] 2
-min_cut(g, value.only = FALSE, capacity = rep(1, vcount(g)))
+min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #> $value
 #> [1] 2
 #> 
 #> $partition1
-#> ── <vertex sequence> 1/100 · from 3f2b9ee ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from df238c1 ──────────────────────────────────────
 #> [1] 2
 #> 
 #> $partition2
-#> ── <vertex sequence> 99/100 · from 3f2b9ee ─────────────────────────────────────
+#> ── <vertex sequence> 99/100 · from df238c1 ─────────────────────────────────────
 #>  [1]   1   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19  20
 #> [20]  21  22  23  24  25  26  27  28  29  30  31  32  33  34  35  36  37  38  39
 #> [39]  40  41  42  43  44  45  46  47  48  49  50  51  52  53  54  55  56  57  58
@@ -149,26 +149,26 @@ min_cut(g, value.only = FALSE, capacity = rep(1, vcount(g)))
 #> [96]  97  98  99 100
 #> 
 #> $cut
-#> ── <edge sequence> 2/100 · from 3f2b9ee ────────────────────────────────────────
+#> ── <edge sequence> 2/100 · from df238c1 ────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3 
 #> 
 
 g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
 E(g2)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-min_cut(g2, value.only = FALSE)
+min_cut(g2, value_only = FALSE)
 #> $value
 #> [1] 1
 #> 
 #> $partition1
-#> ── <vertex sequence> 1/6 · from 4d497d2 ────────────────────────────────────────
+#> ── <vertex sequence> 1/6 · from 98d2c78 ────────────────────────────────────────
 #> [1] 2
 #> 
 #> $partition2
-#> ── <vertex sequence> 5/6 · from 4d497d2 ────────────────────────────────────────
+#> ── <vertex sequence> 5/6 · from 98d2c78 ────────────────────────────────────────
 #> [1] 1 3 4 5 6
 #> 
 #> $cut
-#> ── <edge sequence> 1/7 · from 4d497d2 ──────────────────────────────────────────
+#> ── <edge sequence> 1/7 · from 98d2c78 ──────────────────────────────────────────
 #> [1] 2 → 3 
 #> 
 ```

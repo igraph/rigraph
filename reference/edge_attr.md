@@ -5,7 +5,7 @@ Query edge attributes of a graph
 ## Usage
 
 ``` r
-edge_attr(graph, name, index = NULL)
+edge_attr(graph, name, edges = NULL, index = deprecated())
 ```
 
 ## Arguments
@@ -19,10 +19,14 @@ edge_attr(graph, name, index = NULL)
   The name of the attribute to query. If missing, then all edge
   attributes are returned in a list.
 
-- index:
+- edges:
 
   An optional edge sequence to query edge attributes for a subset of
   edges. The default `NULL` selects all edges.
+
+- index:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 
@@ -65,7 +69,7 @@ g <- make_ring(10) %>%
   set_edge_attr("weight", value = 1:10) %>%
   set_edge_attr("color", value = "red")
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── e6387d5 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── fa454c2 ──
 #> ℹ undirected · weighted
 #> ℹ 10 vertices · 10 edges
 #> 

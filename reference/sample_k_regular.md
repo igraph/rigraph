@@ -5,12 +5,19 @@ Generate a random graph where each vertex has the same degree.
 ## Usage
 
 ``` r
-sample_k_regular(no.of.nodes, k, ..., directed = FALSE, multiple = FALSE)
+sample_k_regular(
+  n,
+  k,
+  ...,
+  directed = FALSE,
+  multiple = FALSE,
+  no.of.nodes = deprecated()
+)
 ```
 
 ## Arguments
 
-- no.of.nodes:
+- n:
 
   Integer scalar, the number of vertices in the generated graph.
 
@@ -30,6 +37,10 @@ sample_k_regular(no.of.nodes, k, ..., directed = FALSE, multiple = FALSE)
 - multiple:
 
   Logical, whether multiple edges are allowed.
+
+- no.of.nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 ## Value
 
@@ -96,7 +107,7 @@ plot(ring)
 
 
 ## k-regular graphs on 10 vertices, with k=1:9
-k10 <- lapply(1:9, sample_k_regular, no.of.nodes = 10)
+k10 <- lapply(1:9, sample_k_regular, n = 10)
 
 layout(matrix(1:9, nrow = 3, byrow = TRUE))
 sapply(k10, plot, vertex.label = NA)

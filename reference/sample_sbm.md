@@ -5,9 +5,27 @@ Sampling from the stochastic block model of networks
 ## Usage
 
 ``` r
-sample_sbm(n, pref.matrix, block.sizes, ..., directed = FALSE, loops = FALSE)
+sample_sbm(
+  n,
+  pref_matrix,
+  block_sizes,
+  ...,
+  directed = FALSE,
+  loops = FALSE,
+  pref.matrix = deprecated(),
+  block.sizes = deprecated()
+)
 
-sbm(n, pref.matrix, block.sizes, ..., directed = FALSE, loops = FALSE)
+sbm(
+  n,
+  pref_matrix,
+  block_sizes,
+  ...,
+  directed = FALSE,
+  loops = FALSE,
+  pref.matrix = deprecated(),
+  block.sizes = deprecated()
+)
 ```
 
 ## Arguments
@@ -16,14 +34,14 @@ sbm(n, pref.matrix, block.sizes, ..., directed = FALSE, loops = FALSE)
 
   Number of vertices in the graph.
 
-- pref.matrix:
+- pref_matrix:
 
   The matrix giving the Bernoulli rates. This is a \\K\times K\\ matrix,
   where \\K\\ is the number of groups. The probability of creating an
   edge between vertices from groups \\i\\ and \\j\\ is given by element
   \\(i,j)\\. For undirected graphs, this matrix must be symmetric.
 
-- block.sizes:
+- block_sizes:
 
   Numeric vector giving the number of vertices in each group. The sum of
   the vector must match the number of vertices.
@@ -40,6 +58,14 @@ sbm(n, pref.matrix, block.sizes, ..., directed = FALSE, loops = FALSE)
 
   Logical, whether self-loops are allowed in the graph.
 
+- pref.matrix:
+
+  **\[deprecated\]** Use `pref_matrix` instead.
+
+- block.sizes:
+
+  **\[deprecated\]** Use `block_sizes` instead.
+
 ## Value
 
 An igraph graph.
@@ -48,9 +74,9 @@ An igraph graph.
 
 This function samples graphs from a stochastic block model by (doing the
 equivalent of) Bernoulli trials for each potential edge with the
-probabilities given by the Bernoulli rate matrix, `pref.matrix`. The
+probabilities given by the Bernoulli rate matrix, `pref_matrix`. The
 order of the vertices in the generated graph corresponds to the
-`block.sizes` argument.
+`block_sizes` argument.
 
 ## Related documentation in the C library
 
@@ -101,9 +127,9 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ## Two groups with not only few connection between groups
 pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
-g <- sample_sbm(1000, pref.matrix = pm, block.sizes = c(300, 700))
+g <- sample_sbm(1000, pref_matrix = pm, block_sizes = c(300, 700))
 g
-#> ── <igraph> Stochastic block model ────────────────────────────────── d75968d ──
+#> ── <igraph> Stochastic block model ────────────────────────────────── 4245ec5 ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 16827 edges
 #> 

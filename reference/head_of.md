@@ -8,7 +8,7 @@ other end(s) of the edge(s).
 ## Usage
 
 ``` r
-head_of(graph, es)
+head_of(graph, edges, es = deprecated())
 ```
 
 ## Arguments
@@ -17,9 +17,13 @@ head_of(graph, es)
 
   The input graph.
 
-- es:
+- edges:
 
   The edges to query.
+
+- es:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 

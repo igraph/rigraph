@@ -5,7 +5,7 @@ Place several graphs on the same layout
 ## Usage
 
 ``` r
-merge_coords(graphs, layouts, ..., method = "dla")
+merge_coords(graphs, layouts, ..., algorithm = "dla")
 
 layout_components(graph, layout = NULL, ...)
 ```
@@ -26,7 +26,7 @@ layout_components(graph, layout = NULL, ...)
   `layout` layout function. For `merge_coords()`, these dots must be
   empty.
 
-- method:
+- algorithm:
 
   Character constant giving the method to use. Right now only `dla` is
   implemented.
@@ -49,7 +49,7 @@ vertices in the graphs.
 
 `merge_coords()` takes a list of graphs and a list of coordinates and
 places the graphs in a common layout. The method to use is chosen via
-the `method` parameter, although right now only the `dla` method is
+the `algorithm` parameter, although right now only the `dla` method is
 implemented.
 
 The `dla` method covers the graph with circles. Then it sorts the graphs

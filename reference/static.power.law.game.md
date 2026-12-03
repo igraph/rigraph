@@ -24,25 +24,19 @@ static.power.law.game(
 
 - no.of.nodes:
 
-  The number of vertices in the generated graph.
+  **\[deprecated\]** Use `n` instead.
 
 - no.of.edges:
 
-  The number of edges in the generated graph.
+  **\[deprecated\]** Use `n_edges` instead.
 
 - exponent.out:
 
-  Numeric scalar, the power law exponent of the degree distribution. For
-  directed graphs, this specifies the exponent of the out-degree
-  distribution. It must be greater than or equal to 2. If you pass `Inf`
-  here, you will get back an Erdős-Rényi random network.
+  **\[deprecated\]** Use `exponent_out` instead.
 
 - exponent.in:
 
-  Numeric scalar. If negative, the generated graph will be undirected.
-  If greater than or equal to 2, this argument specifies the exponent of
-  the in-degree distribution. If non-negative but less than 2, an error
-  will be generated.
+  **\[deprecated\]** Use `exponent_in` instead.
 
 - loops:
 
@@ -51,11 +45,6 @@ static.power.law.game(
 - multiple:
 
   Logical, whether to allow multiple edges in the graph.
-
-- finite.size.correction:
-
-  Logical, whether to use the proposed finite size correction of Cho et
-  al., see references below.
 
 ## Related documentation in the C library
 

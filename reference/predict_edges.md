@@ -16,8 +16,8 @@ predict_edges(
   hrg = NULL,
   ...,
   start = FALSE,
-  num.samples = 10000,
-  num.bins = 25
+  n_samples = 10000,
+  n_bins = 25
 )
 ```
 
@@ -43,12 +43,12 @@ predict_edges(
   Logical, whether to start the fitting/sampling from the supplied
   `igraphHRG` object, or from a random starting point.
 
-- num.samples:
+- n_samples:
 
   Number of samples to use for consensus generation or missing edge
   prediction.
 
-- num.bins:
+- n_bins:
 
   Number of bins for the edge probabilities. Give a higher number for a
   more accurate prediction.

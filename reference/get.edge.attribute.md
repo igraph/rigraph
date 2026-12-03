@@ -25,8 +25,7 @@ get.edge.attribute(graph, name, index = E(graph))
 
 - index:
 
-  An optional edge sequence to query edge attributes for a subset of
-  edges. The default `NULL` selects all edges.
+  **\[deprecated\]** Use `edges` instead.
 
 ## Related documentation in the C library
 

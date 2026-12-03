@@ -34,22 +34,16 @@ exportPajek(blocks, graph, file, project.file = TRUE)
 
   Defines the file (or connection) the Pajek file is written to.
 
-  If the `project.file` argument is `TRUE`, then it can be a filename
+  If the `project_file` argument is `TRUE`, then it can be a filename
   (with extension), a file object, or in general any king of connection
   object. The file/connection will be opened if it wasn't already.
 
-  If the `project.file` argument is `FALSE`, then several files are
+  If the `project_file` argument is `FALSE`, then several files are
   created and `file` must be a character scalar containing the base name
   of the files, without extension. (But it can contain the path to the
   files.)
 
   See also details below.
-
-- project.file:
-
-  Logical, whether to create a single Pajek project file containing all
-  the data, or to create separated files for each item. See details
-  below.
 
 ## Related documentation in the C library
 

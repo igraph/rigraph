@@ -13,7 +13,7 @@ component_wise(merge_method = "dla")
 
 - merge_method:
 
-  Merging algorithm, the `method` argument of
+  Merging algorithm, the `algorithm` argument of
   [`merge_coords()`](https://r.igraph.org/reference/merge_coords.md).
 
 ## Related documentation in the C library

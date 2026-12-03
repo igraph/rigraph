@@ -22,11 +22,6 @@ get.stochastic(
 
   The input graph. Must be of class `igraph`.
 
-- column.wise:
-
-  If `FALSE`, then the rows of the stochastic matrix sum up to one;
-  otherwise it is the columns.
-
 - sparse:
 
   Logical, whether to return a sparse matrix. The `Matrix` package is

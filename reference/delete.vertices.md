@@ -20,7 +20,7 @@ delete.vertices(graph, v)
 
 - v:
 
-  The vertices to remove, a vertex sequence.
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Related documentation in the C library
 

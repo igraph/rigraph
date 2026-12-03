@@ -55,18 +55,6 @@ graph.incidence(
   then a weighted graph is created and the name of the edge attribute
   will be ‘`weight`’.
 
-- add.names:
-
-  A character constant, `NA` or `NULL`.
-  [`graph_from_biadjacency_matrix()`](https://r.igraph.org/reference/graph_from_biadjacency_matrix.md)
-  can add the row and column names of the incidence matrix as vertex
-  attributes. If this argument is `NULL` (the default) and the bipartite
-  adjacency matrix has both row and column names, then these are added
-  as the ‘`name`’ vertex attribute. If you want a different vertex
-  attribute for this, then give the name of the attributes as a
-  character string. If this argument is `NA`, then no vertex attributes
-  (other than type) will be added.
-
 ## Related documentation in the C library
 
 [`biadjacency()`](https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_biadjacency),

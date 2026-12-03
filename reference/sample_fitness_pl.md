@@ -7,35 +7,39 @@ power-law degree distributions.
 
 ``` r
 sample_fitness_pl(
-  no.of.nodes,
-  no.of.edges,
-  exponent.out,
-  exponent.in = -1,
+  n,
+  n_edges,
+  exponent_out,
+  exponent_in = -1,
   ...,
   loops = FALSE,
   multiple = FALSE,
-  finite.size.correction = TRUE
+  finite_size_correction = TRUE,
+  no.of.nodes = deprecated(),
+  no.of.edges = deprecated(),
+  exponent.out = deprecated(),
+  exponent.in = deprecated()
 )
 ```
 
 ## Arguments
 
-- no.of.nodes:
+- n:
 
   The number of vertices in the generated graph.
 
-- no.of.edges:
+- n_edges:
 
   The number of edges in the generated graph.
 
-- exponent.out:
+- exponent_out:
 
   Numeric scalar, the power law exponent of the degree distribution. For
   directed graphs, this specifies the exponent of the out-degree
   distribution. It must be greater than or equal to 2. If you pass `Inf`
   here, you will get back an Erdős-Rényi random network.
 
-- exponent.in:
+- exponent_in:
 
   Numeric scalar. If negative, the generated graph will be undirected.
   If greater than or equal to 2, this argument specifies the exponent of
@@ -54,10 +58,26 @@ sample_fitness_pl(
 
   Logical, whether to allow multiple edges in the graph.
 
-- finite.size.correction:
+- finite_size_correction:
 
   Logical, whether to use the proposed finite size correction of Cho et
   al., see references below.
+
+- no.of.nodes:
+
+  **\[deprecated\]** Use `n` instead.
+
+- no.of.edges:
+
+  **\[deprecated\]** Use `n_edges` instead.
+
+- exponent.out:
+
+  **\[deprecated\]** Use `exponent_out` instead.
+
+- exponent.in:
+
+  **\[deprecated\]** Use `exponent_in` instead.
 
 ## Value
 

@@ -10,38 +10,42 @@ and the probability that an old vertex is cited depends on its in-degree
 ``` r
 sample_pa_age(
   n,
-  pa.exp,
-  aging.exp,
+  pa_exp,
+  aging_exp,
   m = NULL,
   ...,
-  aging.bin = 300,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
+  aging_bin = 300,
+  out_dist = NULL,
+  out_seq = NULL,
+  out_pref = FALSE,
   directed = TRUE,
-  zero.deg.appeal = 1,
-  zero.age.appeal = 0,
-  deg.coef = 1,
-  age.coef = 1,
-  time.window = NULL
+  zero_deg_appeal = 1,
+  zero_age_appeal = 0,
+  deg_coef = 1,
+  age_coef = 1,
+  time_window = NULL,
+  pa.exp = deprecated(),
+  aging.exp = deprecated()
 )
 
 pa_age(
   n,
-  pa.exp,
-  aging.exp,
+  pa_exp,
+  aging_exp,
   m = NULL,
   ...,
-  aging.bin = 300,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
+  aging_bin = 300,
+  out_dist = NULL,
+  out_seq = NULL,
+  out_pref = FALSE,
   directed = TRUE,
-  zero.deg.appeal = 1,
-  zero.age.appeal = 0,
-  deg.coef = 1,
-  age.coef = 1,
-  time.window = NULL
+  zero_deg_appeal = 1,
+  zero_age_appeal = 0,
+  deg_coef = 1,
+  age_coef = 1,
+  time_window = NULL,
+  pa.exp = deprecated(),
+  aging.exp = deprecated()
 )
 ```
 
@@ -51,11 +55,11 @@ pa_age(
 
   The number of vertices in the graph.
 
-- pa.exp:
+- pa_exp:
 
   The preferential attachment exponent, see the details below.
 
-- aging.exp:
+- aging_exp:
 
   The exponent of the aging, usually a non-positive number, see details
   below.
@@ -63,29 +67,29 @@ pa_age(
 - m:
 
   The number of edges each new vertex creates (except the very first
-  vertex). This argument is used only if both the `out.dist` and
-  `out.seq` arguments are NULL.
+  vertex). This argument is used only if both the `out_dist` and
+  `out_seq` arguments are NULL.
 
 - ...:
 
   These dots are for future extensions and must be empty.
 
-- aging.bin:
+- aging_bin:
 
   The number of bins to use for measuring the age of vertices, see
   details below.
 
-- out.dist:
+- out_dist:
 
   The discrete distribution to generate the number of edges to add in
-  each time step if `out.seq` is NULL. See details below.
+  each time step if `out_seq` is NULL. See details below.
 
-- out.seq:
+- out_seq:
 
   The number of edges to add in each time step, a vector containing as
   many elements as the number of vertices. See details below.
 
-- out.pref:
+- out_pref:
 
   Logical, whether to include edges not initiated by the vertex as a
   basis of preferential attachment. See details below.
@@ -94,31 +98,39 @@ pa_age(
 
   Logical, whether to generate a directed graph. See details below.
 
-- zero.deg.appeal:
+- zero_deg_appeal:
 
   The degree-dependent part of the ‘attractiveness’ of the vertices with
   no adjacent edges. See also details below.
 
-- zero.age.appeal:
+- zero_age_appeal:
 
   The age-dependent part of the ‘attrativeness’ of the vertices with age
   zero. It is usually zero, see details below.
 
-- deg.coef:
+- deg_coef:
 
   The coefficient of the degree-dependent ‘attractiveness’. See details
   below.
 
-- age.coef:
+- age_coef:
 
   The coefficient of the age-dependent part of the ‘attractiveness’. See
   details below.
 
-- time.window:
+- time_window:
 
   Integer constant, if NULL only adjacent added in the last
   `time.windows` time steps are counted as a basis of the preferential
   attachment. See also details below.
+
+- pa.exp:
+
+  **\[deprecated\]** Use `pa_exp` instead.
+
+- aging.exp:
+
+  **\[deprecated\]** Use `aging_exp` instead.
 
 ## Value
 
@@ -137,25 +149,25 @@ l_i^\beta+b)\$\$.
 Here \\k_i\\ is the in-degree of vertex \\i\\ in the current time step
 and \\l_i\\ is the age of vertex \\i\\. The age is simply defined as the
 number of time steps passed since the vertex is added, with the
-extension that vertex age is divided to be in `aging.bin` bins.
+extension that vertex age is divided to be in `aging_bin` bins.
 
 \\c\\, \\\alpha\\, \\a\\, \\d\\, \\\beta\\ and \\b\\ are parameters and
-they can be set via the following arguments: `pa.exp` (\\\alpha\\,
-mandatory argument), `aging.exp` (\\\beta\\, mandatory argument),
-`zero.deg.appeal` (\\a\\, optional, the default value is 1),
-`zero.age.appeal` (\\b\\, optional, the default is 0), `deg.coef`
-(\\c\\, optional, the default is 1), and `age.coef` (\\d\\, optional,
+they can be set via the following arguments: `pa_exp` (\\\alpha\\,
+mandatory argument), `aging_exp` (\\\beta\\, mandatory argument),
+`zero_deg_appeal` (\\a\\, optional, the default value is 1),
+`zero_age_appeal` (\\b\\, optional, the default is 0), `deg_coef`
+(\\c\\, optional, the default is 1), and `age_coef` (\\d\\, optional,
 the default is 1).
 
 The number of edges initiated in each time step is governed by the `m`,
-`out.seq` and `out.pref` parameters. If `out.seq` is given then it is
+`out_seq` and `out_pref` parameters. If `out_seq` is given then it is
 interpreted as a vector giving the number of edges to be added in each
 time step. It should be of length `n` (the number of vertices), and its
-first element will be ignored. If `out.seq` is not given (or NULL) and
-`out.dist` is given then it will be used as a discrete probability
+first element will be ignored. If `out_seq` is not given (or NULL) and
+`out_dist` is given then it will be used as a discrete probability
 distribution to generate the number of edges. Its first element gives
 the probability that zero edges are added at a time step, the second
-element is the probability that one edge is added, etc. (`out.seq`
+element is the probability that one edge is added, etc. (`out_seq`
 should contain non-negative numbers, but if they don't sum up to 1, they
 will be normalized to sum up to 1. This behavior is similar to the
 `prob` argument of the `sample` command.)
@@ -163,10 +175,10 @@ will be normalized to sum up to 1. This behavior is similar to the
 By default a directed graph is generated, but it `directed` is set to
 `FALSE` then an undirected is created. Even if an undirected graph is
 generated \\k_i\\ denotes only the adjacent edges not initiated by the
-vertex itself except if `out.pref` is set to `TRUE`.
+vertex itself except if `out_pref` is set to `TRUE`.
 
-If the `time.window` argument is given (and not NULL) then \\k_i\\ means
-only the adjacent edges added in the previous `time.window` time steps.
+If the `time_window` argument is given (and not NULL) then \\k_i\\ means
+only the adjacent edges added in the previous `time_window` time steps.
 
 This function might generate graphs with multiple edges.
 
@@ -214,9 +226,9 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 # The maximum degree for graph with different aging exponents
-g1 <- sample_pa_age(10000, pa.exp = 1, aging.exp = 0, aging.bin = 1000)
-g2 <- sample_pa_age(10000, pa.exp = 1, aging.exp = -1, aging.bin = 1000)
-g3 <- sample_pa_age(10000, pa.exp = 1, aging.exp = -3, aging.bin = 1000)
+g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
+g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
+g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
 max(degree(g1))
 #> [1] 193
 max(degree(g2))

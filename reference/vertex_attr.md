@@ -5,7 +5,7 @@ Query vertex attributes of a graph
 ## Usage
 
 ``` r
-vertex_attr(graph, name, index = NULL)
+vertex_attr(graph, name, vertices = NULL, index = deprecated())
 ```
 
 ## Arguments
@@ -19,10 +19,14 @@ vertex_attr(graph, name, index = NULL)
   Name of the attribute to query. If missing, then all vertex attributes
   are returned in a list.
 
-- index:
+- vertices:
 
   An optional vertex sequence to query the attribute only for these
   vertices. The default `NULL` selects all vertices.
+
+- index:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

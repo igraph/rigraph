@@ -7,7 +7,13 @@ queries multiple vertices at once.
 ## Usage
 
 ``` r
-incident_edges(graph, v, ..., mode = c("out", "in", "all", "total"))
+incident_edges(
+  graph,
+  vertices,
+  ...,
+  mode = c("out", "in", "all", "total"),
+  v = deprecated()
+)
 ```
 
 ## Arguments
@@ -16,7 +22,7 @@ incident_edges(graph, v, ..., mode = c("out", "in", "all", "total"))
 
   Input graph.
 
-- v:
+- vertices:
 
   The vertices to query
 
@@ -28,6 +34,10 @@ incident_edges(graph, v, ..., mode = c("out", "in", "all", "total"))
 
   Whether to query outgoing (‘out’), incoming (‘in’) edges, or both
   types (‘all’). This is ignored for undirected graphs.
+
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 
@@ -63,12 +73,12 @@ Other structural queries:
 g <- make_graph("Zachary")
 incident_edges(g, c(1, 34))
 #> [[1]]
-#> ── <edge sequence> 16/78 · from cb68f15 ────────────────────────────────────────
+#> ── <edge sequence> 16/78 · from 753cb5e ────────────────────────────────────────
 #>  [1] 1 ─ 2   1 ─ 3   1 ─ 4   1 ─ 5   1 ─ 6   1 ─ 7   1 ─ 8   1 ─ 9   1 ─ 11 
 #> [10] 1 ─ 12  1 ─ 13  1 ─ 14  1 ─ 18  1 ─ 20  1 ─ 22  1 ─ 32 
 #> 
 #> [[2]]
-#> ── <edge sequence> 17/78 · from cb68f15 ────────────────────────────────────────
+#> ── <edge sequence> 17/78 · from 753cb5e ────────────────────────────────────────
 #>  [1] 9 ─ 34   10 ─ 34  14 ─ 34  15 ─ 34  16 ─ 34  19 ─ 34  20 ─ 34  21 ─ 34 
 #>  [9] 23 ─ 34  24 ─ 34  27 ─ 34  28 ─ 34  29 ─ 34  30 ─ 34  31 ─ 34  32 ─ 34 
 #> [17] 33 ─ 34 

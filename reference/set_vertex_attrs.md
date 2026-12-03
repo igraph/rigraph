@@ -5,7 +5,7 @@ Set multiple vertex attributes
 ## Usage
 
 ``` r
-set_vertex_attrs(graph, ..., index = NULL)
+set_vertex_attrs(graph, ..., vertices = NULL, index = deprecated())
 ```
 
 ## Arguments
@@ -19,10 +19,14 @@ set_vertex_attrs(graph, ..., index = NULL)
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
   Named arguments, where the names are the attributes
 
-- index:
+- vertices:
 
   An optional vertex sequence to set the attributes of a subset of
   vertices. The default `NULL` selects all vertices.
+
+- index:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 
@@ -59,7 +63,7 @@ Vertex, edge and graph attributes:
 ``` r
 g <- make_ring(10)
 set_vertex_attrs(g, color = "blue", size = 10, name = LETTERS[1:10])
-#> ── <igraph> Ring graph ────────────────────────────────────────────── d7d72c4 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── db39868 ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -72,7 +76,7 @@ set_vertex_attrs(g, color = "blue", size = 10, name = LETTERS[1:10])
 # use splicing if suplying a list
 x <- list(color = "red", name = LETTERS[1:10])
 set_vertex_attrs(g, !!!x)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── d7d72c4 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── db39868 ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -82,15 +86,15 @@ set_vertex_attrs(g, !!!x)
 #> 
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  D ─ E  E ─ F  F ─ G  G ─ H  H ─ I  I ─ J  A ─ J 
-# to set an attribute named "index" use `:=`
-set_vertex_attrs(g, color = "blue", index := 10, name = LETTERS[1:10])
-#> ── <igraph> Ring graph ────────────────────────────────────────────── d7d72c4 ──
+# to set an attribute named "vertices" use `:=`
+set_vertex_attrs(g, color = "blue", vertices := 10, name = LETTERS[1:10])
+#> ── <igraph> Ring graph ────────────────────────────────────────────── db39868 ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, mutual <lgl>, circular <lgl>
-#> → vertex: color <chr>, index <dbl>, name <chr>
+#> → vertex: color <chr>, vertices <dbl>, name <chr>
 #> 
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  D ─ E  E ─ F  F ─ G  G ─ H  H ─ I  I ─ J  A ─ J 

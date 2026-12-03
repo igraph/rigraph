@@ -10,12 +10,19 @@ subgraph(graph, vids)
 
 induced_subgraph(
   graph,
-  vids,
+  vertices,
   ...,
-  impl = c("auto", "copy_and_delete", "create_from_scratch")
+  algorithm = c("auto", "copy_and_delete", "create_from_scratch"),
+  vids = deprecated()
 )
 
-subgraph_from_edges(graph, eids, ..., delete.vertices = TRUE)
+subgraph_from_edges(
+  graph,
+  edges,
+  ...,
+  delete_vertices = TRUE,
+  eids = deprecated()
+)
 ```
 
 ## Arguments
@@ -26,6 +33,10 @@ subgraph_from_edges(graph, eids, ..., delete.vertices = TRUE)
 
 - vids:
 
+  **\[deprecated\]** Use `vertices` instead.
+
+- vertices:
+
   Numeric vector, the vertices of the original graph which will form the
   subgraph.
 
@@ -33,7 +44,7 @@ subgraph_from_edges(graph, eids, ..., delete.vertices = TRUE)
 
   These dots are for future extensions and must be empty.
 
-- impl:
+- algorithm:
 
   Character scalar, to choose between two implementation of the subgraph
   calculation. ‘`copy_and_delete`’ copies the graph first, and then
@@ -43,14 +54,18 @@ subgraph_from_edges(graph, eids, ..., delete.vertices = TRUE)
   ‘`auto`’ chooses between the two implementations automatically, using
   heuristics based on the size of the original and the result graph.
 
-- eids:
+- edges:
 
   The edge IDs of the edges that will be kept in the result graph.
 
-- delete.vertices:
+- delete_vertices:
 
   Logical, whether to remove vertices that do not have any adjacent
-  edges in `eids`.
+  edges in `edges`.
+
+- eids:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 
@@ -67,9 +82,9 @@ function one can specify the vertices and edges to keep. This function
 will be renamed to `subgraph()` in the next major version of igraph.
 
 The `subgraph()` function currently does the same as
-`induced_subgraph()` (assuming ‘`auto`’ as the `impl` argument), but
-this behaviour is deprecated. In the next major version, `subgraph()`
-will overtake the functionality of `subgraph_from_edges()`.
+`induced_subgraph()` (assuming ‘`auto`’ as the `algorithm` argument),
+but this behaviour is deprecated. In the next major version,
+`subgraph()` will overtake the functionality of `subgraph_from_edges()`.
 
 ## Related documentation in the C library
 

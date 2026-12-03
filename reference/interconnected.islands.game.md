@@ -16,19 +16,19 @@ interconnected.islands.game(islands.n, islands.size, islands.pin, n.inter)
 
 - islands.n:
 
-  The number of islands in the graph.
+  **\[deprecated\]** Use `n_islands` instead.
 
 - islands.size:
 
-  The size of islands in the graph.
+  **\[deprecated\]** Use `islands_size` instead.
 
 - islands.pin:
 
-  The probability to create each possible edge into each island.
+  **\[deprecated\]** Use `islands_pin` instead.
 
 - n.inter:
 
-  The number of edges to create between two islands.
+  **\[deprecated\]** Use `n_inter` instead.
 
 ## Related documentation in the C library
 

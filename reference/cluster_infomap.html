@@ -65,9 +65,9 @@ be taken into account.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cluster_infomap</span><span class="op">(</span></span>
 <span>  <span class="va">graph</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  e.weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  v.weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  nb.trials <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vertex_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_trials <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  modularity <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -84,7 +84,7 @@ be taken into account.</p>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-e-weights">e.weights<a class="anchor" aria-label="anchor" href="#arg-e-weights"></a></dt>
+<dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>Numeric vector of edge weights.
 The length must match the number of edges in the graph.  By default (<code>NULL</code>) the
 ‘<code>weight</code>’ edge attribute is used as weights. If it is not
@@ -92,7 +92,7 @@ present, then all edges are considered to have the same weight.
 Larger edge weights correspond to stronger connections.</p></dd>
 
 
-<dt id="arg-v-weights">v.weights<a class="anchor" aria-label="anchor" href="#arg-v-weights"></a></dt>
+<dt id="arg-vertex-weights">vertex_weights<a class="anchor" aria-label="anchor" href="#arg-vertex-weights"></a></dt>
 <dd><p>Numeric vector of vertex
 weights. The length must match the number of vertices in the graph.  By
 default (<code>NULL</code>) the ‘<code>weight</code>’ vertex attribute is used as weights. If
@@ -101,7 +101,7 @@ A larger vertex weight means a larger probability that the random surfer
 jumps to that vertex.</p></dd>
 
 
-<dt id="arg-nb-trials">nb.trials<a class="anchor" aria-label="anchor" href="#arg-nb-trials"></a></dt>
+<dt id="arg-n-trials">n_trials<a class="anchor" aria-label="anchor" href="#arg-n-trials"></a></dt>
 <dd><p>The number of attempts to partition the network (can be any
 integer value equal or larger than 1).</p></dd>
 

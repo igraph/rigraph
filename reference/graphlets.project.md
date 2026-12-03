@@ -35,15 +35,6 @@ graphlets.project(
 
   A list of vertex IDs, the graphlet basis to use for the projection.
 
-- niter:
-
-  Integer scalar, the number of iterations to perform.
-
-- Mu:
-
-  Starting weights for the projection. The default `NULL` uses a weight
-  of one for each clique.
-
 ## Related documentation in the C library
 
 [`graphlets_project()`](https://igraph.org/c/html/0.10.17/igraph-Graphlets.html#igraph_graphlets_project),

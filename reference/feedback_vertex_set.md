@@ -9,7 +9,7 @@ is an NP-complete problem, both on directed and undirected graphs.
 ## Usage
 
 ``` r
-feedback_vertex_set(graph, ..., weights = NULL, algo = c("exact_ip"))
+feedback_vertex_set(graph, ..., weights = NULL, algorithm = c("exact_ip"))
 ```
 
 ## Arguments
@@ -29,7 +29,7 @@ feedback_vertex_set(graph, ..., weights = NULL, algo = c("exact_ip"))
   used automatically. The goal of the feedback vertex set problem is to
   find a feedback vertex set with the smallest total weight.
 
-- algo:
+- algorithm:
 
   Specifies the algorithm to use. Currently, “`exact_ip`”, which solves
   the feedback vertex set problem with an exact integer programming
@@ -89,6 +89,6 @@ Graph cycles:
 
 g <- make_lattice(c(3,3))
 feedback_vertex_set(g)
-#> ── <vertex sequence> 2/9 · from 666ded3 ────────────────────────────────────────
+#> ── <vertex sequence> 2/9 · from beadffd ────────────────────────────────────────
 #> [1] 2 8
 ```

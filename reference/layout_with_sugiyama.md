@@ -12,7 +12,7 @@ layout_with_sugiyama(
   layers = NULL,
   hgap = 1,
   vgap = 1,
-  maxiter = 100,
+  max_iter = 100,
   weights = NULL,
   attributes = c("default", "all", "none")
 )
@@ -43,7 +43,7 @@ layout_with_sugiyama(
 
   Real scalar, the distance between layers.
 
-- maxiter:
+- max_iter:
 
   Integer scalar, the maximum number of iterations in the crossing
   minimization stage. 100 is a reasonable default; if you feel that you

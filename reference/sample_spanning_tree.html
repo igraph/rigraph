@@ -59,7 +59,7 @@ randomly and uniformly, using loop-erased random walks.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_spanning_tree</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, vid <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sample_spanning_tree</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, vertex <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -75,7 +75,7 @@ the graph is directed.</p></dd>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-vid">vid<a class="anchor" aria-label="anchor" href="#arg-vid"></a></dt>
+<dt id="arg-vertex">vertex<a class="anchor" aria-label="anchor" href="#arg-vertex"></a></dt>
 <dd><p>When the graph is disconnected, this argument specifies how to
 handle the situation. When the argument is zero (the default), the sampling
 will be performed component-wise, and the result will be a spanning forest.

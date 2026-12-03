@@ -6,26 +6,51 @@ and connect them with the specified number of edges.
 ## Usage
 
 ``` r
-sample_islands(islands.n, islands.size, islands.pin, n.inter)
+sample_islands(
+  n_islands,
+  islands_size,
+  islands_pin,
+  n_inter,
+  islands.n = deprecated(),
+  islands.size = deprecated(),
+  islands.pin = deprecated(),
+  n.inter = deprecated()
+)
 ```
 
 ## Arguments
 
-- islands.n:
+- n_islands:
 
   The number of islands in the graph.
 
-- islands.size:
+- islands_size:
 
   The size of islands in the graph.
 
-- islands.pin:
+- islands_pin:
 
   The probability to create each possible edge into each island.
 
-- n.inter:
+- n_inter:
 
   The number of edges to create between two islands.
+
+- islands.n:
+
+  **\[deprecated\]** Use `n_islands` instead.
+
+- islands.size:
+
+  **\[deprecated\]** Use `islands_size` instead.
+
+- islands.pin:
+
+  **\[deprecated\]** Use `islands_pin` instead.
+
+- n.inter:
+
+  **\[deprecated\]** Use `n_inter` instead.
 
 ## Value
 

@@ -112,7 +112,7 @@ Some vertex/edge/graph attributes are treated specially. One of them is
 the ‘name’ attribute. This is used for printing the graph instead of the
 numerical IDs, if it exists. Vertex names can also be used to specify a
 vector or set of vertices, in all igraph functions. E.g.
-[`degree()`](https://r.igraph.org/reference/degree.md) has a `v`
+[`degree()`](https://r.igraph.org/reference/degree.md) has a `vertices`
 argument that gives the vertices for which the degree is calculated.
 This argument can be given as a character vector of vertex names.
 

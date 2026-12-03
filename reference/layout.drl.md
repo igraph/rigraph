@@ -25,15 +25,10 @@ layout.drl(
 
   The input graph, in can be directed or undirected.
 
-- use.seed:
-
-  Logical, whether to use the coordinates given in the `seed` argument
-  as a starting point.
-
 - seed:
 
   A matrix with two columns, the starting coordinates for the vertices
-  is `use.seed` is `TRUE`. It is ignored otherwise. The default `NULL`
+  is `use_seed` is `TRUE`. It is ignored otherwise. The default `NULL`
   draws uniformly random starting coordinates.
 
 - options:

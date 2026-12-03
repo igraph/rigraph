@@ -60,11 +60,15 @@
 <span>  <span class="va">x</span>,</span>
 <span>  xmin <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  start <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  force.continuous <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  implementation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plfit"</span>, <span class="st">"R.mle"</span><span class="op">)</span>,</span>
-<span>  p.value <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  p.precision <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  force_continuous <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plfit"</span>, <span class="st">"R.mle"</span><span class="op">)</span>,</span>
+<span>  p_value <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  p_precision <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  force.continuous <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  p.value <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  p.precision <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  implementation <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -93,7 +97,7 @@ minimizing function, for the ‘<code>R.mle</code>’ implementation. Usually
 it is safe to leave this untouched.</p></dd>
 
 
-<dt id="arg-force-continuous">force.continuous<a class="anchor" aria-label="anchor" href="#arg-force-continuous"></a></dt>
+<dt id="arg-force-continuous">force_continuous<a class="anchor" aria-label="anchor" href="#arg-force-continuous"></a></dt>
 <dd><p>Logical. Whether to force a continuous
 distribution for the ‘<code>plfit</code>’ implementation, even if the
 sample vector contains integer values only (by chance). If this argument is
@@ -101,17 +105,17 @@ false, igraph will assume a continuous distribution if at least one sample
 is non-integer and assume a discrete distribution otherwise.</p></dd>
 
 
-<dt id="arg-implementation">implementation<a class="anchor" aria-label="anchor" href="#arg-implementation"></a></dt>
+<dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>Character scalar. Which implementation to use. See
 details below.</p></dd>
 
 
-<dt id="arg-p-value">p.value<a class="anchor" aria-label="anchor" href="#arg-p-value"></a></dt>
+<dt id="arg-p-value">p_value<a class="anchor" aria-label="anchor" href="#arg-p-value"></a></dt>
 <dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a></p>
-<p>Set to <code>TRUE</code> to compute the p-value with <code>implementation = "plfit"</code>.</p></dd>
+<p>Set to <code>TRUE</code> to compute the p-value with <code>algorithm = "plfit"</code>.</p></dd>
 
 
-<dt id="arg-p-precision">p.precision<a class="anchor" aria-label="anchor" href="#arg-p-precision"></a></dt>
+<dt id="arg-p-precision">p_precision<a class="anchor" aria-label="anchor" href="#arg-p-precision"></a></dt>
 <dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a></p>
 <p>The desired precision of the p-value calculation. The
 precision ultimately depends on the number of resampling attempts. The
@@ -126,14 +130,30 @@ optimizing function, <code><a href="https://rdrr.io/r/stats4/mle.html" class="ex
 implementation is chosen. It is ignored by the ‘<code>plfit</code>’
 implementation.</p></dd>
 
+
+<dt id="arg-force-continuous">force.continuous<a class="anchor" aria-label="anchor" href="#arg-force-continuous"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>force_continuous</code> instead.</p></dd>
+
+
+<dt id="arg-p-value">p.value<a class="anchor" aria-label="anchor" href="#arg-p-value"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>p_value</code> instead.</p></dd>
+
+
+<dt id="arg-p-precision">p.precision<a class="anchor" aria-label="anchor" href="#arg-p-precision"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>p_precision</code> instead.</p></dd>
+
+
+<dt id="arg-implementation">implementation<a class="anchor" aria-label="anchor" href="#arg-implementation"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>algorithm</code> instead.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Depends on the <code>implementation</code> argument. If it is
+    <p>Depends on the <code>algorithm</code> argument. If it is
 ‘<code>R.mle</code>’, then an object with class ‘<code>mle</code>’. It can
 be used to calculate confidence intervals and log-likelihood. See
 <code><a href="https://rdrr.io/r/stats4/mle-class.html" class="external-link">stats4::mle-class()</a></code> for details.</p>
-<p>If <code>implementation</code> is ‘<code>plfit</code>’, then the result is a
+<p>If <code>algorithm</code> is ‘<code>plfit</code>’, then the result is a
 named list with entries:</p><dl><dt>continuous</dt>
 <dd><p>Logical, whether the
 fitted power-law distribution was continuous or discrete.</p></dd>
@@ -155,7 +175,7 @@ that compares the fitted distribution with the input vector.
 Smaller scores denote better fit.</p></dd>
 
 <dt>KS.p</dt>
-<dd><p>Only for <code>p.value = TRUE</code>. Numeric scalar, the p-value of the Kolmogorov-Smirnov
+<dd><p>Only for <code>p_value = TRUE</code>. Numeric scalar, the p-value of the Kolmogorov-Smirnov
 test. Small p-values (less than 0.05) indicate that the test rejected the
 hypothesis that the original data could have been drawn from the fitted
 power-law distribution.</p></dd>
@@ -174,7 +194,7 @@ the power-law behaviour kicks in only above a threshold value
 \(\alpha\) if \(x_\text{min}\) is given, or to determine
 \(x_\text{min}\) and the corresponding value of \(\alpha\).</p>
 <p><code>fit_power_law()</code> provides two maximum likelihood implementations.  If
-the <code>implementation</code> argument is ‘<code>R.mle</code>’, then the BFGS
+the <code>algorithm</code> argument is ‘<code>R.mle</code>’, then the BFGS
 optimization (see <code><a href="https://rdrr.io/r/stats4/mle.html" class="external-link">stats4::mle()</a></code>) algorithm is applied.  The additional
 arguments are passed to the mle function, so it is possible to change the
 optimization method and/or its parameters.  This implementation can
@@ -188,7 +208,7 @@ test between the fitted distribution and the original sample is the largest.
 The function uses the method of Clauset, Shalizi and Newman to calculate the
 parameters of the fitted distribution. See references below for the details.</p>
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a></p>
-<p>Pass <code>p.value = TRUE</code> to include the p-value in the output.
+<p>Pass <code>p_value = TRUE</code> to include the p-value in the output.
 This is not returned by default because the computation may be slow.</p>
     </div>
     <div class="section level2">
@@ -215,7 +235,7 @@ distributions in empirical data. SIAM Review 51(4):661-703, 2009.</p>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span> <span class="co"># increase this number to have a better estimate</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g</span>, mode <span class="op">=</span> <span class="st">"in"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit1</span> <span class="op">&lt;-</span> <span class="fu">fit_power_law</span><span class="op">(</span><span class="va">d</span> <span class="op">+</span> <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu">fit_power_law</span><span class="op">(</span><span class="va">d</span> <span class="op">+</span> <span class="fl">1</span>, <span class="fl">10</span>, implementation <span class="op">=</span> <span class="st">"R.mle"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu">fit_power_law</span><span class="op">(</span><span class="va">d</span> <span class="op">+</span> <span class="fl">1</span>, <span class="fl">10</span>, algorithm <span class="op">=</span> <span class="st">"R.mle"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fit1</span><span class="op">$</span><span class="va">alpha</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.866642</span>

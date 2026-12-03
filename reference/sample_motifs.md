@@ -10,8 +10,8 @@ sample_motifs(
   graph,
   size = 3,
   ...,
-  cut.prob = NULL,
-  sample.size = NULL,
+  cut_prob = NULL,
+  sample_size = NULL,
   sample = NULL
 )
 ```
@@ -31,13 +31,13 @@ sample_motifs(
 
   These dots are for future extensions and must be empty.
 
-- cut.prob:
+- cut_prob:
 
   Numeric vector giving the probabilities that the search graph is cut
   at a certain level. Its length should be the same as the size of the
   motif (the `size` argument). If `NULL`, the default, no cuts are made.
 
-- sample.size:
+- sample_size:
 
   The number of vertices to use as a starting point for finding motifs.
   Only used if the `sample` argument is `NULL`. The default is

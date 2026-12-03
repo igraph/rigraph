@@ -21,8 +21,3 @@ layout.merge(graphs, layouts, method = "dla")
 - layouts:
 
   A list of two-column matrices.
-
-- method:
-
-  Character constant giving the method to use. Right now only `dla` is
-  implemented.

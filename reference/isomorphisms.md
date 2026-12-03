@@ -5,7 +5,14 @@ Calculate all isomorphic mappings between the vertices of two graphs
 ## Usage
 
 ``` r
-isomorphisms(graph1, graph2, method = "vf2", ..., callback = NULL)
+isomorphisms(
+  graph1,
+  graph2,
+  algorithm = "vf2",
+  ...,
+  callback = NULL,
+  method = deprecated()
+)
 ```
 
 ## Arguments
@@ -18,7 +25,7 @@ isomorphisms(graph1, graph2, method = "vf2", ..., callback = NULL)
 
   The second graph.
 
-- method:
+- algorithm:
 
   Currently only ‘vf2’ is supported, see
   [`isomorphic()`](https://r.igraph.org/reference/isomorphic.md) for
@@ -37,7 +44,7 @@ isomorphisms(graph1, graph2, method = "vf2", ..., callback = NULL)
   1-based indexing). The function should return `FALSE` to continue the
   search or `TRUE` to stop it. If `NULL` (the default), all isomorphisms
   are collected and returned as a list. Only supported for
-  `method = "vf2"`.
+  `algorithm = "vf2"`.
 
   **Important limitation:** Callback functions must NOT call any igraph
   functions (including simple queries like
@@ -46,6 +53,10 @@ isomorphisms(graph1, graph2, method = "vf2", ..., callback = NULL)
   cause R to crash due to reentrancy issues. Extract any needed graph
   information before calling the function with a callback, or use
   collector mode (the default) and process results afterward.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 

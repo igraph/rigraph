@@ -10,14 +10,14 @@ layout_with_dh(
   graph,
   ...,
   coords = NULL,
-  maxiter = 10,
-  fineiter = NULL,
-  cool.fact = 0.75,
-  weight.node.dist = 1,
-  weight.border = 0,
-  weight.edge.lengths = NULL,
-  weight.edge.crossings = NULL,
-  weight.node.edge.dist = NULL
+  n_iter = 10,
+  n_fine_iter = NULL,
+  cool_fact = 0.75,
+  weight_node_dist = 1,
+  weight_border = 0,
+  weight_edge_lengths = NULL,
+  weight_edge_crossings = NULL,
+  weight_node_edge_dist = NULL
 )
 ```
 
@@ -37,40 +37,40 @@ layout_with_dh(
   `NULL` then it should be an appropriate matrix of starting
   coordinates.
 
-- maxiter:
+- n_iter:
 
   Number of iterations to perform in the first phase.
 
-- fineiter:
+- n_fine_iter:
 
   Number of iterations in the fine tuning phase. The default `NULL` uses
   `max(10, log2(vcount(graph)))`.
 
-- cool.fact:
+- cool_fact:
 
   Cooling factor.
 
-- weight.node.dist:
+- weight_node_dist:
 
   Weight for the node-node distances component of the energy function.
 
-- weight.border:
+- weight_border:
 
   Weight for the distance from the border component of the energy
   function. It can be set to zero, if vertices are allowed to sit on the
   border.
 
-- weight.edge.lengths:
+- weight_edge_lengths:
 
   Weight for the edge length component of the energy function. The
   default `NULL` uses `edge_density(graph) / 10`.
 
-- weight.edge.crossings:
+- weight_edge_crossings:
 
   Weight for the edge crossing component of the energy function. The
   default `NULL` uses `1 - sqrt(edge_density(graph))`.
 
-- weight.node.edge.dist:
+- weight_node_edge_dist:
 
   Weight for the node-edge distance component of the energy function.
   The default `NULL` uses `0.2 * (1 - edge_density(graph))`.

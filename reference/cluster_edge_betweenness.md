@@ -11,7 +11,7 @@ cluster_edge_betweenness(
   ...,
   weights = NULL,
   directed = TRUE,
-  edge.betweenness = TRUE,
+  edge_betweenness = TRUE,
   merges = TRUE,
   bridges = TRUE,
   modularity = TRUE,
@@ -45,7 +45,7 @@ cluster_edge_betweenness(
   Logical, whether to calculate directed edge betweenness for directed
   graphs. It is ignored for undirected graphs.
 
-- edge.betweenness:
+- edge_betweenness:
 
   Logical, whether to return the edge betweenness of the edges at the
   time of their removal.

@@ -8,9 +8,11 @@ summary of graph centralization.
 ``` r
 centr_degree_tmax(
   graph = NULL,
-  nodes = 0,
+  n = 0,
+  ...,
   mode = c("all", "out", "in", "total"),
-  loops
+  loops,
+  nodes = deprecated()
 )
 ```
 
@@ -18,11 +20,15 @@ centr_degree_tmax(
 
 - graph:
 
-  The input graph. It can also be `NULL` if `nodes` is given.
+  The input graph. It can also be `NULL` if `n` is given.
 
-- nodes:
+- n:
 
   The number of vertices. This is ignored if the graph is given.
+
+- ...:
+
+  These dots are for future extensions and must be empty.
 
 - mode:
 
@@ -33,6 +39,10 @@ centr_degree_tmax(
 - loops:
 
   Logical, whether to consider loops edges when calculating the degree.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 ## Value
 

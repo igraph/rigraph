@@ -20,15 +20,11 @@ sbm.game(n, pref.matrix, block.sizes, directed = FALSE, loops = FALSE)
 
 - pref.matrix:
 
-  The matrix giving the Bernoulli rates. This is a \\K\times K\\ matrix,
-  where \\K\\ is the number of groups. The probability of creating an
-  edge between vertices from groups \\i\\ and \\j\\ is given by element
-  \\(i,j)\\. For undirected graphs, this matrix must be symmetric.
+  **\[deprecated\]** Use `pref_matrix` instead.
 
 - block.sizes:
 
-  Numeric vector giving the number of vertices in each group. The sum of
-  the vector must match the number of vertices.
+  **\[deprecated\]** Use `block_sizes` instead.
 
 - directed:
 

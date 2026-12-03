@@ -60,10 +60,12 @@ directed graphs) can be realized by a graph.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">is_graphical</span><span class="op">(</span></span>
-<span>  <span class="va">out.deg</span>,</span>
-<span>  in.deg <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">out_deg</span>,</span>
+<span>  in_deg <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  allowed.edge.types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"simple"</span>, <span class="st">"loops"</span>, <span class="st">"multi"</span>, <span class="st">"all"</span><span class="op">)</span></span>
+<span>  allowed_edge_types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"simple"</span>, <span class="st">"loops"</span>, <span class="st">"multi"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
+<span>  out.deg <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  in.deg <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -71,12 +73,12 @@ directed graphs) can be realized by a graph.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-out-deg">out.deg<a class="anchor" aria-label="anchor" href="#arg-out-deg"></a></dt>
+<dl><dt id="arg-out-deg">out_deg<a class="anchor" aria-label="anchor" href="#arg-out-deg"></a></dt>
 <dd><p>Integer vector, the degree sequence for undirected graphs, or
 the out-degree sequence for directed graphs.</p></dd>
 
 
-<dt id="arg-in-deg">in.deg<a class="anchor" aria-label="anchor" href="#arg-in-deg"></a></dt>
+<dt id="arg-in-deg">in_deg<a class="anchor" aria-label="anchor" href="#arg-in-deg"></a></dt>
 <dd><p><code>NULL</code> or an integer vector. For undirected graphs, it
 should be <code>NULL</code>. For directed graphs it specifies the in-degrees.</p></dd>
 
@@ -85,13 +87,21 @@ should be <code>NULL</code>. For directed graphs it specifies the in-degrees.</p
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-allowed-edge-types">allowed.edge.types<a class="anchor" aria-label="anchor" href="#arg-allowed-edge-types"></a></dt>
+<dt id="arg-allowed-edge-types">allowed_edge_types<a class="anchor" aria-label="anchor" href="#arg-allowed-edge-types"></a></dt>
 <dd><p>The allowed edge types in the graph. ‘simple’
 means that neither loop nor multiple edges are allowed (i.e. the graph must be
 simple). ‘loops’ means that loop edges are allowed but mutiple edges
 are not. ‘multi’ means that multiple edges are allowed but loop edges
 are not. ‘all’ means that both loop edges and multiple edges are
 allowed.</p></dd>
+
+
+<dt id="arg-out-deg">out.deg<a class="anchor" aria-label="anchor" href="#arg-out-deg"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>out_deg</code> instead.</p></dd>
+
+
+<dt id="arg-in-deg">in.deg<a class="anchor" aria-label="anchor" href="#arg-in-deg"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>in_deg</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

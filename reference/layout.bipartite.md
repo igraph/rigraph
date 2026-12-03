@@ -33,12 +33,6 @@ layout.bipartite(graph, types = NULL, hgap = 1, vgap = 1, maxiter = 100)
 
   Real scalar, the distance between the two layers.
 
-- maxiter:
-
-  Integer scalar, the maximum number of iterations in the crossing
-  minimization stage. 100 is a reasonable default; if you feel that you
-  have too many edge crossings, increase this.
-
 ## Related documentation in the C library
 
 [`layout_bipartite()`](https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_bipartite),

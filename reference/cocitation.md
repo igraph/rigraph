@@ -8,9 +8,9 @@ vertices they both cite, `bibcoupling()` calculates this.
 ## Usage
 
 ``` r
-cocitation(graph, v = NULL)
+cocitation(graph, vertices = NULL, v = deprecated())
 
-bibcoupling(graph, v = NULL)
+bibcoupling(graph, vertices = NULL, v = deprecated())
 ```
 
 ## Arguments
@@ -19,25 +19,29 @@ bibcoupling(graph, v = NULL)
 
   The graph object to analyze
 
-- v:
+- vertices:
 
   Vertex sequence or numeric vector, the vertex IDs for which the
   cocitation or bibliographic coupling values we want to calculate. The
   default `NULL` selects all vertices.
 
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
+
 ## Value
 
-A numeric matrix with `length(v)` lines and `vcount(graph)` columns.
-Element `(i,j)` contains the cocitation or bibliographic coupling for
-vertices `v[i]` and `j`.
+A numeric matrix with `length(vertices)` lines and `vcount(graph)`
+columns. Element `(i,j)` contains the cocitation or bibliographic
+coupling for vertices `vertices[i]` and `j`.
 
 ## Details
 
 `cocitation()` calculates the cocitation counts for the vertices in the
-`v` argument and all vertices in the graph.
+`vertices` argument and all vertices in the graph.
 
 `bibcoupling()` calculates the bibliographic coupling for vertices in
-`v` and all vertices in the graph.
+`vertices` and all vertices in the graph.
 
 Calculating the cocitation or bibliographic coupling for only one vertex
 costs the same amount of computation as for all vertices. This might

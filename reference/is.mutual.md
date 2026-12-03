@@ -20,8 +20,7 @@ is.mutual(graph, eids = E(graph), loops = TRUE)
 
 - eids:
 
-  Edge sequence, the edges that will be probed. The default `NULL`
-  includes all edges in the order of their IDs.
+  **\[deprecated\]** Use `edges` instead.
 
 - loops:
 

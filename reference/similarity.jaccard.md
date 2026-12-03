@@ -4,7 +4,7 @@
 
 Please use
 [`similarity()`](https://r.igraph.org/reference/similarity.md) with
-`method = "jaccard"` instead.
+`measure = "jaccard"` instead.
 
 ## Usage
 
@@ -25,8 +25,7 @@ similarity.jaccard(
 
 - vids:
 
-  The vertex IDs for which the similarity is calculated. The default
-  `NULL` selects all vertices.
+  **\[deprecated\]** Use `vertices` instead.
 
 - mode:
 

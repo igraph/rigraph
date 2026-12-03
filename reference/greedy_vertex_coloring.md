@@ -9,7 +9,7 @@ based on a simple greedy algorithm.
 greedy_vertex_coloring(
   graph,
   ...,
-  heuristic = c("colored_neighbors", "dsatur")
+  algorithm = c("colored_neighbors", "dsatur")
 )
 ```
 
@@ -23,7 +23,7 @@ greedy_vertex_coloring(
 
   These dots are for future extensions and must be empty.
 
-- heuristic:
+- algorithm:
 
   The selection heuristic for the next vertex to consider. Possible
   values are: “colored_neighbors” selects the vertex with the largest

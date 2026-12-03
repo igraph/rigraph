@@ -7,49 +7,53 @@ vertex types.
 
 ``` r
 sample_traits_callaway(
-  nodes,
+  n,
   types,
   ...,
-  edge.per.step = 1,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  edge_per_step = 1,
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 
 traits_callaway(
-  nodes,
+  n,
   types,
   ...,
-  edge.per.step = 1,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  edge_per_step = 1,
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 
 sample_traits(
-  nodes,
+  n,
   types,
   k = 1,
   ...,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 
 traits(
-  nodes,
+  n,
   types,
   k = 1,
   ...,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 ```
 
 ## Arguments
 
-- nodes:
+- n:
 
   The number of vertices in the graph.
 
@@ -61,16 +65,16 @@ traits(
 
   These dots are for future extensions and must be empty.
 
-- edge.per.step:
+- edge_per_step:
 
   The number of edges to add to the graph per time step.
 
-- type.dist:
+- type_dist:
 
   The distribution of the vertex types. This is assumed to be stationary
   in time. The default `NULL` gives a uniform distribution.
 
-- pref.matrix:
+- pref_matrix:
 
   A matrix giving the preferences of the given vertex types. These
   should be probabilities, i.e. numbers between zero and one. The
@@ -79,6 +83,10 @@ traits(
 - directed:
 
   Logical, whether to generate directed graphs.
+
+- nodes:
+
+  **\[deprecated\]** Use `n` instead.
 
 - k:
 
@@ -92,17 +100,17 @@ A new graph object.
 
 For `sample_traits_callaway()` the simulation goes like this: in each
 discrete time step a new vertex is added to the graph. The type of this
-vertex is generated based on `type.dist`. Then two vertices are selected
+vertex is generated based on `type_dist`. Then two vertices are selected
 uniformly randomly from the graph. The probability that they will be
 connected depends on the types of these vertices and is taken from
-`pref.matrix`. Then another two vertices are selected and this is
+`pref_matrix`. Then another two vertices are selected and this is
 repeated `edges.per.step` times in each time step.
 
 For `sample_traits()` the simulation goes like this: a single vertex is
 added at each time step. This new vertex tries to connect to `k`
 vertices in the graph. The probability that such a connection is
 realized depends on the types of the vertices involved and is taken from
-`pref.matrix`.
+`pref_matrix`.
 
 ## Related documentation in the C library
 
@@ -149,6 +157,6 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 # two types of vertices, they like only themselves
-g1 <- sample_traits_callaway(1000, 2, pref.matrix = matrix(c(1, 0, 0, 1), ncol = 2))
-g2 <- sample_traits(1000, 2, k = 2, pref.matrix = matrix(c(1, 0, 0, 1), ncol = 2))
+g1 <- sample_traits_callaway(1000, 2, pref_matrix = matrix(c(1, 0, 0, 1), ncol = 2))
+g2 <- sample_traits(1000, 2, k = 2, pref_matrix = matrix(c(1, 0, 0, 1), ncol = 2))
 ```

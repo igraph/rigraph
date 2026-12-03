@@ -49,21 +49,6 @@ graph.adjacency(
   Logical, whether to include the diagonal of the matrix in the
   calculation. If this is `FALSE` then the diagonal is zerod out first.
 
-- add.colnames:
-
-  Character scalar, whether to add the column names as vertex
-  attributes. If it is `NULL` (the default) then, if present, column
-  names are added as vertex attribute ‘name’. If `NA` or `FALSE` then
-  they will not be added. If a character constant, then it gives the
-  name of the vertex attribute to add.
-
-- add.rownames:
-
-  Character scalar, whether to add the row names as vertex attributes.
-  Possible values the same as the previous argument. By default row
-  names are not added. If ‘`add.rownames`’ and ‘`add.colnames`’ specify
-  the same vertex attribute, then the former is ignored.
-
 ## Related documentation in the C library
 
 [`adjacency()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_adjacency),

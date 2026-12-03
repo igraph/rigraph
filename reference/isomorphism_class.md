@@ -9,7 +9,7 @@ undirected graphs with 3 to 6 vertices.
 ## Usage
 
 ``` r
-isomorphism_class(graph, v)
+isomorphism_class(graph, vertices, v = deprecated())
 ```
 
 ## Arguments
@@ -18,10 +18,14 @@ isomorphism_class(graph, v)
 
   The input graph.
 
-- v:
+- vertices:
 
   Optionally a vertex sequence. If not missing, then an induced subgraph
   of the input graph, consisting of this vertices, is used.
+
+- v:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

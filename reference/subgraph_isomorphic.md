@@ -5,13 +5,20 @@ Decide if a graph is subgraph isomorphic to another one
 ## Usage
 
 ``` r
-subgraph_isomorphic(pattern, target, method = c("auto", "lad", "vf2"), ...)
+subgraph_isomorphic(
+  pattern,
+  target,
+  algorithm = c("auto", "lad", "vf2"),
+  ...,
+  method = deprecated()
+)
 
 is_subgraph_isomorphic_to(
   pattern,
   target,
-  method = c("auto", "lad", "vf2"),
-  ...
+  algorithm = c("auto", "lad", "vf2"),
+  ...,
+  method = deprecated()
 )
 ```
 
@@ -27,7 +34,7 @@ is_subgraph_isomorphic_to(
   The bigger graph, it might be directed or undirected. Undirected
   graphs are treated as directed graphs with mutual edges.
 
-- method:
+- algorithm:
 
   The method to use. Possible values: ‘auto’, ‘lad’, ‘vf2’. See their
   details below.
@@ -35,6 +42,10 @@ is_subgraph_isomorphic_to(
 - ...:
 
   Additional arguments, passed to the various methods.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 
@@ -139,105 +150,105 @@ domains <- list(
 )
 subgraph_isomorphisms(pattern, target)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 2 1 7 6 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 8 4 5 6 9
 #> 
 #> [[5]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 5 4 8 9 6
 #> 
 #> [[6]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 9 4 5 7 6
 #> 
 #> [[7]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 5 4 6 7
 #> 
 #> [[8]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 #> [[9]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 4 5 1 7 6
 #> 
 #> [[10]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 7 5 4 9 6
 #> 
 #> [[11]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[12]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 6 5 2 1 7
 #> 
 #> [[13]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 2 5 6 7 1
 #> 
 #> [[14]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 9 6 7 5 4
 #> 
 #> [[15]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 5 6 9 8 4
 #> 
 #> [[16]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 4 6 7 1 5
 #> 
 #> [[17]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 7 6 9 4 5
 #> 
 #> [[18]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 7 6 4 5
 #> 
 #> [[19]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 6 7 1 2 5
 #> 
 #> [[20]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 8 9 6 5 4
 #> 
 subgraph_isomorphisms(pattern, target, induced = TRUE)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 subgraph_isomorphisms(pattern, target, domains = domains)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from bf98969 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 455dfb5 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 

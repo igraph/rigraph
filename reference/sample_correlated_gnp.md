@@ -6,12 +6,19 @@ and shuffling its vertices.
 ## Usage
 
 ``` r
-sample_correlated_gnp(old.graph, corr, ..., p = NULL, permutation = NULL)
+sample_correlated_gnp(
+  old_graph,
+  corr,
+  ...,
+  p = NULL,
+  permutation = NULL,
+  old.graph = deprecated()
+)
 ```
 
 ## Arguments
 
-- old.graph:
+- old_graph:
 
   The original graph.
 
@@ -39,9 +46,13 @@ sample_correlated_gnp(old.graph, corr, ..., p = NULL, permutation = NULL)
   of the first graph, to get the second graph. If `NULL`, the vertices
   are not permuted.
 
+- old.graph:
+
+  **\[deprecated\]** Use `old_graph` instead.
+
 ## Value
 
-An unweighted graph of the same size as `old.graph` such that the
+An unweighted graph of the same size as `old_graph` such that the
 correlation coefficient between the entries of the two adjacency
 matrices is `corr`. Note each pair of corresponding matrix entries is a
 pair of correlated Bernoulli random variables.
@@ -100,7 +111,7 @@ g2 <- sample_correlated_gnp(g, corr = 0.5)
 cor(as.vector(g[]), as.vector(g2[]))
 #> [1] 0.5028799
 g
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── b945c59 ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── ae052f4 ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49890 edges
 #> 
@@ -120,7 +131,7 @@ g
 #>    [55] 23 ─ 31     2 ─ 32      4 ─ 32      9 ─ 32      12 ─ 32     15 ─ 32    
 #> + ... omitted several edges
 g2
-#> ── <igraph> Correlated random graph ───────────────────────────────── 5ff3c9c ──
+#> ── <igraph> Correlated random graph ───────────────────────────────── 27a5b28 ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 50075 edges
 #> 

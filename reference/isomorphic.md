@@ -5,13 +5,20 @@ Decide if two graphs are isomorphic
 ## Usage
 
 ``` r
-isomorphic(graph1, graph2, method = c("auto", "direct", "vf2", "bliss"), ...)
+isomorphic(
+  graph1,
+  graph2,
+  algorithm = c("auto", "direct", "vf2", "bliss"),
+  ...,
+  method = deprecated()
+)
 
 is_isomorphic_to(
   graph1,
   graph2,
-  method = c("auto", "direct", "vf2", "bliss"),
-  ...
+  algorithm = c("auto", "direct", "vf2", "bliss"),
+  ...,
+  method = deprecated()
 )
 ```
 
@@ -25,7 +32,7 @@ is_isomorphic_to(
 
   The second graph.
 
-- method:
+- algorithm:
 
   The method to use. Possible values: ‘auto’, ‘direct’, ‘vf2’, ‘bliss’.
   See their details below.
@@ -33,6 +40,10 @@ is_isomorphic_to(
 - ...:
 
   Additional arguments, passed to the various methods.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 
@@ -147,9 +158,9 @@ g2 <- permute(g1, sample(vcount(g1)))
 # should be TRUE
 isomorphic(g1, g2)
 #> [1] TRUE
-isomorphic(g1, g2, method = "bliss")
+isomorphic(g1, g2, algorithm = "bliss")
 #> [1] TRUE
-isomorphic(g1, g2, method = "vf2")
+isomorphic(g1, g2, algorithm = "vf2")
 #> [1] TRUE
 
 # colored graph isomorphism

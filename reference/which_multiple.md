@@ -7,13 +7,13 @@ A graph without multiple and loop edges is called a simple graph.
 ## Usage
 
 ``` r
-which_multiple(graph, eids = NULL)
+which_multiple(graph, edges = NULL, eids = deprecated())
 
 any_multiple(graph)
 
-count_multiple(graph, eids = NULL)
+count_multiple(graph, edges = NULL, eids = deprecated())
 
-which_loop(graph, eids = NULL)
+which_loop(graph, edges = NULL, eids = deprecated())
 
 any_loop(graph)
 
@@ -26,10 +26,14 @@ count_loops(graph)
 
   The input graph.
 
-- eids:
+- edges:
 
   The edges to which the query is restricted. The default `NULL` selects
   all edges.
+
+- eids:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 

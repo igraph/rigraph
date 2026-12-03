@@ -59,7 +59,7 @@ vertex.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">constraint</span><span class="op">(</span><span class="va">graph</span>, nodes <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">constraint</span><span class="op">(</span><span class="va">graph</span>, vertices <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NULL</span>, nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -70,7 +70,7 @@ vertex.</p>
 <dd><p>A graph object, the input graph.</p></dd>
 
 
-<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dt id="arg-vertices">vertices<a class="anchor" aria-label="anchor" href="#arg-vertices"></a></dt>
 <dd><p>The vertices for which the constraint will be calculated.
 The default <code>NULL</code> selects all vertices.</p></dd>
 
@@ -83,6 +83,10 @@ The default <code>NULL</code> selects all vertices.</p></dd>
 <dd><p>The weights of the edges. If this is <code>NULL</code> and there is
 a <code>weight</code> edge attribute this is used. If there is no such edge
 attribute all edges will have the same weight.</p></dd>
+
+
+<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

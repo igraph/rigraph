@@ -61,14 +61,15 @@ vertices in a graph.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">alpha_centrality</span><span class="op">(</span></span>
 <span>  <span class="va">graph</span>,</span>
-<span>  nodes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vertices <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  loops <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  exo <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-07</span>,</span>
-<span>  sparse <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  sparse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -81,7 +82,7 @@ vertices in a graph.</p>
 graphs, edges are treated as if they were reciprocal directed ones.</p></dd>
 
 
-<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dt id="arg-vertices">vertices<a class="anchor" aria-label="anchor" href="#arg-vertices"></a></dt>
 <dd><p>Vertex sequence, the vertices for which the alpha centrality
 values are returned. The default <code>NULL</code> selects all vertices.
 (For technical reasons they will be calculated for all vertices, anyway.)</p></dd>
@@ -130,6 +131,10 @@ is included in the matrix.</p></dd>
 <dd><p>Logical, whether to use sparse matrices for the
 calculation. The ‘Matrix’ package is required for sparse matrix
 support</p></dd>
+
+
+<dt id="arg-nodes">nodes<a class="anchor" aria-label="anchor" href="#arg-nodes"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>vertices</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

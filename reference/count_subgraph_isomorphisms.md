@@ -6,7 +6,13 @@ another graph
 ## Usage
 
 ``` r
-count_subgraph_isomorphisms(pattern, target, method = c("lad", "vf2"), ...)
+count_subgraph_isomorphisms(
+  pattern,
+  target,
+  algorithm = c("lad", "vf2"),
+  ...,
+  method = deprecated()
+)
 ```
 
 ## Arguments
@@ -21,7 +27,7 @@ count_subgraph_isomorphisms(pattern, target, method = c("lad", "vf2"), ...)
   The bigger graph, it might be directed or undirected. Undirected
   graphs are treated as directed graphs with mutual edges.
 
-- method:
+- algorithm:
 
   The method to use. Possible values: ‘lad’, ‘vf2’. See their details
   below.
@@ -29,6 +35,10 @@ count_subgraph_isomorphisms(pattern, target, method = c("lad", "vf2"), ...)
 - ...:
 
   Additional arguments, passed to the various methods.
+
+- method:
+
+  **\[deprecated\]** Use `algorithm` instead.
 
 ## Value
 

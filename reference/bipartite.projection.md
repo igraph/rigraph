@@ -53,14 +53,6 @@ bipartite.projection(
   A character scalar to specify which projection(s) to calculate. The
   default is to calculate both.
 
-- remove.type:
-
-  Logical, whether to remove the `type` vertex attribute from the
-  projections. This makes sense because these graphs are not bipartite
-  any more. However if you want to combine them with each other (or
-  other bipartite graphs), then it is worth keeping this attribute. By
-  default it will be removed.
-
 ## Related documentation in the C library
 
 [`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),

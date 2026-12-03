@@ -6,7 +6,7 @@ structure. These functions search a graph for various motifs.
 ## Usage
 
 ``` r
-motifs(graph, size = 3, ..., cut.prob = NULL, callback = NULL)
+motifs(graph, size = 3, ..., cut_prob = NULL, callback = NULL)
 ```
 
 ## Arguments
@@ -24,7 +24,7 @@ motifs(graph, size = 3, ..., cut.prob = NULL, callback = NULL)
 
   These dots are for future extensions and must be empty.
 
-- cut.prob:
+- cut_prob:
 
   Numeric vector giving the probabilities that the search graph is cut
   at a certain level. Its length should be the same as the size of the

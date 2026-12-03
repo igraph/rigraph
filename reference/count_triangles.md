@@ -8,7 +8,7 @@ the triangles of a graph.
 ``` r
 triangles(graph)
 
-count_triangles(graph, vids = NULL)
+count_triangles(graph, vertices = NULL, vids = deprecated())
 ```
 
 ## Arguments
@@ -18,11 +18,15 @@ count_triangles(graph, vids = NULL)
   The input graph. It might be directed, but edge directions are
   ignored.
 
-- vids:
+- vertices:
 
   The vertices to query. This might be a vector of numeric IDs, or a
   character vector of symbolic vertex names for named graphs. The
   default `NULL` selects all vertices.
+
+- vids:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 

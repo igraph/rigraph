@@ -9,8 +9,8 @@ decompose(
   graph,
   ...,
   mode = c("weak", "strong"),
-  max.comps = NA,
-  min.vertices = 0
+  max_comps = NA,
+  min_vertices = 0
 )
 ```
 
@@ -30,14 +30,14 @@ decompose(
   for weakly connected components or `strong` for strongly connected
   components.
 
-- max.comps:
+- max_comps:
 
-  The maximum number of components to return. The first `max.comps`
-  components will be returned (which hold at least `min.vertices`
+  The maximum number of components to return. The first `max_comps`
+  components will be returned (which hold at least `min_vertices`
   vertices, see the next parameter), the others will be ignored. Supply
   `NA` here if you don't want to limit the number of components.
 
-- min.vertices:
+- min_vertices:
 
   The minimum number of vertices a component should contain in order to
   place it in the result list. E.g. supply 2 here to ignore isolate
@@ -75,7 +75,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 # the diameter of each component in a random graph
 g <- sample_gnp(1000, 1 / 1000)
-components <- decompose(g, min.vertices = 2)
+components <- decompose(g, min_vertices = 2)
 sapply(components, diameter)
 #>   [1]  1  2  1 15 11 14  1  4 20  3  1  8  5  5 14  1  2  8  6  2  4  3  2  4  2
 #>  [26]  6 15  1  4  1  1  2  1  6  4  5  1  1  7  2  1  2  1  1  1  1  1  5  1  2

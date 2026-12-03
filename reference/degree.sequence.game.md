@@ -20,19 +20,11 @@ degree.sequence.game(
 
 - out.deg:
 
-  Numeric vector, the sequence of degrees (for undirected graphs) or
-  out-degrees (for directed graphs). For undirected graphs its sum
-  should be even. For directed graphs its sum should be the same as the
-  sum of `in.deg`.
+  **\[deprecated\]** Use `out_deg` instead.
 
 - in.deg:
 
-  For directed graph, the in-degree sequence. By default this is `NULL`
-  and an undirected graph is created.
-
-- method:
-
-  Character, the method for generating the graph. See Details.
+  **\[deprecated\]** Use `in_deg` instead.
 
 ## Related documentation in the C library
 

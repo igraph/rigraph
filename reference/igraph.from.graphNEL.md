@@ -28,13 +28,6 @@ igraph.from.graphNEL(graphNEL, name = TRUE, weight = TRUE, unlist.attrs = TRUE)
   Logical, whether to add graphNEL edge weights as an igraph edge
   attribute called ‘`weight`’. (graphNEL graphs are always weighted.)
 
-- unlist.attrs:
-
-  Logical. graphNEL attribute query functions return the values of the
-  attributes in R lists, if this argument is `TRUE` (the default) these
-  will be converted to atomic vectors, whenever possible, before adding
-  them to the igraph graph.
-
 ## Related documentation in the C library
 
 [`get_edgelist()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist),

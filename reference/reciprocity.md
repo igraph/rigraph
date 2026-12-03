@@ -5,7 +5,7 @@ Calculates the reciprocity of a directed graph.
 ## Usage
 
 ``` r
-reciprocity(graph, ..., ignore.loops = TRUE, mode = c("default", "ratio"))
+reciprocity(graph, ..., ignore_loops = TRUE, mode = c("default", "ratio"))
 ```
 
 ## Arguments
@@ -18,7 +18,7 @@ reciprocity(graph, ..., ignore.loops = TRUE, mode = c("default", "ratio"))
 
   These dots are for future extensions and must be empty.
 
-- ignore.loops:
+- ignore_loops:
 
   Logical, whether to ignore loop edges.
 

@@ -12,7 +12,7 @@ bipartite_projection(
   multiplicity = TRUE,
   probe1 = NULL,
   which = c("both", "true", "false"),
-  remove.type = TRUE
+  remove_type = TRUE
 )
 
 bipartite_projection_size(graph, types = NULL)
@@ -56,7 +56,7 @@ bipartite_projection_size(graph, types = NULL)
   A character scalar to specify which projection(s) to calculate. The
   default is to calculate both.
 
-- remove.type:
+- remove_type:
 
   Logical, whether to remove the `type` vertex attribute from the
   projections. This makes sense because these graphs are not bipartite
@@ -133,7 +133,7 @@ g2 <- graph_from_biadjacency_matrix(M)
 g2$name <- "Event network"
 proj2 <- bipartite_projection(g2)
 print(proj2[[1]], g = TRUE, e = TRUE)
-#> ── <igraph> Event network ─────────────────────────────────────────── 2804a91 ──
+#> ── <igraph> Event network ─────────────────────────────────────────── c483b8c ──
 #> ℹ undirected · named · weighted
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -146,7 +146,7 @@ print(proj2[[1]], g = TRUE, e = TRUE)
 #> [1] Alice ─ Bob    Alice ─ Cecil  Alice ─ Dan    Bob ─ Cecil    Bob ─ Dan     
 #> [6] Cecil ─ Dan   
 print(proj2[[2]], g = TRUE, e = TRUE)
-#> ── <igraph> Event network ─────────────────────────────────────────── 59dedb8 ──
+#> ── <igraph> Event network ─────────────────────────────────────────── f2699bf ──
 #> ℹ undirected · named · weighted
 #> ℹ 3 vertices · 2 edges
 #> 

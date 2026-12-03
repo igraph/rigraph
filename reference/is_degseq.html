@@ -74,21 +74,34 @@ known sufficient and necessary conditions for a degree sequence to be valid.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">is_degseq</span><span class="op">(</span><span class="va">out.deg</span>, in.deg <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">is_degseq</span><span class="op">(</span></span>
+<span>  <span class="va">out_deg</span>,</span>
+<span>  in_deg <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  out.deg <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  in.deg <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-out-deg">out.deg<a class="anchor" aria-label="anchor" href="#arg-out-deg"></a></dt>
+<dl><dt id="arg-out-deg">out_deg<a class="anchor" aria-label="anchor" href="#arg-out-deg"></a></dt>
 <dd><p>Integer vector, the degree sequence for undirected graphs, or
 the out-degree sequence for directed graphs.</p></dd>
 
 
-<dt id="arg-in-deg">in.deg<a class="anchor" aria-label="anchor" href="#arg-in-deg"></a></dt>
+<dt id="arg-in-deg">in_deg<a class="anchor" aria-label="anchor" href="#arg-in-deg"></a></dt>
 <dd><p><code>NULL</code> or an integer vector. For undirected graphs, it
 should be <code>NULL</code>. For directed graphs it specifies the in-degrees.</p></dd>
+
+
+<dt id="arg-out-deg">out.deg<a class="anchor" aria-label="anchor" href="#arg-out-deg"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>out_deg</code> instead.</p></dd>
+
+
+<dt id="arg-in-deg">in.deg<a class="anchor" aria-label="anchor" href="#arg-in-deg"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>in_deg</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

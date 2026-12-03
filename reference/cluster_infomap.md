@@ -10,9 +10,9 @@ will be taken into account.
 cluster_infomap(
   graph,
   ...,
-  e.weights = NULL,
-  v.weights = NULL,
-  nb.trials = 10,
+  weights = NULL,
+  vertex_weights = NULL,
+  n_trials = 10,
   modularity = TRUE
 )
 ```
@@ -27,7 +27,7 @@ cluster_infomap(
 
   These dots are for future extensions and must be empty.
 
-- e.weights:
+- weights:
 
   Numeric vector of edge weights. The length must match the number of
   edges in the graph. By default (`NULL`) the ‘`weight`’ edge attribute
@@ -35,7 +35,7 @@ cluster_infomap(
   considered to have the same weight. Larger edge weights correspond to
   stronger connections.
 
-- v.weights:
+- vertex_weights:
 
   Numeric vector of vertex weights. The length must match the number of
   vertices in the graph. By default (`NULL`) the ‘`weight`’ vertex
@@ -43,7 +43,7 @@ cluster_infomap(
   are considered to have the same weight. A larger vertex weight means a
   larger probability that the random surfer jumps to that vertex.
 
-- nb.trials:
+- n_trials:
 
   The number of attempts to partition the network (can be any integer
   value equal or larger than 1).

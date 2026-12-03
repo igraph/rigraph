@@ -1,7 +1,7 @@
 # Find Bonacich Power Centrality Scores of Network Positions
 
 `power_centrality()` takes a graph (`dat`) and returns the Boncich power
-centralities of positions (selected by `nodes`). The decay rate for
+centralities of positions (selected by `vertices`). The decay rate for
 power contributions is specified by `exponent` (1 by default).
 
 ## Usage
@@ -9,14 +9,15 @@ power contributions is specified by `exponent` (1 by default).
 ``` r
 power_centrality(
   graph,
-  nodes = NULL,
+  vertices = NULL,
   ...,
   loops = FALSE,
   exponent = 1,
-  rescale = FALSE,
+  normalized = FALSE,
   tol = 1e-07,
   sparse = TRUE,
-  weights = NULL
+  weights = NULL,
+  nodes = deprecated()
 )
 ```
 
@@ -26,7 +27,7 @@ power_centrality(
 
   the input graph.
 
-- nodes:
+- vertices:
 
   vertex sequence indicating which vertices are to be included in the
   calculation. The default `NULL` selects all vertices.
@@ -46,7 +47,7 @@ power_centrality(
   exponent (decay rate) for the Bonacich power centrality score; can be
   negative
 
-- rescale:
+- normalized:
 
   if true, centrality scores are rescaled such that they sum to 1.
 
@@ -78,6 +79,10 @@ power_centrality(
 
   If multiple edges share endpoints, the value of an arbitrarily chosen
   edge is included in the matrix.
+
+- nodes:
+
+  **\[deprecated\]** Use `vertices` instead.
 
 ## Value
 
@@ -202,10 +207,10 @@ g.f <- make_graph(
 for (e in seq(-0.5, 0.5, by = 0.1)) {
   print(round(power_centrality(g.c, exp = e)[c(1, 2, 4)], 2))
 }
-#> Warning: Calling `power_centrality()` with positional or abbreviated arguments was
-#> deprecated in igraph 3.0.0.
-#> ℹ Detected call: power_centrality(graph, nodes, exp = )
-#> ℹ Use instead: power_centrality(graph, nodes, exponent = )
+#> Warning: Calling `power_centrality()` with positional, abbreviated or renamed arguments
+#> was deprecated in igraph 3.0.0.
+#> ℹ Detected call: power_centrality(graph, vertices, exp = )
+#> ℹ Use instead: power_centrality(graph, vertices, exponent = )
 #> [1] 0.00 1.58 0.00
 #> [1] 0.73 1.45 0.36
 #> [1] 0.97 1.34 0.49

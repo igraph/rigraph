@@ -12,7 +12,7 @@ transitivity(
   type = c("undirected", "global", "globalundirected", "localundirected", "local",
     "average", "localaverage", "localaverageundirected", "barrat", "weighted"),
   ...,
-  vids = NULL,
+  vertices = NULL,
   weights = NULL,
   isolates = c("NaN", "zero")
 )
@@ -37,7 +37,7 @@ transitivity(
   "local"
 
   :   The local transitivity of an undirected graph. It is calculated
-      for each vertex given in the `vids` argument. The local
+      for each vertex given in the `vertices` argument. The local
       transitivity of a vertex is the ratio of the count of triangles
       connected to the vertex and the triples centered on the vertex. In
       directed graphs, edge directions are ignored.
@@ -67,7 +67,7 @@ transitivity(
 
   These dots are for future extensions and must be empty.
 
-- vids:
+- vertices:
 
   The vertex IDs for the local transitivity will be calculated. This
   will be ignored for global transitivity types. The default value is
@@ -99,7 +99,7 @@ For ‘`global`’ a single number, or `NaN` if there are no connected
 triples in the graph.
 
 For ‘`local`’ a vector of transitivity scores, one for each vertex in
-‘`vids`’.
+‘`vertices`’.
 
 ## Details
 
@@ -192,10 +192,10 @@ transitivity(g2) # this is about 10/1000
 gw <- graph_from_literal(A - B:C:D:E, B - C:D, C - D)
 E(gw)$weight <- 1
 E(gw)[V(gw)[name == "A"] %--% V(gw)[name == "E"]]$weight <- 5
-transitivity(gw, vids = "A", type = "local")
+transitivity(gw, vertices = "A", type = "local")
 #>   A 
 #> 0.5 
-transitivity(gw, vids = "A", type = "weighted")
+transitivity(gw, vertices = "A", type = "weighted")
 #>    A 
 #> 0.25 
 

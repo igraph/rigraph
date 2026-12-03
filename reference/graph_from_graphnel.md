@@ -15,7 +15,7 @@ graph_from_graphnel(
   ...,
   name = TRUE,
   weight = TRUE,
-  unlist.attrs = TRUE
+  unlist_attrs = TRUE
 )
 ```
 
@@ -39,7 +39,7 @@ graph_from_graphnel(
   Logical, whether to add graphNEL edge weights as an igraph edge
   attribute called ‘`weight`’. (graphNEL graphs are always weighted.)
 
-- unlist.attrs:
+- unlist_attrs:
 
   Logical. graphNEL attribute query functions return the values of the
   attributes in R lists, if this argument is `TRUE` (the default) these
@@ -96,7 +96,7 @@ V(g)$name <- letters[1:10]
 GNEL <- as_graphnel(g)
 g2 <- graph_from_graphnel(GNEL)
 g2
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 73c9195 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── c9d0001 ──
 #> ℹ undirected · named · weighted
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -114,7 +114,7 @@ V(g3)$name <- letters[1:10]
 GNEL2 <- as_graphnel(g3)
 g4 <- graph_from_graphnel(GNEL2)
 g4
-#> ── <igraph> In-star ───────────────────────────────────────────────── cddb7d0 ──
+#> ── <igraph> In-star ───────────────────────────────────────────────── 56aaa41 ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 9 edges
 #> 

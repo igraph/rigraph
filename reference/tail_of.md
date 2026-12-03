@@ -8,7 +8,7 @@ other end(s) of the edge(s).
 ## Usage
 
 ``` r
-tail_of(graph, es)
+tail_of(graph, edges, es = deprecated())
 ```
 
 ## Arguments
@@ -17,9 +17,13 @@ tail_of(graph, es)
 
   The input graph.
 
-- es:
+- edges:
 
   The edges to query.
+
+- es:
+
+  **\[deprecated\]** Use `edges` instead.
 
 ## Value
 

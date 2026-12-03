@@ -6,7 +6,7 @@ measure from the centrality scores of the vertices.
 ## Usage
 
 ``` r
-centralize(scores, ..., theoretical.max = 0, normalized = TRUE)
+centralize(scores, ..., theoretical_max = 0, normalized = TRUE)
 ```
 
 ## Arguments
@@ -19,7 +19,7 @@ centralize(scores, ..., theoretical.max = 0, normalized = TRUE)
 
   These dots are for future extensions and must be empty.
 
-- theoretical.max:
+- theoretical_max:
 
   Real scalar. The graph-level centralization measure of the most
   centralized graph with the same number of vertices as the graph under
@@ -97,10 +97,10 @@ centr_eigen(g, directed = FALSE)$centralization
 deg <- degree(g)
 tmax <- centr_degree_tmax(g, loops = FALSE)
 centralize(deg, tmax)
-#> Warning: Calling `centralize()` with positional or abbreviated arguments was deprecated
-#> in igraph 3.0.0.
+#> Warning: Calling `centralize()` with positional, abbreviated or renamed arguments was
+#> deprecated in igraph 3.0.0.
 #> ℹ Detected call: centralize(scores, theoretical.max)
-#> ℹ Use instead: centralize(scores, theoretical.max = )
+#> ℹ Use instead: centralize(scores, theoretical_max = )
 #> [1] 0.1645032
 
 # The most centralized graph according to eigenvector centrality

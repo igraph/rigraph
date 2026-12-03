@@ -16,12 +16,12 @@ centralization.betweenness.tmax(graph = NULL, nodes = 0, directed = TRUE)
 
 - graph:
 
-  The input graph. It can also be `NULL` if `nodes` and `directed` are
-  both given.
+  The input graph. It can also be `NULL` if `n` and `directed` are both
+  given.
 
 - nodes:
 
-  The number of vertices. This is ignored if the graph is given.
+  **\[deprecated\]** Use `n` instead.
 
 - directed:
 
