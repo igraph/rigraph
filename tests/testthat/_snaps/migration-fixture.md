@@ -677,3 +677,40 @@
       ! Argument `weights` of `migration_fixture_shadow()` was supplied more than once.
       i Pass it exactly once, by its new name `weights`.
 
+# positional old tail arguments are recovered on the same path
+
+    Code
+      res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE)
+    Condition
+      Warning:
+      The `from` argument of `migration_fixture_rename()` is deprecated as of igraph 3.0.0.
+      i Please use the `vertices` argument instead.
+      Warning:
+      Calling `migration_fixture_rename()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Use instead: migration_fixture_rename(graph, vertices, to, type = , directed = )
+
+# a re-matched call reports what the old signature cannot take
+
+    Code
+      migration_fixture_rename("g", from = 1, vertices = 2)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `vertices` of `migration_fixture_rename()` was supplied more than once.
+      i It was also supplied via its legacy name `from`.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", type = "out")
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `type` of `migration_fixture_rename()` was supplied more than once.
+      i It was also passed by position, as `kind` of the old signature.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Too many arguments passed to `migration_fixture_rename()`.
+    Code
+      migration_fixture_rename("g", from = 1, bogus = 3)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Unexpected argument passed to `migration_fixture_rename()`: `bogus`.
+
