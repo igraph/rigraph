@@ -354,7 +354,9 @@ create_vs_list <- function(graph, idx_list) {
   .Call(
     Rx_igraph_vs_list,
     idx_list,
-    if (is_named(graph)) vertex_attr(graph)$name else NULL,
+    # `Rx_igraph_vs_list` takes character names only; numeric or factor names
+    # would otherwise be dropped. `names<-` coerces the same way.
+    if (is_named(graph)) as.character(vertex_attr(graph)[["name"]]) else NULL,
     attr(verts, "env"),
     attr(verts, "graph")
   )
@@ -701,14 +703,17 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
     return(x)
   }
 
-  ## Special case: single numeric argument
-  first_arg_is_numericish <- inherits(
-    rlang::quo_get_expr(args[[1]]),
-    "numeric"
-  ) ||
-    inherits(rlang::quo_get_expr(args[[1]]), "integer")
-  if (length(args) == 1 && first_arg_is_numericish) {
-    return(simple_vs_index(x, rlang::quo_get_expr(args[[1]]), na_ok))
+  ## Special case: single literal argument (number, string or logical).
+  ## A literal evaluates to itself in the data mask,
+  ## so building the mask (which copies every vertex attribute) is wasted work.
+  ## A logical vector longer than one can only arrive as a value
+  ## (`do.call()`, `!!`) and still needs the recycling check below.
+  first_arg <- rlang::quo_get_expr(args[[1]])
+  first_arg_is_literal <- is.atomic(first_arg) &&
+    !is.null(first_arg) &&
+    !(is.logical(first_arg) && length(first_arg) != 1)
+  if (length(args) == 1 && first_arg_is_literal) {
+    return(simple_vs_index(x, first_arg, na_ok))
   }
 
   ## Special case: single symbol argument, no such attribute
@@ -880,7 +885,9 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
   }
 
   res <- drop_null(res)
-  if (length(res)) {
+  if (length(res) == 1) {
+    res[[1]]
+  } else if (length(res)) {
     do_call(c, res)
   } else {
     x[FALSE]
@@ -1914,7 +1921,7 @@ as_igraph_vs <- function(graph, v, na.ok = FALSE) {
     }
   }
   if (is.character(v) && "name" %in% vertex_attr_names(graph)) {
-    v <- as.numeric(match(v, V(graph)$name))
+    v <- as.numeric(match(v, vertex_attr(graph)$name))
     if (!na.ok && anyNA(v)) {
       cli::cli_abort("Invalid vertex names")
     }
@@ -1962,7 +1969,7 @@ as_igraph_es <- function(graph, e) {
     ## Based on edge ids/names
     if (length(Names) != 0) {
       if ("name" %in% edge_attr_names(graph)) {
-        res[Names] <- as.numeric(match(e[Names], E(graph)$name))
+        res[Names] <- as.numeric(match(e[Names], edge_attr(graph, "name")))
       } else {
         res[Names] <- as.numeric(e[Names])
       }

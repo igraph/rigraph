@@ -531,5 +531,52 @@ benchmark_run(
   n = 20
 )
 
+# ---------------------------------------------------------------------------
+# Group #10 - indexing by a literal
+# `V(g)["v500"]` and `V(g)[TRUE]` used to build the full attribute data mask,
+# although a literal evaluates to itself.
+# ---------------------------------------------------------------------------
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnm(1000L, 5000L)
+    V(g)$name <- paste0("v", seq_len(1000L))
+    V(g)$color <- sample(c("red", "blue", "green"), 1000L, replace = TRUE)
+    for (i in 1:5) {
+      V(g)["v500"]
+    }
+    gc(full = TRUE)
+  },
+  vs_by_literal_name = for (i in 1:770) {
+    V(g)["v500"]
+  },
+  n = 20
+)
+
+# ---------------------------------------------------------------------------
+# Group #11 - reading the `weight` attribute of a named graph
+# Every weighted function used to read the default weights via
+# `E(graph)$weight`, which builds the full edge sequence including its
+# "from|to" names on a graph with vertex names.
+# ---------------------------------------------------------------------------
+benchmark_run(
+  expr_before_benchmark = {
+    library(igraph)
+    set.seed(42)
+    g <- sample_gnm(1000L, 5000L)
+    V(g)$name <- paste0("v", seq_len(1000L))
+    E(g)$weight <- runif(5000L)
+    for (i in 1:5) {
+      strength(g, 1:10)
+    }
+    gc(full = TRUE)
+  },
+  strength_weighted_named = for (i in 1:150) {
+    strength(g, 1:10)
+  },
+  n = 20
+)
+
 # Create the artifacts consumed by the GitHub Action.
 benchmark_analyze(sorting = "incoming_running_time")
