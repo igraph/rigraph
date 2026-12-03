@@ -1051,15 +1051,15 @@ test_that("sample_pa_age() covers tail args by name and recovers positional call
   expect_ecount(g_page, 78)
   expect_false(is_directed(g_page))
 
-  # out.seq and out.dist currently cannot produce a graph in sample_pa_age():
-  # any non-NULL value ends with `m = NULL` reaching the C implementation,
-  # which rejects it (same failure on main, so not a migration regression).
-  expect_error(
-    suppressWarnings(sample_pa_age(10, 1, 0, out.seq = c(0, rep(2, 9))))
+  # out.seq and out.dist decide the out-degrees, so m is not needed.
+  g_seq <- sample_pa_age(10, 1, -1, out.seq = c(0, rep(2, 9)))
+  expect_vcount(g_seq, 10)
+  expect_equal(degree(g_seq, mode = "out"), c(0, rep(2, 9)))
+  expect_warning(
+    g_dist <- sample_pa_age(10, 1, -1, m = 1, out.dist = c(0, 1)),
+    "will be ignored"
   )
-  expect_error(
-    suppressWarnings(sample_pa_age(10, 1, 0, m = 1, out.dist = c(0, 1)))
-  )
+  expect_equal(degree(g_dist, mode = "out"), c(0, rep(1, 9)))
 
   igraph_local_seed(1)
   lifecycle::expect_deprecated(g_legacy <- sample_pa_age(20, 1, -1, 1, 200))
@@ -1116,8 +1116,6 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
 })
 
 test_that("sample_traits_callaway() covers tail args by name and recovers positional calls", {
-  # sample_traits_callaway() currently returns a list holding the graph and
-  # the node types, so assertions target its components.
   igraph_local_seed(42)
   res <- sample_traits_callaway(
     30,
@@ -1127,18 +1125,18 @@ test_that("sample_traits_callaway() covers tail args by name and recovers positi
     pref.matrix = matrix(1, 2, 2),
     directed = TRUE
   )
-  expect_vcount(res$graph, 30)
-  expect_ecount(res$graph, 58)
-  expect_true(is_directed(res$graph))
+  expect_vcount(res, 30)
+  expect_ecount(res, 58)
+  expect_true(is_directed(res))
   # type.dist = c(1, 0) forces every vertex into the first type.
-  expect_true(all(res$node_type_vec == 0))
+  expect_true(all(V(res)$type == 1))
 
   igraph_local_seed(1)
   lifecycle::expect_deprecated(res_legacy <- sample_traits_callaway(30, 2, 2))
   igraph_local_seed(1)
   res_named <- sample_traits_callaway(30, 2, edge.per.step = 2)
-  expect_identical_graphs(res_legacy$graph, res_named$graph)
-  expect_identical(res_legacy$node_type_vec, res_named$node_type_vec)
+  expect_identical_graphs(res_legacy, res_named)
+  expect_identical(V(res_legacy)$type, V(res_named)$type)
 })
 
 test_that("traits_callaway() spec twin matches sample_traits_callaway()", {
@@ -1160,20 +1158,18 @@ test_that("traits_callaway() spec twin matches sample_traits_callaway()", {
     pref.matrix = matrix(1, 2, 2),
     directed = TRUE
   ))
-  expect_identical_graphs(res_spec$graph, res_direct$graph)
-  expect_identical(res_spec$node_type_vec, res_direct$node_type_vec)
+  expect_identical_graphs(res_spec, res_direct)
+  expect_identical(V(res_spec)$type, V(res_direct)$type)
 
   lifecycle::expect_deprecated(spec_legacy <- traits_callaway(30, 2, 2))
   igraph_local_seed(1)
   res_legacy <- sample_(spec_legacy)
   igraph_local_seed(1)
   res_named <- sample_(traits_callaway(30, 2, edge.per.step = 2))
-  expect_identical_graphs(res_legacy$graph, res_named$graph)
+  expect_identical_graphs(res_legacy, res_named)
 })
 
 test_that("sample_traits() covers tail args by name and recovers positional calls", {
-  # sample_traits() currently returns a list holding the graph and the node
-  # types, so assertions target its components.
   igraph_local_seed(42)
   res <- sample_traits(
     30,
@@ -1183,18 +1179,18 @@ test_that("sample_traits() covers tail args by name and recovers positional call
     pref.matrix = matrix(1, 2, 2),
     directed = TRUE
   )
-  expect_vcount(res$graph, 30)
-  expect_ecount(res$graph, 56)
-  expect_true(is_directed(res$graph))
+  expect_vcount(res, 30)
+  expect_ecount(res, 56)
+  expect_true(is_directed(res))
   # type.dist = c(1, 0) forces every vertex into the first type.
-  expect_true(all(res$node_type_vec == 0))
+  expect_true(all(V(res)$type == 1))
 
   igraph_local_seed(1)
   lifecycle::expect_deprecated(res_legacy <- sample_traits(30, 2, 2, c(1, 0)))
   igraph_local_seed(1)
   res_named <- sample_traits(30, 2, 2, type.dist = c(1, 0))
-  expect_identical_graphs(res_legacy$graph, res_named$graph)
-  expect_identical(res_legacy$node_type_vec, res_named$node_type_vec)
+  expect_identical_graphs(res_legacy, res_named)
+  expect_identical(V(res_legacy)$type, V(res_named)$type)
 })
 
 test_that("traits() spec twin matches sample_traits()", {
@@ -1216,15 +1212,15 @@ test_that("traits() spec twin matches sample_traits()", {
     pref.matrix = matrix(1, 2, 2),
     directed = TRUE
   ))
-  expect_identical_graphs(res_spec$graph, res_direct$graph)
-  expect_identical(res_spec$node_type_vec, res_direct$node_type_vec)
+  expect_identical_graphs(res_spec, res_direct)
+  expect_identical(V(res_spec)$type, V(res_direct)$type)
 
   lifecycle::expect_deprecated(spec_legacy <- traits(30, 2, 2, c(1, 0)))
   igraph_local_seed(1)
   res_legacy <- sample_(spec_legacy)
   igraph_local_seed(1)
   res_named <- sample_(traits(30, 2, 2, type.dist = c(1, 0)))
-  expect_identical_graphs(res_legacy$graph, res_named$graph)
+  expect_identical_graphs(res_legacy, res_named)
 })
 
 test_that("sample_grg() covers tail args by name and recovers positional calls", {

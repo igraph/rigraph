@@ -36,7 +36,7 @@ The default \code{NULL} sets all preferences to one.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_establishment_game}{\code{establishment_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_establishment_game}{\code{establishment_game()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \keyword{internal}
