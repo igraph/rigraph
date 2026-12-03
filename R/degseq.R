@@ -112,14 +112,14 @@ is_degseq <- function(
   # fmt: skip
   if (!base::missing(out.deg) || !base::missing(in.deg)) {
     # Pre-3.0.0 signature: is_degseq(out.deg, in.deg)
-    .old_signature <- function(out.deg, in.deg, ...) {
+    .legacy_signature <- function(out.deg, in.deg, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
         if (!base::missing(in.deg)) base::c(in_deg = "in.deg")
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn is_degseq}.")
@@ -192,7 +192,7 @@ is_graphical <- function(
   # fmt: skip
   if (!base::missing(out.deg) || !base::missing(in.deg)) {
     # Pre-3.0.0 signature: is_graphical(out.deg, in.deg, allowed.edge.types)
-    .old_signature <- function(out.deg, in.deg, allowed.edge.types, ...) {
+    .legacy_signature <- function(out.deg, in.deg, allowed.edge.types, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
         if (!base::missing(in.deg)) base::c(in_deg = "in.deg"),
@@ -200,7 +200,7 @@ is_graphical <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn is_graphical}.")
