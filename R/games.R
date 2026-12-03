@@ -1689,7 +1689,7 @@ sample_degseq <- function(
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
         if (!base::missing(in.deg)) base::c(in_deg = "in.deg"),
-        if (!base::missing(method)) base::c(method = "method")
+        if (!base::missing(method)) base::c(algorithm = "method")
       ))
     }
     .arg_call <- base::sys.call()
@@ -1697,7 +1697,7 @@ sample_degseq <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_degseq}.")
-    .arg_explicit <- base::c("out_deg", "in_deg", "method", "out.deg", "in.deg")[base::pmatch(.arg_extra, base::c("out_deg", "in_deg", "method", "out.deg", "in.deg"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("out_deg", "in_deg", "algorithm", "out.deg", "in.deg")[base::pmatch(.arg_extra, base::c("out_deg", "in_deg", "algorithm", "out.deg", "in.deg"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn sample_degseq}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -1763,36 +1763,6 @@ sample_degseq <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(in.deg)) {
-    if (!missing(in_deg)) {
-      cli::cli_abort(c(
-        "Argument {.arg in_deg} of {.fn sample_degseq} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg in.deg}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_degseq(in.deg = )",
-      "sample_degseq(in_deg = )"
-    )
-    in_deg <- in.deg
-  }
-
-  if (lifecycle::is_present(out.deg)) {
-    if (!missing(out_deg)) {
-      cli::cli_abort(c(
-        "Argument {.arg out_deg} of {.fn sample_degseq} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg out.deg}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_degseq(out.deg = )",
-      "sample_degseq(out_deg = )"
-    )
-    out_deg <- out.deg
-  }
 
   if (missing(algorithm)) {
     algorithm <- algorithm[1]

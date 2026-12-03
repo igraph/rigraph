@@ -3,7 +3,7 @@
 #   Rscript tools/generate-migrations.R
 
 migrations <- list(
-# `...` is passed on to the old implementation, so only the head renames
+  # `...` is passed on to the old implementation, so only the head renames
   # are re-matched.
   fit_power_law = list(
     old = function(
@@ -20,13 +20,14 @@ migrations <- list(
       xmin = NULL,
       start = 2,
       force_continuous = FALSE,
-      implementation = c("plfit", "R.mle"),
+      algorithm = c("plfit", "R.mle"),
       p_value = FALSE,
       p_precision = NULL,
       ...,
       force.continuous = deprecated(),
       p.value = deprecated(),
-      p.precision = deprecated()
+      p.precision = deprecated(),
+      implementation = deprecated()
     ) {},
     passthrough_dots = TRUE,
     when = "3.0.0"

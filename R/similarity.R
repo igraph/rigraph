@@ -80,7 +80,7 @@ similarity <- function(
         if (!base::missing(vids)) base::c(vertices = "vids"),
         if (!base::missing(mode)) base::c(mode = "mode"),
         if (!base::missing(loops)) base::c(loops = "loops"),
-        if (!base::missing(method)) base::c(method = "method")
+        if (!base::missing(method)) base::c(measure = "method")
       ))
     }
     .arg_call <- base::sys.call()
@@ -88,7 +88,7 @@ similarity <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn similarity}.")
-    .arg_explicit <- base::c("graph", "vertices", "mode", "loops", "method", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "loops", "method", "vids"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "mode", "loops", "measure", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "loops", "measure", "vids"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn similarity}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)

@@ -2226,7 +2226,7 @@ induced_subgraph <- function(
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
-        if (!base::missing(impl)) base::c(impl = "impl")
+        if (!base::missing(impl)) base::c(algorithm = "impl")
       ))
     }
     .arg_call <- base::sys.call()
@@ -2234,7 +2234,7 @@ induced_subgraph <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn induced_subgraph}.")
-    .arg_explicit <- base::c("graph", "vertices", "impl", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "impl", "vids"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "algorithm", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "algorithm", "vids"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn induced_subgraph}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)

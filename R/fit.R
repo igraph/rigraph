@@ -199,67 +199,43 @@ fit_power_law <- function(
   implementation = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: fit_power_law, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(force.continuous) || !base::missing(implementation) || !base::missing(p.value) || !base::missing(p.precision)) {
+    # Pre-3.0.0 signature: fit_power_law(x, xmin, start, force.continuous, implementation, p.value, p.precision)
+    .old_signature <- function(x, xmin, start, force.continuous, implementation, p.value, p.precision, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(x)) base::c(x = "x"),
+        if (!base::missing(xmin)) base::c(xmin = "xmin"),
+        if (!base::missing(start)) base::c(start = "start"),
+        if (!base::missing(force.continuous)) base::c(force_continuous = "force.continuous"),
+        if (!base::missing(implementation)) base::c(algorithm = "implementation"),
+        if (!base::missing(p.value)) base::c(p_value = "p.value"),
+        if (!base::missing(p.precision)) base::c(p_precision = "p.precision")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)
+    .arg_explicit <- base::c("x", "xmin", "start", "force_continuous", "algorithm", "p_value", "p_precision", "force.continuous", "p.value", "p.precision", "implementation")[base::pmatch(.arg_extra, base::c("x", "xmin", "start", "force_continuous", "algorithm", "p_value", "p_precision", "force.continuous", "p.value", "p.precision", "implementation"), duplicates.ok = TRUE)]
+    if (base::sum(base::is.na(.arg_explicit)) != ...length()) cli::cli_abort(base::c("Can't match this call to the pre-3.0.0 signature of {.fn fit_power_law}.", i = "Name its arguments."))
+    .arg_explicit <- .arg_explicit[!base::is.na(.arg_explicit)]
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn fit_power_law} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(force.continuous)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(force.continuous = )", "fit_power_law(force_continuous = )")
+    if (!base::missing(implementation)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(implementation = )", "fit_power_law(algorithm = )")
+    if (!base::missing(p.value)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(p.value = )", "fit_power_law(p_value = )")
+    if (!base::missing(p.precision)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(p.precision = )", "fit_power_law(p_precision = )")
+  }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(implementation)) {
-    if (!missing(algorithm)) {
-      cli::cli_abort(c(
-        "Argument {.arg algorithm} of {.fn fit_power_law} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg implementation}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "fit_power_law(implementation = )",
-      "fit_power_law(algorithm = )"
-    )
-    algorithm <- implementation
-  }
-
-  if (lifecycle::is_present(p.precision)) {
-    if (!missing(p_precision)) {
-      cli::cli_abort(c(
-        "Argument {.arg p_precision} of {.fn fit_power_law} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg p.precision}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "fit_power_law(p.precision = )",
-      "fit_power_law(p_precision = )"
-    )
-    p_precision <- p.precision
-  }
-
-  if (lifecycle::is_present(p.value)) {
-    if (!missing(p_value)) {
-      cli::cli_abort(c(
-        "Argument {.arg p_value} of {.fn fit_power_law} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg p.value}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "fit_power_law(p.value = )",
-      "fit_power_law(p_value = )"
-    )
-    p_value <- p.value
-  }
-
-  if (lifecycle::is_present(force.continuous)) {
-    if (!missing(force_continuous)) {
-      cli::cli_abort(c(
-        "Argument {.arg force_continuous} of {.fn fit_power_law} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg force.continuous}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "fit_power_law(force.continuous = )",
-      "fit_power_law(force_continuous = )"
-    )
-    force_continuous <- force.continuous
-  }
 
   algorithm <- igraph_match_arg(algorithm)
 

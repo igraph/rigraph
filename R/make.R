@@ -4074,7 +4074,7 @@ realize_degseq <- function(
         if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
         if (!base::missing(in.deg)) base::c(in_deg = "in.deg"),
         if (!base::missing(allowed.edge.types)) base::c(allowed_edge_types = "allowed.edge.types"),
-        if (!base::missing(method)) base::c(method = "method")
+        if (!base::missing(method)) base::c(algorithm = "method")
       ))
     }
     .arg_call <- base::sys.call()
@@ -4082,7 +4082,7 @@ realize_degseq <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn realize_degseq}.")
-    .arg_explicit <- base::c("out_deg", "in_deg", "allowed_edge_types", "method", "out.deg", "in.deg")[base::pmatch(.arg_extra, base::c("out_deg", "in_deg", "allowed_edge_types", "method", "out.deg", "in.deg"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("out_deg", "in_deg", "allowed_edge_types", "algorithm", "out.deg", "in.deg")[base::pmatch(.arg_extra, base::c("out_deg", "in_deg", "allowed_edge_types", "algorithm", "out.deg", "in.deg"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn realize_degseq}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
