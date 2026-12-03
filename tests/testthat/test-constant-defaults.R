@@ -73,7 +73,7 @@ test_that("NULL non-selector defaults of round-2 functions resolve in the body",
   expect_identical_graphs(g1, g2)
 
   igraph_local_seed(1)
-  l1 <- layout_with_kk(g, kkconst = NULL, maxiter = NULL)
+  l1 <- layout_with_kk(g, kkconst = NULL, max_iter = NULL)
   igraph_local_seed(1)
   l2 <- layout_with_kk(g)
   expect_identical(l1, l2)

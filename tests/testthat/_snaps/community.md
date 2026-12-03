@@ -13,7 +13,7 @@
       res <- cluster_leiden(g, "modularity", NULL, 1.5)
     Condition
       Warning:
-      Calling `cluster_leiden()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `cluster_leiden()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: cluster_leiden(graph, objective_function, weights, resolution_parameter)
       i Use instead: cluster_leiden(graph, objective_function, weights = , resolution_parameter = )
       Warning:
