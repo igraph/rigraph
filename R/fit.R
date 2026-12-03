@@ -68,7 +68,7 @@ power.law.fit <- function(
 #' \eqn{x_\text{min}}{xmin} and the corresponding value of \eqn{\alpha}{alpha}.
 #'
 #' `fit_power_law()` provides two maximum likelihood implementations.  If
-#' the `implementation` argument is \sQuote{`R.mle`}, then the BFGS
+#' the `algorithm` argument is \sQuote{`R.mle`}, then the BFGS
 #' optimization (see [stats4::mle()]) algorithm is applied.  The additional
 #' arguments are passed to the mle function, so it is possible to change the
 #' optimization method and/or its parameters.  This implementation can
@@ -108,7 +108,7 @@ power.law.fit <- function(
 #' @param force.continuous `r lifecycle::badge("deprecated")` Use `force_continuous` instead.
 #' @param p_value `r lifecycle::badge("experimental")`
 #'
-#'   Set to `TRUE` to compute the p-value with `implementation = "plfit"`.
+#'   Set to `TRUE` to compute the p-value with `algorithm = "plfit"`.
 #' @param p.value `r lifecycle::badge("deprecated")` Use `p_value` instead.
 #' @param p_precision `r lifecycle::badge("experimental")`
 #'
@@ -118,18 +118,19 @@ power.law.fit <- function(
 #'   of the required precision. For instance, a required precision of 0.01
 #'   means that 2500 samples will be drawn.
 #' @param p.precision `r lifecycle::badge("deprecated")` Use `p_precision` instead.
-#' @param implementation Character scalar. Which implementation to use. See
+#' @param algorithm Character scalar. Which implementation to use. See
 #'   details below.
+#' @param implementation `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param \dots Additional arguments, passed to the maximum likelihood
 #'   optimizing function, [stats4::mle()], if the \sQuote{`R.mle`}
 #'   implementation is chosen. It is ignored by the \sQuote{`plfit`}
 #'   implementation.
-#' @return Depends on the `implementation` argument. If it is
+#' @return Depends on the `algorithm` argument. If it is
 #'   \sQuote{`R.mle`}, then an object with class \sQuote{`mle`}. It can
 #'   be used to calculate confidence intervals and log-likelihood. See
 #'   [stats4::mle-class()] for details.
 #'
-#'   If `implementation` is \sQuote{`plfit`}, then the result is a
+#'   If `algorithm` is \sQuote{`plfit`}, then the result is a
 #'   named list with entries:
 #'   \describe{
 #'     \item{continuous}{
@@ -176,7 +177,7 @@ power.law.fit <- function(
 #' g <- sample_pa(1000) # increase this number to have a better estimate
 #' d <- degree(g, mode = "in")
 #' fit1 <- fit_power_law(d + 1, 10)
-#' fit2 <- fit_power_law(d + 1, 10, implementation = "R.mle")
+#' fit2 <- fit_power_law(d + 1, 10, algorithm = "R.mle")
 #'
 #' fit1$alpha
 #' stats4::coef(fit2)
@@ -188,17 +189,18 @@ fit_power_law <- function(
   xmin = NULL,
   start = 2,
   force_continuous = FALSE,
-  implementation = c("plfit", "R.mle"),
+  algorithm = c("plfit", "R.mle"),
   p_value = FALSE,
   p_precision = NULL,
   ...,
   force.continuous = deprecated(),
   p.value = deprecated(),
-  p.precision = deprecated()
+  p.precision = deprecated(),
+  implementation = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: fit_power_law, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (!base::missing(force.continuous) || !base::missing(p.value) || !base::missing(p.precision)) {
+  if (!base::missing(force.continuous) || !base::missing(implementation) || !base::missing(p.value) || !base::missing(p.precision)) {
     # Pre-3.0.0 signature: fit_power_law(x, xmin, start, force.continuous, implementation, p.value, p.precision)
     .legacy_signature <- function(x, xmin, start, force.continuous, implementation, p.value, p.precision, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
@@ -206,7 +208,7 @@ fit_power_law <- function(
         if (!base::missing(xmin)) base::c(xmin = "xmin"),
         if (!base::missing(start)) base::c(start = "start"),
         if (!base::missing(force.continuous)) base::c(force_continuous = "force.continuous"),
-        if (!base::missing(implementation)) base::c(implementation = "implementation"),
+        if (!base::missing(implementation)) base::c(algorithm = "implementation"),
         if (!base::missing(p.value)) base::c(p_value = "p.value"),
         if (!base::missing(p.precision)) base::c(p_precision = "p.precision")
       ))
@@ -216,7 +218,7 @@ fit_power_law <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep("", .arg_handle$n_extra)
-    .arg_explicit <- base::c("x", "xmin", "start", "force_continuous", "implementation", "p_value", "p_precision", "force.continuous", "p.value", "p.precision")[base::pmatch(.arg_extra, base::c("x", "xmin", "start", "force_continuous", "implementation", "p_value", "p_precision", "force.continuous", "p.value", "p.precision"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("x", "xmin", "start", "force_continuous", "algorithm", "p_value", "p_precision", "force.continuous", "p.value", "p.precision", "implementation")[base::pmatch(.arg_extra, base::c("x", "xmin", "start", "force_continuous", "algorithm", "p_value", "p_precision", "force.continuous", "p.value", "p.precision", "implementation"), duplicates.ok = TRUE)]
     if (base::sum(base::is.na(.arg_explicit)) != ...length()) cli::cli_abort(base::c("Can't match this call to the pre-3.0.0 signature of {.fn fit_power_law}.", i = "Name its arguments."))
     .arg_explicit <- .arg_explicit[!base::is.na(.arg_explicit)]
     .arg_recovered <- .arg_handle$recovered
@@ -229,27 +231,28 @@ fit_power_law <- function(
     }
     for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
     if (!base::missing(force.continuous)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(force.continuous = )", "fit_power_law(force_continuous = )")
+    if (!base::missing(implementation)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(implementation = )", "fit_power_law(algorithm = )")
     if (!base::missing(p.value)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(p.value = )", "fit_power_law(p_value = )")
     if (!base::missing(p.precision)) lifecycle::deprecate_soft("3.0.0", "fit_power_law(p.precision = )", "fit_power_law(p_precision = )")
   }
   # END GENERATED ARG_HANDLE
 
-  implementation <- igraph_match_arg(implementation)
+  algorithm <- igraph_match_arg(algorithm)
 
-  if (implementation == "r.mle") {
+  if (algorithm == "r.mle") {
     if (isTRUE(p_value)) {
       cli::cli_abort(
-        "{.arg p_value} is not supported for {.arg implementation} = {.str R.mle}"
+        "{.arg p_value} is not supported for {.arg algorithm} = {.str R.mle}"
       )
     }
     power.law.fit.old(x, xmin, start, ...)
-  } else if (implementation == "plfit.p") {
+  } else if (algorithm == "plfit.p") {
     lifecycle::deprecate_stop(
       "2.1.0",
       'fit_power_law(implementation = "cannot be \\"plfit.p\\"")',
       I('`fit_power_law(implementation = "plfit", p.value = TRUE)`')
     )
-  } else if (implementation == "plfit") {
+  } else if (algorithm == "plfit") {
     xmin <- xmin %||% -1
     p_precision <- p_precision %||% 0.01
     power.law.fit.new(

@@ -2176,7 +2176,7 @@ subcomponent <- function(
 #' renamed to `subgraph()` in the next major version of igraph.
 #'
 #' The `subgraph()` function currently does the same as `induced_subgraph()`
-#' (assuming \sQuote{`auto`} as the `impl` argument), but this behaviour
+#' (assuming \sQuote{`auto`} as the `algorithm` argument), but this behaviour
 #' is deprecated. In the next major version, `subgraph()` will overtake the
 #' functionality of `subgraph_from_edges()`.
 #'
@@ -2202,7 +2202,7 @@ subgraph <- function(graph, vids) {
 #'   will form the subgraph.
 #' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
-#' @param impl Character scalar, to choose between two implementation of the
+#' @param algorithm Character scalar, to choose between two implementation of the
 #'   subgraph calculation. \sQuote{`copy_and_delete`} copies the graph
 #'   first, and then deletes the vertices and edges that are not included in the
 #'   result graph. \sQuote{`create_from_scratch`} searches for all vertices
@@ -2215,7 +2215,7 @@ induced_subgraph <- function(
   graph,
   vertices,
   ...,
-  impl = c("auto", "copy_and_delete", "create_from_scratch"),
+  algorithm = c("auto", "copy_and_delete", "create_from_scratch"),
   vids = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: induced_subgraph, do not edit, see tools/generate-migrations.R
@@ -2226,7 +2226,7 @@ induced_subgraph <- function(
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
-        if (!base::missing(impl)) base::c(impl = "impl")
+        if (!base::missing(impl)) base::c(algorithm = "impl")
       ))
     }
     .arg_call <- base::sys.call()
@@ -2234,7 +2234,7 @@ induced_subgraph <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn induced_subgraph}.")
-    .arg_explicit <- base::c("graph", "vertices", "impl", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "impl", "vids"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "algorithm", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "algorithm", "vids"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn induced_subgraph}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -2271,16 +2271,17 @@ induced_subgraph <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn induced_subgraph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(impl)) base::c(impl = "impl")
+        if (!base::missing(impl)) base::c(algorithm = "impl")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(impl)) "impl"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(algorithm)) "algorithm"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn induced_subgraph} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -2289,7 +2290,7 @@ induced_subgraph <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `induced_subgraph()` with positional or abbreviated arguments"),
+        what = base::I("Calling `induced_subgraph()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  induced_subgraph(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    induced_subgraph(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -2302,13 +2303,13 @@ induced_subgraph <- function(
   # Argument checks
   ensure_igraph(graph)
   vertices <- as_igraph_vs(graph, vertices)
-  impl <- igraph_match_arg(impl)
+  algorithm <- igraph_match_arg(algorithm)
 
   # Function call
   res <- induced_subgraph_impl(
     graph = graph,
     vids = vertices,
-    impl = impl
+    impl = algorithm
   )
 
   res

@@ -1,46 +1,3 @@
-# bitriad (0.4)
-
-* Email: <mailto:cornelioid@gmail.com>
-* GitHub mirror: <https://github.com/cran/bitriad>
-
-Run `revdepcheck::revdep_details(, "bitriad")` for more info
-
-## Newly broken
-
-*   checking examples ... ERROR
-     ```
-     Running examples in ‘bitriad-Ex.R’ failed
-     The error most likely occurred in:
-     
-     > base::assign(".ptime", proc.time(), pos = "CheckExEnv")
-     > ### Name: modes
-     > ### Title: Actor and event node iteration and attribute querying and
-     > ###   assignment
-     > ### Aliases: modes V1 V2 actor_attr event_attr set_actor_attr
-     > ###   set_event_attr V1<- V2<-
-     > 
-     > ### ** Examples
-     > 
-     > data(women_clique)
-     > print(V1(women_clique))
-     ── <vertex sequence> 5/10 · named · from bb1857e ───────────────────────────────
-     [1] Miss A Miss B Miss C Miss D Miss E
-     > print(V2(women_clique))
-     ── <vertex sequence> 5/10 · named · from bb1857e ───────────────────────────────
-     [1] Bridge   Dinner   Movies   Dance    Visiting
-     > V1(women_clique)$label <- LETTERS[1:5]
-     Error in `V1<-`(`*tmp*`, value = 1:5) : invalid indexing
-     Execution halted
-     ```
-
-## In both
-
-*   checking compilation flags used ... NOTE
-     ```
-     Compilation used the following non-portable flag(s):
-       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
-     ```
-
 # Boptbd (1.0.7)
 
 * Email: <mailto:diboobayu@gmail.com>
@@ -119,7 +76,107 @@ Run `revdepcheck::revdep_details(, "c3net")` for more info
      Execution halted
      ```
 
-# cfid (0.1.8)
+# CBNplot (1.12.0)
+
+* GitHub: <https://github.com/noriakis/CBNplot>
+* Email: <mailto:nori@hgc.jp>
+* GitHub mirror: <https://github.com/cran/CBNplot>
+
+Run `revdepcheck::revdep_details(, "CBNplot")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > ### Title: bngeneplot
+     > ### Aliases: bngeneplot
+     > 
+     > ### ** Examples
+     > 
+     > data("exampleEaRes");data("exampleGeneExp")
+     > res <- bngeneplot(results = exampleEaRes, exp = exampleGeneExp, pathNum = 1,
+     +                   R = 10, convertSymbol = TRUE, expRow = "ENSEMBL")
+     'select()' returned 1:1 mapping between keys and columns
+     'select()' returned 1:1 mapping between keys and columns
+     Warning: `set.edge.attribute()` was deprecated in igraph 2.0.0.
+     ℹ Please use `set_edge_attr()` instead.
+     ℹ The deprecated feature was likely used in the CBNplot package.
+       Please report the issue at <https://github.com/noriakis/CBNplot/issues>.
+     Error:
+     ! `hub.score()` was deprecated in igraph 2.0.0 and is now defunct.
+     ℹ Please use `hits_scores()` instead.
+     Backtrace:
+         ▆
+      1. └─CBNplot::bngeneplot(...)
+      2.   └─igraph::hub.score(g, scale = TRUE, weights = E(g)$color)
+      3.     └─lifecycle::deprecate_stop("2.0.0", "hub.score()", "hits_scores()")
+      4.       └─lifecycle:::deprecate_stop0(msg)
+      5.         └─rlang::cnd_signal(...)
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+         3. │   └─testthat:::quasi_capture(...)
+         4. │     ├─testthat (local) .capture(...)
+         5. │     │ └─base::withCallingHandlers(...)
+         6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+         7. └─CBNplot::bnpathplotCustom(...)
+         8.   └─igraph::hub.score(g, scale = TRUE, weights = E(g)$color)
+         9.     └─lifecycle::deprecate_stop("2.0.0", "hub.score()", "hits_scores()")
+        10.       └─lifecycle:::deprecate_stop0(msg)
+        11.         └─rlang::cnd_signal(...)
+       ── Error ('test-utils.R:6:5'): utilities: not produce errors in variou parameters ──
+       <lifecycle_error_deprecated/defunctError/rlang_error/error/condition>
+       Error: `hub.score()` was deprecated in igraph 2.0.0 and is now defunct.
+       i Please use `hits_scores()` instead.
+       Backtrace:
+           ▆
+        1. └─CBNplot::bngeneplot(...) at test-utils.R:6:5
+        2.   └─igraph::hub.score(g, scale = TRUE, weights = E(g)$color)
+        3.     └─lifecycle::deprecate_stop("2.0.0", "hub.score()", "hits_scores()")
+        4.       └─lifecycle:::deprecate_stop0(msg)
+        5.         └─rlang::cnd_signal(...)
+       
+       [ FAIL 18 | WARN 152 | SKIP 0 | PASS 1 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+     Quitting from CBNplot_basic_usage.Rmd:58-60 [usecase]
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     <error/lifecycle_error_deprecated>
+     Error:
+     ! `hub.score()` was deprecated in igraph 2.0.0 and is now defunct.
+     ℹ Please use `hits_scores()` instead.
+     ---
+     Backtrace:
+         ▆
+      1. └─CBNplot::bngeneplot(...)
+      2.   └─igraph::hub.score(g, scale = TRUE, weights = E(g)$color)
+      3.     └─lifecycle::deprecate_stop("2.0.0", "hub.score()", "hits_scores()")
+      4.       └─lifecycle:::deprecate_stop0(msg)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'CBNplot_basic_usage.Rmd' failed with diagnostics:
+     `hub.score()` was deprecated in igraph 2.0.0 and is now defunct.
+     ℹ Please use `hits_scores()` instead.
+     --- failed re-building ‘CBNplot_basic_usage.Rmd’
+     
+     SUMMARY: processing the following file failed:
+       ‘CBNplot_basic_usage.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+# cfid (0.2.0)
 
 * GitHub: <https://github.com/santikka/cfid>
 * Email: <mailto:santtuth@gmail.com>
@@ -153,7 +210,7 @@ Run `revdepcheck::revdep_details(, "cfid")` for more info
        `expected[2:16]`: 0 0 1 1 0 0 0 0 1 0            ...
        
        
-       [ FAIL 1 | WARN 0 | SKIP 0 | PASS 204 ]
+       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 221 ]
        Error:
        ! Test failures.
        Execution halted
@@ -216,6 +273,154 @@ Run `revdepcheck::revdep_details(, "comato")` for more info
      Found if() conditions comparing class() to string:
      File ‘comato/R/concept_maps.r’: if (class(m) != "conceptmap") ...
      Use inherits() (or maybe is()) instead.
+     ```
+
+# condiments (1.20.0)
+
+* GitHub: <https://github.com/HectorRDB/condiments>
+* Email: <mailto:hector.rouxdebezieux@berkeley.edu>
+* GitHub mirror: <https://github.com/cran/condiments>
+
+Run `revdepcheck::revdep_details(, "condiments")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > rd <- slingshotExample$rd
+     > cl <- slingshotExample$cl
+     > condition <- factor(rep(c('A','B'), length.out = nrow(rd)))
+     > condition[110:139] <- 'A'
+     > sds <- slingshot::slingshot(rd, cl)
+     Warning: `graph.adjacency()` was deprecated in igraph 2.0.0.
+     ℹ Please use `graph_from_adjacency_matrix()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Warning: `minimum.spanning.tree()` was deprecated in igraph 2.0.0.
+     ℹ Please use `mst()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Warning: `get.edge.ids()` was deprecated in igraph 2.1.0.
+     ℹ Please use `get_edge_ids()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Warning: `delete.edges()` was deprecated in igraph 2.0.0.
+     ℹ Please use `delete_edges()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Error in vapply(forest, function(tree) { : values must be length 1,
+      but FUN(X[[1]]) result is length 0
+     Calls: <Anonymous> ... getLineages -> getLineages -> getLineages -> .local -> vapply
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+         8.         ├─slingshot::getLineages(...)
+         9.         └─slingshot::getLineages(...)
+        10.           └─slingshot (local) .local(data, clusterLabels, ...)
+        11.             └─base::vapply(...)
+       ── Error ('test_utils.R:12:1'): (code run outside of `test_that()`) ────────────
+       Error in `vapply(forest, function(tree) {     if (length(igraph::V(tree)) == 1) {         return(names(igraph::V(tree)))     }     if (any(start.clus %in% names(igraph::V(tree)))) {         return(start.clus[start.clus %in% names(igraph::V(tree))][1])     }     adj <- igraph::as_adjacency_matrix(tree, sparse = FALSE)     leaves <- rownames(adj)[rowSums(adj) == 1]     avg.lineage.length <- vapply(leaves, function(l) {         ends <- leaves[leaves != l]         paths <- igraph::shortest_paths(tree, from = l, to = ends, mode = "out", output = "vpath")$vpath         mean(vapply(paths, length, 0))     }, 0)     return(names(avg.lineage.length)[which.max(avg.lineage.length)]) }, FUN.VALUE = "")`: values must be length 1,
+        but FUN(X[[1]]) result is length 0
+       Backtrace:
+            ▆
+         1. ├─slingshot::slingshot(rd, cl) at test_utils.R:12:1
+         2. └─slingshot::slingshot(rd, cl)
+         3.   ├─slingshot::slingshot(...)
+         4.   └─slingshot::slingshot(...)
+         5.     └─slingshot (local) .local(data, clusterLabels, ...)
+         6.       ├─slingshot::getLineages(...)
+         7.       └─slingshot::getLineages(...)
+         8.         ├─slingshot::getLineages(...)
+         9.         └─slingshot::getLineages(...)
+        10.           └─slingshot (local) .local(data, clusterLabels, ...)
+        11.             └─base::vapply(...)
+       
+       [ FAIL 9 | WARN 4 | SKIP 1 | PASS 0 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+         ▆
+      1. ├─slingshot::slingshot(rd, df$cl)
+      2. └─slingshot::slingshot(rd, df$cl)
+      3.   └─slingshot (local) .local(data, clusterLabels, ...)
+      4.     ├─slingshot::getLineages(...)
+      5.     └─slingshot::getLineages(...)
+      6.       ├─slingshot::getLineages(...)
+      7.       └─slingshot::getLineages(...)
+      8.         └─slingshot (local) .local(data, clusterLabels, ...)
+      9.           └─base::vapply(...)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'controls.Rmd' failed with diagnostics:
+     values must be length 1,
+      but FUN(X[[1]]) result is length 0
+     --- failed re-building ‘controls.Rmd’
+     
+     --- re-building ‘examples.Rmd’ using rmarkdown
+     --- finished re-building ‘examples.Rmd’
+     
+     SUMMARY: processing the following files failed:
+       ‘condiments.Rmd’ ‘controls.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+## In both
+
+*   checking R code for possible problems ... NOTE
+     ```
+     .condition_sling: no visible binding for global variable ‘.’
+     .condition_sling : <anonymous>: no visible binding for global variable
+       ‘.’
+     .distinct_inputs: no visible binding for global variable ‘Samples’
+     .distinct_inputs: no visible binding for global variable ‘.’
+     .fateSelectionTest: no visible binding for global variable ‘pair’
+     .fateSelectionTest: no visible binding for global variable ‘statistic’
+     .fateSelectionTest: no visible binding for global variable ‘p.value’
+     .multiple_samples: no visible binding for global variable ‘p.value’
+     .progressionTest: no visible binding for global variable ‘lineage’
+     .progressionTest: no visible binding for global variable ‘statistic’
+     .progressionTest: no visible binding for global variable ‘p.value’
+     .topologyTest_multipleSamples: no visible binding for global variable
+       ‘p.value’
+     fateSelectionTest_multipleSamples,SlingshotDataSet: no visible binding
+       for global variable ‘condition’
+     progressionTest_multipleSamples,SlingshotDataSet: no visible binding
+       for global variable ‘condition’
+     Undefined global functions or variables:
+       . Samples condition lineage p.value pair statistic
+     ```
+
+*   checking Rd cross-references ... NOTE
+     ```
+     Found the following Rd file(s) with Rd \link{} targets missing package
+     anchors:
+       fateSelectionTest.Rd: SlingshotDataSet, SingleCellExperiment,
+         classifier_test, mmd_test, wasserstein_permut
+       fateSelectionTest_multipleSamples.Rd: SlingshotDataSet,
+         SingleCellExperiment
+       imbalance_score.Rd: SingleCellExperiment, colData
+       progressionTest.Rd: SlingshotDataSet, SingleCellExperiment, mmd_test,
+         classifier_test, wasserstein_permut, ks_test
+       progressionTest_multipleSamples.Rd: SlingshotDataSet,
+         SingleCellExperiment
+       slingshot_conditions.Rd: SlingshotDataSet, SingleCellExperiment
+       topologyTest.Rd: SlingshotDataSet, SingleCellExperiment, ks_test,
+         classifier_test, mmd_test, wasserstein_permut, distinct_test
+       topologyTest_multipleSamples.Rd: SlingshotDataSet,
+         SingleCellExperiment
+     Please provide package anchors for all Rd \link{} targets not in the
+     package itself and the base packages.
      ```
 
 # cranly (0.6.0)
@@ -322,7 +527,7 @@ Run `revdepcheck::revdep_details(, "dci")` for more info
        ! The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is now defunct.
        i Please use the `parent` argument instead.
        
-       [ FAIL 3 | WARN 0 | SKIP 1 | PASS 46 ]
+       [ FAIL 3 | WARN 10 | SKIP 1 | PASS 46 ]
        Error:
        ! Test failures.
        Execution halted
@@ -474,43 +679,91 @@ Run `revdepcheck::revdep_details(, "ECoL")` for more info
        Execution halted
      ```
 
-# FrF2 (2.3-5)
+# FELLA (1.32.0)
 
-* Email: <mailto:ulrike.groemping@bht-berlin.de>
-* GitHub mirror: <https://github.com/cran/FrF2>
+* Email: <mailto:sergi.picart@upc.edu>
+* GitHub mirror: <https://github.com/cran/FELLA>
 
-Run `revdepcheck::revdep_details(, "FrF2")` for more info
+Run `revdepcheck::revdep_details(, "FELLA")` for more info
 
 ## Newly broken
 
-*   checking tests ... NOTE
+*   checking whether package ‘FELLA’ can be installed ... WARNING
+     ```
+     Found the following significant warnings:
+       Warning: `graph.empty()` was deprecated in igraph 2.1.0.
+     See ‘<lib>/FELLA.Rcheck/00install.out’ for details.
+     ```
+
+## In both
+
+*   checking re-building of vignette outputs ... ERROR
      ```
      ...
-     < Warning messages:
-     < 1: The `edges` argument of `add_edges()` should be an n times 2 matrix with one
-     < edge per row as of igraph 3.0.0.
-     < ℹ A 2 times 2 matrix is ambiguous and is read column by column for now. Pass a
-     <   data frame with two columns instead.
-     < ℹ The deprecated feature was likely used in the igraph package.
-     <   Please report the issue at <https://github.com/igraph/rigraph/issues>. 
-     < 2: The `edges` argument of `add_edges()` should be an n times 2 matrix with one
-     < edge per row as of igraph 3.0.0.
-     < ℹ It is read column by column for now. Transpose the matrix with t(), or pass a
-     <   data frame with two columns.
-     < ℹ The deprecated feature was likely used in the igraph package.
-     <   Please report the issue at <https://github.com/igraph/rigraph/issues>. 
-       Running ‘godolphintest.R’
-       Comparing ‘godolphintest.Rout’ to ‘godolphintest.Rout.save’ ...
-     49,55d48
-     < Warning message:
-     < The `edges` argument of `add_edges()` should be an n times 2 matrix with one
-     < edge per row as of igraph 3.0.0.
-     < ℹ It is read column by column for now. Transpose the matrix with t(), or pass a
-     <   data frame with two columns.
-     < ℹ The deprecated feature was likely used in the igraph package.
-     <   Please report the issue at <https://github.com/igraph/rigraph/issues>. 
-       Running ‘pbtest.R’
-       Comparing ‘pbtest.Rout’ to ‘pbtest.Rout.save’ ... OK
+       Please report the issue to the authors.
+     Computing probabilities for random subgraphs... (this may take a while)
+     Directory /tmp/RtmpXj3COt/working_dir/RtmpyJ0aZ4/my_database does not exist. Creating it...
+     Done.
+     Done.
+     Computing diffusion.matrix... (this may take a while and use some memory)
+     Warning: `as.undirected()` was deprecated in igraph 2.1.0.
+     ℹ Please use `as_undirected()` instead.
+     ℹ The deprecated feature was likely used in the FELLA package.
+       Please report the issue to the authors.
+     Warning: `graph.laplacian()` was deprecated in igraph 2.0.0.
+     ℹ Please use `laplacian_matrix()` instead.
+     ℹ The deprecated feature was likely used in the FELLA package.
+       Please report the issue to the authors.
+     Warning: The `normalized` argument of `laplacian_matrix()` is deprecated as of igraph
+     2.0.3.
+     ℹ Please use the `normalization` argument instead.
+     ℹ The deprecated feature was likely used in the igraph package.
+       Please report the issue at <https://github.com/igraph/rigraph/issues>.
+     Killed
+     SUMMARY: processing the following files failed:
+       ‘musmusculus.Rmd’ ‘zebrafish.Rmd’ ‘FELLA.Rnw’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+*   checking sizes of PDF files under ‘inst/doc’ ... WARNING
+     ```
+       ‘gs+qpdf’ made some significant size reductions:
+          compacted ‘FELLA.pdf’ from 1130Kb to 624Kb
+       consider running tools::compactPDF(gs_quality = "ebook") on these files,
+       or build the source package with --compact-vignettes=both
+     ```
+
+*   checking R code for possible problems ... NOTE
+     ```
+     buildGraphFromKEGGREST: no visible global function definition for
+       ‘capture.output’
+     Undefined global functions or variables:
+       capture.output
+     Consider adding
+       importFrom("utils", "capture.output")
+     to your NAMESPACE file.
+     ```
+
+*   checking Rd \usage sections ... NOTE
+     ```
+     Documented arguments not in \usage in Rd file 'dot-params.Rd':
+       ‘databaseDir’ ‘internalDir’ ‘object’ ‘data’ ‘type’ ‘level’ ‘method’
+       ‘methods’ ‘approx’ ‘loadMatrix’ ‘threshold’
+       ‘thresholdConnectedComponent’ ‘plimit’ ‘nlimit’ ‘niter’ ‘layout’
+       ‘graph’ ‘GOterm’ ‘GONamesAsLabels’ ‘LabelLengthAtPlot’
+       ‘godata.options’ ‘mart.options’ ‘p.adjust’ ‘dampingFactor’ ‘t.df’
+       ‘compounds’ ‘compoundsBackground’ ‘NamesAsLabels’ ‘capPscores’
+     
+     Documented arguments not in \usage in Rd file 'infere.con2ec.Rd':
+       ‘gene2enyzme’
+     
+     Functions with \usage entries need to have the appropriate \alias
+     entries, and all their arguments documented.
+     The \usage entries must correspond to syntactically valid R code.
+     See chapter ‘Writing R documentation files’ in the ‘Writing R
+     Extensions’ manual.
      ```
 
 # ggm (2.5.4)
@@ -630,41 +883,141 @@ Run `revdepcheck::revdep_details(, "ggraph")` for more info
        ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
-# glyrepr (1.1.0)
+# glycoTraitR (1.0.0)
 
-* GitHub: <https://github.com/glycoverse/glyrepr>
+* GitHub: <https://github.com/matsui-lab/glycoTraitR>
+* Email: <mailto:zhang.bingyuan.w8@f.mail.nagoya-u.ac.jp>
+* GitHub mirror: <https://github.com/cran/glycoTraitR>
+
+Run `revdepcheck::revdep_details(, "glycoTraitR")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     +   from = "pGlyco3",
+     +   motifs = NULL,
+     +   level = "protein",
+     +   meta = meta_toyexample
+     + )
+     adding traits to the gpsm matrix
+     Error:
+     ! The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is
+       now defunct.
+     ℹ Please use the `parent` argument instead.
+     Backtrace:
+          ▆
+       1. └─glycoTraitR::build_trait_se(...)
+       2.   └─glycoTraitR:::annotate_traits_to_gpsm(gpsm, from, motifs)
+       3.     └─pbapply::pblapply(glycan, get_trait_vector)
+       4.       └─base::lapply(X, FUN, ...)
+       5.         └─glycoTraitR (local) FUN(X[[i]], ...)
+       6.           └─glycoTraitR::compute_glycan_traits(glycan_list, motifs)
+       7.             └─glycoTraitR:::compute_structural_traits(tree)
+       8.               └─glycoTraitR::build_glycan_igraph(tree)
+       9.                 └─igraph::bfs(g0, root = "a", father = TRUE)
+      10.                   └─lifecycle::deprecate_stop("2.2.0", "bfs(father = )", "bfs(parent = )")
+      11.                     └─lifecycle:::deprecate_stop0(msg)
+      12.                       └─rlang::cnd_signal(...)
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+        11.                     └─lifecycle:::deprecate_stop0(msg)
+        12.                       └─rlang::cnd_signal(...)
+       ── Error ('test-trait_workflow.R:57:3'): plot_trait_distribution returns ggplot objects ──
+       <lifecycle_error_deprecated/defunctError/rlang_error/error/condition>
+       Error: The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is now defunct.
+       i Please use the `parent` argument instead.
+       Backtrace:
+            ▆
+         1. └─glycoTraitR::build_trait_se(...) at test-trait_workflow.R:57:3
+         2.   └─glycoTraitR:::annotate_traits_to_gpsm(gpsm, from, motifs)
+         3.     └─pbapply::pblapply(glycan, get_trait_vector)
+         4.       └─base::lapply(X, FUN, ...)
+         5.         └─glycoTraitR (local) FUN(X[[i]], ...)
+         6.           └─glycoTraitR::compute_glycan_traits(glycan_list, motifs)
+         7.             └─glycoTraitR:::compute_structural_traits(tree)
+         8.               └─glycoTraitR::build_glycan_igraph(tree)
+         9.                 └─igraph::bfs(g0, root = "a", father = TRUE)
+        10.                   └─lifecycle::deprecate_stop("2.2.0", "bfs(father = )", "bfs(parent = )")
+        11.                     └─lifecycle:::deprecate_stop0(msg)
+        12.                       └─rlang::cnd_signal(...)
+       
+       [ FAIL 12 | WARN 0 | SKIP 0 | PASS 55 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+          ▆
+       1. └─glycoTraitR::build_trait_se(...)
+       2.   └─glycoTraitR:::annotate_traits_to_gpsm(gpsm, from, motifs)
+       3.     └─pbapply::pblapply(glycan, get_trait_vector)
+       4.       └─base::lapply(X, FUN, ...)
+       5.         └─glycoTraitR (local) FUN(X[[i]], ...)
+       6.           └─glycoTraitR::compute_glycan_traits(glycan_list, motifs)
+       7.             └─glycoTraitR:::compute_structural_traits(tree)
+       8.               └─glycoTraitR::build_glycan_igraph(tree)
+       9.                 └─igraph::bfs(g0, root = "a", father = TRUE)
+      10.                   └─lifecycle::deprecate_stop("2.2.0", "bfs(father = )", "bfs(parent = )")
+      11.                     └─lifecycle:::deprecate_stop0(msg)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'quick_start.Rmd' failed with diagnostics:
+     The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is
+     now defunct.
+     ℹ Please use the `parent` argument instead.
+     --- failed re-building ‘quick_start.Rmd’
+     
+     SUMMARY: processing the following file failed:
+       ‘quick_start.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+# glymotif (1.0.1)
+
+* GitHub: <https://github.com/glycoverse/glymotif>
 * Email: <mailto:23110220018@m.fudan.edu.cn>
-* GitHub mirror: <https://github.com/cran/glyrepr>
+* GitHub mirror: <https://github.com/cran/glymotif>
 
-Run `revdepcheck::revdep_details(, "glyrepr")` for more info
+Run `revdepcheck::revdep_details(, "glymotif")` for more info
 
 ## Newly broken
 
 *   checking tests ... ERROR
      ```
      ...
-         'test-floating-substituents.R:94:1', 'test-floating-substituents.R:133:1',
-         'test-floating-substituents.R:173:1', 'test-floating-validation.R:37:1',
-         'test-floating-validation.R:51:1', 'test-floating-validation.R:65:1',
-         'test-floating-validation.R:79:1', 'test-floating-validation.R:109:1',
-         'test-floating-validation.R:139:1', 'test-floating-validation.R:159:1',
-         'test-floating-validation.R:203:1', 'test-low-level-structure.R:46:1',
-         'test-low-level-structure.R:82:1', 'test-low-level-structure.R:159:1',
-         'test-low-level-structure.R:222:1', 'test-low-level-structure.R:236:1',
-         'test-smap.R:1041:1', 'test-structure-arrays.R:53:1',
-         'test-structure-arrays.R:137:1', 'test-structure-tables.R:497:1',
-         'test-structure.R:574:1', 'test-structure.R:593:1', 'test-structure.R:642:1',
-         'test-structure.R:662:1', 'test-structure.R:722:1', 'test-structure.R:729:1',
-         'test-structure.R:737:1', 'test-structure.R:778:1', 'test-structure.R:833:1'
+       Saving _problems/test-igraph-utils-89.R
+       Saving _problems/test-igraph-utils-90.R
+       [ FAIL 2 | WARN 10697 | SKIP 11 | PASS 650 ]
+       
+       ══ Skipped tests (11) ══════════════════════════════════════════════════════════
+       • On CRAN (11): 'test-extract-motif.R:177:1', 'test-extract-motif.R:336:1',
+         'test-get-motif.R:1:1', 'test-have-motif.R:185:1', 'test-have-motif.R:211:1',
+         'test-have-motif.R:849:1', 'test-have-motif.R:870:1',
+         'test-have-motif.R:1422:1', 'test-have-motif.R:1432:1',
+         'test-structure-matcher.R:58:1', 'test-view-motifs.R:35:1'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Error ('test-structure-to-iupac.R:124:3'): structure_to_iupac handles complex branched structures ──
-       <purrr_error_indexed/rlang_error/error/condition>
-       Error in `purrr::map(graphs, process_glycan_structure_element)`: i In index: 1.
-       Caused by error in `validate_glycan_graph()`:
-       ! Duplicated linkage positions.
+       ── Failure ('test-igraph-utils.R:89:3'): repeated matching does not retain graph weak references ──
+       Expected `unname(retained[["Ncells"]])` < 1000.
+       Actual comparison: 856910.0 >= 1000.0
+       Difference: 855910.0 >= 0
+       ── Failure ('test-igraph-utils.R:90:3'): repeated matching does not retain graph weak references ──
+       Expected `unname(retained[["Vcells"]])` < 4000.
+       Actual comparison: 925519.0 >= 4000.0
+       Difference: 921519.0 >= 0
        
-       [ FAIL 1 | WARN 0 | SKIP 51 | PASS 2073 ]
+       [ FAIL 2 | WARN 10697 | SKIP 11 | PASS 650 ]
        Error:
        ! Test failures.
        Execution halted
@@ -718,7 +1071,7 @@ Run `revdepcheck::revdep_details(, "GoodFitSBM")` for more info
      Execution halted
      ```
 
-# manynet (2.4.0)
+# manynet (2.5.0)
 
 * GitHub: <https://github.com/stocnet/manynet>
 * Email: <mailto:james.hollway@graduateinstitute.ch>
@@ -734,7 +1087,7 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
        `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
        `expected` is NULL
        
-       Warning in expression 83 : to_giant(to_undirected(irps_blogs))
+       Warning in expression 90 : to_giant(to_undirected(irps_blogs))
        Backtrace:
            ▆
         1. ├─testthat::expect_null(...) at test-tutorials_manynet.R:4:5
@@ -743,7 +1096,7 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
         4. └─manynet:::check_tute_functions(tute)
         5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
        
-       [ FAIL 8 | WARN 1337 | SKIP 107 | PASS 7574 ]
+       [ FAIL 10 | WARN 4586 | SKIP 128 | PASS 9052 ]
        Error:
        ! Test failures.
        Warning messages:
@@ -756,6 +1109,140 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
        ℹ Please use the `weights` argument instead.
        ℹ `attr = NULL` becomes `weights = NA`, not `weights = NULL`. 
        Execution halted
+     ```
+
+# martini (1.32.0)
+
+* GitHub: <https://github.com/hclimente/martini>
+* Email: <mailto:hector.climente@a.riken.jp>
+* GitHub mirror: <https://github.com/cran/martini>
+
+Run `revdepcheck::revdep_details(, "martini")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     Running examples in ‘martini-Ex.R’ failed
+     The error most likely occurred in:
+     
+     > base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+     > ### Name: get_GI_network
+     > ### Title: Get gene-interaction network.
+     > ### Aliases: get_GI_network
+     > 
+     > ### ** Examples
+     > 
+     > get_GI_network(minigwas, snpMapping = minisnpMapping, ppi = minippi)
+     Error in `set_vertex_attr()`:
+     ! Argument `vertices` of `set_vertex_attr()` was supplied more than
+       once.
+     ℹ It was also supplied via its legacy name `index`.
+     Backtrace:
+         ▆
+      1. └─martini::get_GI_network(...)
+      2.   └─martini::get_GM_network(gwas, snpMapping = snpMapping)
+      3.     └─martini::get_GS_network(gwas)
+      4.       └─igraph::set_vertex_attr(gs, "chr", index = match(map[, "snp"], V(gs)$name), map[, "chr"])
+      5.         └─cli::cli_abort(...)
+      6.           └─rlang::abort(...)
+     Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     <error/rlang_error>
+     Error in `set_vertex_attr()`:
+     ! Argument `vertices` of `set_vertex_attr()` was supplied more than
+       once.
+     ℹ It was also supplied via its legacy name `index`.
+     ---
+     Backtrace:
+         ▆
+      1. └─martini::get_GI_network(...)
+      2.   └─martini::get_GM_network(gwas, snpMapping = snpMapping)
+      3.     └─martini::get_GS_network(gwas)
+      4.       └─igraph::set_vertex_attr(gs, "chr", index = match(map[, "snp"], V(gs)$name), map[, "chr"])
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'simulate_phenotype.Rmd' failed with diagnostics:
+     Argument `vertices` of `set_vertex_attr()` was supplied more than once.
+     ℹ It was also supplied via its legacy name `index`.
+     --- failed re-building ‘simulate_phenotype.Rmd’
+     
+     SUMMARY: processing the following files failed:
+       ‘scones_usage.Rmd’ ‘simulate_phenotype.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+## In both
+
+*   checking tests ... ERROR
+     ```
+     ...
+       ! Failed to evaluate './helper_minimum_data.R'.
+       Caused by error in `set_vertex_attr()`:
+       ! Argument `vertices` of `set_vertex_attr()` was supplied more than
+         once.
+       ℹ It was also supplied via its legacy name `index`.
+       Backtrace:
+            ▆
+         1. └─testthat::test_check("martini")
+         2.   └─testthat::test_dir(...)
+         3.     └─testthat:::test_files(...)
+         4.       └─testthat:::test_files_serial(...)
+         5.         └─testthat:::test_files_setup_state(...)
+         6.           └─testthat::source_test_helpers(".", env)
+         7.             └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+         8.               └─base::lapply(...)
+         9.                 └─testthat (local) FUN(X[[i]], ...)
+        10.                   └─testthat::source_file(...)
+        11.                     ├─base::withCallingHandlers(...)
+        12.                     └─base::eval(exprs, env)
+        13.                       └─base::eval(exprs, env)
+        14.                         └─martini::get_GS_network(minimum_gwas) at ./helper_minimum_data.R:36:1
+        15.                           └─igraph::set_vertex_attr(gs, "chr", index = match(map[, "snp"], V(gs)$name), map[, "chr"])
+        16.                             └─cli::cli_abort(...)
+        17.                               └─rlang::abort(...)
+       Execution halted
+     ```
+
+*   checking top-level files ... NOTE
+     ```
+     Non-standard file/directory found at top level:
+       ‘codecov.yml’
+     ```
+
+*   checking R code for possible problems ... NOTE
+     ```
+     get_GI_network: no visible binding for global variable ‘gene1’
+     get_GI_network: no visible binding for global variable ‘gene2’
+     get_GM_network: no visible binding for global variable ‘gene’
+     group_snps: no visible binding for global variable ‘.’
+     Undefined global functions or variables:
+       . gene gene1 gene2
+     ```
+
+*   checking Rd \usage sections ... NOTE
+     ```
+     Documented arguments not in \usage in Rd file 'organism_id2name.Rd':
+       ‘organism’
+     
+     Functions with \usage entries need to have the appropriate \alias
+     entries, and all their arguments documented.
+     The \usage entries must correspond to syntactically valid R code.
+     See chapter ‘Writing R documentation files’ in the ‘Writing R
+     Extensions’ manual.
+     ```
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
 # MetaNet (0.3.2)
@@ -786,46 +1273,6 @@ Run `revdepcheck::revdep_details(, "MetaNet")` for more info
      Error in deter_role(x["Pi"], x["Zi"], backs) : object 'role' not found
      Calls: zp_analyse -> apply -> FUN -> deter_role
      Execution halted
-     ```
-
-# migraph (1.7.0)
-
-* GitHub: <https://github.com/stocnet/migraph>
-* Email: <mailto:james.hollway@graduateinstitute.ch>
-* GitHub mirror: <https://github.com/cran/migraph>
-
-Run `revdepcheck::revdep_details(, "migraph")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       ══ Skipped tests (3) ═══════════════════════════════════════════════════════════
-       • On Linux (1): 'test-model_tests.R:58:3'
-       • Skipping slow functions in diffusion.Rmd (1): 'test-tutorials_migraph.R:12:5'
-       • empty test (1): 'test-measure_over.R:1:1'
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Failure ('test-tutorials_migraph.R:12:5'): migraph tutorial code runs without warnings or errors ──
-       Expected `w` to be NULL.
-       Differences:
-       `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
-       `expected` is NULL
-       
-       Warning in expression 17 : rg <- create_ring(32, width = 2)
-       Backtrace:
-           ▆
-        1. ├─testthat::expect_null(...) at test-tutorials_migraph.R:12:5
-        2. │ └─testthat::quasi_label(enquo(object), label)
-        3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
-        4. └─migraph:::check_tute_functions(tute, skip = "ergm\\(|play_diffusions\\(")
-        5.   └─testthat::expect_null(...) at ./helper-functions.R:126:5
-       
-       [ FAIL 1 | WARN 0 | SKIP 3 | PASS 276 ]
-       Error:
-       ! Test failures.
-       Execution halted
      ```
 
 # nat (1.8.26)
@@ -933,10 +1380,10 @@ Run `revdepcheck::revdep_details(, "nat")` for more info
 *   checking for detritus in the temp directory ... NOTE
      ```
      Found the following files/directories:
-       ‘org.chromium.Chromium.7TENun’
+       ‘org.chromium.Chromium.8lzHiF’
      ```
 
-# nethist (1.0.0)
+# nethist (1.2.0)
 
 * GitHub: <https://github.com/EnigmaSong/nethist>
 * Email: <mailto:youngseok.song@mail.wvu.edu>
@@ -949,6 +1396,13 @@ Run `revdepcheck::revdep_details(, "nethist")` for more info
 *   checking tests ... ERROR
      ```
      ...
+        2. │ └─base::withCallingHandlers(...)
+        3. └─testthat::expect_no_error(...)
+       ── Failure ('test_netsummary_plot.R:18:12'): netsummary_plot with igraph object ──
+       Expected `{ ... }` not to throw any errors.
+       Actually got a <simpleError> with message:
+         A is not a simple graph. All non-zero entries must be 1 (binary adjacency matrix).
+       Backtrace:
            ▆
         1. ├─base::suppressMessages(...) at test_netsummary_plot.R:18:12
         2. │ └─base::withCallingHandlers(...)
@@ -962,15 +1416,8 @@ Run `revdepcheck::revdep_details(, "nethist")` for more info
         1. ├─base::suppressMessages(...) at test_netsummary_plot.R:23:12
         2. │ └─base::withCallingHandlers(...)
         3. └─testthat::expect_no_error(...)
-       ── Error ('test_summary.R:3:1'): (code run outside of `test_that()`) ───────────
-       Error in `multinethist.array(array(A, dim = c(nrow(A), ncol(A), 1)), h, common_f, method, control, ...)`: Layer 1: A is not a simple graph. All non-zero entries must be 1 (binary adjacency matrix).
-       Backtrace:
-           ▆
-        1. ├─nethist::multinethist(...) at test_summary.R:3:1
-        2. └─nethist:::multinethist.matrix(...)
-        3.   └─nethist:::multinethist.array(...)
        
-       [ FAIL 5 | WARN 5 | SKIP 1 | PASS 210 ]
+       [ FAIL 5 | WARN 1 | SKIP 1 | PASS 393 ]
        Error:
        ! Test failures.
        Execution halted
@@ -984,7 +1431,7 @@ Run `revdepcheck::revdep_details(, "nethist")` for more info
        ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
-# netrics (1.1.0)
+# netrics (1.2.0)
 
 * GitHub: <https://github.com/stocnet/netrics>
 * Email: <mailto:james.hollway@graduateinstitute.ch>
@@ -1018,7 +1465,7 @@ Run `revdepcheck::revdep_details(, "netrics")` for more info
         4. └─netrics:::expect_snet_warn(...)
         5.   └─testthat::expect_match(...) at ./helper-netrics.R:28:3
        
-       [ FAIL 1 | WARN 51 | SKIP 39 | PASS 4913 ]
+       [ FAIL 1 | WARN 2762 | SKIP 38 | PASS 5891 ]
        Error:
        ! Test failures.
        Execution halted
@@ -1100,6 +1547,201 @@ Run `revdepcheck::revdep_details(, "optrcdmaeAT")` for more info
       4.       └─lifecycle:::deprecate_stop0(msg)
       5.         └─rlang::cnd_signal(...)
      Execution halted
+     ```
+
+# PANR (1.58.0)
+
+* Email: <mailto:xin_wang@hms.harvard.edu>
+* GitHub mirror: <https://github.com/cran/PANR>
+
+Run `revdepcheck::revdep_details(, "PANR")` for more info
+
+## Newly broken
+
+*   checking whether package ‘PANR’ can be installed ... WARNING
+     ```
+     Found the following significant warnings:
+       Warning: `graph.empty()` was deprecated in igraph 2.1.0.
+     See ‘<lib>/PANR.Rcheck/00install.out’ for details.
+     ```
+
+## In both
+
+*   checking sizes of PDF files under ‘inst/doc’ ... WARNING
+     ```
+       ‘gs+qpdf’ made some significant size reductions:
+          compacted ‘PANR-Vignette.pdf’ from 708Kb to 367Kb
+       consider running tools::compactPDF(gs_quality = "ebook") on these files,
+       or build the source package with --compact-vignettes=both
+     ```
+
+*   checking R code for possible problems ... NOTE
+     ```
+     SNR2p,BetaMixture-numeric_Or_integer: no visible global function
+       definition for ‘runif’
+     SNR2p,BetaMixture-numeric_Or_integer: no visible global function
+       definition for ‘pbeta’
+     p2SNR,BetaMixture-numeric_Or_integer: no visible global function
+       definition for ‘qbeta’
+     Undefined global functions or variables:
+       pbeta qbeta runif
+     Consider adding
+       importFrom("stats", "pbeta", "qbeta", "runif")
+     to your NAMESPACE file.
+     ```
+
+*   checking Rd files ... NOTE
+     ```
+     ...
+            |                                                      ^
+     checkRd: (-1) buildPAN.Rd:27: Lost braces
+         27 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) exportPAN.Rd:34: Lost braces
+         34 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) fitBM.Rd:28: Lost braces
+         28 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) fitNULL.Rd:37: Lost braces
+         37 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) infer.Rd:27: Lost braces
+         27 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) pvclustModule.Rd:38: Lost braces
+         38 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) viewNestedModules.Rd:30: Lost braces
+         30 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     checkRd: (-1) viewPAN.Rd:33: Lost braces
+         33 | a logical value to switch on (if \code{TRUE}) or off {if \code{FALSE}} detailed
+            |                                                      ^
+     ```
+
+# phyloseq (1.56.0)
+
+* GitHub: <https://github.com/joey711/phyloseq>
+* Email: <mailto:joey711@gmail.com>
+* GitHub mirror: <https://github.com/cran/phyloseq>
+
+Run `revdepcheck::revdep_details(, "phyloseq")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > data(enterotype)
+     > plot_net(enterotype, color="SeqTech", maxdist = 0.3)
+     Warning: `graph.data.frame()` was deprecated in igraph 2.0.0.
+     ℹ Please use `graph_from_data_frame()` instead.
+     ℹ The deprecated feature was likely used in the phyloseq package.
+       Please report the issue at <https://github.com/joey711/phyloseq/issues>.
+     > plot_net(enterotype, color="SeqTech", maxdist = 0.3, laymeth = "auto")
+     Warning: `layout.auto()` was deprecated in igraph 2.0.0.
+     ℹ Please use `layout_nicely()` instead.
+     ℹ The deprecated feature was likely used in the phyloseq package.
+       Please report the issue at <https://github.com/joey711/phyloseq/issues>.
+     > plot_net(enterotype, color="SeqTech", maxdist = 0.3, laymeth = "svd")
+     Error:
+     ! `layout.svd()` was deprecated in igraph 2.1.0 and is now defunct.
+     ℹ Please use `layout_with_fr()` instead.
+     Backtrace:
+         ▆
+      1. └─phyloseq::plot_net(...)
+      2.   └─phyloseq (local) vertex_layout(LinksData0, physeq, type, available_layouts[[laymeth]])
+      3.     ├─data.table::data.table(...)
+      4.     └─igraph (local) laymeth(g, ...)
+      5.       └─lifecycle::deprecate_stop("2.1.0", "layout.svd()", "layout_with_fr()")
+      6.         └─lifecycle:::deprecate_stop0(msg)
+      7.           └─rlang::cnd_signal(...)
+     Execution halted
+     ```
+
+## In both
+
+*   checking for hidden files and directories ... NOTE
+     ```
+     Found the following hidden files and directories:
+       .travis.yml
+     These were most likely included in error. See section ‘Package
+     structure’ in the ‘Writing R Extensions’ manual.
+     ```
+
+*   checking top-level files ... NOTE
+     ```
+     Non-standard files/directories found at top level:
+       ‘README.html’ ‘TODO.txt’
+     ```
+
+*   checking R code for possible problems ... NOTE
+     ```
+     Found if() conditions comparing class() to string:
+     File ‘phyloseq/R/IO-methods.R’: if (class(tree) == "phylo") ...
+     File ‘phyloseq/R/network-methods.R’: if (class(distance) == "dist") ...
+     File ‘phyloseq/R/network-methods.R’: if (class(distance) == "character") ...
+     File ‘phyloseq/R/network-methods.R’: if (class(distance) == "dist") ...
+     File ‘phyloseq/R/network-methods.R’: if (class(distance) == "character") ...
+     File ‘phyloseq/R/ordination-methods.R’: if (class(distance) == "character") ...
+     File ‘phyloseq/R/plot-methods.R’: if (class(DF[, key.var]) == "factor") ...
+     Use inherits() (or maybe is()) instead.
+     ```
+
+*   checking Rd line widths ... NOTE
+     ```
+     ...
+          p0 = plot_heatmap(gpac, sample.label="SampleType", taxa.label="Family", taxa.order="Phylum", sample.order="SampleType")
+          p1 = plot_heatmap(gpac, method=NULL, sample.label="SampleType", taxa.label="Family", taxa.order="Phylum", sample.order="SampleType")
+          # Example: Order matters. Random ordering of OTU indices is difficult to interpret, even with structured sample order
+          plot_heatmap(gpac, method=NULL, sample.label="SampleType", taxa.label="Family", taxa.order=rando, sample.order="SampleType")
+          plot_heatmap(gpac, taxa.order="Family", sample.order="SampleType", first.taxa="546313", first.sample="NP2")
+          plot_heatmap(gpac, sample.label="SampleType", taxa.label="Family", taxa.order="Family", sample.order="SampleType", first.taxa="546313", ... [TRUNCATED]
+     
+     Rd file 'plot_richness.Rd':
+       \examples lines wider than 100 characters:
+          plot_richness(GlobalPatterns, x="SampleType", measures=c("Chao1", "ACE", "InvSimpson"), nrow=3, sortby = "Chao1")
+     
+     Rd file 'prune_samples-methods.Rd':
+       \examples lines wider than 100 characters:
+           # (p <- plot_tree(GP.chl, color="SampleType", shape="Family", label.tips="Genus", size="abundance"))
+     
+     Rd file 'tip_glom.Rd':
+       \examples lines wider than 100 characters:
+          plot_tree(tip_glom(esophagus, h=0.2), label.tips="taxa_names", size="abundance", title="After tip_glom()")
+     
+     Rd file 'tree_layout.Rd':
+       \examples lines wider than 100 characters:
+          p0 = ggplot(treeSegs0$edgeDT, edgeMap) + geom_segment() + geom_segment(vertMap, data=treeSegs0$vertDT)
+          p1 = ggplot(treeSegs1$edgeDT, edgeMap) + geom_segment() + geom_segment(vertMap, data=treeSegs1$vertDT)
+     
+     These lines will be truncated in the PDF manual.
+     ```
+
+*   checking Rd cross-references ... NOTE
+     ```
+     Found the following Rd file(s) with Rd \link{} targets missing package
+     anchors:
+       UniFrac-methods.Rd: foreach-package
+       distance.Rd: designdist
+       import_biom.Rd: foreach
+       import_qiime_otu_tax.Rd: foreach-package
+       import_uparse.Rd: data.table
+       ordinate.Rd: cca, rda
+       phyloseq.Rd: ape-package
+       plot_bar.Rd: melt, ggplot, qplot
+       plot_heatmap.Rd: log_trans, ggplot
+       plot_net.Rd: igraph-package, ggplot, ggsave
+       plot_network.Rd: ggplot
+       plot_ordination.Rd: ggplot
+       plot_richness.Rd: ggplot
+       plot_scree.Rd: ggplot
+       plot_tree.Rd: ape, ggplot, plot.phylo
+       subset_ord_plot.Rd: ggplot
+       tree_layout.Rd: data.table, ape-package
+     Please provide package anchors for all Rd \link{} targets not in the
+     package itself and the base packages.
      ```
 
 # R6causal (0.8.3)
@@ -1285,6 +1927,153 @@ Run `revdepcheck::revdep_details(, "sfclust")` for more info
        Execution halted
      ```
 
+# slingshot (2.20.0)
+
+* GitHub: <https://github.com/kstreet13/slingshot>
+* Email: <mailto:street.kelly@gmail.com>
+* GitHub mirror: <https://github.com/cran/slingshot>
+
+Run `revdepcheck::revdep_details(, "slingshot")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > u <- matrix(rpois(140*50, 5), nrow = 50)
+     > sce <- SingleCellExperiment(assays = list(counts = u), 
+     +                             reducedDims = SimpleList(PCA = rd),
+     +                             colData = data.frame(clus = cl))
+     > sce <- slingshot(sce, clusterLabels = 'clus', reducedDim = 'PCA')
+     Warning: `graph.adjacency()` was deprecated in igraph 2.0.0.
+     ℹ Please use `graph_from_adjacency_matrix()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Warning: `minimum.spanning.tree()` was deprecated in igraph 2.0.0.
+     ℹ Please use `mst()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Warning: `get.edge.ids()` was deprecated in igraph 2.1.0.
+     ℹ Please use `get_edge_ids()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Warning: `delete.edges()` was deprecated in igraph 2.0.0.
+     ℹ Please use `delete_edges()` instead.
+     ℹ The deprecated feature was likely used in the TrajectoryUtils package.
+       Please report the issue at <https://github.com/LTLA/TrajectoryUtils/issues>.
+     Error in vapply(forest, function(tree) { : values must be length 1,
+      but FUN(X[[1]]) result is length 0
+     Calls: slingshot ... getLineages -> getLineages -> getLineages -> .local -> vapply
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+         9.         └─slingshot::getLineages(...)
+        10.           └─slingshot (local) .local(data, clusterLabels, ...)
+        11.             └─base::vapply(...)
+       ── Error ('test_slingshot.R:795:5'): conversion functions work as expected ─────
+       Error in `vapply(forest, function(tree) {     if (length(igraph::V(tree)) == 1) {         return(names(igraph::V(tree)))     }     if (any(start.clus %in% names(igraph::V(tree)))) {         return(start.clus[start.clus %in% names(igraph::V(tree))][1])     }     adj <- igraph::as_adjacency_matrix(tree, sparse = FALSE)     leaves <- rownames(adj)[rowSums(adj) == 1]     avg.lineage.length <- vapply(leaves, function(l) {         ends <- leaves[leaves != l]         paths <- igraph::shortest_paths(tree, from = l, to = ends, mode = "out", output = "vpath")$vpath         mean(vapply(paths, length, 0))     }, 0)     return(names(avg.lineage.length)[which.max(avg.lineage.length)]) }, FUN.VALUE = "")`: values must be length 1,
+        but FUN(X[[1]]) result is length 0
+       Backtrace:
+            ▆
+         1. ├─slingshot::slingshot(sce, reducedDim = "PCA", clusterLabels = cl) at test_slingshot.R:795:5
+         2. └─slingshot::slingshot(sce, reducedDim = "PCA", clusterLabels = cl)
+         3.   └─slingshot (local) .local(data, clusterLabels, ...)
+         4.     ├─slingshot::slingshot(...)
+         5.     └─slingshot::slingshot(...)
+         6.       └─slingshot (local) .local(data, clusterLabels, ...)
+         7.         ├─slingshot::getLineages(...)
+         8.         └─slingshot::getLineages(...)
+         9.           ├─slingshot::getLineages(...)
+        10.           └─slingshot::getLineages(...)
+        11.             └─slingshot (local) .local(data, clusterLabels, ...)
+        12.               └─base::vapply(...)
+       
+       [ FAIL 12 | WARN 4 | SKIP 0 | PASS 39 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+       2. └─slingshot::slingshot(sce, clusterLabels = "GMM", reducedDim = "PCA")
+       3.   └─slingshot (local) .local(data, clusterLabels, ...)
+       4.     ├─slingshot::slingshot(...)
+       5.     └─slingshot::slingshot(...)
+       6.       ├─slingshot::slingshot(...)
+       7.       └─slingshot::slingshot(...)
+       8.         └─slingshot (local) .local(data, clusterLabels, ...)
+       9.           ├─slingshot::getLineages(...)
+      10.           └─slingshot::getLineages(...)
+      11.             ├─slingshot::getLineages(...)
+      12.             └─slingshot::getLineages(...)
+      13.               └─slingshot (local) .local(data, clusterLabels, ...)
+      14.                 └─base::vapply(...)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'vignette.Rmd' failed with diagnostics:
+     values must be length 1,
+      but FUN(X[[1]]) result is length 0
+     --- failed re-building ‘vignette.Rmd’
+     
+     SUMMARY: processing the following files failed:
+       ‘conditionsVignette.Rmd’ ‘vignette.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+## In both
+
+*   checking Rd files ... NOTE
+     ```
+     ...
+     checkRd: (-1) getCurves.Rd:99-100: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) getCurves.Rd:101-102: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) newSlingshotDataSet.Rd:58: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:59-60: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:61-62: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:63-64: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:65-66: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:69-71: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:72-75: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:76-80: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:81-88: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) newSlingshotDataSet.Rd:89-93: Lost braces in \itemize; meant \describe ?
+     checkRd: (-1) slingParams.Rd:25-27: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:28-29: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:30-31: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:32-33: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:34-36: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:37-38: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:42-44: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:45-48: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:49-53: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:54-61: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:62-66: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:67-68: Lost braces in \itemize; \value handles \item{}{} directly
+     checkRd: (-1) slingParams.Rd:68-70: Lost braces in \itemize; \value handles \item{}{} directly
+     ```
+
+*   checking Rd cross-references ... NOTE
+     ```
+     Found the following Rd file(s) with Rd \link{} targets missing package
+     anchors:
+       SlingshotDataSet-class.Rd: PseudotimeOrdering
+       embedCurves.Rd: PseudotimeOrdering
+       getCurves.Rd: SingleCellExperiment, PseudotimeOrdering
+       getLineages.Rd: SingleCellExperiment, PseudotimeOrdering
+       slingBranchGraph.Rd: PseudotimeOrdering, SingleCellExperiment
+       slingBranchID.Rd: PseudotimeOrdering, SingleCellExperiment
+       slingshot.Rd: SingleCellExperiment, PseudotimeOrdering
+     Please provide package anchors for all Rd \link{} targets not in the
+     package itself and the base packages.
+     ```
+
 # SpaDES.core (3.2.1)
 
 * GitHub: <https://github.com/PredictiveEcology/SpaDES.core>
@@ -1323,6 +2112,46 @@ Run `revdepcheck::revdep_details(, "SpaDES.core")` for more info
        ! Test failures.
        Execution halted
        Ran 1/1 deferred expressions
+     ```
+
+# specr (1.1.0)
+
+* GitHub: <https://github.com/masurp/specr>
+* Email: <mailto:phil.masur@gmail.com>
+* GitHub mirror: <https://github.com/cran/specr>
+
+Run `revdepcheck::revdep_details(, "specr")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+     ...
+       
+       Models fitted based on 32 specifications
+       Number of cores used: 1 
+       
+       Descriptive summary of the specification curve:
+       
+        median  mad  min  max  q25 q75
+          0.44 0.26 0.16 0.66 0.23 0.6
+       boundary (singular) fit: see help('isSingular')
+       boundary (singular) fit: see help('isSingular')
+       [ FAIL 1 | WARN 0 | SKIP 4 | PASS 273 ]
+       
+       ══ Skipped tests (4) ═══════════════════════════════════════════════════════════
+       • On CRAN (4): 'test-infer_curve.R:136:3', 'test-infer_curve.R:224:3',
+         'test-specr.R:60:3', 'test-specr.R:174:3'
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Failure ('test-deprecated.R:44:3'): the plot functions still work ───────────
+       Expected `deprecations(p <- plot_decisiontree(results_old))` to have length 1.
+       Actual length: 2.
+       
+       [ FAIL 1 | WARN 0 | SKIP 4 | PASS 273 ]
+       Error:
+       ! Test failures.
+       Execution halted
      ```
 
 # tidygraph (1.3.1)
@@ -1389,7 +2218,7 @@ Run `revdepcheck::revdep_details(, "tidygraph")` for more info
        ! The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is now defunct.
        i Please use the `parent` argument instead.
        
-       [ FAIL 6 | WARN 60 | SKIP 1 | PASS 423 ]
+       [ FAIL 6 | WARN 146 | SKIP 1 | PASS 423 ]
        Error:
        ! Test failures.
        Execution halted
@@ -1409,6 +2238,121 @@ Run `revdepcheck::revdep_details(, "tidygraph")` for more info
      ```
      Compilation used the following non-portable flag(s):
        ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
+     ```
+
+# TSCAN (1.50.0)
+
+* Email: <mailto:zji4@jhu.edu>
+* GitHub mirror: <https://github.com/cran/TSCAN>
+
+Run `revdepcheck::revdep_details(, "TSCAN")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > ### Title: TSCANorder
+     > ### Aliases: TSCANorder
+     > 
+     > ### ** Examples
+     > 
+     > data(lpsdata)
+     > procdata <- preprocess(lpsdata)
+     > lpsmclust <- exprmclust(procdata)
+     Warning: `graph.adjacency()` was deprecated in igraph 2.0.0.
+     ℹ Please use `graph_from_adjacency_matrix()` instead.
+     ℹ The deprecated feature was likely used in the TSCAN package.
+       Please report the issue to the authors.
+     Warning: `minimum.spanning.tree()` was deprecated in igraph 2.0.0.
+     ℹ Please use `mst()` instead.
+     ℹ The deprecated feature was likely used in the TSCAN package.
+       Please report the issue to the authors.
+     > TSCANorder(lpsmclust)
+     Warning: `get.shortest.paths()` was deprecated in igraph 2.0.0.
+     ℹ Please use `shortest_paths()` instead.
+     ℹ The deprecated feature was likely used in the TSCAN package.
+       Please report the issue to the authors.
+     Error in apply(cludist, 1, which.min) : 
+       dim(X) must have a positive length
+     Calls: TSCANorder -> internalorderfunc -> apply
+     Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+       ...
+     --- re-building ‘TSCAN.Rnw’ using knitr
+     
+     Quitting from TSCAN.Rnw:69-72 [unnamed-chunk-4]
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     <error/rlang_error>
+     Error in `apply()`:
+     ! dim(X) must have a positive length
+     ---
+     Backtrace:
+         x
+      1. \-TSCAN::TSCANorder(lpsmclust)
+      2.   \-TSCAN (local) internalorderfunc(MSTorder, 1)
+      3.     \-base::apply(cludist, 1, which.min)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'TSCAN.Rnw' failed with diagnostics:
+     dim(X) must have a positive length
+     --- failed re-building ‘TSCAN.Rnw’
+     
+     SUMMARY: processing the following file failed:
+       ‘TSCAN.Rnw’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+## In both
+
+*   checking R code for possible problems ... NOTE
+     ```
+     exprmclust: no visible global function definition for ‘dist’
+     plotmclust: no visible binding for global variable ‘pca_dim_1’
+     plotmclust: no visible binding for global variable ‘pca_dim_2’
+     plotmclust: no visible binding for global variable ‘sample_name’
+     preprocess: no visible global function definition for ‘dist’
+     Undefined global functions or variables:
+       dist pca_dim_1 pca_dim_2 sample_name
+     Consider adding
+       importFrom("stats", "dist")
+     to your NAMESPACE file.
+     ```
+
+*   checking Rd line widths ... NOTE
+     ```
+     Rd file 'orderscore.Rd':
+       \examples lines wider than 100 characters:
+          subpopulation <- data.frame(cell = colnames(procdata), sub = ifelse(grepl("Unstimulated",colnames(procdata)),0,1), stringsAsFactors = F ... [TRUNCATED]
+     
+     These lines will be truncated in the PDF manual.
+     ```
+
+*   checking Rd cross-references ... NOTE
+     ```
+     Found the following Rd file(s) with Rd \link{} targets missing package
+     anchors:
+       mapCellsToEdges.Rd: SummarizedExperiment-class,
+         SingleCellExperiment-class, assays, reducedDims, graph,
+         DataFrame-class
+       orderCells.Rd: DataFrame-class, graph, PseudotimeOrdering-class,
+         pathStats, cellData, metadata
+       perCellEntropy.Rd: SummarizedExperiment-class
+       quickPseudotime.Rd: SummarizedExperiment-class,
+         SingleCellExperiment-class, assays, reducedDims, List-class, graph,
+         PseudotimeOrdering-class
+       reportEdges.Rd: SummarizedExperiment-class,
+         SingleCellExperiment-class, assays, reducedDims, graph
+       testPseudotime.Rd: SummarizedExperiment-class,
+         PseudotimeOrdering-class, pathStat, DataFrame-class
+     Please provide package anchors for all Rd \link{} targets not in the
+     package itself and the base packages.
      ```
 
 # vkR (0.2)
