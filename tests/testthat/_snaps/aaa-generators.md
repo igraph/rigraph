@@ -22,7 +22,7 @@
       wheel_impl(n = -1)
     Condition
       Error in `wheel_impl()`:
-      ! Invalid number of vertices. Invalid vertex ID
+      ! Invalid number of vertices. Invalid value
       Source: <file>:<line>
 
 # hypercube_impl basic
