@@ -405,9 +405,9 @@
 
     Code
       hsbm_list_game_impl(n = 100, mlist = list(50, 50), rholist = list(c(3, 3, 4) /
-        10), Clist = list(C), p = 1 / 20)
+        10, c(3, 3, 4) / 10), Clist = list(C, C), p = 1 / 20)
     Output
-      IGRAPH U--- 100 783 -- Hierarchical stochastic block model
+      IGRAPH U--- 100 1394 -- Hierarchical stochastic block model
       + attr: name (g/c), p (g/n)
       + edges:
        [1]  1-- 2  1-- 3  2-- 3  1-- 4  2-- 4  3-- 4  1-- 5  2-- 5  3-- 5  4-- 5
