@@ -1,5 +1,82 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9053
+
+## Bug fixes
+
+- Ignore stored zeros in sparse adjacency (@j-stroey, #3010, #3012).
+
+- Sample_pa_age() out-degree args, component_distribution(mul.size), shortest_paths(inbound.edges), sample_traits\*() return value (#3053).
+
+- Keep numeric and factor vertex names in vertex sequences returned by `max_cliques()`, `ego()` and similar functions (#3052).
+
+- Clearer migration deprecation messages (detected call and headline) (#3051).
+
+### series
+
+- Run copied and sibling scripts under the running bash (#3050).
+
+## Features
+
+- Refactor and extend `plot.igraph()` with new features (#2711).
+
+- Add `equal_graphs()` to compare graphs regardless of vertex and edge order (#349, #2922).
+
+## Chore
+
+- Use released roxygen2 that has the roclet fix now (#3054).
+
+- Pass explicit vertex-pair vectors in internal edge callers (#2954).
+
+## Refactoring
+
+- Rename algorithm-selection arguments to `algorithm` and measure selection to `measure` (#2932, #2951).
+
+- Snake_case the dotted arguments of the structural and conversion functions (#2932, #2950).
+
+- Snake_case the dotted arguments of the community, HRG, motif and graphlet functions (#2932, #2948).
+
+- Snake_case the dotted arguments of the layout functions (#2932, #2947).
+
+- Snake_case the dotted arguments of the graph generators and degree-sequence functions (#2932, #2946).
+
+- Rename iteration arguments to `n_iter`/`max_iter` (#2932, #2945).
+
+- Rename `index` to `vertices`/`edges` in the attribute accessors (#2932, #2944).
+
+- Rename edge-selector arguments to `edges` (#2932, #2943).
+
+- Rename vertex-selector arguments to `vertices` and `vertex` (#2932, #2864).
+
+- Purge legacy alias formals via the migration registry (#2932, #2863).
+
+- Rename normalization flags to `normalized` (#2932, #2862).
+
+- Snake_case weights arguments in clique functions and `cluster_infomap()` (#2932, #2861).
+
+- Rename `nodes` to `n` in generators and `centr_*_tmax()` (#2932, #2860).
+
+- Rename `algo` to `algorithm` in `page_rank()`, `feedback_arc_set()` and `feedback_vertex_set()` (#2932, #2859).
+
+## Performance
+
+- Read attributes without building a complete vertex or edge sequence (#2928).
+
+- Index vertex sequences by a literal name or logical without building the data mask (#2927).
+
+- Return a single-index result of `[.igraph.vs` without `c()` (#2940).
+
+## Testing
+
+### touchstone
+
+- Benchmark name-free uses of vertex sequences on named graphs (#2939).
+
+## Uncategorized
+
+- Feat: accept two-column matrices/data frames in edge functions (#2700) (@schochastics, @41898282+github-actions\[bot\], #1827).
+
+
 # igraph 2.99.99.9052
 
 ## Bug fixes
