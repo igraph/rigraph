@@ -1927,8 +1927,8 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' symbolic edge list given in `d` is checked to contain only vertex names
 #' listed in `vertices`.
 #'
-#' If `vertex_ids` is `TRUE`, the first two columns of `d` are interpreted as
-#' numeric vertex IDs instead of symbolic vertex names.
+#' If `vertex_ids` is `TRUE`, the first two columns of the edge data frame `d`
+#' are interpreted as numeric vertex IDs instead of symbolic vertex names.
 #' In this case, the rows of `vertices` correspond to the vertices in the order
 #' of their IDs, all columns of `vertices` are added as vertex attributes, and
 #' no \sQuote{`name`} attribute is created unless `vertices` has a `name`
