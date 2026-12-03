@@ -810,6 +810,7 @@ render_legacy_call <- function(entry) {
     ),
     "  .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]",
     "  if (base::length(.arg_tail) > 0L) {",
+    "    .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, \" = \"), .arg_tail)",
     "    lifecycle::deprecate_soft(",
     paste0("      \"", entry$when, "\","),
     paste0(
@@ -817,16 +818,25 @@ render_legacy_call <- function(entry) {
       fn,
       "()` with positional, abbreviated or renamed arguments\"),"
     ),
+    "      details = base::c(",
     paste0(
-      "      details = base::c(i = base::paste0(\"Use instead:    ",
+      "        i = base::paste0(\"Detected call:  ",
+      fn,
+      "(\", base::paste(",
+      render_vector(c(quote_items(entry$head), ".arg_shown")),
+      ", collapse = \", \"), \")\"),"
+    ),
+    paste0(
+      "        i = base::paste0(\"Use instead:    ",
       fn,
       "(\", base::paste(",
       render_vector(c(
         quote_items(entry$head),
         "base::paste0(base::names(.arg_tail), \" = \")"
       )),
-      ", collapse = \", \"), \")\"))"
+      ", collapse = \", \"), \")\")"
     ),
+    "      )",
     "    )",
     "  }"
   )

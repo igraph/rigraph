@@ -687,6 +687,7 @@
       i Please use the `vertices` argument instead.
       Warning:
       Calling `migration_fixture_rename()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture_rename(graph, vertices, to, kind, directed)
       i Use instead: migration_fixture_rename(graph, vertices, to, type = , directed = )
 
 # a re-matched call reports what the old signature cannot take
