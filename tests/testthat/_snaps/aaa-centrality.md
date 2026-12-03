@@ -625,13 +625,13 @@
       [1] 1
       
       $options$numop
-      [1] 4
+      [1] 5
       
       $options$numopb
       [1] 0
       
       $options$numreo
-      [1] 4
+      [1] 5
       
       
 
@@ -708,13 +708,13 @@
       [1] 1
       
       $options$numop
-      [1] 4
+      [1] 5
       
       $options$numopb
       [1] 0
       
       $options$numreo
-      [1] 4
+      [1] 5
       
       
 
