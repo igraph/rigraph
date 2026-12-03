@@ -8,7 +8,13 @@ migrations <- list(
   # `set_vertex_attr(g, "x", index = i, v)`, keeps giving `v` to `value`.
   set_vertex_attr = list(
     old = function(graph, name, index, value) {},
-    new = function(graph, name, vertices = NULL, value, index = deprecated()) {},
+    new = function(
+      graph,
+      name,
+      vertices = NULL,
+      value,
+      index = deprecated()
+    ) {},
     when = "3.0.0"
   ),
   set_edge_attr = list(
@@ -18,7 +24,13 @@ migrations <- list(
   ),
   `vertex_attr<-` = list(
     old = function(graph, name, index, value) {},
-    new = function(graph, name, vertices = NULL, index = deprecated(), value) {},
+    new = function(
+      graph,
+      name,
+      vertices = NULL,
+      index = deprecated(),
+      value
+    ) {},
     when = "3.0.0"
   ),
   `edge_attr<-` = list(
