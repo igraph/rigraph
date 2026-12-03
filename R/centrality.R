@@ -452,7 +452,7 @@ betweenness <- function(
   # fmt: skip
   if (!base::missing(v)) {
     # Pre-3.0.0 signature: betweenness(graph, v, directed, weights, normalized, cutoff)
-    .old_signature <- function(graph, v, directed, weights, normalized, cutoff, ...) {
+    .legacy_signature <- function(graph, v, directed, weights, normalized, cutoff, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(v)) base::c(vertices = "v"),
@@ -463,7 +463,7 @@ betweenness <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn betweenness}.")
@@ -577,7 +577,7 @@ edge_betweenness <- function(
   # fmt: skip
   if (!base::missing(e)) {
     # Pre-3.0.0 signature: edge_betweenness(graph, e, directed, weights, cutoff)
-    .old_signature <- function(graph, e, directed, weights, cutoff, ...) {
+    .legacy_signature <- function(graph, e, directed, weights, cutoff, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(e)) base::c(edges = "e"),
@@ -587,7 +587,7 @@ edge_betweenness <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_betweenness}.")
@@ -783,7 +783,7 @@ closeness <- function(
   # fmt: skip
   if (!base::missing(vids)) {
     # Pre-3.0.0 signature: closeness(graph, vids, mode, weights, normalized, cutoff)
-    .old_signature <- function(graph, vids, mode, weights, normalized, cutoff, ...) {
+    .legacy_signature <- function(graph, vids, mode, weights, normalized, cutoff, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
@@ -794,7 +794,7 @@ closeness <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn closeness}.")
@@ -1720,7 +1720,7 @@ strength <- function(
   # fmt: skip
   if (!base::missing(vids)) {
     # Pre-3.0.0 signature: strength(graph, vids, mode, loops, weights)
-    .old_signature <- function(graph, vids, mode, loops, weights, ...) {
+    .legacy_signature <- function(graph, vids, mode, loops, weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
@@ -1730,7 +1730,7 @@ strength <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn strength}.")
@@ -2332,7 +2332,7 @@ harmonic_centrality <- function(
   # fmt: skip
   if (!base::missing(vids)) {
     # Pre-3.0.0 signature: harmonic_centrality(graph, vids, mode, weights, normalized, cutoff)
-    .old_signature <- function(graph, vids, mode, weights, normalized, cutoff, ...) {
+    .legacy_signature <- function(graph, vids, mode, weights, normalized, cutoff, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(vids)) base::c(vertices = "vids"),
@@ -2343,7 +2343,7 @@ harmonic_centrality <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn harmonic_centrality}.")
@@ -2629,7 +2629,7 @@ power_centrality <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: power_centrality(graph, nodes, loops, exponent, rescale, tol, sparse, weights)
-    .old_signature <- function(graph, nodes, loops, exponent, rescale, tol, sparse, weights, ...) {
+    .legacy_signature <- function(graph, nodes, loops, exponent, rescale, tol, sparse, weights, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(vertices = "nodes"),
@@ -2642,7 +2642,7 @@ power_centrality <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn power_centrality}.")
@@ -2898,7 +2898,7 @@ alpha_centrality <- function(
   # fmt: skip
   if (!base::missing(nodes)) {
     # Pre-3.0.0 signature: alpha_centrality(graph, nodes, alpha, loops, exo, weights, tol, sparse)
-    .old_signature <- function(graph, nodes, alpha, loops, exo, weights, tol, sparse, ...) {
+    .legacy_signature <- function(graph, nodes, alpha, loops, exo, weights, tol, sparse, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(vertices = "nodes"),
@@ -2911,7 +2911,7 @@ alpha_centrality <- function(
       ))
     }
     .arg_call <- base::sys.call()
-    .arg_call[[1L]] <- .old_signature
+    .arg_call[[1L]] <- .legacy_signature
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn alpha_centrality}.")
