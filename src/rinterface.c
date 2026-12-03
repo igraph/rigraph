@@ -8211,6 +8211,47 @@ SEXP R_igraph_is_graphical(SEXP out_deg, SEXP in_deg, SEXP allowed_edge_types) {
 }
 
 /*-------------------------------------------/
+/ igraph_is_potentially_connected            /
+/-------------------------------------------*/
+SEXP R_igraph_is_potentially_connected(SEXP out_deg, SEXP in_deg, SEXP allowed_edge_types, SEXP mode) {
+                                        /* Declarations */
+  igraph_vector_int_t c_out_deg;
+  igraph_vector_int_t c_in_deg;
+  igraph_edge_type_sw_t c_allowed_edge_types;
+  igraph_connectedness_t c_mode;
+  igraph_bool_t c_res;
+  SEXP res;
+
+  SEXP r_result;
+                                        /* Convert input */
+  IGRAPH_R_CHECK(Rz_SEXP_to_vector_int_copy(out_deg, &c_out_deg));
+  IGRAPH_FINALLY(igraph_vector_int_destroy, &c_out_deg);
+  if (!Rf_isNull(in_deg)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_vector_int_copy(in_deg, &c_in_deg));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &c_in_deg);
+  } else {
+    IGRAPH_R_CHECK(igraph_vector_int_init(&c_in_deg, 0));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &c_in_deg);
+  }
+  c_allowed_edge_types = (igraph_edge_type_sw_t) Rf_asInteger(allowed_edge_types);
+  c_mode = (igraph_connectedness_t) Rf_asInteger(mode);
+                                        /* Call igraph */
+  IGRAPH_R_CHECK(igraph_is_potentially_connected(&c_out_deg, (Rf_isNull(in_deg) ? 0 : &c_in_deg), c_allowed_edge_types, c_mode, &c_res));
+
+                                        /* Convert output */
+  igraph_vector_int_destroy(&c_out_deg);
+  IGRAPH_FINALLY_CLEAN(1);
+  igraph_vector_int_destroy(&c_in_deg);
+  IGRAPH_FINALLY_CLEAN(1);
+  PROTECT(res=NEW_LOGICAL(1));
+  LOGICAL(res)[0]=c_res;
+  r_result = res;
+
+  UNPROTECT(1);
+  return(r_result);
+}
+
+/*-------------------------------------------/
 / igraph_bfs_simple                          /
 /-------------------------------------------*/
 SEXP R_igraph_bfs_simple(SEXP graph, SEXP root, SEXP mode) {
