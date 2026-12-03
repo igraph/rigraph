@@ -1,6 +1,6 @@
 Package: igraph.dev
 Title: Network Analysis and Visualization
-Version: 2.99.99.9051.442
+Version: 2.99.99.9052.442
 Authors@R: c(
     person("Gábor", "Csárdi", , "csardi.gabor@gmail.com", role = "aut",
            comment = c(ORCID = "0000-0001-7098-9676")),
@@ -62,7 +62,8 @@ Suggests:
     tcltk,
     testthat (>= 3.3.0),
     vdiffr,
-    withr
+    withr,
+    xml2
 Enhances: 
     graph
 LinkingTo: 
