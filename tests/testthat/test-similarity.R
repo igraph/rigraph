@@ -38,7 +38,7 @@ test_that("similarity() covers vids, mode, loops and method", {
   # so consecutive vertices share exactly one of their two out-neighbors.
   sim <- similarity(
     g,
-    vids = V(g)[1:3],
+    vertices = V(g)[1:3],
     mode = "out",
     loops = TRUE,
     method = "dice"
@@ -58,4 +58,11 @@ test_that("similarity() recovers legacy positional arguments", {
   )
   expect_identical(res, similarity(g, V(g)[1:3], mode = "out"))
   expect_equal(res, diag(3))
+})
+
+test_that("similarity(vids = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+  lifecycle::expect_deprecated(res_legacy <- similarity(g, vids = 1:5))
+  expect_identical(res_legacy, similarity(g, vertices = 1:5))
 })
