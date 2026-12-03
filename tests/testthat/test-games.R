@@ -1767,6 +1767,114 @@ test_that("sample_correlated_gnp() recovers positional p", {
   )
 })
 
+# ---- nodes -> n rename ------------------------------------------------
+
+test_that("sample_grg(nodes = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  igraph_local_seed(42)
+  expected <- sample_grg(n = 10, radius = 1)
+  igraph_local_seed(42)
+  expect_snapshot(
+    g <- sample_grg(nodes = 10, radius = 1)
+  )
+  expect_identical_graphs(g, expected)
+})
+
+test_that("sample_grg() rejects `n` supplied both directly and as `nodes`", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_snapshot(
+    sample_grg(n = 10, radius = 1, nodes = 10),
+    error = TRUE
+  )
+})
+
+test_that("sample_grg(nodes = ) keeps the old order for positional values", {
+  # A call naming `nodes` was written against the old signature
+  # sample_grg(nodes, radius, torus, coords): a positional value fills the
+  # next old slot, not `n`.
+  igraph_local_seed(1)
+  expected <- sample_grg(10, 0.5, torus = TRUE)
+  igraph_local_seed(1)
+  lifecycle::expect_deprecated(g <- sample_grg(nodes = 10, 0.5, TRUE))
+  expect_identical_graphs(g, expected)
+})
+
+test_that("sample_pref(nodes = ) and sample_forestfire(nodes = ) are deprecated but still work", {
+  igraph_local_seed(1)
+  lifecycle::expect_deprecated(
+    g_pref_legacy <- sample_pref(nodes = 20, types = 2)
+  )
+  igraph_local_seed(1)
+  expect_identical_graphs(g_pref_legacy, sample_pref(n = 20, types = 2))
+
+  igraph_local_seed(1)
+  lifecycle::expect_deprecated(
+    g_fire_legacy <- sample_forestfire(nodes = 30, fw.prob = 0.2)
+  )
+  igraph_local_seed(1)
+  expect_identical_graphs(
+    g_fire_legacy,
+    sample_forestfire(n = 30, fw.prob = 0.2)
+  )
+})
+
+test_that("the remaining generators and spec twins accept `nodes = ` with a deprecation", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+
+  graph_cases <- list(
+    list(
+      quote(sample_asym_pref(nodes = 20, types = 2)),
+      quote(sample_asym_pref(n = 20, types = 2))
+    ),
+    list(
+      quote(sample_(grg(nodes = 20, radius = 0.3))),
+      quote(sample_(grg(n = 20, radius = 0.3)))
+    ),
+    list(
+      quote(sample_(pref(nodes = 20, types = 2))),
+      quote(sample_(pref(n = 20, types = 2)))
+    ),
+    list(
+      quote(sample_(asym_pref(nodes = 20, types = 2))),
+      quote(sample_(asym_pref(n = 20, types = 2)))
+    )
+  )
+  for (case in graph_cases) {
+    lifecycle::expect_deprecated(
+      g_legacy <- igraph_with_seed(1, eval(case[[1]]))
+    )
+    expect_identical_graphs(g_legacy, igraph_with_seed(1, eval(case[[2]])))
+  }
+
+  # The traits generators store the vertex types as a vertex attribute.
+  list_cases <- list(
+    list(
+      quote(sample_traits(nodes = 20, types = 2, k = 2)),
+      quote(sample_traits(n = 20, types = 2, k = 2))
+    ),
+    list(
+      quote(sample_(traits(nodes = 20, types = 2, k = 2))),
+      quote(sample_(traits(n = 20, types = 2, k = 2)))
+    ),
+    list(
+      quote(sample_traits_callaway(nodes = 20, types = 2)),
+      quote(sample_traits_callaway(n = 20, types = 2))
+    ),
+    list(
+      quote(sample_(traits_callaway(nodes = 20, types = 2))),
+      quote(sample_(traits_callaway(n = 20, types = 2)))
+    )
+  )
+  for (case in list_cases) {
+    lifecycle::expect_deprecated(
+      res_legacy <- igraph_with_seed(1, eval(case[[1]]))
+    )
+    res <- igraph_with_seed(1, eval(case[[2]]))
+    expect_identical_graphs(res_legacy, res)
+    expect_identical(V(res_legacy)$type, V(res)$type)
+  }
+})
+
 test_that("sample_islands() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this generator.
   igraph_local_seed(42)

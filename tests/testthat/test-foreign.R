@@ -69,14 +69,30 @@ test_that("graph_from_graphdb works", {
   # Argument errors, raised before any download.
   expect_snapshot_igraph_error(graph_from_graphdb())
   expect_snapshot_igraph_error(
-    graph_from_graphdb(nodes = 10, prefix = "not_existing")
+    graph_from_graphdb(n = 10, prefix = "not_existing")
   )
   expect_snapshot_igraph_error(
-    graph_from_graphdb(nodes = 10, type = "not_existing")
+    graph_from_graphdb(n = 10, type = "not_existing")
   )
 
-  expect_silent(g <- graph_from_graphdb_or_skip(nodes = 1000))
+  expect_silent(g <- graph_from_graphdb_or_skip(n = 1000))
   expect_vcount(g, 1000)
+})
+
+test_that("graph_from_graphdb(nodes = ) is deprecated but still works", {
+  # An unknown prefix fails before any download, so no network is needed.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    err_legacy <- tryCatch(
+      graph_from_graphdb(nodes = 10, prefix = "not_existing"),
+      error = identity
+    )
+  )
+  err <- tryCatch(
+    graph_from_graphdb(n = 10, prefix = "not_existing"),
+    error = identity
+  )
+  expect_identical(conditionMessage(err_legacy), conditionMessage(err))
 })
 
 # ---- ellipsis migration: argument coverage ----------------------------------
@@ -92,7 +108,7 @@ test_that("graph_from_graphdb() accepts every tail argument by name", {
     url = NULL,
     prefix = "iso",
     type = "r001",
-    nodes = 1000,
+    n = 1000,
     pair = "A",
     which = 0,
     base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
@@ -112,7 +128,7 @@ test_that("graph_from_graphdb() wires up legacy positional recovery", {
   # a download.
   lifecycle::expect_deprecated(
     expect_error(
-      graph_from_graphdb(NULL, "not_existing", nodes = 10),
+      graph_from_graphdb(NULL, "not_existing", n = 10),
       regexp = "not a valid prefix"
     )
   )
