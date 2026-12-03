@@ -130,3 +130,8 @@ and binds each value to its new name, with one deprecation per old name.
 That keeps a legacy call like `set_vertex_attr(g, "x", index = i, v)` working,
 where base R alone would hand `v` to `vertices` instead of `value`.
 Do not write a bridge for the old name by hand.
+
+A function that passes its `...` on (to `FUN`, say)
+declares `passthrough_dots = TRUE` in its entry.
+It then gets no recovery out of `...`, so the migration may only rename head arguments,
+and named arguments the old signature did not know are left to `...`.
