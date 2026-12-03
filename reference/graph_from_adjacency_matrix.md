@@ -305,7 +305,7 @@ g10 <- graph_from_adjacency_matrix(
   add.rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── 94b151e ──
+#> ── <igraph> ───────────────────────────────────────────────────────── b70edaf ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 57 edges
 #> 
