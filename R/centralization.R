@@ -533,10 +533,14 @@ centr_degree_tmax <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "loops"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `centr_degree_tmax()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    centr_degree_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  centr_degree_tmax(", base::paste(base::c("graph", "n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    centr_degree_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -772,10 +776,14 @@ centr_betw_tmax <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `centr_betw_tmax()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    centr_betw_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  centr_betw_tmax(", base::paste(base::c("graph", "n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    centr_betw_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -979,10 +987,14 @@ centr_clo_tmax <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `centr_clo_tmax()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    centr_clo_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  centr_clo_tmax(", base::paste(base::c("graph", "n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    centr_clo_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -1172,10 +1184,14 @@ centr_eigen_tmax <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "scale"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `centr_eigen_tmax()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    centr_eigen_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  centr_eigen_tmax(", base::paste(base::c("graph", "n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    centr_eigen_tmax(", base::paste(base::c("graph", "n", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
