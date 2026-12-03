@@ -267,11 +267,16 @@ fit_hrg <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("start", "steps")[base::pmatch(.arg_tags, base::c("start", "steps"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `fit_hrg()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  fit_hrg(", base::paste(base::c("graph", "hrg", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  fit_hrg(", base::paste(base::c("graph", "hrg", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    fit_hrg(", base::paste(base::c("graph", "hrg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -306,7 +311,7 @@ fit_hrg <- function(
   )
 
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
 
   class(res) <- "igraphHRG"
@@ -386,11 +391,16 @@ consensus_tree <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn consensus_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("start", "num.samples")[base::pmatch(.arg_tags, base::c("start", "num.samples"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `consensus_tree()` with positional or abbreviated arguments"),
+        what = base::I("Calling `consensus_tree()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  consensus_tree(", base::paste(base::c("graph", "hrg", base::c(start = "start", n_samples = "num.samples")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  consensus_tree(", base::paste(base::c("graph", "hrg", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    consensus_tree(", base::paste(base::c("graph", "hrg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -574,11 +584,16 @@ predict_edges <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn predict_edges} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("start", "num.samples", "num.bins")[base::pmatch(.arg_tags, base::c("start", "num.samples", "num.bins"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `predict_edges()` with positional or abbreviated arguments"),
+        what = base::I("Calling `predict_edges()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  predict_edges(", base::paste(base::c("graph", "hrg", base::c(start = "start", n_samples = "num.samples", n_bins = "num.bins")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  predict_edges(", base::paste(base::c("graph", "hrg", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    predict_edges(", base::paste(base::c("graph", "hrg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
