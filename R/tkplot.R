@@ -76,12 +76,14 @@ tkplot.off <- function() {
 #' consistent API.
 #' As [tkplot()] is defunct, neither function has a plot to act on.
 #' @inheritParams tk_coords
+#' @param norm `r lifecycle::badge("deprecated")` Use `normalized` in
+#'   [tk_coords()] instead.
 #' @keywords internal
 #' @export
 tkplot.getcoords <- function(tkp.id, norm = FALSE) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "tkplot.getcoords()", "tk_coords()")
-  tk_coords(tkp.id = tkp.id, norm = norm)
+  tk_coords(tkp.id = tkp.id, normalized = norm)
 } # nocov end
 
 #' Interactive plotting of graphs
@@ -228,7 +230,7 @@ assign(".next", 1, .tkplot.env)
 #' @param width The width of the rectangle for generating new coordinates.
 #' @param height The height of the rectangle for generating new coordinates.
 #' @param newlayout The new layout, see the `layout` parameter of tkplot.
-#' @param norm Logical, should we norm the coordinates.
+#' @param normalized Logical, should we norm the coordinates.
 #' @param coords Two-column numeric matrix, the new coordinates of the
 #'   vertices, in absolute coordinates.
 #' @param degree The degree to rotate the plot.
@@ -661,7 +663,7 @@ tk_postscript <- function(tkp.id) {
 tk_coords <- function(
   tkp.id,
   ...,
-  norm = FALSE
+  normalized = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: tk_coords, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -675,16 +677,17 @@ tk_coords <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn tk_coords}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(norm)) base::c(norm = "norm")
+        if (!base::missing(norm)) base::c(normalized = "norm")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(norm)) "norm"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(normalized)) "normalized"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn tk_coords} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -693,7 +696,7 @@ tk_coords <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `tk_coords()` with positional or abbreviated arguments"),
+        what = base::I("Calling `tk_coords()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  tk_coords(", base::paste(base::c("tkp.id", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    tk_coords(", base::paste(base::c("tkp.id", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -706,7 +709,7 @@ tk_coords <- function(
   # nocov start
   coords <- .tkplot.get(tkp.id, "coords")
   coords[, 2] <- max(coords[, 2]) - coords[, 2]
-  if (norm) {
+  if (normalized) {
     # Shift
     coords[, 1] <- coords[, 1] - min(coords[, 1])
     coords[, 2] <- coords[, 2] - min(coords[, 2])
@@ -1781,7 +1784,7 @@ tk_canvas <- function(tkp.id) {
         layout$params[[i]]$type == "initial" &&
           params[[i]]
       ) {
-        realparams[[i]] <- tk_coords(tkp.id, norm = TRUE)
+        realparams[[i]] <- tk_coords(tkp.id, normalized = TRUE)
       }
     }
     if (as.logical(tcltk::tclvalue(save.default))) {
