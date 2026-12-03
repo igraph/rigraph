@@ -20,7 +20,7 @@ subgraph_from_edges(
   graph,
   edges,
   ...,
-  delete.vertices = TRUE,
+  delete_vertices = TRUE,
   eids = deprecated()
 )
 }
@@ -45,7 +45,7 @@ result graph.}
 
 \item{edges}{The edge IDs of the edges that will be kept in the result graph.}
 
-\item{delete.vertices}{Logical, whether to remove vertices that do
+\item{delete_vertices}{Logical, whether to remove vertices that do
 not have any adjacent edges in \code{edges}.}
 
 \item{eids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{edges} instead.}

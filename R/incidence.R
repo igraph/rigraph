@@ -166,7 +166,7 @@ graph_incidence_build <- function(
 #'   attribute named by the `weighted` argument. If it is `TRUE` then a
 #'   weighted graph is created and the name of the edge attribute will be
 #'   \sQuote{`weight`}.
-#' @param add.names A character constant, `NA` or `NULL`.
+#' @param add_names A character constant, `NA` or `NULL`.
 #'   `graph_from_biadjacency_matrix()` can add the row and column names of the incidence
 #'   matrix as vertex attributes. If this argument is `NULL` (the default)
 #'   and the bipartite adjacency matrix has both row and column names, then these are added
@@ -200,7 +200,7 @@ graph_from_biadjacency_matrix <- function(
   mode = c("all", "out", "in", "total"),
   multiple = FALSE,
   weighted = NULL,
-  add.names = NULL
+  add_names = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: graph_from_biadjacency_matrix, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -220,20 +220,23 @@ graph_from_biadjacency_matrix <- function(
         if (!base::missing(mode)) base::c(mode = "mode"),
         if (!base::missing(multiple)) base::c(multiple = "multiple"),
         if (!base::missing(weighted)) base::c(weighted = "weighted"),
-        if (!base::missing(add.names)) base::c(add.names = "add.names")
+        if (!base::missing(add.names)) base::c(add_names = "add.names")
       ))
     }
     .arg_given <- base::c(
       if (!base::missing(directed)) "directed",
       if (!base::missing(mode)) "mode",
       if (!base::missing(multiple)) "multiple",
-      if (!base::missing(weighted)) "weighted",
-      if (!base::missing(add.names)) "add.names"
+      if (!base::missing(weighted)) "weighted"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(add_names)) "add_names"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_biadjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -242,7 +245,7 @@ graph_from_biadjacency_matrix <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `graph_from_biadjacency_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `graph_from_biadjacency_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  graph_from_biadjacency_matrix(", base::paste(base::c("incidence", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_biadjacency_matrix(", base::paste(base::c("incidence", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -292,24 +295,24 @@ graph_from_biadjacency_matrix <- function(
   )
 
   ## Add names
-  if (is.null(add.names)) {
+  if (is.null(add_names)) {
     if (!is.null(rownames(incidence)) && !is.null(colnames(incidence))) {
-      add.names <- "name"
+      add_names <- "name"
     } else {
-      add.names <- NA
+      add_names <- NA
     }
-  } else if (!is.na(add.names)) {
+  } else if (!is.na(add_names)) {
     if (is.null(rownames(incidence)) || is.null(colnames(incidence))) {
       cli::cli_warn(
         "Cannot add row- and column names, at least one of them is missing."
       )
-      add.names <- NA
+      add_names <- NA
     }
   }
-  if (!is.na(add.names)) {
+  if (!is.na(add_names)) {
     res <- set_vertex_attr(
       res,
-      add.names,
+      add_names,
       value = c(rownames(incidence), colnames(incidence))
     )
   }
