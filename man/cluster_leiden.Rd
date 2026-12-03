@@ -38,6 +38,9 @@ edge weight means a stronger connection for this function.}
 resolutions lead to more smaller communities, while lower resolutions lead
 to fewer larger communities.}
 
+\item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use
+\code{resolution} instead.}
+
 \item{beta}{Parameter affecting the randomness in the Leiden algorithm.
 This affects only the refinement step of the algorithm.}
 
