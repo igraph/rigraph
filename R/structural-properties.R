@@ -1142,10 +1142,14 @@ degree <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "loops", "normalized"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `degree()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    degree(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  degree(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    degree(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -1580,10 +1584,14 @@ distances <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "weights", "algorithm"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `distances()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    distances(", base::paste(base::c("graph", "vertices", "to", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  distances(", base::paste(base::c("graph", "vertices", "to", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    distances(", base::paste(base::c("graph", "vertices", "to", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2083,10 +2091,14 @@ subcomponent <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `subcomponent()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    subcomponent(", base::paste(base::c("graph", "vertex", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  subcomponent(", base::paste(base::c("graph", "vertex", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    subcomponent(", base::paste(base::c("graph", "vertex", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2234,10 +2246,14 @@ induced_subgraph <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("impl"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `induced_subgraph()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    induced_subgraph(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  induced_subgraph(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    induced_subgraph(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2754,10 +2770,14 @@ constraint <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("weights"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `constraint()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    constraint(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  constraint(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    constraint(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3046,10 +3066,14 @@ ego_size <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "mindist"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `ego_size()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    ego_size(", base::paste(base::c("graph", "order", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  ego_size(", base::paste(base::c("graph", "order", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    ego_size(", base::paste(base::c("graph", "order", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3249,10 +3273,14 @@ ego <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "mindist"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `ego()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    ego(", base::paste(base::c("graph", "order", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  ego(", base::paste(base::c("graph", "order", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    ego(", base::paste(base::c("graph", "order", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -3371,10 +3399,14 @@ make_ego_graph <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "mindist"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `make_ego_graph()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    make_ego_graph(", base::paste(base::c("graph", "order", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  make_ego_graph(", base::paste(base::c("graph", "order", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_ego_graph(", base::paste(base::c("graph", "order", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -5524,10 +5556,14 @@ knn <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "neighbor.degree.mode", "weights"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `knn()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    knn(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  knn(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    knn(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {

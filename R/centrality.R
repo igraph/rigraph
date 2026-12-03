@@ -482,10 +482,14 @@ betweenness <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "weights", "normalized", "cutoff"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `betweenness()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    betweenness(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  betweenness(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    betweenness(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -766,10 +770,14 @@ closeness <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "weights", "normalized", "cutoff"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `closeness()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    closeness(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  closeness(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    closeness(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -1698,10 +1706,14 @@ strength <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "loops", "weights"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `strength()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    strength(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  strength(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    strength(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2307,10 +2319,14 @@ harmonic_centrality <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "weights", "normalized", "cutoff"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `harmonic_centrality()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    harmonic_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  harmonic_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    harmonic_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2602,10 +2618,14 @@ power_centrality <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("loops", "exponent", "rescale", "tol", "sparse", "weights"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `power_centrality()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    power_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  power_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    power_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
@@ -2867,10 +2887,14 @@ alpha_centrality <- function(
     .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("alpha", "loops", "exo", "weights", "tol", "sparse"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `alpha_centrality()` with positional, abbreviated or renamed arguments"),
-        details = base::c(i = base::paste0("Use instead:    alpha_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")"))
+        details = base::c(
+          i = base::paste0("Detected call:  alpha_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    alpha_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
       )
     }
   } else if (...length() > 0L) {
