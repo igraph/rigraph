@@ -5288,65 +5288,40 @@ sample_islands <- function(
   islands.pin = deprecated(),
   n.inter = deprecated()
 ) {
-  if (lifecycle::is_present(n.inter)) {
-    if (!missing(n_inter)) {
-      cli::cli_abort(c(
-        "Argument {.arg n_inter} of {.fn sample_islands} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg n.inter}."
+  # BEGIN GENERATED ARG_HANDLE: sample_islands, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(islands.n) || !base::missing(islands.size) || !base::missing(islands.pin) || !base::missing(n.inter)) {
+    # Pre-3.0.0 signature: sample_islands(islands.n, islands.size, islands.pin, n.inter)
+    .old_signature <- function(islands.n, islands.size, islands.pin, n.inter, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(islands.n)) base::c(n_islands = "islands.n"),
+        if (!base::missing(islands.size)) base::c(islands_size = "islands.size"),
+        if (!base::missing(islands.pin)) base::c(islands_pin = "islands.pin"),
+        if (!base::missing(n.inter)) base::c(n_inter = "n.inter")
       ))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_islands(n.inter = )",
-      "sample_islands(n_inter = )"
-    )
-    n_inter <- n.inter
-  }
-
-  if (lifecycle::is_present(islands.pin)) {
-    if (!missing(islands_pin)) {
-      cli::cli_abort(c(
-        "Argument {.arg islands_pin} of {.fn sample_islands} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg islands.pin}."
-      ))
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_islands}.")
+    .arg_explicit <- base::c("n_islands", "islands_size", "islands_pin", "n_inter", "islands.n", "islands.size", "islands.pin", "n.inter")[base::pmatch(.arg_extra, base::c("n_islands", "islands_size", "islands_pin", "n_inter", "islands.n", "islands.size", "islands.pin", "n.inter"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn sample_islands}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_islands} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_islands(islands.pin = )",
-      "sample_islands(islands_pin = )"
-    )
-    islands_pin <- islands.pin
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(islands.n)) lifecycle::deprecate_soft("3.0.0", "sample_islands(islands.n = )", "sample_islands(n_islands = )")
+    if (!base::missing(islands.size)) lifecycle::deprecate_soft("3.0.0", "sample_islands(islands.size = )", "sample_islands(islands_size = )")
+    if (!base::missing(islands.pin)) lifecycle::deprecate_soft("3.0.0", "sample_islands(islands.pin = )", "sample_islands(islands_pin = )")
+    if (!base::missing(n.inter)) lifecycle::deprecate_soft("3.0.0", "sample_islands(n.inter = )", "sample_islands(n_inter = )")
   }
-
-  if (lifecycle::is_present(islands.size)) {
-    if (!missing(islands_size)) {
-      cli::cli_abort(c(
-        "Argument {.arg islands_size} of {.fn sample_islands} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg islands.size}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_islands(islands.size = )",
-      "sample_islands(islands_size = )"
-    )
-    islands_size <- islands.size
-  }
-
-  if (lifecycle::is_present(islands.n)) {
-    if (!missing(n_islands)) {
-      cli::cli_abort(c(
-        "Argument {.arg n_islands} of {.fn sample_islands} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg islands.n}."
-      ))
-    }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_islands(islands.n = )",
-      "sample_islands(n_islands = )"
-    )
-    n_islands <- islands.n
-  }
+  # END GENERATED ARG_HANDLE
 
   res <- simple_interconnected_islands_game_impl(
     islands_n = n_islands,
@@ -5659,35 +5634,36 @@ sample_chung_lu <- function(
   out.weights = deprecated(),
   in.weights = deprecated()
 ) {
-  if (lifecycle::is_present(in.weights)) {
-    if (!missing(in_weights)) {
-      cli::cli_abort(c(
-        "Argument {.arg in_weights} of {.fn sample_chung_lu} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg in.weights}."
+  # BEGIN GENERATED ARG_HANDLE: sample_chung_lu, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(out.weights) || !base::missing(in.weights)) {
+    # Pre-3.0.0 signature: sample_chung_lu(out.weights, in.weights)
+    .old_signature <- function(out.weights, in.weights, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(out.weights)) base::c(out_weights = "out.weights"),
+        if (!base::missing(in.weights)) base::c(in_weights = "in.weights")
       ))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_chung_lu(in.weights = )",
-      "sample_chung_lu(in_weights = )"
-    )
-    in_weights <- in.weights
-  }
-
-  if (lifecycle::is_present(out.weights)) {
-    if (!missing(out_weights)) {
-      cli::cli_abort(c(
-        "Argument {.arg out_weights} of {.fn sample_chung_lu} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg out.weights}."
-      ))
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn sample_chung_lu}.")
+    .arg_explicit <- base::c("out_weights", "in_weights", "loops", "variant", "out.weights", "in.weights")[base::pmatch(.arg_extra, base::c("out_weights", "in_weights", "loops", "variant", "out.weights", "in.weights"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn sample_chung_lu}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_chung_lu} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "sample_chung_lu(out.weights = )",
-      "sample_chung_lu(out_weights = )"
-    )
-    out_weights <- out.weights
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(out.weights)) lifecycle::deprecate_soft("3.0.0", "sample_chung_lu(out.weights = )", "sample_chung_lu(out_weights = )")
+    if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "sample_chung_lu(in.weights = )", "sample_chung_lu(in_weights = )")
   }
+  # END GENERATED ARG_HANDLE
 
   chung_lu_game_impl(
     out_weights = out_weights,
@@ -5708,35 +5684,36 @@ chung_lu <- function(
   out.weights = deprecated(),
   in.weights = deprecated()
 ) {
-  if (lifecycle::is_present(in.weights)) {
-    if (!missing(in_weights)) {
-      cli::cli_abort(c(
-        "Argument {.arg in_weights} of {.fn chung_lu} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg in.weights}."
+  # BEGIN GENERATED ARG_HANDLE: chung_lu, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(out.weights) || !base::missing(in.weights)) {
+    # Pre-3.0.0 signature: chung_lu(out.weights, in.weights)
+    .old_signature <- function(out.weights, in.weights, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(out.weights)) base::c(out_weights = "out.weights"),
+        if (!base::missing(in.weights)) base::c(in_weights = "in.weights")
       ))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "chung_lu(in.weights = )",
-      "chung_lu(in_weights = )"
-    )
-    in_weights <- in.weights
-  }
-
-  if (lifecycle::is_present(out.weights)) {
-    if (!missing(out_weights)) {
-      cli::cli_abort(c(
-        "Argument {.arg out_weights} of {.fn chung_lu} was supplied more than once.",
-        i = "It was also supplied via its legacy name {.arg out.weights}."
-      ))
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .old_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn chung_lu}.")
+    .arg_explicit <- base::c("out_weights", "in_weights", "loops", "variant", "out.weights", "in.weights")[base::pmatch(.arg_extra, base::c("out_weights", "in_weights", "loops", "variant", "out.weights", "in.weights"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn chung_lu}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn chung_lu} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "chung_lu(out.weights = )",
-      "chung_lu(out_weights = )"
-    )
-    out_weights <- out.weights
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(out.weights)) lifecycle::deprecate_soft("3.0.0", "chung_lu(out.weights = )", "chung_lu(out_weights = )")
+    if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "chung_lu(in.weights = )", "chung_lu(in_weights = )")
   }
+  # END GENERATED ARG_HANDLE
 
   variant <- rlang::arg_match(variant)
   constructor_spec(
