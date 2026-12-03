@@ -59,5 +59,52 @@ migrations <- list(
       attr = deprecated()
     ) {},
     when = "3.0.0"
+  ),
+  # Exercises head renames: `from` was renamed to `vertices` in its head slot
+  # and stays behind as a `deprecated()` formal. A legacy call naming `from`
+  # and passing the next old argument positionally,
+  # `migration_fixture_rename(g, from = 1, 2)`, gave `2` to `to` -- under the new
+  # signature base R hands it to `vertices`, so the block re-matches the whole
+  # call against the old signature. `kind -> type` and `directed` cover the
+  # recovered tail on the same path.
+  migration_fixture_rename = list(
+    old = function(graph, from, to, kind = type, directed) {},
+    new = function(
+      graph,
+      vertices = NULL,
+      to = NULL,
+      ...,
+      type = "out",
+      directed = FALSE,
+      from = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+
+  # Exercises a rename-only migration without `...`, the set_vertex_attr()
+  # shape: `index` became `vertices`, and `value` followed it positionally.
+  migration_fixture_rename_nodots = list(
+    old = function(graph, name, index, value) {},
+    new = function(
+      graph,
+      name,
+      vertices = NULL,
+      value,
+      index = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+
+  # The same for a replacement function, whose marker keeps the `<-`.
+  `migration_fixture_rename<-` = list(
+    old = function(graph, name, index, value) {},
+    new = function(
+      graph,
+      name,
+      vertices = NULL,
+      value,
+      index = deprecated()
+    ) {},
+    when = "3.0.0"
   )
 )

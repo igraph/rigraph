@@ -79,10 +79,12 @@ migrations <- list(
   e.g. `c = c_renamed` means the old `c` argument is the new `c_renamed`.
   Formals without a symbol default keep their name.
 
-- `new` --- The post-migration signature. Must contain exactly one `...`. The
+- `new` --- The post-migration signature. Contains at most one `...`. The
   non-`...` formals are the new-API arguments, in order; their defaults
   become the function's defaults and the values the conflict check compares
-  against.
+  against. A formal with the default `deprecated()` keeps an old name behind
+  (see [Head renames](#head-renames)). Without `...`, the migration only
+  renames head arguments, and `old` must be no longer than the head.
 
 - `when` --- The version string passed to `lifecycle::deprecate_soft(when = )`.
 
@@ -105,3 +107,26 @@ bites).
 To reorder or drop an argument, place it *after* `...` in `new`. It then
 becomes keyword-only and is recovered by (partial) name rather than by
 position, side-stepping the position math entirely.
+
+## Head renames
+
+A head argument can be renamed in its slot,
+with the old name kept behind as a `deprecated()` formal,
+usually after `...`:
+
+```r
+set_vertex_attr = list(
+  old = function(graph, name, index, value) {},
+  new = function(graph, name, vertices = NULL, value, index = deprecated()) {}
+)
+```
+
+The generator reads the rename off the two signatures:
+slot `index` of `old` holds `vertices` in `new`,
+and `index` survives as a `deprecated()` formal.
+A call that passes the old name was written against the old signature,
+so the block matches the whole call against it again
+and binds each value to its new name, with one deprecation per old name.
+That keeps a legacy call like `set_vertex_attr(g, "x", index = i, v)` working,
+where base R alone would hand `v` to `vertices` instead of `value`.
+Do not write a bridge for the old name by hand.
