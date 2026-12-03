@@ -51,6 +51,12 @@ vector to a size range and record the mapping so that \code{\link[=plot.igraph]{
 matching legend. Pass the result to \code{vertex.size} or \code{edge.width}, e.g.
 \code{plot(g, vertex.size = scale_vertex_size(degree(g)))}.
 }
+\details{
+The keys of a vertex size legend are proportional to one another but are
+not drawn at the size of the plotted vertices, which depends on the device
+and the layout; they are kept within a legible range instead. The line
+samples of an edge width legend use the mapped widths directly.
+}
 \examples{
 g <- sample_pa(50, m = 2, directed = FALSE)
 plot(g, vertex.size = scale_vertex_size(degree(g)), vertex.label = NA)

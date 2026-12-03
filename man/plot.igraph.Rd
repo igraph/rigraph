@@ -75,7 +75,8 @@ supplied via \code{\link[=scale_vertex_color]{scale_vertex_color()}} and friends
 reserved outer margin on one side of the plot: \code{TRUE} (default) or
 \code{"right"} places it to the right, \code{"left"}/\code{"top"}/\code{"bottom"} on the
 corresponding side (\code{"top"}/\code{"bottom"} arrange entries horizontally);
-\code{FALSE} suppresses it. Has no effect when no scale is used.}
+\code{FALSE} suppresses it. Has no effect when no scale is used, and with
+\code{add = TRUE}, where no region can be reserved for the guide.}
 
 \item{\dots}{Additional plotting parameters. See \link{igraph.plotting} for
 the complete list.}
