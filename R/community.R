@@ -1777,6 +1777,8 @@ cluster_spinglass <- function(
 #' @param resolution The resolution parameter to use. Higher
 #'   resolutions lead to more smaller communities, while lower resolutions lead
 #'   to fewer larger communities.
+#' @param resolution_parameter `r lifecycle::badge("deprecated")` Use
+#'   `resolution` instead.
 #' @param beta Parameter affecting the randomness in the Leiden algorithm.
 #'   This affects only the refinement step of the algorithm.
 #' @param initial_membership If provided, the Leiden algorithm
