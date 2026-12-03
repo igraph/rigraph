@@ -89,10 +89,10 @@ Config/comment/Needs/roxygen2: The roclet igraph:::docs_rd that the
 Config/gha/extra-packages: graph=?ignore-before-r=4.4.0
 Config/Needs/build: devtools, irlba, pkgconfig
 Config/Needs/coverage: covr
-Config/Needs/roxygen2: r-lib/roxygen2, moodymudskipper/devtag, treesitter,
+Config/Needs/roxygen2: moodymudskipper/devtag, treesitter,
     treesitter.r, xml2
 Config/Needs/website: here, readr, tibble, xmlparsedata, xml2
-Config/roxygen2/version: 8.1.2.9000
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: aaa-*, vs-es, scan, vs-operators, weakref,
