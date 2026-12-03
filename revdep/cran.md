@@ -1,9 +1,9 @@
 ## revdepcheck results
 
-We checked 3470 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
+We checked 1039 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
 
- * We saw 26 new problems
- * We failed to check 8 packages
+ * We saw 38 new problems
+ * We failed to check 22 packages
 
 Issues with CRAN packages are summarised below.
 
@@ -16,13 +16,23 @@ Issues with CRAN packages are summarised below.
 * c3net
   checking examples ... ERROR
 
-* cfid
+* CBNplot
+  checking examples ... ERROR
   checking tests ... ERROR
+  checking re-building of vignette outputs ... ERROR
 
 * comato
   checking examples ... ERROR
 
+* condiments
+  checking examples ... ERROR
+  checking tests ... ERROR
+  checking re-building of vignette outputs ... ERROR
+
 * cranly
+  checking re-building of vignette outputs ... ERROR
+
+* CurricularComplexity
   checking re-building of vignette outputs ... ERROR
 
 * dci
@@ -37,6 +47,12 @@ Issues with CRAN packages are summarised below.
   checking examples ... ERROR
   checking tests ... ERROR
 
+* FELLA
+  checking whether package ‘FELLA’ can be installed ... WARNING
+
+* fgga
+  checking tests ... ERROR
+
 * ggm
   checking examples ... ERROR
 
@@ -44,7 +60,12 @@ Issues with CRAN packages are summarised below.
   checking examples ... ERROR
   checking re-building of vignette outputs ... ERROR
 
-* glyrepr
+* glycoTraitR
+  checking examples ... ERROR
+  checking tests ... ERROR
+  checking re-building of vignette outputs ... ERROR
+
+* glymotif
   checking tests ... ERROR
 
 * GoodFitSBM
@@ -53,11 +74,16 @@ Issues with CRAN packages are summarised below.
 * manynet
   checking tests ... ERROR
 
+* martini
+  checking examples ... ERROR
+  checking re-building of vignette outputs ... ERROR
+
 * MetaNet
   checking examples ... ERROR
 
-* migraph
+* miloR
   checking tests ... ERROR
+  checking re-building of vignette outputs ... ERROR
 
 * nat
   checking examples ... ERROR
@@ -67,11 +93,23 @@ Issues with CRAN packages are summarised below.
 * nethist
   checking tests ... ERROR
 
+* netrics
+  checking tests ... ERROR
+
 * optbdmaeAT
   checking examples ... ERROR
 
 * optrcdmaeAT
   checking examples ... ERROR
+
+* PANR
+  checking whether package ‘PANR’ can be installed ... WARNING
+
+* phyloseq
+  checking examples ... ERROR
+
+* postNet
+  checking tests ... ERROR
 
 * R6causal
   checking whether package ‘R6causal’ can be installed ... WARNING
@@ -85,23 +123,46 @@ Issues with CRAN packages are summarised below.
 * sfclust
   checking tests ... ERROR
 
+* slingshot
+  checking examples ... ERROR
+  checking tests ... ERROR
+  checking re-building of vignette outputs ... ERROR
+
 * SpaDES.core
+  checking tests ... ERROR
+
+* specr
   checking tests ... ERROR
 
 * tidygraph
   checking examples ... ERROR
   checking tests ... ERROR
 
-* vkR
-  checking dependencies in R code ... WARNING
+* TSCAN
+  checking examples ... ERROR
+  checking re-building of vignette outputs ... ERROR
 
 ### Failed to check
 
-* ctmm            (NA)
-* E2E             (NA)
-* gllvm           (NA)
-* hespdiv         (NA)
-* orchaRd         (NA)
-* PortfolioTesteR (NA)
-* sphet           (NA)
-* xpect           (NA)
+* anansi               (NA)
+* bnma                 (NA)
+* CBN2Path             (NA)
+* ClustIRR             (NA)
+* esATAC               (NA)
+* FLAMES               (NA)
+* gemtc                (NA)
+* imcRtools            (NA)
+* infercnv             (NA)
+* MBNMAdose            (NA)
+* MBNMAtime            (NA)
+* metainsight          (NA)
+* mixOmics             (NA)
+* OmnipathR            (NA)
+* pageRank             (NA)
+* PlackettLuce         (NA)
+* poem                 (NA)
+* RcmdrPlugin.RMTCJags (NA)
+* rnmamod              (NA)
+* satdad               (NA)
+* singleCellTK         (NA)
+* ssifs                (NA)
