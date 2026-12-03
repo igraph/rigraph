@@ -16,7 +16,7 @@ isomorphic_bliss_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(colors1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      colors1 <- V(graph1)$color
+      colors1 <- vertex_attr(graph1, "color")
     } else {
       colors1 <- NULL
     }
@@ -26,7 +26,7 @@ isomorphic_bliss_impl <- function(
   }
   if (is_missing(colors2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      colors2 <- V(graph2)$color
+      colors2 <- vertex_attr(graph2, "color")
     } else {
       colors2 <- NULL
     }
@@ -148,7 +148,7 @@ automorphism_group_impl <- function(
   ensure_igraph(graph)
   if (is_missing(colors)) {
     if ("color" %in% vertex_attr_names(graph)) {
-      colors <- V(graph)$color
+      colors <- vertex_attr(graph, "color")
     } else {
       colors <- NULL
     }
@@ -192,7 +192,7 @@ canonical_permutation_impl <- function(
   ensure_igraph(graph)
   if (is_missing(colors)) {
     if ("color" %in% vertex_attr_names(graph)) {
-      colors <- V(graph)$color
+      colors <- vertex_attr(graph, "color")
     } else {
       colors <- NULL
     }
@@ -231,7 +231,7 @@ count_automorphisms_impl <- function(
   ensure_igraph(graph)
   if (is_missing(colors)) {
     if ("color" %in% vertex_attr_names(graph)) {
-      colors <- V(graph)$color
+      colors <- vertex_attr(graph, "color")
     } else {
       colors <- NULL
     }
@@ -386,7 +386,7 @@ count_isomorphisms_vf2_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -396,7 +396,7 @@ count_isomorphisms_vf2_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -406,7 +406,7 @@ count_isomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -416,7 +416,7 @@ count_isomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -453,7 +453,7 @@ count_subisomorphisms_vf2_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -463,7 +463,7 @@ count_subisomorphisms_vf2_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -473,7 +473,7 @@ count_subisomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -483,7 +483,7 @@ count_subisomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -521,7 +521,7 @@ get_isomorphisms_vf2_callback_closure_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -531,7 +531,7 @@ get_isomorphisms_vf2_callback_closure_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -541,7 +541,7 @@ get_isomorphisms_vf2_callback_closure_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -551,7 +551,7 @@ get_isomorphisms_vf2_callback_closure_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -611,7 +611,7 @@ get_isomorphisms_vf2_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -621,7 +621,7 @@ get_isomorphisms_vf2_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -631,7 +631,7 @@ get_isomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -641,7 +641,7 @@ get_isomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -679,7 +679,7 @@ get_subisomorphisms_vf2_callback_closure_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -689,7 +689,7 @@ get_subisomorphisms_vf2_callback_closure_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -699,7 +699,7 @@ get_subisomorphisms_vf2_callback_closure_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -709,7 +709,7 @@ get_subisomorphisms_vf2_callback_closure_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -769,7 +769,7 @@ get_subisomorphisms_vf2_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -779,7 +779,7 @@ get_subisomorphisms_vf2_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -789,7 +789,7 @@ get_subisomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -799,7 +799,7 @@ get_subisomorphisms_vf2_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -836,7 +836,7 @@ isomorphic_vf2_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -846,7 +846,7 @@ isomorphic_vf2_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -856,7 +856,7 @@ isomorphic_vf2_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -866,7 +866,7 @@ isomorphic_vf2_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
@@ -903,7 +903,7 @@ subisomorphic_vf2_impl <- function(
   ensure_igraph(graph2)
   if (is_missing(vertex_color1)) {
     if ("color" %in% vertex_attr_names(graph1)) {
-      vertex_color1 <- V(graph1)$color
+      vertex_color1 <- vertex_attr(graph1, "color")
     } else {
       vertex_color1 <- NULL
     }
@@ -913,7 +913,7 @@ subisomorphic_vf2_impl <- function(
   }
   if (is_missing(vertex_color2)) {
     if ("color" %in% vertex_attr_names(graph2)) {
-      vertex_color2 <- V(graph2)$color
+      vertex_color2 <- vertex_attr(graph2, "color")
     } else {
       vertex_color2 <- NULL
     }
@@ -923,7 +923,7 @@ subisomorphic_vf2_impl <- function(
   }
   if (is_missing(edge_color1)) {
     if ("color" %in% edge_attr_names(graph1)) {
-      edge_color1 <- E(graph1)$color
+      edge_color1 <- edge_attr(graph1, "color")
     } else {
       edge_color1 <- NULL
     }
@@ -933,7 +933,7 @@ subisomorphic_vf2_impl <- function(
   }
   if (is_missing(edge_color2)) {
     if ("color" %in% edge_attr_names(graph2)) {
-      edge_color2 <- E(graph2)$color
+      edge_color2 <- edge_attr(graph2, "color")
     } else {
       edge_color2 <- NULL
     }
