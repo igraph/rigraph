@@ -1684,7 +1684,7 @@
 # eigen_adjacency_impl basic
 
     Code
-      eigen_adjacency_impl(graph = g)
+      eigen_adjacency_impl(graph = g, which = list(pos = "LA"))
     Output
       $options
       $options$bmat
@@ -1694,7 +1694,7 @@
       [1] 3
       
       $options$which
-      [1] "LM"
+      [1] "LA"
       
       $options$nev
       [1] 1
@@ -1703,7 +1703,7 @@
       [1] 0
       
       $options$ncv
-      [1] 2
+      [1] 0
       
       $options$ldv
       [1] 0
@@ -1733,29 +1733,29 @@
       [1] 0
       
       $options$iter
-      [1] 29
+      [1] 1
       
       $options$nconv
       [1] 1
       
       $options$numop
-      [1] 30
+      [1] 3
       
       $options$numopb
       [1] 0
       
       $options$numreo
-      [1] 16
+      [1] 3
       
       
       $values
-      [1] -1.414214
+      [1] 1.414214
       
       $vectors
-                 [,1]
-      [1,] -0.5000000
-      [2,]  0.7071068
-      [3,] -0.5000000
+                [,1]
+      [1,] 0.5000000
+      [2,] 0.7071068
+      [3,] 0.5000000
       
       $cmplxvalues
       complex(0)
