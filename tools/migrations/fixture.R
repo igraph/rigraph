@@ -102,8 +102,8 @@ migrations <- list(
       graph,
       name,
       vertices = NULL,
-      value,
-      index = deprecated()
+      index = deprecated(),
+      value
     ) {},
     when = "3.0.0"
   ),
