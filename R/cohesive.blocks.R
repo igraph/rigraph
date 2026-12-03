@@ -380,11 +380,16 @@ cohesive_blocks <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("labels")[base::pmatch(.arg_tags, base::c("labels"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cohesive_blocks()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cohesive_blocks(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cohesive_blocks(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cohesive_blocks(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -400,7 +405,7 @@ cohesive_blocks <- function(
   )
   class(res) <- "cohesiveBlocks"
   if (labels && "name" %in% vertex_attr_names(graph)) {
-    res$labels <- V(graph)$name
+    res$labels <- vertex_attr(graph, "name")
   }
   if (igraph_opt("return.vs.es")) {
     res$blocks <- create_vs_list(graph, res$blocks)
@@ -659,11 +664,16 @@ export_pajek <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("project.file")[base::pmatch(.arg_tags, base::c("project.file"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `export_pajek()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  export_pajek(", base::paste(base::c("blocks", "graph", "file", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  export_pajek(", base::paste(base::c("blocks", "graph", "file", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    export_pajek(", base::paste(base::c("blocks", "graph", "file", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
