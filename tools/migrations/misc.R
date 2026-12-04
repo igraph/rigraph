@@ -4,11 +4,11 @@
 
 migrations <- list(
   greedy_vertex_coloring = list(
-    old = function(graph, heuristic) {},
+    old = function(graph, heuristic = algorithm) {},
     new = function(
       graph,
       ...,
-      heuristic = c("colored_neighbors", "dsatur")
+      algorithm = c("colored_neighbors", "dsatur")
     ) {},
     when = "3.0.0"
   ),
@@ -28,7 +28,7 @@ migrations <- list(
       url,
       prefix,
       type,
-      nodes,
+      nodes = n,
       pair,
       which,
       base,
@@ -40,7 +40,7 @@ migrations <- list(
       ...,
       prefix = "iso",
       type = "r001",
-      nodes = NULL,
+      n = NULL,
       pair = "A",
       which = 0,
       base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
@@ -51,23 +51,23 @@ migrations <- list(
   ),
 
   sir = list(
-    old = function(graph, beta, gamma, no.sim) {},
+    old = function(graph, beta, gamma, no.sim = n_sim) {},
     new = function(
       graph,
       beta,
       gamma,
       ...,
-      no.sim = 100
+      n_sim = 100
     ) {},
     when = "3.0.0"
   ),
 
   stochastic_matrix = list(
-    old = function(graph, column.wise, sparse) {},
+    old = function(graph, column.wise = column_wise, sparse) {},
     new = function(
       graph,
       ...,
-      column.wise = FALSE,
+      column_wise = FALSE,
       sparse = NULL
     ) {},
     when = "3.0.0"

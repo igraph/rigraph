@@ -137,22 +137,39 @@ articulation.points <- function(graph) {
 #' @rdname components
 #' @param cumulative Logical, if TRUE the cumulative distirubution (relative
 #'   frequency) is calculated.
-#' @param mul.size Logical. If TRUE the relative frequencies will be multiplied
+#' @param mul_size Logical. If TRUE the relative frequencies will be multiplied
 #'   by the cluster sizes.
+#' @param mul.size `r lifecycle::badge("deprecated")` Use `mul_size` instead.
 #' @family components
 #' @export
 #' @importFrom graphics hist
 component_distribution <- function(
   graph,
   cumulative = FALSE,
-  mul.size = FALSE,
-  ...
+  mul_size = FALSE,
+  ...,
+  mul.size = deprecated()
 ) {
+  if (lifecycle::is_present(mul.size)) {
+    if (!missing(mul_size)) {
+      cli::cli_abort(c(
+        "Argument {.arg mul_size} of {.fn component_distribution} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg mul.size}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "component_distribution(mul.size = )",
+      "component_distribution(mul_size = )"
+    )
+    mul_size <- mul.size
+  }
+
   ensure_igraph(graph)
 
   cs <- components(graph, ...)$csize
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
-  if (mul.size) {
+  if (mul_size) {
     hi <- hi * 0:max(cs)
     hi <- hi / sum(hi)
   }
@@ -175,12 +192,12 @@ component_distribution <- function(
 #' @param mode Character constant giving the type of the components, wither
 #'   `weak` for weakly connected components or `strong` for strongly
 #'   connected components.
-#' @param max.comps The maximum number of components to return. The first
-#'   `max.comps` components will be returned (which hold at least
-#'   `min.vertices` vertices, see the next parameter), the others will be
+#' @param max_comps The maximum number of components to return. The first
+#'   `max_comps` components will be returned (which hold at least
+#'   `min_vertices` vertices, see the next parameter), the others will be
 #'   ignored. Supply `NA` here if you don't want to limit the number of
 #'   components.
-#' @param min.vertices The minimum number of vertices a component should
+#' @param min_vertices The minimum number of vertices a component should
 #'   contain in order to place it in the result list. E.g. supply 2 here to ignore
 #'   isolate vertices.
 #' @return A list of graph objects.
@@ -194,15 +211,15 @@ component_distribution <- function(
 #'
 #' # the diameter of each component in a random graph
 #' g <- sample_gnp(1000, 1 / 1000)
-#' components <- decompose(g, min.vertices = 2)
+#' components <- decompose(g, min_vertices = 2)
 #' sapply(components, diameter)
 #'
 decompose <- function(
   graph,
   ...,
   mode = c("weak", "strong"),
-  max.comps = NA,
-  min.vertices = 0
+  max_comps = NA,
+  min_vertices = 0
 ) {
   # BEGIN GENERATED ARG_HANDLE: decompose, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -219,19 +236,22 @@ decompose <- function(
       }
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(mode)) base::c(mode = "mode"),
-        if (!base::missing(max.comps)) base::c(max.comps = "max.comps"),
-        if (!base::missing(min.vertices)) base::c(min.vertices = "min.vertices")
+        if (!base::missing(max.comps)) base::c(max_comps = "max.comps"),
+        if (!base::missing(min.vertices)) base::c(min_vertices = "min.vertices")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(mode)) "mode",
-      if (!base::missing(max.comps)) "max.comps",
-      if (!base::missing(min.vertices)) "min.vertices"
+      if (!base::missing(mode)) "mode"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(max_comps)) "max_comps",
+        if (!base::missing(min_vertices)) "min_vertices"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn decompose} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -240,7 +260,7 @@ decompose <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `decompose()` with positional or abbreviated arguments"),
+        what = base::I("Calling `decompose()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  decompose(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    decompose(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -253,14 +273,14 @@ decompose <- function(
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
-  if (is.na(max.comps)) {
-    max.comps <- -1
+  if (is.na(max_comps)) {
+    max_comps <- -1
   }
   decompose_impl(
     graph,
     mode,
-    max.comps,
-    min.vertices
+    max_comps,
+    min_vertices
   )
 }
 

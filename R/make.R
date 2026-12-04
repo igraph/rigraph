@@ -841,9 +841,9 @@ graph.atlas <- function(n) {
       vertex.attributes(graph) <- structure(list(), names = character(0))
       edge.attributes(graph) <- structure(list(), names = character(0))
     } else if (m$id == "without_loops") {
-      graph <- simplify(graph, remove.loops = TRUE, remove.multiple = FALSE)
+      graph <- simplify(graph, remove_loops = TRUE, remove_multiple = FALSE)
     } else if (m$id == "without_multiples") {
-      graph <- simplify(graph, remove.loops = FALSE, remove.multiple = TRUE)
+      graph <- simplify(graph, remove_loops = FALSE, remove_multiple = TRUE)
     } else if (m$id == "simplified") {
       graph <- simplify(graph)
     } else if (m$id == "with_vertex_") {
@@ -938,7 +938,7 @@ graph.atlas <- function(n) {
 #' r2 <- make_(ring(10), with_vertex_(color = "red", name = LETTERS[1:10]))
 #' l2 <- make_(lattice(c(3, 3, 3)), with_edge_(weight = 2))
 #'
-#' ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), method = "configuration"), simplified())
+#' ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), algorithm = "configuration"), simplified())
 #' degree(ran)
 #' is_simple(ran)
 #' @family deterministic constructors
@@ -991,12 +991,12 @@ make_ <- function(...) {
 #' @examples
 #' pref_matrix <- cbind(c(0.8, 0.1), c(0.1, 0.7))
 #' blocky <- sample_(sbm(
-#'   n = 20, pref.matrix = pref_matrix,
-#'   block.sizes = c(10, 10)
+#'   n = 20, pref_matrix = pref_matrix,
+#'   block_sizes = c(10, 10)
 #' ))
 #'
 #' blocky2 <- pref_matrix %>%
-#'   sample_sbm(n = 20, block.sizes = c(10, 10))
+#'   sample_sbm(n = 20, block_sizes = c(10, 10))
 #' @family games
 #' @family constructor modifiers
 sample_ <- function(...) {
@@ -2645,7 +2645,7 @@ make_tree <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param directed Whether to create a directed tree. The edges of the tree are
 #'   oriented away from the root.
-#' @param method The algorithm to use to generate the tree. \sQuote{prufer}
+#' @param algorithm The algorithm to use to generate the tree. \sQuote{prufer}
 #'   samples Prüfer sequences uniformly and then converts the sampled sequence to
 #'   a tree. \sQuote{lerw} performs a loop-erased random walk on the complete
 #'   graph to uniformly sampleits spanning trees. (This is also known as Wilson's
@@ -2657,14 +2657,14 @@ make_tree <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_tree(100, method = "lerw")
+#' g <- sample_tree(100, algorithm = "lerw")
 #'
 #' @export
 sample_tree <- function(
   n,
   ...,
   directed = FALSE,
-  method = c("lerw", "prufer")
+  algorithm = c("lerw", "prufer")
 ) {
   # BEGIN GENERATED ARG_HANDLE: sample_tree, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -2679,17 +2679,20 @@ sample_tree <- function(
       }
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(directed)) base::c(directed = "directed"),
-        if (!base::missing(method)) base::c(method = "method")
+        if (!base::missing(method)) base::c(algorithm = "method")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(directed)) "directed",
-      if (!base::missing(method)) "method"
+      if (!base::missing(directed)) "directed"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(algorithm)) "algorithm"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -2698,7 +2701,7 @@ sample_tree <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `sample_tree()` with positional or abbreviated arguments"),
+        what = base::I("Calling `sample_tree()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  sample_tree(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_tree(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -2711,7 +2714,7 @@ sample_tree <- function(
   tree_game_impl(
     n = n,
     directed = directed,
-    method = method
+    method = algorithm
   )
 }
 
@@ -3994,15 +3997,17 @@ graph_from_lcf <- function(
 #'
 #' The \dQuote{index} method selects the vertices in order of their index.
 #'
-#' @param out.deg Numeric vector, the sequence of degrees (for undirected
+#' @param out_deg Numeric vector, the sequence of degrees (for undirected
 #'   graphs) or out-degrees (for directed graphs). For undirected graphs its sum
 #'   should be even. For directed graphs its sum should be the same as the sum of
-#'   `in.deg`.
-#' @param in.deg For directed graph, the in-degree sequence. By default this is
+#'   `in_deg`.
+#' @param out.deg `r lifecycle::badge("deprecated")` Use `out_deg` instead.
+#' @param in_deg For directed graph, the in-degree sequence. By default this is
 #'   `NULL` and an undirected graph is created.
-#' @param method Character, the method for generating the graph; see below.
+#' @param in.deg `r lifecycle::badge("deprecated")` Use `in_deg` instead.
+#' @param algorithm Character, the method for generating the graph; see below.
 #' @inheritParams rlang::args_dots_empty
-#' @param allowed.edge.types Character, specifies the types of allowed edges.
+#' @param allowed_edge_types Character, specifies the types of allowed edges.
 #'   \dQuote{simple} allows simple graphs only (no loops, no multiple edges).
 #'   \dQuote{multiple} allows multiple edges but disallows loop.
 #'   \dQuote{loops} allows loop edges but disallows multiple edges (currently
@@ -4044,7 +4049,7 @@ graph_from_lcf <- function(
 #' if (sum(degs) %% 2 != 0) {
 #'   degs[1] <- degs[1] + 1
 #' }
-#' g4 <- realize_degseq(degs, method = "largest", allowed.edge.types = "all")
+#' g4 <- realize_degseq(degs, algorithm = "largest", allowed_edge_types = "all")
 #' all(degree(g4) == degs)
 #'
 #' ## Power-law degree distribution, no loops allowed but multiple edges
@@ -4054,18 +4059,65 @@ graph_from_lcf <- function(
 #' if (sum(degs) %% 2 != 0) {
 #'   degs[1] <- degs[1] + 1
 #' }
-#' g5 <- realize_degseq(degs, allowed.edge.types = "multi")
+#' g5 <- realize_degseq(degs, allowed_edge_types = "multi")
 #' all(degree(g5) == degs)
 realize_degseq <- function(
-  out.deg,
-  in.deg = NULL,
+  out_deg,
+  in_deg = NULL,
   ...,
-  allowed.edge.types = c("simple", "loops", "multi", "all"),
-  method = c("smallest", "largest", "index")
+  allowed_edge_types = c("simple", "loops", "multi", "all"),
+  algorithm = c("smallest", "largest", "index"),
+  out.deg = deprecated(),
+  in.deg = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: realize_degseq, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(out.deg) || !base::missing(in.deg)) {
+    # Pre-3.0.0 signature: realize_degseq(out.deg, in.deg, allowed.edge.types, method)
+    .legacy_signature <- function(out.deg, in.deg, allowed.edge.types, method, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
+        if (!base::missing(in.deg)) base::c(in_deg = "in.deg"),
+        if (!base::missing(allowed.edge.types)) base::c(allowed_edge_types = "allowed.edge.types"),
+        if (!base::missing(method)) base::c(algorithm = "method")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn realize_degseq}.")
+    .arg_explicit <- base::c("out_deg", "in_deg", "allowed_edge_types", "algorithm", "out.deg", "in.deg")[base::pmatch(.arg_extra, base::c("out_deg", "in_deg", "allowed_edge_types", "algorithm", "out.deg", "in.deg"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn realize_degseq}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn realize_degseq} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(out.deg)) lifecycle::deprecate_soft("3.0.0", "realize_degseq(out.deg = )", "realize_degseq(out_deg = )")
+    if (!base::missing(in.deg)) lifecycle::deprecate_soft("3.0.0", "realize_degseq(in.deg = )", "realize_degseq(in_deg = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("allowed.edge.types", "method"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `realize_degseq()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  realize_degseq(", base::paste(base::c("out_deg", "in_deg", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    realize_degseq(", base::paste(base::c("out_deg", "in_deg", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("i", "in", "o", "ou", "out"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn realize_degseq}.", i = "Spell out the full argument name."))
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("a", "al"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn realize_degseq}.")
     # Pre-3.0.0 signature: realize_degseq(out.deg, in.deg, allowed.edge.types, method)
     .old_signature <- function(allowed.edge.types, method, ...) {
       if (...length() > 0L) {
@@ -4075,18 +4127,19 @@ realize_degseq <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn realize_degseq}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(allowed.edge.types)) base::c(allowed.edge.types = "allowed.edge.types"),
-        if (!base::missing(method)) base::c(method = "method")
+        if (!base::missing(allowed.edge.types)) base::c(allowed_edge_types = "allowed.edge.types"),
+        if (!base::missing(method)) base::c(algorithm = "method")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(allowed.edge.types)) "allowed.edge.types",
-      if (!base::missing(method)) "method"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(allowed_edge_types)) "allowed_edge_types",
+        if (!base::missing(algorithm)) "algorithm"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn realize_degseq} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -4095,10 +4148,10 @@ realize_degseq <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `realize_degseq()` with positional or abbreviated arguments"),
+        what = base::I("Calling `realize_degseq()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  realize_degseq(", base::paste(base::c("out.deg", "in.deg", .arg_shown), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    realize_degseq(", base::paste(base::c("out.deg", "in.deg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  realize_degseq(", base::paste(base::c("out_deg", "in_deg", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    realize_degseq(", base::paste(base::c("out_deg", "in_deg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
@@ -4106,10 +4159,10 @@ realize_degseq <- function(
   # END GENERATED ARG_HANDLE
 
   res <- realize_degree_sequence_impl(
-    out_deg = out.deg,
-    in_deg = in.deg,
-    allowed_edge_types = allowed.edge.types,
-    method = method
+    out_deg = out_deg,
+    in_deg = in_deg,
+    allowed_edge_types = allowed_edge_types,
+    method = algorithm
   )
 
   # Add backward-compatible dotted names
@@ -4152,10 +4205,12 @@ realize_degseq <- function(
 #' @return The new graph object.
 #' @param degrees1 The degrees of the first partition.
 #' @param degrees2 The degrees of the second partition.
-#' @param allowed.edge.types Character, specifies the types of allowed edges.
+#' @param allowed_edge_types Character, specifies the types of allowed edges.
 #'   \dQuote{simple} allows simple graphs only (no multiple edges).
 #'   \dQuote{multiple} allows multiple edges.
-#' @param method Character, the method for generating the graph; see below.
+#' @param allowed.edge.types `r lifecycle::badge("deprecated")` Use `allowed_edge_types` instead.
+#' @param algorithm Character, the method for generating the graph; see below.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @seealso [realize_degseq()] to create a not necessarily bipartite graph.
 #' @export
@@ -4167,17 +4222,49 @@ realize_bipartite_degseq <- function(
   degrees1,
   degrees2,
   ...,
-  allowed.edge.types = c("simple", "multiple"),
-  method = c("smallest", "largest", "index")
+  allowed_edge_types = c("simple", "multiple"),
+  algorithm = c("smallest", "largest", "index"),
+  allowed.edge.types = deprecated(),
+  method = deprecated()
 ) {
   check_dots_empty()
-  allowed.edge.types <- igraph_match_arg(allowed.edge.types)
-  method <- igraph_match_arg(method)
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn realize_bipartite_degseq} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "realize_bipartite_degseq(method = )",
+      "realize_bipartite_degseq(algorithm = )"
+    )
+    algorithm <- method
+  }
+
+  if (lifecycle::is_present(allowed.edge.types)) {
+    if (!missing(allowed_edge_types)) {
+      cli::cli_abort(c(
+        "Argument {.arg allowed_edge_types} of {.fn realize_bipartite_degseq} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg allowed.edge.types}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "realize_bipartite_degseq(allowed.edge.types = )",
+      "realize_bipartite_degseq(allowed_edge_types = )"
+    )
+    allowed_edge_types <- allowed.edge.types
+  }
+
+  allowed_edge_types <- igraph_match_arg(allowed_edge_types)
+  algorithm <- igraph_match_arg(algorithm)
   g <- realize_bipartite_degree_sequence_impl(
     degrees1 = degrees1,
     degrees2 = degrees2,
-    allowed_edge_types = allowed.edge.types,
-    method = method
+    allowed_edge_types = allowed_edge_types,
+    method = algorithm
   )
 
   # Add backward-compatible dotted names

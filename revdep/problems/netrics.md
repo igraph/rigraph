@@ -1,4 +1,4 @@
-# netrics (1.1.0)
+# netrics (1.2.0)
 
 * GitHub: <https://github.com/stocnet/netrics>
 * Email: <mailto:james.hollway@graduateinstitute.ch>
@@ -32,7 +32,7 @@ Run `revdepcheck::revdep_details(, "netrics")` for more info
         4. └─netrics:::expect_snet_warn(...)
         5.   └─testthat::expect_match(...) at ./helper-netrics.R:28:3
        
-       [ FAIL 1 | WARN 51 | SKIP 39 | PASS 4913 ]
+       [ FAIL 1 | WARN 2762 | SKIP 38 | PASS 5891 ]
        Error:
        ! Test failures.
        Execution halted

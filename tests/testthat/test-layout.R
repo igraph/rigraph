@@ -3,13 +3,13 @@ test_that("layout_with_fr() works", {
 
   igraph_with_seed(42, {
     g <- make_ring(10)
-    l <- layout_with_fr(g, niter = 50, start.temp = sqrt(10) / 10)
+    l <- layout_with_fr(g, n_iter = 50, start_temp = sqrt(10) / 10)
   })
   expect_equal(sum(l), 4.57228, tolerance = 0.1)
 
   igraph_with_seed(42, {
     g <- make_star(30)
-    l <- layout_with_fr(g, niter = 500, dim = 3, start.temp = 20)
+    l <- layout_with_fr(g, n_iter = 500, dim = 3, start_temp = 20)
   })
   expect_equal(sum(l), -170.9312, tolerance = 0.1)
 })
@@ -20,8 +20,8 @@ test_that("layout_with_fr() deprecated argument", {
   expect_snapshot_igraph_error({
     l <- layout_with_fr(
       g,
-      niter = 50,
-      start.temp = sqrt(10) / 10,
+      n_iter = 50,
+      start_temp = sqrt(10) / 10,
       coolexp = 1,
       maxdelta = 1,
       area = 1,
@@ -197,20 +197,20 @@ test_that("Kamada-Kawai layout generator works", {
   }
 
   g <- make_ring(10)
-  l <- layout_with_kk(g, maxiter = 50, coords = layout_in_circle(g))
+  l <- layout_with_kk(g, max_iter = 50, coords = layout_in_circle(g))
   expect_true(looks_circular(l))
 
   g <- make_star(12)
-  l <- layout_with_kk(g, maxiter = 500, coords = layout_in_circle(g))
+  l <- layout_with_kk(g, max_iter = 500, coords = layout_in_circle(g))
   expect_true(looks_circular(l[-1, ]))
 
   g <- make_ring(10)
   E(g)$weight <- rep(1:2, length.out = ecount(g))
-  l <- layout_with_kk(g, maxiter = 500, coords = layout_in_circle(g))
+  l <- layout_with_kk(g, max_iter = 500, coords = layout_in_circle(g))
   expect_true(looks_circular(l, check_dists = FALSE))
 
   g <- make_star(30)
-  l <- layout_with_kk(g, maxiter = 5000, dim = 3)
+  l <- layout_with_kk(g, max_iter = 5000, dim = 3)
   expect_true(looks_circular(l[-1, ], check_dists = FALSE, eps = 1e-2))
 })
 
@@ -219,7 +219,7 @@ test_that("layout_with_kk() deprecated arguments", {
   expect_snapshot_igraph_error({
     l <- layout_with_kk(
       g,
-      maxiter = 50,
+      max_iter = 50,
       coords = layout_in_circle(g),
       niter = 1,
       sigma = 1,
@@ -227,6 +227,16 @@ test_that("layout_with_kk() deprecated arguments", {
       coolexp = 1
     )
   })
+})
+
+test_that("layout_with_kk(start = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  coords <- layout_in_circle(g)
+  lifecycle::expect_deprecated(
+    l_legacy <- layout_with_kk(g, start = coords)
+  )
+  expect_identical(l_legacy, layout_with_kk(g, coords = coords))
 })
 
 test_that("layout_with_sugiyama() does not demote matrices to vectors in res$layout.dummy", {
@@ -512,7 +522,7 @@ test_that("layout_as_bipartite() covers tail args and recovers positional calls"
   g <- make_full_bipartite_graph(3, 2)
 
   # All tail arguments by name.
-  l <- layout_as_bipartite(g, V(g)$type, hgap = 3, vgap = 2, maxiter = 50)
+  l <- layout_as_bipartite(g, V(g)$type, hgap = 3, vgap = 2, max_iter = 50)
   expect_equal(dim(l), c(5, 2))
   # The two vertex types end up on rows vgap apart.
   expect_equal(sort(unique(l[, 2])), c(0, 2))
@@ -561,12 +571,12 @@ test_that("layout_as_tree() covers tail args and recovers positional calls", {
     root = 1,
     circular = FALSE,
     mode = "all",
-    flip.y = FALSE
+    flip_y = FALSE
   )
   expect_equal(l[, 2], c(0, 1, 1, 2, 2, 2, 2))
 
   # circular = TRUE puts the levels on concentric circles around the root.
-  lc <- layout_as_tree(g, root = 1, circular = TRUE, flip.y = FALSE)
+  lc <- layout_as_tree(g, root = 1, circular = TRUE, flip_y = FALSE)
   expect_equal(sqrt(rowSums(lc^2)), c(0, 1, 1, 2, 2, 2, 2))
 
   # rootlevel offsets the roots of a forest against each other.
@@ -576,7 +586,7 @@ test_that("layout_as_tree() covers tail args and recovers positional calls", {
     root = c(1, 4),
     rootlevel = c(0, 1),
     mode = "all",
-    flip.y = FALSE
+    flip_y = FALSE
   )
   expect_equal(lf[4, 2] - lf[1, 2], 1)
 
@@ -635,14 +645,14 @@ test_that("layout_with_dh() covers tail args and recovers positional calls", {
     l <- layout_with_dh(
       g,
       coords = coords,
-      maxiter = 5,
-      fineiter = 5,
-      cool.fact = 0.5,
-      weight.node.dist = 2,
-      weight.border = 0.1,
-      weight.edge.lengths = 0.05,
-      weight.edge.crossings = 0.5,
-      weight.node.edge.dist = 0.1
+      n_iter = 5,
+      n_fine_iter = 5,
+      cool_fact = 0.5,
+      weight_node_dist = 2,
+      weight_border = 0.1,
+      weight_edge_lengths = 0.05,
+      weight_edge_crossings = 0.5,
+      weight_node_edge_dist = 0.1
     )
   })
   expect_equal(dim(l), c(8, 2))
@@ -653,7 +663,7 @@ test_that("layout_with_dh() covers tail args and recovers positional calls", {
     lifecycle::expect_deprecated(res <- layout_with_dh(g, coords, maxiter = 5))
   })
   igraph_with_seed(1, {
-    ref <- layout_with_dh(g, coords = coords, maxiter = 5)
+    ref <- layout_with_dh(g, coords = coords, n_iter = 5)
   })
   expect_identical(res, ref)
 })
@@ -669,7 +679,7 @@ test_that("layout_with_drl() covers tail args and recovers positional calls", {
   igraph_with_seed(42, {
     l <- layout_with_drl(
       g,
-      use.seed = TRUE,
+      use_seed = TRUE,
       seed = seed_2d,
       options = drl_defaults$coarsen,
       weights = rep(2, ecount(g)),
@@ -681,7 +691,7 @@ test_that("layout_with_drl() covers tail args and recovers positional calls", {
 
   # dim = 3 needs a three-column seed matrix.
   igraph_with_seed(42, {
-    l3 <- layout_with_drl(g, use.seed = TRUE, seed = seed_3d, dim = 3)
+    l3 <- layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3)
   })
   expect_equal(dim(l3), c(10, 3))
 
@@ -714,7 +724,7 @@ test_that("layout_with_fr() covers the remaining tail args and recovery", {
     l <- layout_with_fr(
       g,
       coords = coords,
-      niter = 20,
+      n_iter = 20,
       grid = "nogrid",
       weights = rep(0.5, ecount(g)),
       minx = rep(-3, 10),
@@ -732,7 +742,7 @@ test_that("layout_with_fr() covers the remaining tail args and recovery", {
     l3 <- layout_with_fr(
       g,
       dim = 3,
-      niter = 20,
+      n_iter = 20,
       minz = rep(-2, 10),
       maxz = rep(2, 10)
     )
@@ -745,7 +755,7 @@ test_that("layout_with_fr() covers the remaining tail args and recovery", {
     lifecycle::expect_deprecated(res <- layout_with_fr(g, coords, niter = 20))
   })
   igraph_with_seed(1, {
-    ref <- layout_with_fr(g, coords = coords, niter = 20)
+    ref <- layout_with_fr(g, coords = coords, n_iter = 20)
   })
   expect_identical(res, ref)
 })
@@ -759,10 +769,10 @@ test_that("layout_with_gem() covers tail args and recovers positional calls", {
     l <- layout_with_gem(
       g,
       coords = coords,
-      maxiter = 100,
-      temp.max = 5,
-      temp.min = 0.5,
-      temp.init = 2
+      max_iter = 100,
+      temp_max = 5,
+      temp_min = 0.5,
+      temp_init = 2
     )
   })
   expect_equal(dim(l), c(8, 2))
@@ -787,12 +797,12 @@ test_that("layout_with_graphopt() covers tail args and recovers positional calls
     l <- layout_with_graphopt(
       g,
       start = start,
-      niter = 50,
+      n_iter = 50,
       charge = 0.01,
       mass = 10,
-      spring.length = 1,
-      spring.constant = 2,
-      max.sa.movement = 1
+      spring_length = 1,
+      spring_constant = 2,
+      max_sa_movement = 1
     )
   })
   expect_equal(dim(l), c(8, 2))
@@ -817,7 +827,7 @@ test_that("layout_with_kk() covers the remaining tail args and recovery", {
   l <- layout_with_kk(
     g,
     coords = coords,
-    maxiter = 50,
+    max_iter = 50,
     epsilon = 1e-3,
     kkconst = 5,
     weights = rep(2, ecount(g)),
@@ -835,7 +845,7 @@ test_that("layout_with_kk() covers the remaining tail args and recovery", {
     l3 <- layout_with_kk(
       g,
       dim = 3,
-      maxiter = 50,
+      max_iter = 50,
       minz = rep(0, 10),
       maxz = rep(1, 10)
     )
@@ -845,7 +855,7 @@ test_that("layout_with_kk() covers the remaining tail args and recovery", {
 
   # The legacy positional call recovers coords and warns.
   lifecycle::expect_deprecated(res <- layout_with_kk(g, coords, maxiter = 50))
-  expect_identical(res, layout_with_kk(g, coords = coords, maxiter = 50))
+  expect_identical(res, layout_with_kk(g, coords = coords, max_iter = 50))
 })
 
 test_that("layout_with_lgl() covers tail args and recovers positional calls", {
@@ -855,7 +865,7 @@ test_that("layout_with_lgl() covers tail args and recovers positional calls", {
   igraph_with_seed(42, {
     l <- layout_with_lgl(
       g,
-      maxiter = 50,
+      max_iter = 50,
       maxdelta = 5,
       area = 64,
       coolexp = 1.2,
@@ -872,7 +882,7 @@ test_that("layout_with_lgl() covers tail args and recovers positional calls", {
     lifecycle::expect_deprecated(res <- layout_with_lgl(g, 50))
   })
   igraph_with_seed(1, {
-    ref <- layout_with_lgl(g, maxiter = 50)
+    ref <- layout_with_lgl(g, max_iter = 50)
   })
   expect_identical(res, ref)
 })
@@ -887,7 +897,7 @@ test_that("layout_with_sugiyama() covers tail args and recovers positional calls
       layers = c(1, 2, 3, 4),
       hgap = 2,
       vgap = 2,
-      maxiter = 50,
+      max_iter = 50,
       weights = rep(1, ecount(g)),
       attributes = "all"
     )
@@ -919,7 +929,7 @@ test_that("merge_coords() covers tail args and recovers positional calls", {
 
   # method is the single tail argument and only supports "dla".
   igraph_with_seed(42, {
-    l <- merge_coords(graphs, layouts, method = "dla")
+    l <- merge_coords(graphs, layouts, algorithm = "dla")
   })
   expect_true(is.matrix(l))
   expect_equal(dim(l), c(9, 2))
@@ -930,7 +940,7 @@ test_that("merge_coords() covers tail args and recovers positional calls", {
     lifecycle::expect_deprecated(res <- merge_coords(graphs, layouts, "dla"))
   })
   igraph_with_seed(1, {
-    ref <- merge_coords(graphs, layouts, method = "dla")
+    ref <- merge_coords(graphs, layouts, algorithm = "dla")
   })
   expect_identical(res, ref)
 })
@@ -944,6 +954,157 @@ test_that("norm_coords() recovers positional calls", {
   expect_identical(res, norm_coords(lay, xmin = 0))
   # xmin = 0 rescales the first column into [0, 1].
   expect_equal(range(res[, 1]), c(0, 1))
+})
+
+test_that("legacy iteration argument names are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  coords <- layout_in_circle(g)
+
+  igraph_local_seed(42)
+  expect_snapshot_igraph(res <- layout_with_fr(g, coords = coords, niter = 20))
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_fr(g, coords = coords, n_iter = 20))
+  # `maxiter` was an alias of `niter`, it now also maps to `n_iter`
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(
+    res <- layout_with_fr(g, coords = coords, maxiter = 20)
+  )
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_fr(g, coords = coords, n_iter = 20))
+
+  lifecycle::expect_deprecated(
+    res <- layout_with_kk(g, coords = coords, maxiter = 50)
+  )
+  expect_equal(res, layout_with_kk(g, coords = coords, max_iter = 50))
+
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(
+    res <- layout_with_dh(g, coords = coords, maxiter = 5, fineiter = 5)
+  )
+  igraph_local_seed(42)
+  expect_equal(
+    res,
+    layout_with_dh(g, coords = coords, n_iter = 5, n_fine_iter = 5)
+  )
+
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(res <- layout_with_graphopt(g, niter = 50))
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_graphopt(g, n_iter = 50))
+
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(res <- layout_with_gem(g, maxiter = 50))
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_gem(g, max_iter = 50))
+
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(res <- layout_with_lgl(g, maxiter = 50))
+  igraph_local_seed(42)
+  expect_equal(res, layout_with_lgl(g, max_iter = 50))
+
+  bip <- make_bipartite_graph(c(0, 1, 0, 1), c(1, 2, 2, 3, 3, 4))
+  lifecycle::expect_deprecated(res <- layout_as_bipartite(bip, maxiter = 10))
+  expect_equal(res, layout_as_bipartite(bip, max_iter = 10))
+
+  tree <- make_tree(7)
+  lifecycle::expect_deprecated(
+    res <- layout_with_sugiyama(tree, maxiter = 10)
+  )
+  ref <- layout_with_sugiyama(tree, max_iter = 10)
+  expect_equal(res$layout, ref$layout)
+  expect_equal(res$layout.dummy, ref$layout.dummy)
+  expect_identical_graphs(res$extd_graph, ref$extd_graph)
+})
+
+test_that("snake_case renames in the layouts recover the legacy dotted names", {
+  g <- make_ring(10)
+  cases <- list(
+    list(layout_as_tree, list(make_tree(7)), "flip.y", "flip_y", FALSE),
+    list(layout_with_dh, list(g, n_iter = 2), "cool.fact", "cool_fact", 0.5),
+    list(
+      layout_with_dh,
+      list(g, n_iter = 2),
+      "weight.node.dist",
+      "weight_node_dist",
+      2
+    ),
+    list(
+      layout_with_dh,
+      list(g, n_iter = 2),
+      "weight.border",
+      "weight_border",
+      1
+    ),
+    list(
+      layout_with_dh,
+      list(g, n_iter = 2),
+      "weight.edge.lengths",
+      "weight_edge_lengths",
+      0.1
+    ),
+    list(
+      layout_with_dh,
+      list(g, n_iter = 2),
+      "weight.edge.crossings",
+      "weight_edge_crossings",
+      0.1
+    ),
+    list(
+      layout_with_dh,
+      list(g, n_iter = 2),
+      "weight.node.edge.dist",
+      "weight_node_edge_dist",
+      0.1
+    ),
+    list(layout_with_fr, list(g, n_iter = 10), "start.temp", "start_temp", 1),
+    list(layout_with_gem, list(g, max_iter = 100), "temp.max", "temp_max", 5),
+    list(layout_with_gem, list(g, max_iter = 100), "temp.min", "temp_min", 0.5),
+    list(layout_with_gem, list(g, max_iter = 100), "temp.init", "temp_init", 2),
+    list(
+      layout_with_graphopt,
+      list(g, n_iter = 10),
+      "spring.length",
+      "spring_length",
+      1
+    ),
+    list(
+      layout_with_graphopt,
+      list(g, n_iter = 10),
+      "spring.constant",
+      "spring_constant",
+      2
+    ),
+    list(
+      layout_with_graphopt,
+      list(g, n_iter = 10),
+      "max.sa.movement",
+      "max_sa_movement",
+      2
+    ),
+    list(
+      layout_with_drl,
+      list(g, options = drl_defaults$coarsen),
+      "use.seed",
+      "use_seed",
+      TRUE
+    )
+  )
+  for (case in cases) {
+    expect_legacy_arg(case[[1]], case[[2]], case[[3]], case[[4]], case[[5]])
+  }
+})
+
+test_that("merge_coords(method = ) is renamed to `algorithm`", {
+  graphs <- list(make_ring(5), make_ring(4))
+  layouts <- lapply(graphs, layout_in_circle)
+  expect_legacy_arg(
+    merge_coords,
+    list(graphs, layouts),
+    "method",
+    "algorithm",
+    "dla"
+  )
 })
 
 test_that("layout_with_gem() random stream for a fixed seed", {

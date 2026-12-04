@@ -35,6 +35,7 @@ test_that("make_graph() warns for 2xn and 2x2 matrices and reads them by column 
 })
 
 test_that("make_graph() warning for legacy matrices", {
+  rlang::local_options(lifecycle_verbosity = "warning")
   expect_snapshot(. <- make_graph(t(cbind(1, 2:4))))
 })
 
@@ -779,6 +780,43 @@ test_that("realize_degseq() recovers positional tail arguments", {
   lifecycle::expect_deprecated(res <- realize_degseq(c(4, 2), NULL, "all"))
   expect_identical_graphs(
     res,
-    realize_degseq(c(4, 2), allowed.edge.types = "all")
+    realize_degseq(c(4, 2), allowed_edge_types = "all")
+  )
+})
+
+test_that("snake_case renames in realize_*degseq() recover the legacy dotted names", {
+  expect_legacy_arg(realize_degseq, list(), "out.deg", "out_deg", c(2, 2, 2))
+  expect_legacy_arg(realize_degseq, list(c(1, 1)), "in.deg", "in_deg", c(1, 1))
+  expect_legacy_arg(
+    realize_degseq,
+    list(c(2, 2, 2)),
+    "allowed.edge.types",
+    "allowed_edge_types",
+    "all"
+  )
+  expect_legacy_arg(
+    realize_bipartite_degseq,
+    list(c(1, 1), c(2)),
+    "allowed.edge.types",
+    "allowed_edge_types",
+    "multiple"
+  )
+})
+
+test_that("tree and degree-sequence constructors rename `method` to `algorithm`", {
+  expect_legacy_arg(sample_tree, list(10), "method", "algorithm", "prufer")
+  expect_legacy_arg(
+    realize_degseq,
+    list(c(2, 2, 2)),
+    "method",
+    "algorithm",
+    "largest"
+  )
+  expect_legacy_arg(
+    realize_bipartite_degseq,
+    list(c(1, 1), 2),
+    "method",
+    "algorithm",
+    "largest"
   )
 })

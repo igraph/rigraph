@@ -7,8 +7,8 @@
 page_rank(
   graph,
   ...,
-  algo = c("prpack", "arpack"),
-  vids = NULL,
+  algorithm = c("prpack", "arpack"),
+  vertices = NULL,
   directed = TRUE,
   damping = 0.85,
   personalized = NULL,
@@ -21,7 +21,7 @@ page_rank(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{algo}{Character scalar, which implementation to use to carry out the
+\item{algorithm}{Character scalar, which implementation to use to carry out the
 calculation. The default is \code{"prpack"}, which uses the PRPACK library
 (\url{https://github.com/dgleich/prpack}) to calculate PageRank scores
 by solving a set of linear equations. This is a new implementation in igraph
@@ -30,7 +30,7 @@ for all but small graphs.  \code{"arpack"} uses the ARPACK library, the
 default implementation from igraph version 0.5 until version 0.7. It computes
 PageRank scores by solving an eingevalue problem.}
 
-\item{vids}{The vertices of interest.
+\item{vertices}{The vertices of interest.
 The default \code{NULL} selects all vertices.}
 
 \item{directed}{Logical, if true directed paths will be considered for

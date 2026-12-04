@@ -455,6 +455,36 @@ test_that("cluster_leiden works", {
   )
 })
 
+test_that("cluster_leiden() still accepts the deprecated resolution_parameter argument", {
+  g <- make_graph("Zachary")
+
+  rlang::local_options(lifecycle_verbosity = "warning")
+  igraph_with_seed(42, {
+    expect_snapshot_igraph(
+      res <- cluster_leiden(g, "modularity", resolution_parameter = 1.5)
+    )
+  })
+  igraph_with_seed(42, {
+    ref <- cluster_leiden(g, "modularity", resolution = 1.5)
+  })
+  expect_equal(res, ref)
+})
+
+test_that("cluster_leiden() routes a positional resolution_parameter through its deprecation", {
+  g <- make_graph("Zachary")
+
+  rlang::local_options(lifecycle_verbosity = "warning")
+  igraph_with_seed(42, {
+    expect_snapshot_igraph(
+      res <- cluster_leiden(g, "modularity", NULL, 1.5)
+    )
+  })
+  igraph_with_seed(42, {
+    ref <- cluster_leiden(g, "modularity", resolution = 1.5)
+  })
+  expect_equal(res, ref)
+})
+
 test_that("cluster_leiden() rejects directed graphs", {
   ring <- make_ring(6, directed = TRUE)
   expect_error(
@@ -792,7 +822,7 @@ test_that("cluster_edge_betweenness() covers migrated tail args and positional r
   # All optional result components can be switched off.
   bare <- cluster_edge_betweenness(
     karate,
-    edge.betweenness = FALSE,
+    edge_betweenness = FALSE,
     merges = FALSE,
     bridges = FALSE,
     modularity = FALSE,
@@ -848,9 +878,9 @@ test_that("cluster_infomap() covers migrated tail args and positional recovery",
 
   res <- cluster_infomap(
     karate,
-    e.weights = rep(1, ecount(karate)),
-    v.weights = rep(1, vcount(karate)),
-    nb.trials = 3,
+    weights = rep(1, ecount(karate)),
+    vertex_weights = rep(1, vcount(karate)),
+    n_trials = 3,
     modularity = FALSE
   )
   # The stochastic result is still a valid partition of all vertices.
@@ -865,7 +895,23 @@ test_that("cluster_infomap() covers migrated tail args and positional recovery",
     res_legacy <- cluster_infomap(karate, ew)
   )
   set.seed(1)
-  expect_identical(res_legacy, cluster_infomap(karate, e.weights = ew))
+  expect_identical(res_legacy, cluster_infomap(karate, weights = ew))
+
+  # The legacy `e.weights` and `v.weights` names are recovered.
+  set.seed(1)
+  lifecycle::expect_deprecated(
+    res_enamed <- cluster_infomap(karate, e.weights = ew)
+  )
+  expect_identical(res_enamed, res_legacy)
+  set.seed(1)
+  lifecycle::expect_deprecated(
+    res_vnamed <- cluster_infomap(karate, v.weights = rep(1, vcount(karate)))
+  )
+  set.seed(1)
+  expect_identical(
+    res_vnamed,
+    cluster_infomap(karate, vertex_weights = rep(1, vcount(karate)))
+  )
 })
 
 test_that("cluster_louvain() covers migrated tail args and positional recovery", {
@@ -919,12 +965,12 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
     weights = rep(1, ecount(karate)),
     spins = 10,
     parupdate = TRUE,
-    start.temp = 0.8,
-    stop.temp = 0.05,
-    cool.fact = 0.95,
-    update.rule = "random",
+    start_temp = 0.8,
+    stop_temp = 0.05,
+    cool_fact = 0.95,
+    update_rule = "random",
     gamma = 1.2,
-    implementation = "orig"
+    algorithm = "orig"
   )
   # The stochastic result is still a valid partition of all vertices.
   expect_s3_class(res, "communities")
@@ -935,8 +981,8 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
   res_neg <- cluster_spinglass(
     karate,
     spins = 5,
-    implementation = "neg",
-    gamma.minus = 0.5
+    algorithm = "neg",
+    gamma_minus = 0.5
   )
   expect_s3_class(res_neg, "communities")
   expect_length(membership(res_neg), vcount(karate))
@@ -946,7 +992,7 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
     karate,
     vertex = 1,
     spins = 10,
-    update.rule = "config",
+    update_rule = "config",
     gamma = 1
   )
   expect_true(1 %in% res_vertex$community)
@@ -1043,10 +1089,74 @@ test_that("modularity_matrix() covers migrated tail args and positional recovery
   })
 })
 
+test_that("cluster_leiden(n_iterations = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("Zachary")
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(
+    res <- cluster_leiden(g, "modularity", n_iterations = 3)
+  )
+  igraph_local_seed(42)
+  expect_equal(
+    membership(res),
+    membership(cluster_leiden(g, "modularity", n_iter = 3))
+  )
+})
+
+test_that("snake_case renames in the community functions recover the legacy dotted names", {
+  g <- make_graph("Zachary")
+  cases <- list(
+    list(cluster_spinglass, list(g), "start.temp", "start_temp", 2),
+    list(cluster_spinglass, list(g), "stop.temp", "stop_temp", 0.05),
+    list(cluster_spinglass, list(g), "cool.fact", "cool_fact", 0.9),
+    list(cluster_spinglass, list(g), "update.rule", "update_rule", "simple"),
+    list(
+      cluster_spinglass,
+      list(g, algorithm = "neg"),
+      "gamma.minus",
+      "gamma_minus",
+      0.5
+    ),
+    list(
+      cluster_fluid_communities,
+      list(g),
+      "no.of.communities",
+      "n_communities",
+      2
+    ),
+    list(
+      cluster_edge_betweenness,
+      list(g),
+      "edge.betweenness",
+      "edge_betweenness",
+      FALSE
+    ),
+    list(cluster_infomap, list(g), "nb.trials", "n_trials", 2)
+  )
+  for (case in cases) {
+    expect_legacy_arg(case[[1]], case[[2]], case[[3]], case[[4]], case[[5]])
+  }
+})
+
+test_that("cluster_spinglass(implementation = ) and compare(method = ) are renamed", {
+  g <- make_graph("Zachary")
+  expect_legacy_arg(
+    cluster_spinglass,
+    list(g),
+    "implementation",
+    "algorithm",
+    "neg"
+  )
+  c1 <- cluster_louvain(g)
+  c2 <- cluster_walktrap(g)
+  expect_legacy_arg(compare, list(c1, c2), "method", "measure", "rand")
+  expect_equal(compare(c1, c2, "nmi"), compare(c1, c2, measure = "nmi"))
+})
+
 test_that("cluster_infomap() code length on the karate graph", {
   # Pins the vendored Infomap implementation.
   igraph_local_seed(42)
   karate <- make_graph("Zachary")
-  res <- cluster_infomap(karate, nb.trials = 1)
+  res <- cluster_infomap(karate, n_trials = 1)
   expect_equal(code_len(res), 4.606059, tolerance = 1e-6)
 })

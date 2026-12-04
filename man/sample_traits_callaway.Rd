@@ -8,62 +8,68 @@
 \title{Graph generation based on different vertex types}
 \usage{
 sample_traits_callaway(
-  nodes,
+  n,
   types,
   ...,
-  edge.per.step = 1,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  edge_per_step = 1,
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 
 traits_callaway(
-  nodes,
+  n,
   types,
   ...,
-  edge.per.step = 1,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  edge_per_step = 1,
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 
 sample_traits(
-  nodes,
+  n,
   types,
   k = 1,
   ...,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 
 traits(
-  nodes,
+  n,
   types,
   k = 1,
   ...,
-  type.dist = NULL,
-  pref.matrix = NULL,
-  directed = FALSE
+  type_dist = NULL,
+  pref_matrix = NULL,
+  directed = FALSE,
+  nodes = deprecated()
 )
 }
 \arguments{
-\item{nodes}{The number of vertices in the graph.}
+\item{n}{The number of vertices in the graph.}
 
 \item{types}{The number of different vertex types.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{edge.per.step}{The number of edges to add to the graph per time step.}
+\item{edge_per_step}{The number of edges to add to the graph per time step.}
 
-\item{type.dist}{The distribution of the vertex types. This is assumed to be
+\item{type_dist}{The distribution of the vertex types. This is assumed to be
 stationary in time. The default \code{NULL} gives a uniform distribution.}
 
-\item{pref.matrix}{A matrix giving the preferences of the given vertex
+\item{pref_matrix}{A matrix giving the preferences of the given vertex
 types. These should be probabilities, i.e. numbers between zero and one.
 The default \code{NULL} sets all preferences to one.}
 
 \item{directed}{Logical, whether to generate directed graphs.}
+
+\item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{n} instead.}
 
 \item{k}{The number of trials per time step, see details below.}
 }
@@ -77,17 +83,17 @@ types.
 \details{
 For \code{sample_traits_callaway()} the simulation goes like this: in each
 discrete time step a new vertex is added to the graph. The type of this
-vertex is generated based on \code{type.dist}. Then two vertices are
+vertex is generated based on \code{type_dist}. Then two vertices are
 selected uniformly randomly from the graph. The probability that they will
 be connected depends on the types of these vertices and is taken from
-\code{pref.matrix}. Then another two vertices are selected and this is
+\code{pref_matrix}. Then another two vertices are selected and this is
 repeated \code{edges.per.step} times in each time step.
 
 For \code{sample_traits()} the simulation goes like this: a single vertex is
 added at each time step. This new vertex tries to connect to \code{k}
 vertices in the graph. The probability that such a connection is realized
 depends on the types of the vertices involved and is taken from
-\code{pref.matrix}.
+\code{pref_matrix}.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_callaway_traits_game}{\code{callaway_traits_game()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_establishment_game}{\code{establishment_game()}}
@@ -96,8 +102,8 @@ depends on the types of the vertices involved and is taken from
 \examples{
 
 # two types of vertices, they like only themselves
-g1 <- sample_traits_callaway(1000, 2, pref.matrix = matrix(c(1, 0, 0, 1), ncol = 2))
-g2 <- sample_traits(1000, 2, k = 2, pref.matrix = matrix(c(1, 0, 0, 1), ncol = 2))
+g1 <- sample_traits_callaway(1000, 2, pref_matrix = matrix(c(1, 0, 0, 1), ncol = 2))
+g2 <- sample_traits(1000, 2, k = 2, pref_matrix = matrix(c(1, 0, 0, 1), ncol = 2))
 }
 \seealso{
 Random graph models (games):

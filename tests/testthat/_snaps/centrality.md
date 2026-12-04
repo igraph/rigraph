@@ -24,6 +24,24 @@
       i Please use `arpack_defaults()` instead.
       i So the function arpack_defaults(), not an object called arpack_defaults.
 
+# hits_scores(scale = ) is deprecated but still works
+
+    Code
+      res_legacy <- hits_scores(g, scale = FALSE)
+    Condition
+      Warning:
+      The `scale` argument of `hits_scores()` is deprecated as of igraph 3.0.0.
+      i Please use the `normalized` argument instead.
+
+---
+
+    Code
+      hits_scores(g, normalized = FALSE, scale = FALSE)
+    Condition
+      Error in `hits_scores()`:
+      ! Argument `normalized` of `hits_scores()` was supplied more than once.
+      i It was also supplied via its legacy name `scale`.
+
 # eigen_centrality() deprecated scale argument
 
     Code
@@ -58,4 +76,23 @@
     Condition
       Error in `arpack()`:
       ! Can't use unkown ARPACK options: unknown_thing1, unknown_thing2
+
+# page_rank(algo = ) is deprecated but still works
+
+    Code
+      res_legacy <- page_rank(star, algo = "prpack")
+    Condition
+      Warning:
+      Calling `page_rank()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: page_rank(graph, algo = )
+      i Use instead: page_rank(graph, algorithm = )
+
+# closeness(vids = ) is deprecated but still works
+
+    Code
+      res_legacy <- closeness(g, vids = 1:3)
+    Condition
+      Warning:
+      The `vids` argument of `closeness()` is deprecated as of igraph 3.0.0.
+      i Please use the `vertices` argument instead.
 

@@ -4,7 +4,14 @@
 
 migrations <- list(
   bipartite_projection = list(
-    old = function(graph, types, multiplicity, probe1, which, remove.type) {},
+    old = function(
+      graph,
+      types,
+      multiplicity,
+      probe1,
+      which,
+      remove.type = remove_type
+    ) {},
     new = function(
       graph,
       types = NULL,
@@ -12,18 +19,31 @@ migrations <- list(
       multiplicity = TRUE,
       probe1 = NULL,
       which = c("both", "true", "false"),
-      remove.type = TRUE
+      remove_type = TRUE
     ) {},
     when = "3.0.0"
   ),
 
   is_graphical = list(
-    old = function(out.deg, in.deg, allowed.edge.types) {},
+    old = function(out.deg, in.deg, allowed.edge.types = allowed_edge_types) {},
     new = function(
-      out.deg,
-      in.deg = NULL,
+      out_deg,
+      in_deg = NULL,
       ...,
-      allowed.edge.types = c("simple", "loops", "multi", "all")
+      allowed_edge_types = c("simple", "loops", "multi", "all"),
+      out.deg = deprecated(),
+      in.deg = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+
+  is_degseq = list(
+    old = function(out.deg, in.deg) {},
+    new = function(
+      out_deg,
+      in_deg = NULL,
+      out.deg = deprecated(),
+      in.deg = deprecated()
     ) {},
     when = "3.0.0"
   )

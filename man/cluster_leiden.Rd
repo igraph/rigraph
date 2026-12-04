@@ -14,7 +14,7 @@ cluster_leiden(
   resolution_parameter = deprecated(),
   beta = 0.01,
   initial_membership = NULL,
-  n_iterations = 2,
+  n_iter = 2,
   vertex_weights = NULL
 )
 }
@@ -38,7 +38,8 @@ edge weight means a stronger connection for this function.}
 resolutions lead to more smaller communities, while lower resolutions lead
 to fewer larger communities.}
 
-\item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} Use \code{resolution} instead.}
+\item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use
+\code{resolution} instead.}
 
 \item{beta}{Parameter affecting the randomness in the Leiden algorithm.
 This affects only the refinement step of the algorithm.}
@@ -47,7 +48,7 @@ This affects only the refinement step of the algorithm.}
 will try to improve this provided membership. If no argument is
 provided, the aglorithm simply starts from the singleton partition.}
 
-\item{n_iterations}{the number of iterations to iterate the Leiden
+\item{n_iter}{the number of iterations to iterate the Leiden
 algorithm. Each iteration may improve the partition further.}
 
 \item{vertex_weights}{the vertex weights used in the Leiden algorithm.
