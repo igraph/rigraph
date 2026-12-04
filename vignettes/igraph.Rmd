@@ -376,7 +376,7 @@ which.max(degree(g))
 Another example would be to select only vertices that have only odd IDs but not even ones, using the `V()` function:
 
 ```{r echo = TRUE}
-graph <- graph.full(n = 10)
+graph <- make_full_graph(n = 10)
 only_odd_vertices <- which(V(graph) %% 2 == 1)
 length(only_odd_vertices)
 ```

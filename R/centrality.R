@@ -1250,7 +1250,7 @@ arpack <- function(
   complex = !sym
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "arpack(options = 'must be a list')",
       details = c(
@@ -1504,7 +1504,7 @@ spectrum <- function(
   options = arpack_defaults()
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "spectrum(options = 'must be a list')",
       details = c(
@@ -1633,7 +1633,7 @@ eigen_centrality <- function(
   options = arpack_defaults()
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "eigen_centrality(options = 'must be a list')",
       details = c(
@@ -1645,7 +1645,7 @@ eigen_centrality <- function(
 
   if (lifecycle::is_present(scale)) {
     if (isTRUE(scale)) {
-      lifecycle::deprecate_warn(
+      lifecycle::deprecate_stop(
         "2.1.1",
         "eigen_centrality(scale)",
         details = "eigen_centrality() will always behave as if scale=TRUE were used."

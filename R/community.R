@@ -1891,7 +1891,7 @@ cluster_leiden <- function(
   # END GENERATED ARG_HANDLE
 
   if (lifecycle::is_present(resolution_parameter)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "cluster_leiden(resolution_parameter)",
       "cluster_leiden(resolution)"
@@ -2674,7 +2674,7 @@ cluster_leading_eigen <- function(
   env = parent.frame()
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "cluster_leading_eigen(options = 'must be a list')",
       details = c(
@@ -2803,7 +2803,7 @@ cluster_label_prop <- function(
   fixed = NULL
 ) {
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "cluster_label_prop(... = )",
       details = "Arguments `initial` and `fixed` must be named."

@@ -332,7 +332,7 @@ get.adjacency.dense <- function(
 
   if (is.logical(loops)) {
     loops <- ifelse(loops, "once", "ignore")
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "get.adjacency.dense(loops = 'must be a character')",
       details = sprintf(

@@ -188,7 +188,7 @@ assortativity <- function(
   }
 
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(... =)",
       details = "Arguments `values` and `values.in` must be named."
@@ -210,7 +210,7 @@ assortativity <- function(
   }
 
   if (missing(values)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(types1 =)",
       "assortativity(values =)"
@@ -219,7 +219,7 @@ assortativity <- function(
   }
 
   if (!is.null(types2)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(types2 =)",
       "assortativity(values.in =)"

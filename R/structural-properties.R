@@ -5236,7 +5236,7 @@ laplacian_matrix <- function(
 ) {
   # Argument checks
   if (lifecycle::is_present(normalized)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.0.3",
       "laplacian_matrix(normalized = )",
       "laplacian_matrix(normalization = )"
