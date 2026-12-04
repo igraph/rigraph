@@ -1,5 +1,36 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9054
+
+## Bug fixes
+
+### flavor
+
+- Rename the package in the pkgdown articles too (#3062).
+
+- Write GML without explicit vertex IDs (@LeonidasZhak, #2710, #2745).
+
+### series
+
+- Read the GitHub repository out of a remote URL with BSD sed too (#3059).
+
+### tools
+
+- Categorize two functions igraph C 1.0 adds (#3060).
+
+## Performance
+
+- Speed up `read_graph()` and `write_graph()` for `~` paths, URLs and connections (@ptweezy, #3011).
+
+## Testing
+
+- Normalize the package name in the new deprecation snapshots (#3061).
+
+- Use renamed arguments in `ego()` and `shortest_paths()` tests (#3058).
+
+- Record legacy-matrix deprecation snapshots under lifecycle errors (#3056).
+
+
 # igraph 2.99.99.9053
 
 ## Bug fixes
