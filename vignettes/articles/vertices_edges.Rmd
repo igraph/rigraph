@@ -1,0 +1,291 @@
+---
+title: "Vertices, Edges and Attributes"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+Most analyses do more than compute a statistic for the whole graph.
+You pick out the vertices of a certain kind, look at the edges between two groups, or attach the result of a computation back to the graph.
+This vignette shows the tools igraph offers for these tasks: vertex and edge sequences, attributes, and the indexing operators that combine the two.
+
+We use a small, hypothetical network of people who work together.
+
+```{r graph}
+g <- make_graph(
+  ~ Ann - Ben:Cleo:Dev, Ben - Cleo, Cleo - Dev:Eve, Dev - Eve,
+  Eve - Fay:Gus, Fay - Gus:Hal, Gus - Hal
+)
+V(g)$team <- c("red", "red", "red", "red", "blue", "blue", "blue", "blue")
+V(g)$age <- c(34, 29, 41, 25, 38, 52, 31, 27)
+E(g)$weight <- c(3, 1, 2, 5, 1, 4, 2, 2, 3, 1, 5, 2)
+g
+```
+
+The printout tells you that the graph is undirected, has vertex names and edge weights, and lists the attributes stored on the vertices and on the edges together with their types.
+
+## Vertex and edge sequences
+
+`V()` and `E()` return all vertices and all edges of a graph.
+
+```{r sequences}
+V(g)
+E(g)
+```
+
+These are not plain integer vectors.
+A vertex or edge sequence remembers which graph it belongs to, so it can print names, look up attributes and be checked against the graph.
+You can index them like vectors, by position, by name or with a logical vector:
+
+```{r index_basic}
+V(g)[1:3]
+V(g)[c("Ann", "Hal")]
+E(g)[E(g)$weight >= 4]
+```
+
+Edges can also be selected by the vertices they connect, using `|` between the two endpoints:
+
+```{r index_edge_names}
+E(g)["Ann|Ben"]
+E(g)[c("Ann|Ben", "Gus|Hal")]
+```
+
+Use `as.integer()` or `as_ids()` if you need the plain IDs or names:
+
+```{r as_ids}
+as.integer(V(g)[c("Ann", "Hal")])
+as_ids(E(g)[1:3])
+```
+
+Vertex and edge IDs are always consecutive integers starting at 1.
+Deleting a vertex or an edge renumbers the ones after it, so a sequence created before a modification may point to the wrong elements afterwards.
+Create sequences from the graph you are working on, and prefer names over IDs when you need to refer to the same vertex across modifications.
+
+## Attributes inside indexing expressions
+
+Inside the brackets of `V(g)[...]` and `E(g)[...]`, attribute names can be used directly, without the `V(g)$` prefix:
+
+```{r index_attr}
+V(g)[team == "blue"]
+V(g)[age > 30 & team == "red"]
+E(g)[weight > 2]
+```
+
+This is convenient, but it raises the question of what happens when an attribute and a variable in your workspace have the same name.
+Attributes take precedence.
+Use the `.env` pronoun to refer to a variable explicitly, and the `.data` pronoun to refer to an attribute explicitly:
+
+```{r pronouns}
+weight <- 4
+E(g)[.data$weight >= .env$weight]
+```
+
+This is the same convention as in dplyr.
+In code that others will reuse, such as functions or packages, use the pronouns to avoid surprises.
+
+## Selecting by structure
+
+igraph provides helper functions that select vertices and edges based on how they relate to other vertices.
+They only work inside the brackets of `V(g)[...]` and `E(g)[...]`.
+
+| Helper | Use with | Selects |
+|---|---|---|
+| `.nei(v)` | `V()` | neighbors of `v` |
+| `.innei(v)`, `.outnei(v)` | `V()` | in- or out-neighbors of `v` (directed graphs) |
+| `.inc(v)` | `E()` | edges incident to `v` |
+| `.from(v)`, `.to(v)` | `E()` | edges starting or ending at `v` (directed graphs) |
+| `a %--% b` | `E()` | edges between the vertex sets `a` and `b` |
+| `a %->% b`, `a %<-% b` | `E()` | directed edges from `a` to `b` or the reverse |
+
+```{r structure_selectors}
+V(g)[.nei("Eve")]
+E(g)[.inc("Ann")]
+```
+
+The `%--%` operator is useful to find the edges that run between two groups.
+Here we select the edges that connect the red and the blue team:
+
+```{r between_groups}
+red <- V(g)[team == "red"]
+blue <- V(g)[team == "blue"]
+E(g)[red %--% blue]
+```
+
+The helpers can be combined with attribute conditions.
+The following selects the neighbors of Eve who are older than 30:
+
+```{r combine_selectors}
+V(g)[.nei("Eve") & age > 30]
+```
+
+Outside of brackets, use `neighbors()`, `incident()` and `ends()`.
+`adjacent_vertices()` and `incident_edges()` do the same for several vertices at once and return a list:
+
+```{r neighbors}
+neighbors(g, "Eve")
+incident(g, "Eve")
+ends(g, E(g)[1:3])
+adjacent_vertices(g, c("Ann", "Hal"))
+```
+
+## Getting and setting attributes
+
+The `$` operator on a vertex or edge sequence reads and writes attributes:
+
+```{r dollar}
+V(g)$age
+V(g)$senior <- V(g)$age >= 40
+V(g)[team == "blue"]$age
+```
+
+Assigning to a subset changes only the selected elements.
+Vertices without a value for an attribute get `NA`:
+
+```{r subset_assign}
+V(g)[team == "blue"]$office <- "Berlin"
+V(g)$office
+```
+
+The same can be done with functions, which is handy in a pipeline:
+`vertex_attr()`, `edge_attr()` and `graph_attr()` read attributes, and `set_vertex_attr()`, `set_edge_attr()` and `set_graph_attr()` return a modified copy of the graph.
+Called with only a graph, the readers return all attributes as a named list.
+
+```{r functions}
+g2 <- g |>
+  set_vertex_attr("score", value = degree(g)) |>
+  set_graph_attr("description", value = "Toy collaboration network")
+vertex_attr(g2, "score")
+graph_attr(g2)
+```
+
+Writing results of an analysis back into the graph keeps everything together and makes plotting easier:
+
+```{r store_results}
+V(g)$betweenness <- betweenness(g)
+V(g)$community <- membership(cluster_louvain(g))
+plot(
+  g,
+  vertex.color = V(g)$community,
+  vertex.size = 10 + V(g)$betweenness
+)
+```
+
+Remove an attribute by assigning `NULL` to it, or with `delete_vertex_attr()` and its siblings:
+
+```{r delete_attr}
+V(g)$office <- NULL
+g <- delete_vertex_attr(g, "senior")
+vertex_attr_names(g)
+```
+
+Some attribute names have a special meaning.
+`name` is used to identify vertices, `weight` is picked up by most functions that support edge weights, and `type` marks the two vertex groups of a bipartite graph.
+Plotting functions also look for attributes such as `color`, `size`, `label` and `shape`, see `?igraph.plotting`.
+
+## The graph as a matrix
+
+The graph object itself can be indexed like an adjacency matrix.
+`g[i, j]` returns the entries of the adjacency matrix, or the edge weights if the graph is weighted:
+
+```{r matrix_index}
+g["Ann", "Ben"]
+g["Ann", ]
+g[c("Ann", "Eve"), c("Dev", "Fay")]
+```
+
+Assigning to the matrix adds edges, or sets the weight of an existing edge:
+
+```{r matrix_assign}
+g2 <- g
+g2["Ann", "Hal"] <- 2
+E(g2)[.inc("Ann")]
+```
+
+Double brackets return adjacency lists instead of a matrix:
+
+```{r double_bracket}
+g[["Eve", ]]
+g[["Eve", , edges = TRUE]]
+```
+
+## Modifying the structure
+
+The functions `add_vertices()`, `add_edges()`, `delete_vertices()` and `delete_edges()` change the structure of a graph.
+Attributes of new elements can be given directly:
+
+```{r modify}
+g2 <- g |>
+  add_vertices(1, name = "Ivy", team = "blue", age = 23) |>
+  add_edges(c("Ivy", "Fay", "Ivy", "Hal"), weight = c(2, 1))
+tail(V(g2), 2)
+E(g2)[.inc("Ivy")]
+```
+
+Because selectors return sequences, deletions can use the same conditions as indexing.
+Here we drop the weak ties and then remove the vertices that are left without any edges:
+
+```{r delete}
+g2 <- delete_edges(g, E(g)[weight < 3])
+g2 <- delete_vertices(g2, V(g2)[degree(g2) == 0])
+g2
+```
+
+To keep a part of the graph instead of deleting the rest, use `induced_subgraph()` for a set of vertices and `subgraph_from_edges()` for a set of edges:
+
+```{r subgraph}
+induced_subgraph(g, V(g)[team == "red"])
+subgraph_from_edges(g, E(g)[weight >= 3])
+```
+
+## Combining attributes
+
+Some operations merge several edges or vertices into one, so their attributes have to be combined as well.
+`simplify()` removes multi-edges and loops, `contract()` merges vertices, and `as_undirected()` collapses pairs of directed edges.
+They all take an argument that says how to combine attributes, for example by summing weights:
+
+```{r combine}
+multi <- make_graph(c("A", "B", "A", "B", "B", "C"), directed = FALSE)
+E(multi)$weight <- c(1, 2, 5)
+simple <- simplify(multi, edge_attr_combine = list(weight = "sum"))
+E(simple)$weight
+```
+
+Grouping vertices with `contract()` works the same way.
+Here we merge each team into a single vertex, keep the team name, and add up the weights of the edges between the teams:
+
+```{r contract}
+team_id <- as.integer(factor(V(g)$team))
+teams <- contract(
+  g,
+  team_id,
+  vertex_attr_combine = list(team = "first", "ignore")
+)
+teams <- simplify(
+  teams,
+  remove.loops = TRUE,
+  edge_attr_combine = list(weight = "sum")
+)
+V(teams)$team
+E(teams)$weight
+```
+
+See `?attribute.combination` for all the ways attributes can be combined.
+
+## Attributes as data frames
+
+When you want to analyze attributes with other R tools, convert them to data frames with `as_data_frame()`:
+
+```{r as_data_frame}
+as_data_frame(g, what = "vertices")
+head(as_data_frame(g, what = "edges"))
+```
+
+[Importing, Exporting and Converting Graphs](import_export.html) shows how to go the other way and build a graph from data frames.

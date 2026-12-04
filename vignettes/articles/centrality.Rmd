@@ -1,0 +1,222 @@
+---
+title: "Centrality"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+Centrality measures assign a score to each vertex that reflects how important it is in the network.
+What "important" means depends on the question: a person with many friends, a protein that many pathways run through, or a web page that other important pages link to.
+Each of these ideas leads to a different centrality measure, and igraph implements the most common ones:
+
+| Measure | Function | A vertex is central if it ... |
+|---|---|---|
+| Degree | `degree()` | has many neighbors |
+| Strength | `strength()` | has many or heavy edges |
+| Betweenness | `betweenness()` | lies on many shortest paths between other vertices |
+| Closeness | `closeness()`, `harmonic_centrality()` | is close to all other vertices |
+| Eigenvector | `eigen_centrality()` | has central neighbors |
+| Subgraph | `subgraph_centrality()` | takes part in many closed walks |
+| PageRank | `page_rank()` | is pointed to by central vertices |
+| Hubs and authorities | `hits_scores()` | points to good authorities (hub) or is pointed to by good hubs (authority) |
+| Alpha and power centrality | `alpha_centrality()`, `power_centrality()` | variants of eigenvector centrality |
+
+## Undirected graphs
+
+We use the following small graph to illustrate the measures for undirected graphs.
+
+```{r graph}
+g <- graph_from_literal(
+  A - K, B - D, C - E:K, D - H, E - I:K,
+  F - G:H:J:K, G - I:J:K, H - I:J, I - J
+)
+plot(g, vertex.size = 20)
+```
+
+### Degree
+
+The **degree** of a vertex is the number of edges incident to it.
+In a graph without multiple edges, this is the number of its neighbors.
+
+```{r degree}
+degree(g)
+```
+
+### Betweenness
+
+**Betweenness** measures how often a vertex lies on the shortest paths between other vertices.
+For each pair of other vertices, it adds the fraction of shortest paths between them that pass through the vertex.
+Vertices with a high betweenness act as bridges or brokers: removing them makes many other vertices harder to reach.
+
+```{r betweenness}
+betweenness(g)
+```
+
+### Closeness
+
+**Closeness** is the inverse of the average distance from a vertex to all other vertices.
+A vertex with a high closeness can reach the others in few steps.
+
+```{r closeness}
+closeness(g)
+```
+
+Closeness is only well defined if all vertices can reach each other.
+**Harmonic centrality** averages the inverse distances instead, so unreachable vertices simply contribute zero.
+This makes it a good choice for graphs that are not connected.
+
+```{r harmonic}
+harmonic_centrality(g)
+```
+
+Distances and shortest paths are described in more detail in [Paths, Distances and Flows](paths.html).
+
+### Eigenvector centrality
+
+**Eigenvector centrality** takes into account not only how many neighbors a vertex has, but also how central those neighbors are.
+A vertex connected to a few very central vertices can score higher than a vertex connected to many peripheral ones.
+The scores are scaled so that the largest one is 1.
+
+```{r eigenvector}
+eigen_centrality(g)$vector
+```
+
+### Subgraph centrality
+
+**Subgraph centrality** counts the closed walks that start and end at a vertex, giving less weight to longer walks.
+Vertices that belong to many small, dense groups such as triangles get a high score.
+
+```{r subgraph_centrality}
+subgraph_centrality(g)
+```
+
+### Comparing measures
+
+The measures capture different ideas, so they need not agree.
+Putting them side by side shows which vertices are central in which sense:
+
+```{r compare}
+data.frame(
+  degree = degree(g),
+  betweenness = betweenness(g),
+  closeness = round(closeness(g), 3),
+  eigenvector = round(eigen_centrality(g)$vector, 3)
+)
+```
+
+## Weighted graphs
+
+Many centrality functions take edge weights into account.
+If the graph has an edge attribute called `weight`, it is used automatically.
+The weighted version of degree is called **strength**: the sum of the weights of the edges incident to a vertex.
+
+```{r weighted_graph}
+gw <- make_full_graph(5)
+E(gw)$weight <- 1:10
+strength(gw)
+```
+
+Be careful, though: different functions interpret weights differently.
+
+- For **path-based** measures such as betweenness and closeness, weights are **costs** or distances.
+  A heavy edge is a long edge, and shortest paths avoid it.
+- For **eigenvector-based** measures such as `eigen_centrality()` and `page_rank()`, weights express **strength** of a connection.
+  A heavy edge contributes more to the score.
+
+If your weights measure the strength of a tie, for example the number of messages exchanged, you can use them as they are for eigenvector centrality, but you need to turn them into distances for betweenness and closeness.
+A common way is to take their inverse.
+Use the `weights` argument to supply the transformed weights, or `weights = NA` to ignore the weights altogether:
+
+```{r betweenness_weighted}
+# Uses the weight attribute as costs
+betweenness(gw)
+
+# Treats larger weights as stronger, thus shorter, ties
+betweenness(gw, weights = 1 / E(gw)$weight)
+
+# Ignores the weights
+betweenness(gw, weights = NA)
+```
+
+```{r eigenvector_weighted}
+eigen_centrality(gw)$vector
+eigen_centrality(gw, weights = NA)$vector
+```
+
+Before you compute a weighted centrality, check what your weights represent and how the function interprets them.
+
+## Directed graphs
+
+In a directed graph, a vertex can be central because of its incoming edges, its outgoing edges, or both.
+
+```{r graph_directed}
+gd <- graph_from_literal(A -+ B -+ C -+ D, A -+ C, B -+ D, E -+ C)
+plot(gd, vertex.size = 20, edge.arrow.size = 0.5)
+```
+
+Degree and closeness have a `mode` argument that selects the direction.
+**In-degree** counts incoming edges and **out-degree** outgoing ones.
+In-closeness measures how easily a vertex can be reached, out-closeness how easily it reaches the others.
+
+```{r directed_mode}
+degree(gd, mode = "in")
+degree(gd, mode = "out")
+closeness(gd, mode = "in")
+closeness(gd, mode = "out")
+```
+
+Closeness is `NaN` for vertices that cannot reach any other vertex in the chosen direction: `D` has no outgoing edges, and `A` and `E` have no incoming ones.
+For the other vertices, closeness only takes the reachable vertices into account.
+
+Betweenness has no `mode` argument.
+Instead, `directed` controls whether paths have to follow the edge directions (the default) or not:
+
+```{r betweenness_directed}
+betweenness(gd)
+betweenness(gd, directed = FALSE)
+```
+
+### PageRank, hubs and authorities
+
+Some measures were designed with directed graphs, and the web in particular, in mind.
+**PageRank** is a variant of eigenvector centrality: a vertex is important if important vertices point to it.
+It was developed by the founders of Google to rank web pages.
+
+```{r page_rank}
+page_rank(gd)$vector
+```
+
+**Hubs and authorities**, also known as HITS, gives each vertex two scores.
+A good **hub** points to many good authorities, and a good **authority** is pointed to by many good hubs.
+In a network of web pages, a curated list of links is a hub and the pages it links to are authorities.
+
+```{r hubs_authorities}
+hits <- hits_scores(gd)
+round(hits$hub, 3)
+round(hits$authority, 3)
+```
+
+`alpha_centrality()` and `power_centrality()` are further variants of eigenvector centrality.
+They are used less often; see their documentation for details.
+
+## Interpreting centrality scores
+
+- **Compare within a graph, not across graphs.**
+  Raw scores depend on the size and density of the graph.
+  Many functions have a `normalized` argument that rescales the scores, which helps, but comparisons across very different graphs remain difficult.
+- **Rankings are often more informative than values.**
+  The difference between a betweenness of 12 and 15 has no intuitive meaning, but knowing which vertices rank highest does.
+- **Choose the measure that fits the question.**
+  If you are interested in who can spread information quickly, closeness is a natural choice; if you want to know who controls the flow of information, betweenness fits better.
+- **Check how weights are interpreted.**
+  As shown above, the same weight attribute can mean opposite things for different functions.
+
+To see how much a graph as a whole is organized around a few central vertices, use the centralization functions such as `centr_degree()` and `centr_betw()`.

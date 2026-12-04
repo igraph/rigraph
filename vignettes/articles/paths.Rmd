@@ -1,0 +1,246 @@
+---
+title: "Paths, Distances and Flows"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+Many questions about networks are questions about paths.
+How many steps does it take for information to travel from one person to another?
+What is the cheapest route between two cities?
+How much traffic can a network carry, and which links would cut it in two?
+This vignette covers the igraph functions that answer these questions.
+
+As a running example, we use a small road network between eight towns.
+The `weight` of an edge is the travel time in minutes.
+
+```{r graph}
+roads <- graph_from_literal(
+  A - B:C, B - C:D, C - E, D - E:F, E - G, F - G:H, G - H
+)
+E(roads)$weight <- c(10, 25, 10, 40, 10, 15, 25, 35, 5, 10, 20)
+xy <- cbind(
+  c(0, 1, 1, 2, 2, 3, 3, 4),
+  c(1, 2, 0, 2, 0, 2, 0, 1)
+)
+plot(roads, layout = xy, edge.label = E(roads)$weight, vertex.color = "white")
+```
+
+## Shortest paths
+
+A **path** is a sequence of edges that connects a sequence of distinct vertices.
+A **shortest path** between two vertices is a path with the fewest edges or, in a weighted graph, with the smallest total weight.
+`shortest_paths()` returns one shortest path from a vertex to one or more other vertices.
+
+```{r shortest_paths}
+sp <- shortest_paths(roads, from = "A", to = "H")
+sp$vpath
+```
+
+igraph uses the `weight` edge attribute automatically, so this is the fastest route, not the one with the fewest edges.
+Set `weights = NA` to ignore the weights:
+
+```{r shortest_paths_unweighted}
+shortest_paths(roads, from = "A", to = "H", weights = NA)$vpath
+```
+
+With `output = "epath"` you get the edges of the path instead of the vertices, which is useful for highlighting a path in a plot:
+
+```{r highlight_path}
+route <- shortest_paths(roads, from = "A", to = "H", output = "epath")$epath[[1]]
+E(roads)$color <- "grey70"
+E(roads)[route]$color <- "firebrick"
+plot(roads, layout = xy, edge.label = E(roads)$weight, edge.width = 2, vertex.color = "white")
+roads <- delete_edge_attr(roads, "color")
+```
+
+There can be more than one shortest path between two vertices.
+`all_shortest_paths()` returns all of them, and `k_shortest_paths()` returns the `k` shortest paths, including longer ones, ordered by length:
+
+```{r all_shortest}
+all_shortest_paths(roads, from = "A", to = "H", weights = NA)$vpaths
+k_shortest_paths(roads, from = "A", to = "H", k = 3)$vpaths
+```
+
+### Weights are costs
+
+In all path functions, edge weights are interpreted as **costs**: a path with a larger total weight is longer.
+This fits travel times or distances, but not weights that measure the strength of a relationship, such as the number of messages two people exchanged.
+If larger weights mean "closer", transform them before computing paths, for example by taking their inverse:
+
+```{r inverse_weights, eval = FALSE}
+distances(g, weights = 1 / E(g)$weight)
+```
+
+igraph picks an algorithm based on the weights: breadth-first search for unweighted graphs, Dijkstra's algorithm for non-negative weights, and the Bellman-Ford or Johnson algorithm if some weights are negative.
+You can choose one explicitly with the `algorithm` argument of `distances()`.
+
+## Distances
+
+The length of a shortest path is the **distance** between its endpoints.
+`distances()` computes the distances between all pairs of vertices, or between the subsets given in `v` and `to`:
+
+```{r distances}
+distances(roads)
+distances(roads, v = "A", to = c("G", "H"))
+```
+
+In a directed graph, the distance from `u` to `v` is usually different from the distance from `v` to `u`.
+The `mode` argument chooses whether paths follow the edge directions (`"out"`), go against them (`"in"`), or ignore them (`"all"`).
+If there is no path between two vertices, their distance is `Inf`:
+
+```{r distances_directed}
+d <- graph_from_literal(A -+ B -+ C, A -+ D)
+distances(d, mode = "out")
+distances(d, mode = "all")
+```
+
+### Summaries of distances
+
+Several functions summarize the distances of a graph in a single number or one number per vertex.
+
+- The **eccentricity** of a vertex is its distance to the vertex farthest away from it.
+- The **radius** is the smallest eccentricity, and the **diameter** is the largest.
+- The **mean distance** is the average over all pairs of vertices.
+
+```{r summaries}
+eccentricity(roads)
+radius(roads)
+diameter(roads)
+get_diameter(roads)
+mean_distance(roads)
+```
+
+`distance_table()` counts how many pairs of vertices are at each (unweighted) distance.
+For the karate club network, most members are only two steps apart:
+
+```{r distance_table}
+karate <- make_graph("Zachary")
+distance_table(karate)
+```
+
+These functions are also the basis of distance-based centrality measures such as `closeness()` and `harmonic_centrality()`, which are described in [Centrality](centrality.html).
+
+## All simple paths
+
+Sometimes you need every route between two vertices, not just the shortest one.
+`all_simple_paths()` lists all paths that do not visit a vertex twice.
+The number of such paths grows very quickly with the size of the graph, so use the `cutoff` argument to limit the path length on anything but small graphs.
+
+```{r all_simple_paths}
+paths <- all_simple_paths(roads, from = "A", to = "H", cutoff = 5)
+length(paths)
+paths[1:3]
+```
+
+## Traversal and reachability
+
+Breadth-first search (`bfs()`) and depth-first search (`dfs()`) visit all vertices that can be reached from a root vertex.
+They return the order in which the vertices were visited and, on request, more information such as the distance from the root or the parent of each vertex in the search tree.
+
+```{r bfs}
+res <- bfs(roads, root = "A", dist = TRUE, parent = TRUE)
+res$order
+res$dist
+res$parent
+```
+
+```{r dfs}
+dfs(roads, root = "A")$order
+```
+
+To get only the set of reachable vertices, use `subcomponent()`.
+In directed graphs, `mode` again chooses the direction:
+
+```{r subcomponent}
+subcomponent(d, "B", mode = "out")
+subcomponent(d, "B", mode = "in")
+```
+
+`ego()` and `make_ego_graph()` return the vertices, or the subgraph, within a given number of steps (`order`) of a vertex:
+
+```{r ego}
+ego(roads, order = 1, nodes = "E")
+make_ego_graph(roads, order = 2, nodes = "A")[[1]]
+```
+
+A graph is **connected** if every vertex can be reached from every other vertex.
+`components()` splits a graph into its connected parts.
+For directed graphs, `mode = "weak"` ignores edge directions and `mode = "strong"` requires paths in both directions:
+
+```{r components}
+is_connected(roads)
+two_parts <- delete_edges(roads, c("D|F", "E|G"))
+components(two_parts)
+components(d, mode = "strong")$no
+```
+
+## Flows and cuts
+
+Think of each edge as a pipe whose **capacity** is the amount that can pass through it per unit of time.
+The **maximum flow** between a source and a target is the largest amount that can be sent from the source to the target without exceeding any capacity.
+By default, igraph uses the `capacity` edge attribute.
+Here we treat the roads as lanes with different capacities:
+
+```{r max_flow}
+E(roads)$capacity <- c(4, 2, 3, 1, 3, 2, 1, 1, 3, 2, 2)
+flow <- max_flow(roads, source = "A", target = "H")
+flow$value
+flow$flow
+```
+
+The `flow` component gives the amount on each edge.
+In undirected graphs a negative value means that the flow runs against the order of the edge's endpoints.
+
+A **cut** is a set of edges whose removal disconnects the source from the target.
+By the max-flow min-cut theorem, the total capacity of the smallest cut equals the maximum flow.
+`min_cut()` returns the cut itself and the two sides of the partition:
+
+```{r min_cut}
+cut <- min_cut(roads, source = "A", target = "H", value.only = FALSE)
+cut$value
+cut$cut
+cut$partition1
+```
+
+### How robust is a network?
+
+Without capacities, every edge counts once, and flows answer questions about robustness.
+The **edge connectivity** of a graph is the smallest number of edges whose removal disconnects it.
+The **vertex connectivity** is the same for vertices.
+With a source and a target, both functions count the edges or vertices needed to separate those two vertices.
+
+```{r connectivity}
+edge_connectivity(roads)
+vertex_connectivity(roads)
+edge_connectivity(roads, source = "A", target = "H")
+```
+
+The weakest spots are vertices and edges whose removal alone splits the graph: **articulation points** (also called cut vertices) and **bridges**.
+
+```{r articulation}
+g <- make_graph("Zachary")
+articulation_points(g)
+bridges(g)
+```
+
+`biconnected_components()` splits a graph into the parts that cannot be disconnected by removing a single vertex.
+For more on finding densely connected groups, see [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).
+
+## Summary
+
+| Question | Functions |
+|---|---|
+| Which route connects two vertices? | `shortest_paths()`, `all_shortest_paths()`, `k_shortest_paths()`, `all_simple_paths()` |
+| How far apart are vertices? | `distances()`, `eccentricity()`, `radius()`, `diameter()`, `mean_distance()`, `distance_table()` |
+| What can be reached from a vertex? | `bfs()`, `dfs()`, `subcomponent()`, `ego()`, `components()` |
+| How much can flow through the network? | `max_flow()`, `min_cut()` |
+| How easily does the network fall apart? | `edge_connectivity()`, `vertex_connectivity()`, `articulation_points()`, `bridges()` |

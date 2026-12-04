@@ -1,0 +1,228 @@
+---
+title: "Descriptive Statistics for Graphs"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(igraph)
+```
+
+Before analyzing a network in depth, it helps to describe it with a few summary statistics: how many vertices and edges it has, how dense it is, how far apart its vertices are, and how clustered it is.
+This vignette introduces the most common of these statistics.
+
+We use the karate club network.
+It records the friendships between 34 members of a university karate club, studied by Wayne Zachary in the 1970s.
+
+```{r graph}
+karate <- make_graph("Zachary")
+set.seed(42)
+xy <- layout_with_fr(karate)
+plot(karate, layout = xy, vertex.size = 10, vertex.label.cex = 0.8)
+```
+
+## Size and density
+
+The number of vertices is called the **order** of a graph and the number of edges its **size**.
+`gorder()` and `gsize()` return them; `vcount()` and `ecount()` are synonyms.
+
+```{r size}
+gorder(karate)
+gsize(karate)
+```
+
+The **density** of a graph is the fraction of all possible edges that are present.
+It is 0 for a graph without edges and 1 for a complete graph.
+
+```{r density}
+edge_density(make_empty_graph(10))
+edge_density(karate)
+edge_density(make_full_graph(10))
+```
+
+Density is hard to compare between graphs of different sizes.
+In most real networks, the number of contacts per vertex does not grow with the size of the network, so larger networks tend to have lower densities.
+The **average degree**, `mean(degree(g))`, is often a more useful number to compare.
+
+```{r mean_degree}
+mean(degree(karate))
+```
+
+## Distances
+
+A **shortest path** between two vertices is a path that connects them with as few edges as possible.
+Its length is the **distance** between the two vertices.
+
+```{r shortest_path}
+shortest_paths(karate, from = 1, to = 34)$vpath
+distances(karate, v = 1, to = 34)
+```
+
+```{r karate_shortest_path, echo = FALSE}
+path_edges <- shortest_paths(karate, from = 1, to = 34, output = "epath")$epath[[1]]
+edge_colors <- rep("grey66", ecount(karate))
+edge_colors[path_edges] <- "red"
+plot(karate, layout = xy, vertex.size = 10, vertex.label.cex = 0.8, edge.color = edge_colors, edge.width = 2)
+```
+
+Two summaries of all distances in a graph are the **mean distance**, the average over all pairs of vertices, and the **diameter**, the largest distance.
+
+```{r distances}
+mean_distance(karate)
+diameter(karate)
+```
+
+On average, two members of the karate club are fewer than three steps apart.
+This is typical for social networks and is often called the **small-world** property.
+
+These statistics are only well defined if every vertex can be reached from every other vertex, that is, if the graph is **connected**.
+`components()` splits a graph into its connected parts:
+
+```{r connected}
+is_connected(karate)
+count_components(karate)
+```
+
+For more on paths, distances and connectivity, see [Paths, Distances and Flows](paths.html).
+
+## Transitivity
+
+**Transitivity**, also known as the **clustering coefficient**, measures how likely it is that two neighbors of a vertex are also neighbors of each other.
+In a social network: how likely is it that two of my friends are friends as well?
+
+The **global transitivity** is the ratio of the number of triangles to the number of connected triples (paths of length two) in the graph, multiplied by three because each triangle contains three connected triples.
+The **local transitivity** of a vertex is the fraction of pairs of its neighbors that are connected.
+
+```{r transitivity}
+transitivity(karate, type = "global")
+transitivity(karate, type = "local", isolates = "zero")
+```
+
+Vertices with fewer than two neighbors have no pairs of neighbors, so their local transitivity is undefined.
+`isolates = "zero"` reports zero for them instead of `NaN`.
+
+To judge whether a transitivity of `r round(transitivity(karate), 2)` is high, compare it with a random graph of the same size and density.
+In such a graph, the probability that two neighbors of a vertex are connected is the same as for any other pair of vertices, so the expected transitivity equals the density, here `r round(edge_density(karate), 2)`.
+For a small graph, the value of a single random graph can vary considerably around this expectation, so we average over 100 of them:
+
+```{r transitivity_random}
+set.seed(1)
+random_transitivity <- replicate(100, {
+  random <- sample_gnm(n = gorder(karate), m = gsize(karate))
+  transitivity(random)
+})
+mean(random_transitivity)
+```
+
+The karate network is much more clustered than a random network, a property that is shared by most social networks.
+
+## Assortativity
+
+**Assortativity** measures whether vertices tend to be connected to similar vertices.
+It ranges from -1 to 1.
+Positive values mean that similar vertices are connected more often than expected by chance, negative values that dissimilar vertices are.
+`assortativity_degree()` uses the degree as the property to compare:
+
+```{r assortativity}
+assortativity_degree(karate)
+```
+
+The negative value shows that the members with many friends tend to be friends with members who have few.
+`assortativity()` and `assortativity_nominal()` do the same for numeric and categorical vertex attributes.
+
+## Reciprocity, dyads and triads
+
+The following statistics are designed for directed graphs.
+For illustration, we use a random directed graph.
+
+```{r directed}
+set.seed(2)
+g <- sample_gnp(100, 0.05, directed = TRUE)
+```
+
+**Reciprocity** is the fraction of edges that are reciprocated, that is, edges from `u` to `v` for which the edge from `v` to `u` also exists.
+
+```{r reciprocity}
+reciprocity(g)
+```
+
+In this random graph, about `r round(reciprocity(g) * 100)`% of the edges are reciprocated, which is close to the edge probability of 5%.
+In social networks, reciprocity is usually much higher: if I name you as a friend, you are likely to name me too.
+
+### Dyad census
+
+The **dyad census** classifies every pair of vertices into one of three groups: **mutual** (edges in both directions), **asymmetric** (an edge in one direction only), and **null** (no edge).
+
+```{r dyad_census}
+dyad_census(g)
+```
+
+### Triad census
+
+The **triad census** extends this idea to triples of vertices.
+In a directed graph, there are 16 different ways in which three vertices can be connected:
+
+![The 16 types of triads in a directed graph.](triad_census.jpg)
+
+The triads are labeled using the MAN convention: the first digit is the number of **M**utual pairs, the second the number of **A**symmetric pairs, and the third the number of **N**ull pairs.
+A letter distinguishes triads with the same numbers: **D**own, **U**p, **C**yclic or **T**ransitive.
+
+```{r triad_census}
+triad_census(g)
+```
+
+`triad_census()` returns the counts in the same order as the figure.
+Comparing them with the counts in random graphs shows which configurations are more or less common than expected.
+This is the idea behind motif analysis, described in [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).
+
+## Degree distributions
+
+The **degree distribution** of a graph is the fraction of vertices with degree 0, 1, 2, and so on.
+`degree_distribution()` computes it.
+The first element of the result is the fraction of vertices with degree 0.
+
+In a random graph in which every edge is present with the same probability (`sample_gnp()`), most vertices have a degree close to the average, and the distribution is approximately Poisson.
+
+```{r degree_distribution_gnp}
+set.seed(3)
+gnp <- sample_gnp(1000, 0.01)
+dd <- degree_distribution(gnp)
+plot(
+  seq_along(dd) - 1,
+  dd,
+  type = "h",
+  xlab = "Degree",
+  ylab = "Fraction of vertices",
+  main = "Random graph (G(n, p))"
+)
+```
+
+In a graph grown by preferential attachment (`sample_pa()`), new vertices are more likely to connect to vertices that already have many edges.
+This produces a few vertices with a very high degree and many vertices with a low degree.
+The distribution is approximately a power law, which appears as a straight line on a log-log plot.
+Networks with this property are often called **scale-free**.
+
+```{r degree_distribution_pa}
+set.seed(4)
+pa <- sample_pa(1000, power = 1, m = 2, directed = FALSE)
+dd <- degree_distribution(pa)
+degrees <- seq_along(dd) - 1
+keep <- dd > 0
+plot(
+  degrees[keep],
+  dd[keep],
+  log = "xy",
+  xlab = "Degree",
+  ylab = "Fraction of vertices",
+  main = "Preferential attachment graph"
+)
+```
+
+`fit_power_law()` fits a power-law distribution to a degree sequence.
+Whether a real network is truly scale-free is often debated, so treat such fits with care.
+The graph generators used here are described in [Generators for Graphs](graph_generators.html).
