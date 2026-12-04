@@ -111,6 +111,20 @@ test_that("E(g) returns complete iterator, completeness is lost with next subset
   expect_false(is_complete_iterator(E(g, path = 1:4)))
 })
 
+test_that("E(g, P=) accepts a two-column matrix or data frame (#1827)", {
+  g <- make_ring(10)
+  vec <- E(g, P = c(1, 2, 4, 5, 6, 7))
+  mat <- E(g, P = matrix(c(1, 2, 4, 5, 6, 7), ncol = 2, byrow = TRUE))
+  df <- E(g, P = data.frame(from = c(1, 4, 6), to = c(2, 5, 7)))
+  expect_equal(as.vector(mat), as.vector(vec))
+  expect_equal(as.vector(df), as.vector(vec))
+
+  lifecycle::expect_deprecated(
+    legacy <- E(g, P = matrix(c(1, 2, 4, 5, 6, 7), nrow = 2))
+  )
+  expect_equal(as.vector(legacy), as.vector(vec))
+})
+
 test_that("ids change when updating the graph", {
   g <- make_ring(10)
 
@@ -199,6 +213,162 @@ test_that("identical_graphs considers attributes", {
   expect_identical_graphs(g, g2, attrs = FALSE)
 })
 
+test_that("equal_graphs() ignores edge order", {
+  g <- make_ring(10)
+  g_edit <- g + edge(7, 9) + edge(8, 10) - edge("7|8") - edge("9|10")
+
+  adj <- as_adjacency_matrix(g, sparse = FALSE)
+  adj[7, 8] <- adj[8, 7] <- adj[9, 10] <- adj[10, 9] <- 0
+  adj[7, 9] <- adj[9, 7] <- adj[8, 10] <- adj[10, 8] <- 1
+  g_adj <- graph_from_adjacency_matrix(adj, mode = "undirected")
+
+  expect_not_identical_graphs(g_edit, g_adj)
+  expect_true(equal_graphs(g_edit, g_adj))
+})
+
+test_that("equal_graphs() ignores endpoint order in undirected graphs only", {
+  g1 <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g2 <- make_graph(c(3, 2, 2, 1), directed = FALSE)
+  expect_true(equal_graphs(g1, g2))
+
+  d1 <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  d2 <- make_graph(c(3, 2, 2, 1), directed = TRUE)
+  expect_false(equal_graphs(d1, d2))
+  expect_false(equal_graphs(g1, d1))
+})
+
+test_that("equal_graphs() respects edge multiplicities", {
+  g1 <- make_graph(c(1, 2, 1, 2, 2, 3), directed = FALSE)
+  g2 <- make_graph(c(2, 3, 2, 1, 1, 2), directed = FALSE)
+  g3 <- make_graph(c(1, 2, 2, 3, 2, 3), directed = FALSE)
+  expect_true(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g3))
+})
+
+test_that("equal_graphs() respects self-loops", {
+  g1 <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  g2 <- make_graph(c(2, 1, 1, 1), directed = FALSE)
+  g3 <- make_graph(c(2, 2, 1, 2), directed = FALSE)
+  expect_true(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g3))
+})
+
+test_that("equal_graphs() matches by name even when stored identically", {
+  g1 <- make_graph(~ a - b, b - c)
+  g2 <- set_vertex_attr(g1, "name", value = c("b", "a", "c"))
+  expect_true(identical_graphs(g1, g2, attrs = FALSE))
+  expect_false(equal_graphs(g1, g2))
+  expect_true(equal_graphs(g1, g2, use_names = FALSE))
+})
+
+test_that("equal_graphs() distinguishes isomorphic graphs", {
+  g1 <- make_star(4, mode = "undirected")
+  g2 <- permute(g1, c(2, 1, 3, 4))
+  expect_true(isomorphic(g1, g2))
+  expect_false(equal_graphs(g1, g2))
+  expect_false(equal_graphs(make_ring(5), make_ring(6)))
+})
+
+test_that("equal_graphs() matches vertices by name", {
+  igraph_local_seed(50)
+  edges <- unique(cbind(
+    paste0("v", sample(100:200, 10)),
+    paste0("v", sample(100:200, 10))
+  ))
+  vertices <- unique(as.vector(edges))
+
+  g1 <- graph_from_data_frame(edges, directed = TRUE)
+  g2 <- graph_from_data_frame(edges, directed = TRUE, vertices = sort(vertices))
+
+  expect_not_identical_graphs(g1, g2)
+  expect_true(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g2, use_names = FALSE))
+})
+
+test_that("equal_graphs() compares vertex name sets", {
+  g1 <- make_graph(~ a - b, b - c)
+  g2 <- make_graph(~ a - b, b - d)
+  g3 <- make_graph(~ a - b, b - c, d)
+  expect_false(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g3))
+})
+
+test_that("equal_graphs() uses IDs unless both graphs are named", {
+  g1 <- make_ring(3)
+  g2 <- set_vertex_attr(make_ring(3), "name", value = c("c", "b", "a"))
+
+  expect_snapshot(res <- equal_graphs(g1, g2))
+  expect_true(res)
+  expect_true(equal_graphs(g1, g2, use_names = FALSE))
+  expect_no_warning(equal_graphs(g1, g1))
+})
+
+test_that("equal_graphs() ignores attributes other than names", {
+  g1 <- set_edge_attr(make_ring(3), "weight", value = 1:3)
+  g2 <- set_graph_attr(make_ring(3), "name", "ring")
+  expect_true(equal_graphs(g1, g2))
+})
+
+test_that("equal_graphs() compares selected vertex attributes", {
+  star <- make_star(4, mode = "undirected")
+  g1 <- set_vertex_attr(star, "color", value = c(1, 2, 2, 2))
+  g1 <- set_vertex_attr(g1, "size", value = 1:4)
+  g2 <- set_vertex_attr(star, "color", value = c(1, 3, 3, 3))
+  g2 <- set_vertex_attr(g2, "size", value = 1:4)
+
+  expect_true(equal_graphs(g1, g2))
+  expect_true(equal_graphs(g1, g2, vertex_attrs = "size"))
+  expect_false(equal_graphs(g1, g2, vertex_attrs = "color"))
+  expect_false(equal_graphs(g1, g2, vertex_attrs = c("size", "color")))
+  expect_true(equal_graphs(g1, g1, vertex_attrs = c("size", "color")))
+  expect_true(equal_graphs(g1, g2, vertex_attrs = character()))
+})
+
+test_that("equal_graphs() compares vertex attributes after matching names", {
+  edges <- data.frame(from = c("a", "b"), to = c("b", "c"))
+  vertices1 <- data.frame(name = c("a", "b", "c"), color = c(1, 2, 3))
+  vertices2 <- data.frame(name = c("c", "b", "a"), color = c(3, 2, 1))
+  g1 <- graph_from_data_frame(edges, directed = FALSE, vertices = vertices1)
+  g2 <- graph_from_data_frame(edges, directed = FALSE, vertices = vertices2)
+
+  expect_true(equal_graphs(g1, g2, vertex_attrs = "color"))
+})
+
+test_that("equal_graphs() compares vertex attributes exactly", {
+  g1 <- set_vertex_attr(make_ring(3), "color", value = c(1, 2, 3))
+  g2 <- set_vertex_attr(make_ring(3), "color", value = 1:3)
+  expect_false(equal_graphs(g1, g2, vertex_attrs = "color"))
+})
+
+test_that("equal_graphs() compares names as attributes when not matching by them", {
+  g1 <- set_vertex_attr(make_ring(3), "name", value = c("a", "b", "c"))
+  g2 <- set_vertex_attr(make_ring(3), "name", value = c("c", "b", "a"))
+
+  expect_true(equal_graphs(g1, g2, use_names = FALSE))
+  expect_false(equal_graphs(g1, g2, use_names = FALSE, vertex_attrs = "name"))
+})
+
+test_that("equal_graphs() errors", {
+  g <- make_ring(3)
+  dup <- set_vertex_attr(g, "name", value = c("a", "a", "b"))
+
+  expect_snapshot(error = TRUE, {
+    equal_graphs(dup, dup)
+    equal_graphs(g, g, TRUE)
+    equal_graphs(g, g, use_names = NA)
+    equal_graphs(g, NULL)
+    equal_graphs(g, g, vertex_attrs = 1)
+    equal_graphs(g, g, vertex_attrs = NA_character_)
+    equal_graphs(
+      g,
+      set_vertex_attr(g, "color", value = 1:3),
+      vertex_attrs = "color"
+    )
+    equal_graphs(g, g, vertex_attrs = c("color", "size"))
+  })
+  expect_true(equal_graphs(dup, dup, use_names = FALSE))
+})
+
 test_that("we can create vertex/edge seqs", {
   g <- make_ring(10)
   V(g) %&&% expect_true(TRUE)
@@ -244,7 +414,6 @@ test_that("vs/es refers to the original graph", {
   vs <- V(ring1)
   es <- E(ring1)
 
-  # jarl-ignore unused_object: test design
   ring1 <- ring1 + 4
 
   expect_identical(get_vs_graph(vs), ring2)
@@ -261,6 +430,22 @@ test_that("vs/es references are weak", {
 
   expect_null(get_vs_graph(vs))
   expect_null(get_es_graph(es))
+})
+
+test_that("indexing a vertex sequence with one argument shares its reference", {
+  g <- make_ring(10)
+  V(g)$name <- letters[1:10]
+  V(g)$color <- rep(c("red", "blue"), 5)
+  vs <- V(g)
+
+  by_name <- vs[c("c", "a")]
+  by_attr <- vs[color == "red"]
+
+  expect_identical(attr(by_name, "env"), attr(vs, "env"))
+  expect_identical(attr(by_attr, "env"), attr(vs, "env"))
+  expect_equal(as_ids(by_name), c("c", "a"))
+  expect_equal(as.integer(by_attr), c(1L, 3L, 5L, 7L, 9L))
+  expect_equal(as_ids(vs[c("c", "a"), "b"]), c("c", "a", "b"))
 })
 
 test_that("save/load breaks references", {
@@ -404,7 +589,7 @@ test_that("unconnected vs/es can be reused with the same graph", {
 
   load(tmp)
 
-  expect_equal(degree(g, v = vs), rep(2, 10))
+  expect_equal(degree(g, vertices = vs), rep(2, 10))
   expect_identical_graphs(
     delete_edges(g, es),
     delete_edges(g, 1:5)
@@ -437,11 +622,52 @@ test_that("edge indexes are stored as raw numbers", {
   expect_error(induced_subgraph(g, 1:2), NA)
 })
 
+test_that("literal vertex indices give the same result as computed ones", {
+  # A literal takes a fast path, wrapping it in `c()` forces the general one.
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  V(g)$color <- "red"
+  v <- V(g)
+  expect_identical(v["c"], v[c("c")])
+  expect_identical(v[3], v[c(3)])
+  expect_identical(v[3L], v[c(3L)])
+  expect_identical(v[TRUE], v[c(TRUE)])
+  expect_identical(v[FALSE], v[c(FALSE)])
+  expect_identical(V(g)["c"]$color, "red")
+  expect_identical(get_vs_graph(v["c"]), get_vs_graph(v))
+  expect_identical(v[NA, na_ok = TRUE], v[c(NA), na_ok = TRUE])
+})
+
+test_that("unknown literal vertex indices error", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  expect_snapshot_igraph_error(V(g)["zz"])
+  expect_snapshot_igraph_error(V(g)[NA])
+  expect_snapshot_igraph_error(V(make_ring(5))["a"])
+})
+
+test_that("vertex names resolve to IDs", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  expect_identical(as_igraph_vs(g, c("e", "b")), c(5, 2))
+  expect_identical(neighbors(g, "c"), V(g)[c("b", "d")])
+  expect_snapshot_igraph_error(as_igraph_vs(g, "zz"))
+})
+
 test_that("logical indices are not recycled", {
   # https://github.com/igraph/rigraph/issues/848
   g <- make_ring(5)
   expect_snapshot_igraph_error(V(g)[c(TRUE, FALSE)])
   expect_snapshot_igraph_error(E(g)[c(TRUE, FALSE)])
+  # A logical vector passed as a value bypasses the literal fast path.
+  expect_error(
+    do.call(`[`, list(V(g), c(TRUE, FALSE))),
+    "Recycling is not allowed"
+  )
+  expect_error(
+    rlang::inject(V(g)[!!c(TRUE, FALSE)]),
+    "Recycling is not allowed"
+  )
 })
 
 # ---- ellipsis migration: argument coverage ----------------------------
@@ -475,4 +701,196 @@ test_that("identical_graphs() tail arguments and legacy positional recovery", {
     res <- identical_graphs(g1, g2, FALSE)
   )
   expect_identical(res, identical_graphs(g1, g2, attrs = FALSE))
+})
+
+test_that("`V(g)[idx]$attr <-` and `E(g)[idx]$attr <-` set attributes as intended", {
+  g <- make_ring(5)
+  V(g)$color <- "red"
+  E(g)$weight <- 1:5
+
+  V(g)[1:3]$color <- "blue"
+  expect_equal(V(g)$color, c("blue", "blue", "blue", "red", "red"))
+
+  E(g)[1:3]$weight <- 0
+  expect_equal(E(g)$weight, c(0, 0, 0, 4, 5))
+
+  V(g)$color <- "green"
+  expect_equal(V(g)$color, rep("green", 5))
+
+  E(g)$weight <- 9
+  expect_equal(E(g)$weight, rep(9, 5))
+})
+
+test_that("assigning `NA` blanks attribute values without removing the attribute", {
+  g <- make_ring(5)
+  V(g)$color <- "red"
+
+  V(g)$color <- NA
+  expect_true(all(is.na(V(g)$color)))
+  expect_true("color" %in% vertex_attr_names(g))
+})
+
+test_that("assigning `NULL` to the full sequence removes the attribute", {
+  g <- make_ring(5)
+  V(g)$color <- "red"
+  E(g)$weight <- 1:5
+
+  V(g)$color <- NULL
+  expect_false("color" %in% vertex_attr_names(g))
+
+  E(g)$weight <- NULL
+  expect_false("weight" %in% edge_attr_names(g))
+})
+
+test_that("assigning `NULL` to a subset of vertices/edges errors instead of silently doing nothing", {
+  g <- make_ring(5)
+  V(g)$color <- "red"
+  E(g)$weight <- 1:5
+
+  expect_snapshot(error = TRUE, {
+    V(g)[1:3]$color <- NULL
+  })
+  expect_snapshot(error = TRUE, {
+    E(g)[1:3]$weight <- NULL
+  })
+})
+
+test_that("assigning `NULL` for a non-existent attribute errors like `delete_vertex_attr()`/`delete_edge_attr()`", {
+  g <- make_ring(5)
+
+  expect_snapshot(error = TRUE, {
+    V(g)$color <- NULL
+  })
+  expect_snapshot(error = TRUE, {
+    E(g)$weight <- NULL
+  })
+})
+
+test_that("direct misuse of `V<-`/`E<-`/`[<-`/`[[<-` errors well", {
+  g <- make_(
+    ring(10),
+    with_vertex_(
+      name = LETTERS[1:10],
+      color = sample(1:2, 10, replace = TRUE)
+    )
+  )
+  expect_snapshot(error = TRUE, {
+    V(g) <- "blue"
+  })
+  expect_snapshot(error = TRUE, {
+    E(g) <- "blue"
+  })
+  expect_snapshot(error = TRUE, {
+    V(g)[1] <- "blue"
+  })
+  expect_snapshot(error = TRUE, {
+    E(g)[1] <- "blue"
+  })
+  expect_snapshot(error = TRUE, {
+    V(g)[[1]] <- "blue"
+  })
+  expect_snapshot(error = TRUE, {
+    E(g)[[1]] <- "blue"
+  })
+})
+
+test_that("querying or setting attributes errors when the graph is unknown", {
+  g <- make_ring(5)
+  V(g)$color <- "red"
+  E(g)$weight <- 1:5
+
+  vs <- V(g)
+  attr(vs, "env") <- NULL
+  es <- E(g)
+  attr(es, "env") <- NULL
+
+  expect_snapshot(error = TRUE, vs$color)
+  expect_snapshot(error = TRUE, {
+    vs$color <- "blue"
+  })
+  expect_snapshot(error = TRUE, es$weight)
+  expect_snapshot(error = TRUE, {
+    es$weight <- 0
+  })
+})
+
+test_that("`[<-.igraph.vs` reports an internal error when the graph is unknown", {
+  # Defensive branch flagged in PR #2006 review as possibly disappearing
+  # once attribute handling is reworked -- kept here as cheap insurance,
+  # not exhaustive coverage.
+  g <- make_ring(5)
+  vs <- V(g)
+  attr(vs, "env") <- NULL
+  payload <- structure(1, name = "color", value = "blue")
+
+  expect_snapshot_igraph_error({
+    `[<-.igraph.vs`(vs, 1, value = payload)
+  })
+})
+
+test_that("`$<-` on vertex and edge sequences keeps the `name`/`value` protocol", {
+  # Packages such as bitriad define their own `V<-`-like replacement functions
+  # that read these attributes, so they are part of the interface.
+  g <- make_ring(5)
+
+  vs <- V(g)[1:2]
+  vs$color <- "red"
+  expect_identical(attr(vs, "name"), "color")
+  expect_identical(attr(vs, "value"), "red")
+
+  es <- E(g)[1:2]
+  es$weight <- 2
+  expect_identical(attr(es, "name"), "weight")
+  expect_identical(attr(es, "value"), 2)
+})
+
+test_that("custom replacement functions following the `V<-` protocol work", {
+  # Modeled on `bitriad::\`V1<-\``.
+  `V1<-` <- function(x, value) {
+    if (
+      !"name" %in% names(attributes(value)) ||
+        !"value" %in% names(attributes(value))
+    ) {
+      stop("invalid indexing")
+    }
+    set_vertex_attr(
+      x,
+      attr(value, "name"),
+      vertices = value,
+      value = attr(value, "value")
+    )
+  }
+  V1 <- function(graph) V(graph)
+
+  g <- make_ring(5)
+  V1(g)$label <- 1:5
+  expect_identical(V(g)$label, 1:5)
+  V1(g)[2]$label <- 10L
+  expect_identical(V(g)$label, c(1L, 10L, 3L, 4L, 5L))
+})
+
+test_that("attributes called `name` and `value` can be set through `V()` and `E()`", {
+  g <- make_ring(3)
+  V(g)$value <- 1:3
+  V(g)$name <- c("a", "b", "c")
+  V(g)[2]$value <- 9L
+  E(g)$name <- c("x", "y", "z")
+  E(g)$value <- 4:6
+  expect_identical(V(g)$name, c("a", "b", "c"))
+  expect_identical(V(g)$value, c(1L, 9L, 3L))
+  expect_identical(E(g)$name, c("x", "y", "z"))
+  expect_identical(E(g)$value, 4:6)
+})
+
+test_that("vertex sequence lists keep non-character vertex names", {
+  g <- make_ring(4)
+  V(g)$name <- c(11, 12, 13, 14)
+  expect_equal(names(ego(g, order = 1, nodes = 1)[[1]]), c("11", "12", "14"))
+  expect_equal(
+    names(max_cliques(g)[[1]]),
+    names(V(g))[as.integer(max_cliques(g)[[1]])]
+  )
+
+  V(g)$name <- factor(c("a", "b", "c", "d"))
+  expect_equal(names(ego(g, order = 1, nodes = 1)[[1]]), c("a", "b", "d"))
 })

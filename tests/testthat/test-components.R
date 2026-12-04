@@ -64,6 +64,7 @@ test_that("decompose works for many components and attributes", {
 test_that("decompose keeps attributes", {
   g <- make_ring(10) + make_ring(5)
   V(g)$name <- letters[1:(10 + 5)]
+  # jarl-ignore apply_paste: as_edgelist() returns a matrix, not a data frame
   E(g)$name <- apply(as_edgelist(g), 1, paste, collapse = "-")
   g_decompose <- decompose(g)
   g_decompose <- g_decompose[order(sapply(g_decompose, vcount))]
@@ -72,7 +73,9 @@ test_that("decompose keeps attributes", {
   expect_equal(sapply(g_decompose, vcount), c(5, 10))
   expect_equal(V(g_decompose[[1]])$name, letters[1:5 + 10])
   expect_equal(V(g_decompose[[2]])$name, letters[1:10])
+  # jarl-ignore apply_paste: as_edgelist() returns a matrix, not a data frame
   e1 <- apply(as_edgelist(g_decompose[[1]]), 1, paste, collapse = "-")
+  # jarl-ignore apply_paste: as_edgelist() returns a matrix, not a data frame
   e2 <- apply(as_edgelist(g_decompose[[2]]), 1, paste, collapse = "-")
   expect_equal(E(g_decompose[[1]])$name, e1)
   expect_equal(E(g_decompose[[2]])$name, e2)
@@ -89,6 +92,24 @@ test_that("component_distribution() finds correct distribution", {
   ref <- c(0.00, 0.25, 0.50, 0.25)
 
   expect_equal(component_distribution(g), ref)
+})
+
+test_that("component_distribution(mul_size = TRUE) weights by component size", {
+  g <- graph_from_literal(
+    A,
+    B - C,
+    D - E - F,
+    G - H
+  )
+
+  # Share of the 8 vertices that sit in components of size 0, 1, 2, 3.
+  ref <- c(0, 1, 4, 3) / 8
+
+  expect_equal(component_distribution(g, mul_size = TRUE), ref)
+  expect_equal(
+    component_distribution(g, cumulative = TRUE, mul_size = TRUE),
+    rev(cumsum(rev(ref)))
+  )
 })
 
 test_that("largest component is actually the largest", {
@@ -246,12 +267,12 @@ test_that("decompose() tail arguments and legacy positional recovery", {
   g <- add_vertices(make_graph(c(1, 2, 2, 1, 3, 4), directed = TRUE), 1)
 
   # Only the mutual pair is a strong component with at least 2 vertices.
-  res <- decompose(g, mode = "strong", max.comps = 2, min.vertices = 2)
+  res <- decompose(g, mode = "strong", max_comps = 2, min_vertices = 2)
   expect_length(res, 1)
   expect_equal(vcount(res[[1]]), 2)
 
   # max.comps caps the 3 weak components at 2.
-  expect_length(decompose(g, max.comps = 2), 2)
+  expect_length(decompose(g, max_comps = 2), 2)
 
   lifecycle::expect_deprecated(res2 <- decompose(g, "strong"))
   ref <- decompose(g, mode = "strong")
@@ -266,4 +287,17 @@ test_that("largest_component() legacy positional recovery", {
 
   lifecycle::expect_deprecated(res <- largest_component(g, "strong"))
   expect_identical_graphs(res, largest_component(g, mode = "strong"))
+})
+
+test_that("component and decompose renames recover the legacy dotted names", {
+  g <- make_ring(5) %du% make_ring(3)
+  expect_legacy_arg(
+    component_distribution,
+    list(g),
+    "mul.size",
+    "mul_size",
+    FALSE
+  )
+  expect_legacy_arg(decompose, list(g), "max.comps", "max_comps", 1)
+  expect_legacy_arg(decompose, list(g), "min.vertices", "min_vertices", 4)
 })

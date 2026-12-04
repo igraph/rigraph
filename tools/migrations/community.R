@@ -1,5 +1,5 @@
 # Argument-signature migrations: community
-# Schema: see tools/migrations.R. Regenerate with:
+# Schema: see tools/migrations/README.md. Regenerate with:
 #   Rscript tools/generate-migrations.R
 
 migrations <- list(
@@ -8,7 +8,7 @@ migrations <- list(
       graph,
       weights,
       directed,
-      edge.betweenness,
+      edge.betweenness = edge_betweenness,
       merges,
       bridges,
       modularity,
@@ -19,7 +19,7 @@ migrations <- list(
       ...,
       weights = NULL,
       directed = TRUE,
-      edge.betweenness = TRUE,
+      edge_betweenness = TRUE,
       merges = TRUE,
       bridges = TRUE,
       modularity = TRUE,
@@ -42,14 +42,46 @@ migrations <- list(
   ),
 
   cluster_infomap = list(
-    old = function(graph, e.weights, v.weights, nb.trials, modularity) {},
+    old = function(
+      graph,
+      e.weights = weights,
+      v.weights = vertex_weights,
+      nb.trials = n_trials,
+      modularity
+    ) {},
     new = function(
       graph,
       ...,
-      e.weights = NULL,
-      v.weights = NULL,
-      nb.trials = 10,
+      weights = NULL,
+      vertex_weights = NULL,
+      n_trials = 10,
       modularity = TRUE
+    ) {},
+    when = "3.0.0"
+  ),
+
+  cluster_leiden = list(
+    old = function(
+      graph,
+      objective_function,
+      weights,
+      resolution_parameter,
+      beta,
+      initial_membership,
+      n_iterations = n_iter,
+      vertex_weights
+    ) {},
+    new = function(
+      graph,
+      objective_function = c("CPM", "modularity"),
+      ...,
+      weights = NULL,
+      resolution = 1,
+      resolution_parameter = deprecated(),
+      beta = 0.01,
+      initial_membership = NULL,
+      n_iter = 2,
+      vertex_weights = NULL
     ) {},
     when = "3.0.0"
   ),
@@ -82,13 +114,13 @@ migrations <- list(
       vertex,
       spins,
       parupdate,
-      start.temp,
-      stop.temp,
-      cool.fact,
-      update.rule,
+      start.temp = start_temp,
+      stop.temp = stop_temp,
+      cool.fact = cool_fact,
+      update.rule = update_rule,
       gamma,
-      implementation,
-      gamma.minus
+      implementation = algorithm,
+      gamma.minus = gamma_minus
     ) {},
     new = function(
       graph,
@@ -97,13 +129,13 @@ migrations <- list(
       vertex = NULL,
       spins = 25,
       parupdate = FALSE,
-      start.temp = 1,
-      stop.temp = 0.01,
-      cool.fact = 0.99,
-      update.rule = c("config", "random", "simple"),
+      start_temp = 1,
+      stop_temp = 0.01,
+      cool_fact = 0.99,
+      update_rule = c("config", "random", "simple"),
       gamma = 1.0,
-      implementation = c("orig", "neg"),
-      gamma.minus = 1.0
+      algorithm = c("orig", "neg"),
+      gamma_minus = 1.0
     ) {},
     when = "3.0.0"
   ),

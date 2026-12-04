@@ -4,7 +4,7 @@
 \alias{motifs}
 \title{Graph motifs}
 \usage{
-motifs(graph, size = 3, ..., cut.prob = NULL, callback = NULL)
+motifs(graph, size = 3, ..., cut_prob = NULL, callback = NULL)
 }
 \arguments{
 \item{graph}{Graph object, the input graph.}
@@ -14,7 +14,7 @@ directed graphs and sizes 3 to 6 in undirected graphs.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{cut.prob}{Numeric vector giving the probabilities that the search
+\item{cut_prob}{Numeric vector giving the probabilities that the search
 graph is cut at a certain level. Its length should be the same as the size
 of the motif (the \code{size} argument).
 If \code{NULL}, the default, no cuts are made.}
@@ -51,7 +51,7 @@ the motifs is defined by their isomorphism class, see
 \code{\link[=isomorphism_class]{isomorphism_class()}}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_callback}{\code{motifs_randesu_callback_closure()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu}{\code{motifs_randesu()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_callback}{\code{motifs_randesu_callback()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu}{\code{motifs_randesu()}}
 }
 
 \examples{

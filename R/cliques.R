@@ -358,7 +358,7 @@ max_cliques <- function(
     res <- lapply(res, function(x) x + 1)
 
     if (igraph_opt("return.vs.es")) {
-      res <- lapply(res, unsafe_create_vs, graph = graph, verts = V(graph))
+      res <- create_vs_list(graph, res)
     }
 
     res
@@ -381,7 +381,6 @@ max_cliques <- function(
 }
 
 #' @rdname cliques
-#' @inheritParams rlang::args_dots_empty
 #' @export
 count_max_cliques <- function(
   graph,
@@ -401,23 +400,28 @@ count_max_cliques <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn count_max_cliques}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn count_max_cliques}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(subset)) base::list(subset = subset)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(subset)) "subset"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(subset)) base::c(subset = "subset")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn count_max_cliques} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(subset)) "subset"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("subset")[base::pmatch(.arg_tags, base::c("subset"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `count_max_cliques()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  count_max_cliques(", base::paste(base::c("graph", "min", "max", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  count_max_cliques(", base::paste(base::c("graph", "min", "max", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    count_max_cliques(", base::paste(base::c("graph", "min", "max", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -475,12 +479,12 @@ clique_num <- function(graph) {
 #'
 #' @param graph The input graph, directed graphs will be considered as
 #'   undirected ones, multiple edges and loops are ignored.
-#' @param min.weight Numeric constant, lower limit on the weight of the cliques to find.
+#' @param min_weight Numeric constant, lower limit on the weight of the cliques to find.
 #'   `NULL` means no limit, i.e. it is the same as 0.
-#' @param max.weight Numeric constant, upper limit on the weight of the cliques to find.
+#' @param max_weight Numeric constant, upper limit on the weight of the cliques to find.
 #'   `NULL` means no limit.
 #' @inheritParams rlang::args_dots_empty
-#' @param vertex.weights Vertex weight vector. If the graph has a `weight`
+#' @param vertex_weights Vertex weight vector. If the graph has a `weight`
 #'   vertex attribute, then this is used by default. If the graph does not have a
 #'   `weight` vertex attribute and this argument is `NULL`, then every
 #'   vertex is assumed to have a weight of 1. Note that the current implementation
@@ -510,9 +514,9 @@ clique_num <- function(graph) {
 weighted_cliques <- function(
   graph,
   ...,
-  vertex.weights = NULL,
-  min.weight = 0,
-  max.weight = 0,
+  vertex_weights = NULL,
+  min_weight = 0,
+  max_weight = 0,
   maximal = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: weighted_cliques, do not edit, see tools/generate-migrations.R
@@ -528,29 +532,37 @@ weighted_cliques <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn weighted_cliques}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn weighted_cliques}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.weights)) base::list(vertex.weights = vertex.weights),
-        if (!base::missing(min.weight)) base::list(min.weight = min.weight),
-        if (!base::missing(max.weight)) base::list(max.weight = max.weight),
-        if (!base::missing(maximal)) base::list(maximal = maximal)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.weights)) base::c(vertex_weights = "vertex.weights"),
+        if (!base::missing(min.weight)) base::c(min_weight = "min.weight"),
+        if (!base::missing(max.weight)) base::c(max_weight = "max.weight"),
+        if (!base::missing(maximal)) base::c(maximal = "maximal")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(maximal)) "maximal"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.weights)) "vertex.weights",
-        if (!base::missing(min.weight)) "min.weight",
-        if (!base::missing(max.weight)) "max.weight",
-        if (!base::missing(maximal)) "maximal"
+        if (!base::missing(vertex_weights)) "vertex_weights",
+        if (!base::missing(min_weight)) "min_weight",
+        if (!base::missing(max_weight)) "max_weight"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn weighted_cliques} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.weights", "min.weight", "max.weight", "maximal")[base::pmatch(.arg_tags, base::c("vertex.weights", "min.weight", "max.weight", "maximal"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `weighted_cliques()` with positional or abbreviated arguments"),
+        what = base::I("Calling `weighted_cliques()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  weighted_cliques(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  weighted_cliques(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    weighted_cliques(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -560,19 +572,18 @@ weighted_cliques <- function(
 
   weighted_cliques_impl(
     graph = graph,
-    vertex_weights = vertex.weights,
-    min_weight = min.weight,
-    max_weight = max.weight,
+    vertex_weights = vertex_weights,
+    min_weight = min_weight,
+    max_weight = max_weight,
     maximal = maximal
   )
 }
-#' @inheritParams rlang::args_dots_empty
 #' @export
 #' @rdname cliques
 largest_weighted_cliques <- function(
   graph,
   ...,
-  vertex.weights = NULL
+  vertex_weights = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: largest_weighted_cliques, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -585,23 +596,29 @@ largest_weighted_cliques <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn largest_weighted_cliques}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn largest_weighted_cliques}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.weights)) base::list(vertex.weights = vertex.weights)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.weights)) base::c(vertex_weights = "vertex.weights")
+      ))
     }
     .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_recovered <- .arg_handle$recovered
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.weights)) "vertex.weights"
+        if (!base::missing(vertex_weights)) "vertex_weights"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn largest_weighted_cliques} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.weights")[base::pmatch(.arg_tags, base::c("vertex.weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `largest_weighted_cliques()` with positional or abbreviated arguments"),
+        what = base::I("Calling `largest_weighted_cliques()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  largest_weighted_cliques(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  largest_weighted_cliques(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    largest_weighted_cliques(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -611,16 +628,15 @@ largest_weighted_cliques <- function(
 
   largest_weighted_cliques_impl(
     graph = graph,
-    vertex_weights = vertex.weights
+    vertex_weights = vertex_weights
   )
 }
-#' @inheritParams rlang::args_dots_empty
 #' @export
 #' @rdname cliques
 weighted_clique_num <- function(
   graph,
   ...,
-  vertex.weights = NULL
+  vertex_weights = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: weighted_clique_num, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -633,23 +649,29 @@ weighted_clique_num <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn weighted_clique_num}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn weighted_clique_num}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.weights)) base::list(vertex.weights = vertex.weights)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.weights)) base::c(vertex_weights = "vertex.weights")
+      ))
     }
     .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_recovered <- .arg_handle$recovered
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.weights)) "vertex.weights"
+        if (!base::missing(vertex_weights)) "vertex_weights"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn weighted_clique_num} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.weights")[base::pmatch(.arg_tags, base::c("vertex.weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `weighted_clique_num()` with positional or abbreviated arguments"),
+        what = base::I("Calling `weighted_clique_num()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  weighted_clique_num(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  weighted_clique_num(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    weighted_clique_num(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -659,7 +681,7 @@ weighted_clique_num <- function(
 
   weighted_clique_number_impl(
     graph = graph,
-    vertex_weights = vertex.weights
+    vertex_weights = vertex_weights
   )
 }
 
@@ -749,7 +771,7 @@ ivs <- function(graph, min = NULL, max = NULL) {
   res <- lapply(res, `+`, 1)
 
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_vs, graph = graph, verts = V(graph))
+    res <- create_vs_list(graph, res)
   }
 
   res
@@ -799,7 +821,6 @@ ivs_size <- function(graph) {
 independence_number <- ivs_size
 
 #' @rdname cliques
-#' @inheritParams rlang::args_dots_empty
 #' @export
 clique_size_counts <- function(
   graph,
@@ -821,27 +842,32 @@ clique_size_counts <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn clique_size_counts}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn clique_size_counts}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(min)) base::list(min = min),
-        if (!base::missing(max)) base::list(max = max),
-        if (!base::missing(maximal)) base::list(maximal = maximal)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(min)) "min",
-        if (!base::missing(max)) "max",
-        if (!base::missing(maximal)) "maximal"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(min)) base::c(min = "min"),
+        if (!base::missing(max)) base::c(max = "max"),
+        if (!base::missing(maximal)) base::c(maximal = "maximal")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn clique_size_counts} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(min)) "min",
+      if (!base::missing(max)) "max",
+      if (!base::missing(maximal)) "maximal"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("min", "max", "maximal")[base::pmatch(.arg_tags, base::c("min", "max", "maximal"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `clique_size_counts()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  clique_size_counts(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  clique_size_counts(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    clique_size_counts(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -898,7 +924,6 @@ is_complete <- function(graph) {
 #'
 #' @param graph The input graph.
 #' @param candidate The vertex set to test for being a clique.
-#' @inheritParams rlang::args_dots_empty
 #' @param directed Whether to consider edge directions.
 #' @return `is_clique()` returns `TRUE` if the candidate vertex set forms
 #'   a clique.
@@ -921,23 +946,28 @@ is_clique <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn is_clique}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn is_clique}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn is_clique} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `is_clique()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  is_clique(", base::paste(base::c("graph", "candidate", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  is_clique(", base::paste(base::c("graph", "candidate", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    is_clique(", base::paste(base::c("graph", "candidate", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

@@ -2,7 +2,6 @@
 % Please edit documentation in R/layout.R
 \name{layout_as_bipartite}
 \alias{layout_as_bipartite}
-\alias{as_bipartite}
 \title{Simple two-row layout for bipartite graphs}
 \usage{
 layout_as_bipartite(
@@ -11,10 +10,8 @@ layout_as_bipartite(
   ...,
   hgap = 1,
   vgap = 1,
-  maxiter = 100
+  max_iter = 100
 )
-
-as_bipartite(...)
 }
 \arguments{
 \item{graph}{The bipartite input graph. It should have a logical
@@ -25,14 +22,14 @@ given.}
 \code{NULL} (the default), then the \sQuote{\code{type}} vertex attribute is
 used.}
 
-\item{...}{Arguments to pass to \code{layout_as_bipartite()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{hgap}{Real scalar, the minimum horizontal gap between vertices in the
 same layer.}
 
 \item{vgap}{Real scalar, the distance between the two layers.}
 
-\item{maxiter}{Integer scalar, the maximum number of iterations in the
+\item{max_iter}{Integer scalar, the maximum number of iterations in the
 crossing minimization stage. 100 is a reasonable default; if you feel that
 you have too many edge crossings, increase this.}
 }
@@ -69,7 +66,8 @@ g \%>\%
   plot()
 }
 \seealso{
-\code{\link[=layout_with_sugiyama]{layout_with_sugiyama()}}
+\code{\link[=layout_with_sugiyama]{layout_with_sugiyama()}}. See \code{\link[=as_bipartite]{as_bipartite()}} to build a lazy
+layout specification for \code{\link[=add_layout_]{add_layout_()}}.
 
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},

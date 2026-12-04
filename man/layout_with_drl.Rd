@@ -8,31 +8,28 @@
 \alias{igraph.drl.default}
 \alias{igraph.drl.final}
 \alias{igraph.drl.refine}
-\alias{with_drl}
 \title{The DrL graph layout generator}
 \usage{
 layout_with_drl(
   graph,
   ...,
-  use.seed = FALSE,
+  use_seed = FALSE,
   seed = NULL,
   options = NULL,
   weights = NULL,
   dim = c(2, 3)
 )
-
-with_drl(...)
 }
 \arguments{
 \item{graph}{The input graph, in can be directed or undirected.}
 
-\item{...}{Passed to \code{layout_with_drl()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
-\item{use.seed}{Logical, whether to use the coordinates given in the
+\item{use_seed}{Logical, whether to use the coordinates given in the
 \code{seed} argument as a starting point.}
 
 \item{seed}{A matrix with two columns, the starting coordinates for the
-vertices is \code{use.seed} is \code{TRUE}. It is ignored otherwise. The default
+vertices is \code{use_seed} is \code{TRUE}. It is ignored otherwise. The default
 \code{NULL} draws uniformly random starting coordinates.}
 
 \item{options}{Options for the layout generator, a named list. See details
@@ -147,7 +144,7 @@ There are five pre-defined parameter settings as well, these are called
 \code{drl_defaults$final}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{
@@ -163,7 +160,8 @@ Klavans, R., Boyack, K.W., DrL: Distributed Recursive (Graph) Layout. SAND
 Reports, 2008. 2936: p. 1-10.
 }
 \seealso{
-\code{\link[=layout]{layout()}} for other layout generators.
+\code{\link[=layout]{layout()}} for other layout generators. See \code{\link[=with_drl]{with_drl()}} to
+build a lazy layout specification for \code{\link[=add_layout_]{add_layout_()}}.
 }
 \author{
 Shawn Martin (\url{https://www.cs.otago.ac.nz/homepages/smartin/})

@@ -14,7 +14,7 @@ cluster_leiden(
   resolution_parameter = deprecated(),
   beta = 0.01,
   initial_membership = NULL,
-  n_iterations = 2,
+  n_iter = 2,
   vertex_weights = NULL
 )
 }
@@ -38,7 +38,8 @@ edge weight means a stronger connection for this function.}
 resolutions lead to more smaller communities, while lower resolutions lead
 to fewer larger communities.}
 
-\item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} Use \code{resolution} instead.}
+\item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use
+\code{resolution} instead.}
 
 \item{beta}{Parameter affecting the randomness in the Leiden algorithm.
 This affects only the refinement step of the algorithm.}
@@ -47,7 +48,7 @@ This affects only the refinement step of the algorithm.}
 will try to improve this provided membership. If no argument is
 provided, the aglorithm simply starts from the singleton partition.}
 
-\item{n_iterations}{the number of iterations to iterate the Leiden
+\item{n_iter}{the number of iterations to iterate the Leiden
 algorithm. Each iteration may improve the partition further.}
 
 \item{vertex_weights}{the vertex weights used in the Leiden algorithm.
@@ -106,7 +107,7 @@ specify any \code{vertex_weights}, the correct vertex weights and scaling of
 \code{objective_function} argument.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_leiden}{\code{community_leiden()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_strength}{\code{strength()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_leiden}{\code{community_leiden()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_strength}{\code{strength()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

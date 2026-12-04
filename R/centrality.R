@@ -26,6 +26,10 @@ subgraph.centrality <- function(graph, diag = FALSE) {
 #' `page.rank()` was renamed to [page_rank()] to create a more
 #' consistent API.
 #' @inheritParams page_rank
+#' @param algo `r lifecycle::badge("deprecated")` Use `algorithm` in
+#'   [page_rank()] instead.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` in
+#'   [page_rank()] instead.
 #' @keywords internal
 #' @export
 page.rank <- function(
@@ -42,8 +46,8 @@ page.rank <- function(
   lifecycle::deprecate_warn("2.0.0", "page.rank()", "page_rank()")
   page_rank(
     graph = graph,
-    algo = algo,
-    vids = vids,
+    algorithm = algo,
+    vertices = vids,
     directed = directed,
     damping = damping,
     personalized = personalized,
@@ -111,7 +115,7 @@ graph.strength <- function(
   lifecycle::deprecate_warn("2.0.0", "graph.strength()", "strength()")
   strength(
     graph = graph,
-    vids = vids,
+    vertices = vids,
     mode = mode,
     loops = loops,
     weights = weights
@@ -159,12 +163,14 @@ graph.eigen <- function(
 #' `graph.diversity()` was renamed to [diversity()] to create a more
 #' consistent API.
 #' @inheritParams diversity
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` in
+#'   [diversity()] instead.
 #' @keywords internal
 #' @export
 graph.diversity <- function(graph, weights = NULL, vids = V(graph)) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "graph.diversity()", "diversity()")
-  diversity(graph = graph, weights = weights, vids = vids)
+  diversity(graph = graph, weights = weights, vertices = vids)
 } # nocov end
 
 #' Find Eigenvector Centrality Scores of Network Positions
@@ -231,6 +237,8 @@ edge.betweenness <- function(
 #' `bonpow()` was renamed to [power_centrality()] to create a more
 #' consistent API.
 #' @inheritParams power_centrality
+#' @param rescale `r lifecycle::badge("deprecated")` Use `normalized` in
+#'   [power_centrality()] instead.
 #' @keywords internal
 #' @export
 bonpow <- function(
@@ -246,10 +254,10 @@ bonpow <- function(
   lifecycle::deprecate_warn("2.0.0", "bonpow()", "power_centrality()")
   power_centrality(
     graph = graph,
-    nodes = nodes,
+    vertices = nodes,
     loops = loops,
     exponent = exponent,
-    rescale = rescale,
+    normalized = rescale,
     tol = tol,
     sparse = sparse
   )
@@ -279,7 +287,7 @@ alpha.centrality <- function(
   lifecycle::deprecate_warn("2.0.0", "alpha.centrality()", "alpha_centrality()")
   alpha_centrality(
     graph = graph,
-    nodes = nodes,
+    vertices = nodes,
     alpha = alpha,
     loops = loops,
     exo = exo,
@@ -336,7 +344,7 @@ estimate_betweenness <- function(
 
   betweenness(
     graph,
-    v = vids,
+    vertices = vids,
     directed = directed,
     cutoff = cutoff,
     weights = weights
@@ -381,8 +389,9 @@ betweenness.estimate <- estimate_betweenness
 #' @aliases betweenness.estimate
 #' @aliases edge.betweenness.estimate
 #' @param graph The graph to analyze.
-#' @param v The vertices for which the vertex betweenness will be calculated.
-#'   The default `NULL` selects all vertices.
+#' @param vertices The vertices for which the vertex betweenness will be
+#'   calculated. The default `NULL` selects all vertices.
+#' @param v `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param directed Logical, whether directed paths should be considered while
 #'   determining the shortest paths.
@@ -404,9 +413,9 @@ betweenness.estimate <- estimate_betweenness
 #' @param cutoff The maximum shortest path length to consider when calculating
 #'   betweenness. If negative, then there is no such limit.
 #' @return A numeric vector with the betweenness score for each vertex in
-#'   `v` for `betweenness()`.
+#'   `vertices` for `betweenness()`.
 #'
-#'   A numeric vector with the edge betweenness score for each edge in `e`
+#'   A numeric vector with the edge betweenness score for each edge in `edges`
 #'   for `edge_betweenness()`.
 #'
 #' @note `edge_betweenness()` might give false values for graphs with
@@ -431,16 +440,59 @@ betweenness.estimate <- estimate_betweenness
 #'
 betweenness <- function(
   graph,
-  v = NULL,
+  vertices = NULL,
   ...,
   directed = TRUE,
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  v = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: betweenness, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(v)) {
+    # Pre-3.0.0 signature: betweenness(graph, v, directed, weights, normalized, cutoff)
+    .legacy_signature <- function(graph, v, directed, weights, normalized, cutoff, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(v)) base::c(vertices = "v"),
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn betweenness}.")
+    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn betweenness} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(v)) lifecycle::deprecate_soft("3.0.0", "betweenness(v = )", "betweenness(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "weights", "normalized", "cutoff"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `betweenness()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  betweenness(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    betweenness(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: betweenness(graph, v, directed, weights, normalized, cutoff)
     .old_signature <- function(directed, weights, normalized, cutoff, ...) {
       if (...length() > 0L) {
@@ -449,43 +501,48 @@ betweenness <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn betweenness}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn betweenness}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed),
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(normalized)) base::list(normalized = normalized),
-        if (!base::missing(cutoff)) base::list(cutoff = cutoff)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed",
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(normalized)) "normalized",
-        if (!base::missing(cutoff)) "cutoff"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn betweenness} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(normalized)) "normalized",
+      if (!base::missing(cutoff)) "cutoff"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "weights", "normalized", "cutoff")[base::pmatch(.arg_tags, base::c("directed", "weights", "normalized", "cutoff"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `betweenness()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  betweenness(", base::paste(base::c("graph", "v", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    betweenness(", base::paste(base::c("graph", "v", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  betweenness(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    betweenness(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(v)) {
-    v <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
   res <- betweenness_cutoff_impl(
     graph = graph,
-    vids = v,
+    vids = vertices,
     directed = directed,
     weights = weights,
     cutoff = cutoff
@@ -502,21 +559,64 @@ betweenness <- function(
 }
 
 #' @rdname betweenness
-#' @param e The edges for which the edge betweenness will be calculated.
+#' @param edges The edges for which the edge betweenness will be calculated.
 #'   The default `NULL` selects all edges.
+#' @param e `r lifecycle::badge("deprecated")` Use `edges` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @export
 edge_betweenness <- function(
   graph,
-  e = NULL,
+  edges = NULL,
   ...,
   directed = TRUE,
   weights = NULL,
-  cutoff = -1
+  cutoff = -1,
+  e = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_betweenness, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(e)) {
+    # Pre-3.0.0 signature: edge_betweenness(graph, e, directed, weights, cutoff)
+    .legacy_signature <- function(graph, e, directed, weights, cutoff, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(e)) base::c(edges = "e"),
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_betweenness}.")
+    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "cutoff", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "cutoff", "e"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn edge_betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn edge_betweenness} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(e)) lifecycle::deprecate_soft("3.0.0", "edge_betweenness(e = )", "edge_betweenness(edges = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "weights", "cutoff"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `edge_betweenness()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  edge_betweenness(", base::paste(base::c("graph", "edges", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    edge_betweenness(", base::paste(base::c("graph", "edges", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: edge_betweenness(graph, e, directed, weights, cutoff)
     .old_signature <- function(directed, weights, cutoff, ...) {
       if (...length() > 0L) {
@@ -525,46 +625,51 @@ edge_betweenness <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn edge_betweenness}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn edge_betweenness}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed),
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(cutoff)) base::list(cutoff = cutoff)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed",
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(cutoff)) "cutoff"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn edge_betweenness} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(cutoff)) "cutoff"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "weights", "cutoff")[base::pmatch(.arg_tags, base::c("directed", "weights", "cutoff"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `edge_betweenness()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  edge_betweenness(", base::paste(base::c("graph", "e", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    edge_betweenness(", base::paste(base::c("graph", "e", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  edge_betweenness(", base::paste(base::c("graph", "edges", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    edge_betweenness(", base::paste(base::c("graph", "edges", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(e)) {
-    e <- E(graph)
+  if (is.null(edges)) {
+    edges <- E(graph)
   }
 
-  e <- as_igraph_es(graph, e)
+  edges <- as_igraph_es(graph, edges)
   res <- edge_betweenness_cutoff_impl(
     graph = graph,
     directed = directed,
     weights = weights,
     cutoff = cutoff
   )
-  res[as.numeric(e)]
+  res[as.numeric(edges)]
 }
 
 #' Deprecated version of `edge_betweenness()`
@@ -628,8 +733,9 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #'
 #' @aliases closeness.estimate
 #' @param graph The graph to analyze.
-#' @param vids The vertices for which closeness will be calculated.
+#' @param vertices The vertices for which closeness will be calculated.
 #'   The default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param mode Character string, defined the types of the paths used for
 #'   measuring the distance in directed graphs. \dQuote{in} measures the paths
@@ -647,7 +753,7 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #' @param cutoff The maximum path length to consider when calculating the
 #'   closeness. If zero or negative then there is no such limit.
 #' @return Numeric vector with the closeness values of all the vertices in
-#'   `v`.
+#'   `vertices`.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @references Freeman, L.C. (1979). Centrality in Social Networks I:
 #' Conceptual Clarification. *Social Networks*, 1, 215-239.
@@ -665,16 +771,61 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #'
 closeness <- function(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("out", "in", "all", "total"),
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  vids = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: closeness, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(vids)) {
+    # Pre-3.0.0 signature: closeness(graph, vids, mode, weights, normalized, cutoff)
+    .legacy_signature <- function(graph, vids, mode, weights, normalized, cutoff, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(vids)) base::c(vertices = "vids"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn closeness}.")
+    .arg_explicit <- base::c("graph", "vertices", "mode", "weights", "normalized", "cutoff", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "weights", "normalized", "cutoff", "vids"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn closeness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn closeness} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(vids)) lifecycle::deprecate_soft("3.0.0", "closeness(vids = )", "closeness(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "weights", "normalized", "cutoff"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `closeness()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  closeness(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    closeness(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("v"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn closeness}.", i = "Spell out the full argument name."))
     # Pre-3.0.0 signature: closeness(graph, vids, mode, weights, normalized, cutoff)
     .old_signature <- function(mode, weights, normalized, cutoff, ...) {
       if (...length() > 0L) {
@@ -683,43 +834,48 @@ closeness <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn closeness}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn closeness}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(normalized)) base::list(normalized = normalized),
-        if (!base::missing(cutoff)) base::list(cutoff = cutoff)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(normalized)) "normalized",
-        if (!base::missing(cutoff)) "cutoff"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn closeness} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(normalized)) "normalized",
+      if (!base::missing(cutoff)) "cutoff"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "weights", "normalized", "cutoff")[base::pmatch(.arg_tags, base::c("mode", "weights", "normalized", "cutoff"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `closeness()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  closeness(", base::paste(base::c("graph", "vids", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    closeness(", base::paste(base::c("graph", "vids", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  closeness(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    closeness(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(vids)) {
-    vids <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
   closeness_cutoff_impl(
     graph = graph,
-    vids = vids,
+    vids = vertices,
     mode = mode,
     weights = weights,
     normalized = normalized,
@@ -1218,23 +1374,28 @@ subgraph_centrality <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn subgraph_centrality}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn subgraph_centrality}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(diag)) base::list(diag = diag)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(diag)) "diag"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(diag)) base::c(diag = "diag")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn subgraph_centrality} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(diag)) "diag"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("diag")[base::pmatch(.arg_tags, base::c("diag"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `subgraph_centrality()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  subgraph_centrality(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  subgraph_centrality(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    subgraph_centrality(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1513,8 +1674,9 @@ eigen_centrality <- function(
 #'
 #'
 #' @param graph The input graph.
-#' @param vids The vertices for which the strength will be calculated.
+#' @param vertices The vertices for which the strength will be calculated.
 #'   The default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param mode Character string, \dQuote{out} for out-degree, \dQuote{in} for
 #'   in-degree or \dQuote{all} for the sum of the two. For undirected graphs this
@@ -1547,15 +1709,59 @@ eigen_centrality <- function(
 #' @export
 strength <- function(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
   loops = TRUE,
-  weights = NULL
+  weights = NULL,
+  vids = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: strength, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(vids)) {
+    # Pre-3.0.0 signature: strength(graph, vids, mode, loops, weights)
+    .legacy_signature <- function(graph, vids, mode, loops, weights, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(vids)) base::c(vertices = "vids"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(weights)) base::c(weights = "weights")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn strength}.")
+    .arg_explicit <- base::c("graph", "vertices", "mode", "loops", "weights", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "loops", "weights", "vids"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn strength}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn strength} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(vids)) lifecycle::deprecate_soft("3.0.0", "strength(vids = )", "strength(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "loops", "weights"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `strength()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  strength(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    strength(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("v"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn strength}.", i = "Spell out the full argument name."))
     # Pre-3.0.0 signature: strength(graph, vids, mode, loops, weights)
     .old_signature <- function(mode, loops, weights, ...) {
       if (...length() > 0L) {
@@ -1564,41 +1770,46 @@ strength <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn strength}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn strength}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(loops)) base::list(loops = loops),
-        if (!base::missing(weights)) base::list(weights = weights)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(loops)) "loops",
-        if (!base::missing(weights)) "weights"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(weights)) base::c(weights = "weights")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn strength} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(loops)) "loops",
+      if (!base::missing(weights)) "weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "loops", "weights")[base::pmatch(.arg_tags, base::c("mode", "loops", "weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `strength()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  strength(", base::paste(base::c("graph", "vids", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    strength(", base::paste(base::c("graph", "vids", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  strength(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    strength(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(vids)) {
-    vids <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
   strength_impl(
     graph = graph,
-    vids = vids,
+    vids = vertices,
     mode = mode,
     loops = loops,
     weights = weights
@@ -1628,7 +1839,7 @@ strength <- function(
 #' @param weights `NULL`, or the vector of edge weights to use for the
 #'   computation. If `NULL`, then the \sQuote{weight} attibute is used. Note
 #'   that this measure is not defined for unweighted graphs.
-#' @param vids The vertex IDs for which to calculate the measure.
+#' @param vertices The vertex IDs for which to calculate the measure.
 #'   The default `NULL` selects all vertices.
 #' @return A numeric vector, its length is the number of vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -1652,7 +1863,7 @@ diversity <- function(
   graph,
   ...,
   weights = NULL,
-  vids = NULL
+  vertices = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: diversity, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -1665,25 +1876,33 @@ diversity <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn diversity}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn diversity}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(vids)) base::list(vids = vids)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(vids)) base::c(vertices = "vids")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(vids)) "vids"
+        if (!base::missing(vertices)) "vertices"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn diversity} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "vids")[base::pmatch(.arg_tags, base::c("weights", "vids"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `diversity()` with positional or abbreviated arguments"),
+        what = base::I("Calling `diversity()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  diversity(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  diversity(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    diversity(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1691,14 +1910,14 @@ diversity <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(vids)) {
-    vids <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
   diversity_impl(
     graph = graph,
     weights = weights,
-    vids = vids
+    vids = vertices
   )
 }
 
@@ -1717,7 +1936,7 @@ diversity <- function(
 #' scores are the same as authority scores.
 #'
 #' @param graph The input graph.
-#' @param scale Logical, whether to scale the result to have a maximum
+#' @param normalized Logical, whether to scale the result to have a maximum
 #'   score of one. If no scaling is used then the result vector has unit length
 #'   in the Euclidean norm.
 #' @param weights Optional positive weight vector for calculating weighted
@@ -1727,6 +1946,7 @@ diversity <- function(
 #'   edges are effectively added up.
 #' @param options A named list, to override some ARPACK options. See
 #'   [arpack()] for details. The default `NULL` uses [arpack_defaults()].
+#' @param scale `r lifecycle::badge("deprecated")` Use `normalized` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @return A named list with members:
 #'   \describe{
@@ -1764,11 +1984,27 @@ diversity <- function(
 hits_scores <- function(
   graph,
   ...,
-  scale = TRUE,
+  normalized = TRUE,
   weights = NULL,
-  options = NULL
+  options = NULL,
+  scale = deprecated()
 ) {
   rlang::check_dots_empty()
+
+  if (lifecycle::is_present(scale)) {
+    if (!missing(normalized)) {
+      cli::cli_abort(c(
+        "Argument {.arg normalized} of {.fn hits_scores} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg scale}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "hits_scores(scale = )",
+      "hits_scores(normalized = )"
+    )
+    normalized <- scale
+  }
 
   if (is.null(options)) {
     options <- arpack_defaults()
@@ -1776,7 +2012,7 @@ hits_scores <- function(
 
   hub_and_authority_scores_impl(
     graph = graph,
-    scale = scale,
+    scale = normalized,
     weights = weights,
     options = options
   )
@@ -1808,7 +2044,7 @@ authority_score <- function(
 
   scores <- hits_scores(
     graph = graph,
-    scale = scale,
+    normalized = scale,
     weights = weights,
     options = options
   )
@@ -1853,7 +2089,7 @@ hub_score <- function(
 
   scores <- hits_scores(
     graph = graph,
-    scale = scale,
+    normalized = scale,
     weights = weights,
     options = options
   )
@@ -1884,7 +2120,7 @@ hub_score <- function(
 #'
 #' @param graph The graph object.
 #' @inheritParams rlang::args_dots_empty
-#' @param algo Character scalar, which implementation to use to carry out the
+#' @param algorithm Character scalar, which implementation to use to carry out the
 #'   calculation. The default is `"prpack"`, which uses the PRPACK library
 #'   (<https://github.com/dgleich/prpack>) to calculate PageRank scores
 #'   by solving a set of linear equations. This is a new implementation in igraph
@@ -1892,7 +2128,7 @@ hub_score <- function(
 #'   for all but small graphs.  `"arpack"` uses the ARPACK library, the
 #'   default implementation from igraph version 0.5 until version 0.7. It computes
 #'   PageRank scores by solving an eingevalue problem.
-#' @param vids The vertices of interest.
+#' @param vertices The vertices of interest.
 #'   The default `NULL` selects all vertices.
 #' @param directed Logical, if true directed paths will be considered for
 #'   directed graphs. It is ignored for undirected graphs.
@@ -1953,8 +2189,8 @@ hub_score <- function(
 page_rank <- function(
   graph,
   ...,
-  algo = c("prpack", "arpack"),
-  vids = NULL,
+  algorithm = c("prpack", "arpack"),
+  vertices = NULL,
   directed = TRUE,
   damping = 0.85,
   personalized = NULL,
@@ -1974,35 +2210,43 @@ page_rank <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn page_rank}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn page_rank}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(algo)) base::list(algo = algo),
-        if (!base::missing(vids)) base::list(vids = vids),
-        if (!base::missing(directed)) base::list(directed = directed),
-        if (!base::missing(damping)) base::list(damping = damping),
-        if (!base::missing(personalized)) base::list(personalized = personalized),
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(options)) base::list(options = options)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(algo)) base::c(algorithm = "algo"),
+        if (!base::missing(vids)) base::c(vertices = "vids"),
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(damping)) base::c(damping = "damping"),
+        if (!base::missing(personalized)) base::c(personalized = "personalized"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(options)) base::c(options = "options")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(damping)) "damping",
+      if (!base::missing(personalized)) "personalized",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(options)) "options"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(algo)) "algo",
-        if (!base::missing(vids)) "vids",
-        if (!base::missing(directed)) "directed",
-        if (!base::missing(damping)) "damping",
-        if (!base::missing(personalized)) "personalized",
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(options)) "options"
+        if (!base::missing(algorithm)) "algorithm",
+        if (!base::missing(vertices)) "vertices"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn page_rank} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("algo", "vids", "directed", "damping", "personalized", "weights", "options")[base::pmatch(.arg_tags, base::c("algo", "vids", "directed", "damping", "personalized", "weights", "options"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `page_rank()` with positional or abbreviated arguments"),
+        what = base::I("Calling `page_rank()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  page_rank(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  page_rank(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    page_rank(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2010,14 +2254,14 @@ page_rank <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(vids)) {
-    vids <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
   personalized_pagerank_impl(
     graph = graph,
-    algo = algo,
-    vids = vids,
+    algo = algorithm,
+    vids = vertices,
     directed = directed,
     damping = damping,
     personalized = personalized,
@@ -2037,8 +2281,9 @@ page_rank <- function(
 #' default), then the function calculates the exact harmonic centrality scores.
 #'
 #' @param graph The graph to analyze.
-#' @param vids The vertices for which harmonic centrality will be calculated.
-#'   The default `NULL` selects all vertices.
+#' @param vertices The vertices for which harmonic centrality will be
+#'   calculated. The default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param mode Character string, defining the types of the paths used for
 #'   measuring the distance in directed graphs. \dQuote{out} follows paths along
@@ -2057,7 +2302,7 @@ page_rank <- function(
 #'   harmonic centrality. There is no such limit when the cutoff is negative. Note that
 #'   zero cutoff means that only paths of at most length 0 are considered.
 #' @return Numeric vector with the harmonic centrality scores of all the vertices in
-#'   `v`.
+#'   `vertices`.
 #' @seealso [betweenness()], [closeness()]
 #' @references M. Marchiori and V. Latora, Harmony in the small-world,
 #' *Physica A* 285, pp. 539-546 (2000).
@@ -2075,16 +2320,61 @@ page_rank <- function(
 #'
 harmonic_centrality <- function(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("out", "in", "all", "total"),
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  vids = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: harmonic_centrality, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(vids)) {
+    # Pre-3.0.0 signature: harmonic_centrality(graph, vids, mode, weights, normalized, cutoff)
+    .legacy_signature <- function(graph, vids, mode, weights, normalized, cutoff, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(vids)) base::c(vertices = "vids"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn harmonic_centrality}.")
+    .arg_explicit <- base::c("graph", "vertices", "mode", "weights", "normalized", "cutoff", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "weights", "normalized", "cutoff", "vids"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn harmonic_centrality}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn harmonic_centrality} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(vids)) lifecycle::deprecate_soft("3.0.0", "harmonic_centrality(vids = )", "harmonic_centrality(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "weights", "normalized", "cutoff"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `harmonic_centrality()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  harmonic_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    harmonic_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("v"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn harmonic_centrality}.", i = "Spell out the full argument name."))
     # Pre-3.0.0 signature: harmonic_centrality(graph, vids, mode, weights, normalized, cutoff)
     .old_signature <- function(mode, weights, normalized, cutoff, ...) {
       if (...length() > 0L) {
@@ -2093,43 +2383,48 @@ harmonic_centrality <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn harmonic_centrality}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn harmonic_centrality}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(normalized)) base::list(normalized = normalized),
-        if (!base::missing(cutoff)) base::list(cutoff = cutoff)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(normalized)) "normalized",
-        if (!base::missing(cutoff)) "cutoff"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn harmonic_centrality} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(normalized)) "normalized",
+      if (!base::missing(cutoff)) "cutoff"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "weights", "normalized", "cutoff")[base::pmatch(.arg_tags, base::c("mode", "weights", "normalized", "cutoff"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `harmonic_centrality()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  harmonic_centrality(", base::paste(base::c("graph", "vids", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    harmonic_centrality(", base::paste(base::c("graph", "vids", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  harmonic_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    harmonic_centrality(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(vids)) {
-    vids <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
   harmonic_centrality_cutoff_impl(
     graph = graph,
-    vids = vids,
+    vids = vertices,
     mode = mode,
     weights = weights,
     normalized = normalized,
@@ -2178,7 +2473,7 @@ bonpow.sparse <- function(
 ) {
   ## remove loops if requested
   if (!loops) {
-    graph <- simplify(graph, remove.multiple = FALSE, remove.loops = TRUE)
+    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
   }
 
   vg <- vcount(graph)
@@ -2205,7 +2500,7 @@ bonpow.sparse <- function(
 #' Find Bonacich Power Centrality Scores of Network Positions
 #'
 #' `power_centrality()` takes a graph (`dat`) and returns the Boncich power
-#' centralities of positions (selected by `nodes`).  The decay rate for
+#' centralities of positions (selected by `vertices`).  The decay rate for
 #' power contributions is specified by `exponent` (1 by default).
 #'
 #' Bonacich's power centrality measure is defined by
@@ -2256,15 +2551,16 @@ bonpow.sparse <- function(
 #' is important to think about the edge direction and what it represents.
 #'
 #' @param graph the input graph.
-#' @param nodes vertex sequence indicating which vertices are to be included in
-#'   the calculation. The default `NULL` selects all vertices.
+#' @param vertices vertex sequence indicating which vertices are to be included
+#'   in the calculation. The default `NULL` selects all vertices.
+#' @param nodes `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param loops Logical indicating whether or not the diagonal should be
 #'   treated as valid data.  Set this true if and only if the data can contain
 #'   loops.  `loops` is `FALSE` by default.
 #' @param exponent exponent (decay rate) for the Bonacich power centrality
 #'   score; can be negative
-#' @param rescale if true, centrality scores are rescaled such that they sum to
+#' @param normalized if true, centrality scores are rescaled such that they sum to
 #'   1.
 #' @param tol tolerance for near-singularities during matrix inversion (see
 #'   [Matrix::solve()])
@@ -2319,18 +2615,65 @@ bonpow.sparse <- function(
 #'
 power_centrality <- function(
   graph,
-  nodes = NULL,
+  vertices = NULL,
   ...,
   loops = FALSE,
   exponent = 1,
-  rescale = FALSE,
+  normalized = FALSE,
   tol = 1e-7,
   sparse = TRUE,
-  weights = NULL
+  weights = NULL,
+  nodes = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: power_centrality, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(nodes)) {
+    # Pre-3.0.0 signature: power_centrality(graph, nodes, loops, exponent, rescale, tol, sparse, weights)
+    .legacy_signature <- function(graph, nodes, loops, exponent, rescale, tol, sparse, weights, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(nodes)) base::c(vertices = "nodes"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(exponent)) base::c(exponent = "exponent"),
+        if (!base::missing(rescale)) base::c(normalized = "rescale"),
+        if (!base::missing(tol)) base::c(tol = "tol"),
+        if (!base::missing(sparse)) base::c(sparse = "sparse"),
+        if (!base::missing(weights)) base::c(weights = "weights")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn power_centrality}.")
+    .arg_explicit <- base::c("graph", "vertices", "loops", "exponent", "normalized", "tol", "sparse", "weights", "nodes")[base::pmatch(.arg_extra, base::c("graph", "vertices", "loops", "exponent", "normalized", "tol", "sparse", "weights", "nodes"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn power_centrality}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn power_centrality} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(nodes)) lifecycle::deprecate_soft("3.0.0", "power_centrality(nodes = )", "power_centrality(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("loops", "exponent", "rescale", "tol", "sparse", "weights"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `power_centrality()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  power_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    power_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("n", "no"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn power_centrality}.")
     # Pre-3.0.0 signature: power_centrality(graph, nodes, loops, exponent, rescale, tol, sparse, weights)
     .old_signature <- function(loops, exponent, rescale, tol, sparse, weights, ...) {
       if (...length() > 0L) {
@@ -2339,69 +2682,77 @@ power_centrality <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn power_centrality}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn power_centrality}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(loops)) base::list(loops = loops),
-        if (!base::missing(exponent)) base::list(exponent = exponent),
-        if (!base::missing(rescale)) base::list(rescale = rescale),
-        if (!base::missing(tol)) base::list(tol = tol),
-        if (!base::missing(sparse)) base::list(sparse = sparse),
-        if (!base::missing(weights)) base::list(weights = weights)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(exponent)) base::c(exponent = "exponent"),
+        if (!base::missing(rescale)) base::c(normalized = "rescale"),
+        if (!base::missing(tol)) base::c(tol = "tol"),
+        if (!base::missing(sparse)) base::c(sparse = "sparse"),
+        if (!base::missing(weights)) base::c(weights = "weights")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(loops)) "loops",
+      if (!base::missing(exponent)) "exponent",
+      if (!base::missing(tol)) "tol",
+      if (!base::missing(sparse)) "sparse",
+      if (!base::missing(weights)) "weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(loops)) "loops",
-        if (!base::missing(exponent)) "exponent",
-        if (!base::missing(rescale)) "rescale",
-        if (!base::missing(tol)) "tol",
-        if (!base::missing(sparse)) "sparse",
-        if (!base::missing(weights)) "weights"
+        if (!base::missing(normalized)) "normalized"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn power_centrality} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops", "exponent", "rescale", "tol", "sparse", "weights")[base::pmatch(.arg_tags, base::c("loops", "exponent", "rescale", "tol", "sparse", "weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `power_centrality()` with positional or abbreviated arguments"),
+        what = base::I("Calling `power_centrality()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  power_centrality(", base::paste(base::c("graph", "nodes", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    power_centrality(", base::paste(base::c("graph", "nodes", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  power_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    power_centrality(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(nodes)) {
-    nodes <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
-  nodes <- as_igraph_vs(graph, nodes)
+  vertices <- as_igraph_vs(graph, vertices)
   if (sparse) {
     res <- bonpow.sparse(
       graph,
-      nodes,
+      vertices,
       loops,
       exponent,
-      rescale,
+      normalized,
       tol,
       weights = weights
     )
   } else {
     res <- bonpow.dense(
       graph,
-      nodes,
+      vertices,
       loops,
       exponent,
-      rescale,
+      normalized,
       tol,
       weights = weights
     )
   }
 
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    names(res) <- vertex_attr(graph, "name", nodes)
+    names(res) <- vertex_attr(graph, "name", vertices)
   }
 
   res
@@ -2447,7 +2798,7 @@ alpha.centrality.sparse <- function(
   vc <- vcount(graph)
 
   if (!loops) {
-    graph <- simplify(graph, remove.multiple = FALSE, remove.loops = TRUE)
+    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
   }
 
   M <- Matrix::t(as_adjacency_matrix(graph, weights = weights, sparse = TRUE))
@@ -2489,9 +2840,10 @@ alpha.centrality.sparse <- function(
 #'
 #' @param graph The input graph, can be directed or undirected. In undirected
 #'   graphs, edges are treated as if they were reciprocal directed ones.
-#' @param nodes Vertex sequence, the vertices for which the alpha centrality
+#' @param vertices Vertex sequence, the vertices for which the alpha centrality
 #'   values are returned. The default `NULL` selects all vertices.
 #'   (For technical reasons they will be calculated for all vertices, anyway.)
+#' @param nodes `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param alpha Parameter specifying the relative importance of endogenous
 #'   versus exogenous factors in the determination of centrality. See details
@@ -2532,18 +2884,63 @@ alpha.centrality.sparse <- function(
 #'
 alpha_centrality <- function(
   graph,
-  nodes = NULL,
+  vertices = NULL,
   ...,
   alpha = 1,
   loops = FALSE,
   exo = 1,
   weights = NULL,
   tol = 1e-7,
-  sparse = TRUE
+  sparse = TRUE,
+  nodes = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: alpha_centrality, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(nodes)) {
+    # Pre-3.0.0 signature: alpha_centrality(graph, nodes, alpha, loops, exo, weights, tol, sparse)
+    .legacy_signature <- function(graph, nodes, alpha, loops, exo, weights, tol, sparse, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(nodes)) base::c(vertices = "nodes"),
+        if (!base::missing(alpha)) base::c(alpha = "alpha"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(exo)) base::c(exo = "exo"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(tol)) base::c(tol = "tol"),
+        if (!base::missing(sparse)) base::c(sparse = "sparse")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn alpha_centrality}.")
+    .arg_explicit <- base::c("graph", "vertices", "alpha", "loops", "exo", "weights", "tol", "sparse", "nodes")[base::pmatch(.arg_extra, base::c("graph", "vertices", "alpha", "loops", "exo", "weights", "tol", "sparse", "nodes"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn alpha_centrality}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn alpha_centrality} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(nodes)) lifecycle::deprecate_soft("3.0.0", "alpha_centrality(nodes = )", "alpha_centrality(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("alpha", "loops", "exo", "weights", "tol", "sparse"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `alpha_centrality()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  alpha_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    alpha_centrality(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
     # Pre-3.0.0 signature: alpha_centrality(graph, nodes, alpha, loops, exo, weights, tol, sparse)
     .old_signature <- function(alpha, loops, exo, weights, tol, sparse, ...) {
       if (...length() > 0L) {
@@ -2552,49 +2949,54 @@ alpha_centrality <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn alpha_centrality}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn alpha_centrality}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(alpha)) base::list(alpha = alpha),
-        if (!base::missing(loops)) base::list(loops = loops),
-        if (!base::missing(exo)) base::list(exo = exo),
-        if (!base::missing(weights)) base::list(weights = weights),
-        if (!base::missing(tol)) base::list(tol = tol),
-        if (!base::missing(sparse)) base::list(sparse = sparse)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(alpha)) "alpha",
-        if (!base::missing(loops)) "loops",
-        if (!base::missing(exo)) "exo",
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(tol)) "tol",
-        if (!base::missing(sparse)) "sparse"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(alpha)) base::c(alpha = "alpha"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(exo)) base::c(exo = "exo"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(tol)) base::c(tol = "tol"),
+        if (!base::missing(sparse)) base::c(sparse = "sparse")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn alpha_centrality} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(alpha)) "alpha",
+      if (!base::missing(loops)) "loops",
+      if (!base::missing(exo)) "exo",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(tol)) "tol",
+      if (!base::missing(sparse)) "sparse"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("alpha", "loops", "exo", "weights", "tol", "sparse")[base::pmatch(.arg_tags, base::c("alpha", "loops", "exo", "weights", "tol", "sparse"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `alpha_centrality()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  alpha_centrality(", base::paste(base::c("graph", "nodes", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    alpha_centrality(", base::paste(base::c("graph", "nodes", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  alpha_centrality(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    alpha_centrality(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(nodes)) {
-    nodes <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
-  nodes <- as_igraph_vs(graph, nodes)
+  vertices <- as_igraph_vs(graph, vertices)
   if (sparse) {
     res <- alpha.centrality.sparse(
       graph,
-      nodes,
+      vertices,
       alpha,
       loops,
       exo,
@@ -2604,7 +3006,7 @@ alpha_centrality <- function(
   } else {
     res <- alpha.centrality.dense(
       graph,
-      nodes,
+      vertices,
       alpha,
       loops,
       exo,
@@ -2613,7 +3015,7 @@ alpha_centrality <- function(
     )
   }
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    names(res) <- vertex_attr(graph, "name", nodes)
+    names(res) <- vertex_attr(graph, "name", vertices)
   }
   res
 }

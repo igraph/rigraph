@@ -49,14 +49,14 @@ test_that("as.directed() deprecation", {
   rlang::local_options(lifecycle_verbosity = "warning")
   igraph_local_seed(42)
   g <- sample_gnp(100, 2 / 100)
-  expect_snapshot(is_directed(as.directed(g, mode = "mutual")))
+  expect_snapshot_igraph(is_directed(as.directed(g, mode = "mutual")))
 })
 
 test_that("as.undirected() deprecation", {
   rlang::local_options(lifecycle_verbosity = "warning")
   igraph_local_seed(42)
   g <- sample_gnp(100, 2 / 100)
-  expect_snapshot(is_directed(as.undirected(g, mode = "collapse")))
+  expect_snapshot_igraph(is_directed(as.undirected(g, mode = "collapse")))
 })
 
 test_that("as_undirected() keeps attributes", {
@@ -374,7 +374,7 @@ test_that("as_adjacency_matrix(attr =) is deprecated but still works", {
   g <- make_full_graph(4, directed = FALSE)
   E(g)$weight <- 1:6
   expected <- as_adjacency_matrix(g, weights = "weight", sparse = FALSE)
-  expect_snapshot(
+  expect_snapshot_igraph(
     A <- as_adjacency_matrix(g, attr = "weight", sparse = FALSE)
   )
   expect_equal(A, expected)
@@ -426,8 +426,12 @@ test_that("the `attr` deprecation warning spells out the NULL translation", {
   g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
   E(g)$weight <- c(0.5, 0.7)
 
-  expect_snapshot(A <- as_adjacency_matrix(g, attr = NULL, sparse = FALSE))
-  expect_snapshot(B <- as_adjacency_matrix(g, attr = "weight", sparse = FALSE))
+  expect_snapshot_igraph(
+    A <- as_adjacency_matrix(g, attr = NULL, sparse = FALSE)
+  )
+  expect_snapshot_igraph(
+    B <- as_adjacency_matrix(g, attr = "weight", sparse = FALSE)
+  )
 })
 
 test_that("as_adjacency_matrix() wires up legacy `attr` recovery", {
@@ -490,7 +494,7 @@ test_that("as_biadjacency_matrix(attr =) is deprecated but still works", {
   g <- make_bipartite_graph(c(0, 1, 0, 1, 0, 0), c(1, 2, 2, 3, 3, 4))
   E(g)$weight <- c(2, 4, 6)
   expected <- as_biadjacency_matrix(g, weights = "weight", sparse = FALSE)
-  expect_snapshot(
+  expect_snapshot_igraph(
     A <- as_biadjacency_matrix(g, attr = "weight", sparse = FALSE)
   )
   expect_equal(A, expected)
@@ -540,7 +544,7 @@ test_that("as_adj_list works", {
   expect_isomorphic(
     g,
     g_same,
-    method = "vf2",
+    algorithm = "vf2",
     vertex.color1 = seq_len(vcount(g)),
     vertex.color2 = seq_len(vcount(g_same))
   )
@@ -606,7 +610,7 @@ test_that("as_adj_list works when return.vs.es is FALSE", {
   expect_isomorphic(
     g,
     g2,
-    method = "vf2",
+    algorithm = "vf2",
     vertex.color1 = 1:vcount(g),
     vertex.color2 = 1:vcount(g2)
   )
@@ -662,7 +666,7 @@ test_that("as_edgelist works", {
   igraph_local_seed(42)
   g <- sample_gnp(100, 3 / 100)
   el <- as_edgelist(g)
-  g2 <- make_graph(t(el), n = vcount(g), dir = FALSE)
+  g2 <- make_graph(el, n = vcount(g), dir = FALSE)
   expect_isomorphic(g, g2)
 })
 
@@ -750,7 +754,7 @@ test_that("graphNEL conversion works", {
   g <- sample_gnp(100, 5 / 100)
   g_graphnel <- as_graphnel(g)
   g2 <- graph_from_graphnel(g_graphnel)
-  gi <- isomorphic(g, g2, method = "vf2")
+  gi <- isomorphic(g, g2, algorithm = "vf2")
   expect_true(gi)
 
   ## Attributes
@@ -1228,7 +1232,7 @@ test_that("graph_from_graphnel() covers tail args by name and recovers positiona
     gnel,
     name = TRUE,
     weight = TRUE,
-    unlist.attrs = TRUE
+    unlist_attrs = TRUE
   )
   expect_isomorphic(g_full, g)
   expect_identical(V(g_full)$name, letters[1:4])
@@ -1240,7 +1244,7 @@ test_that("graph_from_graphnel() covers tail args by name and recovers positiona
     gnel,
     name = FALSE,
     weight = FALSE,
-    unlist.attrs = FALSE
+    unlist_attrs = FALSE
   )
   expect_false("name" %in% vertex_attr_names(g_min))
   expect_false(is_weighted(g_min))
@@ -1251,4 +1255,16 @@ test_that("graph_from_graphnel() covers tail args by name and recovers positiona
     res <- graph_from_graphnel(gnel, FALSE)
   )
   expect_identical_graphs(res, graph_from_graphnel(gnel, name = FALSE))
+})
+
+test_that("graph_from_graphnel(unlist.attrs = ) is renamed to `unlist_attrs`", {
+  skip_if_not_installed("graph")
+  gnel <- as_graphnel(make_ring(5))
+  expect_legacy_arg(
+    graph_from_graphnel,
+    list(gnel),
+    "unlist.attrs",
+    "unlist_attrs",
+    FALSE
+  )
 })

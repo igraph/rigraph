@@ -26,16 +26,17 @@
 #' 25(3):211-230, 2003.
 #'
 #' @param graph The input graph.
-#' @param vids The vertex IDs for which the similarity is calculated. The
+#' @param vertices The vertex IDs for which the similarity is calculated. The
 #'   default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param mode The type of neighboring vertices to use for the calculation,
 #'   possible values: \sQuote{`out`}, \sQuote{`in`},
 #'   \sQuote{`all`}.
 #' @param loops Whether to include vertices themselves in the neighbor
 #'   sets.
-#' @param method The method to use.
-#' @return A `length(vids)` by `length(vids)` numeric matrix
+#' @param measure The method to use.
+#' @return A `length(vertices)` by `length(vertices)` numeric matrix
 #'   containing the similarity scores. This argument is ignored by the
 #'   `invlogweighted` method.
 #' @author Tamas Nepusz \email{ntamas@@gmail.com} and Gabor Csardi
@@ -49,11 +50,11 @@
 #' @examples
 #'
 #' g <- make_ring(5)
-#' similarity(g, method = "dice")
-#' similarity(g, method = "jaccard")
+#' similarity(g, measure = "dice")
+#' similarity(g, measure = "jaccard")
 similarity <- function(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c(
     "all",
@@ -62,15 +63,59 @@ similarity <- function(
     "total"
   ),
   loops = FALSE,
-  method = c(
+  measure = c(
     "jaccard",
     "dice",
     "invlogweighted"
-  )
+  ),
+  vids = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: similarity, do not edit, see tools/generate-migrations.R
   # fmt: skip
-  if (...length() > 0L) {
+  if (!base::missing(vids)) {
+    # Pre-3.0.0 signature: similarity(graph, vids, mode, loops, method)
+    .legacy_signature <- function(graph, vids, mode, loops, method, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(vids)) base::c(vertices = "vids"),
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(method)) base::c(measure = "method")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn similarity}.")
+    .arg_explicit <- base::c("graph", "vertices", "mode", "loops", "measure", "vids")[base::pmatch(.arg_extra, base::c("graph", "vertices", "mode", "loops", "measure", "vids"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn similarity}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn similarity} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(vids)) lifecycle::deprecate_soft("3.0.0", "similarity(vids = )", "similarity(vertices = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("mode", "loops", "method"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `similarity()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  similarity(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    similarity(", base::paste(base::c("graph", "vertices", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("v"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn similarity}.", i = "Spell out the full argument name."))
     .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("m"))
     if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn similarity}.")
     # Pre-3.0.0 signature: similarity(graph, vids, mode, loops, method)
@@ -81,57 +126,65 @@ similarity <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn similarity}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn similarity}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(loops)) base::list(loops = loops),
-        if (!base::missing(method)) base::list(method = method)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(method)) base::c(measure = "method")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(loops)) "loops"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(loops)) "loops",
-        if (!base::missing(method)) "method"
+        if (!base::missing(measure)) "measure"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn similarity} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "loops", "method")[base::pmatch(.arg_tags, base::c("mode", "loops", "method"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `similarity()` with positional or abbreviated arguments"),
+        what = base::I("Calling `similarity()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  similarity(", base::paste(base::c("graph", "vids", .arg_names), collapse = ", "), ")"),
-          i = base::paste0("Use instead:    similarity(", base::paste(base::c("graph", "vids", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+          i = base::paste0("Detected call:  similarity(", base::paste(base::c("graph", "vertices", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    similarity(", base::paste(base::c("graph", "vertices", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(vids)) {
-    vids <- V(graph)
+  if (is.null(vertices)) {
+    vertices <- V(graph)
   }
 
-  method <- igraph_match_arg(method)
-  if (method == "jaccard") {
+  measure <- igraph_match_arg(measure)
+  if (measure == "jaccard") {
     similarity_jaccard_impl(
       graph = graph,
-      vids = vids,
+      vids = vertices,
       mode = mode,
       loops = loops
     )
-  } else if (method == "dice") {
+  } else if (measure == "dice") {
     similarity_dice_impl(
       graph = graph,
-      vids = vids,
+      vids = vertices,
       mode = mode,
       loops = loops
     )
-  } else if (method == "invlogweighted") {
+  } else if (measure == "invlogweighted") {
     similarity_inverse_log_weighted_impl(
       graph = graph,
-      vids = vids,
+      vids = vertices,
       mode = mode
     )
   }
@@ -142,7 +195,7 @@ similarity <- function(
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' Please use [similarity()] with `method = "jaccard"` instead.
+#' Please use [similarity()] with `measure = "jaccard"` instead.
 #' @inheritParams similarity
 #' @keywords internal
 #' @export
@@ -161,7 +214,7 @@ similarity.jaccard <- function(
 
   similarity(
     graph = graph,
-    vids = vids,
+    vertices = vids,
     mode = mode,
     loops = loops,
     method = "jaccard"
@@ -173,7 +226,7 @@ similarity.jaccard <- function(
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' Please use [similarity()] with `method = "dice"` instead.
+#' Please use [similarity()] with `measure = "dice"` instead.
 #' @inheritParams similarity
 #' @keywords internal
 #' @export
@@ -192,7 +245,7 @@ similarity.dice <- function(
 
   similarity(
     graph = graph,
-    vids = vids,
+    vertices = vids,
     mode = mode,
     loops = loops,
     method = "dice"
@@ -204,7 +257,7 @@ similarity.dice <- function(
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' Please use [similarity()] with `method = "invlogweighted"` instead.
+#' Please use [similarity()] with `measure = "invlogweighted"` instead.
 #' @inheritParams similarity
 #' @keywords internal
 #' @export
@@ -222,7 +275,7 @@ similarity.invlogweighted <- function(
 
   similarity(
     graph = graph,
-    vids = vids,
+    vertices = vids,
     mode = mode,
     method = "invlogweighted"
   )

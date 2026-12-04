@@ -9,13 +9,13 @@
 \alias{count_loops}
 \title{Find the multiple or loop edges in a graph}
 \usage{
-which_multiple(graph, eids = NULL)
+which_multiple(graph, edges = NULL, eids = deprecated())
 
 any_multiple(graph)
 
-count_multiple(graph, eids = NULL)
+count_multiple(graph, edges = NULL, eids = deprecated())
 
-which_loop(graph, eids = NULL)
+which_loop(graph, edges = NULL, eids = deprecated())
 
 any_loop(graph)
 
@@ -24,8 +24,10 @@ count_loops(graph)
 \arguments{
 \item{graph}{The input graph.}
 
-\item{eids}{The edges to which the query is restricted. The default
+\item{edges}{The edges to which the query is restricted. The default
 \code{NULL} selects all edges.}
+
+\item{eids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{edges} instead.}
 }
 \value{
 \code{any_loop()} and \code{any_multiple()} return a Logical.
@@ -88,7 +90,7 @@ which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE))
 # Remove multiple edges but keep multiplicity
 g <- sample_pa(10, m = 3, algorithm = "bag")
 E(g)$weight <- count_multiple(g)
-g <- simplify(g, edge.attr.comb = list(weight = "min"))
+g <- simplify(g, edge_attr_combine = list(weight = "min"))
 any(which_multiple(g))
 E(g)$weight
 

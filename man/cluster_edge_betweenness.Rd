@@ -9,7 +9,7 @@ cluster_edge_betweenness(
   ...,
   weights = NULL,
   directed = TRUE,
-  edge.betweenness = TRUE,
+  edge_betweenness = TRUE,
   merges = TRUE,
   bridges = TRUE,
   modularity = TRUE,
@@ -33,7 +33,7 @@ interpreted as distances, not as connection strengths.}
 \item{directed}{Logical, whether to calculate directed edge
 betweenness for directed graphs. It is ignored for undirected graphs.}
 
-\item{edge.betweenness}{Logical, whether to return the edge
+\item{edge_betweenness}{Logical, whether to return the edge
 betweenness of the edges at the time of their removal.}
 
 \item{merges}{Logical, whether to return the merge matrix
@@ -86,7 +86,7 @@ the betweenness of each of these at the time of their removal; and
 \code{bridges} contains the IDs of edges whose removal caused a split.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

@@ -1,5 +1,7 @@
 # How to Contribute to the igraph R package
 
+*Handbook: [`contributors/`](/handbook/contributors/README.md) is where this page's content is moving; until then, both apply.*
+
 ## TL;DR
 
 Send your PR! Thanks!
@@ -220,7 +222,7 @@ with `rlang::check_dots_empty()` guarding the ellipsis
 document the ellipsis with `@inheritParams rlang::args_dots_empty`.
 
 For existing functions, the signature change is *migrated*:
-a generated block recovers legacy positional or abbreviated calls
+a generated block recovers legacy positional, abbreviated or renamed arguments
 and emits a single soft deprecation,
 so old code keeps working during a transition period.
 See [Argument-migration blocks](tools/README.md#argument-migration-blocks)
@@ -230,18 +232,18 @@ under `tools/migrations/`.
 
 ### Documentation
 
-- Install roxygen2 but also [igraph.r2cdocs](https://github.com/igraph/igraph.r2cdocs).
+- Install roxygen2 and what the roclet that links the C docs needs, which is defined in `R/roxygen-cdocs.R`
+  ([documentation](/handbook/architecture/r-layer/documentation/README.md) in the handbook):
 
 ```r
-install.packages("roxygen2")
-pak::pak("igraph/igraph.r2cdocs")
+pak::pak(dependencies = "Config/Needs/roxygen2")
 ```
 
 - Please document your new functions using
 [roxygen2](https://roxygen2.r-lib.org/), and run `devtools::document()` or `make
 igraph` to update the `.Rd` files.
 
-- Links to C docs are added automatically thanks to the igraph.r2cdocs's roclet.
+- Links to C docs are added automatically by that roclet.
 
 - Write "ID"/"IDs" (not "id"/"ids") when referring to vertex or edge IDs in
 documentation prose. Lowercase stays only where the token is code: argument
@@ -252,9 +254,11 @@ can check roxygen prose for stray lowercase forms with:
 Rscript tools/check-id-casing.R
 ```
 
-### Maintaining igraph.r2cdocs
+### Maintaining the C-docs roclet
 
-To update the data (when the C docs index has changed after a release) in https://github.com/igraph/igraph.r2cdocs/, run the script that is `data-raw`, commit the csv file and push.
+The roclet is `R/roxygen-cdocs.R`, left out of the built package, with its tests in `tests/testthat/test-roxygen-cdocs.R`.
+The link table for a new release of the C library is downloaded and cached on first use,
+as the handbook's [documentation](/handbook/architecture/r-layer/documentation/README.md) page says.
 
 ### Test Cases
 

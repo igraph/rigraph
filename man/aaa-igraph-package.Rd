@@ -107,7 +107,7 @@ Some vertex/edge/graph attributes are treated specially. One of them
 is the \sQuote{name} attribute. This is used for printing the graph
 instead of the numerical IDs, if it exists. Vertex names can also be
 used to specify a vector or set of vertices, in all igraph
-functions. E.g. \code{\link[=degree]{degree()}} has a \code{v} argument
+functions. E.g. \code{\link[=degree]{degree()}} has a \code{vertices} argument
 that gives the vertices for which the degree is calculated. This
 argument can be given as a character vector of vertex names.
 
@@ -196,8 +196,8 @@ Authors:
 Other contributors:
 \itemize{
   \item Michael Antonov [contributor]
-  \item Chan Zuckerberg Initiative (\href{https://ror.org/02qenvm24}{ROR}) [funder]
-  \item R Consortium (\href{https://ror.org/01z833950}{ROR}) [funder]
+  \item Chan Zuckerberg Initiative (ROR: 02qenvm24, \verb{https://ror.org/02qenvm24}) [funder]
+  \item R Consortium (ROR: 01z833950, \verb{https://ror.org/01z833950}) [funder]
 }
 
 }

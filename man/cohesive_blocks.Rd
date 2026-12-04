@@ -46,7 +46,7 @@ parent(blocks)
 
 plot_hierarchy(blocks, layout = NULL, ...)
 
-export_pajek(blocks, graph, file, ..., project.file = TRUE)
+export_pajek(blocks, graph, file, ..., project_file = TRUE)
 
 max_cohesion(blocks)
 }
@@ -60,7 +60,9 @@ supplied whose cohesive block structure is given in the \code{blocks()}
 argument.}
 
 \item{\dots}{Additional arguments. \code{plot_hierarchy()} and \code{\link[=plot]{plot()}} pass
-them to \code{plot.igraph()}.  \code{\link[=print]{print()}} and \code{\link[=summary]{summary()}} ignore them.}
+them to \code{plot.igraph()}.  \code{\link[=print]{print()}} and \code{\link[=summary]{summary()}} ignore them.
+\code{cohesive_blocks()} and \code{export_pajek()} do not accept extra arguments;
+these dots must be empty for them.}
 
 \item{labels}{Logical, whether to add the vertex labels to the result
 object. These labels can be then used when reporting and plotting the
@@ -93,17 +95,17 @@ the Reingold-Tilford layout generator.}
 
 \item{file}{Defines the file (or connection) the Pajek file is written to.
 
-If the \code{project.file} argument is \code{TRUE}, then it can be a
+If the \code{project_file} argument is \code{TRUE}, then it can be a
 filename (with extension), a file object, or in general any king of
 connection object. The file/connection will be opened if it wasn't already.
 
-If the \code{project.file} argument is \code{FALSE}, then several files are
+If the \code{project_file} argument is \code{FALSE}, then several files are
 created and \code{file} must be a character scalar containing the base name
 of the files, without extension. (But it can contain the path to the files.)
 
 See also details below.}
 
-\item{project.file}{Logical, whether to create a single Pajek project
+\item{project_file}{Logical, whether to create a single Pajek project
 file containing all the data, or to create separated files for each item.
 See details below.}
 }
@@ -183,11 +185,11 @@ active graphics device, by calling \code{igraph.plot}.
 The \code{export_pajek()} function can be used to export the graph and its
 cohesive blocks in Pajek format. It can either export a single Pajek project
 file with all the information, or a set of files, depending on its
-\code{project.file} argument. If \code{project.file} is \code{TRUE}, then
+\code{project_file} argument. If \code{project_file} is \code{TRUE}, then
 the following information is written to the file (or connection) given in
 the \code{file} argument: (1) the input graph, together with its attributes,
 see \code{\link[=write_graph]{write_graph()}} for details; (2) the hierarchy graph; and (3)
-one binary partition for each cohesive block. If \code{project.file} is
+one binary partition for each cohesive block. If \code{project_file} is
 \code{FALSE}, then the \code{file} argument must be a character scalar and
 it is used as the base name for the generated files. If \code{file} is
 \sQuote{basename}, then the following files are created: (1)
@@ -223,7 +225,7 @@ The generic function \code{\link[=plot]{plot()}} plots the graph, showing one or
 cohesive blocks in it.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_cohesive_blocks}{\code{cohesive_blocks()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_edgelist}{\code{write_graph_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_pajek}{\code{write_graph_pajek()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_graphml}{\code{write_graph_graphml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_gml}{\code{write_graph_gml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_dot}{\code{write_graph_dot()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_leda}{\code{write_graph_leda()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_cohesive_blocks}{\code{cohesive_blocks()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_edgelist}{\code{write_graph_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_pajek}{\code{write_graph_pajek()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_graphml}{\code{write_graph_graphml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_gml}{\code{write_graph_gml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_dot}{\code{write_graph_dot()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_leda}{\code{write_graph_leda()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{

@@ -11,17 +11,14 @@ test_that("bracketing works (not changing attribute of similar graphs)", {
   g <- make_graph(c(1, 2, 1, 3, 3, 4))
 
   g <- set_vertex_attr(g, name = "weight", value = 1:vcount(g))
-  # jarl-ignore unused_object: test design
   graph2 <- set_vertex_attr(g, name = "weight", value = rep(1, vcount(g)))
   expect_equal(vertex_attr(g, name = "weight"), 1:4)
 
   g <- set_edge_attr(g, name = "weight", value = 1:ecount(g))
-  # jarl-ignore unused_object: test design
   graph2 <- set_edge_attr(g, name = "weight", value = rep(1, ecount(g)))
   expect_equal(edge_attr(g, name = "weight"), 1:3)
 
   g <- set_graph_attr(g, name = "name", "foo")
-  # jarl-ignore unused_object: test design
   graph2 <- set_graph_attr(g, name = "name", "foobar")
   expect_equal(graph_attr(g, name = "name"), "foo")
 })
@@ -41,7 +38,6 @@ test_that("bracketing works with a function (not changing attribute of similar g
     graph2
   }
 
-  # jarl-ignore unused_object: test design
   g2 <- copy_test(g)
   expect_equal(vertex_attr(g, name = "weight"), 1:4)
   expect_equal(edge_attr(g, name = "weight"), 1:3)
@@ -61,7 +57,6 @@ test_that("bracketing works with shortcuts (not changing attribute of similar gr
     graph$name <- "foobar"
   }
 
-  # jarl-ignore unused_object: test design
   g_copy <- copy_test(g)
   expect_equal(vertex_attr(g, name = "weight"), 1:4)
   expect_equal(edge_attr(g, name = "weight"), 1:3)
@@ -161,7 +156,7 @@ test_that("we can set all attributes on some vertices/edges", {
 
   g2 <- make_graph(c(2, 1, 3, 1, 4, 1, 2, 5, 3, 6))
 
-  vertex_attr(g2, index = c(1, 2, 4, 5)) <- vertex_attr(g)
+  vertex_attr(g2, vertices = c(1, 2, 4, 5)) <- vertex_attr(g)
   expect_equal(
     vertex_attr(g2),
     list(
@@ -184,7 +179,7 @@ test_that("we can set all attributes on some vertices/edges", {
     )
   )
 
-  edge_attr(g2, index = c(1, 3, 5)) <- edge_attr(g)
+  edge_attr(g2, edges = c(1, 3, 5)) <- edge_attr(g)
   expect_equal(
     edge_attr(g2),
     list(
@@ -214,11 +209,11 @@ test_that("attribute combinations handle errors correctly", {
   g <- make_graph(c(1, 2, 2, 1))
   E(g)$weight <- c("a", "b")
   expect_error(
-    as_undirected(g, edge.attr.comb = list(weight = "sum")),
+    as_undirected(g, edge_attr_combine = list(weight = "sum")),
     "invalid 'type'"
   )
   expect_error(
-    as_undirected(g, edge.attr.comb = list(weight = sum)),
+    as_undirected(g, edge_attr_combine = list(weight = sum)),
     "invalid 'type'"
   )
 })
@@ -376,7 +371,7 @@ test_that("without_attr", {
 
 test_that("without_loops", {
   g1 <- make_graph(~ A - A:B:C, B - A:B:C, simplify = FALSE) %>%
-    simplify(remove.multiple = FALSE)
+    simplify(remove_multiple = FALSE)
 
   g2 <- make_(
     from_literal(A - A:B:C, B - A:B:C, simplify = FALSE),
@@ -390,7 +385,7 @@ test_that("without_loops", {
 
 test_that("without_multiple", {
   g1 <- make_graph(~ A - A:B:C, B - A:B:C, simplify = FALSE) %>%
-    simplify(remove.loops = FALSE)
+    simplify(remove_loops = FALSE)
 
   g2 <- make_(
     from_literal(A - A:B:C, B - A:B:C, simplify = FALSE),
@@ -573,4 +568,110 @@ test_that("set_vertex_attrs() works", {
   g <- set_vertex_attrs(g, !!!attr_list)
   expect_equal(V(g)$age, rep(42, vcount(g)))
   expect_equal(V(g)$gender, rep("F", vcount(g)))
+})
+
+test_that("attribute accessors with `index = ` are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  E(g)$weight <- 1:5
+
+  expect_snapshot_igraph(res <- vertex_attr(g, "name", index = 2:3))
+  expect_equal(res, vertex_attr(g, "name", vertices = 2:3))
+  lifecycle::expect_deprecated(res <- edge_attr(g, "weight", index = 2:3))
+  expect_equal(res, edge_attr(g, "weight", edges = 2:3))
+
+  lifecycle::expect_deprecated(
+    g2 <- set_vertex_attr(g, "x", index = 1:2, value = 1)
+  )
+  expect_identical_graphs(
+    g2,
+    set_vertex_attr(g, "x", vertices = 1:2, value = 1)
+  )
+  lifecycle::expect_deprecated(
+    g2 <- set_edge_attr(g, "x", index = 1:2, value = 1)
+  )
+  expect_identical_graphs(g2, set_edge_attr(g, "x", edges = 1:2, value = 1))
+  lifecycle::expect_deprecated(g2 <- set_vertex_attrs(g, x = 1, index = 1:2))
+  expect_identical_graphs(g2, set_vertex_attrs(g, x = 1, vertices = 1:2))
+
+  g2 <- g
+  lifecycle::expect_deprecated(vertex_attr(g2, "x", index = 1:2) <- 1)
+  g3 <- g
+  vertex_attr(g3, "x", vertices = 1:2) <- 1
+  expect_identical_graphs(g2, g3)
+
+  g2 <- g
+  lifecycle::expect_deprecated(edge_attr(g2, "x", index = 1:2) <- 1)
+  g3 <- g
+  edge_attr(g3, "x", edges = 1:2) <- 1
+  expect_identical_graphs(g2, g3)
+
+  expect_snapshot_igraph_error(vertex_attr(g, "name", vertices = 1, index = 2))
+})
+
+test_that("attribute accessors keep positional selectors", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  expect_equal(vertex_attr(g, "name", 2:3), c("b", "c"))
+  g2 <- set_vertex_attr(g, "x", 1:2, value = 1)
+  expect_equal(V(g2)$x, c(1, 1, NA, NA, NA))
+  # `value` also stays positional
+  g2 <- set_vertex_attr(g, "x", 1:2, 1)
+  expect_equal(V(g2)$x, c(1, 1, NA, NA, NA))
+  g2 <- set_edge_attr(g, "x", 1:2, 1)
+  expect_equal(E(g2)$x, c(1, 1, NA, NA, NA))
+})
+
+test_that("querying one attribute without an index returns it for all vertices/edges", {
+  g <- make_ring(5)
+  V(g)$name <- letters[1:5]
+  V(g)$x <- 1:5
+  E(g)$w <- 5:1
+
+  expect_identical(vertex_attr(g, "x"), 1:5)
+  expect_identical(vertex_attr(g, "x"), vertex_attr(g, "x", V(g)))
+  expect_identical(vertex_attr(g, "x", V(g)[2:3]), 2:3)
+  expect_null(vertex_attr(g, "nonexistent"))
+
+  expect_identical(edge_attr(g, "w"), 5:1)
+  expect_identical(edge_attr(g, "w"), edge_attr(g, "w", E(g)))
+  expect_identical(edge_attr(g, "w", E(g)[2:3]), 4:3)
+  expect_null(edge_attr(g, "nonexistent"))
+
+  empty <- make_empty_graph()
+  expect_null(vertex_attr(empty, "x"))
+  expect_null(edge_attr(empty, "w"))
+})
+
+test_that("querying one attribute without an index keeps list and factor values", {
+  g <- make_ring(3)
+  V(g)$l <- list(1, "a", NULL)
+  E(g)$f <- factor(c("x", "y", "x"))
+
+  expect_identical(vertex_attr(g, "l"), V(g)$l)
+  expect_identical(vertex_attr(g, "l"), list(1, "a", NULL))
+  expect_identical(edge_attr(g, "f"), E(g)$f)
+  expect_identical(edge_attr(g, "f"), factor(c("x", "y", "x")))
+
+  no_edges <- make_empty_graph(3)
+  E(no_edges)$w <- numeric()
+  expect_identical(edge_attr(no_edges, "w"), E(no_edges)$w)
+})
+
+test_that("querying one attribute without an index points older sequences at the graph", {
+  g <- make_ring(3)
+  V(g)$x <- 1:3
+  vs <- V(g)
+  es <- E(g)
+
+  g2 <- set_vertex_attr(g, "x", value = 4:6)
+  expect_identical(vs$x, 1:3)
+
+  vertex_attr(g2, "x")
+  expect_identical(vs$x, 4:6)
+
+  g3 <- set_vertex_attr(g2, "x", value = 7:9)
+  edge_attr(g3, "x")
+  expect_identical(vertex_attr(get_es_graph(es), "x"), 7:9)
 })

@@ -370,6 +370,23 @@ shape_noplot <- function(coords, v = NULL, params) {
   invisible(NULL)
 }
 
+# Check that a shape clip/plot function accepts the arguments igraph calls it
+# with. Functions that take `...` are assumed to forward everything and pass.
+i.check_shape_fun <- function(fn, arg, required) {
+  fmls <- names(formals(fn))
+  if ("..." %in% fmls) {
+    return(invisible())
+  }
+  missing <- setdiff(required, fmls)
+  if (length(missing) > 0) {
+    cli::cli_abort(c(
+      "Shape {.arg {arg}} function is missing required argument{?s} {.arg {missing}}.",
+      i = "It is called as {.code {arg}(coords, {if (arg == 'clip') 'el, ' else ''}...)} with {.arg {required}}; see {.help add_shape}."
+    ))
+  }
+  invisible()
+}
+
 #' @rdname shapes
 #' @inheritParams rlang::args_dots_empty
 #' @export
@@ -393,27 +410,32 @@ add_shape <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn add_shape}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn add_shape}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(clip)) base::list(clip = clip),
-        if (!base::missing(plot)) base::list(plot = plot),
-        if (!base::missing(parameters)) base::list(parameters = parameters)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(clip)) "clip",
-        if (!base::missing(plot)) "plot",
-        if (!base::missing(parameters)) "parameters"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(clip)) base::c(clip = "clip"),
+        if (!base::missing(plot)) base::c(plot = "plot"),
+        if (!base::missing(parameters)) base::c(parameters = "parameters")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn add_shape} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(clip)) "clip",
+      if (!base::missing(plot)) "plot",
+      if (!base::missing(parameters)) "parameters"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("clip", "plot", "parameters")[base::pmatch(.arg_tags, base::c("clip", "plot", "parameters"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `add_shape()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  add_shape(", base::paste(base::c("shape", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  add_shape(", base::paste(base::c("shape", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    add_shape(", base::paste(base::c("shape", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -459,6 +481,14 @@ add_shape <- function(
     ))
   }
 
+  # Validate the clip/plot signatures up front so a malformed shape fails here
+  # rather than cryptically at plot time. A clip function is called as
+  # clip(coords, el, params =, end =) and a plot function as
+  # plot(coords, v =, params =); functions taking `...` are exempt.
+  i.check_shape_fun(clip, "clip", c("params", "end"))
+  # `v` is optional: it is only passed when vertices are drawn one at a time.
+  i.check_shape_fun(plot, "plot", "params")
+
   assign(shape, value = list(clip = clip, plot = plot), envir = .igraph.shapes)
   do.call(igraph_options, parameters)
   invisible(TRUE)
@@ -466,6 +496,16 @@ add_shape <- function(
 
 ## These are the predefined shapes
 #nocov start
+
+# A non-positive frame width means "draw no border": blank the frame colour and
+# reset the width to a drawable value. Shared by the vertex shape plot functions
+# so the rule lives in one place.
+i.hide_zero_frame <- function(color, width) {
+  color[width <= 0] <- NA
+  width[width <= 0] <- 1
+  list(color = color, width = width)
+}
+
 .igraph.shape.circle.clip <- function(
   coords,
   el,
@@ -547,20 +587,19 @@ add_shape <- function(
   }
   vertex.size <- rep(vertex.size, length.out = nrow(coords))
 
-  # Handle vertex.frame.width <= 0 by hiding the border
-  vertex.frame.color[vertex.frame.width <= 0] <- NA
-  vertex.frame.width[vertex.frame.width <= 0] <- 1
+  frame <- i.hide_zero_frame(vertex.frame.color, vertex.frame.width)
+  vertex.frame.color <- frame$color
+  vertex.frame.width <- frame$width
 
   if (length(vertex.frame.width) == 1) {
-    symbols(
+    i.r_symbols(
+      "circles",
       x = coords[, 1],
       y = coords[, 2],
+      dim = vertex.size,
       bg = vertex.color,
       fg = vertex.frame.color,
-      circles = vertex.size,
-      lwd = vertex.frame.width,
-      add = TRUE,
-      inches = FALSE
+      lwd = vertex.frame.width
     )
   } else {
     mapply(
@@ -571,15 +610,14 @@ add_shape <- function(
       vertex.size,
       vertex.frame.width,
       FUN = function(x, y, bg, fg, size, lwd) {
-        symbols(
+        i.r_symbols(
+          "circles",
           x = x,
           y = y,
+          dim = size,
           bg = bg,
           fg = fg,
-          lwd = lwd,
-          circles = size,
-          add = TRUE,
-          inches = FALSE
+          lwd = lwd
         )
       }
     )
@@ -702,20 +740,19 @@ add_shape <- function(
   }
   vertex.size <- rep(vertex.size, length.out = nrow(coords))
 
-  # Handle vertex.frame.width <= 0 by hiding the border
-  vertex.frame.color[vertex.frame.width <= 0] <- NA
-  vertex.frame.width[vertex.frame.width <= 0] <- 1
+  frame <- i.hide_zero_frame(vertex.frame.color, vertex.frame.width)
+  vertex.frame.color <- frame$color
+  vertex.frame.width <- frame$width
 
   if (length(vertex.frame.width) == 1) {
-    symbols(
+    i.r_symbols(
+      "squares",
       x = coords[, 1],
       y = coords[, 2],
+      dim = 2 * vertex.size,
       bg = vertex.color,
       fg = vertex.frame.color,
-      squares = 2 * vertex.size,
-      lwd = vertex.frame.width,
-      add = TRUE,
-      inches = FALSE
+      lwd = vertex.frame.width
     )
   } else {
     mapply(
@@ -726,15 +763,14 @@ add_shape <- function(
       vertex.size,
       vertex.frame.width,
       FUN = function(x, y, bg, fg, size, lwd) {
-        symbols(
+        i.r_symbols(
+          "squares",
           x = x,
           y = y,
+          dim = 2 * size,
           bg = bg,
           fg = fg,
-          lwd = lwd,
-          squares = 2 * size,
-          add = TRUE,
-          inches = FALSE
+          lwd = lwd
         )
       }
     )
@@ -951,20 +987,19 @@ add_shape <- function(
   }
   vertex.size <- cbind(vertex.size, vertex.size2)
 
-  # Handle vertex.frame.width <= 0 by hiding the border
-  vertex.frame.color[vertex.frame.width <= 0] <- NA
-  vertex.frame.width[vertex.frame.width <= 0] <- 1
+  frame <- i.hide_zero_frame(vertex.frame.color, vertex.frame.width)
+  vertex.frame.color <- frame$color
+  vertex.frame.width <- frame$width
 
   if (length(vertex.frame.width) == 1) {
-    symbols(
+    i.r_symbols(
+      "rectangles",
       x = coords[, 1],
       y = coords[, 2],
+      dim = 2 * vertex.size,
       bg = vertex.color,
       fg = vertex.frame.color,
-      rectangles = 2 * vertex.size,
-      lwd = vertex.frame.width,
-      add = TRUE,
-      inches = FALSE
+      lwd = vertex.frame.width
     )
   } else {
     mapply(
@@ -976,15 +1011,14 @@ add_shape <- function(
       vertex.size[, 2],
       vertex.frame.width,
       FUN = function(x, y, bg, fg, size, size2, lwd) {
-        symbols(
+        i.r_symbols(
+          "rectangles",
           x = x,
           y = y,
+          dim = 2 * cbind(size, size2),
           bg = bg,
           fg = fg,
-          lwd = lwd,
-          rectangles = 2 * cbind(size, size2),
-          add = TRUE,
-          inches = FALSE
+          lwd = lwd
         )
       }
     )
@@ -1210,7 +1244,7 @@ mypie <- function(
   for (i in 1:nx) {
     n <- max(2, floor(edges * dx[i]))
     P <- t2xy(seq.int(values[i], values[i + 1], length.out = n))
-    polygon(
+    i.r_polygon(
       x + c(P$x, 0),
       y + c(P$y, 0),
       density = density[i],
@@ -1365,7 +1399,7 @@ mypie <- function(
 
   for (i in seq_len(nrow(coords))) {
     vsp2 <- vertex.size[i]
-    rasterImage(
+    i.r_raster(
       images[[whichImage[i]]],
       coords[i, 1] - vsp2,
       coords[i, 2] - vsp2,
@@ -1393,7 +1427,7 @@ mypie <- function(
 
   for (i in seq_len(nrow(coords))) {
     ras <- if (!is.list(raster) || length(raster) == 1) raster else raster[[i]]
-    rasterImage(
+    i.r_raster(
       ras,
       coords[i, 1] - size[i],
       coords[i, 2] - size2[i],

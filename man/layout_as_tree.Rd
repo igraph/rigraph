@@ -2,7 +2,6 @@
 % Please edit documentation in R/layout.R
 \name{layout_as_tree}
 \alias{layout_as_tree}
-\alias{as_tree}
 \title{The Reingold-Tilford graph layout algorithm}
 \usage{
 layout_as_tree(
@@ -12,15 +11,13 @@ layout_as_tree(
   circular = FALSE,
   rootlevel = numeric(),
   mode = c("out", "in", "all"),
-  flip.y = TRUE
+  flip_y = TRUE
 )
-
-as_tree(...)
 }
 \arguments{
 \item{graph}{The input graph.}
 
-\item{...}{Passed to \code{layout_as_tree()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{root}{The index of the root vertex or root vertices.  If this is a
 non-empty vector then the supplied vertex IDs are used as the roots of the
@@ -32,7 +29,7 @@ component.}
 
 \item{circular}{Logical, whether to plot the tree in a circular
 fashion. Defaults to \code{FALSE}, so the tree branches are going bottom-up
-(or top-down, see the \code{flip.y} argument.}
+(or top-down, see the \code{flip_y} argument.}
 
 \item{rootlevel}{This argument can be useful when drawing forests which are
 not trees (i.e. they are unconnected and have tree components). It specifies
@@ -46,7 +43,7 @@ edges are used (this was the behavior in igraph 0.5 and before). This
 parameter also influences how the root vertices are calculated, if they are
 not given. See the \code{roots} parameter.}
 
-\item{flip.y}{Logical, whether to flip the \sQuote{y} coordinates.
+\item{flip_y}{Logical, whether to flip the \sQuote{y} coordinates.
 The default is flipping because that puts the root vertex on the top.}
 }
 \value{
@@ -72,7 +69,7 @@ to obtain a possible spanning tree.
 
 tree <- make_tree(20, 3)
 plot(tree, layout = layout_as_tree)
-plot(tree, layout = layout_as_tree(tree, flip.y = FALSE))
+plot(tree, layout = layout_as_tree(tree, flip_y = FALSE))
 plot(tree, layout = layout_as_tree(tree, circular = TRUE))
 
 tree2 <- make_tree(10, 3) + make_tree(10, 2)
@@ -87,6 +84,9 @@ Reingold, E and Tilford, J (1981). Tidier drawing of trees.
 \emph{IEEE Trans. on Softw. Eng.}, SE-7(2):223--228.
 }
 \seealso{
+\code{\link[=as_tree]{as_tree()}} to build a lazy layout specification for
+\code{\link[=add_layout_]{add_layout_()}}.
+
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},
 \code{\link[=component_wise]{component_wise()}},

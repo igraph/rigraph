@@ -11,7 +11,7 @@ test_that("dfs() does not pad order", {
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
   expect_equal(
     as.numeric(
-      dfs(g, root = 2, unreachable = FALSE, order.out = TRUE)$order.out
+      dfs(g, root = 2, unreachable = FALSE, order_out = TRUE)$order.out
     ),
     c(1, 2)
   )
@@ -69,8 +69,8 @@ test_that("max_degree() works", {
   expect_equal(max_degree(g, loops = FALSE), 2)
   expect_equal(max_degree(g, mode = "out", loops = FALSE), 1)
   expect_equal(max_degree(g, mode = "in", loops = FALSE), 1)
-  expect_equal(max_degree(g, v = integer()), 0)
-  expect_equal(max_degree(g, v = NULL), max_degree(g))
+  expect_equal(max_degree(g, vertices = integer()), 0)
+  expect_equal(max_degree(g, vertices = NULL), max_degree(g))
   expect_equal(max_degree(make_empty_graph()), 0)
 })
 
@@ -198,7 +198,7 @@ test_that("BFS callback does not blow up when an invalid value is returned", {
 })
 
 test_that("BFS callback does not blow up when an error is raised within the callback", {
-  # jarl-ignore unreachable_code: <reason>
+  # jarl-ignore unreachable_code: test design
   callback <- function(graph, data, extra) {
     cli::cli_abort("test")
     FALSE
@@ -352,7 +352,7 @@ test_that("farthest_vertices() works", {
   expect_equal(fn, list(vertices = c(1, 10), distance = 4))
 
   expect_equal(
-    distances(kite, v = fn$vertices[1], to = fn$vertices[2])[1],
+    distances(kite, vertices = fn$vertices[1], to = fn$vertices[2])[1],
     fn$distance
   )
   expect_equal(diameter(kite), fn$distance)
@@ -510,7 +510,7 @@ test_that("transitivity() works", {
   t2 <- transitivity(g, type = "average")
   expect_equal(t2, 0.10159943848720931481)
 
-  t3 <- transitivity(g, type = "local", vids = V(g))
+  t3 <- transitivity(g, type = "local", vertices = V(g))
   t33 <- transitivity(g, type = "local")
   est3 <- structure(
     c(0, 0.06667, 0.1028, 0.1016, 0.1333, 0.2222),
@@ -547,10 +547,10 @@ test_that("local transitivity() produces named vectors", {
   expect_named(t2, V(g)$name)
 
   vs <- c("a", "c")
-  t3 <- transitivity(g, type = "local", vids = vs)
+  t3 <- transitivity(g, type = "local", vertices = vs)
   expect_named(t3, vs)
 
-  t4 <- transitivity(g, type = "barrat", vids = vs)
+  t4 <- transitivity(g, type = "barrat", vertices = vs)
   expect_named(t4, vs)
 })
 
@@ -855,6 +855,17 @@ test_that("laplacian_matrix() works", {
   expect_snapshot(laplacian_matrix(Ai, normalization = "unnormalized"))
 })
 
+test_that("laplacian_matrix(normalized =) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(5)
+  expected <- laplacian_matrix(g, normalization = "symmetric", sparse = FALSE)
+  expect_snapshot_igraph(
+    L <- laplacian_matrix(g, normalized = TRUE, sparse = FALSE)
+  )
+  expect_equal(L, expected)
+  expect_no_warning(laplacian_matrix(g, sparse = FALSE))
+})
+
 test_that("mean_distance works", {
   igraph_local_seed(42)
   avg_path_length <- function(graph) {
@@ -1020,6 +1031,17 @@ test_that("edge_density works", {
   expect_equal(gd, gd2)
 })
 
+test_that("edge_density() ignores edge weights", {
+  g <- make_ring(4)
+  unweighted <- edge_density(g)
+  E(g)$weight <- 2
+  expect_equal(edge_density(g), unweighted)
+  expect_equal(
+    edge_density(g, loops = TRUE),
+    edge_density(make_ring(4), loops = TRUE)
+  )
+})
+
 test_that("knn works", {
   igraph_local_seed(42)
 
@@ -1067,7 +1089,7 @@ test_that("knn works", {
 test_that("reciprocity works", {
   g <- make_graph(c(1, 2, 2, 1, 2, 3, 3, 4, 4, 4), directed = TRUE)
   expect_equal(reciprocity(g), 0.5)
-  expect_equal(reciprocity(g, ignore.loops = FALSE), 0.6)
+  expect_equal(reciprocity(g, ignore_loops = FALSE), 0.6)
 })
 
 test_that("feedback_arc_set works", {
@@ -1194,7 +1216,7 @@ test_that("distances() legacy positional recovery", {
   g <- make_ring(5, directed = TRUE)
 
   lifecycle::expect_deprecated(res <- distances(g, V(g), V(g), "out"))
-  expect_identical(res, distances(g, v = V(g), to = V(g), mode = "out"))
+  expect_identical(res, distances(g, vertices = V(g), to = V(g), mode = "out"))
 })
 
 test_that("shortest_paths() tail arguments and legacy positional recovery", {
@@ -1210,7 +1232,7 @@ test_that("shortest_paths() tail arguments and legacy positional recovery", {
     weights = NA,
     output = "both",
     predecessors = TRUE,
-    inbound.edges = TRUE,
+    inbound_edges = TRUE,
     algorithm = "bellman-ford"
   )
   expect_equal(res$vpath, list(c(1, 2, 3)))
@@ -1220,6 +1242,20 @@ test_that("shortest_paths() tail arguments and legacy positional recovery", {
 
   lifecycle::expect_deprecated(res2 <- shortest_paths(g, 1, 3, "out"))
   expect_equal(res2, shortest_paths(g, 1, 3, mode = "out"))
+})
+
+test_that("shortest_paths() returns inbound edges as an edge sequence", {
+  g <- make_ring(5, directed = TRUE)
+
+  local_igraph_options(return.vs.es = TRUE)
+  res <- shortest_paths(g, 1, 3, inbound.edges = TRUE)
+  expect_s3_class(res$inbound_edges, "igraph.es")
+  # The source and the unreached vertices have no inbound edge.
+  expect_equal(as.vector(res$inbound_edges), c(NA, 1, 2, NA, NA))
+  expect_snapshot(print(res$inbound_edges))
+
+  local_igraph_options(print.style = "cli")
+  expect_snapshot(print(res$inbound_edges))
 })
 
 test_that("all_shortest_paths() tail arguments and legacy positional recovery", {
@@ -1246,31 +1282,34 @@ test_that("subcomponent() tail arguments and legacy positional recovery", {
 test_that("induced_subgraph() tail arguments and legacy positional recovery", {
   g <- make_ring(10)
 
-  sub <- induced_subgraph(g, 1:3, impl = "create_from_scratch")
+  sub <- induced_subgraph(g, 1:3, algorithm = "create_from_scratch")
   expect_equal(vcount(sub), 3)
   expect_equal(ecount(sub), 2)
-  expect_isomorphic(sub, induced_subgraph(g, 1:3, impl = "copy_and_delete"))
+  expect_isomorphic(
+    sub,
+    induced_subgraph(g, 1:3, algorithm = "copy_and_delete")
+  )
 
   lifecycle::expect_deprecated(
     res <- induced_subgraph(g, 1:3, "create_from_scratch")
   )
   expect_identical_graphs(
     res,
-    induced_subgraph(g, 1:3, impl = "create_from_scratch")
+    induced_subgraph(g, 1:3, algorithm = "create_from_scratch")
   )
 })
 
 test_that("subgraph_from_edges() tail arguments and legacy positional recovery", {
   g <- make_ring(10)
 
-  sub <- subgraph_from_edges(g, 1:2, delete.vertices = FALSE)
+  sub <- subgraph_from_edges(g, 1:2, delete_vertices = FALSE)
   expect_equal(vcount(sub), 10)
   expect_equal(ecount(sub), 2)
 
   lifecycle::expect_deprecated(res <- subgraph_from_edges(g, 1:2, FALSE))
   expect_identical_graphs(
     res,
-    subgraph_from_edges(g, 1:2, delete.vertices = FALSE)
+    subgraph_from_edges(g, 1:2, delete_vertices = FALSE)
   )
 })
 
@@ -1284,7 +1323,7 @@ test_that("transitivity() tail arguments and legacy positional recovery", {
     transitivity(
       g,
       type = "barrat",
-      vids = V(g),
+      vertices = V(g),
       weights = rep(1, 4),
       isolates = "zero"
     ),
@@ -1292,7 +1331,7 @@ test_that("transitivity() tail arguments and legacy positional recovery", {
   )
 
   lifecycle::expect_deprecated(res <- transitivity(g, "local", V(g)))
-  expect_identical(res, transitivity(g, type = "local", vids = V(g)))
+  expect_identical(res, transitivity(g, type = "local", vertices = V(g)))
 })
 
 test_that("constraint() tail arguments and legacy positional recovery", {
@@ -1302,7 +1341,7 @@ test_that("constraint() tail arguments and legacy positional recovery", {
   # Explicit unit weights override the weight attribute:
   # every vertex of an unweighted triangle has constraint 1.125.
   expect_equal(
-    constraint(g, nodes = V(g), weights = rep(1, 3)),
+    constraint(g, vertices = V(g), weights = rep(1, 3)),
     c(a = 1.125, b = 1.125, c = 1.125)
   )
 
@@ -1314,10 +1353,10 @@ test_that("reciprocity() tail arguments and legacy positional recovery", {
   g <- make_graph(c(1, 2, 2, 1, 2, 3), directed = TRUE)
 
   # One of the two connected dyads is reciprocated.
-  expect_equal(reciprocity(g, ignore.loops = TRUE, mode = "ratio"), 0.5)
+  expect_equal(reciprocity(g, ignore_loops = TRUE, mode = "ratio"), 0.5)
 
   lifecycle::expect_deprecated(res <- reciprocity(g, FALSE))
-  expect_identical(res, reciprocity(g, ignore.loops = FALSE))
+  expect_identical(res, reciprocity(g, ignore_loops = FALSE))
 })
 
 test_that("edge_density() tail arguments and legacy positional recovery", {
@@ -1333,7 +1372,10 @@ test_that("edge_density() tail arguments and legacy positional recovery", {
 test_that("ego_size() tail arguments and legacy positional recovery", {
   g <- make_ring(5, directed = TRUE)
 
-  expect_equal(ego_size(g, order = 1, nodes = 1, mode = "out", mindist = 1), 1)
+  expect_equal(
+    ego_size(g, order = 1, vertices = 1, mode = "out", mindist = 1),
+    1
+  )
 
   lifecycle::expect_deprecated(res <- ego_size(g, 1, 1, "out"))
   expect_identical(res, ego_size(g, 1, 1, mode = "out"))
@@ -1342,7 +1384,7 @@ test_that("ego_size() tail arguments and legacy positional recovery", {
 test_that("ego() tail arguments and legacy positional recovery", {
   g <- make_ring(5, directed = TRUE)
 
-  e <- ego(g, order = 1, nodes = 1, mode = "out", mindist = 1)
+  e <- ego(g, order = 1, vertices = 1, mode = "out", mindist = 1)
   expect_equal(as.numeric(e[[1]]), 2)
 
   lifecycle::expect_deprecated(res <- ego(g, 1, 1, "out"))
@@ -1352,7 +1394,7 @@ test_that("ego() tail arguments and legacy positional recovery", {
 test_that("make_ego_graph() tail arguments and legacy positional recovery", {
   g <- make_ring(5, directed = TRUE)
 
-  mg <- make_ego_graph(g, order = 1, nodes = 1, mode = "out", mindist = 1)
+  mg <- make_ego_graph(g, order = 1, vertices = 1, mode = "out", mindist = 1)
   expect_length(mg, 1)
   expect_equal(vcount(mg[[1]]), 1)
   expect_equal(ecount(mg[[1]]), 0)
@@ -1398,11 +1440,21 @@ test_that("feedback_arc_set() tail arguments and legacy positional recovery", {
   g <- make_ring(4, directed = TRUE)
 
   # The exact algorithm removes the cheapest edge of the single cycle.
-  fas <- feedback_arc_set(g, weights = c(4, 3, 2, 1), algo = "exact_ip")
+  fas <- feedback_arc_set(g, weights = c(4, 3, 2, 1), algorithm = "exact_ip")
   expect_equal(as.numeric(fas), 4)
 
   lifecycle::expect_deprecated(res <- feedback_arc_set(g, c(4, 3, 2, 1)))
   expect_equal(res, feedback_arc_set(g, weights = c(4, 3, 2, 1)))
+
+  # The legacy `algo` name is recovered as `algorithm`.
+  lifecycle::expect_deprecated(
+    res_legacy <- feedback_arc_set(
+      g,
+      weights = c(4, 3, 2, 1),
+      algo = "exact_ip"
+    )
+  )
+  expect_equal(res_legacy, fas)
 })
 
 test_that("feedback_vertex_set() tail arguments and legacy positional recovery", {
@@ -1411,11 +1463,21 @@ test_that("feedback_vertex_set() tail arguments and legacy positional recovery",
   g <- make_ring(4, directed = TRUE)
 
   # The cheapest vertex of the single cycle is removed.
-  fvs <- feedback_vertex_set(g, weights = c(4, 3, 2, 1), algo = "exact_ip")
+  fvs <- feedback_vertex_set(g, weights = c(4, 3, 2, 1), algorithm = "exact_ip")
   expect_equal(as.numeric(fvs), 4)
 
   lifecycle::expect_deprecated(res <- feedback_vertex_set(g, c(4, 3, 2, 1)))
   expect_equal(res, feedback_vertex_set(g, weights = c(4, 3, 2, 1)))
+
+  # The legacy `algo` name is recovered as `algorithm`.
+  lifecycle::expect_deprecated(
+    res_legacy <- feedback_vertex_set(
+      g,
+      weights = c(4, 3, 2, 1),
+      algo = "exact_ip"
+    )
+  )
+  expect_equal(res_legacy, fvs)
 })
 
 test_that("girth() tail arguments and legacy positional recovery", {
@@ -1506,7 +1568,7 @@ test_that("which_mutual() tail arguments and legacy positional recovery", {
 
   # loops = FALSE stops counting the self-loop as mutual.
   expect_equal(
-    which_mutual(g, eids = E(g), loops = FALSE),
+    which_mutual(g, edges = E(g), loops = FALSE),
     c(TRUE, TRUE, FALSE)
   )
 
@@ -1522,9 +1584,9 @@ test_that("knn() tail arguments and legacy positional recovery", {
   # only the centre has out-neighbours, each with in-degree 1.
   r <- knn(
     g,
-    vids = V(g),
+    vertices = V(g),
     mode = "out",
-    neighbor.degree.mode = "in",
+    neighbor_degree_mode = "in",
     weights = NA
   )
   expect_equal(r$knn, c(1, NaN, NaN, NaN))
@@ -1532,4 +1594,153 @@ test_that("knn() tail arguments and legacy positional recovery", {
 
   lifecycle::expect_deprecated(res <- knn(g, V(g), "out"))
   expect_identical(res, knn(g, V(g), mode = "out"))
+})
+
+# ---- vertex selector rename: v/vids/nodes -> vertices -----------------
+
+test_that("degree(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  expect_snapshot(
+    res_legacy <- degree(g, v = 1:3)
+  )
+  expect_identical(res_legacy, degree(g, vertices = 1:3))
+})
+
+test_that("degree() rejects `vertices` supplied both directly and as `v`", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  expect_snapshot(
+    degree(g, vertices = 1:3, v = 1:3),
+    error = TRUE
+  )
+})
+
+test_that("ego(nodes = ) and induced_subgraph(vids = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  lifecycle::expect_deprecated(
+    res_legacy <- ego(g, order = 1, nodes = 1:3)
+  )
+  expect_equal(res_legacy, ego(g, order = 1, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_legacy <- induced_subgraph(g, vids = 1:5)
+  )
+  expect_identical_graphs(res_legacy, induced_subgraph(g, vertices = 1:5))
+})
+
+test_that("distances(v = ) and max_degree(v = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  lifecycle::expect_deprecated(
+    res_legacy <- distances(g, v = 1:3)
+  )
+  expect_identical(res_legacy, distances(g, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_legacy <- max_degree(g, v = 1:3)
+  )
+  expect_identical(res_legacy, max_degree(g, vertices = 1:3))
+})
+
+test_that("transitivity(vids = ) is recovered as `vertices`", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph(~ a - b - c - a - d)
+  lifecycle::expect_deprecated(
+    res_legacy <- transitivity(g, type = "local", vids = c("a", "c"))
+  )
+  expect_identical(
+    res_legacy,
+    transitivity(g, type = "local", vertices = c("a", "c"))
+  )
+})
+
+test_that("subcomponent(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph(~ A - +B - +C)
+  lifecycle::expect_deprecated(
+    res_legacy <- subcomponent(g, v = 2, mode = "out")
+  )
+  expect_equal(res_legacy, subcomponent(g, vertex = 2, mode = "out"))
+})
+
+test_that("edge queries with `eids = ` are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph(c(1, 2, 2, 1, 1, 1, 2, 3, 2, 3), directed = TRUE)
+
+  expect_snapshot_igraph(res <- which_multiple(g, eids = 4:5))
+  expect_equal(res, which_multiple(g, edges = 4:5))
+  lifecycle::expect_deprecated(res <- count_multiple(g, eids = 4:5))
+  expect_equal(res, count_multiple(g, edges = 4:5))
+  lifecycle::expect_deprecated(res <- which_loop(g, eids = 3))
+  expect_equal(res, which_loop(g, edges = 3))
+  lifecycle::expect_deprecated(res <- which_mutual(g, eids = 1:2))
+  expect_equal(res, which_mutual(g, edges = 1:2))
+  lifecycle::expect_deprecated(res <- subgraph_from_edges(g, eids = 1:2))
+  expect_identical_graphs(res, subgraph_from_edges(g, edges = 1:2))
+})
+
+test_that("snake_case renames in the structural properties recover the legacy dotted names", {
+  g <- make_ring(5, directed = TRUE)
+  expect_legacy_arg(
+    shortest_paths,
+    list(g, 1),
+    "inbound.edges",
+    "inbound_edges",
+    FALSE
+  )
+  expect_legacy_arg(
+    subgraph_from_edges,
+    list(g, 1:2),
+    "delete.vertices",
+    "delete_vertices",
+    FALSE
+  )
+  expect_legacy_arg(reciprocity, list(g), "ignore.loops", "ignore_loops", FALSE)
+  expect_legacy_arg(
+    knn,
+    list(g),
+    "neighbor.degree.mode",
+    "neighbor_degree_mode",
+    "in"
+  )
+  expect_legacy_arg(dfs, list(g, 1), "order.out", "order_out", TRUE)
+  cb <- function(graph, data, extra) FALSE
+  expect_legacy_arg(dfs, list(g, 1), "in.callback", "in_callback", cb)
+  expect_legacy_arg(dfs, list(g, 1), "out.callback", "out_callback", cb)
+})
+
+test_that("induced_subgraph(impl = ) is renamed to `algorithm`", {
+  g <- make_ring(10)
+  expect_legacy_arg(
+    induced_subgraph,
+    list(g, 1:5),
+    "impl",
+    "algorithm",
+    "copy_and_delete"
+  )
+})
+
+test_that("constraint(), ego_size(), make_ego_graph() and knn() accept their legacy selector names with a deprecation", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+
+  lifecycle::expect_deprecated(res_constraint <- constraint(g, nodes = 1:5))
+  expect_identical(res_constraint, constraint(g, vertices = 1:5))
+
+  lifecycle::expect_deprecated(res_size <- ego_size(g, nodes = 1:5))
+  expect_identical(res_size, ego_size(g, vertices = 1:5))
+
+  lifecycle::expect_deprecated(res_ego <- make_ego_graph(g, nodes = 1:5))
+  res <- make_ego_graph(g, vertices = 1:5)
+  expect_length(res_ego, length(res))
+  for (i in seq_along(res)) {
+    expect_identical_graphs(res_ego[[i]], res[[i]])
+  }
+
+  lifecycle::expect_deprecated(res_knn <- knn(g, vids = 1:5))
+  expect_identical(res_knn, knn(g, vertices = 1:5))
 })
