@@ -1248,7 +1248,7 @@ test_that("shortest_paths() returns inbound edges as an edge sequence", {
   g <- make_ring(5, directed = TRUE)
 
   local_igraph_options(return.vs.es = TRUE)
-  res <- shortest_paths(g, 1, 3, inbound.edges = TRUE)
+  res <- shortest_paths(g, 1, 3, inbound_edges = TRUE)
   expect_s3_class(res$inbound_edges, "igraph.es")
   # The source and the unreached vertices have no inbound edge.
   expect_equal(as.vector(res$inbound_edges), c(NA, 1, 2, NA, NA))
