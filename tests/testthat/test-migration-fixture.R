@@ -661,7 +661,9 @@ test_that("an old head name followed by a positional value keeps the old order",
 
 test_that("positional old tail arguments are recovered on the same path", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  expect_snapshot_igraph(res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE))
+  expect_snapshot_igraph(
+    res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE)
+  )
   expect_equal(
     res,
     list(graph = "g", vertices = 1, to = 2, type = "in", directed = TRUE)
