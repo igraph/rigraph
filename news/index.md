@@ -1,5 +1,145 @@
 # Changelog
 
+## igraph 2.99.99.9053
+
+### Bug fixes
+
+- Ignore stored zeros in sparse adjacency
+  ([@j-stroey](https://github.com/j-stroey),
+  [\#3010](https://github.com/igraph/rigraph/issues/3010),
+  [\#3012](https://github.com/igraph/rigraph/issues/3012)).
+
+- Sample_pa_age() out-degree args, component_distribution(mul.size),
+  shortest_paths(inbound.edges), sample_traits\*() return value
+  ([\#3053](https://github.com/igraph/rigraph/issues/3053)).
+
+- Keep numeric and factor vertex names in vertex sequences returned by
+  [`max_cliques()`](https://r.igraph.org/reference/cliques.md),
+  [`ego()`](https://r.igraph.org/reference/ego.md) and similar functions
+  ([\#3052](https://github.com/igraph/rigraph/issues/3052)).
+
+- Clearer migration deprecation messages (detected call and headline)
+  ([\#3051](https://github.com/igraph/rigraph/issues/3051)).
+
+#### series
+
+- Run copied and sibling scripts under the running bash
+  ([\#3050](https://github.com/igraph/rigraph/issues/3050)).
+
+### Features
+
+- Refactor and extend
+  [`plot.igraph()`](https://r.igraph.org/reference/plot.igraph.md) with
+  new features
+  ([\#2711](https://github.com/igraph/rigraph/issues/2711)).
+
+- Add [`equal_graphs()`](https://r.igraph.org/reference/equal_graphs.md)
+  to compare graphs regardless of vertex and edge order
+  ([\#349](https://github.com/igraph/rigraph/issues/349),
+  [\#2922](https://github.com/igraph/rigraph/issues/2922)).
+
+### Chore
+
+- Use released roxygen2 that has the roclet fix now
+  ([\#3054](https://github.com/igraph/rigraph/issues/3054)).
+
+- Pass explicit vertex-pair vectors in internal edge callers
+  ([\#2954](https://github.com/igraph/rigraph/issues/2954)).
+
+### Refactoring
+
+- Rename algorithm-selection arguments to `algorithm` and measure
+  selection to `measure`
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2951](https://github.com/igraph/rigraph/issues/2951)).
+
+- Snake_case the dotted arguments of the structural and conversion
+  functions ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2950](https://github.com/igraph/rigraph/issues/2950)).
+
+- Snake_case the dotted arguments of the community, HRG, motif and
+  graphlet functions
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2948](https://github.com/igraph/rigraph/issues/2948)).
+
+- Snake_case the dotted arguments of the layout functions
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2947](https://github.com/igraph/rigraph/issues/2947)).
+
+- Snake_case the dotted arguments of the graph generators and
+  degree-sequence functions
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2946](https://github.com/igraph/rigraph/issues/2946)).
+
+- Rename iteration arguments to `n_iter`/`max_iter`
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2945](https://github.com/igraph/rigraph/issues/2945)).
+
+- Rename `index` to `vertices`/`edges` in the attribute accessors
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2944](https://github.com/igraph/rigraph/issues/2944)).
+
+- Rename edge-selector arguments to `edges`
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2943](https://github.com/igraph/rigraph/issues/2943)).
+
+- Rename vertex-selector arguments to `vertices` and `vertex`
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2864](https://github.com/igraph/rigraph/issues/2864)).
+
+- Purge legacy alias formals via the migration registry
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2863](https://github.com/igraph/rigraph/issues/2863)).
+
+- Rename normalization flags to `normalized`
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2862](https://github.com/igraph/rigraph/issues/2862)).
+
+- Snake_case weights arguments in clique functions and
+  [`cluster_infomap()`](https://r.igraph.org/reference/cluster_infomap.md)
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2861](https://github.com/igraph/rigraph/issues/2861)).
+
+- Rename `nodes` to `n` in generators and `centr_*_tmax()`
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2860](https://github.com/igraph/rigraph/issues/2860)).
+
+- Rename `algo` to `algorithm` in
+  [`page_rank()`](https://r.igraph.org/reference/page_rank.md),
+  [`feedback_arc_set()`](https://r.igraph.org/reference/feedback_arc_set.md)
+  and
+  [`feedback_vertex_set()`](https://r.igraph.org/reference/feedback_vertex_set.md)
+  ([\#2932](https://github.com/igraph/rigraph/issues/2932),
+  [\#2859](https://github.com/igraph/rigraph/issues/2859)).
+
+### Performance
+
+- Read attributes without building a complete vertex or edge sequence
+  ([\#2928](https://github.com/igraph/rigraph/issues/2928)).
+
+- Index vertex sequences by a literal name or logical without building
+  the data mask
+  ([\#2927](https://github.com/igraph/rigraph/issues/2927)).
+
+- Return a single-index result of `[.igraph.vs` without
+  [`c()`](https://rdrr.io/r/base/c.html)
+  ([\#2940](https://github.com/igraph/rigraph/issues/2940)).
+
+### Testing
+
+#### touchstone
+
+- Benchmark name-free uses of vertex sequences on named graphs
+  ([\#2939](https://github.com/igraph/rigraph/issues/2939)).
+
+### Uncategorized
+
+- Feat: accept two-column matrices/data frames in edge functions
+  ([\#2700](https://github.com/igraph/rigraph/issues/2700))
+  ([@schochastics](https://github.com/schochastics),
+  [@41898282](https://github.com/41898282)+github-actions\[bot\],
+  [\#1827](https://github.com/igraph/rigraph/issues/1827)).
+
 ## igraph 2.99.99.9052
 
 ### Bug fixes

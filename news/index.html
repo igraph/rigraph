@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9052</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9053</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,64 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9053" id="igraph-299999053">igraph 2.99.99.9053<a class="anchor" aria-label="anchor" href="#igraph-299999053"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9053">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9053"></a></h3>
+<ul><li><p>Ignore stored zeros in sparse adjacency (<a href="https://github.com/j-stroey" class="external-link">@j-stroey</a>, <a href="https://github.com/igraph/rigraph/issues/3010" class="external-link">#3010</a>, <a href="https://github.com/igraph/rigraph/issues/3012" class="external-link">#3012</a>).</p></li>
+<li><p>Sample_pa_age() out-degree args, component_distribution(mul.size), shortest_paths(inbound.edges), sample_traits*() return value (<a href="https://github.com/igraph/rigraph/issues/3053" class="external-link">#3053</a>).</p></li>
+<li><p>Keep numeric and factor vertex names in vertex sequences returned by <code><a href="../reference/cliques.html">max_cliques()</a></code>, <code><a href="../reference/ego.html">ego()</a></code> and similar functions (<a href="https://github.com/igraph/rigraph/issues/3052" class="external-link">#3052</a>).</p></li>
+<li><p>Clearer migration deprecation messages (detected call and headline) (<a href="https://github.com/igraph/rigraph/issues/3051" class="external-link">#3051</a>).</p></li>
+</ul><div class="section level4">
+<h4 id="series-2-99-99-9053">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9053"></a></h4>
+<ul><li>Run copied and sibling scripts under the running bash (<a href="https://github.com/igraph/rigraph/issues/3050" class="external-link">#3050</a>).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="features-2-99-99-9053">Features<a class="anchor" aria-label="anchor" href="#features-2-99-99-9053"></a></h3>
+<ul><li><p>Refactor and extend <code><a href="../reference/plot.igraph.html">plot.igraph()</a></code> with new features (<a href="https://github.com/igraph/rigraph/issues/2711" class="external-link">#2711</a>).</p></li>
+<li><p>Add <code><a href="../reference/equal_graphs.html">equal_graphs()</a></code> to compare graphs regardless of vertex and edge order (<a href="https://github.com/igraph/rigraph/issues/349" class="external-link">#349</a>, <a href="https://github.com/igraph/rigraph/issues/2922" class="external-link">#2922</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="chore-2-99-99-9053">Chore<a class="anchor" aria-label="anchor" href="#chore-2-99-99-9053"></a></h3>
+<ul><li><p>Use released roxygen2 that has the roclet fix now (<a href="https://github.com/igraph/rigraph/issues/3054" class="external-link">#3054</a>).</p></li>
+<li><p>Pass explicit vertex-pair vectors in internal edge callers (<a href="https://github.com/igraph/rigraph/issues/2954" class="external-link">#2954</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="refactoring-2-99-99-9053">Refactoring<a class="anchor" aria-label="anchor" href="#refactoring-2-99-99-9053"></a></h3>
+<ul><li><p>Rename algorithm-selection arguments to <code>algorithm</code> and measure selection to <code>measure</code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2951" class="external-link">#2951</a>).</p></li>
+<li><p>Snake_case the dotted arguments of the structural and conversion functions (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2950" class="external-link">#2950</a>).</p></li>
+<li><p>Snake_case the dotted arguments of the community, HRG, motif and graphlet functions (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2948" class="external-link">#2948</a>).</p></li>
+<li><p>Snake_case the dotted arguments of the layout functions (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2947" class="external-link">#2947</a>).</p></li>
+<li><p>Snake_case the dotted arguments of the graph generators and degree-sequence functions (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2946" class="external-link">#2946</a>).</p></li>
+<li><p>Rename iteration arguments to <code>n_iter</code>/<code>max_iter</code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2945" class="external-link">#2945</a>).</p></li>
+<li><p>Rename <code>index</code> to <code>vertices</code>/<code>edges</code> in the attribute accessors (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2944" class="external-link">#2944</a>).</p></li>
+<li><p>Rename edge-selector arguments to <code>edges</code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2943" class="external-link">#2943</a>).</p></li>
+<li><p>Rename vertex-selector arguments to <code>vertices</code> and <code>vertex</code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2864" class="external-link">#2864</a>).</p></li>
+<li><p>Purge legacy alias formals via the migration registry (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2863" class="external-link">#2863</a>).</p></li>
+<li><p>Rename normalization flags to <code>normalized</code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2862" class="external-link">#2862</a>).</p></li>
+<li><p>Snake_case weights arguments in clique functions and <code><a href="../reference/cluster_infomap.html">cluster_infomap()</a></code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2861" class="external-link">#2861</a>).</p></li>
+<li><p>Rename <code>nodes</code> to <code>n</code> in generators and <code>centr_*_tmax()</code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2860" class="external-link">#2860</a>).</p></li>
+<li><p>Rename <code>algo</code> to <code>algorithm</code> in <code><a href="../reference/page_rank.html">page_rank()</a></code>, <code><a href="../reference/feedback_arc_set.html">feedback_arc_set()</a></code> and <code><a href="../reference/feedback_vertex_set.html">feedback_vertex_set()</a></code> (<a href="https://github.com/igraph/rigraph/issues/2932" class="external-link">#2932</a>, <a href="https://github.com/igraph/rigraph/issues/2859" class="external-link">#2859</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-2-99-99-9053">Performance<a class="anchor" aria-label="anchor" href="#performance-2-99-99-9053"></a></h3>
+<ul><li><p>Read attributes without building a complete vertex or edge sequence (<a href="https://github.com/igraph/rigraph/issues/2928" class="external-link">#2928</a>).</p></li>
+<li><p>Index vertex sequences by a literal name or logical without building the data mask (<a href="https://github.com/igraph/rigraph/issues/2927" class="external-link">#2927</a>).</p></li>
+<li><p>Return a single-index result of <code>[.igraph.vs</code> without <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> (<a href="https://github.com/igraph/rigraph/issues/2940" class="external-link">#2940</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="testing-2-99-99-9053">Testing<a class="anchor" aria-label="anchor" href="#testing-2-99-99-9053"></a></h3>
+<div class="section level4">
+<h4 id="touchstone-2-99-99-9053">touchstone<a class="anchor" aria-label="anchor" href="#touchstone-2-99-99-9053"></a></h4>
+<ul><li>Benchmark name-free uses of vertex sequences on named graphs (<a href="https://github.com/igraph/rigraph/issues/2939" class="external-link">#2939</a>).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="uncategorized-2-99-99-9053">Uncategorized<a class="anchor" aria-label="anchor" href="#uncategorized-2-99-99-9053"></a></h3>
+<ul><li>Feat: accept two-column matrices/data frames in edge functions (<a href="https://github.com/igraph/rigraph/issues/2700" class="external-link">#2700</a>) (<a href="https://github.com/schochastics" class="external-link">@schochastics</a>, <a href="https://github.com/41898282" class="external-link">@41898282</a>+github-actions[bot], <a href="https://github.com/igraph/rigraph/issues/1827" class="external-link">#1827</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9052" id="igraph-299999052">igraph 2.99.99.9052<a class="anchor" aria-label="anchor" href="#igraph-299999052"></a></h2>
 <div class="section level3">
