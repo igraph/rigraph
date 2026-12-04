@@ -36,7 +36,7 @@ test_that("make_graph() warns for 2xn and 2x2 matrices and reads them by column 
 
 test_that("make_graph() warning for legacy matrices", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  expect_snapshot(. <- make_graph(t(cbind(1, 2:4))))
+  expect_snapshot_igraph(. <- make_graph(t(cbind(1, 2:4))))
 })
 
 test_that("make_ works with n parameter", {
