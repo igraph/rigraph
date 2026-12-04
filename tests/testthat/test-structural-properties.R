@@ -1601,7 +1601,7 @@ test_that("knn() tail arguments and legacy positional recovery", {
 test_that("degree(v = ) is deprecated but still works", {
   rlang::local_options(lifecycle_verbosity = "warning")
   g <- make_ring(10)
-  expect_snapshot(
+  expect_snapshot_igraph(
     res_legacy <- degree(g, v = 1:3)
   )
   expect_identical(res_legacy, degree(g, vertices = 1:3))

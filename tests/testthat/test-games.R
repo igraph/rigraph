@@ -1774,7 +1774,7 @@ test_that("sample_grg(nodes = ) is deprecated but still works", {
   igraph_local_seed(42)
   expected <- sample_grg(n = 10, radius = 1)
   igraph_local_seed(42)
-  expect_snapshot(
+  expect_snapshot_igraph(
     g <- sample_grg(nodes = 10, radius = 1)
   )
   expect_identical_graphs(g, expected)

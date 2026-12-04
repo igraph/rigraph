@@ -177,7 +177,7 @@ test_that("hits_scores(scale = ) is deprecated but still works", {
   rlang::local_options(lifecycle_verbosity = "warning")
   g <- make_star(10)
 
-  expect_snapshot(
+  expect_snapshot_igraph(
     res_legacy <- hits_scores(g, scale = FALSE)
   )
   # ARPACK starts from a random vector, so compare with a tolerance.
@@ -186,7 +186,7 @@ test_that("hits_scores(scale = ) is deprecated but still works", {
     hits_scores(g, normalized = FALSE)[c("hub", "authority")]
   )
 
-  expect_snapshot(
+  expect_snapshot_igraph(
     error = TRUE,
     hits_scores(g, normalized = FALSE, scale = FALSE)
   )
@@ -1330,7 +1330,7 @@ test_that("alpha_centrality() covers migrated tail args and positional recovery"
 test_that("closeness(vids = ) is deprecated but still works", {
   rlang::local_options(lifecycle_verbosity = "warning")
   g <- make_ring(10)
-  expect_snapshot(
+  expect_snapshot_igraph(
     res_legacy <- closeness(g, vids = 1:3)
   )
   expect_identical(res_legacy, closeness(g, vertices = 1:3))
