@@ -139,6 +139,7 @@ test_that("legacy matrix warnings name the calling package (#1827)", {
 })
 
 test_that("add_edges warning for legacy matrices", {
+  rlang::local_options(lifecycle_verbosity = "warning")
   g <- make_empty_graph(5)
   expect_snapshot_igraph({
     . <- add_edges(g, matrix(c(1, 2, 3, 4), nrow = 2))
