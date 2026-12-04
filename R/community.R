@@ -282,6 +282,10 @@ is.hierarchical <- function(communities) {
 #' `infomap.community()` was renamed to [cluster_infomap()] to create a more
 #' consistent API.
 #' @inheritParams cluster_infomap
+#' @param e.weights `r lifecycle::badge("deprecated")` Use `weights` in
+#'   [cluster_infomap()] instead.
+#' @param v.weights `r lifecycle::badge("deprecated")` Use `vertex_weights` in
+#'   [cluster_infomap()] instead.
 #' @keywords internal
 #' @export
 infomap.community <- function(
@@ -295,8 +299,8 @@ infomap.community <- function(
   lifecycle::deprecate_warn("2.0.0", "infomap.community()", "cluster_infomap()")
   cluster_infomap(
     graph = graph,
-    e.weights = e.weights,
-    v.weights = v.weights,
+    weights = e.weights,
+    vertex_weights = v.weights,
     nb.trials = nb.trials,
     modularity = modularity
   )
@@ -809,11 +813,16 @@ make_clusters <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("algorithm", "merges", "modularity")[base::pmatch(.arg_tags, base::c("algorithm", "merges", "modularity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `make_clusters()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  make_clusters(", base::paste(base::c("graph", "membership", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  make_clusters(", base::paste(base::c("graph", "membership", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    make_clusters(", base::paste(base::c("graph", "membership", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1021,11 +1030,16 @@ modularity_matrix <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "resolution", "directed")[base::pmatch(.arg_tags, base::c("weights", "resolution", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `modularity_matrix()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  modularity_matrix(", base::paste(base::c("graph", "membership", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  modularity_matrix(", base::paste(base::c("graph", "membership", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    modularity_matrix(", base::paste(base::c("graph", "membership", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1044,7 +1058,7 @@ modularity_matrix <- function(
   }
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1482,17 +1496,17 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   vertices in parallel (synchronously) or not. This argument is ignored if the
 #'   second form of the function is used (i.e. the \sQuote{`vertex`} argument
 #'   is present). It is also not implemented in the \dQuote{neg} implementation.
-#' @param start.temp Real constant, the start temperature.  This argument is
+#' @param start_temp Real constant, the start temperature.  This argument is
 #'   ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
-#' @param stop.temp Real constant, the stop temperature. The simulation
+#' @param stop_temp Real constant, the stop temperature. The simulation
 #'   terminates if the temperature lowers below this level.  This argument is
 #'   ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
-#' @param cool.fact Cooling factor for the simulated annealing.  This argument
+#' @param cool_fact Cooling factor for the simulated annealing.  This argument
 #'   is ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
-#' @param update.rule Character constant giving the \sQuote{null-model} of the
+#' @param update_rule Character constant giving the \sQuote{null-model} of the
 #'   simulation. Possible values: \dQuote{simple} and \dQuote{config}.
 #'   \dQuote{simple} uses a random graph with the same number of edges as the
 #'   baseline probability and \dQuote{config} uses a random graph with the same
@@ -1504,11 +1518,11 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   1.0 value makes existing and non-existing links equally important. Smaller
 #'   values make the existing links, greater values the missing links more
 #'   important.
-#' @param implementation Character scalar. Currently igraph contains two
+#' @param algorithm Character scalar. Currently igraph contains two
 #'   implementations for the Spin-glass community finding algorithm. The faster
 #'   original implementation is the default. The other implementation, that takes
 #'   into account negative weights, can be chosen by supplying \sQuote{neg} here.
-#' @param gamma.minus Real constant, the gamma.minus parameter of the
+#' @param gamma_minus Real constant, the gamma.minus parameter of the
 #'   algorithm. This specifies the balance between the importance of present and
 #'   non-present negative weighted edges in a community. Smaller values of
 #'   gamma.minus, leads to communities with lesser negative intra-connectivity.
@@ -1571,13 +1585,13 @@ cluster_spinglass <- function(
   vertex = NULL,
   spins = 25,
   parupdate = FALSE,
-  start.temp = 1,
-  stop.temp = 0.01,
-  cool.fact = 0.99,
-  update.rule = c("config", "random", "simple"),
+  start_temp = 1,
+  stop_temp = 0.01,
+  cool_fact = 0.99,
+  update_rule = c("config", "random", "simple"),
   gamma = 1.0,
-  implementation = c("orig", "neg"),
-  gamma.minus = 1.0
+  algorithm = c("orig", "neg"),
+  gamma_minus = 1.0
 ) {
   # BEGIN GENERATED ARG_HANDLE: cluster_spinglass, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -1599,13 +1613,13 @@ cluster_spinglass <- function(
         if (!base::missing(vertex)) base::c(vertex = "vertex"),
         if (!base::missing(spins)) base::c(spins = "spins"),
         if (!base::missing(parupdate)) base::c(parupdate = "parupdate"),
-        if (!base::missing(start.temp)) base::c(start.temp = "start.temp"),
-        if (!base::missing(stop.temp)) base::c(stop.temp = "stop.temp"),
-        if (!base::missing(cool.fact)) base::c(cool.fact = "cool.fact"),
-        if (!base::missing(update.rule)) base::c(update.rule = "update.rule"),
+        if (!base::missing(start.temp)) base::c(start_temp = "start.temp"),
+        if (!base::missing(stop.temp)) base::c(stop_temp = "stop.temp"),
+        if (!base::missing(cool.fact)) base::c(cool_fact = "cool.fact"),
+        if (!base::missing(update.rule)) base::c(update_rule = "update.rule"),
         if (!base::missing(gamma)) base::c(gamma = "gamma"),
-        if (!base::missing(implementation)) base::c(implementation = "implementation"),
-        if (!base::missing(gamma.minus)) base::c(gamma.minus = "gamma.minus")
+        if (!base::missing(implementation)) base::c(algorithm = "implementation"),
+        if (!base::missing(gamma.minus)) base::c(gamma_minus = "gamma.minus")
       ))
     }
     .arg_given <- base::c(
@@ -1613,24 +1627,32 @@ cluster_spinglass <- function(
       if (!base::missing(vertex)) "vertex",
       if (!base::missing(spins)) "spins",
       if (!base::missing(parupdate)) "parupdate",
-      if (!base::missing(start.temp)) "start.temp",
-      if (!base::missing(stop.temp)) "stop.temp",
-      if (!base::missing(cool.fact)) "cool.fact",
-      if (!base::missing(update.rule)) "update.rule",
-      if (!base::missing(gamma)) "gamma",
-      if (!base::missing(implementation)) "implementation",
-      if (!base::missing(gamma.minus)) "gamma.minus"
+      if (!base::missing(gamma)) "gamma"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(start_temp)) "start_temp",
+        if (!base::missing(stop_temp)) "stop_temp",
+        if (!base::missing(cool_fact)) "cool_fact",
+        if (!base::missing(update_rule)) "update_rule",
+        if (!base::missing(algorithm)) "algorithm",
+        if (!base::missing(gamma_minus)) "gamma_minus"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_spinglass} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "vertex", "spins", "parupdate", "start.temp", "stop.temp", "cool.fact", "update.rule", "gamma", "implementation", "gamma.minus")[base::pmatch(.arg_tags, base::c("weights", "vertex", "spins", "parupdate", "start.temp", "stop.temp", "cool.fact", "update.rule", "gamma", "implementation", "gamma.minus"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `cluster_spinglass()` with positional or abbreviated arguments"),
+        what = base::I("Calling `cluster_spinglass()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_spinglass(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_spinglass(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_spinglass(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1641,7 +1663,7 @@ cluster_spinglass <- function(
   ensure_igraph(graph)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1649,10 +1671,10 @@ cluster_spinglass <- function(
     weights <- NULL
   }
 
-  update.rule <- igraph_match_arg(update.rule)
-  update.rule <- switch(update.rule, "simple" = 0, "random" = 0, "config" = 1)
-  implementation <- switch(
-    igraph_match_arg(implementation),
+  update_rule <- igraph_match_arg(update_rule)
+  update_rule <- switch(update_rule, "simple" = 0, "random" = 0, "config" = 1)
+  algorithm <- switch(
+    igraph_match_arg(algorithm),
     "orig" = 0,
     "neg" = 1
   )
@@ -1665,13 +1687,13 @@ cluster_spinglass <- function(
       weights,
       as.numeric(spins),
       as.logical(parupdate),
-      as.numeric(start.temp),
-      as.numeric(stop.temp),
-      as.numeric(cool.fact),
-      as.numeric(update.rule),
+      as.numeric(start_temp),
+      as.numeric(stop_temp),
+      as.numeric(cool_fact),
+      as.numeric(update_rule),
       as.numeric(gamma),
-      as.numeric(implementation),
-      as.numeric(gamma.minus)
+      as.numeric(algorithm),
+      as.numeric(gamma_minus)
     )
     res$algorithm <- "spinglass"
     res$vcount <- vcount(graph)
@@ -1687,7 +1709,7 @@ cluster_spinglass <- function(
       weights,
       as_igraph_vs(graph, vertex) - 1,
       as.numeric(spins),
-      as.numeric(update.rule),
+      as.numeric(update_rule),
       as.numeric(gamma)
     )
     res$community <- res$community + 1
@@ -1755,13 +1777,14 @@ cluster_spinglass <- function(
 #' @param resolution The resolution parameter to use. Higher
 #'   resolutions lead to more smaller communities, while lower resolutions lead
 #'   to fewer larger communities.
-#' @param resolution_parameter  `r lifecycle::badge("superseded")` Use `resolution` instead.
+#' @param resolution_parameter `r lifecycle::badge("deprecated")` Use
+#'   `resolution` instead.
 #' @param beta Parameter affecting the randomness in the Leiden algorithm.
 #'   This affects only the refinement step of the algorithm.
 #' @param initial_membership If provided, the Leiden algorithm
 #'   will try to improve this provided membership. If no argument is
 #'   provided, the aglorithm simply starts from the singleton partition.
-#' @param n_iterations the number of iterations to iterate the Leiden
+#' @param n_iter the number of iterations to iterate the Leiden
 #'   algorithm. Each iteration may improve the partition further.
 #' @param vertex_weights the vertex weights used in the Leiden algorithm.
 #'   If this is not provided, it will be automatically determined on the basis
@@ -1809,10 +1832,63 @@ cluster_leiden <- function(
   resolution_parameter = deprecated(),
   beta = 0.01,
   initial_membership = NULL,
-  n_iterations = 2,
+  n_iter = 2,
   vertex_weights = NULL
 ) {
-  check_dots_empty()
+  # BEGIN GENERATED ARG_HANDLE: cluster_leiden, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("r", "re", "res", "reso", "resol", "resolu", "resolut", "resoluti", "resolutio"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn cluster_leiden}.")
+    # Pre-3.0.0 signature: cluster_leiden(graph, objective_function, weights, resolution_parameter, beta, initial_membership, n_iterations, vertex_weights)
+    .old_signature <- function(weights, resolution_parameter, beta, initial_membership, n_iterations, vertex_weights, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn cluster_leiden}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_leiden}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(resolution_parameter)) base::c(resolution_parameter = "resolution_parameter"),
+        if (!base::missing(beta)) base::c(beta = "beta"),
+        if (!base::missing(initial_membership)) base::c(initial_membership = "initial_membership"),
+        if (!base::missing(n_iterations)) base::c(n_iter = "n_iterations"),
+        if (!base::missing(vertex_weights)) base::c(vertex_weights = "vertex_weights")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(resolution_parameter)) "resolution_parameter",
+      if (!base::missing(beta)) "beta",
+      if (!base::missing(initial_membership)) "initial_membership",
+      if (!base::missing(vertex_weights)) "vertex_weights"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n_iter)) "n_iter"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_leiden} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "resolution_parameter", "beta", "initial_membership", "n_iterations", "vertex_weights")[base::pmatch(.arg_tags, base::c("weights", "resolution_parameter", "beta", "initial_membership", "n_iterations", "vertex_weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `cluster_leiden()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  cluster_leiden(", base::paste(base::c("graph", "objective_function", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    cluster_leiden(", base::paste(base::c("graph", "objective_function", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
 
   if (lifecycle::is_present(resolution_parameter)) {
     lifecycle::deprecate_warn(
@@ -1840,7 +1916,7 @@ cluster_leiden <- function(
 
   # Parse edge weights argument
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !anyNA(weights)) {
     weights <- as.numeric(weights)
@@ -1873,7 +1949,7 @@ cluster_leiden <- function(
   }
 
   membership <- initial_membership
-  if (n_iterations > 0) {
+  if (n_iter > 0) {
     res <- community_leiden_impl(
       graph = graph,
       weights = weights,
@@ -1881,7 +1957,7 @@ cluster_leiden <- function(
       resolution = resolution,
       beta = beta,
       start = !is.null(membership),
-      n_iterations = n_iterations,
+      n_iterations = n_iter,
       membership = membership
     )
 
@@ -1926,8 +2002,9 @@ cluster_leiden <- function(
 #' @param graph The input graph. The graph must be simple and connected.
 #'   Empty graphs are not supported as well as single vertex graphs.
 #'   Edge directions are ignored. Weights are not considered.
-#' @param no.of.communities The number of communities to be found. Must be
+#' @param n_communities The number of communities to be found. Must be
 #'   greater than 0 and fewer than number of vertices in the graph.
+#' @param no.of.communities `r lifecycle::badge("deprecated")` Use `n_communities` instead.
 #' @return `cluster_fluid_communities()` returns a [communities()]
 #'   object, please see the [communities()] manual page for details.
 #' @author Ferran Parés
@@ -1953,16 +2030,35 @@ cluster_leiden <- function(
 #' @examples
 #' g <- make_graph("Zachary")
 #' comms <- cluster_fluid_communities(g, 2)
-cluster_fluid_communities <- function(graph, no.of.communities) {
+cluster_fluid_communities <- function(
+  graph,
+  n_communities,
+  no.of.communities = deprecated()
+) {
+  if (lifecycle::is_present(no.of.communities)) {
+    if (!missing(n_communities)) {
+      cli::cli_abort(c(
+        "Argument {.arg n_communities} of {.fn cluster_fluid_communities} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg no.of.communities}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "cluster_fluid_communities(no.of.communities = )",
+      "cluster_fluid_communities(n_communities = )"
+    )
+    n_communities <- no.of.communities
+  }
+
   membership <- community_fluid_communities_impl(
     graph = graph,
-    no_of_communities = no.of.communities
+    no_of_communities = n_communities
   )
 
   res <- list()
   res$membership <- membership + 1
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "fluid communities"
@@ -2065,11 +2161,16 @@ cluster_walktrap <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "steps", "merges", "modularity", "membership")[base::pmatch(.arg_tags, base::c("weights", "steps", "merges", "modularity", "membership"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_walktrap()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_walktrap(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_walktrap(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_walktrap(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2084,7 +2185,7 @@ cluster_walktrap <- function(
   }
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !anyNA(weights)) {
     weights <- as.numeric(weights)
@@ -2103,7 +2204,7 @@ cluster_walktrap <- function(
     as.logical(membership)
   )
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
 
   res$vcount <- vcount(graph)
@@ -2152,7 +2253,7 @@ cluster_walktrap <- function(
 #'   interpreted as distances, not as connection strengths.
 #' @param directed Logical, whether to calculate directed edge
 #'   betweenness for directed graphs. It is ignored for undirected graphs.
-#' @param edge.betweenness Logical, whether to return the edge
+#' @param edge_betweenness Logical, whether to return the edge
 #'   betweenness of the edges at the time of their removal.
 #' @param merges Logical, whether to return the merge matrix
 #'   representing the hierarchical community structure of the network.  This
@@ -2205,7 +2306,7 @@ cluster_edge_betweenness <- function(
   ...,
   weights = NULL,
   directed = TRUE,
-  edge.betweenness = TRUE,
+  edge_betweenness = TRUE,
   merges = TRUE,
   bridges = TRUE,
   modularity = TRUE,
@@ -2227,7 +2328,7 @@ cluster_edge_betweenness <- function(
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(weights)) base::c(weights = "weights"),
         if (!base::missing(directed)) base::c(directed = "directed"),
-        if (!base::missing(edge.betweenness)) base::c(edge.betweenness = "edge.betweenness"),
+        if (!base::missing(edge.betweenness)) base::c(edge_betweenness = "edge.betweenness"),
         if (!base::missing(merges)) base::c(merges = "merges"),
         if (!base::missing(bridges)) base::c(bridges = "bridges"),
         if (!base::missing(modularity)) base::c(modularity = "modularity"),
@@ -2237,7 +2338,6 @@ cluster_edge_betweenness <- function(
     .arg_given <- base::c(
       if (!base::missing(weights)) "weights",
       if (!base::missing(directed)) "directed",
-      if (!base::missing(edge.betweenness)) "edge.betweenness",
       if (!base::missing(merges)) "merges",
       if (!base::missing(bridges)) "bridges",
       if (!base::missing(modularity)) "modularity",
@@ -2247,12 +2347,21 @@ cluster_edge_betweenness <- function(
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(edge_betweenness)) "edge_betweenness"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_edge_betweenness} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "directed", "edge.betweenness", "merges", "bridges", "modularity", "membership")[base::pmatch(.arg_tags, base::c("weights", "directed", "edge.betweenness", "merges", "bridges", "modularity", "membership"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `cluster_edge_betweenness()` with positional or abbreviated arguments"),
+        what = base::I("Calling `cluster_edge_betweenness()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_edge_betweenness(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_edge_betweenness(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_edge_betweenness(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2263,7 +2372,7 @@ cluster_edge_betweenness <- function(
   ensure_igraph(graph)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2277,14 +2386,14 @@ cluster_edge_betweenness <- function(
     graph,
     weights,
     as.logical(directed),
-    as.logical(edge.betweenness),
+    as.logical(edge_betweenness),
     as.logical(merges),
     as.logical(bridges),
     as.logical(modularity),
     as.logical(membership)
   )
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "edge betweenness"
@@ -2385,11 +2494,16 @@ cluster_fast_greedy <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("merges", "modularity", "membership", "weights")[base::pmatch(.arg_tags, base::c("merges", "modularity", "membership", "weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_fast_greedy()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_fast_greedy(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_fast_greedy(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_fast_greedy(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2400,7 +2514,7 @@ cluster_fast_greedy <- function(
   ensure_igraph(graph)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2418,7 +2532,7 @@ cluster_fast_greedy <- function(
     weights
   )
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$algorithm <- "fast greedy"
   res$vcount <- vcount(graph)
@@ -2575,7 +2689,7 @@ cluster_leading_eigen <- function(
 
   steps <- as.numeric(steps)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2604,7 +2718,7 @@ cluster_leading_eigen <- function(
   )
 
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$algorithm <- "leading eigenvector"
   res$vcount <- vcount(graph)
@@ -2735,7 +2849,7 @@ cluster_label_prop0 <- function(
 
   res <- list()
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "label propagation"
@@ -2847,11 +2961,16 @@ cluster_louvain <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights", "resolution")[base::pmatch(.arg_tags, base::c("weights", "resolution"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_louvain()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_louvain(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_louvain(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_louvain(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2863,7 +2982,7 @@ cluster_louvain <- function(
   ensure_igraph(graph)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2879,7 +2998,7 @@ cluster_louvain <- function(
     resolution = resolution
   )
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "multi level"
@@ -2979,11 +3098,16 @@ cluster_optimal <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("weights")[base::pmatch(.arg_tags, base::c("weights"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `cluster_optimal()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_optimal(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_optimal(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_optimal(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2995,7 +3119,7 @@ cluster_optimal <- function(
   ensure_igraph(graph)
 
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -3010,7 +3134,7 @@ cluster_optimal <- function(
   )
 
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "optimal"
@@ -3030,18 +3154,18 @@ cluster_optimal <- function(
 #'
 #' @param graph The input graph. Edge directions will be taken into account.
 #' @inheritParams rlang::args_dots_empty
-#' @param e.weights Numeric vector of edge weights.
+#' @param weights Numeric vector of edge weights.
 #'   The length must match the number of edges in the graph.  By default (`NULL`) the
 #'   \sQuote{`weight`} edge attribute is used as weights. If it is not
 #'   present, then all edges are considered to have the same weight.
 #'   Larger edge weights correspond to stronger connections.
-#' @param v.weights Numeric vector of vertex
+#' @param vertex_weights Numeric vector of vertex
 #'   weights. The length must match the number of vertices in the graph.  By
 #'   default (`NULL`) the \sQuote{`weight`} vertex attribute is used as weights. If
 #'   it is not present, then all vertices are considered to have the same weight.
 #'   A larger vertex weight means a larger probability that the random surfer
 #'   jumps to that vertex.
-#' @param nb.trials The number of attempts to partition the network (can be any
+#' @param n_trials The number of attempts to partition the network (can be any
 #'   integer value equal or larger than 1).
 #' @param modularity Logical, whether to calculate the modularity score
 #'   of the detected community structure.
@@ -3073,9 +3197,9 @@ cluster_optimal <- function(
 cluster_infomap <- function(
   graph,
   ...,
-  e.weights = NULL,
-  v.weights = NULL,
-  nb.trials = 10,
+  weights = NULL,
+  vertex_weights = NULL,
+  n_trials = 10,
   modularity = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: cluster_infomap, do not edit, see tools/generate-migrations.R
@@ -3090,28 +3214,36 @@ cluster_infomap <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn cluster_infomap}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(e.weights)) base::c(e.weights = "e.weights"),
-        if (!base::missing(v.weights)) base::c(v.weights = "v.weights"),
-        if (!base::missing(nb.trials)) base::c(nb.trials = "nb.trials"),
+        if (!base::missing(e.weights)) base::c(weights = "e.weights"),
+        if (!base::missing(v.weights)) base::c(vertex_weights = "v.weights"),
+        if (!base::missing(nb.trials)) base::c(n_trials = "nb.trials"),
         if (!base::missing(modularity)) base::c(modularity = "modularity")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(e.weights)) "e.weights",
-      if (!base::missing(v.weights)) "v.weights",
-      if (!base::missing(nb.trials)) "nb.trials",
       if (!base::missing(modularity)) "modularity"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(weights)) "weights",
+        if (!base::missing(vertex_weights)) "vertex_weights",
+        if (!base::missing(n_trials)) "n_trials"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn cluster_infomap} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("e.weights", "v.weights", "nb.trials", "modularity")[base::pmatch(.arg_tags, base::c("e.weights", "v.weights", "nb.trials", "modularity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `cluster_infomap()` with positional or abbreviated arguments"),
+        what = base::I("Calling `cluster_infomap()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  cluster_infomap(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  cluster_infomap(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    cluster_infomap(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -3121,19 +3253,19 @@ cluster_infomap <- function(
 
   res <- community_infomap_impl(
     graph = graph,
-    e_weights = e.weights,
-    v_weights = v.weights,
-    nb_trials = nb.trials
+    e_weights = weights,
+    v_weights = vertex_weights,
+    nb_trials = n_trials
   )
 
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
-    res$names <- V(graph)$name
+    res$names <- vertex_attr(graph, "name")
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "infomap"
   res$membership <- res$membership + 1
   if (modularity) {
-    res$modularity <- modularity(graph, res$membership, weights = e.weights)
+    res$modularity <- modularity(graph, res$membership, weights = weights)
   }
   class(res) <- "communities"
   res
@@ -3381,13 +3513,14 @@ dendPlotPhylo <- function(
 #' @param comm2 A [communities()] object containing a community
 #'   structure; or a numeric vector, the membership vector of the second
 #'   community structure, in the same format as for the previous argument.
-#' @param method Character scalar, the comparison method to use. Possible
+#' @param measure Character scalar, the comparison method to use. Possible
 #'   values: \sQuote{vi} is the variation of information (VI) metric of Meila
 #'   (2003), \sQuote{nmi} is the normalized mutual information measure proposed
 #'   by Danon et al. (2005), \sQuote{split.join} is the split-join distance of
 #'   can Dongen (2000), \sQuote{rand} is the Rand index of Rand (1971),
 #'   \sQuote{adjusted.rand} is the adjusted Rand index by Hubert and Arabie
 #'   (1985).
+#' @param method `r lifecycle::badge("deprecated")` Use `measure` instead.
 #' @return A real number.
 #' @author Tamas Nepusz \email{ntamas@@gmail.com}
 #' @references Meila M: Comparing clusterings by the variation of information.
@@ -3416,19 +3549,20 @@ dendPlotPhylo <- function(
 #' g <- make_graph("Zachary")
 #' sg <- cluster_spinglass(g)
 #' le <- cluster_leading_eigen(g)
-#' compare(sg, le, method = "rand")
+#' compare(sg, le, measure = "rand")
 #' compare(membership(sg), membership(le))
 #'
 compare <- function(
   comm1,
   comm2,
-  method = c(
+  measure = c(
     "vi",
     "nmi",
     "split.join",
     "rand",
     "adjusted.rand"
-  )
+  ),
+  method = deprecated()
 ) {
   UseMethod("compare")
 }
@@ -3439,15 +3573,31 @@ compare <- function(
 compare.communities <- function(
   comm1,
   comm2,
-  method = c(
+  measure = c(
     "vi",
     "nmi",
     "split.join",
     "rand",
     "adjusted.rand"
-  )
+  ),
+  method = deprecated()
 ) {
-  i_compare(comm1, comm2, method)
+  if (lifecycle::is_present(method)) {
+    if (!missing(measure)) {
+      cli::cli_abort(c(
+        "Argument {.arg measure} of {.fn compare} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "compare(method = )",
+      "compare(measure = )"
+    )
+    measure <- method
+  }
+
+  i_compare(comm1, comm2, measure)
 }
 
 #' @method compare membership
@@ -3456,15 +3606,31 @@ compare.communities <- function(
 compare.membership <- function(
   comm1,
   comm2,
-  method = c(
+  measure = c(
     "vi",
     "nmi",
     "split.join",
     "rand",
     "adjusted.rand"
-  )
+  ),
+  method = deprecated()
 ) {
-  i_compare(comm1, comm2, method)
+  if (lifecycle::is_present(method)) {
+    if (!missing(measure)) {
+      cli::cli_abort(c(
+        "Argument {.arg measure} of {.fn compare} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "compare(method = )",
+      "compare(measure = )"
+    )
+    measure <- method
+  }
+
+  i_compare(comm1, comm2, measure)
 }
 
 #' @method compare default
@@ -3669,8 +3835,6 @@ contract <- function(
   # BEGIN GENERATED ARG_HANDLE: contract, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("v", "ve", "ver", "vert", "verte", "vertex"))
-    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn contract}.")
     # Pre-3.0.0 signature: contract(graph, mapping, vertex.attr.comb)
     .old_signature <- function(vertex.attr.comb, ...) {
       if (...length() > 0L) {
@@ -3692,11 +3856,16 @@ contract <- function(
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn contract} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.attr.comb")[base::pmatch(.arg_tags, base::c("vertex.attr.comb"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `contract()` with positional or abbreviated arguments"),
+        what = base::I("Calling `contract()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  contract(", base::paste(base::c("graph", "mapping", base::c(vertex_attr_combine = "vertex.attr.comb")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  contract(", base::paste(base::c("graph", "mapping", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    contract(", base::paste(base::c("graph", "mapping", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

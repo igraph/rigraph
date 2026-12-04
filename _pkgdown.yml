@@ -37,6 +37,8 @@ navbar:
         href: articles/cohesive_subgroups.html
       - text: Bipartite networks
         href: articles/bipartite.html
+      - text: Plotting graphs
+        href: articles/plotting.html
       - text: -------
       - text: Installation FAQs
         href: articles/installation-troubleshooting.html
@@ -90,6 +92,9 @@ reference:
   - has_concept("plot.shapes")
   - vertex.shape.pie
   - align_layout
+  - has_concept("scales")
+  - label_top
+  - as_svg
 - subtitle: Graph coloring
 - contents:
   - has_concept("coloring")
@@ -112,6 +117,7 @@ reference:
 - contents:
   - graph_id
   - identical_graphs
+  - equal_graphs
   - is_igraph
   - is_named
   - is_weighted

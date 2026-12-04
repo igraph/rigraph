@@ -282,6 +282,7 @@ generators:
     - igraph_cycle_graph
     - igraph_extended_chordal_ring
     - igraph_hamming
+    - igraph_hexagonal_lattice
     - igraph_hypercube
     - igraph_lcf
     - igraph_lcf_vector
@@ -495,6 +496,7 @@ structural:
   degree-sequences:
     - igraph_is_bigraphical
     - igraph_is_graphical
+    - igraph_is_potentially_connected
   directedness-conversion:
     - igraph_to_directed
     - igraph_to_undirected

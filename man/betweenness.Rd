@@ -9,28 +9,30 @@
 \usage{
 betweenness(
   graph,
-  v = NULL,
+  vertices = NULL,
   ...,
   directed = TRUE,
   weights = NULL,
   normalized = FALSE,
-  cutoff = -1
+  cutoff = -1,
+  v = deprecated()
 )
 
 edge_betweenness(
   graph,
-  e = NULL,
+  edges = NULL,
   ...,
   directed = TRUE,
   weights = NULL,
-  cutoff = -1
+  cutoff = -1,
+  e = deprecated()
 )
 }
 \arguments{
 \item{graph}{The graph to analyze.}
 
-\item{v}{The vertices for which the vertex betweenness will be calculated.
-The default \code{NULL} selects all vertices.}
+\item{vertices}{The vertices for which the vertex betweenness will be
+calculated. The default \code{NULL} selects all vertices.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
@@ -57,14 +59,18 @@ from each other may be less than \eqn{(n-1)(n-2)/2}.}
 \item{cutoff}{The maximum shortest path length to consider when calculating
 betweenness. If negative, then there is no such limit.}
 
-\item{e}{The edges for which the edge betweenness will be calculated.
+\item{v}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
+
+\item{edges}{The edges for which the edge betweenness will be calculated.
 The default \code{NULL} selects all edges.}
+
+\item{e}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{edges} instead.}
 }
 \value{
 A numeric vector with the betweenness score for each vertex in
-\code{v} for \code{betweenness()}.
+\code{vertices} for \code{betweenness()}.
 
-A numeric vector with the edge betweenness score for each edge in \code{e}
+A numeric vector with the edge betweenness score for each edge in \code{edges}
 for \code{edge_betweenness()}.
 }
 \description{
@@ -103,7 +109,7 @@ Brandes (see References) is used.
 multiple edges.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_betweenness_cutoff}{\code{betweenness_cutoff()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_edge_betweenness_cutoff}{\code{edge_betweenness_cutoff()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_betweenness_cutoff}{\code{betweenness_cutoff()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_edge_betweenness_cutoff}{\code{edge_betweenness_cutoff()}}
 }
 
 \examples{

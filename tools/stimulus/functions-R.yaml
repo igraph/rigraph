@@ -24,8 +24,8 @@ igraph_get_all_eids_between:
     DEPS: from ON graph, to ON graph, eids ON graph
 
 igraph_is_same_graph:
-    # Not needed in R; we can simply compare things in the R layer without
-    # calling into C
+    # Used by equal_graphs(), which matches vertices by name before calling
+    # into C
 
 #######################################
 # Constructors, deterministic
@@ -549,6 +549,11 @@ igraph_read_graph_ncol:
 igraph_read_graph_lgl:
     PARAMS: |-
         OUT GRAPH graph, INFILE instream, BOOLEAN names=TRUE, ADD_WEIGHTS weights=TRUE, BOOLEAN directed=TRUE
+
+igraph_write_graph_gml:
+    PARAMS: |-
+        GRAPH graph, OUTFILE outstream, WRITE_GML_SW options=DEFAULT,
+        OPTIONAL VECTOR id, OPTIONAL CSTRING creator
 
 # TODO: temporarily disabled
 igraph_write_graph_dimacs_flow:

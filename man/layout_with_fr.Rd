@@ -9,8 +9,8 @@ layout_with_fr(
   ...,
   coords = NULL,
   dim = c(2, 3),
-  niter = 500,
-  start.temp = NULL,
+  n_iter = 500,
+  start_temp = NULL,
   grid = c("auto", "grid", "nogrid"),
   weights = NULL,
   minx = NULL,
@@ -22,8 +22,7 @@ layout_with_fr(
   coolexp = deprecated(),
   maxdelta = deprecated(),
   area = deprecated(),
-  repulserad = deprecated(),
-  maxiter = deprecated()
+  repulserad = deprecated()
 )
 }
 \arguments{
@@ -39,9 +38,9 @@ coordinates.}
 dimensional layouts are places on a plane, three dimensional ones in the 3d
 space.}
 
-\item{niter}{Integer scalar, the number of iterations to perform.}
+\item{n_iter}{Integer scalar, the number of iterations to perform.}
 
-\item{start.temp}{Real scalar, the start temperature. This is the maximum
+\item{start_temp}{Real scalar, the start temperature. This is the maximum
 amount of movement alloved along one axis, within one step, for a vertex.
 Currently it is decreased linearly to zero during the iteration. The
 default \code{NULL} uses \code{sqrt(vcount(graph))}.}
@@ -79,8 +78,6 @@ Default: \code{NULL}.}
 \item{coolexp, maxdelta, area, repulserad}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} These
 arguments are not supported from igraph version 0.8.0 and are ignored
 (with a warning).}
-
-\item{maxiter}{A deprecated synonym of \code{niter}, for compatibility.}
 }
 \value{
 A two- or three-column matrix, each row giving the coordinates of a
@@ -96,7 +93,7 @@ See the referenced paper below for the details of the algorithm.
 This function was rewritten from scratch in igraph version 0.8.0.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

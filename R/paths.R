@@ -141,11 +141,16 @@ all_simple_paths <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "cutoff")[base::pmatch(.arg_tags, base::c("mode", "cutoff"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `all_simple_paths()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  all_simple_paths(", base::paste(base::c("graph", "from", "to", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  all_simple_paths(", base::paste(base::c("graph", "from", "to", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    all_simple_paths(", base::paste(base::c("graph", "from", "to", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -308,7 +313,9 @@ max_cardinality <- function(graph) {
 #' Isolate vertices have eccentricity zero.
 #'
 #' @param graph The input graph, it can be directed or undirected.
-#' @param vids The vertices for which the eccentricity is calculated.
+#' @param vertices The vertices for which the eccentricity is calculated.
+#'   The default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams distances
 #' @inheritParams rlang::args_dots_empty
 #' @return `eccentricity()` returns a numeric vector, containing the
@@ -324,11 +331,27 @@ max_cardinality <- function(graph) {
 #' @export
 eccentricity <- function(
   graph,
-  vids = V(graph),
+  vertices = NULL,
   ...,
   weights = NULL,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  vids = deprecated()
 ) {
+  if (lifecycle::is_present(vids)) {
+    if (!missing(vertices)) {
+      cli::cli_abort(c(
+        "Argument {.arg vertices} of {.fn eccentricity} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg vids}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "eccentricity(vids = )",
+      "eccentricity(vertices = )"
+    )
+    vertices <- vids
+  }
+
   if (...length() > 0) {
     lifecycle::deprecate_warn(
       "2.1.0",
@@ -345,9 +368,13 @@ eccentricity <- function(
     }
   }
 
+  if (is.null(vertices)) {
+    vertices <- V(graph)
+  }
+
   eccentricity_dijkstra_impl(
     graph = graph,
-    vids = vids,
+    vids = vertices,
     weights = weights,
     mode = mode
   )
@@ -482,11 +509,16 @@ distance_table <- function(
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `distance_table()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  distance_table(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  distance_table(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    distance_table(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
