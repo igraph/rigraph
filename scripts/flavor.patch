@@ -146,6 +146,32 @@ index 0040927..27053de 100644
  
 -test_check("igraph")
 +test_check("igraph.dev")
+diff --git a/vignettes/articles/deprecated-dot-case.Rmd b/vignettes/articles/deprecated-dot-case.Rmd
+index 27ae5b23c2..91abe8ff2c 100644
+--- a/vignettes/articles/deprecated-dot-case.Rmd
++++ b/vignettes/articles/deprecated-dot-case.Rmd
+@@ -23,7 +23,7 @@ Direct any question to us in the [igraph issue tracker](https://github.com/igrap
+ 
+ ```{r setup, echo=FALSE}
+ deprecated_df <- readr::read_csv(
+-  system.file('lifecycle', 'deprecated.csv', package = "igraph"),
++  system.file('lifecycle', 'deprecated.csv', package = "igraph.dev"),
+   show_col_types = FALSE
+ )
+ 
+diff --git a/vignettes/articles/plotting.Rmd b/vignettes/articles/plotting.Rmd
+index e30f329994..2ddd683f24 100644
+--- a/vignettes/articles/plotting.Rmd
++++ b/vignettes/articles/plotting.Rmd
+@@ -15,7 +15,7 @@ set.seed(42) # stable force-directed layouts across rebuilds
+ ```
+ 
+ ```{r setup}
+-library(igraph)
++library(igraph.dev)
+ ```
+ 
+ `igraph` ships a native, dependency-light plotting engine built on base R
 diff --git a/vignettes/igraph.Rmd b/vignettes/igraph.Rmd
 index 6682bc6..5566878 100644
 --- a/vignettes/igraph.Rmd
