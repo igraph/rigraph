@@ -188,44 +188,27 @@ assortativity <- function(
   }
 
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(... =)",
       details = "Arguments `values` and `values.in` must be named."
     )
-    dots <- list(...)
-    dots[["graph"]] <- graph
-    if (!missing(types2)) {
-      dots[["types2"]] <- types2
-    }
-    if (!missing(directed)) {
-      dots[["directed"]] <- directed
-    }
-    if (missing(values)) {
-      dots[["types1"]] <- types1
-    } else {
-      dots[["types1"]] <- values
-    }
-    return(inject(assortativity_legacy(!!!dots)))
   }
 
-  if (missing(values)) {
-    lifecycle::deprecate_warn(
+  if (!is.null(types1)) {
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(types1 =)",
       "assortativity(values =)"
     )
-    values <- types1
   }
 
   if (!is.null(types2)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(types2 =)",
       "assortativity(values.in =)"
     )
-    stopifnot(is.null(values_in))
-    values_in <- types2
   }
 
   assortativity_impl(
@@ -234,20 +217,6 @@ assortativity <- function(
     values_in = values_in,
     directed = directed,
     normalized = normalized
-  )
-}
-
-assortativity_legacy <- function(
-  graph,
-  types1,
-  types2 = NULL,
-  directed = TRUE
-) {
-  assortativity_impl(
-    graph = graph,
-    values = types1,
-    values_in = types2,
-    directed = directed
   )
 }
 

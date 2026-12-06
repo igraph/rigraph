@@ -2262,12 +2262,11 @@ make_lattice <- function(
   circular = deprecated()
 ) {
   if (lifecycle::is_present(circular)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.0.3",
       "make_lattice(circular = 'use periodic argument instead')",
       details = c("`circular` is now deprecated, use `periodic` instead.")
     )
-    periodic <- circular
   }
 
   if (is.numeric(length) && length != floor(length)) {

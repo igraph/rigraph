@@ -855,14 +855,12 @@ test_that("laplacian_matrix() works", {
   expect_snapshot(laplacian_matrix(Ai, normalization = "unnormalized"))
 })
 
-test_that("laplacian_matrix(normalized =) is deprecated but still works", {
-  rlang::local_options(lifecycle_verbosity = "warning")
+test_that("laplacian_matrix(normalized =) is defunct", {
   g <- make_ring(5)
-  expected <- laplacian_matrix(g, normalization = "symmetric", sparse = FALSE)
-  expect_snapshot_igraph(
-    L <- laplacian_matrix(g, normalized = TRUE, sparse = FALSE)
+  expect_error(
+    laplacian_matrix(g, normalized = TRUE, sparse = FALSE),
+    class = "defunctError"
   )
-  expect_equal(L, expected)
   expect_no_warning(laplacian_matrix(g, sparse = FALSE))
 })
 

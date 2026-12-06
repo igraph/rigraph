@@ -58,24 +58,14 @@
     Output
       IGRAPH U--- 2 0 -- 
       + edges:
+
+# graph_from_adjacency_matrix() rejects a non-matrix
+
     Code
       graph_from_adjacency_matrix(1)
     Condition
-      Warning:
-      The `adjmatrix` argument of `graph_from_adjacency_matrix()` must be a matrix as of igraph 1.6.0.
-    Output
-      IGRAPH D--- 1 1 -- 
-      + edge:
-      [1] 1->1
-    Code
-      graph_from_adjacency_matrix(1, mode = "undirected")
-    Condition
-      Warning:
-      The `adjmatrix` argument of `graph_from_adjacency_matrix()` must be a matrix as of igraph 1.6.0.
-    Output
-      IGRAPH U--- 1 1 -- 
-      + edge:
-      [1] 1--1
+      Error:
+      ! The `adjmatrix` argument of `graph_from_adjacency_matrix()` must be a matrix as of igraph 1.6.0.
 
 # graph_from_adjacency_matrix() snapshot for sparse matrices
 

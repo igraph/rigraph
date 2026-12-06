@@ -455,34 +455,20 @@ test_that("cluster_leiden works", {
   )
 })
 
-test_that("cluster_leiden() still accepts the deprecated resolution_parameter argument", {
+test_that("cluster_leiden() rejects the defunct resolution_parameter argument", {
   g <- make_graph("Zachary")
-
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_with_seed(42, {
-    expect_snapshot_igraph(
-      res <- cluster_leiden(g, "modularity", resolution_parameter = 1.5)
-    )
-  })
-  igraph_with_seed(42, {
-    ref <- cluster_leiden(g, "modularity", resolution = 1.5)
-  })
-  expect_equal(res, ref)
+  expect_snapshot_igraph_error(
+    cluster_leiden(g, "modularity", resolution_parameter = 1.5)
+  )
 })
 
-test_that("cluster_leiden() routes a positional resolution_parameter through its deprecation", {
+test_that("cluster_leiden() rejects a positional resolution_parameter", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   g <- make_graph("Zachary")
-
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_with_seed(42, {
-    expect_snapshot_igraph(
-      res <- cluster_leiden(g, "modularity", NULL, 1.5)
-    )
-  })
-  igraph_with_seed(42, {
-    ref <- cluster_leiden(g, "modularity", resolution = 1.5)
-  })
-  expect_equal(res, ref)
+  expect_error(
+    cluster_leiden(g, "modularity", NULL, 1.5),
+    class = "defunctError"
+  )
 })
 
 test_that("cluster_leiden() rejects directed graphs", {

@@ -15,12 +15,9 @@ test_that("radius() works -- weights", {
   expect_equal(radius(g), 24)
 })
 
-test_that("radius() works -- lifecycle", {
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_local_seed(42)
+test_that("radius() rejects an unnamed mode", {
   g <- make_tree(10, 2)
-
-  expect_snapshot_igraph(radius(g, "out"))
+  expect_error(radius(g, "out"), class = "defunctError")
 })
 
 test_that("eccentricity() works", {
@@ -40,12 +37,12 @@ test_that("eccentricity() works -- weights", {
   expect_equal(eccentricity(g), c(27, 27, 25, 25, 26, 25, 24, 27, 26, 25))
 })
 
-test_that("eccentricity() works -- lifecycle", {
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_local_seed(42)
+test_that("eccentricity() rejects an unnamed mode", {
   g <- make_tree(10, 2)
-
-  expect_snapshot_igraph(eccentricity(g, vertices = V(g), "out"))
+  expect_error(
+    eccentricity(g, vertices = V(g), "out"),
+    class = "defunctError"
+  )
 })
 
 test_that("graph_center() works", {

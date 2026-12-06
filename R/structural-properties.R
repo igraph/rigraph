@@ -5236,21 +5236,11 @@ laplacian_matrix <- function(
 ) {
   # Argument checks
   if (lifecycle::is_present(normalized)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.0.3",
       "laplacian_matrix(normalized = )",
       "laplacian_matrix(normalization = )"
     )
-    normalized <- as.logical(normalized)
-
-    normalization <- "unnormalized"
-    if (normalized) {
-      if (is_directed(graph)) {
-        normalization <- "left"
-      } else {
-        normalization <- "symmetric"
-      }
-    }
   }
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
