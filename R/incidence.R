@@ -318,29 +318,6 @@ graph_from_biadjacency_matrix <- function(
   }
   res
 }
-#' Graph from incidence matrix
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph_from_incidence_matrix()` was renamed to [graph_from_biadjacency_matrix()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_biadjacency_matrix
-#' @keywords internal
-#' @details
-#' Some authors refer to the bipartite adjacency matrix as the
-#' "bipartite incidence matrix". igraph 1.6.0 and later does not use
-#' this naming to avoid confusion with the edge-vertex incidence matrix.
-#' @export
-from_incidence_matrix <- function(...) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "graph_from_incidence_matrix()",
-    "graph_from_biadjacency_matrix()"
-  )
-  graph_from_biadjacency_matrix(...)
-} # nocov end
 #' From incidence matrix
 #'
 #' @description

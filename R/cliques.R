@@ -1,48 +1,3 @@
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximal.independent.vertex.sets()` was renamed to [max_ivs()] to create a more
-#' consistent API.
-#' @inheritParams max_ivs
-#' @keywords internal
-#' @export
-maximal.independent.vertex.sets <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximal.independent.vertex.sets()",
-    "max_ivs()"
-  )
-  max_ivs(graph = graph)
-} # nocov end
-
-#' Functions to find cliques, i.e. complete subgraphs in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximal.cliques.count()` was renamed to [count_max_cliques()] to create a more
-#' consistent API.
-#' @inheritParams count_max_cliques
-#' @keywords internal
-#' @export
-maximal.cliques.count <- function(
-  graph,
-  min = NULL,
-  max = NULL,
-  subset = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximal.cliques.count()",
-    "count_max_cliques()"
-  )
-  count_max_cliques(graph = graph, min = min, max = max, subset = subset)
-} # nocov end
-
 #' Functions to find cliques, i.e. complete subgraphs in a graph
 #'
 #' @description
@@ -65,26 +20,6 @@ maximal.cliques <- function(
   max_cliques(graph = graph, min = min, max = max, subset = subset, file = file)
 } # nocov end
 
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `largest.independent.vertex.sets()` was renamed to [largest_ivs()] to create a more
-#' consistent API.
-#' @inheritParams largest_ivs
-#' @keywords internal
-#' @export
-largest.independent.vertex.sets <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "largest.independent.vertex.sets()",
-    "largest_ivs()"
-  )
-  largest_ivs(graph = graph)
-} # nocov end
-
 #' Functions to find cliques, i.e. complete subgraphs in a graph
 #'
 #' @description
@@ -101,53 +36,6 @@ largest.cliques <- function(graph) {
   largest_cliques(graph = graph)
 } # nocov end
 
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `independent.vertex.sets()` was renamed to [ivs()] to create a more
-#' consistent API.
-#' @inheritParams ivs
-#' @keywords internal
-#' @export
-independent.vertex.sets <- function(graph, min = NULL, max = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "independent.vertex.sets()", "ivs()")
-  ivs(graph = graph, min = min, max = max)
-} # nocov end
-
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `independence.number()` was renamed to [ivs_size()] to create a more
-#' consistent API.
-#' @inheritParams ivs_size
-#' @keywords internal
-#' @export
-independence.number <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "independence.number()", "ivs_size()")
-  ivs_size(graph = graph)
-} # nocov end
-
-#' Functions to find cliques, i.e. complete subgraphs in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `clique.number()` was renamed to [clique_num()] to create a more
-#' consistent API.
-#' @inheritParams clique_num
-#' @keywords internal
-#' @export
-clique.number <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "clique.number()", "clique_num()")
-  clique_num(graph = graph)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -791,21 +679,6 @@ max_ivs <- function(graph) {
   maximal_independent_vertex_sets_impl(
     graph = graph
   )
-}
-
-#' Maximal independent vertex sets in the graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximal_ivs()` was renamed to [max_ivs()] to create a more
-#' consistent API.
-#' @export
-#' @inheritParams max_ivs
-#' @keywords internal
-maximal_ivs <- function(graph) {
-  lifecycle::deprecate_warn("2.1.0", "maximal_ivs()", "max_ivs()")
-  max_ivs(graph)
 }
 
 #' @rdname ivs

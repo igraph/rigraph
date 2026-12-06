@@ -1,22 +1,4 @@
 #nocov start
-#' The igraph console
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `igraph.console()` was renamed to [console()] to create a more
-#' consistent API.
-#' As [console()] is defunct,
-#' `igraph.console()` throws an error after its deprecation warning.
-#'
-#' @keywords internal
-#' @export
-igraph.console <- function() {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "igraph.console()", "console()")
-  console()
-} # nocov end
-
 #   IGraph R package
 #   Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA

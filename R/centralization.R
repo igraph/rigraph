@@ -1,53 +1,3 @@
-#' Centralization of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralize.scores()` was renamed to [centralize()] to create a more
-#' consistent API.
-#' @inheritParams centralize
-#' @keywords internal
-#' @export
-centralize.scores <- function(scores, theoretical.max = 0, normalized = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "centralize.scores()", "centralize()")
-  centralize(
-    scores = scores,
-    theoretical.max = theoretical.max,
-    normalized = normalized
-  )
-} # nocov end
-
-#' Theoretical maximum for betweenness centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.evcent.tmax()` was renamed to [centr_eigen_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_eigen_tmax
-#' @keywords internal
-#' @export
-centralization.evcent.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  directed = FALSE,
-  scale = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.evcent.tmax()",
-    "centr_eigen_tmax()"
-  )
-  centr_eigen_tmax(
-    graph = graph,
-    n = nodes,
-    directed = directed,
-    scale = scale
-  )
-} # nocov end
-
 #' Centralize a graph according to the eigenvector centrality of vertices
 #'
 #' @description
@@ -74,31 +24,6 @@ centralization.evcent <- function(
     options = options,
     normalized = normalized
   )
-} # nocov end
-
-#' Theoretical maximum for degree centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.degree.tmax()` was renamed to [centr_degree_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_degree_tmax
-#' @keywords internal
-#' @export
-centralization.degree.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  mode = c("all", "out", "in", "total"),
-  loops = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.degree.tmax()",
-    "centr_degree_tmax()"
-  )
-  centr_degree_tmax(graph = graph, n = nodes, mode = mode, loops = loops)
 } # nocov end
 
 #' Centralize a graph according to the degrees of vertices
@@ -131,30 +56,6 @@ centralization.degree <- function(
   )
 } # nocov end
 
-#' Theoretical maximum for closeness centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.closeness.tmax()` was renamed to [centr_clo_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_clo_tmax
-#' @keywords internal
-#' @export
-centralization.closeness.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  mode = c("out", "in", "all", "total")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.closeness.tmax()",
-    "centr_clo_tmax()"
-  )
-  centr_clo_tmax(graph = graph, n = nodes, mode = mode)
-} # nocov end
-
 #' Centralize a graph according to the closeness of vertices
 #'
 #' @description
@@ -177,30 +78,6 @@ centralization.closeness <- function(
     "centr_clo()"
   )
   centr_clo(graph = graph, mode = mode, normalized = normalized)
-} # nocov end
-
-#' Theoretical maximum for betweenness centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.betweenness.tmax()` was renamed to [centr_betw_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_betw_tmax
-#' @keywords internal
-#' @export
-centralization.betweenness.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.betweenness.tmax()",
-    "centr_betw_tmax()"
-  )
-  centr_betw_tmax(graph = graph, n = nodes, directed = directed)
 } # nocov end
 
 #' Centralize a graph according to the betweenness of vertices

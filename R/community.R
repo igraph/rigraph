@@ -1,31 +1,3 @@
-#' Creates a communities object.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `create.communities()` was renamed to [make_clusters()] to create a more
-#' consistent API.
-#' @inheritParams make_clusters
-#' @keywords internal
-#' @export
-create.communities <- function(
-  graph,
-  membership = NULL,
-  algorithm = NULL,
-  merges = NULL,
-  modularity = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "create.communities()", "make_clusters()")
-  make_clusters(
-    graph = graph,
-    membership = membership,
-    algorithm = algorithm,
-    merges = merges,
-    modularity = modularity
-  )
-} # nocov end
-
 #' Community structure via short random walks
 #'
 #' @description
@@ -106,38 +78,6 @@ spinglass.community <- function(
   )
 } # nocov end
 
-#' Functions to deal with the result of network community detection
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `showtrace()` was renamed to [show_trace()] to create a more
-#' consistent API.
-#' @inheritParams show_trace
-#' @keywords internal
-#' @export
-showtrace <- function(communities) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "showtrace()", "show_trace()")
-  show_trace(communities = communities)
-} # nocov end
-
-#' Optimal community structure
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `optimal.community()` was renamed to [cluster_optimal()] to create a more
-#' consistent API.
-#' @inheritParams cluster_optimal
-#' @keywords internal
-#' @export
-optimal.community <- function(graph, weights = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "optimal.community()", "cluster_optimal()")
-  cluster_optimal(graph = graph, weights = weights)
-} # nocov end
-
 #' Finding community structure by multi-level optimization of modularity
 #'
 #' @description
@@ -156,34 +96,6 @@ multilevel.community <- function(graph, weights = NULL, resolution = 1) {
     "cluster_louvain()"
   )
   cluster_louvain(graph = graph, weights = weights, resolution = resolution)
-} # nocov end
-
-#' Modularity of a community structure of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `mod.matrix()` was renamed to [modularity_matrix()] to create a more
-#' consistent API.
-#' @inheritParams modularity_matrix
-#' @keywords internal
-#' @export
-mod.matrix <- function(
-  graph,
-  membership,
-  weights = NULL,
-  resolution = 1,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "mod.matrix()", "modularity_matrix()")
-  modularity_matrix(
-    graph = graph,
-    membership = membership,
-    weights = weights,
-    resolution = resolution,
-    directed = directed
-  )
 } # nocov end
 
 #' Community structure detecting based on the leading eigenvector of the community matrix
@@ -376,22 +288,6 @@ edge.betweenness.community <- function(
   )
 } # nocov end
 
-#' Community structure dendrogram plots
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `dendPlot()` was renamed to [plot_dendrogram()] to create a more
-#' consistent API.
-#' @inheritParams plot_dendrogram
-#' @keywords internal
-#' @export
-dendPlot <- function(x, mode = igraph_opt("dend.plot.type"), ...) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "dendPlot()", "plot_dendrogram()")
-  plot_dendrogram(x = x, mode = mode, ...)
-} # nocov end
-
 #' Functions to deal with the result of network community detection
 #'
 #' @description
@@ -432,21 +328,6 @@ contract.vertices <- function(
   )
 } # nocov end
 
-#' Functions to deal with the result of network community detection
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `code.length()` was renamed to [code_len()] to create a more
-#' consistent API.
-#' @inheritParams code_len
-#' @keywords internal
-#' @export
-code.length <- function(communities) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "code.length()", "code_len()")
-  code_len(communities = communities)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
