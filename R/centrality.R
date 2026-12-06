@@ -1250,14 +1250,13 @@ arpack <- function(
   complex = !sym
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "arpack(options = 'must be a list')",
       details = c(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-    options <- options()
   }
 
   if (!is.list(options) || !rlang::is_named2(options)) {
@@ -1504,14 +1503,13 @@ spectrum <- function(
   options = arpack_defaults()
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "spectrum(options = 'must be a list')",
       details = c(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-    options <- options()
   }
 
   eigen_adjacency_impl(
@@ -1633,19 +1631,18 @@ eigen_centrality <- function(
   options = arpack_defaults()
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "eigen_centrality(options = 'must be a list')",
       details = c(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-    options <- options()
   }
 
   if (lifecycle::is_present(scale)) {
     if (isTRUE(scale)) {
-      lifecycle::deprecate_warn(
+      lifecycle::deprecate_stop(
         "2.1.1",
         "eigen_centrality(scale)",
         details = "eigen_centrality() will always behave as if scale=TRUE were used."

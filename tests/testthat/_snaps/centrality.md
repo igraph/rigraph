@@ -42,13 +42,13 @@
       ! Argument `normalized` of `hits_scores()` was supplied more than once.
       i It was also supplied via its legacy name `scale`.
 
-# eigen_centrality() deprecated scale argument
+# eigen_centrality() defunct scale argument
 
     Code
       invisible(eigen_centrality(g, scale = TRUE))
     Condition
-      Warning:
-      The `scale` argument of `eigen_centrality()` is deprecated as of igraph 2.1.1.
+      Error:
+      ! The `scale` argument of `eigen_centrality()` was deprecated in igraph 2.1.1 and is now defunct.
       i eigen_centrality() will always behave as if scale=TRUE were used.
 
 ---

@@ -1,23 +1,10 @@
-# cluster_leiden() still accepts the deprecated resolution_parameter argument
+# cluster_leiden() rejects the defunct resolution_parameter argument
 
     Code
-      res <- cluster_leiden(g, "modularity", resolution_parameter = 1.5)
+      cluster_leiden(g, "modularity", resolution_parameter = 1.5)
     Condition
-      Warning:
-      The `resolution_parameter` argument of `cluster_leiden()` is deprecated as of igraph 2.1.0.
-      i Please use the `resolution` argument instead.
-
-# cluster_leiden() routes a positional resolution_parameter through its deprecation
-
-    Code
-      res <- cluster_leiden(g, "modularity", NULL, 1.5)
-    Condition
-      Warning:
-      Calling `cluster_leiden()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
-      i Detected call: cluster_leiden(graph, objective_function, weights, resolution_parameter)
-      i Use instead: cluster_leiden(graph, objective_function, weights = , resolution_parameter = )
-      Warning:
-      The `resolution_parameter` argument of `cluster_leiden()` is deprecated as of igraph 2.1.0.
+      Error:
+      ! The `resolution_parameter` argument of `cluster_leiden()` was deprecated in igraph 2.1.0 and is now defunct.
       i Please use the `resolution` argument instead.
 
 # modularity_matrix no longer accepts a membership argument for compatibility
