@@ -246,12 +246,6 @@ fit_power_law <- function(
       )
     }
     power.law.fit.old(x, xmin, start, ...)
-  } else if (algorithm == "plfit.p") {
-    lifecycle::deprecate_stop(
-      "2.1.0",
-      'fit_power_law(implementation = "cannot be \\"plfit.p\\"")',
-      I('`fit_power_law(implementation = "plfit", p.value = TRUE)`')
-    )
   } else if (algorithm == "plfit") {
     xmin <- xmin %||% -1
     p_precision <- p_precision %||% 0.01

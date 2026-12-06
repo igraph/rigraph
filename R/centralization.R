@@ -586,14 +586,6 @@ centr_degree_tmax <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (!lifecycle::is_present(loops)) {
-    lifecycle::deprecate_stop(
-      when = "2.0.0",
-      what = "centr_degree_tmax(loops = 'must be explicit')",
-      details = "The default value (currently `FALSE`) will be dropped in the next release. Add an explicit value for the `loops` argument."
-    )
-  }
-
   # Argument checks
   ensure_igraph(graph, optional = TRUE)
 
