@@ -1,0 +1,261 @@
+# Apply igraph's flir migration rules (inst/flir/rules) to the reverse
+# dependencies on GitHub, and check what the rewrite does:
+# plan + build (parallel) -> rewrite (matrix) -> collect -> check (matrix) -> report.
+#
+# The rewrite needs no package installed, only flir: each shard clones its
+# packages and applies every rule to their R/ and tests/ files. Each package
+# the rules changed is then checked twice against the dev igraph, before and
+# after the rewrite, so that a problem only the rewrite has points at a rule.
+# The scripts, and what each report holds, are in tools/flir-revdep/.
+# See https://github.com/igraph/rigraph/issues/2933.
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Comma-separated packages to restrict the run to (empty: all)"
+        required: false
+        default: ""
+      limit:
+        description: "Check only this many packages, a fixed sample (0: all)"
+        required: false
+        default: "20"
+      shards:
+        description: "Number of rewrite shards"
+        required: false
+        default: "20"
+  push:
+    branches:
+      - "flir-revdep*"
+
+name: flir-revdep
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::jsonlite
+
+      - name: List the reverse dependencies on GitHub
+        id: plan
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          # A push runs the small sample too, until the workflow is trusted.
+          LIMIT: ${{ inputs.limit || '20' }}
+          SHARDS: ${{ inputs.shards || '20' }}
+        run: |
+          Rscript tools/flir-revdep/plan.R >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flir-revdep-plan
+          path: flir-revdep
+
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: cynkra/cynkratemplate/.github/actions/install@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          cache-version: flir-revdep-1
+          needs: build
+
+      - name: Build the dev binary
+        run: |
+          R CMD build --no-manual --no-build-vignettes .
+          mkdir -p pkg
+          R CMD INSTALL --build igraph_*.tar.gz
+          mv igraph_*_R_*.tar.gz pkg/
+        shell: bash
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flir-revdep-igraph
+          path: pkg
+
+  rewrite:
+    needs: plan
+    runs-on: ubuntu-26.04
+    # Measured locally: 2 to 5 minutes per package, about 25 per shard.
+    timeout-minutes: 180
+    name: "rewrite: shard ${{ matrix.shard }}"
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::flir, any::withr
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: flir-revdep-plan
+          path: flir-revdep
+
+      - name: Apply the rules
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          Rscript tools/flir-revdep/rewrite.R
+        shell: bash
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flir-revdep-shard-${{ matrix.shard }}
+          path: flir-revdep-shard
+
+  collect:
+    needs: rewrite
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.collect.outputs.matrix }}
+      n: ${{ steps.collect.outputs.n }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::jsonlite
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: flir-revdep-shard-*
+          path: shards
+
+      - name: Merge the shards
+        id: collect
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          Rscript tools/flir-revdep/collect.R >> "$GITHUB_OUTPUT"
+          cat flir-revdep-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flir-revdep-report
+          path: flir-revdep-report
+
+  check:
+    needs: [build, collect]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.collect.outputs.n != '0' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    name: "check: ${{ matrix.package }}"
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.collect.outputs.matrix) }}
+    env:
+      PACKAGE: ${{ matrix.package }}
+      # prevent rgl issues because no X11 display is available
+      RGL_USE_NULL: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: flir-revdep-report
+          path: flir-revdep-report
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: flir-revdep-igraph
+          path: pkg
+
+      - name: Set up the trees before and after the rewrite
+        run: |
+          Rscript tools/flir-revdep/prepare.R
+        shell: bash
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: ${{ env.ORIGINAL_DIR }}
+          extra-packages: any::rcmdcheck, any::roxygen2, any::testthat, any::callr
+          needs: check
+
+      - name: Install the dev igraph over the CRAN one
+        run: |
+          Rscript -e 'pak::local_install_deps(".", upgrade = FALSE)'
+          R CMD INSTALL pkg/igraph_*_R_*.tar.gz
+        shell: bash
+
+      - name: Check before and after the rewrite
+        run: |
+          Rscript tools/flir-revdep/check.R
+        shell: bash
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: flir-revdep-check-${{ matrix.package }}
+          path: flir-revdep-check-out
+
+  report:
+    needs: [collect, check]
+    if: ${{ !cancelled() && needs.collect.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: flir-revdep-report
+          path: flir-revdep-report
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: flir-revdep-check-*
+          path: checks
+
+      - name: Add the checks to the report
+        run: |
+          Rscript tools/flir-revdep/report.R
+          cat flir-revdep-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flir-revdep-report
+          path: flir-revdep-report
+          overwrite: true
