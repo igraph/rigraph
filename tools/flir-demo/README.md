@@ -7,7 +7,7 @@ each with a comment saying what the rules should do with it.
 `rules/` holds the rules `tools/generate-flir-rules.R` writes for those four functions,
 and `calls-fixed.R` holds `calls.R` as those rules should rewrite it.
 
-To check that the rules still produce `calls-fixed.R`, run from the repository root:
+To check that the rule files are well-formed and still produce `calls-fixed.R`, run from the repository root:
 
 ```sh
 Rscript tools/flir-demo/check.R
