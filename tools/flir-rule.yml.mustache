@@ -46,7 +46,7 @@ rule:
               field: rhs
               any:
                 - has: { field: operator, regex: '^\|>$' }
-                - has: { field: operator, regex: '^%>%$' }
+                - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                   not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 <<#position_after_pipe>>
     - # passed by position after a pipe
@@ -70,7 +70,7 @@ rule:
             field: rhs
             any:
               - has: { field: operator, regex: '^\|>$' }
-              - has: { field: operator, regex: '^%>%$' }
+              - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                 not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 <</position_after_pipe>>
 fix: <<new_name>> = ~~V~~

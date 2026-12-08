@@ -19,6 +19,8 @@ degree(g, mode = "out")
 # piped: the graph comes from the left-hand side
 g |> degree(V(g), "out")
 g %>% degree(V(g), "out")
+g %T>% degree(V(g), "out")
+g %<>% simplify(TRUE, TRUE, "first")
 # magrittr with a `.` placeholder: the graph is not first, so positions are
 # as written
 g %>% degree(., V(.), "out")

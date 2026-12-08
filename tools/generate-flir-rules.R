@@ -9,8 +9,8 @@
 #
 # - passed by its old name, or by an abbreviation unique under `old`;
 # - passed as the k-th unnamed argument of a call that is not piped;
-# - passed as the (k-1)-th unnamed argument of a call on the right of `|>`, or
-#   of `%>%` without a `.` placeholder.
+# - passed as the (k-1)-th unnamed argument of a call on the right of `|>`,
+#   or of `%>%`, `%T>%` or `%<>%` without a `.` placeholder.
 #
 # The positional cases only fire when the binding is decidable from syntax: no
 # named argument that could take one of the old formals 1..k (k being the

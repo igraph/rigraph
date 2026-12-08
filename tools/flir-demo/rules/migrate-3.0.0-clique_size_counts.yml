@@ -33,7 +33,7 @@ rule:
               field: rhs
               any:
                 - has: { field: operator, regex: '^\|>$' }
-                - has: { field: operator, regex: '^%>%$' }
+                - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                   not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
@@ -56,7 +56,7 @@ rule:
             field: rhs
             any:
               - has: { field: operator, regex: '^\|>$' }
-              - has: { field: operator, regex: '^%>%$' }
+              - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                 not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: min = ~~V~~
 message: igraph 3.0.0 requires `min` of `clique_size_counts()` to be passed by its full name.
@@ -89,7 +89,7 @@ rule:
               field: rhs
               any:
                 - has: { field: operator, regex: '^\|>$' }
-                - has: { field: operator, regex: '^%>%$' }
+                - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                   not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
@@ -112,7 +112,7 @@ rule:
             field: rhs
             any:
               - has: { field: operator, regex: '^\|>$' }
-              - has: { field: operator, regex: '^%>%$' }
+              - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                 not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: max = ~~V~~
 message: igraph 3.0.0 requires `max` of `clique_size_counts()` to be passed by its full name.
@@ -152,7 +152,7 @@ rule:
               field: rhs
               any:
                 - has: { field: operator, regex: '^\|>$' }
-                - has: { field: operator, regex: '^%>%$' }
+                - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                   not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
@@ -175,7 +175,7 @@ rule:
             field: rhs
             any:
               - has: { field: operator, regex: '^\|>$' }
-              - has: { field: operator, regex: '^%>%$' }
+              - has: { field: operator, regex: '^%(>|T>|<>)%$' }
                 not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: maximal = ~~V~~
 message: igraph 3.0.0 requires `maximal` of `clique_size_counts()` to be passed by its full name.
