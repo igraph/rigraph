@@ -36,6 +36,10 @@ degree(g, , "out")
 # `...` of a wrapper
 my_degree <- function(...) degree(g, ..., "out")
 
+# another package's degree(), named with `::`: left alone; a bare degree()
+# would be rewritten whatever package it comes from
+sna::degree(g, V(g), "out")
+
 # sample_gnp(): old formals n, p, directed, loops
 sample_gnp(10, 0.2, TRUE, FALSE)
 sample_gnp(10, 0.2, dir = TRUE)

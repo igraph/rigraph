@@ -32,6 +32,11 @@
 # Every other call is left to the runtime recovery. See
 # https://github.com/igraph/rigraph/issues/2933.
 #
+# A call counts as one to `<fn>` when written `<fn>()`, `igraph::<fn>()` or
+# `igraph:::<fn>()`. Syntax cannot tell which package a bare `<fn>()` comes
+# from, so the rules also rewrite a bare call to a function of the same name
+# from another package, e.g. `degree()` from sna or `simplify()` from purrr.
+#
 # Usage:
 #   Rscript tools/generate-flir-rules.R [out_dir] [fn ...]
 #
