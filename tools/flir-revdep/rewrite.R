@@ -28,6 +28,27 @@ clone_root <- tempfile("clones-")
 dir.create(file.path(out_dir, "diffs"), recursive = TRUE)
 Sys.setenv(GIT_TERMINAL_PROMPT = "0")
 
+# On GitHub Actions, flir::lint() logs its matches as annotations instead of
+# returning them, so it runs as if elsewhere.
+lint <- function(files) {
+  withr::with_envvar(
+    c(GITHUB_ACTIONS = NA),
+    as.data.frame(flir::lint(
+      files,
+      linters = rules,
+      open = FALSE,
+      verbose = FALSE,
+      use_cache = FALSE
+    ))
+  )
+}
+
+# A setup in which the rules match nothing would report every package as
+# unchanged: the demo calls must match.
+if (!nrow(lint(file.path("tools", "flir-demo", "calls.R")))) {
+  stop("The rules match nothing in tools/flir-demo/calls.R.", call. = FALSE)
+}
+
 git <- function(dir, ...) {
   system2("git", c("-C", shQuote(dir), ...), stdout = TRUE, stderr = TRUE)
 }
@@ -95,16 +116,7 @@ process <- function(package, repo) {
     row$status <- "no R files"
     return(list(row = row))
   }
-  matches <- tryCatch(
-    as.data.frame(flir::lint(
-      files,
-      linters = rules,
-      open = FALSE,
-      verbose = FALSE,
-      use_cache = FALSE
-    )),
-    error = function(e) conditionMessage(e)
-  )
+  matches <- tryCatch(lint(files), error = function(e) conditionMessage(e))
   if (is.character(matches)) {
     row$status <- paste("lint failed:", matches)
     return(list(row = row))
