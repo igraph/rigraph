@@ -1,0 +1,59 @@
+id: igraph-3.0.0-as_edgelist-names
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(n|na|nam|name)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?as_edgelist$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|n|na|nam|name|names)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?as_edgelist$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 1, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: names = ~~V~~
+message: igraph 3.0.0 requires `names` of `as_edgelist()` to be passed by its full name.

@@ -1,0 +1,239 @@
+id: igraph-3.0.0-closeness-mode
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(m|mo|mod)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|vi|vid|vids|m|mo|mod|mode)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: mode = ~~V~~
+message: igraph 3.0.0 requires `mode` of `closeness()` to be passed by its full name.
+---
+id: igraph-3.0.0-closeness-weights
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(w|we|wei|weig|weigh|weight)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|vi|vid|vids|m|mo|mod|mode|w|we|wei|weig|weigh|weight|weights)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: weights = ~~V~~
+message: igraph 3.0.0 requires `weights` of `closeness()` to be passed by its full name.
+---
+id: igraph-3.0.0-closeness-normalized
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(n|no|nor|norm|norma|normal|normali|normaliz|normalize)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|vi|vid|vids|m|mo|mod|mode|w|we|wei|weig|weigh|weight|weights|n|no|nor|norm|norma|normal|normali|normaliz|normalize|normalized)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: normalized = ~~V~~
+message: igraph 3.0.0 requires `normalized` of `closeness()` to be passed by its full name.
+---
+id: igraph-3.0.0-closeness-cutoff
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(c|cu|cut|cuto|cutof)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|vi|vid|vids|m|mo|mod|mode|w|we|wei|weig|weigh|weight|weights|n|no|nor|norm|norma|normal|normali|normaliz|normalize|normalized|c|cu|cut|cuto|cutof|cutoff)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?closeness$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: cutoff = ~~V~~
+message: igraph 3.0.0 requires `cutoff` of `closeness()` to be passed by its full name.
