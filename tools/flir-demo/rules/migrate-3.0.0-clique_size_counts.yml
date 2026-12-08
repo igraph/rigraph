@@ -31,8 +31,10 @@ rule:
             inside:
               kind: binary_operator
               field: rhs
-              has: { field: operator, regex: '^(\|>|%>%)$' }
-              not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+              any:
+                - has: { field: operator, regex: '^\|>$' }
+                - has: { field: operator, regex: '^%>%$' }
+                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
       nthChild: { position: 1, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
@@ -44,7 +46,7 @@ rule:
             - has: { kind: comma, follows: { regex: '^\($' } }
             - has: { kind: comma, precedes: { regex: '^\)$' } }
             - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^[._]$' } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
             - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|m|mi|min)$' } }
         inside:
           kind: call
@@ -52,7 +54,10 @@ rule:
           inside:
             kind: binary_operator
             field: rhs
-            has: { field: operator, regex: '^(\|>|%>%)$' }
+            any:
+              - has: { field: operator, regex: '^\|>$' }
+              - has: { field: operator, regex: '^%>%$' }
+                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: min = ~~V~~
 message: igraph 3.0.0 requires `min` of `clique_size_counts()` to be passed by its full name.
 ---
@@ -82,8 +87,10 @@ rule:
             inside:
               kind: binary_operator
               field: rhs
-              has: { field: operator, regex: '^(\|>|%>%)$' }
-              not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+              any:
+                - has: { field: operator, regex: '^\|>$' }
+                - has: { field: operator, regex: '^%>%$' }
+                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
       nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
@@ -95,7 +102,7 @@ rule:
             - has: { kind: comma, follows: { regex: '^\($' } }
             - has: { kind: comma, precedes: { regex: '^\)$' } }
             - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^[._]$' } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
             - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|m|mi|min|ma|max)$' } }
         inside:
           kind: call
@@ -103,7 +110,10 @@ rule:
           inside:
             kind: binary_operator
             field: rhs
-            has: { field: operator, regex: '^(\|>|%>%)$' }
+            any:
+              - has: { field: operator, regex: '^\|>$' }
+              - has: { field: operator, regex: '^%>%$' }
+                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: max = ~~V~~
 message: igraph 3.0.0 requires `max` of `clique_size_counts()` to be passed by its full name.
 ---
@@ -140,8 +150,10 @@ rule:
             inside:
               kind: binary_operator
               field: rhs
-              has: { field: operator, regex: '^(\|>|%>%)$' }
-              not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+              any:
+                - has: { field: operator, regex: '^\|>$' }
+                - has: { field: operator, regex: '^%>%$' }
+                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
       nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
@@ -153,7 +165,7 @@ rule:
             - has: { kind: comma, follows: { regex: '^\($' } }
             - has: { kind: comma, precedes: { regex: '^\)$' } }
             - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^[._]$' } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
             - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|m|mi|min|ma|max|maxi|maxim|maxima|maximal)$' } }
         inside:
           kind: call
@@ -161,6 +173,9 @@ rule:
           inside:
             kind: binary_operator
             field: rhs
-            has: { field: operator, regex: '^(\|>|%>%)$' }
+            any:
+              - has: { field: operator, regex: '^\|>$' }
+              - has: { field: operator, regex: '^%>%$' }
+                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: maximal = ~~V~~
 message: igraph 3.0.0 requires `maximal` of `clique_size_counts()` to be passed by its full name.

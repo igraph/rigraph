@@ -31,8 +31,10 @@ rule:
             inside:
               kind: binary_operator
               field: rhs
-              has: { field: operator, regex: '^(\|>|%>%)$' }
-              not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+              any:
+                - has: { field: operator, regex: '^\|>$' }
+                - has: { field: operator, regex: '^%>%$' }
+                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
       nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
@@ -44,7 +46,7 @@ rule:
             - has: { kind: comma, follows: { regex: '^\($' } }
             - has: { kind: comma, precedes: { regex: '^\)$' } }
             - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^[._]$' } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
             - has: { kind: argument, has: { field: name, regex: '^(n|p|d|di|dir|dire|direc|direct|directe|directed)$' } }
         inside:
           kind: call
@@ -52,7 +54,10 @@ rule:
           inside:
             kind: binary_operator
             field: rhs
-            has: { field: operator, regex: '^(\|>|%>%)$' }
+            any:
+              - has: { field: operator, regex: '^\|>$' }
+              - has: { field: operator, regex: '^%>%$' }
+                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: directed = ~~V~~
 message: igraph 3.0.0 requires `directed` of `sample_gnp()` to be passed by its full name.
 ---
@@ -89,8 +94,10 @@ rule:
             inside:
               kind: binary_operator
               field: rhs
-              has: { field: operator, regex: '^(\|>|%>%)$' }
-              not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+              any:
+                - has: { field: operator, regex: '^\|>$' }
+                - has: { field: operator, regex: '^%>%$' }
+                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
       nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
@@ -102,7 +109,7 @@ rule:
             - has: { kind: comma, follows: { regex: '^\($' } }
             - has: { kind: comma, precedes: { regex: '^\)$' } }
             - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^[._]$' } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
             - has: { kind: argument, has: { field: name, regex: '^(n|p|d|di|dir|dire|direc|direct|directe|directed|l|lo|loo|loop|loops)$' } }
         inside:
           kind: call
@@ -110,6 +117,9 @@ rule:
           inside:
             kind: binary_operator
             field: rhs
-            has: { field: operator, regex: '^(\|>|%>%)$' }
+            any:
+              - has: { field: operator, regex: '^\|>$' }
+              - has: { field: operator, regex: '^%>%$' }
+                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: loops = ~~V~~
 message: igraph 3.0.0 requires `loops` of `sample_gnp()` to be passed by its full name.

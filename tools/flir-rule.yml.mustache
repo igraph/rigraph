@@ -44,8 +44,10 @@ rule:
             inside:
               kind: binary_operator
               field: rhs
-              has: { field: operator, regex: '^(\|>|%>%)$' }
-              not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+              any:
+                - has: { field: operator, regex: '^\|>$' }
+                - has: { field: operator, regex: '^%>%$' }
+                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 <<#position_after_pipe>>
     - # passed by position after a pipe
       not: { has: { field: name, kind: identifier } }
@@ -58,7 +60,7 @@ rule:
             - has: { kind: comma, follows: { regex: '^\($' } }
             - has: { kind: comma, precedes: { regex: '^\)$' } }
             - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^[._]$' } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
             - has: { kind: argument, has: { field: name, regex: '<<& regex_matching_names_blocking_position>>' } }
         inside:
           kind: call
@@ -66,7 +68,10 @@ rule:
           inside:
             kind: binary_operator
             field: rhs
-            has: { field: operator, regex: '^(\|>|%>%)$' }
+            any:
+              - has: { field: operator, regex: '^\|>$' }
+              - has: { field: operator, regex: '^%>%$' }
+                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 <</position_after_pipe>>
 fix: <<new_name>> = ~~V~~
 message: igraph <<when>> requires `<<new_name>>` of `<<fn>>()` to be passed by its full name.

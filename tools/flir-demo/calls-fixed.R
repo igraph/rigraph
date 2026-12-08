@@ -22,6 +22,9 @@ g %>% degree(V(g), mode = "out")
 # magrittr with a `.` placeholder: the graph is not first, so positions are
 # as written
 g %>% degree(., V(.), mode = "out")
+# with the native pipe, `.` is an ordinary value: the graph still comes
+# first, so `.` binds to v and `"out"` to mode
+g |> degree(., mode = "out")
 
 # Left to the runtime recovery, not rewritten by position:
 # a named argument shifts the unnamed ones
