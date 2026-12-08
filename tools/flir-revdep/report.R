@@ -38,7 +38,11 @@ if (!length(rows)) {
       checks$documented,
       checks$check_original,
       checks$check_rewritten,
-      ifelse(checks$new_problems > 0, paste0("**", checks$new_problems, "**"), "0"),
+      ifelse(
+        is.na(checks$new_problems),
+        "not compared",
+        ifelse(checks$new_problems > 0, paste0("**", checks$new_problems, "**"), "0")
+      ),
       checks$old_style_calls_original,
       checks$old_style_calls_rewritten
     )

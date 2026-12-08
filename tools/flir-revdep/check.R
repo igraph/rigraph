@@ -79,34 +79,45 @@ results <- lapply(names(trees), function(tree) {
   message("== ", tree, ": document")
   documented <- document(dir)
   message("== ", tree, ": R CMD check")
-  check <- rcmdcheck::rcmdcheck(
-    dir,
-    args = "--no-manual",
-    build_args = "--no-manual",
-    error_on = "never",
-    check_dir = file.path(out_dir, paste0("check-", tree))
+  # error_on = "never" covers the check, not the build before it.
+  check <- tryCatch(
+    rcmdcheck::rcmdcheck(
+      dir,
+      args = "--no-manual",
+      build_args = "--no-manual",
+      error_on = "never",
+      check_dir = file.path(out_dir, paste0("check-", tree))
+    ),
+    error = function(e) {
+      message("Build failed: ", conditionMessage(e))
+      NULL
+    }
   )
   message("== ", tree, ": deprecations")
   list(documented = documented, check = check, what = deprecations(dir))
 })
 names(results) <- names(trees)
 
-comparison <- rcmdcheck::compare_checks(
-  results$original$check,
-  results$rewritten$check
-)$cmp
-old_hashes <- comparison$hash[comparison$which == "old"]
-new_problems <- comparison[
-  comparison$which == "new" & !comparison$hash %in% old_hashes,
-]
-writeLines(
-  if (nrow(new_problems)) {
-    paste0("### ", new_problems$type, "\n\n```\n", new_problems$output, "\n```\n")
-  } else {
-    "None."
-  },
-  file.path(out_dir, "new-problems.md")
-)
+both_built <- !is.null(results$original$check) &&
+  !is.null(results$rewritten$check)
+if (both_built) {
+  comparison <- rcmdcheck::compare_checks(
+    results$original$check,
+    results$rewritten$check
+  )$cmp
+  old_hashes <- comparison$hash[comparison$which == "old"]
+  new_problems <- comparison[
+    comparison$which == "new" & !comparison$hash %in% old_hashes,
+  ]
+  writeLines(
+    if (nrow(new_problems)) {
+      paste0("### ", new_problems$type, "\n\n```\n", new_problems$output, "\n```\n")
+    } else {
+      "None."
+    },
+    file.path(out_dir, "new-problems.md")
+  )
+}
 
 # NULL without testthat tests, NA when they could not run: nothing counted.
 count <- function(what) {
@@ -125,6 +136,9 @@ if (!is.null(deprecation_table)) {
 }
 
 problems <- function(check) {
+  if (is.null(check)) {
+    return("build failed")
+  }
   sprintf("%dE %dW %dN", length(check$errors), length(check$warnings), length(check$notes))
 }
 row <- data.frame(
@@ -132,7 +146,7 @@ row <- data.frame(
   documented = paste(results$original$documented, results$rewritten$documented, sep = " / "),
   check_original = problems(results$original$check),
   check_rewritten = problems(results$rewritten$check),
-  new_problems = nrow(new_problems),
+  new_problems = if (both_built) nrow(new_problems) else NA_integer_,
   old_style_calls_original = count(results$original$what),
   old_style_calls_rewritten = count(results$rewritten$what)
 )

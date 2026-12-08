@@ -6,7 +6,7 @@
 #
 # Environment variables:
 #   PACKAGES  - comma-separated package names to restrict the run to (optional)
-#   LIMIT     - check only this many packages, a fixed sample (default 0: all)
+#   LIMIT     - check only this many packages, a seeded sample (default 0: all)
 #   SHARDS    - number of shards (default 20)
 #   OUT_DIR   - where packages.csv lands (default flir-revdep)
 #
@@ -45,7 +45,7 @@ if (length(only)) {
 n_github <- nrow(packages)
 limit <- as.integer(Sys.getenv("LIMIT", "0"))
 if (limit > 0 && limit < nrow(packages)) {
-  # Seeded, so that runs with the same limit compare.
+  # Seeded: the same while CRAN's list of reverse dependencies stays the same.
   set.seed(2933)
   packages <- packages[sample(nrow(packages), limit), ]
 }
