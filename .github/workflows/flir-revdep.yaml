@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       limit:
-        description: "Check only this many packages, a fixed sample (0: all)"
+        description: "Check only this many packages, a seeded sample (0: all)"
         required: false
         default: "20"
       shards:
@@ -187,6 +187,9 @@ jobs:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-pandoc@v2
+
+      # For packages whose vignettes build PDFs.
+      - uses: r-lib/actions/setup-tinytex@v2
 
       - uses: actions/download-artifact@v7
         with:
