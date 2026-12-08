@@ -28,8 +28,9 @@
 #   Rscript tools/generate-flir-rules.R [out_dir] [fn ...]
 #
 # `out_dir` defaults to inst/flir/rules. By default, rules are written for every
-# function in the registry; list function names after `out_dir` to write rules
-# for those functions only, e.g.
+# exported function in the registry, replacing the rule files already in
+# `out_dir`; list function names after `out_dir` to write rules for those
+# functions only, e.g.
 #   Rscript tools/generate-flir-rules.R out/ sample_gnp degree
 #
 # The YAML lives in tools/flir-rule.yml.mustache, rendered with whisker.
@@ -135,6 +136,13 @@ generate_flir_rules <- function(registry_path, out_dir, fns = NULL) {
       )
     }
     migrations <- migrations[fns]
+  } else {
+    # Users can only call exported functions, which leaves out the registry's
+    # test fixtures.
+    exports <- parseNamespaceFile(basename(getwd()), dirname(getwd()))$exports
+    migrations <- migrations[names(migrations) %in% exports]
+    # Writing every rule file: drop those of functions no longer migrated.
+    unlink(list.files(out_dir, "^migrate-.*[.]yml$", full.names = TRUE))
   }
   template <- paste(
     readLines(file.path("tools", "flir-rule.yml.mustache")),
