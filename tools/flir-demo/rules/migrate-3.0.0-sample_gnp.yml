@@ -12,32 +12,8 @@ rule:
         inside:
           kind: call
           has: { field: function, regex: '^(igraph:::?)?sample_gnp$' }
-    - # passed by position
+    - # passed by position, in a call whose binding syntax decides
       not: { has: { field: name, kind: identifier } }
-      nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
-      inside:
-        kind: arguments
-        not:
-          any:
-            - has: { kind: comma, follows: { kind: comma } }
-            - has: { kind: comma, follows: { regex: '^\($' } }
-            - has: { kind: comma, precedes: { regex: '^\)$' } }
-            - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: name, regex: '^(n|p|d|di|dir|dire|direc|direct|directe|directed)$' } }
-        inside:
-          kind: call
-          has: { field: function, regex: '^(igraph:::?)?sample_gnp$' }
-          not:
-            inside:
-              kind: binary_operator
-              field: rhs
-              any:
-                - has: { field: operator, regex: '^\|>$' }
-                - has: { field: operator, regex: '^%(>|T>|<>)%$' }
-                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
-    - # passed by position after a pipe
-      not: { has: { field: name, kind: identifier } }
-      nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
       inside:
         kind: arguments
         not:
@@ -51,13 +27,34 @@ rule:
         inside:
           kind: call
           has: { field: function, regex: '^(igraph:::?)?sample_gnp$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
           inside:
-            kind: binary_operator
-            field: rhs
-            any:
-              - has: { field: operator, regex: '^\|>$' }
-              - has: { field: operator, regex: '^%(>|T>|<>)%$' }
-                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: directed = ~~V~~
 message: igraph 3.0.0 requires `directed` of `sample_gnp()` to be passed by its full name.
 ---
@@ -75,32 +72,8 @@ rule:
         inside:
           kind: call
           has: { field: function, regex: '^(igraph:::?)?sample_gnp$' }
-    - # passed by position
+    - # passed by position, in a call whose binding syntax decides
       not: { has: { field: name, kind: identifier } }
-      nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
-      inside:
-        kind: arguments
-        not:
-          any:
-            - has: { kind: comma, follows: { kind: comma } }
-            - has: { kind: comma, follows: { regex: '^\($' } }
-            - has: { kind: comma, precedes: { regex: '^\)$' } }
-            - has: { kind: argument, has: { kind: dots } }
-            - has: { kind: argument, has: { field: name, regex: '^(n|p|d|di|dir|dire|direc|direct|directe|directed|l|lo|loo|loop|loops)$' } }
-        inside:
-          kind: call
-          has: { field: function, regex: '^(igraph:::?)?sample_gnp$' }
-          not:
-            inside:
-              kind: binary_operator
-              field: rhs
-              any:
-                - has: { field: operator, regex: '^\|>$' }
-                - has: { field: operator, regex: '^%(>|T>|<>)%$' }
-                  not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
-    - # passed by position after a pipe
-      not: { has: { field: name, kind: identifier } }
-      nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
       inside:
         kind: arguments
         not:
@@ -114,12 +87,33 @@ rule:
         inside:
           kind: call
           has: { field: function, regex: '^(igraph:::?)?sample_gnp$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
           inside:
-            kind: binary_operator
-            field: rhs
-            any:
-              - has: { field: operator, regex: '^\|>$' }
-              - has: { field: operator, regex: '^%(>|T>|<>)%$' }
-                not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
 fix: loops = ~~V~~
 message: igraph 3.0.0 requires `loops` of `sample_gnp()` to be passed by its full name.
