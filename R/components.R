@@ -70,26 +70,6 @@ cluster.distribution <- function(
   )
 } # nocov end
 
-#' Biconnected components
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `biconnected.components()` was renamed to [biconnected_components()] to create a more
-#' consistent API.
-#' @inheritParams biconnected_components
-#' @keywords internal
-#' @export
-biconnected.components <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "biconnected.components()",
-    "biconnected_components()"
-  )
-  biconnected_components(graph = graph)
-} # nocov end
-
 #' Articulation points and bridges of a graph
 #'
 #' @description

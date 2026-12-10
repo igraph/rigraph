@@ -18,58 +18,6 @@ piecewise.layout <- function(graph, layout = layout_with_kk, ...) {
   layout_components(graph = graph, layout = layout, ...)
 } # nocov end
 
-#' The Sugiyama graph layout generator
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `layout.sugiyama()` was renamed to [layout_with_sugiyama()] to create a more
-#' consistent API.
-#' @inheritParams layout_with_sugiyama
-#' @keywords internal
-#' @export
-layout.sugiyama <- function(
-  graph,
-  layers = NULL,
-  hgap = 1,
-  vgap = 1,
-  maxiter = 100,
-  weights = NULL,
-  attributes = c("default", "all", "none")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "layout.sugiyama()",
-    "layout_with_sugiyama()"
-  )
-  layout_with_sugiyama(
-    graph = graph,
-    layers = layers,
-    hgap = hgap,
-    vgap = vgap,
-    maxiter = maxiter,
-    weights = weights,
-    attributes = attributes
-  )
-} # nocov end
-
-#' Generate coordinates to place the vertices of a graph in a star-shape
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `layout.star()` was renamed to [layout_as_star()] to create a more
-#' consistent API.
-#' @inheritParams layout_as_star
-#' @keywords internal
-#' @export
-layout.star <- function(graph, center = V(graph)[1], order = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "layout.star()", "layout_as_star()")
-  layout_as_star(graph = graph, center = center, order = order)
-} # nocov end
-
 #' Normalize coordinates for plotting graphs
 #'
 #' @description
@@ -102,22 +50,6 @@ layout.norm <- function(
   )
 } # nocov end
 
-#' Merging graph layouts
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `layout.merge()` was renamed to [merge_coords()] to create a more
-#' consistent API.
-#' @inheritParams merge_coords
-#' @keywords internal
-#' @export
-layout.merge <- function(graphs, layouts, method = "dla") {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "layout.merge()", "merge_coords()")
-  merge_coords(graphs = graphs, layouts = layouts, method = method)
-} # nocov end
-
 #' Graph layout by multidimensional scaling
 #'
 #' @description
@@ -137,22 +69,6 @@ layout.mds <- function(
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "layout.mds()", "layout_with_mds()")
   layout_with_mds(graph = graph, dist = dist, dim = dim)
-} # nocov end
-
-#' Simple grid layout
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `layout.grid()` was renamed to [layout_on_grid()] to create a more
-#' consistent API.
-#' @inheritParams layout_on_grid
-#' @keywords internal
-#' @export
-layout.grid <- function(graph, width = 0, height = 0, dim = 2) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "layout.grid()", "layout_on_grid()")
-  layout_on_grid(graph = graph, width = width, height = height, dim = dim)
 } # nocov end
 
 #' The graphopt layout algorithm
@@ -190,36 +106,6 @@ layout.graphopt <- function(
     spring.length = spring.length,
     spring.constant = spring.constant,
     max.sa.movement = max.sa.movement
-  )
-} # nocov end
-
-#' The GEM layout algorithm
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `layout.gem()` was renamed to [layout_with_gem()] to create a more
-#' consistent API.
-#' @inheritParams layout_with_gem
-#' @keywords internal
-#' @export
-layout.gem <- function(
-  graph,
-  coords = NULL,
-  maxiter = 40 * vcount(graph)^2,
-  temp.max = max(vcount(graph), 1),
-  temp.min = 1 / 10,
-  temp.init = sqrt(max(vcount(graph), 1))
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "layout.gem()", "layout_with_gem()")
-  layout_with_gem(
-    graph = graph,
-    coords = coords,
-    maxiter = maxiter,
-    temp.max = temp.max,
-    temp.min = temp.min,
-    temp.init = temp.init
   )
 } # nocov end
 
@@ -3625,36 +3511,6 @@ layout.fruchterman.reingold.grid <- function(graph, ...) {
     "layout_with_fr()"
   )
 }
-
-#' The DrL graph layout generator
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `layout.drl()` was renamed to [layout_with_drl()] to create a more
-#' consistent API.
-#' @inheritParams layout_with_drl
-#' @keywords internal
-#' @export
-layout.drl <- function(
-  graph,
-  use.seed = FALSE,
-  seed = matrix(runif(vcount(graph) * 2), ncol = 2),
-  options = drl_defaults$default,
-  weights = NULL,
-  dim = 2
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "layout.drl()", "layout_with_drl()")
-  layout_with_drl(
-    graph = graph,
-    use.seed = use.seed,
-    seed = seed,
-    options = options,
-    weights = weights,
-    dim = dim
-  )
-} # nocov end
 
 #' The DrL graph layout generator
 #'

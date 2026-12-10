@@ -59,43 +59,6 @@ read.graph <- function(
   read_graph(file = file, format = format, ...)
 } # nocov end
 
-#' Load a graph from the graph database for testing graph isomorphism.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.graphdb()` was renamed to [graph_from_graphdb()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_graphdb
-#' @param nodes `r lifecycle::badge("deprecated")` Use `n` in
-#'   [graph_from_graphdb()] instead.
-#' @keywords internal
-#' @export
-graph.graphdb <- function(
-  url = NULL,
-  prefix = "iso",
-  type = "r001",
-  nodes = NULL,
-  pair = "A",
-  which = 0,
-  base = "http://cneurocvs.rmki.kfki.hu/graphdb/gzip",
-  compressed = TRUE,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.graphdb()", "graph_from_graphdb()")
-  graph_from_graphdb(
-    url = url,
-    prefix = prefix,
-    type = type,
-    n = nodes,
-    pair = pair,
-    which = which,
-    base = base,
-    compressed = compressed,
-    directed = directed
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA

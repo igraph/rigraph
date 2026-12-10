@@ -158,46 +158,6 @@ get.adjacency <- function(
   )
 } # nocov end
 
-#' Adjacency lists
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.adjlist()` was renamed to [as_adj_list()] to create a more
-#' consistent API.
-#' @inheritParams as_adj_list
-#' @keywords internal
-#' @export
-get.adjlist <- function(
-  graph,
-  mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
-  multiple = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.adjlist()", "as_adj_list()")
-  as_adj_list(graph = graph, mode = mode, loops = loops, multiple = multiple)
-} # nocov end
-
-#' Adjacency lists
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.adjedgelist()` was renamed to [as_adj_edge_list()] to create a more
-#' consistent API.
-#' @inheritParams as_adj_edge_list
-#' @keywords internal
-#' @export
-get.adjedgelist <- function(
-  graph,
-  mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.adjedgelist()", "as_adj_edge_list()")
-  as_adj_edge_list(graph = graph, mode = mode, loops = loops)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -2182,12 +2142,11 @@ graph_from_data_frame <- function(
   g
 }
 
-#' Constructor specifications for `graph_()`, `make_()` and `sample_()`
+#' Constructor specifications for `make_()` and `sample_()`
 #'
 #' @description
 #' Each of these functions builds a lazy constructor specification for the
-#' given graph constructor, to be used with [graph_()], [make_()] or
-#' [sample_()]. The specification is only evaluated when the graph is actually
+#' given graph constructor, to be used with [make_()] or [sample_()]. The specification is only evaluated when the graph is actually
 #' constructed, so it can be combined with constructor modifiers such as
 #' [with_vertex_()] or [with_edge_()].
 #'
@@ -2202,15 +2161,15 @@ graph_from_data_frame <- function(
 #'
 #' @param ... Forwarded to the corresponding constructor function.
 #' @return An object of class `igraph_constructor_spec`.
-#' @seealso [graph_()], [make_()] and [sample_()] to apply a constructor
+#' @seealso [make_()] and [sample_()] to apply a constructor
 #'   specification.
 #' @family constructor specifications
 #' @keywords graphs
 #' @rdname constructor_spec
 #' @examples
-#' # Pass a constructor specification to graph_(), make_() or sample_()
+#' # Pass a constructor specification to make_() or sample_()
 #' el <- cbind(1:5, c(2:5, 1))
-#' graph_(el, from_edgelist(directed = FALSE))
+#' make_(el, from_edgelist(directed = FALSE))
 #'
 #' make_(tree(7))
 #'

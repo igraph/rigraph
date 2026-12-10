@@ -134,26 +134,6 @@ list.vertex.attributes <- function(graph) {
   vertex_attr_names(graph = graph)
 } # nocov end
 
-#' List names of graph attributes
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `list.graph.attributes()` was renamed to [graph_attr_names()] to create a more
-#' consistent API.
-#' @inheritParams graph_attr_names
-#' @keywords internal
-#' @export
-list.graph.attributes <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "list.graph.attributes()",
-    "graph_attr_names()"
-  )
-  graph_attr_names(graph = graph)
-} # nocov end
-
 #' List names of edge attributes
 #'
 #' @description

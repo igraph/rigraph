@@ -162,64 +162,6 @@ shortest.paths <- function(
   )
 } # nocov end
 
-#' Neighborhood of graph vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `neighborhood.size()` was renamed to [ego_size()] to create a more
-#' consistent API.
-#' @inheritParams ego_size
-#' @keywords internal
-#' @export
-neighborhood.size <- function(
-  graph,
-  order = 1,
-  nodes = V(graph),
-  mode = c("all", "out", "in"),
-  mindist = 0
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "neighborhood.size()", "ego_size()")
-  ego_size(
-    graph = graph,
-    order = order,
-    vertices = nodes,
-    mode = mode,
-    mindist = mindist
-  )
-} # nocov end
-
-#' Matching
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximum.bipartite.matching()` was renamed to [max_bipartite_match()] to create a more
-#' consistent API.
-#' @inheritParams max_bipartite_match
-#' @keywords internal
-#' @export
-maximum.bipartite.matching <- function(
-  graph,
-  types = NULL,
-  weights = NULL,
-  eps = .Machine$double.eps
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximum.bipartite.matching()",
-    "max_bipartite_match()"
-  )
-  max_bipartite_match(
-    graph = graph,
-    types = types,
-    weights = weights,
-    eps = eps
-  )
-} # nocov end
-
 #' Find mutual edges in a directed graph
 #'
 #' @description
@@ -250,42 +192,6 @@ is.multiple <- function(graph, eids = E(graph)) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "is.multiple()", "which_multiple()")
   which_multiple(graph = graph, eids = eids)
-} # nocov end
-
-#' Matching
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `is.maximal.matching()` was renamed to [is_max_matching()] to create a more
-#' consistent API.
-#' @inheritParams is_max_matching
-#' @keywords internal
-#' @export
-is.maximal.matching <- function(graph, matching, types = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "is.maximal.matching()",
-    "is_max_matching()"
-  )
-  is_max_matching(graph = graph, matching = matching, types = types)
-} # nocov end
-
-#' Matching
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `is.matching()` was renamed to [is_matching()] to create a more
-#' consistent API.
-#' @inheritParams is_matching
-#' @keywords internal
-#' @export
-is.matching <- function(graph, matching, types = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "is.matching()", "is_matching()")
-  is_matching(graph = graph, matching = matching, types = types)
 } # nocov end
 
 #' Find the multiple or loop edges in a graph
@@ -340,22 +246,6 @@ induced.subgraph <- function(
   induced_subgraph(graph = graph, vertices = vids, impl = impl)
 } # nocov end
 
-#' Find the multiple or loop edges in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `has.multiple()` was renamed to [any_multiple()] to create a more
-#' consistent API.
-#' @inheritParams any_multiple
-#' @keywords internal
-#' @export
-has.multiple <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "has.multiple()", "any_multiple()")
-  any_multiple(graph = graph)
-} # nocov end
-
 #' Neighborhood of graph vertices
 #'
 #' @description
@@ -407,34 +297,6 @@ graph.laplacian <- function(
     normalized = normalized,
     weights = weights,
     sparse = sparse
-  )
-} # nocov end
-
-#' Average nearest neighbor degree
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.knn()` was renamed to [knn()] to create a more
-#' consistent API.
-#' @inheritParams knn
-#' @keywords internal
-#' @export
-graph.knn <- function(
-  graph,
-  vids = V(graph),
-  mode = c("all", "out", "in", "total"),
-  neighbor.degree.mode = c("all", "out", "in", "total"),
-  weights = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.knn()", "knn()")
-  knn(
-    graph = graph,
-    vertices = vids,
-    mode = mode,
-    neighbor.degree.mode = neighbor.degree.mode,
-    weights = weights
   )
 } # nocov end
 
@@ -608,22 +470,6 @@ degree.distribution <- function(graph, cumulative = FALSE, ...) {
     "degree_distribution()"
   )
   degree_distribution(graph = graph, cumulative = cumulative, ...)
-} # nocov end
-
-#' Find the multiple or loop edges in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `count.multiple()` was renamed to [count_multiple()] to create a more
-#' consistent API.
-#' @inheritParams count_multiple
-#' @keywords internal
-#' @export
-count.multiple <- function(graph, eids = E(graph)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "count.multiple()", "count_multiple()")
-  count_multiple(graph = graph, eids = eids)
 } # nocov end
 
 #' Connected components of a graph
