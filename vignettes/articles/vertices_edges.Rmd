@@ -9,28 +9,62 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
+```{r setup, message = FALSE}
 library(igraph)
 ```
+
+A graph, or network, consists of *vertices* and *edges*.
+Vertices are the entities you study and are also called nodes or actors.
+Edges connect pairs of vertices and are also called links or ties.
+Vertices, edges and the graph itself can carry *attributes*: additional data such as a name, an age or a weight.
 
 Most analyses do more than compute a statistic for the whole graph.
 You pick out the vertices of a certain kind, look at the edges between two groups, or attach the result of a computation back to the graph.
 This vignette shows the tools igraph offers for these tasks: vertex and edge sequences, attributes, and the indexing operators that combine the two.
 
 We use a small, hypothetical network of people who work together.
+The people and their attributes are stored in one data frame, and who works with whom, and how often, in another:
+
+```{r data}
+people <- data.frame(
+  name = c("Ann", "Ben", "Cleo", "Dora", "Ezra", "Fay", "Gus", "Hal"),
+  team = c("red", "red", "red", "red", "blue", "blue", "blue", "blue"),
+  age = c(34, 29, 41, 25, 38, 52, 31, 27)
+)
+people
+
+ties <- data.frame(
+  from = c("Ann", "Ann", "Ann", "Ben", "Cleo", "Cleo", "Dora", "Ezra", "Ezra", "Fay", "Fay", "Gus"),
+  to = c("Ben", "Cleo", "Dora", "Cleo", "Dora", "Ezra", "Ezra", "Fay", "Gus", "Gus", "Hal", "Hal"),
+  weight = c(3, 1, 2, 5, 1, 4, 2, 2, 3, 1, 5, 2)
+)
+ties
+```
+
+`graph_from_data_frame()` turns the two into a graph.
+The first column of `people` becomes the vertex names and the other columns become vertex attributes.
+The first two columns of `ties` give the endpoints of the edges and the remaining ones become edge attributes:
 
 ```{r graph}
-g <- make_graph(
-  ~ Ann - Ben:Cleo:Dev, Ben - Cleo, Cleo - Dev:Eve, Dev - Eve,
-  Eve - Fay:Gus, Fay - Gus:Hal, Gus - Hal
-)
-V(g)$team <- c("red", "red", "red", "red", "blue", "blue", "blue", "blue")
-V(g)$age <- c(34, 29, 41, 25, 38, 52, 31, 27)
-E(g)$weight <- c(3, 1, 2, 5, 1, 4, 2, 2, 3, 1, 5, 2)
+g <- graph_from_data_frame(ties, directed = FALSE, vertices = people)
 g
 ```
 
 The printout tells you that the graph is undirected, has vertex names and edge weights, and lists the attributes stored on the vertices and on the edges together with their types.
+
+Here is what the network looks like, with vertices colored by team and thicker lines for more frequent collaboration:
+
+```{r plot_graph}
+set.seed(42)
+team_colors <- c(red = "salmon", blue = "lightblue")
+plot(
+  g,
+  vertex.color = team_colors[V(g)$team],
+  vertex.size = 30,
+  vertex.label.color = "black",
+  edge.width = E(g)$weight
+)
+```
 
 ## Vertex and edge sequences
 
@@ -41,8 +75,6 @@ V(g)
 E(g)
 ```
 
-These are not plain integer vectors.
-A vertex or edge sequence remembers which graph it belongs to, so it can print names, look up attributes and be checked against the graph.
 You can index them like vectors, by position, by name or with a logical vector:
 
 ```{r index_basic}
@@ -58,6 +90,22 @@ E(g)["Ann|Ben"]
 E(g)[c("Ann|Ben", "Gus|Hal")]
 ```
 
+Unlike plain integer vectors, vertex and edge sequences remember which graph they belong to.
+This is why they print the names of the vertices instead of bare numbers, as you saw above.
+It also lets them look up attributes of their elements:
+
+```{r seq_attr}
+V(g)[c("Ann", "Hal")]$age
+```
+
+And it allows igraph to refuse a sequence that is used with a graph it does not belong to:
+
+```{r seq_check, error = TRUE}
+ann_ben <- V(g)[c("Ann", "Ben")]
+g_without_hal <- delete_vertices(g, "Hal")
+neighbors(g_without_hal, ann_ben[1])
+```
+
 Use `as.integer()` or `as_ids()` if you need the plain IDs or names:
 
 ```{r as_ids}
@@ -65,9 +113,10 @@ as.integer(V(g)[c("Ann", "Hal")])
 as_ids(E(g)[1:3])
 ```
 
-Vertex and edge IDs are always consecutive integers starting at 1.
-Deleting a vertex or an edge renumbers the ones after it, so a sequence created before a modification may point to the wrong elements afterwards.
-Create sequences from the graph you are working on, and prefer names over IDs when you need to refer to the same vertex across modifications.
+> ⚠️ **IDs change when the graph changes.**
+> Vertex and edge IDs are always consecutive integers starting at 1.
+> Deleting a vertex or an edge renumbers the ones after it, so a sequence created before a modification may point to the wrong elements afterwards.
+> Create sequences from the graph you are working on, and prefer names over IDs when you need to refer to the same vertex across modifications.
 
 ## Attributes inside indexing expressions
 
@@ -88,8 +137,9 @@ weight <- 4
 E(g)[.data$weight >= .env$weight]
 ```
 
-This is the same convention as in dplyr.
-In code that others will reuse, such as functions or packages, use the pronouns to avoid surprises.
+> 💡 **Use `.data` and `.env` in reusable code.**
+> This is the same convention as in dplyr.
+> In code that others will reuse, such as functions or packages, use the pronouns to avoid surprises.
 
 ## Selecting by structure
 
@@ -106,7 +156,7 @@ They only work inside the brackets of `V(g)[...]` and `E(g)[...]`.
 | `a %->% b`, `a %<-% b` | `E()` | directed edges from `a` to `b` or the reverse |
 
 ```{r structure_selectors}
-V(g)[.nei("Eve")]
+V(g)[.nei("Ezra")]
 E(g)[.inc("Ann")]
 ```
 
@@ -120,18 +170,18 @@ E(g)[red %--% blue]
 ```
 
 The helpers can be combined with attribute conditions.
-The following selects the neighbors of Eve who are older than 30:
+The following selects the neighbors of Ezra who are older than 30:
 
 ```{r combine_selectors}
-V(g)[.nei("Eve") & age > 30]
+V(g)[.nei("Ezra") & age > 30]
 ```
 
 Outside of brackets, use `neighbors()`, `incident()` and `ends()`.
 `adjacent_vertices()` and `incident_edges()` do the same for several vertices at once and return a list:
 
 ```{r neighbors}
-neighbors(g, "Eve")
-incident(g, "Eve")
+neighbors(g, "Ezra")
+incident(g, "Ezra")
 ends(g, E(g)[1:3])
 adjacent_vertices(g, c("Ann", "Hal"))
 ```
@@ -198,7 +248,7 @@ The graph object itself can be indexed like an adjacency matrix.
 ```{r matrix_index}
 g["Ann", "Ben"]
 g["Ann", ]
-g[c("Ann", "Eve"), c("Dev", "Fay")]
+g[c("Ann", "Ezra"), c("Dora", "Fay")]
 ```
 
 Assigning to the matrix adds edges, or sets the weight of an existing edge:
@@ -212,14 +262,16 @@ E(g2)[.inc("Ann")]
 Double brackets return adjacency lists instead of a matrix:
 
 ```{r double_bracket}
-g[["Eve", ]]
-g[["Eve", , edges = TRUE]]
+g[["Ezra", ]]
+g[["Ezra", , edges = TRUE]]
 ```
 
 ## Modifying the structure
 
 The functions `add_vertices()`, `add_edges()`, `delete_vertices()` and `delete_edges()` change the structure of a graph.
-Attributes of new elements can be given directly:
+Suppose that Ivy joins the blue team and starts to work with Fay and Hal.
+We add her as a new vertex and connect her to her new colleagues.
+The attributes of the new vertex and the new edges can be given directly:
 
 ```{r modify}
 g2 <- g |>
@@ -230,7 +282,8 @@ E(g2)[.inc("Ivy")]
 ```
 
 Because selectors return sequences, deletions can use the same conditions as indexing.
-Here we drop the weak ties and then remove the vertices that are left without any edges:
+Suppose we are only interested in people who collaborate often.
+We drop the weak ties, those with a weight below 3, and then remove the people who are left without any collaborator:
 
 ```{r delete}
 g2 <- delete_edges(g, E(g)[weight < 3])
@@ -288,4 +341,5 @@ as_data_frame(g, what = "vertices")
 head(as_data_frame(g, what = "edges"))
 ```
 
-[Importing, Exporting and Converting Graphs](import_export.html) shows how to go the other way and build a graph from data frames.
+This is the reverse of `graph_from_data_frame()`, which we used to build the graph at the start.
+[Importing, Exporting and Converting Graphs](import_export.html) covers more ways to get graphs into and out of R.
