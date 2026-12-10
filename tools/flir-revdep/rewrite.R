@@ -55,12 +55,17 @@ git <- function(dir, ...) {
 
 # The directory holding the package's DESCRIPTION: the repository root, or a
 # subdirectory of it in a repository holding several packages.
+# The shallowest DESCRIPTION naming `package`: some repositories keep it deeper,
+# like nimble in packages/nimble/. Hidden folders are not searched.
 find_package_dir <- function(repo_dir, package) {
-  descriptions <- c(
-    file.path(repo_dir, "DESCRIPTION"),
-    Sys.glob(file.path(repo_dir, "*", "DESCRIPTION"))
+  descriptions <- list.files(
+    repo_dir,
+    "^DESCRIPTION$",
+    recursive = TRUE,
+    full.names = TRUE
   )
-  for (description in descriptions[file.exists(descriptions)]) {
+  depth <- lengths(regmatches(descriptions, gregexpr("/", descriptions)))
+  for (description in descriptions[order(depth)]) {
     name <- tryCatch(read.dcf(description, "Package")[[1]], error = \(e) "")
     if (identical(name, package)) {
       return(dirname(description))
