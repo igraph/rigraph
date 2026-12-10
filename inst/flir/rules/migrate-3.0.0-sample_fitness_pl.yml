@@ -1,0 +1,179 @@
+id: igraph-3.0.0-sample_fitness_pl-loops
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(l|lo|loo|loop)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?sample_fitness_pl$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|no|no[.]|no[.]o|no[.]of|no[.]of[.]|no[.]of[.]n|no[.]of[.]no|no[.]of[.]nod|no[.]of[.]node|no[.]of[.]nodes|no[.]of[.]e|no[.]of[.]ed|no[.]of[.]edg|no[.]of[.]edge|no[.]of[.]edges|e|ex|exp|expo|expon|expone|exponen|exponent|exponent[.]|exponent[.]o|exponent[.]ou|exponent[.]out|exponent[.]i|exponent[.]in|l|lo|loo|loop|loops)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?sample_fitness_pl$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: loops = ~~V~~
+message: igraph 3.0.0 requires `loops` of `sample_fitness_pl()` to be passed by its full name.
+---
+id: igraph-3.0.0-sample_fitness_pl-multiple
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(m|mu|mul|mult|multi|multip|multipl)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?sample_fitness_pl$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|no|no[.]|no[.]o|no[.]of|no[.]of[.]|no[.]of[.]n|no[.]of[.]no|no[.]of[.]nod|no[.]of[.]node|no[.]of[.]nodes|no[.]of[.]e|no[.]of[.]ed|no[.]of[.]edg|no[.]of[.]edge|no[.]of[.]edges|e|ex|exp|expo|expon|expone|exponen|exponent|exponent[.]|exponent[.]o|exponent[.]ou|exponent[.]out|exponent[.]i|exponent[.]in|l|lo|loo|loop|loops|m|mu|mul|mult|multi|multip|multipl|multiple)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?sample_fitness_pl$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: multiple = ~~V~~
+message: igraph 3.0.0 requires `multiple` of `sample_fitness_pl()` to be passed by its full name.
+---
+id: igraph-3.0.0-sample_fitness_pl-finite.size.correction
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(f|fi|fin|fini|finit|finite|finite[.]|finite[.]s|finite[.]si|finite[.]siz|finite[.]size|finite[.]size[.]|finite[.]size[.]c|finite[.]size[.]co|finite[.]size[.]cor|finite[.]size[.]corr|finite[.]size[.]corre|finite[.]size[.]correc|finite[.]size[.]correct|finite[.]size[.]correcti|finite[.]size[.]correctio)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?sample_fitness_pl$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|no|no[.]|no[.]o|no[.]of|no[.]of[.]|no[.]of[.]n|no[.]of[.]no|no[.]of[.]nod|no[.]of[.]node|no[.]of[.]nodes|no[.]of[.]e|no[.]of[.]ed|no[.]of[.]edg|no[.]of[.]edge|no[.]of[.]edges|e|ex|exp|expo|expon|expone|exponen|exponent|exponent[.]|exponent[.]o|exponent[.]ou|exponent[.]out|exponent[.]i|exponent[.]in|l|lo|loo|loop|loops|m|mu|mul|mult|multi|multip|multipl|multiple|f|fi|fin|fini|finit|finite|finite[.]|finite[.]s|finite[.]si|finite[.]siz|finite[.]size|finite[.]size[.]|finite[.]size[.]c|finite[.]size[.]co|finite[.]size[.]cor|finite[.]size[.]corr|finite[.]size[.]corre|finite[.]size[.]correc|finite[.]size[.]correct|finite[.]size[.]correcti|finite[.]size[.]correctio|finite[.]size[.]correction)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?sample_fitness_pl$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 7, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: finite.size.correction = ~~V~~
+message: igraph 3.0.0 requires `finite.size.correction` of `sample_fitness_pl()` to be passed by its full name.

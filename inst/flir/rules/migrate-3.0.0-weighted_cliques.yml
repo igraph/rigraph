@@ -1,0 +1,239 @@
+id: igraph-3.0.0-weighted_cliques-vertex.weights
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]w|vertex[.]we|vertex[.]wei|vertex[.]weig|vertex[.]weigh|vertex[.]weight)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]w|vertex[.]we|vertex[.]wei|vertex[.]weig|vertex[.]weigh|vertex[.]weight|vertex[.]weights)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 1, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: vertex.weights = ~~V~~
+message: igraph 3.0.0 requires `vertex.weights` of `weighted_cliques()` to be passed by its full name.
+---
+id: igraph-3.0.0-weighted_cliques-min.weight
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(mi|min|min[.]|min[.]w|min[.]we|min[.]wei|min[.]weig|min[.]weigh)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]w|vertex[.]we|vertex[.]wei|vertex[.]weig|vertex[.]weigh|vertex[.]weight|vertex[.]weights|m|mi|min|min[.]|min[.]w|min[.]we|min[.]wei|min[.]weig|min[.]weigh|min[.]weight)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: min.weight = ~~V~~
+message: igraph 3.0.0 requires `min.weight` of `weighted_cliques()` to be passed by its full name.
+---
+id: igraph-3.0.0-weighted_cliques-max.weight
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(max[.]|max[.]w|max[.]we|max[.]wei|max[.]weig|max[.]weigh)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]w|vertex[.]we|vertex[.]wei|vertex[.]weig|vertex[.]weigh|vertex[.]weight|vertex[.]weights|m|mi|min|min[.]|min[.]w|min[.]we|min[.]wei|min[.]weig|min[.]weigh|min[.]weight|ma|max|max[.]|max[.]w|max[.]we|max[.]wei|max[.]weig|max[.]weigh|max[.]weight)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: max.weight = ~~V~~
+message: igraph 3.0.0 requires `max.weight` of `weighted_cliques()` to be passed by its full name.
+---
+id: igraph-3.0.0-weighted_cliques-maximal
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(maxi|maxim|maxima)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|gr|gra|grap|graph|v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]w|vertex[.]we|vertex[.]wei|vertex[.]weig|vertex[.]weigh|vertex[.]weight|vertex[.]weights|m|mi|min|min[.]|min[.]w|min[.]we|min[.]wei|min[.]weig|min[.]weigh|min[.]weight|ma|max|max[.]|max[.]w|max[.]we|max[.]wei|max[.]weig|max[.]weigh|max[.]weight|maxi|maxim|maxima|maximal)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?weighted_cliques$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: maximal = ~~V~~
+message: igraph 3.0.0 requires `maximal` of `weighted_cliques()` to be passed by its full name.

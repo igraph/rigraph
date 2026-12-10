@@ -1,0 +1,299 @@
+id: igraph-3.0.0-graph.subisomorphic.lad-domains
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(d|do|dom|doma|domai|domain)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(p|pa|pat|patt|patte|patter|pattern|t|ta|tar|targ|targe|target|d|do|dom|doma|domai|domain|domains)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: domains = ~~V~~
+message: igraph 3.0.0 requires `domains` of `graph.subisomorphic.lad()` to be passed by its full name.
+---
+id: igraph-3.0.0-graph.subisomorphic.lad-induced
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(i|in|ind|indu|induc|induce)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(p|pa|pat|patt|patte|patter|pattern|t|ta|tar|targ|targe|target|d|do|dom|doma|domai|domain|domains|i|in|ind|indu|induc|induce|induced)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: induced = ~~V~~
+message: igraph 3.0.0 requires `induced` of `graph.subisomorphic.lad()` to be passed by its full name.
+---
+id: igraph-3.0.0-graph.subisomorphic.lad-map
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(m|ma)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(p|pa|pat|patt|patte|patter|pattern|t|ta|tar|targ|targe|target|d|do|dom|doma|domai|domain|domains|i|in|ind|indu|induc|induce|induced|m|ma|map)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: map = ~~V~~
+message: igraph 3.0.0 requires `map` of `graph.subisomorphic.lad()` to be passed by its full name.
+---
+id: igraph-3.0.0-graph.subisomorphic.lad-all.maps
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(a|al|all|all[.]|all[.]m|all[.]ma|all[.]map)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(p|pa|pat|patt|patte|patter|pattern|t|ta|tar|targ|targe|target|d|do|dom|doma|domai|domain|domains|i|in|ind|indu|induc|induce|induced|m|ma|map|a|al|all|all[.]|all[.]m|all[.]ma|all[.]map|all[.]maps)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: all.maps = ~~V~~
+message: igraph 3.0.0 requires `all.maps` of `graph.subisomorphic.lad()` to be passed by its full name.
+---
+id: igraph-3.0.0-graph.subisomorphic.lad-time.limit
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(ti|tim|time|time[.]|time[.]l|time[.]li|time[.]lim|time[.]limi)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(p|pa|pat|patt|patte|patter|pattern|t|ta|tar|targ|targe|target|d|do|dom|doma|domai|domain|domains|i|in|ind|indu|induc|induce|induced|m|ma|map|a|al|all|all[.]|all[.]m|all[.]ma|all[.]map|all[.]maps|ti|tim|time|time[.]|time[.]l|time[.]li|time[.]lim|time[.]limi|time[.]limit)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?graph[.]subisomorphic[.]lad$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 7, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: time.limit = ~~V~~
+message: igraph 3.0.0 requires `time.limit` of `graph.subisomorphic.lad()` to be passed by its full name.

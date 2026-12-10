@@ -1,0 +1,599 @@
+id: igraph-3.0.0-pa_age-aging.bin
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(aging[.]b|aging[.]bi)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: aging.bin = ~~V~~
+message: igraph 3.0.0 requires `aging.bin` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-out.dist
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(out[.]d|out[.]di|out[.]dis)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: out.dist = ~~V~~
+message: igraph 3.0.0 requires `out.dist` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-out.seq
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(out[.]s|out[.]se)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 7, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: out.seq = ~~V~~
+message: igraph 3.0.0 requires `out.seq` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-out.pref
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(out[.]p|out[.]pr|out[.]pre)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 8, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 7, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: out.pref = ~~V~~
+message: igraph 3.0.0 requires `out.pref` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-directed
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(di|dir|dire|direc|direct|directe)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref|d|di|dir|dire|direc|direct|directe|directed)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 9, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 8, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: directed = ~~V~~
+message: igraph 3.0.0 requires `directed` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-zero.deg.appeal
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(zero[.]d|zero[.]de|zero[.]deg|zero[.]deg[.]|zero[.]deg[.]a|zero[.]deg[.]ap|zero[.]deg[.]app|zero[.]deg[.]appe|zero[.]deg[.]appea)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref|d|di|dir|dire|direc|direct|directe|directed|z|ze|zer|zero|zero[.]|zero[.]d|zero[.]de|zero[.]deg|zero[.]deg[.]|zero[.]deg[.]a|zero[.]deg[.]ap|zero[.]deg[.]app|zero[.]deg[.]appe|zero[.]deg[.]appea|zero[.]deg[.]appeal)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 10, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 9, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: zero.deg.appeal = ~~V~~
+message: igraph 3.0.0 requires `zero.deg.appeal` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-zero.age.appeal
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(zero[.]a|zero[.]ag|zero[.]age|zero[.]age[.]|zero[.]age[.]a|zero[.]age[.]ap|zero[.]age[.]app|zero[.]age[.]appe|zero[.]age[.]appea)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref|d|di|dir|dire|direc|direct|directe|directed|z|ze|zer|zero|zero[.]|zero[.]d|zero[.]de|zero[.]deg|zero[.]deg[.]|zero[.]deg[.]a|zero[.]deg[.]ap|zero[.]deg[.]app|zero[.]deg[.]appe|zero[.]deg[.]appea|zero[.]deg[.]appeal|zero[.]a|zero[.]ag|zero[.]age|zero[.]age[.]|zero[.]age[.]a|zero[.]age[.]ap|zero[.]age[.]app|zero[.]age[.]appe|zero[.]age[.]appea|zero[.]age[.]appeal)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 11, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 10, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: zero.age.appeal = ~~V~~
+message: igraph 3.0.0 requires `zero.age.appeal` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-deg.coef
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(de|deg|deg[.]|deg[.]c|deg[.]co|deg[.]coe)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref|d|di|dir|dire|direc|direct|directe|directed|z|ze|zer|zero|zero[.]|zero[.]d|zero[.]de|zero[.]deg|zero[.]deg[.]|zero[.]deg[.]a|zero[.]deg[.]ap|zero[.]deg[.]app|zero[.]deg[.]appe|zero[.]deg[.]appea|zero[.]deg[.]appeal|zero[.]a|zero[.]ag|zero[.]age|zero[.]age[.]|zero[.]age[.]a|zero[.]age[.]ap|zero[.]age[.]app|zero[.]age[.]appe|zero[.]age[.]appea|zero[.]age[.]appeal|de|deg|deg[.]|deg[.]c|deg[.]co|deg[.]coe|deg[.]coef)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 12, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 11, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: deg.coef = ~~V~~
+message: igraph 3.0.0 requires `deg.coef` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-age.coef
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(age|age[.]|age[.]c|age[.]co|age[.]coe)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref|d|di|dir|dire|direc|direct|directe|directed|z|ze|zer|zero|zero[.]|zero[.]d|zero[.]de|zero[.]deg|zero[.]deg[.]|zero[.]deg[.]a|zero[.]deg[.]ap|zero[.]deg[.]app|zero[.]deg[.]appe|zero[.]deg[.]appea|zero[.]deg[.]appeal|zero[.]a|zero[.]ag|zero[.]age|zero[.]age[.]|zero[.]age[.]a|zero[.]age[.]ap|zero[.]age[.]app|zero[.]age[.]appe|zero[.]age[.]appea|zero[.]age[.]appeal|de|deg|deg[.]|deg[.]c|deg[.]co|deg[.]coe|deg[.]coef|age|age[.]|age[.]c|age[.]co|age[.]coe|age[.]coef)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 13, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 12, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: age.coef = ~~V~~
+message: igraph 3.0.0 requires `age.coef` of `pa_age()` to be passed by its full name.
+---
+id: igraph-3.0.0-pa_age-time.window
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(t|ti|tim|time|time[.]|time[.]w|time[.]wi|time[.]win|time[.]wind|time[.]windo)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(n|p|pa|pa[.]|pa[.]e|pa[.]ex|pa[.]exp|a|ag|agi|agin|aging|aging[.]|aging[.]e|aging[.]ex|aging[.]exp|m|aging[.]b|aging[.]bi|aging[.]bin|o|ou|out|out[.]|out[.]d|out[.]di|out[.]dis|out[.]dist|out[.]s|out[.]se|out[.]seq|out[.]p|out[.]pr|out[.]pre|out[.]pref|d|di|dir|dire|direc|direct|directe|directed|z|ze|zer|zero|zero[.]|zero[.]d|zero[.]de|zero[.]deg|zero[.]deg[.]|zero[.]deg[.]a|zero[.]deg[.]ap|zero[.]deg[.]app|zero[.]deg[.]appe|zero[.]deg[.]appea|zero[.]deg[.]appeal|zero[.]a|zero[.]ag|zero[.]age|zero[.]age[.]|zero[.]age[.]a|zero[.]age[.]ap|zero[.]age[.]app|zero[.]age[.]appe|zero[.]age[.]appea|zero[.]age[.]appeal|de|deg|deg[.]|deg[.]c|deg[.]co|deg[.]coe|deg[.]coef|age|age[.]|age[.]c|age[.]co|age[.]coe|age[.]coef|t|ti|tim|time|time[.]|time[.]w|time[.]wi|time[.]win|time[.]wind|time[.]windo|time[.]window)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?pa_age$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 14, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 13, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: time.window = ~~V~~
+message: igraph 3.0.0 requires `time.window` of `pa_age()` to be passed by its full name.

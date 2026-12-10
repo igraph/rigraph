@@ -1,0 +1,44 @@
+---
+title: "Migrating your code to igraph 3.0.0 argument names"
+---
+
+<!-- Handbook: architecture/r-layer/conventions/ is the node this article serves. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+In igraph 3.0.0, the optional arguments of many functions moved behind `...`,
+and some were renamed, like `edge.attr.comb` of `simplify()`, now `edge_attr_combine`.
+They must be passed by their full name:
+`components(g, "weak")` becomes `components(g, mode = "weak")`.
+Old-style calls still work for now, with a deprecation message.
+
+igraph ships [flir](https://flir.etiennebacher.com/) rules that rewrite these calls for you.
+From the root of your project, with your changes committed so that you can review the rewrite:
+
+```{r}
+igraph_rules <- list.files(
+  system.file("flir", "rules", package = "igraph"),
+  full.names = TRUE
+)
+
+# List the calls to rewrite
+flir::lint(c("R", "tests"), linters = igraph_rules)
+
+# Rewrite them
+flir::fix(c("R", "tests"), linters = igraph_rules)
+```
+
+List only folders your project has: flir fails on one that does not exist.
+Then read the diff, run your tests,
+and require `igraph (>= 3.0.0)` in your `DESCRIPTION` if the rewrite renamed an argument.
+
+The rules leave some calls alone:
+
+- calls in `.Rmd` files and in roxygen examples, which flir does not read;
+- calls where the argument's position cannot be told from the code alone,
+  such as `degree(g, v = 1:3, "out")`, a call with an empty argument, or one passing `...`.
+
+The deprecation messages igraph emits when your code runs point to those calls.
+Questions and false rewrites are welcome in the [igraph issue tracker](https://github.com/igraph/rigraph/issues).

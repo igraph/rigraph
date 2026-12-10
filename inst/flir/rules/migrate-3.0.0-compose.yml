@@ -1,0 +1,239 @@
+id: igraph-3.0.0-compose-byname
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(b|by|byn|byna|bynam)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|g1|g2|b|by|byn|byna|bynam|byname)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 2, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: byname = ~~V~~
+message: igraph 3.0.0 requires `byname` of `compose()` to be passed by its full name.
+---
+id: igraph-3.0.0-compose-graph.attr.comb
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(gr|gra|grap|graph|graph[.]|graph[.]a|graph[.]at|graph[.]att|graph[.]attr|graph[.]attr[.]|graph[.]attr[.]c|graph[.]attr[.]co|graph[.]attr[.]com|graph[.]attr[.]comb)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|g1|g2|b|by|byn|byna|bynam|byname|gr|gra|grap|graph|graph[.]|graph[.]a|graph[.]at|graph[.]att|graph[.]attr|graph[.]attr[.]|graph[.]attr[.]c|graph[.]attr[.]co|graph[.]attr[.]com|graph[.]attr[.]comb)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 3, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: graph_attr_combine = ~~V~~
+message: igraph 3.0.0 requires `graph_attr_combine` of `compose()` to be passed by its full name.
+---
+id: igraph-3.0.0-compose-vertex.attr.comb
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]a|vertex[.]at|vertex[.]att|vertex[.]attr|vertex[.]attr[.]|vertex[.]attr[.]c|vertex[.]attr[.]co|vertex[.]attr[.]com|vertex[.]attr[.]comb)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|g1|g2|b|by|byn|byna|bynam|byname|gr|gra|grap|graph|graph[.]|graph[.]a|graph[.]at|graph[.]att|graph[.]attr|graph[.]attr[.]|graph[.]attr[.]c|graph[.]attr[.]co|graph[.]attr[.]com|graph[.]attr[.]comb|v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]a|vertex[.]at|vertex[.]att|vertex[.]attr|vertex[.]attr[.]|vertex[.]attr[.]c|vertex[.]attr[.]co|vertex[.]attr[.]com|vertex[.]attr[.]comb)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 4, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: vertex_attr_combine = ~~V~~
+message: igraph 3.0.0 requires `vertex_attr_combine` of `compose()` to be passed by its full name.
+---
+id: igraph-3.0.0-compose-edge.attr.comb
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '^(e|ed|edg|edge|edge[.]|edge[.]a|edge[.]at|edge[.]att|edge[.]attr|edge[.]attr[.]|edge[.]attr[.]c|edge[.]attr[.]co|edge[.]attr[.]com|edge[.]attr[.]comb)$' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '^(g|g1|g2|b|by|byn|byna|bynam|byname|gr|gra|grap|graph|graph[.]|graph[.]a|graph[.]at|graph[.]att|graph[.]attr|graph[.]attr[.]|graph[.]attr[.]c|graph[.]attr[.]co|graph[.]attr[.]com|graph[.]attr[.]comb|v|ve|ver|vert|verte|vertex|vertex[.]|vertex[.]a|vertex[.]at|vertex[.]att|vertex[.]attr|vertex[.]attr[.]|vertex[.]attr[.]c|vertex[.]attr[.]co|vertex[.]attr[.]com|vertex[.]attr[.]comb|e|ed|edg|edge|edge[.]|edge[.]a|edge[.]at|edge[.]att|edge[.]attr|edge[.]attr[.]|edge[.]attr[.]c|edge[.]attr[.]co|edge[.]attr[.]com|edge[.]attr[.]comb)$' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '^(igraph:::?)?compose$' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: 6, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: 5, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+fix: edge_attr_combine = ~~V~~
+message: igraph 3.0.0 requires `edge_attr_combine` of `compose()` to be passed by its full name.

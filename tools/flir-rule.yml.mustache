@@ -1,0 +1,71 @@
+{{=<< >>=}}
+<<! The first line switches the Mustache tag delimiters from double braces
+  to double angle brackets. The YAML below uses brace flow mappings, e.g.
+  has: { field: value }, and nested ones produce double braces, which
+  Mustache would read as tags. Rendered with whisker by
+  tools/generate-flir-rules.R, once per rule. Keep this comment a single tag,
+  and never write the closing delimiter inside it. >>
+id: igraph-<<when>>-<<fn>>-<<old_name>>
+language: r
+severity: warning
+rule:
+  kind: argument
+  has: { field: value, pattern: $V }
+  any:
+<<#regex_matching_old_name_spellings>>
+    - # passed by name
+      has: { field: name, kind: identifier, regex: '<<& regex_matching_old_name_spellings>>' }
+      inside:
+        kind: arguments
+        inside:
+          kind: call
+          has: { field: function, regex: '<<& regex_matching_function_name>>' }
+<</regex_matching_old_name_spellings>>
+    - # passed by position, in a call whose binding syntax decides
+      not: { has: { field: name, kind: identifier } }
+      inside:
+        kind: arguments
+        not:
+          any:
+            - has: { kind: comma, follows: { kind: comma } }
+            - has: { kind: comma, follows: { regex: '^\($' } }
+            - has: { kind: comma, precedes: { regex: '^\)$' } }
+            - has: { kind: argument, has: { kind: dots } }
+            - has: { kind: argument, has: { field: value, kind: identifier, regex: '^_$' } }
+            - has: { kind: argument, has: { field: name, regex: '<<& regex_matching_names_blocking_position>>' } }
+        inside:
+          kind: call
+          has: { field: function, regex: '<<& regex_matching_function_name>>' }
+      any:
+        - # not piped: counted from the first formal
+          nthChild: { position: <<position>>, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              not:
+                inside:
+                  kind: binary_operator
+                  field: rhs
+                  any:
+                    - has: { field: operator, regex: '^\|>$' }
+                    - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                      not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+<<! Absent when the formal came first: after a pipe, the left-hand side fills it. >>
+<<#position_after_pipe>>
+        - # piped: the left-hand side fills the first formal
+          nthChild: { position: <<position_after_pipe>>, ofRule: { kind: argument, not: { has: { field: name, kind: identifier } } } }
+          inside:
+            kind: arguments
+            inside:
+              kind: call
+              inside:
+                kind: binary_operator
+                field: rhs
+                any:
+                  - has: { field: operator, regex: '^\|>$' }
+                  - has: { field: operator, regex: '^%(>|T>|<>)%$' }
+                    not: { has: { field: rhs, kind: call, has: { kind: arguments, has: { kind: argument, has: { field: value, kind: identifier, regex: '^[.]$' } } } } }
+<</position_after_pipe>>
+fix: <<new_name>> = ~~V~~
+message: igraph <<when>> requires `<<new_name>>` of `<<fn>>()` to be passed by its full name.
