@@ -21,6 +21,8 @@ navbar:
       menu:
       - text: Installation FAQs
         href: articles/installation-troubleshooting.html
+      - text: Migrating to igraph 3.0.0 argument names
+        href: articles/migrate-arguments.html
       - text: -------
       - text: "All articles"
         href: articles/index.html
