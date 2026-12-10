@@ -19,11 +19,210 @@
 # https://github.com/igraph/rigraph/issues/2933.
 #
 # A call counts as one to `<fn>` when written `<fn>()`, `<package>::<fn>()` or
-# `<package>:::<fn>()`, `<package>` being this package's name. Syntax cannot tell which package a bare `<fn>()` comes
-# from, so the rules also rewrite a bare call to a function of the same name
-# from another package, e.g. `degree()` from sna or `simplify()` from purrr.
+# `<package>:::<fn>()`, `<package>` being this package's name. Syntax cannot
+# tell which package a bare `<fn>()` comes from, so the rules also rewrite a
+# bare call to a function of the same name from another package, e.g.
+# `degree()` from sna or `simplify()` from purrr.
 #
 # The YAML lives in inst/flir/rule.yml.mustache, rendered with whisker.
+
+#' Rewrite calls to igraph functions whose arguments changed in igraph 3.0.0
+#'
+#' @description
+#' In igraph 3.0.0, the optional arguments of many functions moved behind
+#' `...`, and some were renamed, like `edge.attr.comb` of [simplify()], now
+#' `edge_attr_combine`. They must be passed by their full name:
+#' `components(g, "weak")` becomes `components(g, mode = "weak")`.
+#' Old-style calls still work for now, with a deprecation message.
+#'
+#' `migrate_igraph_calls()` finds these calls in a project's R code with
+#' [flir](https://flir.etiennebacher.com/) and rewrites them.
+#' If an argument was renamed and the project has a `DESCRIPTION` that depends
+#' on igraph, it also requires the igraph version that renamed it there.
+#'
+#' Run it with your changes committed, so that you can review the rewrite.
+#'
+#' @details
+#' Some calls are left alone:
+#' - calls in `.Rmd` and `.qmd` files and in roxygen examples, which flir does
+#'   not read;
+#' - calls where the argument's position cannot be told from the code alone,
+#'   such as `degree(g, v = 1:3, "out")`, a call with an empty argument, or one
+#'   passing `...`.
+#'
+#' The deprecation messages igraph emits when your code runs point to those
+#' calls.
+#'
+#' Syntax cannot tell which package a call comes from, so a call to a function
+#' of the same name from another package, such as `degree()` from sna, is
+#' rewritten too: read the diff.
+#'
+#' The flir rules are written to a cache folder, [tools::R_user_dir()], once
+#' per igraph version.
+#'
+#' @param path The project's root folder.
+#' @param dirs The folders of `path` whose R files are rewritten, `"."` for all
+#'   of them. Those that do not exist are skipped.
+#' @param fix If `FALSE`, only lists the calls to rewrite.
+#'
+#' @return The calls to rewrite, as a data frame with one row per argument,
+#'   invisibly when `fix = TRUE`.
+#' @family versions
+#' @export
+#' @examples
+#' \dontrun{
+#' # List the calls to rewrite
+#' migrate_igraph_calls(fix = FALSE)
+#'
+#' # Rewrite them
+#' migrate_igraph_calls()
+#' }
+migrate_igraph_calls <- function(
+  path = ".",
+  dirs = c("R", "tests"),
+  fix = TRUE
+) {
+  rlang::check_installed(
+    c("flir", "whisker"),
+    "to rewrite calls to igraph functions."
+  )
+  path <- normalizePath(path, mustWork = TRUE)
+  existing <- dirs[dir.exists(file.path(path, dirs))]
+  if (!length(existing)) {
+    cli::cli_abort("None of {.file {dirs}} exists in {.path {path}}.")
+  }
+  dirs <- existing
+  rules <- flir_cached_rules()
+
+  # flir reads the project's settings and Git status from the working directory.
+  old_wd <- setwd(path)
+  on.exit(setwd(old_wd), add = TRUE)
+  # On GitHub Actions, flir::lint() logs annotations instead of returning the
+  # lints.
+  github_actions <- Sys.getenv("GITHUB_ACTIONS", NA)
+  Sys.unsetenv("GITHUB_ACTIONS")
+  on.exit(
+    if (!is.na(github_actions)) Sys.setenv(GITHUB_ACTIONS = github_actions),
+    add = TRUE
+  )
+
+  lints <- as.data.frame(flir::lint(
+    dirs,
+    linters = rules,
+    open = FALSE,
+    use_cache = FALSE,
+    verbose = FALSE
+  ))
+  if (!nrow(lints)) {
+    cli::cli_inform(c(v = "No call to rewrite."))
+    return(invisible(lints))
+  }
+  lints <- flir_describe_lints(lints)
+  if (!fix) {
+    cli::cli_inform(c(
+      i = "{nrow(lints)} argument{?s} to rewrite in {length(unique(lints$file))} file{?s}.",
+      i = "Rewrite them with {.code migrate_igraph_calls(fix = TRUE)}."
+    ))
+    return(lints)
+  }
+
+  flir::fix(dirs, linters = rules)
+
+  renamed <- lints[lints$renamed, ]
+  if (nrow(renamed)) {
+    minimum <- max(numeric_version(renamed$when))
+    flir_require_version(file.path(path, "DESCRIPTION"), minimum)
+  }
+  cli::cli_inform(c(
+    "Next:",
+    "*" = "Read the diff.",
+    "*" = "Run your tests.",
+    "*" = "Look for the calls left alone: in {.file .Rmd} files, roxygen
+      examples, and calls the rules cannot decide.
+      igraph's deprecation messages point to them."
+  ))
+  invisible(lints)
+}
+
+# The rule files for this version of the package, written to the user cache
+# the first time. Rules written by other versions are removed.
+flir_cached_rules <- function() {
+  cache <- file.path(
+    tools::R_user_dir(get_package_name(), "cache"),
+    "flir-rules"
+  )
+  dir <- file.path(
+    cache,
+    as.character(utils::packageVersion(get_package_name()))
+  )
+  rules <- list.files(dir, "^migrate-.*[.]yml$", full.names = TRUE)
+  if (length(rules) != length(flir_migrations)) {
+    unlink(cache, recursive = TRUE)
+    rules <- flir_write_rules(dir)
+  }
+  rules
+}
+
+# Adds to flir's lints the migration each one comes from: the version, the old
+# and new names of the argument, and whether it was renamed.
+flir_describe_lints <- function(lints) {
+  # The rule ids are `igraph-<when>-<fn>-<old name>`, and the messages say
+  # "igraph <when> requires `<new name>` of `<fn>()` ...".
+  parts <- regmatches(
+    lints$id,
+    regexec("^[^-]+-([^-]+)-(.+)-([^-]+)$", lints$id)
+  )
+  lints$when <- vapply(parts, `[`, "", 2L)
+  lints$fn <- vapply(parts, `[`, "", 3L)
+  lints$old_name <- vapply(parts, `[`, "", 4L)
+  lints$new_name <- sub(".*requires `([^` ]+).*", "\\1", lints$message)
+  lints$renamed <- lints$old_name != lints$new_name
+  lints
+}
+
+# Requires at least `minimum` of this package in the Depends or Imports field
+# of `description`, editing the one line that names it so as to leave the rest
+# of the file as it is.
+flir_require_version <- function(description, minimum) {
+  package <- get_package_name()
+  if (!file.exists(description)) {
+    return(invisible())
+  }
+  lines <- readLines(description)
+  field <- cumsum(grepl("^[^[:space:]]", lines))
+  field_name <- sub(":.*", "", lines[match(field, field)])
+  pattern <- paste0(
+    "(^|[[:space:]:,])",
+    flir_escape_dots(package),
+    "([[:space:]]*\\(([^)]*)\\))?([[:space:]]*(,|$))"
+  )
+  hit <- which(field_name %in% c("Depends", "Imports") & grepl(pattern, lines))
+  if (length(hit) != 1L) {
+    cli::cli_inform(c(
+      "!" = "Require {.pkg {package}} (>= {minimum}) in {.file DESCRIPTION}:
+        the rewrite renamed arguments."
+    ))
+    return(invisible())
+  }
+  current <- regmatches(lines[[hit]], regexec(pattern, lines[[hit]]))[[1]][[4]]
+  current_minimum <- sub("^>=[[:space:]]*", "", current)
+  if (
+    grepl("^>=", current) &&
+      numeric_version(current_minimum) >= minimum
+  ) {
+    return(invisible())
+  }
+  lines[[hit]] <- sub(
+    pattern,
+    paste0("\\1", package, " (>= ", minimum, ")\\4"),
+    lines[[hit]]
+  )
+  writeLines(lines, description)
+  cli::cli_inform(c(
+    v = "Required {.pkg {package}} (>= {minimum}) in {.file DESCRIPTION}:
+      the rewrite renamed arguments."
+  ))
+}
 
 # Writes one file `migrate-<when>-<fn>.yml` per function in `fns` to `dir`,
 # holding one rule per old formal that moved behind `...`. Returns the paths.

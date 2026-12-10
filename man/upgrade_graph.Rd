@@ -34,6 +34,7 @@ graph_version to check the current data format version
 or the version of a graph.
 
 Other versions:
-\code{\link[=graph_version]{graph_version()}}
+\code{\link[=graph_version]{graph_version()}},
+\code{\link[=migrate_igraph_calls]{migrate_igraph_calls()}}
 }
 \concept{versions}

@@ -14,27 +14,22 @@ They must be passed by their full name:
 `components(g, "weak")` becomes `components(g, mode = "weak")`.
 Old-style calls still work for now, with a deprecation message.
 
-igraph ships [flir](https://flir.etiennebacher.com/) rules that rewrite these calls for you.
+`migrate_igraph_calls()` rewrites these calls for you, with [flir](https://flir.etiennebacher.com/).
 From the root of your project, with your changes committed so that you can review the rewrite:
 
 ```{r}
-igraph_rules <- list.files(
-  system.file("flir", "rules", package = "igraph"),
-  full.names = TRUE
-)
-
 # List the calls to rewrite
-flir::lint(c("R", "tests"), linters = igraph_rules)
+igraph::migrate_igraph_calls(fix = FALSE)
 
 # Rewrite them
-flir::fix(c("R", "tests"), linters = igraph_rules)
+igraph::migrate_igraph_calls()
 ```
 
-List only folders your project has: flir fails on one that does not exist.
-Then read the diff, run your tests,
-and require `igraph (>= 3.0.0)` in your `DESCRIPTION` if the rewrite renamed an argument.
+It rewrites the R files in `R/` and `tests/`; set `dirs` for other folders.
+If it renamed an argument, it also requires `igraph (>= 3.0.0)` in your `DESCRIPTION`.
+Then read the diff and run your tests.
 
-The rules leave some calls alone:
+The rewrite leaves some calls alone:
 
 - calls in `.Rmd` files and in roxygen examples, which flir does not read;
 - calls where the argument's position cannot be told from the code alone,

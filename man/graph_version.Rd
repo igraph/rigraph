@@ -30,6 +30,7 @@ to the current one.
 upgrade_graph to convert the data format of a graph.
 
 Other versions:
+\code{\link[=migrate_igraph_calls]{migrate_igraph_calls()}},
 \code{\link[=upgrade_graph]{upgrade_graph()}}
 }
 \concept{versions}
