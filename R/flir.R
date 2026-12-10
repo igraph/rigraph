@@ -64,6 +64,9 @@
 #' @param dirs The folders of `path` whose R files are rewritten, `"."` for all
 #'   of them. Those that do not exist are skipped.
 #' @param fix If `FALSE`, only lists the calls to rewrite.
+#' @param force Passed to [flir::fix()]: if `TRUE`, rewrites files with
+#'   uncommitted changes, and several files of a project flir does not find in
+#'   Git, which it looks for in `path` only.
 #'
 #' @return The calls to rewrite, as a data frame with one row per argument,
 #'   invisibly when `fix = TRUE`.
@@ -80,7 +83,8 @@
 migrate_igraph_calls <- function(
   path = ".",
   dirs = c("R", "tests"),
-  fix = TRUE
+  fix = TRUE,
+  force = FALSE
 ) {
   rlang::check_installed(
     c("flir", "whisker"),
@@ -91,7 +95,17 @@ migrate_igraph_calls <- function(
   if (!length(existing)) {
     cli::cli_abort("None of {.file {dirs}} exists in {.path {path}}.")
   }
-  dirs <- existing
+  # flir only finds `.R` files in a folder, so `.r` files are listed too.
+  files <- list.files(
+    file.path(path, existing),
+    "[.][Rr]$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  if (!length(files)) {
+    cli::cli_inform(c(v = "No R file in {.file {existing}}."))
+    return(invisible(data.frame()))
+  }
   rules <- flir_cached_rules()
 
   # flir reads the project's settings and Git status from the working directory.
@@ -107,7 +121,7 @@ migrate_igraph_calls <- function(
   )
 
   lints <- as.data.frame(flir::lint(
-    dirs,
+    files,
     linters = rules,
     open = FALSE,
     use_cache = FALSE,
@@ -126,7 +140,7 @@ migrate_igraph_calls <- function(
     return(lints)
   }
 
-  flir::fix(dirs, linters = rules)
+  flir::fix(files, linters = rules, force = force)
 
   renamed <- lints[lints$renamed, ]
   if (nrow(renamed)) {

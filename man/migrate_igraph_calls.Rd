@@ -4,7 +4,12 @@
 \alias{migrate_igraph_calls}
 \title{Rewrite calls to igraph functions whose arguments changed in igraph 3.0.0}
 \usage{
-migrate_igraph_calls(path = ".", dirs = c("R", "tests"), fix = TRUE)
+migrate_igraph_calls(
+  path = ".",
+  dirs = c("R", "tests"),
+  fix = TRUE,
+  force = FALSE
+)
 }
 \arguments{
 \item{path}{The project's root folder.}
@@ -13,6 +18,10 @@ migrate_igraph_calls(path = ".", dirs = c("R", "tests"), fix = TRUE)
 of them. Those that do not exist are skipped.}
 
 \item{fix}{If \code{FALSE}, only lists the calls to rewrite.}
+
+\item{force}{Passed to \code{\link[flir:fix]{flir::fix()}}: if \code{TRUE}, rewrites files with
+uncommitted changes, and several files of a project flir does not find in
+Git, which it looks for in \code{path} only.}
 }
 \value{
 The calls to rewrite, as a data frame with one row per argument,
