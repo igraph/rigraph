@@ -53,6 +53,7 @@ Suggests:
     callr,
     decor,
     digest,
+    flir,
     igraphdata,
     knitr,
     rgl (>= 1.3.14),
@@ -62,6 +63,7 @@ Suggests:
     tcltk,
     testthat (>= 3.3.0),
     vdiffr,
+    whisker,
     withr
 Enhances: 
     graph

@@ -6,11 +6,10 @@
 #
 #   Rscript tools/flir-demo/check.R
 
-source(file.path("tools", "generate-flir-rules.R"))
+pkgload::load_all(quiet = TRUE)
 
 demo_dir <- file.path("tools", "flir-demo")
 rule_files <- list.files(file.path(demo_dir, "rules"), full.names = TRUE)
-migrations <- load_migrations(migration_registry_files())
 
 # astgrepr, which flir reads rules with, splits a file on `---` anywhere and
 # drops lines starting with `#`, so it tolerates a malformed file and breaks a
@@ -38,7 +37,7 @@ check_rule_file <- function(path) {
     }
   }
   fn <- sub("^migrate-[^-]+-(.*)[.]yml$", "\\1", basename(path))
-  n_moved <- length(migrations[[fn]]$recover_old)
+  n_moved <- length(flir_migrations[[fn]]$recover_old)
   if (length(documents) != n_moved) {
     problems <- c(
       problems,

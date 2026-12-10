@@ -4,7 +4,7 @@
 
 `calls.R` holds old-style calls to `degree()`, `sample_gnp()`, `simplify()` and `clique_size_counts()`,
 each with a comment saying what the rules should do with it.
-`rules/` holds the rules `tools/generate-flir-rules.R` writes for those four functions,
+`rules/` holds the rules igraph writes for those four functions,
 and `calls-fixed.R` holds `calls.R` as those rules should rewrite it.
 
 To check that the rule files are well-formed and still produce `calls-fixed.R`, run from the repository root:
@@ -29,8 +29,10 @@ git checkout tools/flir-demo/calls.R
 
 `flir::lint()` with the same arguments lists the matches without changing the file.
 
-After a change to the generator or its template, regenerate the rules before running flir or `check.R` again:
+After a change to `R/flir.R`, its template `inst/flir/rule.yml.mustache` or the registry,
+regenerate the rules before running flir or `check.R` again, from the repository root:
 
 ```sh
-Rscript tools/generate-flir-rules.R tools/flir-demo/rules degree sample_gnp simplify clique_size_counts
+Rscript tools/generate-flir-rules.R
+Rscript -e 'pkgload::load_all(); flir_write_rules("tools/flir-demo/rules", c("degree", "sample_gnp", "simplify", "clique_size_counts"))'
 ```
