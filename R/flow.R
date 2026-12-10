@@ -346,11 +346,11 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
-#' @param value.only Logical, if `TRUE` only the minimum cut value
+#' @param value_only Logical, if `TRUE` only the minimum cut value
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.
 #' @return For `min_cut()` a nuieric constant, the value of the minimum
-#'   cut, except if `value.only = FALSE`. In this case a named list with
+#'   cut, except if `value_only = FALSE`. In this case a named list with
 #'   components:
 #'   \describe{
 #'     \item{value}{
@@ -377,11 +377,11 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #' @examples
 #' g <- make_ring(100)
 #' min_cut(g, capacity = rep(1, vcount(g)))
-#' min_cut(g, value.only = FALSE, capacity = rep(1, vcount(g)))
+#' min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #'
 #' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
 #' E(g2)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-#' min_cut(g2, value.only = FALSE)
+#' min_cut(g2, value_only = FALSE)
 #' @family flow
 #' @export
 min_cut <- function(
@@ -390,7 +390,7 @@ min_cut <- function(
   target = NULL,
   ...,
   capacity = NULL,
-  value.only = TRUE
+  value_only = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: min_cut, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -403,25 +403,33 @@ min_cut <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn min_cut}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn min_cut}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(capacity)) base::list(capacity = capacity),
-        if (!base::missing(value.only)) base::list(value.only = value.only)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(capacity)) base::c(capacity = "capacity"),
+        if (!base::missing(value.only)) base::c(value_only = "value.only")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(capacity)) "capacity"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(capacity)) "capacity",
-        if (!base::missing(value.only)) "value.only"
+        if (!base::missing(value_only)) "value_only"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn min_cut} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("capacity", "value.only")[base::pmatch(.arg_tags, base::c("capacity", "value.only"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `min_cut()` with positional or abbreviated arguments"),
+        what = base::I("Calling `min_cut()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  min_cut(", base::paste(base::c("graph", "source", "target", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  min_cut(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    min_cut(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -431,7 +439,7 @@ min_cut <- function(
 
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
 
   if (xor(is.null(source), is.null(target))) {
@@ -445,17 +453,17 @@ min_cut <- function(
     capacity <- as.numeric(capacity)
   }
 
-  value.only <- as.logical(value.only)
+  value_only <- as.logical(value_only)
   on.exit(.Call(Rx_igraph_finalizer))
 
   if (is.null(target) && is.null(source)) {
-    if (value.only) {
+    if (value_only) {
       res <- mincut_value_impl(graph = graph, capacity = capacity)
     } else {
       res <- mincut_impl(graph = graph, capacity = capacity)
     }
   } else {
-    if (value.only) {
+    if (value_only) {
       res <- st_mincut_value_impl(
         graph = graph,
         source = source,
@@ -572,23 +580,28 @@ vertex_connectivity <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn vertex_connectivity}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn vertex_connectivity}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(checks)) base::list(checks = checks)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(checks)) "checks"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(checks)) base::c(checks = "checks")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn vertex_connectivity} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(checks)) "checks"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("checks")[base::pmatch(.arg_tags, base::c("checks"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `vertex_connectivity()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  vertex_connectivity(", base::paste(base::c("graph", "source", "target", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  vertex_connectivity(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    vertex_connectivity(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -712,23 +725,28 @@ edge_connectivity <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn edge_connectivity}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn edge_connectivity}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(checks)) base::list(checks = checks)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(checks)) "checks"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(checks)) base::c(checks = "checks")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn edge_connectivity} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(checks)) "checks"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("checks")[base::pmatch(.arg_tags, base::c("checks"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `edge_connectivity()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  edge_connectivity(", base::paste(base::c("graph", "source", "target", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  edge_connectivity(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    edge_connectivity(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -802,23 +820,28 @@ adhesion <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn adhesion}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn adhesion}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(checks)) base::list(checks = checks)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(checks)) "checks"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(checks)) base::c(checks = "checks")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn adhesion} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(checks)) "checks"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("checks")[base::pmatch(.arg_tags, base::c("checks"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `adhesion()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  adhesion(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  adhesion(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    adhesion(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -967,23 +990,28 @@ st_min_cuts <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn st_min_cuts}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn st_min_cuts}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(capacity)) base::list(capacity = capacity)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(capacity)) "capacity"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(capacity)) base::c(capacity = "capacity")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn st_min_cuts} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(capacity)) "capacity"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("capacity")[base::pmatch(.arg_tags, base::c("capacity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `st_min_cuts()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  st_min_cuts(", base::paste(base::c("graph", "source", "target", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  st_min_cuts(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    st_min_cuts(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1080,23 +1108,28 @@ dominator_tree <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn dominator_tree}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn dominator_tree}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn dominator_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode")[base::pmatch(.arg_tags, base::c("mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `dominator_tree()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  dominator_tree(", base::paste(base::c("graph", "root", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  dominator_tree(", base::paste(base::c("graph", "root", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    dominator_tree(", base::paste(base::c("graph", "root", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1269,23 +1302,28 @@ max_flow <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn max_flow}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn max_flow}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(capacity)) base::list(capacity = capacity)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(capacity)) "capacity"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(capacity)) base::c(capacity = "capacity")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn max_flow} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(capacity)) "capacity"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("capacity")[base::pmatch(.arg_tags, base::c("capacity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `max_flow()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  max_flow(", base::paste(base::c("graph", "source", "target", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  max_flow(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    max_flow(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )

@@ -95,8 +95,10 @@ env:
 
 jobs:
   plan:
-    # Per-commit checks run in the fork that lands the series, not upstream.
-    if: github.repository == 'krlmlr/rigraph'
+    # Per-commit checks run only in a fork that opts in by setting the repository variable
+    # EACH_RCC_ENABLED to `true` (currently schochastics/rigraph), never in the igraph organization,
+    # whose Actions capacity its other repositories share. See handbook/operations/ci/per-commit/.
+    if: github.repository_owner != 'igraph' && vars.EACH_RCC_ENABLED == 'true'
     runs-on: ubuntu-26.04
 
     timeout-minutes: 15

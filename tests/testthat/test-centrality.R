@@ -173,6 +173,25 @@ test_that("authority_score survives stress test", {
   }
 })
 
+test_that("hits_scores(scale = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_star(10)
+
+  expect_snapshot_igraph(
+    res_legacy <- hits_scores(g, scale = FALSE)
+  )
+  # ARPACK starts from a random vector, so compare with a tolerance.
+  expect_equal(
+    res_legacy[c("hub", "authority")],
+    hits_scores(g, normalized = FALSE)[c("hub", "authority")]
+  )
+
+  expect_snapshot_igraph(
+    error = TRUE,
+    hits_scores(g, normalized = FALSE, scale = FALSE)
+  )
+})
+
 test_that("`hits_score()` works -- authority", {
   igraph_local_seed(42)
   mscale <- function(x) {
@@ -959,7 +978,7 @@ test_that("betweenness() covers migrated tail args and positional recovery", {
 
   res <- betweenness(
     ring,
-    v = V(ring)[1:3],
+    vertices = V(ring)[1:3],
     directed = FALSE,
     weights = rep(1, 5),
     normalized = TRUE,
@@ -988,7 +1007,7 @@ test_that("closeness() covers migrated tail args and positional recovery", {
 
   res <- closeness(
     path,
-    vids = V(path)[3],
+    vertices = V(path)[3],
     mode = "in",
     weights = c(1, 1),
     normalized = TRUE,
@@ -1000,7 +1019,7 @@ test_that("closeness() covers migrated tail args and positional recovery", {
   expect_equal(
     closeness(
       path,
-      vids = V(path)[3],
+      vertices = V(path)[3],
       mode = "in",
       weights = c(1, 1),
       cutoff = 1
@@ -1022,7 +1041,7 @@ test_that("edge_betweenness() covers migrated tail args and positional recovery"
 
   res <- edge_betweenness(
     ring,
-    e = E(ring)[1:3],
+    edges = E(ring)[1:3],
     directed = FALSE,
     weights = rep(1, 5),
     cutoff = -1
@@ -1031,7 +1050,12 @@ test_that("edge_betweenness() covers migrated tail args and positional recovery"
   expect_equal(res, rep(3, 3))
   # With a cutoff of 1 each edge only carries the path of its endpoints.
   expect_equal(
-    edge_betweenness(ring, e = E(ring)[1:3], weights = rep(1, 5), cutoff = 1),
+    edge_betweenness(
+      ring,
+      edges = E(ring)[1:3],
+      weights = rep(1, 5),
+      cutoff = 1
+    ),
     rep(1, 3)
   )
 
@@ -1052,7 +1076,7 @@ test_that("harmonic_centrality() covers migrated tail args and positional recove
 
   res <- harmonic_centrality(
     path,
-    vids = V(path)[3],
+    vertices = V(path)[3],
     mode = "in",
     weights = c(1, 1),
     normalized = TRUE,
@@ -1064,7 +1088,7 @@ test_that("harmonic_centrality() covers migrated tail args and positional recove
   expect_equal(
     harmonic_centrality(
       path,
-      vids = V(path)[3],
+      vertices = V(path)[3],
       mode = "in",
       weights = c(1, 1),
       normalized = TRUE,
@@ -1085,13 +1109,13 @@ test_that("page_rank() covers migrated tail args and positional recovery", {
   # The weight attribute is a decoy that the explicit `weights` must override.
   E(star)$weight <- c(10, rep(1, 8))
 
-  # `algo` keeps its default value:
+  # `algorithm` keeps its default value:
   # non-default values select the legacy ARPACK implementation,
   # and `options` is only consumed by that implementation.
   res <- page_rank(
     star,
-    algo = "prpack",
-    vids = V(star)[1:5],
+    algorithm = "prpack",
+    vertices = V(star)[1:5],
     directed = FALSE,
     damping = 0.9,
     personalized = c(1, rep(0, 9)),
@@ -1117,7 +1141,25 @@ test_that("page_rank() covers migrated tail args and positional recovery", {
   lifecycle::expect_deprecated(
     res_legacy <- page_rank(star, "prpack")
   )
-  expect_identical(res_legacy, page_rank(star, algo = "prpack"))
+  expect_identical(res_legacy, page_rank(star, algorithm = "prpack"))
+})
+
+test_that("page_rank(algo = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  star <- make_star(10, mode = "undirected")
+  expect_snapshot_igraph(
+    res_legacy <- page_rank(star, algo = "prpack")
+  )
+  expect_identical(res_legacy, page_rank(star, algorithm = "prpack"))
+  # `alg` prefixes both `algo` and `algorithm`, but they are the same argument,
+  # so it is recovered rather than rejected as ambiguous.
+  lifecycle::expect_deprecated(res_abbrev <- page_rank(star, alg = "prpack"))
+  expect_identical(res_abbrev, page_rank(star, algorithm = "prpack"))
+  # `d` really is ambiguous (`damping` vs `directed`) and stays an error.
+  expect_error(
+    page_rank(star, d = 0.5),
+    "matches multiple arguments"
+  )
 })
 
 test_that("strength() covers migrated tail args and positional recovery", {
@@ -1128,7 +1170,7 @@ test_that("strength() covers migrated tail args and positional recovery", {
 
   res <- strength(
     star,
-    vids = V(star)[1:3],
+    vertices = V(star)[1:3],
     mode = "out",
     loops = FALSE,
     weights = 1:6
@@ -1139,7 +1181,7 @@ test_that("strength() covers migrated tail args and positional recovery", {
   expect_equal(
     strength(
       star,
-      vids = V(star)[1:3],
+      vertices = V(star)[1:3],
       mode = "out",
       loops = TRUE,
       weights = 1:6
@@ -1157,7 +1199,7 @@ test_that("diversity() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   ring <- make_ring(10)
 
-  res <- diversity(ring, weights = 1:10, vids = V(ring)[1:4])
+  res <- diversity(ring, weights = 1:10, vertices = V(ring)[1:4])
   # Scaled entropy of the two incident edge weights, e.g. {10, 1} for vertex 1.
   expect_equal(
     res,
@@ -1198,16 +1240,29 @@ test_that("power_centrality() covers migrated tail args and positional recovery"
 
   res <- power_centrality(
     ring,
-    nodes = V(ring)[1:3],
+    vertices = V(ring)[1:3],
     loops = FALSE,
     exponent = 0.2,
-    rescale = TRUE,
+    normalized = TRUE,
     tol = 1e-10,
     sparse = FALSE,
     weights = rep(1, 5)
   )
   # With unit weights the ring is symmetric and rescaled scores sum to one.
   expect_equal(res, rep(1 / 5, 3))
+
+  # The legacy `rescale` name is recovered as `normalized`.
+  lifecycle::expect_deprecated(
+    res_legacy <- power_centrality(
+      ring,
+      vertices = V(ring)[1:3],
+      exponent = 0.2,
+      rescale = TRUE,
+      sparse = FALSE,
+      weights = rep(1, 5)
+    )
+  )
+  expect_equal(res_legacy, res)
 
   # `loops` toggles the adjacency diagonal of a path with a loop on vertex 2.
   looped <- make_graph(c(1, 2, 2, 3, 2, 2), directed = FALSE)
@@ -1243,7 +1298,7 @@ test_that("alpha_centrality() covers migrated tail args and positional recovery"
   # The scores are linear in the exogenous input.
   res <- alpha_centrality(
     dag,
-    nodes = V(dag)[1:3],
+    vertices = V(dag)[1:3],
     alpha = 0.5,
     loops = TRUE,
     exo = 2,
@@ -1270,6 +1325,60 @@ test_that("alpha_centrality() covers migrated tail args and positional recovery"
   expect_identical(res_legacy, alpha_centrality(dag, V(dag), alpha = 0.75))
 })
 
+# ---- vertex selector rename: v/vids/nodes -> vertices -----------------
+
+test_that("closeness(vids = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  expect_snapshot_igraph(
+    res_legacy <- closeness(g, vids = 1:3)
+  )
+  expect_identical(res_legacy, closeness(g, vertices = 1:3))
+})
+
+test_that("betweenness(v = ) and strength(vids = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  lifecycle::expect_deprecated(
+    res_legacy <- betweenness(g, v = 1:3)
+  )
+  expect_identical(res_legacy, betweenness(g, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_legacy <- strength(g, vids = 1:3)
+  )
+  expect_identical(res_legacy, strength(g, vertices = 1:3))
+})
+
+test_that("power_centrality(nodes = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  lifecycle::expect_deprecated(
+    res_legacy <- power_centrality(g, nodes = 1:3, exponent = 0.2)
+  )
+  expect_identical(
+    res_legacy,
+    power_centrality(g, vertices = 1:3, exponent = 0.2)
+  )
+})
+
+test_that("page_rank(vids = ) is recovered as `vertices`", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  lifecycle::expect_deprecated(
+    res_legacy <- page_rank(g, vids = 1:3)
+  )
+  expect_identical(res_legacy, page_rank(g, vertices = 1:3))
+})
+
+test_that("edge_betweenness(e = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(5)
+  lifecycle::expect_deprecated(res <- edge_betweenness(g, e = E(g)[1:2]))
+  expect_equal(res, edge_betweenness(g, edges = E(g)[1:2]))
+})
+
 # ---- C core behaviour pins ----------------------------------------------
 # These pin the behaviour of the vendored C core,
 # so that the vendor commit that changes it also flips the expectation.
@@ -1292,11 +1401,36 @@ test_that("eigen_centrality() on a disconnected graph does not warn", {
   expect_silent(res <- eigen_centrality(g))
   expect_equal(res$vector, c(0, 0, 0, 1, 1, 1))
 
-  # Both rings share the leading eigenvalue 2.
-  # Which vector of that eigenspace ARPACK returns follows from the random
-  # perturbation of its start vector, so the seed keeps the RNG state that
-  # earlier test files leave behind from zeroing one ring.
+  # Both rings share the leading eigenvalue 2, so the eigenspace is spanned
+  # by the two ring indicators. Which vector of it ARPACK returns follows
+  # from the random start vector and differs across seeds and platforms
+  # (a seed is not enough: windows-11-arm differs). Check only what holds
+  # for every vector of the eigenspace.
   g <- make_ring(3) + make_ring(4)
   expect_silent(res <- eigen_centrality(g))
-  expect_equal(res$vector, rep(1, 7), tolerance = 1e-5)
+  expect_equal(res$value, 2)
+  expect_equal(max(res$vector), 1)
+  expect_gte(min(res$vector), 0)
+  expect_equal(res$vector[1:3], rep(res$vector[1], 3))
+  expect_equal(res$vector[4:7], rep(res$vector[4], 4))
+})
+
+test_that("diversity(vids = ), harmonic_centrality(vids = ) and alpha_centrality(nodes = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  lifecycle::expect_deprecated(
+    res_div <- diversity(g, weights = 1:10, vids = 1:3)
+  )
+  expect_identical(res_div, diversity(g, weights = 1:10, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_harm <- harmonic_centrality(g, vids = 1:3)
+  )
+  expect_identical(res_harm, harmonic_centrality(g, vertices = 1:3))
+
+  lifecycle::expect_deprecated(
+    res_alpha <- alpha_centrality(g, nodes = 1:3)
+  )
+  expect_identical(res_alpha, alpha_centrality(g, vertices = 1:3))
 })

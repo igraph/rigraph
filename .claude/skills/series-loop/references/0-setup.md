@@ -15,7 +15,7 @@ and every one of those meets the graft boundary and answers wrong or refuses.
 
 **Both repositories, because `main` is one of them.**
 The series refs live in the fork, and `main` belongs to the canonical repository,
-which the fork mirrors on the Pull app's six-hour cycle ([`.github/pull.yml`](/.github/pull.yml)).
+which the fork mirrors, synced only at the start of each firing ([`branches/mirrors/`](/handbook/branches/mirrors/README.md)).
 Every read of `main` a firing makes takes the canonical ref: stage 4's port and its tooling sync above all,
 because a port against a stale mirror reverts onto the series whatever merged since.
 A checkout that cannot reach it falls back to whatever the mirror last copied, and the scripts say so when they do.
@@ -63,7 +63,7 @@ command -v flex >/dev/null || sudo apt-get install -y flex
 ## How this firing reads results
 
 Verdicts and logs come from the `each-rcc` runs that produced them (stage 2),
-which needs Actions read access to `krlmlr/rigraph`, where those runs live.
+which needs Actions read access to `schochastics/rigraph`, where those runs live.
 Probe it here rather than per commit: list the most recent `each-rcc` runs.
 If that answers, the firing is on the run path for every stage below.
 If it does not, the firing falls back to the `rcc2` store, which still works inside its 180-day window,

@@ -30,8 +30,8 @@
       Warning in `migration_fixture()`:
       partial argument match of 'g' to 'graph'
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture(graph, n, kind)
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, kind = )
       i Use instead: migration_fixture(graph, n, type = )
     Output
       $graph
@@ -77,7 +77,7 @@
       migration_fixture("g", 5, , "in", TRUE)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture(graph, n, kind, directed)
       i Use instead: migration_fixture(graph, n, type = , directed = )
     Output
@@ -103,7 +103,7 @@
       migration_fixture("g", 5, , , TRUE)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture(graph, n, directed)
       i Use instead: migration_fixture(graph, n, directed = )
     Output
@@ -129,7 +129,7 @@
       migration_fixture("g", 5, kind = , 1:3)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture(graph, n, weight)
       i Use instead: migration_fixture(graph, n, weights = )
     Output
@@ -144,6 +144,58 @@
       
       $type
       [1] "out"
+      
+      $directed
+      [1] FALSE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, weight = , 1:3)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight)
+      i Use instead: migration_fixture(graph, n, weights = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "out"
+      
+      $directed
+      [1] FALSE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, kind = , "in", weight = 1)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight = , kind)
+      i Use instead: migration_fixture(graph, n, weights = , type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1
+      
+      $type
+      [1] "in"
       
       $directed
       [1] FALSE
@@ -172,7 +224,7 @@
       migration_fixture("g", 5, 1:3, "in", TRUE)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture(graph, n, weight, kind, directed)
       i Use instead: migration_fixture(graph, n, weights = , type = , directed = )
     Output
@@ -198,7 +250,7 @@
       migration_fixture("g", 5, 1:3)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture(graph, n, weight)
       i Use instead: migration_fixture(graph, n, weights = )
     Output
@@ -224,8 +276,8 @@
       migration_fixture("g", 5, weight = 1:3)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture(graph, n, weight)
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight = )
       i Use instead: migration_fixture(graph, n, weights = )
     Output
       $graph
@@ -250,8 +302,8 @@
       migration_fixture("g", 5, kind = "in")
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture(graph, n, kind)
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, kind = )
       i Use instead: migration_fixture(graph, n, type = )
     Output
       $graph
@@ -276,8 +328,8 @@
       migration_fixture("g", 5, kin = "in")
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture(graph, n, kind)
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, kin = )
       i Use instead: migration_fixture(graph, n, type = )
     Output
       $graph
@@ -302,8 +354,8 @@
       migration_fixture("g", 5, dir = TRUE)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture(graph, n, directed)
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, dir = )
       i Use instead: migration_fixture(graph, n, directed = )
     Output
       $graph
@@ -325,11 +377,37 @@
 ---
 
     Code
+      migration_fixture("g", 5, weig = 1)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weig = )
+      i Use instead: migration_fixture(graph, n, weights = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1
+      
+      $type
+      [1] "out"
+      
+      $directed
+      [1] FALSE
+      
+
+---
+
+    Code
       migration_fixture("g", 5, 1:3, dir = TRUE)
     Condition
       Warning:
-      Calling `migration_fixture()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture(graph, n, weight, directed)
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight, dir = )
       i Use instead: migration_fixture(graph, n, weights = , directed = )
     Output
       $graph
@@ -348,15 +426,111 @@
       [1] TRUE
       
 
-# error message snapshots
+---
 
     Code
-      migration_fixture("g", 5, weig = 1)
+      migration_fixture("g", 5, "in", weight = 1:3)
     Condition
-      Error in `migration_fixture()`:
-      ! Argument `weig` matches multiple arguments of `migration_fixture()`.
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight = , kind)
+      i Use instead: migration_fixture(graph, n, weights = , type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] FALSE
+      
 
 ---
+
+    Code
+      migration_fixture("g", 5, dir = TRUE, kind = "in", 1:3)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight, kind = , dir = )
+      i Use instead: migration_fixture(graph, n, weights = , type = , directed = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] TRUE
+      
+
+---
+
+    Code
+      migration_fixture("g", 5, 1:3, kin = "in", directed = TRUE)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weight, kin = )
+      i Use instead: migration_fixture(graph, n, weights = , type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1 2 3
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] TRUE
+      
+
+---
+
+    Code
+      wrapper(kin = "in")
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, kin = )
+      i Use instead: migration_fixture(graph, n, type = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      NULL
+      
+      $type
+      [1] "in"
+      
+      $directed
+      [1] FALSE
+      
+
+# error message snapshots
 
     Code
       migration_fixture("g", 5, foo = 1)
@@ -397,7 +571,7 @@
       migration_fixture_shadow("g", 1:3)
     Condition
       Warning:
-      Calling `migration_fixture_shadow()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture_shadow()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture_shadow(graph, attr)
       i Use instead: migration_fixture_shadow(graph, weights = )
     Output
@@ -423,8 +597,8 @@
       migration_fixture_shadow("g", nam = FALSE)
     Condition
       Warning:
-      Calling `migration_fixture_shadow()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
-      i Detected call: migration_fixture_shadow(graph, names)
+      Calling `migration_fixture_shadow()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture_shadow(graph, nam = )
       i Use instead: migration_fixture_shadow(graph, names = )
     Output
       $graph
@@ -449,7 +623,7 @@
       migration_fixture_shadow("g", 1, 2, 3)
     Condition
       Warning:
-      Calling `migration_fixture_shadow()` with positional or abbreviated arguments was deprecated in igraph 3.0.0.
+      Calling `migration_fixture_shadow()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
       i Detected call: migration_fixture_shadow(graph, attr, names, c)
       i Use instead: migration_fixture_shadow(graph, weights = , names = , c = )
     Output
@@ -497,9 +671,56 @@
 ---
 
     Code
-      migration_fixture_shadow("g", 1:3, names = FALSE, 9)
+      migration_fixture_shadow("g", 1:3, weights = 9)
     Condition
       Error in `migration_fixture_shadow()`:
-      ! Argument `names` of `migration_fixture_shadow()` was supplied more than once.
-      i Pass it exactly once, by its new name `names`.
+      ! Argument `weights` of `migration_fixture_shadow()` was supplied more than once.
+      i Pass it exactly once, by its new name `weights`.
+
+# positional old tail arguments are recovered on the same path
+
+    Code
+      res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE)
+    Condition
+      Warning:
+      The `from` argument of `migration_fixture_rename()` is deprecated as of igraph 3.0.0.
+      i Please use the `vertices` argument instead.
+      Warning:
+      Calling `migration_fixture_rename()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture_rename(graph, vertices, to, kind, directed)
+      i Use instead: migration_fixture_rename(graph, vertices, to, type = , directed = )
+
+# a re-matched call reports what the old signature cannot take
+
+    Code
+      migration_fixture_rename("g", from = 1, vertices = 2)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `vertices` of `migration_fixture_rename()` was supplied more than once.
+      i It was also supplied via its legacy name `from`.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", type = "out")
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `type` of `migration_fixture_rename()` was supplied more than once.
+      i It was also passed by position, as `kind` of the old signature.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Too many arguments passed to `migration_fixture_rename()`.
+    Code
+      migration_fixture_rename("g", from = 1, bogus = 3)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Unexpected argument passed to `migration_fixture_rename()`: `bogus`.
+
+# a passed-on `...` that would shift is reported
+
+    Code
+      migration_fixture_passthrough(1, from = 2, 3, 4)
+    Condition
+      Error in `migration_fixture_passthrough()`:
+      ! Can't match this call to the pre-3.0.0 signature of `migration_fixture_passthrough()`.
+      i Name its arguments.
 

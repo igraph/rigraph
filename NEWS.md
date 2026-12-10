@@ -1,5 +1,168 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9054
+
+## Bug fixes
+
+### flavor
+
+- Rename the package in the pkgdown articles too (#3062).
+
+- Write GML without explicit vertex IDs (@LeonidasZhak, #2710, #2745).
+
+### series
+
+- Read the GitHub repository out of a remote URL with BSD sed too (#3059).
+
+### tools
+
+- Categorize two functions igraph C 1.0 adds (#3060).
+
+## Performance
+
+- Speed up `read_graph()` and `write_graph()` for `~` paths, URLs and connections (@ptweezy, #3011).
+
+## Testing
+
+- Normalize the package name in the new deprecation snapshots (#3061).
+
+- Use renamed arguments in `ego()` and `shortest_paths()` tests (#3058).
+
+- Record legacy-matrix deprecation snapshots under lifecycle errors (#3056).
+
+
+# igraph 2.99.99.9053
+
+## Bug fixes
+
+- Ignore stored zeros in sparse adjacency (@j-stroey, #3010, #3012).
+
+- Sample_pa_age() out-degree args, component_distribution(mul.size), shortest_paths(inbound.edges), sample_traits\*() return value (#3053).
+
+- Keep numeric and factor vertex names in vertex sequences returned by `max_cliques()`, `ego()` and similar functions (#3052).
+
+- Clearer migration deprecation messages (detected call and headline) (#3051).
+
+### series
+
+- Run copied and sibling scripts under the running bash (#3050).
+
+## Features
+
+- Refactor and extend `plot.igraph()` with new features (#2711).
+
+- Add `equal_graphs()` to compare graphs regardless of vertex and edge order (#349, #2922).
+
+## Chore
+
+- Use released roxygen2 that has the roclet fix now (#3054).
+
+- Pass explicit vertex-pair vectors in internal edge callers (#2954).
+
+## Refactoring
+
+- Rename algorithm-selection arguments to `algorithm` and measure selection to `measure` (#2932, #2951).
+
+- Snake_case the dotted arguments of the structural and conversion functions (#2932, #2950).
+
+- Snake_case the dotted arguments of the community, HRG, motif and graphlet functions (#2932, #2948).
+
+- Snake_case the dotted arguments of the layout functions (#2932, #2947).
+
+- Snake_case the dotted arguments of the graph generators and degree-sequence functions (#2932, #2946).
+
+- Rename iteration arguments to `n_iter`/`max_iter` (#2932, #2945).
+
+- Rename `index` to `vertices`/`edges` in the attribute accessors (#2932, #2944).
+
+- Rename edge-selector arguments to `edges` (#2932, #2943).
+
+- Rename vertex-selector arguments to `vertices` and `vertex` (#2932, #2864).
+
+- Purge legacy alias formals via the migration registry (#2932, #2863).
+
+- Rename normalization flags to `normalized` (#2932, #2862).
+
+- Snake_case weights arguments in clique functions and `cluster_infomap()` (#2932, #2861).
+
+- Rename `nodes` to `n` in generators and `centr_*_tmax()` (#2932, #2860).
+
+- Rename `algo` to `algorithm` in `page_rank()`, `feedback_arc_set()` and `feedback_vertex_set()` (#2932, #2859).
+
+## Performance
+
+- Read attributes without building a complete vertex or edge sequence (#2928).
+
+- Index vertex sequences by a literal name or logical without building the data mask (#2927).
+
+- Return a single-index result of `[.igraph.vs` without `c()` (#2940).
+
+## Testing
+
+### touchstone
+
+- Benchmark name-free uses of vertex sequences on named graphs (#2939).
+
+## Uncategorized
+
+- Feat: accept two-column matrices/data frames in edge functions (#2700) (@schochastics, @41898282+github-actions\[bot\], #1827).
+
+
+# igraph 2.99.99.9052
+
+## Bug fixes
+
+- Find the C releases for the manual links without a vendored changelog (#3048).
+
+- Keep comments after the last test of a test-aaa file in place (#3047).
+
+### series
+
+- Accept a removal note between two tests of one name (#3046).
+
+### series
+
+- Splice vendored trees correctly on macOS (#3045).
+
+### series
+
+- Read r-universe verdicts from the API, now that package pages answer 403 (#3044).
+
+- Print graphs in ASCII while Sweave runs (#3043).
+
+- Legacy calls that mix positional and named tail arguments bind them as before (#3041).
+
+- Calling igraph from a warning handler no longer corrupts the call that warned (#2983, #2999).
+
+## Features
+
+### series
+
+- Port the forward cutover tooling from duckdb-r (#3042).
+
+## Continuous integration
+
+- Check Bioconductor reverse dependencies in revdep4 (#2994).
+
+- Stop depending on forks in krlmlr's account (#3040).
+
+- Run the per-commit checks in any fork that opts in, and move the series to schochastics/rigraph (#3039).
+
+- Install dev packages from the universe-wide r-universe repositories (#3037).
+
+- Use touchstone's latest version (#3031).
+
+## Documentation
+
+- Fix `topo_sort()` explanation (#3029, #3032).
+
+## Testing
+
+- Skip the `graph_from_graphdb()` download when the database is unreachable (#3038).
+
+- Pin the results that the igraph C core 1.0 changes (#2997).
+
+
 # igraph 2.99.99.9051
 
 ## Chore

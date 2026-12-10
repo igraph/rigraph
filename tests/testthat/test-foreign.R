@@ -17,6 +17,15 @@ test_that("writing Pajek files works", {
   )
 })
 
+test_that("writing GML files works without explicit vertex IDs", {
+  gml_path <- withr::local_tempfile(fileext = ".gml")
+  graph <- make_empty_graph(5, directed = FALSE) |>
+    add_edges(c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1))
+
+  expect_no_error(write_graph(graph, gml_path, format = "gml"))
+  expect_isomorphic(read_graph(gml_path, format = "gml"), graph)
+})
+
 test_that("reading GraphML file works", {
   skip_if_no_graphml()
 
@@ -24,6 +33,52 @@ test_that("reading GraphML file works", {
   g2 <- make_graph("zachary")
 
   expect_isomorphic(g2, g)
+})
+
+test_that("read.graph.toraw() returns every byte, in order", {
+  # Chunks are 20000 bytes. The pattern differs between chunks, so a lost,
+  # repeated or reordered chunk fails.
+  for (size in c(0, 1, 19999, 20000, 20001, 40000, 40001, 123457)) {
+    path <- withr::local_tempfile()
+    bytes <- as.raw(seq_len(size) %% 251)
+    writeBin(bytes, path)
+
+    expect_identical(read.graph.toraw(path), bytes)
+    expect_identical(read.graph.toraw(file(path)), bytes)
+    expect_identical(read.graph.toraw(file(path, open = "rb")), bytes)
+    expect_identical(read.graph.toraw(rawConnection(bytes)), bytes)
+  }
+})
+
+test_that("read_graph() and write_graph() through `~` match a plain path", {
+  # A `~` in the path, or a connection, routes the file through
+  # read.graph.toraw(). Only a leading `~` is expanded, so files stay in `dir`.
+  dir <- withr::local_tempdir()
+  plain <- file.path(dir, "plain.edges")
+  tilde <- file.path(dir, "tilde~.edges")
+  out_plain <- file.path(dir, "out.edges")
+  out_tilde <- file.path(dir, "out~.edges")
+
+  # Four bytes per edge: 0, 4, 20000, 40000 and 104004 bytes.
+  for (n_edges in c(0L, 1L, 5000L, 10000L, 26001L)) {
+    i <- seq_len(n_edges)
+    edge_lines <- sprintf("%d %d\n", i %% 10L, (3L * i + 1L) %% 10L)
+    writeBin(charToRaw(paste(edge_lines, collapse = "")), plain)
+    file.copy(plain, tilde, overwrite = TRUE)
+    expect_equal(file.size(tilde), 4 * n_edges)
+
+    g <- read_graph(plain, format = "edgelist")
+    expect_ecount(g, n_edges)
+    expect_identical_graphs(read_graph(tilde, format = "edgelist"), g)
+    expect_identical_graphs(read_graph(file(plain), format = "edgelist"), g)
+
+    write_graph(g, out_plain, format = "edgelist")
+    write_graph(g, out_tilde, format = "edgelist")
+    expect_identical(
+      readBin(out_tilde, raw(0), n = file.size(out_tilde)),
+      readBin(out_plain, raw(0), n = file.size(out_plain))
+    )
+  }
 })
 
 test_that("reading graph in NCOL format", {
@@ -66,47 +121,55 @@ test_that("graph_from_graphdb works", {
   # docker run --rm -ti -v $PWD:/rigraph -e MAKEFLAGS=-j4 ghcr.io/cynkra/r-debug/r-debug-csan-igraph:latest RDcsan -q -e 'filename <- "/rigraph/DESCRIPTION"; gz_file_con <- file(filename, open = "rb"); file_con <- gzcon(gz_file_con); close(file_con); gc()'
   skip_if(Sys.getenv("R_SANITIZER") == "true")
 
-  expect_silent(graph_from_graphdb(nodes = 1000))
+  # Argument errors, raised before any download.
   expect_snapshot_igraph_error(graph_from_graphdb())
   expect_snapshot_igraph_error(
-    graph_from_graphdb(nodes = 10, prefix = "not_existing")
+    graph_from_graphdb(n = 10, prefix = "not_existing")
   )
   expect_snapshot_igraph_error(
-    graph_from_graphdb(nodes = 10, type = "not_existing")
+    graph_from_graphdb(n = 10, type = "not_existing")
   )
+
+  expect_silent(g <- graph_from_graphdb_or_skip(n = 1000))
+  expect_vcount(g, 1000)
+})
+
+test_that("graph_from_graphdb(nodes = ) is deprecated but still works", {
+  # An unknown prefix fails before any download, so no network is needed.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    err_legacy <- tryCatch(
+      graph_from_graphdb(nodes = 10, prefix = "not_existing"),
+      error = identity
+    )
+  )
+  err <- tryCatch(
+    graph_from_graphdb(n = 10, prefix = "not_existing"),
+    error = identity
+  )
+  expect_identical(conditionMessage(err_legacy), conditionMessage(err))
 })
 
 # ---- ellipsis migration: argument coverage ----------------------------------
 
 test_that("graph_from_graphdb() accepts every tail argument by name", {
-  # A real download is required to build a graph, so this runs on the CI hosts
-  # that can reach the graph database. It mirrors the guards of the
-  # `graph_from_graphdb works` test and additionally skips (rather than fails)
-  # when the database is unreachable, e.g. sandboxed mirrors returning 403.
+  # A real download is required to build a graph. Same guards as the
+  # `graph_from_graphdb works` test; skips when the database is unreachable.
   skip_on_os("windows")
   skip_on_cran()
   skip_if(Sys.getenv("R_SANITIZER") == "true")
 
-  # suppressWarnings(): an unreachable database makes `file()` emit a "cannot
-  # open URL" warning before the connection error we catch below; muffle it so
-  # the skip is clean. A successful download is silent, so nothing is hidden.
-  g <- tryCatch(
-    suppressWarnings(graph_from_graphdb(
-      url = NULL,
-      prefix = "iso",
-      type = "r001",
-      nodes = 1000,
-      pair = "A",
-      which = 0,
-      base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
-      compressed = TRUE,
-      directed = FALSE
-    )),
-    error = function(e) e
+  g <- graph_from_graphdb_or_skip(
+    url = NULL,
+    prefix = "iso",
+    type = "r001",
+    n = 1000,
+    pair = "A",
+    which = 0,
+    base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
+    compressed = TRUE,
+    directed = FALSE
   )
-  if (inherits(g, "condition")) {
-    skip(paste("graph database unreachable:", conditionMessage(g)))
-  }
   expect_true(is_igraph(g))
   expect_false(is_directed(g))
   expect_vcount(g, 1000)
@@ -120,7 +183,7 @@ test_that("graph_from_graphdb() wires up legacy positional recovery", {
   # a download.
   lifecycle::expect_deprecated(
     expect_error(
-      graph_from_graphdb(NULL, "not_existing", nodes = 10),
+      graph_from_graphdb(NULL, "not_existing", n = 10),
       regexp = "not a valid prefix"
     )
   )

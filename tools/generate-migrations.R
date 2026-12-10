@@ -12,7 +12,9 @@
 #
 # The spliced block recovers a legacy call to the pre-migration signature (after
 # `...` was inserted) -- both positional values and (partially) named ones -- and
-# emits a single soft-deprecation. There is no handler function and no runtime
+# emits a single soft-deprecation. A call that uses an old head name kept as a
+# `deprecated()` formal is matched again, whole, against the old signature
+# (`render_legacy_call()`). There is no handler function and no runtime
 # matcher: the block declares the old signature as a local `.old_signature()` and
 # matches `...` against it, so base R does the matching, and everything else is
 # written out per argument. The `lifecycle::deprecate_soft()` call sits directly
@@ -258,14 +260,37 @@ normalise_migration <- function(fn, entry) {
   entry$old <- names(old_fmls)
   entry$new <- names(new_fmls)
 
-  if (sum(entry$new == "...") != 1L) {
+  if (sum(entry$new == "...") > 1L) {
     stop(
       "Migration `",
       fn,
-      "`: `new` must contain exactly one `...`.",
+      "`: `new` must contain at most one `...`.",
       call. = FALSE
     )
   }
+  if ("..." %in% entry$old) {
+    stop(
+      "Migration `",
+      fn,
+      "`: `old` must not contain `...`.",
+      call. = FALSE
+    )
+  }
+  entry$has_dots <- "..." %in% entry$new
+
+  # Formals kept behind as `deprecated()` under an old name.
+  deprecated_fmls <- entry$new[vapply(
+    entry$new,
+    function(nm) {
+      nm != "..." &&
+        nzchar(default_expr(new_fmls, nm)) &&
+        is.call(new_fmls[[nm]]) &&
+        length(new_fmls[[nm]]) == 1L &&
+        (identical(new_fmls[[nm]][[1]], quote(deprecated)) ||
+          identical(new_fmls[[nm]][[1]], quote(lifecycle::deprecated)))
+    },
+    logical(1)
+  )]
 
   # Renames: an old formal whose default is a bare symbol points at its new name.
   renames <- character(0)
@@ -293,14 +318,34 @@ normalise_migration <- function(fn, entry) {
   }
   entry$defaults <- defaults
 
-  dots_idx <- which(entry$new == "...")
-  entry$head <- entry$new[seq_len(dots_idx - 1L)]
-  entry$tail <- if (dots_idx < length(entry$new)) {
-    entry$new[(dots_idx + 1L):length(entry$new)]
+  if (entry$has_dots) {
+    dots_idx <- which(entry$new == "...")
+    entry$head <- entry$new[seq_len(dots_idx - 1L)]
+    entry$tail <- if (dots_idx < length(entry$new)) {
+      entry$new[(dots_idx + 1L):length(entry$new)]
+    } else {
+      character(0)
+    }
   } else {
-    character(0)
+    # Without `...`, a migration only renames: every formal but the deprecated
+    # ones is matched by base R, as the head is.
+    entry$head <- setdiff(entry$new, deprecated_fmls)
+    entry$tail <- intersect(entry$new, deprecated_fmls)
   }
   entry$new_args <- c(entry$head, entry$tail)
+
+  # Head renames: an old head slot whose name changed, with the old name kept
+  # behind as a `deprecated()` formal. A call using that old name was written
+  # against the old signature, so the block re-matches the whole call against
+  # it (`render_legacy_call()`).
+  n_aligned <- min(length(entry$old), length(entry$head))
+  aligned <- seq_len(n_aligned)
+  is_head_rename <- entry$old[aligned] != entry$head[aligned] &
+    entry$old[aligned] %in% deprecated_fmls
+  entry$head_renames <- stats::setNames(
+    entry$head[aligned][is_head_rename],
+    entry$old[aligned][is_head_rename]
+  )
 
   if (length(entry$old) < length(entry$head)) {
     stop(
@@ -324,6 +369,55 @@ normalise_migration <- function(fn, entry) {
     character(1),
     USE.NAMES = FALSE
   )
+
+  # Where each old formal lands in the new API: a head slot by position, a
+  # recovered slot by its (possibly renamed) name.
+  entry$old_to_new <- stats::setNames(
+    c(entry$head[aligned], entry$recover_new),
+    entry$old
+  )
+
+  # A function that passes its `...` on keeps it: no recovery out of `...`, so
+  # only head renames, and the old signature must not reach past the head.
+  entry$passthrough_dots <- isTRUE(entry$passthrough_dots)
+  if (entry$passthrough_dots) {
+    if (!entry$has_dots) {
+      stop(
+        "Migration `",
+        fn,
+        "`: `passthrough_dots` needs `...` in `new`.",
+        call. = FALSE
+      )
+    }
+    if (length(entry$recover_old) || length(entry$head_renames) == 0L) {
+      stop(
+        "Migration `",
+        fn,
+        "`: with `passthrough_dots`, the migration may only rename head ",
+        "arguments, and `old` must not be longer than the head.",
+        call. = FALSE
+      )
+    }
+  }
+
+  if (!entry$has_dots) {
+    if (length(entry$recover_old)) {
+      stop(
+        "Migration `",
+        fn,
+        "`: without `...` in `new`, `old` must not be longer than its head.",
+        call. = FALSE
+      )
+    }
+    if (length(entry$head_renames) == 0L) {
+      stop(
+        "Migration `",
+        fn,
+        "`: without `...` in `new`, the migration must rename a head argument.",
+        call. = FALSE
+      )
+    }
+  }
 
   bad <- setdiff(entry$recover_new, entry$tail)
   if (length(bad)) {
@@ -436,12 +530,18 @@ quote_items <- function(x) {
 }
 
 # Abbreviations that were ambiguous under the pre-migration matcher: proper
-# prefixes matching more than one of the old and new names at once. Base R only
-# ever sees the old names in `.old_signature()`, so it would resolve some of
-# these silently (e.g. `at` for `as_adjacency_matrix(attr =)`, which the
-# migration renamed to `weights` while a deprecated `attr` formal remains) and
-# reject the rest with a message that does not name the argument. The block
-# tests the dot tags against this list first, so both keep the message they had.
+# prefixes matching two or more of the old and new names that resolve to
+# *different* arguments of the new API. Base R only ever sees the old names in
+# `.old_signature()`, so it would resolve some of these silently (e.g. `at` for
+# `as_adjacency_matrix(attr =)`, which the migration renamed to `weights` while
+# a deprecated `attr` formal remains) and reject the rest with a message that
+# does not name the argument. The block tests the dot tags against this list
+# first, so both keep the message they had.
+#
+# A prefix matching several names with a single target is not ambiguous: when
+# the old name is a prefix of the new one (`algo` -> `algorithm`), `alg =`
+# resolved uniquely before the migration and must keep resolving, under the
+# soft deprecation, afterwards.
 ambiguous_tags <- function(entry) {
   names <- entry$match_names
   if (length(names) == 0L) {
@@ -458,11 +558,79 @@ ambiguous_tags <- function(entry) {
   prefixes[vapply(
     prefixes,
     function(p) {
-      j <- charmatch(p, names)
-      !is.na(j) && j == 0L
+      # Ambiguous only if the candidates resolve to *different* arguments of the
+      # new API. A rename whose old name is a prefix of the new one (`algo` ->
+      # `algorithm`) matches two names but one target, and `alg` must keep
+      # working under the soft deprecation.
+      hits <- startsWith(names, p)
+      length(unique(entry$match_to[hits])) > 1L
     },
     logical(1)
   )]
+}
+
+# The lines of the block that match `...` against `.old_signature()`, leaving
+# `.arg_handle` (its frame and the recovered names) and `.arg_recovered` (new
+# name = old name, for what `...` supplied).
+#
+# A tail argument whose name the migration kept, passed by that name past `...`,
+# also took its slot by name under the old signature, so positionals skipped it:
+# `norm_coords(l, 0, xmin = -1, xmax = 1, ymin = -1, ymax = 1)` gave `zmin = 0`.
+# Such arguments are passed to `.old_signature()` by name too, with a `NULL`
+# placeholder that is never evaluated, and dropped from what it recovered. A
+# renamed argument passed by its new name is not: that name meant nothing to the
+# old signature, so a call mixing it with positionals was never valid, and it
+# stays an error ("supplied more than once").
+match_old_signature <- function(old, new) {
+  kept <- old[old == new]
+  if (length(kept) == 0L) {
+    return(c(
+      "  .arg_handle <- .old_signature(...)",
+      "  .arg_recovered <- .arg_handle$recovered"
+    ))
+  }
+  c(
+    "  .arg_given <- base::c(",
+    paste0(
+      "    if (!base::missing(",
+      kept,
+      ")) \"",
+      kept,
+      "\"",
+      c(rep(",", length(kept) - 1L), "")
+    ),
+    "  )",
+    "  .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))",
+    "  .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]"
+  )
+}
+
+# The check that rejects a renamed argument supplied both ways: recovered out of
+# `...` (positionally or by its old name) and passed by its new name past `...`.
+# Only renamed arguments can be both -- a kept name passed past `...` was never
+# recovered, see `match_old_signature()` -- so a function without renames has
+# no such check.
+render_conflict <- function(fn, renamed) {
+  if (length(renamed) == 0L) {
+    return(character(0))
+  }
+  c(
+    "    .arg_conflict <- base::intersect(.arg_names, base::c(",
+    paste0(
+      "      if (!base::missing(",
+      renamed,
+      ")) \"",
+      renamed,
+      "\"",
+      c(rep(",", length(renamed) - 1L), "")
+    ),
+    "    ))",
+    paste0(
+      "    if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c(\"Argument {.arg {(.arg_conflict)}} of {.fn ",
+      fn,
+      "} was supplied more than once.\", i = \"Pass it exactly once, by its new name {.arg {(.arg_conflict)}}.\"))"
+    )
+  )
 }
 
 # `base::c("a", "b")`, or `base::character(0)` for nothing.
@@ -491,9 +659,11 @@ render_vector <- function(items) {
 # tags are read off `substitute(...())`, which forces nothing -- a surplus slot
 # may be empty.
 #
-# An argument supplied both ways -- recovered out of `...`, and passed under its
-# new name past `...` -- is rejected the same unrolled way, one `base::missing()`
-# per recoverable argument in the *host* frame. `missing()` answers "was this
+# A renamed argument supplied both ways -- recovered out of `...`, and passed
+# under its new name past `...` -- is rejected the same unrolled way, one
+# `base::missing()` per renamed argument in the *host* frame
+# (`render_conflict()`); a kept name passed past `...` takes its slot by name
+# instead (`match_old_signature()`). `missing()` answers "was this
 # passed" directly, so the block needs neither the defaults nor a comparison
 # against them, and an argument passed its own default value is caught too.
 #
@@ -514,7 +684,221 @@ render_vector <- function(items) {
 # The block opens with `# fmt: skip` so `air` leaves it alone: the layout is this
 # generator's, which buys back the vertical space the unrolling costs and drops
 # the code that used to predict how `air` would wrap.
+#
+# Recovered values are bound lazily, with `delayedAssign()` forwarding to the
+# promise `.old_signature()` holds, so a recovered argument the function never
+# uses is never evaluated -- as under the old signature. GWENA passes a stray
+# positional naming an undefined variable that lands in an unused `zmin` of
+# `norm_coords()`, and has always worked. The forwarding expression is built as
+# a call object with that frame inlined and handed over through `do.call()`:
+# written out as code, it would name variables R CMD check reports as undefined
+# globals.
 render_arg_handle <- function(entry) {
+  legacy <- render_legacy_call(entry)
+  # Nothing to recover out of `...` when the old signature ends with the head
+  # (a head rename in a function that already had `...`).
+  no_dots_block <- !entry$has_dots ||
+    entry$passthrough_dots ||
+    (length(entry$recover_old) == 0L && length(legacy) > 0L)
+  if (no_dots_block) {
+    return(c("# fmt: skip", legacy, "}"))
+  }
+  dots <- render_dots(entry)
+  if (length(legacy) == 0L) {
+    return(c("# fmt: skip", dots))
+  }
+  # The legacy call is matched against the whole old signature, `...` included,
+  # so the recovery of `...` alone only runs when no old head name was used.
+  c("# fmt: skip", legacy, paste0("} else ", dots[[1]]), dots[-1])
+}
+
+# The opening part of the block for a migration that renamed head arguments:
+# a call using an old head name (passed by that name, so it binds the retained
+# `deprecated()` formal) was written against the old signature, and its
+# positional values may sit in the wrong new formals -- in
+# `set_vertex_attr(g, "x", index = i, v)`, `v` filled `vertices` where the old
+# signature gave it to `value`. Such a call is matched again, whole, against the
+# old signature: `sys.call()` with a local `.legacy_signature()` at its head, evaluated in
+# the caller's frame, so `...` forwarded by a wrapper expands there and every
+# argument becomes a fresh promise evaluated at most once (the host's own
+# promises are never forced). Each old formal the call supplied is then bound to
+# its new name, lazily, as `render_dots()` does.
+#
+# Named arguments the old signature did not know -- new names past `...` -- land
+# in its own `...` and keep the binding the host gave them; anything else there
+# is reported, as is a new name supplied next to the old name it replaces.
+#
+# Returns `character(0)` for a migration without head renames, or the lines up
+# to (not including) the closing brace.
+render_legacy_call <- function(entry) {
+  renames <- entry$head_renames
+  if (length(renames) == 0L) {
+    return(character(0))
+  }
+  fn <- entry$fn
+  old <- entry$old
+  to <- entry$old_to_new
+  tail_old <- entry$recover_old
+
+  lines <- c(
+    paste0(
+      "if (",
+      paste0("!base::missing(", names(renames), ")", collapse = " || "),
+      ") {"
+    ),
+    paste0(
+      "  # Pre-",
+      entry$when,
+      " signature: ",
+      fn,
+      "(",
+      paste(old, collapse = ", "),
+      ")"
+    ),
+    paste0(
+      "  .legacy_signature <- function(",
+      paste(c(old, "..."), collapse = ", "),
+      ") {"
+    ),
+    "    base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(",
+    paste0(
+      "      if (!base::missing(",
+      old,
+      ")) base::c(",
+      to,
+      " = \"",
+      old,
+      "\")",
+      c(rep(",", length(old) - 1L), "")
+    ),
+    "    ))",
+    "  }",
+    "  .arg_call <- base::sys.call()",
+    "  .arg_call[[1L]] <- .legacy_signature",
+    "  .arg_handle <- base::eval(.arg_call, base::parent.frame())",
+    "  .arg_extra <- .arg_handle$extra",
+    if (entry$passthrough_dots) {
+      "  if (base::length(.arg_extra) < .arg_handle$n_extra) .arg_extra <- base::rep(\"\", .arg_handle$n_extra)"
+    } else {
+      paste0(
+        "  if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort(\"Too many arguments passed to {.fn ",
+        fn,
+        "}.\")"
+      )
+    },
+    paste0(
+      "  .arg_explicit <- ",
+      render_vector(quote_items(entry$new_args)),
+      "[base::pmatch(.arg_extra, ",
+      render_vector(quote_items(entry$new_args)),
+      ", duplicates.ok = TRUE)]"
+    ),
+    if (entry$passthrough_dots) {
+      # What the old signature left in its `...` is what the function passes
+      # on. The host's own `...` holds the same values only if as many landed
+      # there; a long positional call can shift one more in or out.
+      c(
+        paste0(
+          "  if (base::sum(base::is.na(.arg_explicit)) != ...length()) cli::cli_abort(base::c(\"Can't match this call to the pre-",
+          entry$when,
+          " signature of {.fn ",
+          fn,
+          "}.\", i = \"Name its arguments.\"))"
+        ),
+        "  .arg_explicit <- .arg_explicit[!base::is.na(.arg_explicit)]"
+      )
+    } else {
+      paste0(
+        "  if (base::anyNA(.arg_explicit)) cli::cli_abort(\"Unexpected argument passed to {.fn ",
+        fn,
+        "}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.\")"
+      )
+    },
+    "  .arg_recovered <- .arg_handle$recovered",
+    "  .arg_names <- base::names(.arg_recovered)",
+    "  .arg_conflict <- base::intersect(.arg_names, .arg_explicit)",
+    "  if (base::length(.arg_conflict) > 0L) {",
+    "    .arg_conflict <- .arg_conflict[[1L]]",
+    "    .arg_via <- .arg_recovered[[.arg_conflict]]",
+    paste0(
+      "    cli::cli_abort(base::c(\"Argument {.arg {(.arg_conflict)}} of {.fn ",
+      fn,
+      "} was supplied more than once.\", i = if (base::is.element(.arg_via, base::names(.arg_call))) \"It was also supplied via its legacy name {.arg {(.arg_via)}}.\" else \"It was also passed by position, as {.arg {(.arg_via)}} of the old signature.\"))"
+    ),
+    "  }",
+    "  for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call(\"[[\", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))",
+    paste0(
+      "  if (!base::missing(",
+      names(renames),
+      ")) lifecycle::deprecate_soft(\"",
+      entry$when,
+      "\", \"",
+      spec_name(fn),
+      "(",
+      names(renames),
+      " = )\", \"",
+      spec_name(fn),
+      "(",
+      renames,
+      " = )\")"
+    )
+  )
+  if (length(tail_old) == 0L) {
+    return(lines)
+  }
+  # Old arguments past the head that were passed positionally, abbreviated or
+  # under a name the migration changed get the same deprecation as in
+  # `render_dots()`.
+  c(
+    lines,
+    paste0(
+      "  .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, ",
+      render_vector(quote_items(tail_old)),
+      ")]"
+    ),
+    "  .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]",
+    "  if (base::length(.arg_tail) > 0L) {",
+    "    .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, \" = \"), .arg_tail)",
+    "    lifecycle::deprecate_soft(",
+    paste0("      \"", entry$when, "\","),
+    paste0(
+      "      what = base::I(\"Calling `",
+      fn,
+      "()` with positional, abbreviated or renamed arguments\"),"
+    ),
+    "      details = base::c(",
+    paste0(
+      "        i = base::paste0(\"Detected call:  ",
+      fn,
+      "(\", base::paste(",
+      render_vector(c(quote_items(entry$head), ".arg_shown")),
+      ", collapse = \", \"), \")\"),"
+    ),
+    paste0(
+      "        i = base::paste0(\"Use instead:    ",
+      fn,
+      "(\", base::paste(",
+      render_vector(c(
+        quote_items(entry$head),
+        "base::paste0(base::names(.arg_tail), \" = \")"
+      )),
+      ", collapse = \", \"), \")\")"
+    ),
+    "      )",
+    "    )",
+    "  }"
+  )
+}
+
+# A function name as lifecycle parses it in a `what`/`with` spec: a
+# replacement function is backquoted (`"\`vertex_attr<-\`(index = )"`).
+spec_name <- function(fn) {
+  if (make.names(fn) == fn) fn else paste0("`", fn, "`")
+}
+
+# The recovery of legacy arguments out of `...`: see the comment above
+# `render_arg_handle()`.
+render_dots <- function(entry) {
   fn <- entry$fn
   old <- entry$recover_old
   new <- entry$recover_new
@@ -552,16 +936,26 @@ render_arg_handle <- function(entry) {
     )
   }
 
-  # `detected` shows what the call looked like under the old signature, so a
-  # renamed argument is listed under its old name.
-  detected <- if (identical(old, new)) {
-    ".arg_names"
-  } else {
+  # The detected call shows each recovered argument the way it was passed, under
+  # the old signature: by its old name if it was positional, and by the tag the
+  # caller wrote (`algo = `, `alg = `) if it was named. The tags are matched to
+  # the old formals as R does, exactly first, then by unique prefix. A tag with
+  # an empty value (`weight = ,`) passes nothing: R fills that formal from a
+  # later positional value, so it is not a tag of the argument.
+  old_vector <- render_vector(quote_items(old))
+  detected_lines <- c(
+    "    .arg_dots <- base::substitute(...())",
+    "    .arg_tags <- base::as.character(base::names(.arg_dots))",
+    "    .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]",
     paste0(
-      render_vector(paste0(new, " = \"", old, "\"")),
-      "[.arg_names]"
-    )
-  }
+      "    .arg_tag_of <- .arg_tags[base::match(.arg_recovered, ",
+      old_vector,
+      "[base::pmatch(.arg_tags, ",
+      old_vector,
+      ", duplicates.ok = TRUE)])]"
+    ),
+    "    .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, \" = \"))"
+  )
   in_call <- function(items) {
     paste0(
       "base::paste(",
@@ -571,7 +965,6 @@ render_arg_handle <- function(entry) {
   }
 
   c(
-    "# fmt: skip",
     "if (...length() > 0L) {",
     guards,
     paste0(
@@ -602,51 +995,45 @@ render_arg_handle <- function(entry) {
       "}: {.arg {(.arg_extra)}}.\", i = \"Arguments after {.arg ...} must be spelled out in full.\"), call = base::parent.frame())"
     ),
     "    }",
-    "    base::c(",
+    "    base::list(env = base::environment(), recovered = base::c(",
     paste0(
       "      if (!base::missing(",
       old,
-      ")) base::list(",
+      ")) base::c(",
       new,
-      " = ",
+      " = \"",
       old,
-      ")",
+      "\")",
       c(rep(",", length(old) - 1L), "")
     ),
-    "    )",
-    "  }",
-    "  .arg_handle <- .old_signature(...)",
-    "  if (base::length(.arg_handle) > 0L) {",
-    "    .arg_names <- base::names(.arg_handle)",
-    "    .arg_conflict <- base::intersect(.arg_names, base::c(",
-    paste0(
-      "      if (!base::missing(",
-      new,
-      ")) \"",
-      new,
-      "\"",
-      c(rep(",", length(new) - 1L), "")
-    ),
     "    ))",
-    paste0(
-      "    if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c(\"Argument {.arg {(.arg_conflict)}} of {.fn ",
-      fn,
-      "} was supplied more than once.\", i = \"Pass it exactly once, by its new name {.arg {(.arg_conflict)}}.\"))"
-    ),
-    "    base::list2env(.arg_handle, base::environment())",
+    "  }",
+    match_old_signature(old, new),
+    "  if (base::length(.arg_recovered) > 0L) {",
+    "    .arg_names <- base::names(.arg_recovered)",
+    render_conflict(fn, new[old != new]),
+    "    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call(\"[[\", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))",
+    detected_lines,
     "    lifecycle::deprecate_soft(",
     paste0("      \"", entry$when, "\","),
     paste0(
       "      what = base::I(\"Calling `",
       fn,
-      "()` with positional or abbreviated arguments\"),"
+      "()` with ",
+      # A renamed argument is also caught when it is spelled out in full.
+      if (any(old != new)) {
+        "positional, abbreviated or renamed arguments"
+      } else {
+        "positional or abbreviated arguments"
+      },
+      "\"),"
     ),
     "      details = base::c(",
     paste0(
       "        i = base::paste0(\"Detected call:  ",
       fn,
       "(\", ",
-      in_call(detected),
+      in_call(".arg_shown"),
       ", \")\"),"
     ),
     paste0(
@@ -668,7 +1055,8 @@ render_arg_handle <- function(entry) {
 # The function name is captured up to the first non-identifier char, so the
 # BEGIN marker may carry a trailing note, e.g.
 #   # BEGIN GENERATED ARG_HANDLE: foo, do not edit, see tools/generate-migrations.R
-begin_re <- "^([\t ]*)#\\s*BEGIN GENERATED ARG_HANDLE:\\s*([A-Za-z0-9._]+)"
+# A replacement function keeps its `<-` (`vertex_attr<-`).
+begin_re <- "^([\t ]*)#\\s*BEGIN GENERATED ARG_HANDLE:\\s*([A-Za-z0-9._]+(<-)?)"
 end_re <- "^[\t ]*#\\s*END GENERATED ARG_HANDLE\\s*$"
 
 # Replace the content between each ARG_HANDLE marker pair with freshly rendered

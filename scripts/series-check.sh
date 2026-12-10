@@ -648,7 +648,7 @@ for S in "${series[@]}"; do
   # still be above green. Only a vendor commit's, because a test `main` added
   # since the last port is stage 4's, and only what the tip still lacks.
   if [ -n "$main_ref" ]; then
-    lost=$("$(dirname "$0")/series-tests.sh" "$main_ref" "$dev" --vendored --porcelain 2>/dev/null || true)
+    lost=$("$BASH" "$(dirname "$0")/series-tests.sh" "$main_ref" "$dev" --vendored --porcelain 2>/dev/null || true)
     lost=$(awk -F'\t' '$1 ~ /^(deleted|block|snapshot|skip)$/' <<<"$lost")
     if [ -n "$lost" ]; then
       echo "  TESTS  $(grep -c . <<<"$lost") of main's test(s) stopped by a vendor commit of $S-dev:"

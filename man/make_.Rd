@@ -31,7 +31,7 @@ to the newly created graphs.
 See the examples and the various constructor modifiers below.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{
@@ -41,7 +41,7 @@ l <- make_(lattice(c(3, 3, 3)))
 r2 <- make_(ring(10), with_vertex_(color = "red", name = LETTERS[1:10]))
 l2 <- make_(lattice(c(3, 3, 3)), with_edge_(weight = 2))
 
-ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), method = "configuration"), simplified())
+ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), algorithm = "configuration"), simplified())
 degree(ran)
 is_simple(ran)
 }

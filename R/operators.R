@@ -917,23 +917,28 @@ complementer <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn complementer}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn complementer}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(loops)) base::list(loops = loops)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(loops)) "loops"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(loops)) base::c(loops = "loops")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn complementer} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(loops)) "loops"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops")[base::pmatch(.arg_tags, base::c("loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `complementer()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  complementer(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  complementer(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    complementer(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1029,8 +1034,6 @@ compose <- function(
   # BEGIN GENERATED ARG_HANDLE: compose, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("g", "gr", "gra", "grap", "graph", "v", "ve", "ver", "vert", "verte", "vertex", "e", "ed", "edg", "edge"))
-    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn compose}.")
     # Pre-3.0.0 signature: compose(g1, g2, byname, graph.attr.comb, vertex.attr.comb, edge.attr.comb)
     .old_signature <- function(byname, graph.attr.comb, vertex.attr.comb, edge.attr.comb, ...) {
       if (...length() > 0L) {
@@ -1039,29 +1042,37 @@ compose <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn compose}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn compose}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(byname)) base::list(byname = byname),
-        if (!base::missing(graph.attr.comb)) base::list(graph_attr_combine = graph.attr.comb),
-        if (!base::missing(vertex.attr.comb)) base::list(vertex_attr_combine = vertex.attr.comb),
-        if (!base::missing(edge.attr.comb)) base::list(edge_attr_combine = edge.attr.comb)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(byname)) base::c(byname = "byname"),
+        if (!base::missing(graph.attr.comb)) base::c(graph_attr_combine = "graph.attr.comb"),
+        if (!base::missing(vertex.attr.comb)) base::c(vertex_attr_combine = "vertex.attr.comb"),
+        if (!base::missing(edge.attr.comb)) base::c(edge_attr_combine = "edge.attr.comb")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(byname)) "byname"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(byname)) "byname",
         if (!base::missing(graph_attr_combine)) "graph_attr_combine",
         if (!base::missing(vertex_attr_combine)) "vertex_attr_combine",
         if (!base::missing(edge_attr_combine)) "edge_attr_combine"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn compose} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("byname", "graph.attr.comb", "vertex.attr.comb", "edge.attr.comb")[base::pmatch(.arg_tags, base::c("byname", "graph.attr.comb", "vertex.attr.comb", "edge.attr.comb"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `compose()` with positional or abbreviated arguments"),
+        what = base::I("Calling `compose()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  compose(", base::paste(base::c("g1", "g2", base::c(byname = "byname", graph_attr_combine = "graph.attr.comb", vertex_attr_combine = "vertex.attr.comb", edge_attr_combine = "edge.attr.comb")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  compose(", base::paste(base::c("g1", "g2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    compose(", base::paste(base::c("g1", "g2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1180,11 +1191,14 @@ compose <- function(
 #' `edge()` (or `edges()`) are concatenated, and then passed to
 #' [add_edges()]. They are interpreted as pairs of vertex IDs,
 #' and an edge will added between each pair. Named arguments will be
-#' used as edge attributes for the new edges.
+#' used as edge attributes for the new edges. Alternatively, a single
+#' two-column matrix or data frame of edge endpoints can be passed as the
+#' only unnamed argument.
 #'
 #' When deleting edges via `-`, all arguments of `edge()` (or
 #' `edges()`) are concatenated via `c()` and passed to
-#' [delete_edges()].
+#' [delete_edges()]. A single two-column matrix or data frame of edge
+#' endpoints can also be passed as the only argument.
 #'
 #' @param ... See details below.
 #' @return A special object that can be used with together with
@@ -1421,13 +1435,33 @@ path <- function(...) {
     ## Adding edges, possibly with attributes
     ## Non-named arguments define the edges
     if (is.null(names(e2))) {
-      toadd <- unlist(e2, recursive = FALSE)
+      unnamed <- e2
       attr <- list()
     } else {
-      toadd <- unlist(e2[!nzchar(names(e2))])
+      unnamed <- e2[!nzchar(names(e2))]
       attr <- e2[nzchar(names(e2))]
     }
-    res <- add_edges(e1, as_igraph_vs(e1, toadd), attr = attr)
+    if (
+      length(unnamed) == 1 &&
+        (is.data.frame(unnamed[[1]]) || inherits(unnamed[[1]], "matrix"))
+    ) {
+      ## A single two-column matrix or data frame of edge endpoints,
+      ## normalized here so that a deprecation warning names the caller.
+      toadd <- edge_pairs_arg(
+        unnamed[[1]],
+        arg = "edges",
+        fn = "add_edges",
+        user_env = parent.frame()
+      )
+      res <- add_edges(e1, toadd, attr = attr)
+    } else {
+      if (is.null(names(e2))) {
+        toadd <- unlist(unnamed, recursive = FALSE)
+      } else {
+        toadd <- unlist(unnamed)
+      }
+      res <- add_edges(e1, as_igraph_vs(e1, toadd), attr = attr)
+    }
   } else if (inherits(e2, "igraph.vertex")) {
     ## Adding vertices, possibly with attributes
     ## If there is a single unnamed argument, that contains the vertex names
@@ -1532,7 +1566,23 @@ path <- function(...) {
   } else if (inherits(e2, "igraph.vertex")) {
     res <- delete_vertices(e1, unlist(e2, recursive = FALSE))
   } else if (inherits(e2, "igraph.edge")) {
-    res <- delete_edges(e1, unlist(e2, recursive = FALSE))
+    if (
+      length(e2) == 1 && (is.data.frame(e2[[1]]) || inherits(e2[[1]], "matrix"))
+    ) {
+      todel <- e2[[1]]
+      if (is_legacy_edge_matrix(todel)) {
+        warn_legacy_edge_matrix(
+          todel,
+          arg = "edges",
+          fn = "delete_edges",
+          user_env = parent.frame()
+        )
+        todel <- c(todel)
+      }
+    } else {
+      todel <- unlist(e2, recursive = FALSE)
+    }
+    res <- delete_edges(e1, todel)
   } else if (inherits(e2, "igraph.path")) {
     todel <- unlist(e2, recursive = FALSE)
     lt <- length(todel)
@@ -1612,12 +1662,13 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
 #'
 #' The new graph will contain the same vertices, edges and attributes as
 #' the original graph, except that the direction of the edges selected by
-#' their edge IDs in the `eids` argument will be reversed. When reversing
+#' their edge IDs in the `edges` argument will be reversed. When reversing
 #' all edges, this operation is also known as graph transpose.
 #'
 #' @param graph The input graph.
-#' @param eids The edge IDs of the edges to reverse. The default `NULL`
+#' @param edges The edge IDs of the edges to reverse. The default `NULL`
 #'   reverses all edges.
+#' @param eids `r lifecycle::badge("deprecated")` Use `edges` instead.
 #' @return The result graph where the direction of the edges with the given
 #'   IDs are reversed
 #'
@@ -1627,14 +1678,29 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
 #' reverse_edges(g, 2)
 #' @family functions for manipulating graph structure
 #' @export
-reverse_edges <- function(graph, eids = NULL) {
-  if (is.null(eids)) {
-    eids <- E(graph)
+reverse_edges <- function(graph, edges = NULL, eids = deprecated()) {
+  if (lifecycle::is_present(eids)) {
+    if (!missing(edges)) {
+      cli::cli_abort(c(
+        "Argument {.arg edges} of {.fn reverse_edges} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg eids}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "reverse_edges(eids = )",
+      "reverse_edges(edges = )"
+    )
+    edges <- eids
+  }
+
+  if (is.null(edges)) {
+    edges <- E(graph)
   }
 
   reverse_edges_impl(
     graph = graph,
-    eids = eids
+    eids = edges
   )
 }
 

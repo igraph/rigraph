@@ -1,6 +1,6 @@
 Package: igraph
 Title: Network Analysis and Visualization
-Version: 2.99.99.9051
+Version: 2.99.99.9054
 Authors@R: c(
     person("Gábor", "Csárdi", , "csardi.gabor@gmail.com", role = "aut",
            comment = c(ORCID = "0000-0001-7098-9676")),
@@ -62,7 +62,8 @@ Suggests:
     tcltk,
     testthat (>= 3.3.0),
     vdiffr,
-    withr
+    withr,
+    xml2
 Enhances: 
     graph
 LinkingTo: 
@@ -89,10 +90,10 @@ Config/comment/Needs/roxygen2: The roclet igraph:::docs_rd that the
 Config/gha/extra-packages: graph=?ignore-before-r=4.4.0
 Config/Needs/build: devtools, irlba, pkgconfig
 Config/Needs/coverage: covr
-Config/Needs/roxygen2: r-lib/roxygen2, moodymudskipper/devtag, treesitter,
+Config/Needs/roxygen2: moodymudskipper/devtag, treesitter,
     treesitter.r, xml2
 Config/Needs/website: here, readr, tibble, xmlparsedata, xml2
-Config/roxygen2/version: 8.1.1.9000
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: aaa-*, vs-es, scan, vs-operators, weakref,

@@ -1,3 +1,62 @@
+# equal_graphs() uses IDs unless both graphs are named
+
+    Code
+      res <- equal_graphs(g1, g2)
+    Condition
+      Warning:
+      Only one of the graphs has vertex names, matching vertices by their IDs.
+      i Use `use_names = FALSE` to silence this warning.
+
+# equal_graphs() errors
+
+    Code
+      equal_graphs(dup, dup)
+    Condition
+      Error in `equal_graphs()`:
+      ! Vertex names must be unique to match vertices by name.
+      i Use `use_names = FALSE` to match vertices by their IDs.
+    Code
+      equal_graphs(g, g, TRUE)
+    Condition
+      Error in `equal_graphs()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = TRUE
+      i Did you forget to name an argument?
+    Code
+      equal_graphs(g, g, use_names = NA)
+    Condition
+      Error in `equal_graphs()`:
+      ! `use_names` must be `TRUE` or `FALSE`, not `NA`.
+    Code
+      equal_graphs(g, NULL)
+    Condition
+      Error in `ensure_igraph()`:
+      ! Must provide a graph object (provided `NULL`).
+    Code
+      equal_graphs(g, g, vertex_attrs = 1)
+    Condition
+      Error in `equal_graphs()`:
+      ! `vertex_attrs` must be a character vector or `NULL`, not the number 1.
+    Code
+      equal_graphs(g, g, vertex_attrs = NA_character_)
+    Condition
+      Error in `equal_graphs()`:
+      ! `vertex_attrs` can't contain NA values.
+    Code
+      equal_graphs(g, set_vertex_attr(g, "color", value = 1:3), vertex_attrs = "color")
+    Condition
+      Error in `equal_graphs()`:
+      ! All `vertex_attrs` must exist in both graphs.
+      x Missing in `g1`: "color".
+    Code
+      equal_graphs(g, g, vertex_attrs = c("color", "size"))
+    Condition
+      Error in `equal_graphs()`:
+      ! All `vertex_attrs` must exist in both graphs.
+      x Missing in `g1`: "color" and "size".
+      x Missing in `g2`: "color" and "size".
+
 # printing connected vs/es works
 
     Code
@@ -91,6 +150,38 @@
     Output
       + 10/? edges (deleted) (vertex names):
        [1] a|b b|c c|d d|e e|f f|g g|h h|i i|j a|j
+
+# unknown literal vertex indices error
+
+    Code
+      V(g)["zz"]
+    Condition
+      Error in `simple_vs_index()`:
+      ! Unknown vertex selected.
+
+---
+
+    Code
+      V(g)[NA]
+    Condition
+      Error in `simple_vs_index()`:
+      ! Unknown vertex selected.
+
+---
+
+    Code
+      V(make_ring(5))["a"]
+    Condition
+      Error in `simple_vs_index()`:
+      ! Unknown vertex selected.
+
+# vertex names resolve to IDs
+
+    Code
+      as_igraph_vs(g, "zz")
+    Condition
+      Error in `as_igraph_vs()`:
+      ! Invalid vertex names
 
 # logical indices are not recycled
 

@@ -2646,13 +2646,22 @@ static SEXP Rx_igraph_warning_signal(void* data) {
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 static void Rx_igraph_warning_restore(void* data, Rboolean jump) {
-  IGRAPH_UNUSED(jump);
   Rx_igraph_warning_frame_t* frame = (Rx_igraph_warning_frame_t*)data;
 
   /* A nested call that left without its finalizer leaves entries
    * at this level; they belong to nobody else. */
   IGRAPH_FINALLY_FREE();
   IGRAPH_FINALLY_EXIT();
+
+  /* A handler that jumps out (tryCatch(), stop(), a restart) unwinds the
+   * C function that warned, whose vectors are still registered on the
+   * finally stack. Free them now, while that frame is still on the stack:
+   * the R wrapper's on.exit() finalizer would otherwise destroy them after
+   * the frame is gone, reading freed stack memory. This mirrors
+   * Rx_igraph_error_handler(), which frees before Rf_error() jumps. */
+  if (jump) {
+    IGRAPH_FINALLY_FREE();
+  }
 
   if (Rx_igraph_attribute_preserve_list) {
     SETCDR(Rx_igraph_attribute_preserve_list, frame->preserved);

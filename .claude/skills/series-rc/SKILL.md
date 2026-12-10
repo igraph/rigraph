@@ -82,4 +82,5 @@ a red of the tree's is a fix on `main-dev`, which realigning re-mints.
 [`scripts/series-land.sh`](/scripts/series-land.sh) builds the landing from `main-rc-dev`,
 and once `main` has taken it the strand has done its job for that landing.
 Keep it aligned while another landing is planned, or delete it, and cut it again when the next one is.
-duckdb-r also swaps and re-cuts the strand at a forward's cutover; forwarding is not ported.
+A forward's cutover deletes the forward's rc strand and asks for the strand to be re-cut from the swapped-in series
+([`series-forward`](/.claude/skills/series-forward/SKILL.md)).

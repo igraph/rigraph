@@ -134,6 +134,61 @@ test_that("an empty slot still consumes its position during recovery", {
   )
 })
 
+test_that("a kept name passed past `...` takes its slot by name, as before", {
+  # Old signature f(dimvector, p, dim, permutation): `dim =` bound `dim` by
+  # name, so the positional 2 went to `permutation`, not to `dim` (B·1).
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_prefix("x", 0.5, 2, dim = 3)
+  )
+  expect_equal(
+    res,
+    list(dimvector = "x", p = 0.5, dim = 3, permutation = 2)
+  )
+})
+
+test_that("a kept name passed past `...` beside a renamed one", {
+  # Old signature f(graph, attr, names, c): `names =` took its slot by name,
+  # so 1:3 went to `attr` (now `weights`) and 9 to `c`.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_shadow("g", 1:3, names = FALSE, 9)
+  )
+  expect_equal(res$weights, 1:3)
+  expect_false(res$names)
+  expect_equal(res$c, 9)
+})
+
+test_that("recovered values are evaluated lazily, once", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  forced <- 0L
+  res <- migration_fixture("g", 5, {
+    forced <- forced + 1L
+    1:3
+  })
+  expect_equal(res$weights, 1:3)
+  expect_identical(forced, 1L)
+})
+
+test_that("a recovered value the function never uses is never evaluated", {
+  # GWENA: `layout_as_bipartite(g) %>% norm_coords(l, xmin = , ...)` with `l`
+  # undefined. Under the old signature the stray `l` landed in the unused
+  # `zmin` of a two-column layout and was never evaluated.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  layout <- layout_in_circle(make_ring(4))
+  expect_equal(
+    norm_coords(
+      layout,
+      stop("never evaluated"),
+      xmin = -1,
+      xmax = 1,
+      ymin = -1,
+      ymax = 1
+    ),
+    norm_coords(layout, xmin = -1, xmax = 1, ymin = -1, ymax = 1)
+  )
+})
+
 test_that("several empty slots each consume a position", {
   rlang::local_options(lifecycle_verbosity = "warning")
   lifecycle::expect_deprecated(
@@ -169,6 +224,10 @@ test_that("empty argument slot messages", {
   expect_snapshot_igraph(migration_fixture("g", 5, , "in", TRUE))
   expect_snapshot_igraph(migration_fixture("g", 5, , , TRUE))
   expect_snapshot_igraph(migration_fixture("g", 5, kind = , 1:3))
+  # An empty named slot is filled by a later positional value, so that value is
+  # shown as positional, not under the empty tag.
+  expect_snapshot_igraph(migration_fixture("g", 5, weight = , 1:3))
+  expect_snapshot_igraph(migration_fixture("g", 5, kind = , "in", weight = 1))
 })
 
 test_that("a slot past the last recoverable one is surplus, empty or not", {
@@ -275,17 +334,37 @@ test_that("recovery deprecation messages", {
   expect_snapshot_igraph(migration_fixture("g", 5, kind = "in"))
   expect_snapshot_igraph(migration_fixture("g", 5, kin = "in"))
   expect_snapshot_igraph(migration_fixture("g", 5, dir = TRUE))
+  # `weig` prefixes both the old `weight` and the new `weights`, but they are
+  # the same argument, so it recovers instead of being rejected.
+  expect_snapshot_igraph(migration_fixture("g", 5, weig = 1))
   # mixed: a positional value and a named abbreviation in the same call
   expect_snapshot_igraph(migration_fixture("g", 5, 1:3, dir = TRUE))
+  # named before positional: the positional value fills the first free slot
+  expect_snapshot_igraph(migration_fixture("g", 5, "in", weight = 1:3))
+  # several named and a positional one, shown in the old signature's order
+  expect_snapshot_igraph(migration_fixture(
+    "g",
+    5,
+    dir = TRUE,
+    kind = "in",
+    1:3
+  ))
+  # `directed` is bound by the host function, so only the legacy rest is shown
+  expect_snapshot_igraph(migration_fixture(
+    "g",
+    5,
+    1:3,
+    kin = "in",
+    directed = TRUE
+  ))
+  # tags survive being forwarded through another function's dots
+  wrapper <- function(...) migration_fixture("g", 5, ...)
+  expect_snapshot_igraph(wrapper(kin = "in"))
 })
 
 test_that("error message snapshots", {
-  # `weig` prefixes both the old `weight` and the new `weights`, so it is
-  # rejected before `.old_signature()` -- which only knows the old names -- gets
-  # a chance to resolve it to `weight`. The rest overflow into
-  # `.old_signature()`'s own `...`, which reports them rather than letting base
-  # R's "unused argument" out.
-  expect_snapshot(migration_fixture("g", 5, weig = 1), error = TRUE)
+  # These overflow into `.old_signature()`'s own `...`, which reports them
+  # rather than letting base R's "unused argument" out.
   expect_snapshot(migration_fixture("g", 5, foo = 1), error = TRUE)
   expect_snapshot(migration_fixture("g", 5, 1:3, weights = 9), error = TRUE)
   expect_snapshot(migration_fixture("g", 5, 1, 2, 3, 4), error = TRUE)
@@ -297,13 +376,9 @@ test_that("the generated block is in sync with the registry", {
   # tools/ is excluded from the built package (.Rbuildignore), so this only runs
   # from a source checkout (local dev + CI). The after-install action guards
   # drift in CI.
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
   registry <- gen_env$migration_registry_files(
-    testthat::test_path("..", "..")
+    test_path("..", "..")
   )
   migrations <- gen_env$load_migrations(registry)
   by_fn <- stats::setNames(
@@ -311,10 +386,38 @@ test_that("the generated block is in sync with the registry", {
     vapply(migrations, function(e) e$fn, character(1))
   )
 
-  fixture <- testthat::test_path("..", "..", "R", "migration-fixture.R")
+  fixture <- test_path("..", "..", "R", "migration-fixture.R")
   lines <- readLines(fixture, warn = FALSE)
   spliced <- gen_env$splice_blocks(lines, by_fn)
   expect_identical(spliced$lines, lines)
+})
+
+test_that("ambiguous_tags() only flags prefixes with distinct targets", {
+  gen_env <- migration_generator_env()
+
+  # The old name is a prefix of the new one, so `alg` matches both -- but both
+  # resolve to `algorithm`, and the call is recoverable.
+  norm <- gen_env$normalise_migration(
+    "prefix_rename",
+    list(
+      old = function(graph, algo = algorithm) {},
+      new = function(graph, ..., algorithm = "prpack") {},
+      when = "3.0.0"
+    )
+  )
+  expect_identical(gen_env$ambiguous_tags(norm), character(0))
+
+  # Two recoverable names with distinct targets: the shared prefix stays
+  # ambiguous.
+  norm <- gen_env$normalise_migration(
+    "distinct_targets",
+    list(
+      old = function(graph, damping, directed) {},
+      new = function(graph, ..., damping = 0.85, directed = TRUE) {},
+      when = "3.0.0"
+    )
+  )
+  expect_identical(gen_env$ambiguous_tags(norm), "d")
 })
 
 test_that("normalise_migration() handles head/recoverable prefix overlaps", {
@@ -323,10 +426,7 @@ test_that("normalise_migration() handles head/recoverable prefix overlaps", {
   # generator enumerates the forbidden prefixes (strict prefixes of a head
   # arg that also prefix a recoverable name) for the runtime guard, which
   # rejects them only when legacy arguments in `...` engage recovery.
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
 
   # Head arg `type` is a prefix of the recoverable `typeof`: allowed. The
   # strict prefixes of `type` all prefix `typeof` too, so they are forbidden
@@ -407,10 +507,7 @@ test_that("normalise_migration() handles head/recoverable prefix overlaps", {
 })
 
 test_that("the BEGIN marker may carry a trailing note", {
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
-  skip_if_not(file.exists(generator))
-  gen_env <- new.env()
-  sys.source(generator, envir = gen_env)
+  gen_env <- migration_generator_env()
 
   marker <- "  # BEGIN GENERATED ARG_HANDLE: foo, do not edit, see x"
   m <- regmatches(marker, regexec(gen_env$begin_re, marker))[[1]]
@@ -506,7 +603,7 @@ test_that("shadow fixture messages", {
   expect_snapshot(migration_fixture_shadow("g", foo = 1), error = TRUE)
   expect_snapshot(migration_fixture_shadow("g", 1, 2, 3, 4), error = TRUE)
   expect_snapshot(
-    migration_fixture_shadow("g", 1:3, names = FALSE, 9),
+    migration_fixture_shadow("g", 1:3, weights = 9),
     error = TRUE
   )
 })
@@ -525,14 +622,136 @@ test_that("unasserted lifecycle deprecations are errors in tests when opted in",
 
   if (Sys.getenv("IGRAPH_LIFECYCLE_ERRORS") == "true") {
     expect_identical(getOption("lifecycle_verbosity"), "error")
-    expect_error(indirect(), "positional or abbreviated")
+    expect_error(indirect(), "positional, abbreviated or renamed")
   } else {
     # Vanilla testthat edition 3: deprecations signal as plain warnings.
     expect_identical(getOption("lifecycle_verbosity"), "warning")
-    expect_warning(indirect(), "positional or abbreviated")
+    expect_warning(indirect(), "positional, abbreviated or renamed")
   }
 
   # Asserted deprecations work in both modes: expect_deprecated() pins the
   # verbosity back to "warning" internally.
   lifecycle::expect_deprecated(indirect())
+})
+
+# ---- head renames -------------------------------------------------------------
+#
+# `migration_fixture_rename()`: old f(graph, from, to, kind, directed), new
+# f(graph, vertices, to, ..., type, directed) with `from` kept behind as a
+# deprecated formal. A call naming `from` was written against the old
+# signature and is matched again, whole, against it.
+
+test_that("an old head name binds its new name", {
+  lifecycle::expect_deprecated(res <- migration_fixture_rename("g", from = 1))
+  expect_equal(res$vertices, 1)
+  expect_null(res$to)
+})
+
+test_that("an old head name followed by a positional value keeps the old order", {
+  # Under the new signature base R hands `2` to `vertices`; the old one gave it
+  # to `to`.
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_rename("g", from = 1, 2)
+  )
+  expect_equal(
+    res,
+    list(graph = "g", vertices = 1, to = 2, type = "out", directed = FALSE)
+  )
+})
+
+test_that("positional old tail arguments are recovered on the same path", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_snapshot_igraph(
+    res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE)
+  )
+  expect_equal(
+    res,
+    list(graph = "g", vertices = 1, to = 2, type = "in", directed = TRUE)
+  )
+})
+
+test_that("new names past `...` keep their binding next to an old head name", {
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_rename("g", from = 1, 2, directed = TRUE)
+  )
+  expect_equal(res$to, 2)
+  expect_true(res$directed)
+})
+
+test_that("an old head name is matched through a wrapper's `...`", {
+  wrapper <- function(...) migration_fixture_rename(...)
+  lifecycle::expect_deprecated(res <- wrapper("g", from = 1, 2))
+  expect_equal(res$vertices, 1)
+  expect_equal(res$to, 2)
+})
+
+test_that("each argument of a re-matched call is evaluated once", {
+  count <- 0
+  bump <- function(x) {
+    count <<- count + 1
+    x
+  }
+  lifecycle::expect_deprecated(
+    migration_fixture_rename(bump("g"), from = bump(1), bump(2))
+  )
+  expect_equal(count, 3)
+})
+
+test_that("a call without an old head name takes the `...` path", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_rename("g", 1, 2, type = "in"))
+  expect_equal(res$vertices, 1)
+  lifecycle::expect_deprecated(res <- migration_fixture_rename("g", 1, 2, "in"))
+  expect_equal(res$type, "in")
+})
+
+test_that("a re-matched call reports what the old signature cannot take", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  expect_snapshot(error = TRUE, {
+    migration_fixture_rename("g", from = 1, vertices = 2)
+    migration_fixture_rename("g", from = 1, 2, "in", type = "out")
+    migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
+    migration_fixture_rename("g", from = 1, bogus = 3)
+  })
+})
+
+test_that("a rename-only migration without `...` keeps the old order", {
+  # The set_vertex_attr(g, "x", index = i, v) shape.
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_rename_nodots("g", "x", index = 1:3, 4:6)
+  )
+  expect_equal(res, list(graph = "g", name = "x", vertices = 1:3, value = 4:6))
+
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_rename_nodots("g", "x", 1:3, 4:6))
+  expect_equal(res$vertices, 1:3)
+})
+
+test_that("a replacement function keeps the old order too", {
+  x <- list()
+  lifecycle::expect_deprecated(
+    migration_fixture_rename(x, "a", index = 2) <- 9
+  )
+  expect_equal(x$a, list(vertices = 2, value = 9))
+})
+
+test_that("a function that passes `...` on keeps it next to an old head name", {
+  lifecycle::expect_deprecated(
+    res <- migration_fixture_passthrough(1, from = 2, 3, extra = 4)
+  )
+  expect_equal(res, list(x = 1, vertices = 2, to = 3, dots = list(extra = 4)))
+
+  # Without an old head name, `...` is left alone entirely.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_no_warning(res <- migration_fixture_passthrough(1, 2, 3, 4, extra = 5))
+  expect_equal(res$dots, list(4, extra = 5))
+})
+
+test_that("a passed-on `...` that would shift is reported", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  # The old signature gives `4` to `...`; base R has already bound it to `to`.
+  expect_snapshot(
+    migration_fixture_passthrough(1, from = 2, 3, 4),
+    error = TRUE
+  )
 })

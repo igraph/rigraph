@@ -44,6 +44,110 @@ test_that("add_edges signals error for zero vertex ids", {
   expect_error(add_edges(g, c(0, 5, 0, 10, 5, 10)), "Invalid vertex")
 })
 
+test_that("add_edges accepts a two-column matrix or data frame (#1827)", {
+  g <- make_empty_graph(5)
+  mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
+  g_mat <- add_edges(g, mat)
+  expect_equal(as_edgelist(g_mat), mat)
+
+  df <- data.frame(from = c(1, 2, 3), to = c(2, 3, 4))
+  g_df <- add_edges(g, df)
+  expect_equal(as_edgelist(g_df), mat)
+})
+
+test_that("edge list data frames match factor columns by label (#1827)", {
+  df <- data.frame(from = factor(c("a", "b")), to = factor(c("b", "c")))
+  g <- make_graph(df, directed = FALSE)
+  expect_equal(as_edgelist(g), rbind(c("a", "b"), c("b", "c")))
+
+  g <- make_graph(~ a - b - c)
+  g2 <- add_edges(g, data.frame(from = factor("a"), to = factor("c")))
+  expect_equal(as_edgelist(g2)[3, ], c("a", "c"))
+  expect_equal(get_edge_ids(g, df), 1:2)
+})
+
+test_that("edge list data frames accept integer and double columns (#1827)", {
+  g <- add_edges(make_empty_graph(4), data.frame(from = 1:3, to = c(2, 3, 4)))
+  expect_equal(as_edgelist(g), cbind(1:3, 2:4))
+})
+
+test_that("edge list data frames need two columns (#1827)", {
+  expect_snapshot(error = TRUE, {
+    add_edges(make_empty_graph(4), data.frame(from = 1:3))
+  })
+})
+
+test_that("add_edges still accepts vectors and vertex sequences", {
+  g <- make_empty_graph(5)
+  expect_ecount(add_edges(g, c(1, 2, 2, 3)), 2)
+  expect_ecount(add_edges(g, V(g)[c(1, 2, 3, 4)]), 2)
+})
+
+test_that("add_edges warns for 2xn and 2x2 matrices and reads them by column (#1827)", {
+  g <- make_empty_graph(5)
+  lifecycle::expect_deprecated(
+    g2 <- add_edges(g, matrix(c(1, 2, 1, 3, 1, 4), nrow = 2))
+  )
+  expect_equal(as_edgelist(g2), cbind(1, 2:4))
+
+  # e.g. rbind(from, to) with two edges, as in tidygraph::bind_edges()
+  lifecycle::expect_deprecated(
+    g2 <- add_edges(g, rbind(c(1, 1), c(4, 5)))
+  )
+  expect_equal(as_edgelist(g2), cbind(1, 4:5))
+})
+
+test_that("legacy matrix warnings name the calling package (#1827)", {
+  # lifecycle warns indirect callers only once per session,
+  # so record the `user_env` each entry point passes instead.
+  seen <- character()
+  local_mocked_bindings(
+    warn_legacy_edge_matrix = function(
+      x,
+      arg,
+      fn,
+      user_env = rlang::caller_env(2)
+    ) {
+      seen <<- c(seen, environmentName(topenv(user_env)))
+    }
+  )
+
+  # Closures whose environment sits in another package's namespace,
+  # standing in for a reverse dependency that calls igraph.
+  pkg_env <- new.env(parent = asNamespace("stats"))
+  pkg_env$m <- matrix(c(1, 2, 1, 3, 1, 4), nrow = 2)
+  pkg_env$g <- make_empty_graph(5)
+  pkg_env$ring <- make_ring(5)
+  in_other_pkg <- function(f) {
+    environment(f) <- pkg_env
+    f
+  }
+  calls <- list(
+    in_other_pkg(function() add_edges(g, m)),
+    in_other_pkg(function() g + edges(m)),
+    in_other_pkg(function() make_graph(m)),
+    in_other_pkg(function() make_directed_graph(m)),
+    in_other_pkg(function() make_undirected_graph(m)),
+    in_other_pkg(function() delete_edges(ring, matrix(1:4, nrow = 2))),
+    in_other_pkg(function() ring - edges(matrix(1:4, nrow = 2))),
+    in_other_pkg(function() E(ring, P = matrix(c(1, 2, 2, 3), nrow = 2)))
+  )
+  for (f in calls) {
+    f()
+  }
+  expect_equal(seen, rep("stats", length(calls)))
+})
+
+test_that("add_edges warning for legacy matrices", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_empty_graph(5)
+  expect_snapshot_igraph({
+    . <- add_edges(g, matrix(c(1, 2, 3, 4), nrow = 2))
+    . <- add_edges(g, matrix(c(1, 2, 1, 3, 1, 4), nrow = 2))
+    . <- add_edges(g, matrix(1:4, nrow = 1))
+  })
+})
+
 test_that("add_vertices works", {
   g <- graph_from_literal(A - B - C - D - E)
   nv <- 4
@@ -79,9 +183,9 @@ test_that("neighbors works", {
   igraph_local_seed(42)
   g <- sample_gnp(100, 20 / 100)
   al <- as_adj_list(g, mode = "all")
-  expect_s3_class(neighbors(g, v = 1, mode = "out"), "igraph.vs")
+  expect_s3_class(neighbors(g, vertex = 1, mode = "out"), "igraph.vs")
   for (i in seq_along(al)) {
-    n <- neighbors(g, v = i, mode = "out")
+    n <- neighbors(g, vertex = i, mode = "out")
     expect_setequal(sort(n), al[[i]])
   }
 
@@ -90,9 +194,9 @@ test_that("neighbors works", {
   old <- igraph_options(return.vs.es = FALSE)
 
   al <- as_adj_list(g, mode = "all")
-  expect_s3_class(neighbors(g, v = 1, mode = "out"), NA)
+  expect_s3_class(neighbors(g, vertex = 1, mode = "out"), NA)
   for (i in seq_along(al)) {
-    n <- neighbors(g, v = i, mode = "out")
+    n <- neighbors(g, vertex = i, mode = "out")
     expect_setequal(sort(n), al[[i]])
   }
 })
@@ -109,7 +213,7 @@ test_that("adjacent_vertices works", {
   g <- sample_gnp(100, 20 / 100)
   al <- as_adj_list(g, mode = "all")
   test_vertices <- c(1, 7, 38, 75, 99)
-  adj_vertices <- adjacent_vertices(g, v = test_vertices)
+  adj_vertices <- adjacent_vertices(g, vertices = test_vertices)
   expect_s3_class(adj_vertices[[1]], "igraph.vs")
   for (i in seq_along(test_vertices)) {
     expect_setequal(adj_vertices[[i]], al[[test_vertices[i]]])
@@ -121,7 +225,7 @@ test_that("adjacent_vertices works", {
 
   al <- as_adj_list(g, mode = "all")
   test_vertices <- c(1, 7, 38, 75, 99)
-  adj_vertices <- adjacent_vertices(g, v = test_vertices)
+  adj_vertices <- adjacent_vertices(g, vertices = test_vertices)
   expect_s3_class(adj_vertices[[1]], NA)
   for (i in seq_along(test_vertices)) {
     expect_setequal(adj_vertices[[i]], al[[test_vertices[i]]])
@@ -134,7 +238,7 @@ test_that("incident_edges works", {
   g <- sample_gnp(100, 20 / 100)
   el <- as_adj_edge_list(g, mode = "all")
   test_vertices <- c(1, 7, 38, 75, 99)
-  inc_edges <- incident_edges(g, v = test_vertices)
+  inc_edges <- incident_edges(g, vertices = test_vertices)
   expect_s3_class(inc_edges[[1]], "igraph.es")
   for (i in seq_along(test_vertices)) {
     expect_setequal(inc_edges[[i]], el[[test_vertices[i]]])
@@ -146,7 +250,7 @@ test_that("incident_edges works", {
 
   el <- as_adj_edge_list(g, mode = "all")
   test_vertices <- c(1, 7, 38, 75, 99)
-  inc_edges <- incident_edges(g, v = test_vertices)
+  inc_edges <- incident_edges(g, vertices = test_vertices)
   expect_s3_class(inc_edges[[1]], NA)
   for (i in seq_along(test_vertices)) {
     expect_setequal(inc_edges[[i]], el[[test_vertices[i]]])
@@ -172,6 +276,37 @@ test_that("delete_edges works", {
   )
 
   expect_equal(as.matrix(g2[]), expected_matrix)
+})
+
+test_that("delete_edges accepts a two-column matrix or data frame (#1827)", {
+  g <- make_ring(5)
+  mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
+  expect_ecount(delete_edges(g, mat), 2)
+
+  df <- data.frame(from = c(1, 2, 3), to = c(2, 3, 4))
+  expect_ecount(delete_edges(g, df), 2)
+})
+
+test_that("delete_edges preserves vector semantics (edge ids and a|b)", {
+  g <- make_ring(5)
+  expect_ecount(delete_edges(g, c(1, 2)), 3)
+  expect_ecount(delete_edges(g, "1|2"), 4)
+})
+
+test_that("delete_edges round-trips with as_edgelist (#550)", {
+  g <- make_ring(5)
+  expect_ecount(delete_edges(g, as_edgelist(g)), 0)
+})
+
+test_that("delete_edges warns for 2xn matrices and reads them as edge IDs (#1827)", {
+  g <- make_ring(5)
+  lifecycle::expect_deprecated(g2 <- delete_edges(g, matrix(1:4, nrow = 2)))
+  expect_ecount(g2, 1)
+})
+
+test_that("delete_edges errors on a vertex pair with no edge (#1827)", {
+  g <- make_ring(5)
+  expect_error(delete_edges(g, matrix(c(1, 3), ncol = 2)))
 })
 
 test_that("ends works", {
@@ -336,11 +471,11 @@ test_that("ends() tail arguments and legacy positional recovery", {
   # The endpoint matrix contains vertex names with names = TRUE
   # and vertex IDs with names = FALSE.
   expect_equal(
-    ends(g, es = 1:2),
+    ends(g, edges = 1:2),
     matrix(c("a", "b", "b", "c"), nrow = 2)
   )
   expect_equal(
-    ends(g, es = 1:2, names = FALSE),
+    ends(g, edges = 1:2, names = FALSE),
     matrix(c(1, 2, 2, 3), nrow = 2)
   )
 
@@ -363,4 +498,66 @@ test_that("get_edge_ids() tail arguments and legacy positional recovery", {
     res <- get_edge_ids(g, c(2, 1), FALSE)
   )
   expect_identical(res, get_edge_ids(g, c(2, 1), directed = FALSE))
+})
+
+# ---- vertex selector rename: v -> vertices ----------------------------
+
+test_that("adjacent_vertices(v = ) and delete_vertices(v = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  lifecycle::expect_deprecated(
+    res_legacy <- adjacent_vertices(g, v = 1:2)
+  )
+  expect_equal(res_legacy, adjacent_vertices(g, vertices = 1:2))
+
+  lifecycle::expect_deprecated(
+    g_legacy <- delete_vertices(g, v = 1:2)
+  )
+  expect_identical_graphs(g_legacy, delete_vertices(g, vertices = 1:2))
+})
+
+test_that("neighbors(v = ) and incident(v = ) are deprecated but still work", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+
+  expect_snapshot_igraph(res_legacy <- neighbors(g, v = 1))
+  expect_equal(res_legacy, neighbors(g, vertex = 1))
+
+  lifecycle::expect_deprecated(res_legacy <- incident(g, v = 1))
+  expect_equal(res_legacy, incident(g, vertex = 1))
+
+  expect_snapshot_igraph_error(neighbors(g, vertex = 1, v = 2))
+})
+
+test_that("ends(es = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(5)
+  lifecycle::expect_deprecated(res <- ends(g, es = 1:2))
+  expect_equal(res, ends(g, edges = 1:2))
+})
+
+test_that("incident_edges(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(10)
+  lifecycle::expect_deprecated(res_legacy <- incident_edges(g, v = 1:3))
+  expect_identical(res_legacy, incident_edges(g, vertices = 1:3))
+})
+
+test_that("to_vertex_pairs() and edgelist_to_vertex_pairs() interleave endpoints", {
+  expect_equal(to_vertex_pairs(1:3, 4:6), c(1, 4, 2, 5, 3, 6))
+  el <- cbind(1:3, 4:6)
+  expect_equal(edgelist_to_vertex_pairs(el), c(1, 4, 2, 5, 3, 6))
+  expect_equal(
+    edgelist_to_vertex_pairs(el),
+    to_vertex_pairs(el[, 1], el[, 2])
+  )
+})
+
+test_that("graph_from_data_frame() and graph_from_edgelist() work with two edges", {
+  el <- matrix(c("a", "b", "b", "c"), ncol = 2, byrow = TRUE)
+  g1 <- graph_from_edgelist(el)
+  g2 <- graph_from_data_frame(as.data.frame(el))
+  expect_equal(as_edgelist(g1), el)
+  expect_equal(as_edgelist(g2), el)
 })

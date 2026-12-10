@@ -4,13 +4,18 @@
 
 migrations <- list(
   decompose = list(
-    old = function(graph, mode, max.comps, min.vertices) {},
+    old = function(
+      graph,
+      mode,
+      max.comps = max_comps,
+      min.vertices = min_vertices
+    ) {},
     new = function(
       graph,
       ...,
       mode = c("weak", "strong"),
-      max.comps = NA,
-      min.vertices = 0
+      max_comps = NA,
+      min_vertices = 0
     ) {},
     when = "3.0.0"
   ),
@@ -86,9 +91,10 @@ migrations <- list(
     old = function(graph, nodes, weights) {},
     new = function(
       graph,
-      nodes = NULL,
+      vertices = NULL,
       ...,
-      weights = NULL
+      weights = NULL,
+      nodes = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -127,11 +133,12 @@ migrations <- list(
     old = function(graph, v, mode, loops, normalized) {},
     new = function(
       graph,
-      v = NULL,
+      vertices = NULL,
       ...,
       mode = c("all", "out", "in", "total"),
       loops = TRUE,
-      normalized = FALSE
+      normalized = FALSE,
+      v = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -152,7 +159,7 @@ migrations <- list(
     old = function(graph, v, to, mode, weights, algorithm) {},
     new = function(
       graph,
-      v = NULL,
+      vertices = NULL,
       to = NULL,
       ...,
       mode = c("all", "out", "in"),
@@ -164,7 +171,8 @@ migrations <- list(
         "bellman-ford",
         "johnson",
         "floyd-warshall"
-      )
+      ),
+      v = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -184,10 +192,11 @@ migrations <- list(
     new = function(
       graph,
       order = 1,
-      nodes = NULL,
+      vertices = NULL,
       ...,
       mode = c("all", "out", "in"),
-      mindist = 0
+      mindist = 0,
+      nodes = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -197,10 +206,11 @@ migrations <- list(
     new = function(
       graph,
       order = 1,
-      nodes = NULL,
+      vertices = NULL,
       ...,
       mode = c("all", "out", "in"),
-      mindist = 0
+      mindist = 0,
+      nodes = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -218,23 +228,23 @@ migrations <- list(
   ),
 
   feedback_arc_set = list(
-    old = function(graph, weights, algo) {},
+    old = function(graph, weights, algo = algorithm) {},
     new = function(
       graph,
       ...,
       weights = NULL,
-      algo = c("approx_eades", "exact_ip")
+      algorithm = c("approx_eades", "exact_ip")
     ) {},
     when = "3.0.0"
   ),
 
   feedback_vertex_set = list(
-    old = function(graph, weights, algo) {},
+    old = function(graph, weights, algo = algorithm) {},
     new = function(
       graph,
       ...,
       weights = NULL,
-      algo = c("exact_ip")
+      algorithm = c("exact_ip")
     ) {},
     when = "3.0.0"
   ),
@@ -262,12 +272,13 @@ migrations <- list(
   ),
 
   induced_subgraph = list(
-    old = function(graph, vids, impl) {},
+    old = function(graph, vids, impl = algorithm) {},
     new = function(
       graph,
-      vids,
+      vertices,
       ...,
-      impl = c("auto", "copy_and_delete", "create_from_scratch")
+      algorithm = c("auto", "copy_and_delete", "create_from_scratch"),
+      vids = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -283,14 +294,21 @@ migrations <- list(
   ),
 
   knn = list(
-    old = function(graph, vids, mode, neighbor.degree.mode, weights) {},
+    old = function(
+      graph,
+      vids,
+      mode,
+      neighbor.degree.mode = neighbor_degree_mode,
+      weights
+    ) {},
     new = function(
       graph,
-      vids = NULL,
+      vertices = NULL,
       ...,
       mode = c("all", "out", "in", "total"),
-      neighbor.degree.mode = c("all", "out", "in", "total"),
-      weights = NULL
+      neighbor_degree_mode = c("all", "out", "in", "total"),
+      weights = NULL,
+      vids = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -300,10 +318,11 @@ migrations <- list(
     new = function(
       graph,
       order = 1,
-      nodes = NULL,
+      vertices = NULL,
       ...,
       mode = c("all", "out", "in"),
-      mindist = 0
+      mindist = 0,
+      nodes = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -344,11 +363,11 @@ migrations <- list(
   ),
 
   reciprocity = list(
-    old = function(graph, ignore.loops, mode) {},
+    old = function(graph, ignore.loops = ignore_loops, mode) {},
     new = function(
       graph,
       ...,
-      ignore.loops = TRUE,
+      ignore_loops = TRUE,
       mode = c("default", "ratio")
     ) {},
     when = "3.0.0"
@@ -363,7 +382,7 @@ migrations <- list(
       weights,
       output,
       predecessors,
-      inbound.edges,
+      inbound.edges = inbound_edges,
       algorithm
     ) {},
     new = function(
@@ -375,7 +394,7 @@ migrations <- list(
       weights = NULL,
       output = c("vpath", "epath", "both"),
       predecessors = FALSE,
-      inbound.edges = FALSE,
+      inbound_edges = FALSE,
       algorithm = c("automatic", "unweighted", "dijkstra", "bellman-ford")
     ) {},
     when = "3.0.0"
@@ -385,20 +404,22 @@ migrations <- list(
     old = function(graph, v, mode) {},
     new = function(
       graph,
-      v,
+      vertex,
       ...,
-      mode = c("all", "out", "in")
+      mode = c("all", "out", "in"),
+      v = deprecated()
     ) {},
     when = "3.0.0"
   ),
 
   subgraph_from_edges = list(
-    old = function(graph, eids, delete.vertices) {},
+    old = function(graph, eids, delete.vertices = delete_vertices) {},
     new = function(
       graph,
-      eids,
+      edges,
       ...,
-      delete.vertices = TRUE
+      delete_vertices = TRUE,
+      eids = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -414,7 +435,7 @@ migrations <- list(
   ),
 
   transitivity = list(
-    old = function(graph, type, vids, weights, isolates) {},
+    old = function(graph, type, vids = vertices, weights, isolates) {},
     new = function(
       graph,
       type = c(
@@ -430,7 +451,7 @@ migrations <- list(
         "weighted"
       ),
       ...,
-      vids = NULL,
+      vertices = NULL,
       weights = NULL,
       isolates = c("NaN", "zero")
     ) {},
@@ -452,9 +473,10 @@ migrations <- list(
     old = function(graph, eids, loops) {},
     new = function(
       graph,
-      eids = NULL,
+      edges = NULL,
       ...,
-      loops = TRUE
+      loops = TRUE,
+      eids = deprecated()
     ) {},
     when = "3.0.0"
   )

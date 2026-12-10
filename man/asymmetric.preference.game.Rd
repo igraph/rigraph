@@ -13,17 +13,9 @@ asymmetric.preference.game(
 )
 }
 \arguments{
-\item{nodes}{The number of vertices in the graphs.}
+\item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{n} instead.}
 
 \item{types}{The number of different vertex types.}
-
-\item{type.dist.matrix}{The joint distribution of the in- and out-vertex
-types. The default \code{NULL} gives a uniform distribution.}
-
-\item{pref.matrix}{A square matrix giving the preferences of the vertex
-types. The matrix has \sQuote{types} rows and columns. When generating
-an undirected graph, it must be symmetric. The default \code{NULL} sets all
-preferences to one.}
 
 \item{loops}{Logical, whether self-loops are allowed in the graph.}
 }

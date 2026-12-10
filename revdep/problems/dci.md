@@ -62,7 +62,7 @@ Run `revdepcheck::revdep_details(, "dci")` for more info
        ! The `father` argument of `bfs()` was deprecated in igraph 2.2.0 and is now defunct.
        i Please use the `parent` argument instead.
        
-       [ FAIL 3 | WARN 0 | SKIP 1 | PASS 46 ]
+       [ FAIL 3 | WARN 10 | SKIP 1 | PASS 46 ]
        Error:
        ! Test failures.
        Execution halted

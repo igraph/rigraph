@@ -7,9 +7,9 @@
 cluster_infomap(
   graph,
   ...,
-  e.weights = NULL,
-  v.weights = NULL,
-  nb.trials = 10,
+  weights = NULL,
+  vertex_weights = NULL,
+  n_trials = 10,
   modularity = TRUE
 )
 }
@@ -18,20 +18,20 @@ cluster_infomap(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{e.weights}{Numeric vector of edge weights.
+\item{weights}{Numeric vector of edge weights.
 The length must match the number of edges in the graph.  By default (\code{NULL}) the
 \sQuote{\code{weight}} edge attribute is used as weights. If it is not
 present, then all edges are considered to have the same weight.
 Larger edge weights correspond to stronger connections.}
 
-\item{v.weights}{Numeric vector of vertex
+\item{vertex_weights}{Numeric vector of vertex
 weights. The length must match the number of vertices in the graph.  By
 default (\code{NULL}) the \sQuote{\code{weight}} vertex attribute is used as weights. If
 it is not present, then all vertices are considered to have the same weight.
 A larger vertex weight means a larger probability that the random surfer
 jumps to that vertex.}
 
-\item{nb.trials}{The number of attempts to partition the network (can be any
+\item{n_trials}{The number of attempts to partition the network (can be any
 integer value equal or larger than 1).}
 
 \item{modularity}{Logical, whether to calculate the modularity score
@@ -50,7 +50,7 @@ be taken into account.
 Please see the details of this method in the references given below.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_infomap}{\code{community_infomap()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_infomap}{\code{community_infomap()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

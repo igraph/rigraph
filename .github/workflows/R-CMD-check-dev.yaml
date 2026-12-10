@@ -150,7 +150,7 @@ jobs:
         with:
           cache-version: rcc-dev-${{ matrix.package }}-1
           needs: build, check
-          extra-packages: "any::rcmdcheck r-lib/remotes@f-618-universe"
+          extra-packages: "any::rcmdcheck any::jsonlite"
           token: ${{ secrets.GITHUB_TOKEN }}
 
       # Same runner and R version as the base job, so its binary fits.
@@ -161,12 +161,319 @@ jobs:
 
       - name: Install dev version of ${{ matrix.package }}
         env:
+          # For the remotes that pak installs from GitHub.
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # r-universe builds Linux binaries for ubuntu:latest, which now tracks
           # 26.04 "resolute" (it no longer publishes "noble"). This matches the
           # ubuntu-26.04 runner above.
-          remotes::install_runiverse("${{ matrix.package }}", linux_distro = "resolute")
+          distro <- "resolute"
+          package <- "${{ matrix.package }}"
+
+          search_results <- function(package) {
+            url <- paste0("https://r-universe.dev/api/search?q=package:", package)
+            jsonlite::fromJSON(url, simplifyVector = FALSE)$results
+          }
+
+          # The canonical universe of a package: among the search results for exactly
+          # this package, the one r-universe indexes as canonical (`_indexed`),
+          # else the first one that is not the CRAN mirror.
+          universe_for <- function(package, results = search_results(package)) {
+            matches <- Filter(function(x) identical(x$Package, package), results)
+            universes <- unique(vapply(matches, function(x) x$`_user`, character(1)))
+            if (length(universes) == 0) {
+              stop("Package '", package, "' not found on r-universe", call. = FALSE)
+            }
+            universe <- universes[[1]]
+            if (length(universes) > 1) {
+              indexed <- vapply(
+                universes,
+                function(u) {
+                  url <- paste0("https://", u, ".r-universe.dev/api/packages/", package)
+                  info <- tryCatch(jsonlite::fromJSON(url), error = function(e) NULL)
+                  isTRUE(info$`_indexed`)
+                },
+                logical(1)
+              )
+              if (any(indexed)) {
+                universe <- universes[indexed][[1]]
+              } else if (any(universes != "cran")) {
+                universe <- universes[universes != "cran"][[1]]
+              }
+            }
+            message(
+              "Universe for ", package, ": ", universe,
+              " (candidates: ", paste(universes, collapse = ", "), ")"
+            )
+            universe
+          }
+
+          # Packages already installed by install_from_universe(), and remotes
+          # already installed by install_from_remote(), to stop cycles through Remotes.
+          visited <- new.env()
+
+          # Reports a problem that does not stop the job, as an annotation
+          # and in the job summary.
+          report_warning <- function(text) {
+            cat("::warning::", text, "\n", sep = "")
+            summary <- Sys.getenv("GITHUB_STEP_SUMMARY")
+            if (summary != "") {
+              cat("- ", text, "\n", file = summary, append = TRUE, sep = "")
+            }
+          }
+
+          # The package that a universe builds from the GitHub repository org/repo,
+          # whose name can differ from the repository's, or NULL if it builds none.
+          universe_package <- function(universe, repo) {
+            url <- paste0("https://", universe, ".r-universe.dev/api/packages?fields=RemoteUrl")
+            packages <- tryCatch(jsonlite::fromJSON(url), error = function(e) {
+              message("Cannot list the packages of r-universe ", universe, ": ", conditionMessage(e))
+              NULL
+            })
+            remote_url <- tolower(paste0("https://github.com/", universe, "/", repo))
+            urls <- tolower(sub("([.]git)?/?$", "", packages$RemoteUrl))
+            name <- packages$Package[which(urls == remote_url)]
+            if (length(name) == 0) {
+              message("r-universe ", universe, " does not build ", universe, "/", repo)
+              return(NULL)
+            }
+            name[[1]]
+          }
+
+          # A remote that r-universe does not provide, such as an @ref, a #PR,
+          # a subdirectory, a non-GitHub source or a repository the org's universe
+          # does not build, comes from its source via pak, as remotes would do.
+          # A failure, such as a private repository or a deleted branch, is reported
+          # but does not stop the job: the check of the requirements below fails
+          # if the package was needed.
+          install_from_remote <- function(remote) {
+            if (exists(remote, envir = visited, inherits = FALSE)) {
+              return(invisible())
+            }
+            assign(remote, TRUE, envir = visited)
+            message("Installing remote ", remote, " from its source with pak")
+            tryCatch(
+              {
+                if (!requireNamespace("pak", quietly = TRUE)) {
+                  utils::install.packages("pak")
+                }
+                pak::pkg_install(remote, ask = FALSE)
+              },
+              error = function(e) {
+                report_warning(paste0(
+                  "Could not install remote ", remote, " with pak, continuing without it: ",
+                  gsub("\\s+", " ", conditionMessage(e))
+                ))
+              }
+            )
+          }
+
+          # Whether a version satisfies a requirement such as ">= 1.0",
+          # NA if either version cannot be parsed.
+          satisfies <- function(version, op, required) {
+            version <- numeric_version(version, strict = FALSE)
+            required <- numeric_version(required, strict = FALSE)
+            if (is.na(version) || is.na(required)) {
+              return(NA)
+            }
+            do.call(op, list(version, required))
+          }
+
+          # The requirements in Depends, Imports and LinkingTo of a DESCRIPTION
+          # that the installed packages do not meet, one row per requirement,
+          # with an empty op for a missing package required in any version.
+          unmet_requirements <- function(desc) {
+            fields <- intersect(c("Depends", "Imports", "LinkingTo"), colnames(desc))
+            deps <- trimws(unlist(strsplit(desc[1, fields], ",")))
+            deps <- deps[!is.na(deps) & deps != ""]
+            base_packages <- rownames(utils::installed.packages(priority = "base"))
+            pattern <- "^([[:alnum:].]+)\\s*(?:\\(\\s*([<>=]+)\\s*([^)[:space:]]+)\\s*\\))?$"
+            unmet <- data.frame(package = character(), op = character(), version = character())
+            for (dep in deps) {
+              parts <- regmatches(dep, regexec(pattern, dep, perl = TRUE))[[1]]
+              if (length(parts) == 0) {
+                stop("Cannot parse dependency '", dep, "'", call. = FALSE)
+              }
+              name <- parts[[2]]
+              if (name %in% c("R", base_packages)) {
+                next
+              }
+              installed <- suppressWarnings(utils::packageDescription(name, fields = "Version"))
+              ok <- !is.na(installed)
+              if (ok && parts[[3]] != "") {
+                ok <- satisfies(installed, parts[[3]], parts[[4]])
+                if (is.na(ok)) {
+                  message("Cannot compare ", name, " ", installed, " with ", dep, ", assuming it is fine")
+                  ok <- TRUE
+                } else if (!ok) {
+                  message(name, " ", installed, " does not satisfy ", dep)
+                }
+              }
+              if (!ok) {
+                unmet[nrow(unmet) + 1, ] <- parts[2:4]
+              }
+            }
+            unmet
+          }
+
+          installed_versions <- function() {
+            installed <- utils::installed.packages(noCache = TRUE)
+            versions <- stats::setNames(installed[, "Version"], installed[, "Package"])
+            versions[!duplicated(names(versions))]
+          }
+
+          # Installs or upgrades the packages whose requirements in a DESCRIPTION
+          # are unmet, and then those of the packages this installed or upgraded,
+          # for at most ten rounds and each package at most once, so that it ends.
+          # A package comes from the usual repositories if their version meets
+          # the requirements, else from the universe if its version does.
+          upgrade_dependencies <- function(desc, universe_repo, universe_available) {
+            repos_available <- utils::available.packages(repos = getOption("repos"))
+            meets <- function(db, name, unmet) {
+              if (!name %in% rownames(db)) {
+                return(FALSE)
+              }
+              all(mapply(
+                function(op, version) op == "" || isTRUE(satisfies(db[name, "Version"], op, version)),
+                unmet$op,
+                unmet$version
+              ))
+            }
+            descs <- list(desc)
+            tried <- character()
+            for (round in 1:10) {
+              if (length(descs) == 0) {
+                break
+              }
+              unmet <- do.call(rbind, lapply(descs, unmet_requirements))
+              unmet <- unmet[!unmet$package %in% tried, , drop = FALSE]
+              if (nrow(unmet) == 0) {
+                break
+              }
+              before <- installed_versions()
+              for (name in unique(unmet$package)) {
+                tried <- c(tried, name)
+                required <- unmet[unmet$package == name, , drop = FALSE]
+                if (meets(repos_available, name, required)) {
+                  repos <- getOption("repos")
+                } else if (meets(universe_available, name, required)) {
+                  repos <- c(universe = universe_repo, getOption("repos"))
+                } else {
+                  message("No repository has a version of ", name, " that meets the requirements")
+                  next
+                }
+                message("Installing ", name, " from ", paste(repos, collapse = ", "))
+                utils::install.packages(name, repos = repos)
+              }
+              after <- installed_versions()
+              changed <- names(after)[!names(after) %in% names(before) | after != before[names(after)]]
+              descs <- lapply(changed, function(name) {
+                read.dcf(system.file("DESCRIPTION", package = name))
+              })
+            }
+          }
+
+          # Install the development version of a package from a universe,
+          # as a binary for this runner where one is listed, else from source.
+          # Only the universe-wide repositories serve packages,
+          # a per-package URL such as https://<universe>.r-universe.dev/<package>/
+          # answers with 403.
+          install_from_universe <- function(package, universe) {
+            if (exists(package, envir = visited, inherits = FALSE)) {
+              return(invisible())
+            }
+            assign(package, TRUE, envir = visited)
+            r_version <- sub("^([0-9]+[.][0-9]+).*$", "\\1", getRversion())
+            base <- paste0("https://", universe, ".r-universe.dev")
+            candidates <- c(
+              binary = paste0(
+                base, "/bin/linux/", distro, "-", R.version$arch, "/", r_version
+              ),
+              source = base
+            )
+
+            repo <- NULL
+            for (candidate in candidates) {
+              available <- utils::available.packages(repos = candidate)
+              if (package %in% rownames(available)) {
+                repo <- candidate
+                break
+              }
+            }
+            if (is.null(repo)) {
+              stop(
+                "Package '", package, "' not found in the r-universe repositories ",
+                paste(candidates, collapse = " and "),
+                call. = FALSE
+              )
+            }
+            version <- available[package, "Version"]
+            message("Installing ", package, " ", version, " from ", repo)
+
+            destdir <- tempfile("universe")
+            dir.create(destdir)
+            on.exit(unlink(destdir, recursive = TRUE), add = TRUE)
+            file <- utils::download.packages(
+              package,
+              destdir = destdir,
+              available = available,
+              repos = repo
+            )[, 2]
+            if (length(file) != 1 || !file.exists(file)) {
+              stop("Failed to download ", package, " from ", repo, call. = FALSE)
+            }
+
+            # The repository index carries no Remotes field, the DESCRIPTION does.
+            utils::untar(file, file.path(package, "DESCRIPTION"), exdir = destdir)
+            desc <- read.dcf(file.path(destdir, package, "DESCRIPTION"))
+            if ("Remotes" %in% colnames(desc)) {
+              remotes <- trimws(strsplit(desc[, "Remotes"], ",")[[1]])
+              remotes <- remotes[remotes != ""]
+              # org/repo, optionally with a subdirectory, an @ref or a #PR.
+              pattern <- "^(?:github::)?([^/:@#]+)/([^/@#]+)(/[^@#]*)?([@#].*)?$"
+              for (remote in remotes) {
+                parts <- regmatches(remote, regexec(pattern, remote, perl = TRUE))[[1]]
+                name <- NULL
+                if (length(parts) > 0 && parts[[4]] == "" && parts[[5]] == "") {
+                  name <- universe_package(parts[[2]], parts[[3]])
+                }
+                if (is.null(name)) {
+                  install_from_remote(remote)
+                } else {
+                  install_from_universe(name, parts[[2]])
+                }
+              }
+            }
+
+            # Dependencies that are missing or older than the DESCRIPTION requires
+            # come from the usual repositories or the universe,
+            # the package itself from the file downloaded from the universe.
+            upgrade_dependencies(desc, repo, available)
+            still <- unmet_requirements(desc)
+            if (nrow(still) > 0) {
+              stop(
+                "Dependencies of ", package, " still missing or too old: ",
+                paste(unique(still$package), collapse = ", "),
+                call. = FALSE
+              )
+            }
+            utils::install.packages(file, repos = NULL)
+
+            installed <- utils::packageDescription(package, fields = "Version")
+            message(package, ": installed ", installed, ", universe ", version)
+            if (is.na(installed)) {
+              stop("Package ", package, " is not installed", call. = FALSE)
+            }
+            if (package_version(installed) != package_version(version)) {
+              stop(
+                "Installed ", package, " ", installed,
+                " differs from the universe's ", version,
+                call. = FALSE
+              )
+            }
+          }
+
+          install_from_universe(package, universe_for(package))
         shell: Rscript {0}
 
       - name: Session info
