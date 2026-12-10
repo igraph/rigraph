@@ -1,0 +1,206 @@
+---
+title: "Community Detection"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup, message = FALSE}
+library(igraph)
+```
+
+Many networks consist of groups of vertices that are densely connected among themselves and only loosely connected to the rest of the network.
+Such groups are called **communities** or clusters.
+Finding them helps to understand how a network is organized, for example to identify groups of friends in a social network or functional modules in a network of proteins.
+
+The network below was generated to have five communities of 20 vertices each.
+The colors show the true communities, and the goal of community detection is to recover them from the structure alone.
+
+```{r example_graph}
+set.seed(1234)
+g <- sample_islands(
+  islands.n = 5,
+  islands.size = 20,
+  islands.pin = 0.9,
+  n.inter = 5
+)
+g <- simplify(g)
+V(g)$color <- rep(c("red", "green", "blue", "yellow", "purple"), each = 20)
+plot(g, vertex.label = NA, vertex.size = 5)
+```
+
+## Algorithms
+
+igraph implements many community detection algorithms.
+All of them are available as functions whose names start with `cluster_`:
+
+| Function | Approach |
+|---|---|
+| `cluster_louvain()` | greedy modularity optimization on several levels |
+| `cluster_leiden()` | improved version of Louvain; optimizes modularity or the Constant Potts Model |
+| `cluster_fast_greedy()` | greedy, agglomerative modularity optimization |
+| `cluster_leading_eigen()` | modularity optimization via eigenvectors of the modularity matrix |
+| `cluster_spinglass()` | modularity optimization via simulated annealing |
+| `cluster_optimal()` | exact modularity maximization (only for small graphs) |
+| `cluster_walktrap()` | short random walks tend to stay within communities |
+| `cluster_infomap()` | minimizes the description length of a random walk |
+| `cluster_edge_betweenness()` | repeatedly removes the edge with the highest betweenness |
+| `cluster_label_prop()` | vertices adopt the most common label among their neighbors |
+| `cluster_fluid_communities()` | communities expand and compete like fluids |
+
+Most of these algorithms are based on **modularity**.
+Modularity compares the number of edges within communities to the number expected if edges were placed at random while keeping the degrees of all vertices.
+It is positive if there are more edges within communities than expected, and higher values indicate a stronger community structure.
+Modularity is widely used in sociology, biology and many other fields, but it has some pitfalls, which are discussed below.
+
+## The workflow
+
+All community detection functions return an object of class `communities`, and all such objects are used the same way, no matter which algorithm created them.
+We illustrate this with the karate club network.
+It records the friendships between 34 members of a university karate club that later split into two groups.
+
+```{r karate}
+karate <- make_graph("Zachary")
+set.seed(42)
+clu <- cluster_louvain(karate)
+clu
+```
+
+`membership()` returns the community of each vertex, `communities()` the vertices of each community, and `sizes()` the number of vertices per community:
+
+```{r cluster_ex}
+membership(clu)
+communities(clu)
+sizes(clu)
+```
+
+`modularity()` returns the modularity of the result, and `crossing()` tells, for each edge, whether it runs between two communities:
+
+```{r modularity}
+modularity(clu)
+which(crossing(clu, karate))
+```
+
+Plotting a `communities` object together with its graph colors the vertices by community and highlights the groups:
+
+```{r plot_communities}
+set.seed(42)
+plot(clu, karate)
+```
+
+## Comparing algorithms
+
+Different algorithms can give different results on the same graph.
+One way to compare them is by the modularity of their results:
+
+```{r karate_cluster}
+set.seed(42)
+results <- list(
+  infomap = cluster_infomap(karate),
+  leading_eigen = cluster_leading_eigen(karate),
+  louvain = cluster_louvain(karate),
+  spinglass = cluster_spinglass(karate),
+  walktrap = cluster_walktrap(karate)
+)
+sapply(results, modularity)
+sapply(results, length)
+```
+
+The algorithms based on modularity optimization usually reach the highest scores, since this is the quantity they maximize.
+Several algorithms, including Louvain, Leiden, spinglass and infomap, involve randomness, so their results can change between runs.
+Use `set.seed()` to make your results reproducible, and consider running an algorithm several times to see how stable its result is.
+
+`compare()` measures how similar two clusterings are, for example with the normalized mutual information (`"nmi"`), which is 1 for identical clusterings:
+
+```{r compare}
+compare(results$louvain, results$walktrap, method = "nmi")
+```
+
+## The resolution limit
+
+Modularity maximization is one of the most popular approaches to community detection, but it has a known weakness: the **resolution limit**.
+In large graphs, modularity can be higher if small communities are merged, even if those communities are clearly separated.
+The classic example is a ring of cliques: small complete graphs connected in a circle by single edges.
+
+```{r prepare_K50, echo = FALSE}
+n1 <- 5
+n2 <- 50
+A <- matrix(1, n1, n1)
+lst <- vector("list", n2)
+lst <- lapply(lst, function(x) A)
+AA <- Matrix::bdiag(lst)
+for (i in 1:(n2 - 1)) {
+  AA[i * n1, i * n1 + 1] <- AA[i * n1 + 1, i * n1] <- 1
+}
+AA[1, n1 * n2] <- AA[n1 * n2, 1] <- 1
+K50 <- graph_from_adjacency_matrix(AA, mode = "undirected", diag = FALSE)
+```
+
+The graph below consists of 50 cliques of size 5.
+
+```{r plot_K50, echo = FALSE}
+plot(K50, vertex.label = NA, vertex.size = 2, edge.color = "grey66")
+```
+
+Any reasonable method should find one community per clique.
+The Louvain algorithm, however, merges neighboring cliques:
+
+```{r clu_louvain_K50}
+set.seed(42)
+clu_louvain <- cluster_louvain(K50)
+length(clu_louvain)
+table(sizes(clu_louvain))
+```
+
+Instead of 50 communities of size 5, it finds fewer, larger communities.
+
+The Leiden algorithm avoids this problem when it uses the **Constant Potts Model** (CPM) instead of modularity, which is its default.
+CPM does not compare the graph to a random baseline.
+Instead, the `resolution` parameter acts as a density threshold: a group is worth keeping together if its internal edge density is above the resolution.
+
+```{r clu_leiden_K50}
+set.seed(42)
+clu_leiden <- cluster_leiden(
+  K50,
+  objective_function = "CPM",
+  resolution = 0.5
+)
+length(clu_leiden)
+table(sizes(clu_leiden))
+```
+
+With a resolution of 0.5, Leiden finds exactly the 50 cliques.
+
+### Choosing the resolution
+
+A higher resolution leads to smaller, denser communities, and a lower resolution to larger, sparser ones.
+There is no single correct value; it depends on the graph and on what kind of groups you are looking for.
+Since the resolution of CPM is a density threshold, the density of the whole graph is a natural reference point: communities should be denser than the graph as a whole.
+
+```{r resolution}
+edge_density(K50)
+```
+
+A practical approach is to try a range of values and look at how the number and size of the communities change:
+
+```{r resolution_range}
+set.seed(42)
+resolutions <- c(0.01, 0.05, 0.1, 0.5, 0.9)
+sapply(resolutions, function(r) {
+  length(cluster_leiden(K50, objective_function = "CPM", resolution = r))
+})
+```
+
+Ranges of resolutions in which the result stays stable point to meaningful community structure.
+
+Leiden can also optimize modularity (`objective_function = "modularity"`).
+In that case, the `resolution` parameter scales the random baseline of modularity, and a value of 1 gives standard modularity.
+
+## Beyond communities
+
+Community detection assigns each vertex to exactly one group.
+If you are looking for groups that can overlap, or for groups that satisfy a precise definition of cohesion, such as cliques or k-cores, see [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).

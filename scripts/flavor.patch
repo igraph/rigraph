@@ -146,6 +146,58 @@ index 0040927..27053de 100644
  
 -test_check("igraph")
 +test_check("igraph.1.3")
+diff --git a/vignettes/articles/bipartite.Rmd b/vignettes/articles/bipartite.Rmd
+index 6e0b475d13..eaa33a85cf 100644
+--- a/vignettes/articles/bipartite.Rmd
++++ b/vignettes/articles/bipartite.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ A **bipartite** (or two-mode) network has two kinds of vertices, and edges only connect vertices of different kinds.
+diff --git a/vignettes/articles/centrality.Rmd b/vignettes/articles/centrality.Rmd
+index f069b89113..611bce866f 100644
+--- a/vignettes/articles/centrality.Rmd
++++ b/vignettes/articles/centrality.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ Centrality measures assign a score to each vertex that reflects how important it is in the network.
+diff --git a/vignettes/articles/cohesive_subgroups.Rmd b/vignettes/articles/cohesive_subgroups.Rmd
+index 0345d36724..f19e80d6d7 100644
+--- a/vignettes/articles/cohesive_subgroups.Rmd
++++ b/vignettes/articles/cohesive_subgroups.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ A **cohesive subgroup** is a set of vertices that are more tightly connected to each other than to the rest of the network.
+diff --git a/vignettes/articles/community_detection.Rmd b/vignettes/articles/community_detection.Rmd
+index 270572392a..4d3db8d7a3 100644
+--- a/vignettes/articles/community_detection.Rmd
++++ b/vignettes/articles/community_detection.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ Many networks consist of groups of vertices that are densely connected among themselves and only loosely connected to the rest of the network.
 diff --git a/vignettes/articles/deprecated-dot-case.Rmd b/vignettes/articles/deprecated-dot-case.Rmd
 index 27ae5b23c2..91abe8ff2c 100644
 --- a/vignettes/articles/deprecated-dot-case.Rmd
@@ -159,6 +211,58 @@ index 27ae5b23c2..91abe8ff2c 100644
    show_col_types = FALSE
  )
  
+diff --git a/vignettes/articles/descriptives.Rmd b/vignettes/articles/descriptives.Rmd
+index a6d7876d3c..55ad3f3581 100644
+--- a/vignettes/articles/descriptives.Rmd
++++ b/vignettes/articles/descriptives.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ Before analyzing a network in depth, it helps to describe it with a few summary statistics: how many vertices and edges it has, how dense it is, how far apart its vertices are, and how clustered it is.
+diff --git a/vignettes/articles/graph_generators.Rmd b/vignettes/articles/graph_generators.Rmd
+index 7351a5295f..900cf08e03 100644
+--- a/vignettes/articles/graph_generators.Rmd
++++ b/vignettes/articles/graph_generators.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ igraph can generate many kinds of graphs.
+diff --git a/vignettes/articles/import_export.Rmd b/vignettes/articles/import_export.Rmd
+index fc33150c29..0dd2f6bb56 100644
+--- a/vignettes/articles/import_export.Rmd
++++ b/vignettes/articles/import_export.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ Network data rarely starts out as an igraph object.
+diff --git a/vignettes/articles/paths.Rmd b/vignettes/articles/paths.Rmd
+index 776b8221fb..4f17ffe091 100644
+--- a/vignettes/articles/paths.Rmd
++++ b/vignettes/articles/paths.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ Many questions about networks are questions about paths.
 diff --git a/vignettes/articles/plotting.Rmd b/vignettes/articles/plotting.Rmd
 index e30f329994..2ddd683f24 100644
 --- a/vignettes/articles/plotting.Rmd
@@ -172,8 +276,21 @@ index e30f329994..2ddd683f24 100644
  ```
  
  `igraph` ships a native, dependency-light plotting engine built on base R
+diff --git a/vignettes/articles/vertices_edges.Rmd b/vignettes/articles/vertices_edges.Rmd
+index d2492d2844..8bebb95eb4 100644
+--- a/vignettes/articles/vertices_edges.Rmd
++++ b/vignettes/articles/vertices_edges.Rmd
+@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
+ ```
+ 
+ ```{r setup, message = FALSE}
+-library(igraph)
++library(igraph.1.3)
+ ```
+ 
+ A graph, or network, consists of *vertices* and *edges*.
 diff --git a/vignettes/igraph.Rmd b/vignettes/igraph.Rmd
-index 6682bc6..5566878 100644
+index d98d0e838c..489ed327d5 100644
 --- a/vignettes/igraph.Rmd
 +++ b/vignettes/igraph.Rmd
 @@ -33,7 +33,7 @@ knitr::opts_chunk$set(fig.width = 6, fig.height = 6)
@@ -186,7 +303,7 @@ index 6682bc6..5566878 100644
  
  Now you have all `igraph` functions available.
 diff --git a/vignettes/igraph_ES.rmd b/vignettes/igraph_ES.rmd
-index c102c20..b8ebb2b 100644
+index c102c20445..b8ebb2bc06 100644
 --- a/vignettes/igraph_ES.rmd
 +++ b/vignettes/igraph_ES.rmd
 @@ -37,7 +37,7 @@ knitr::opts_chunk$set(fig.width=6, fig.height=6)

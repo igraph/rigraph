@@ -1,0 +1,189 @@
+---
+title: "Generators for Graphs"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup, message = FALSE}
+library(igraph)
+```
+
+igraph can generate many kinds of graphs.
+Graphs with a fixed structure, such as rings and lattices, are useful for testing methods and building examples.
+Random graphs from network models are used to study how networks form and as baselines to compare real networks against.
+This vignette introduces the most commonly used generators.
+
+Functions that create graphs with a fixed structure start with `make_`, and functions that sample random graphs start with `sample_`.
+
+## Deterministic graphs
+
+The following functions create graphs that are fully determined by their parameters.
+In all of them, `n` is the number of vertices.
+
+- `make_empty_graph()`: a graph without edges.
+- `make_full_graph()`: a **complete graph**, in which every pair of vertices is connected.
+- `make_star()`: a **star**, in which one central vertex is connected to all others.
+- `make_ring()`: a **ring** (or cycle); with `circular = FALSE`, a **path**.
+- `make_lattice()`: a **lattice** (or grid) with the dimensions given in `dimvector`.
+- `make_tree()`: a **tree** in which every vertex has `children` children.
+
+All of them create undirected graphs by default.
+Use `directed = TRUE`, or `mode` for stars and trees, to create directed versions.
+
+```{r deterministic, fig.width = 7, fig.height = 5}
+graphs <- list(
+  "Empty" = make_empty_graph(n = 10, directed = FALSE),
+  "Complete" = make_full_graph(n = 10),
+  "Star" = make_star(n = 10, mode = "undirected"),
+  "Path" = make_ring(n = 10, circular = FALSE),
+  "Ring" = make_ring(n = 10),
+  "Lattice" = make_lattice(dimvector = c(3, 3)),
+  "Tree" = make_tree(n = 10, children = 2, mode = "undirected")
+)
+# Draw the path as a straight line
+graphs$Path$layout <- cbind(1:10, 0)
+
+par(mfrow = c(2, 4), mar = c(0, 0, 2, 0))
+for (name in names(graphs)) {
+  plot(graphs[[name]], vertex.label = NA, vertex.size = 15, main = name)
+}
+```
+
+`make_graph()` also knows many well-known graphs by name, such as `make_graph("Petersen")` or the karate club network `make_graph("Zachary")`.
+See `?make_graph` for the full list.
+
+## Random graphs
+
+Each call to a `sample_` function returns a different graph.
+Use `set.seed()` to make your results reproducible.
+
+```{r seed}
+set.seed(42)
+```
+
+### Erdős–Rényi graphs
+
+The simplest random graph model connects every pair of vertices independently with the same probability `p`.
+`sample_gnp()` implements this G(n, p) model.
+`sample_gnm()` implements the closely related G(n, m) model, which picks exactly `m` edges uniformly at random.
+
+```{r sample_gnp}
+g_gnp <- sample_gnp(n = 100, p = 0.05)
+g_gnm <- sample_gnm(n = 100, m = 250)
+c(gnp = ecount(g_gnp), gnm = ecount(g_gnm))
+```
+
+In both models, vertices have similar degrees and there is little clustering.
+Real networks usually look different, which makes these models a useful baseline: a property that a real network shares with an Erdős–Rényi graph of the same size and density is probably not very remarkable.
+
+### Preferential attachment
+
+In the Barabási–Albert model, vertices are added one at a time, and each new vertex connects to `m` existing vertices.
+The probability of connecting to a vertex grows with its degree, so well-connected vertices attract even more edges, a principle known as **preferential attachment**.
+`sample_pa()` implements this model.
+The `power` parameter controls how strongly the degree influences the attachment probability; `power = 1` corresponds to the classic, linear model.
+
+```{r sample_pa}
+g_pa <- sample_pa(n = 100, power = 1, m = 2, directed = FALSE)
+summary(degree(g_pa))
+```
+
+The result is a graph with a few vertices of very high degree, the hubs, and many vertices of low degree.
+
+### Small-world graphs
+
+The Watts–Strogatz model starts from a regular lattice, in which every vertex is connected to its `nei` nearest neighbors, and then rewires each edge with probability `p`.
+For small values of `p`, the graph keeps the high clustering of the lattice, but the few random shortcuts drastically reduce the distances between vertices.
+Graphs that combine high clustering with short distances are called **small-world** networks.
+
+`sample_smallworld()` implements this model.
+`dim` is the dimension of the lattice and `size` the number of vertices along each dimension.
+
+```{r sample_smallworld}
+lattice <- sample_smallworld(dim = 1, size = 100, nei = 2, p = 0)
+small_world <- sample_smallworld(dim = 1, size = 100, nei = 2, p = 0.05)
+data.frame(
+  graph = c("lattice", "small world"),
+  transitivity = c(transitivity(lattice), transitivity(small_world)),
+  mean_distance = c(mean_distance(lattice), mean_distance(small_world))
+)
+```
+
+Rewiring 5% of the edges keeps most of the clustering but cuts the mean distance by more than half.
+
+### Graphs with a given degree sequence
+
+The **configuration model** generates random graphs in which every vertex has a prescribed degree.
+`sample_degseq()` implements it and several variants.
+`method = "vl"` generates simple, connected graphs; `method = "configuration"` allows multi-edges and loops.
+
+```{r sample_degseq}
+karate <- make_graph("Zachary")
+g_degseq <- sample_degseq(degree(karate), method = "vl")
+all(degree(g_degseq) == degree(karate))
+```
+
+Such graphs are a stronger baseline than Erdős–Rényi graphs, because they keep the degree of every vertex.
+If a real network differs from random graphs with the same degree sequence, the difference cannot be explained by the degrees alone.
+
+A related approach is to shuffle the edges of an existing graph while keeping all degrees.
+`rewire()` with `keeping_degseq()` does this:
+
+```{r rewire}
+g_rewired <- rewire(karate, with = keeping_degseq(niter = 1000))
+c(original = transitivity(karate), rewired = transitivity(g_rewired))
+```
+
+### Graphs with communities
+
+The **stochastic block model** divides the vertices into groups and connects two vertices with a probability that depends on their groups.
+With higher probabilities within groups than between them, it generates graphs with community structure, which is useful for testing community detection methods.
+
+```{r sample_sbm}
+pref <- matrix(
+  c(
+    0.3, 0.02, 0.02,
+    0.02, 0.3, 0.02,
+    0.02, 0.02, 0.3
+  ),
+  nrow = 3
+)
+g_sbm <- sample_sbm(n = 60, pref.matrix = pref, block.sizes = c(20, 20, 20))
+V(g_sbm)$color <- rep(c("tomato", "gold", "steelblue"), each = 20)
+plot(g_sbm, vertex.label = NA, vertex.size = 6)
+```
+
+`sample_islands()` is a simpler alternative with equally sized groups.
+
+## Comparing the models
+
+The models produce graphs with very different properties, even with the same number of vertices and edges.
+The table below compares three of them:
+
+```{r compare_models}
+set.seed(1)
+n <- 1000
+models <- list(
+  "G(n, p)" = sample_gnp(n = n, p = 4 / n),
+  "Preferential attachment" = sample_pa(n = n, m = 2, directed = FALSE),
+  "Small world" = sample_smallworld(dim = 1, size = n, nei = 2, p = 0.05)
+)
+data.frame(
+  edges = sapply(models, ecount),
+  max_degree = sapply(models, function(g) max(degree(g))),
+  transitivity = round(sapply(models, transitivity), 3),
+  mean_distance = round(sapply(models, mean_distance), 2)
+)
+```
+
+The preferential attachment graph has hubs with very high degrees, and the small-world graph is far more clustered than the other two.
+Its mean distance is somewhat longer, but still very short compared to the lattice it started from, in which the mean distance between 1000 vertices is about 125.
+Degree distributions and clustering are described further in [Descriptive Statistics for Graphs](descriptives.html).
+
+Many more generators are available, for example for geometric graphs (`sample_grg()`), graphs with given vertex fitness (`sample_fitness()`), forest-fire growth (`sample_forestfire()`), and bipartite graphs (`sample_bipartite_gnp()`).
+See the reference documentation for the full list.
