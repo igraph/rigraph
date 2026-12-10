@@ -1,11 +1,10 @@
-# Apply igraph's flir migration rules (inst/flir/rules) to the reverse
-# dependencies on GitHub, and check what the rewrite does:
+# Run the dev igraph's migrate_igraph_calls() on the reverse dependencies on
+# GitHub, and check what the rewrite does:
 # plan + build (parallel) -> rewrite (matrix) -> collect -> check (matrix) -> report.
 #
-# The rewrite needs no package installed, only flir: each shard clones its
-# packages and applies every rule to their R/ and tests/ files. Each package
-# the rules changed is then checked twice against the dev igraph, before and
-# after the rewrite, so that a problem only the rewrite has points at a rule.
+# Each shard installs the dev igraph, clones its packages and rewrites their R/
+# and tests/ files, as their maintainers would. Each package the rules changed
+# is then checked twice against the dev igraph, before and after the rewrite, so that a problem only the rewrite has points at a rule.
 # The scripts, and what each report holds, are in tools/flir-revdep/.
 # See https://github.com/igraph/rigraph/issues/2933.
 
@@ -92,7 +91,7 @@ jobs:
           path: pkg
 
   rewrite:
-    needs: plan
+    needs: [plan, build]
     runs-on: ubuntu-26.04
     # Measured locally: 2 to 5 minutes per package, about 25 per shard.
     timeout-minutes: 180
@@ -107,14 +106,24 @@ jobs:
         with:
           use-public-rspm: true
 
+      # The CRAN igraph brings the dev one's dependencies.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: any::flir, any::withr
+          packages: any::igraph, any::flir, any::whisker
 
       - uses: actions/download-artifact@v7
         with:
           name: flir-revdep-plan
           path: flir-revdep
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: flir-revdep-igraph
+          path: pkg
+
+      - name: Install the dev igraph over the CRAN one
+        run: R CMD INSTALL pkg/igraph_*_R_*.tar.gz
+        shell: bash
 
       - name: Apply the rules
         env:

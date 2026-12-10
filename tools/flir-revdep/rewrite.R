@@ -1,8 +1,9 @@
 #!/usr/bin/env Rscript
 #
-# Clone each package of one shard from GitHub, apply every igraph flir rule
-# in inst/flir/rules to its R/ and tests/ files, and record what changed.
-# Run from the igraph checkout, by .github/workflows/flir-revdep.yaml.
+# Clone each package of one shard from GitHub, run the installed igraph's
+# migrate_igraph_calls() on its R/ and tests/ files, as its users would, and
+# record what changed. Run from the igraph checkout, by
+# .github/workflows/flir-revdep.yaml.
 #
 # Environment variables:
 #   SHARD    - the shard to process
@@ -18,44 +19,27 @@ shard <- as.integer(Sys.getenv("SHARD"))
 in_dir <- Sys.getenv("IN_DIR", "flir-revdep")
 out_dir <- Sys.getenv("OUT_DIR", "flir-revdep-shard")
 
-rules <- normalizePath(list.files(
-  file.path("inst", "flir", "rules"),
-  full.names = TRUE
-))
 packages <- read.csv(file.path(in_dir, "packages.csv"))
 packages <- packages[packages$shard == shard, ]
 clone_root <- tempfile("clones-")
 dir.create(file.path(out_dir, "diffs"), recursive = TRUE)
 Sys.setenv(GIT_TERMINAL_PROMPT = "0")
 
-# On GitHub Actions, flir::lint() logs its matches as annotations instead of
-# returning them, so it runs as if elsewhere.
-lint <- function(files) {
-  withr::with_envvar(
-    c(GITHUB_ACTIONS = NA),
-    as.data.frame(flir::lint(
-      files,
-      linters = rules,
-      open = FALSE,
-      verbose = FALSE,
-      use_cache = FALSE
-    ))
-  )
+lint <- function(path, dirs = c("R", "tests")) {
+  suppressMessages(igraph::migrate_igraph_calls(path, dirs, fix = FALSE))
 }
 
 # A setup in which the rules match nothing would report every package as
 # unchanged: the demo calls must match.
-if (!nrow(lint(file.path("tools", "flir-demo", "calls.R")))) {
-  stop("The rules match nothing in tools/flir-demo/calls.R.", call. = FALSE)
+if (!nrow(lint(file.path("tools", "flir-demo"), "."))) {
+  stop("The rules match nothing in tools/flir-demo/.", call. = FALSE)
 }
 
 git <- function(dir, ...) {
   system2("git", c("-C", shQuote(dir), ...), stdout = TRUE, stderr = TRUE)
 }
 
-# The directory holding the package's DESCRIPTION: the repository root, or a
-# subdirectory of it in a repository holding several packages.
-# The shallowest DESCRIPTION naming `package`: some repositories keep it deeper,
+# The directory holding the package's DESCRIPTION: the shallowest DESCRIPTION naming `package`: some repositories keep it deeper,
 # like nimble in packages/nimble/. Hidden folders are not searched.
 find_package_dir <- function(repo_dir, package) {
   descriptions <- list.files(
@@ -83,6 +67,7 @@ process <- function(package, repo) {
     status = NA,
     n_matches = 0L,
     n_renamed = 0L,
+    requires = NA,
     n_files = 0L,
     parses = NA,
     seconds = NA
@@ -110,18 +95,7 @@ process <- function(package, repo) {
     "",
     substring(normalizePath(package_dir), nchar(normalizePath(repo_dir)) + 1)
   )
-  # flir only reads `.R`, so `.r` files are listed explicitly.
-  files <- list.files(
-    file.path(package_dir, c("R", "tests")),
-    "[.][Rr]$",
-    recursive = TRUE,
-    full.names = TRUE
-  )
-  if (!length(files)) {
-    row$status <- "no R files"
-    return(list(row = row))
-  }
-  matches <- tryCatch(lint(files), error = function(e) conditionMessage(e))
+  matches <- tryCatch(lint(package_dir), error = function(e) conditionMessage(e))
   if (is.character(matches)) {
     row$status <- paste("lint failed:", matches)
     return(list(row = row))
@@ -131,17 +105,20 @@ process <- function(package, repo) {
   if (!nrow(matches)) {
     return(list(row = row))
   }
-  # A rule's id ends with the old name and its message holds the new one.
-  new_name <- sub(".*requires `([^`]+)`.*", "\\1", matches$message)
-  matches$renamed <- !endsWith(matches$id, paste0("-", new_name))
   matches$file <- substring(normalizePath(matches$file), nchar(normalizePath(repo_dir)) + 2)
   row$n_matches <- nrow(matches)
   row$n_renamed <- sum(matches$renamed)
 
-  # Within the clone, so that flir's git checks look at the clone.
-  withr::with_dir(repo_dir, {
-    flir::fix(files, linters = rules, force = TRUE, verbose = FALSE)
-  })
+  # A fresh clone has nothing to lose, and flir only finds Git at the root of
+  # the package, not of a repository holding it in a subdirectory.
+  suppressMessages(igraph::migrate_igraph_calls(package_dir, force = TRUE))
+  # The dev igraph the checks run with is older than the version a rename
+  # requires: record the requirement and undo it.
+  description <- file.path(package_dir, "DESCRIPTION")
+  if (length(git(repo_dir, "diff", "--name-only", "--", description))) {
+    row$requires <- max(matches$when[matches$renamed])
+    git(repo_dir, "checkout", "--", description)
+  }
   changed <- git(repo_dir, "diff", "--name-only")
   row$n_files <- length(changed)
   row$parses <- all(vapply(
