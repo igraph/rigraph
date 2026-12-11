@@ -12,7 +12,6 @@
 ^autom4te.cache$
 ^.travis.yml$
 ^CONTRIBUTING.md$
-^README.md$
 ^R/.*\.R\.in$
 ^src/.*\.o$
 ^src/.*\.so$
