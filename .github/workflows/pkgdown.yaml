@@ -1,12 +1,18 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Also included in R-CMD-check.yaml, this workflow only listens to pushes to branches
-# that start with "docs*" and does not need to act on pushes to the main branch.
+# that start with "docs*" or name a release, and does not need to act on pushes to the main branch.
 on:
   push:
     branches:
       - "docs*"
       # The main branch is excluded here, it is handled by the R-CMD-check workflow.
       # This workflow is only for handling pushes to designated branches.
+      # Release branches, so that the deployed site has everything README links to at submission time;
+      # needs `development: mode: auto` in _pkgdown.yml, so that main's dev/ deploys keep the release site at the root
+      - "release-[0-9]+.[0-9]+.[0-9]+"
+      - "claude/release-[0-9]+.[0-9]+.[0-9]+"
+      # Not four-component release branches: pkgdown's mode auto builds any four-component version into dev/
+      # Not release lines such as v2.0-cyanoptera: with a development version there, each push would overwrite main's dev/ site
   workflow_dispatch:
 
 name: pkgdown
@@ -23,6 +29,14 @@ jobs:
     timeout-minutes: 120 # longest run seen: 137 min, in duckdb-r
 
     name: "pkgdown"
+
+    # pkgdown::deploy_to_branch() force-pushes gh-pages, so two deploys running at once lose one.
+    # Every deploy of the repository queues in one group, never cancelled; builds without a deploy get a group of their own.
+    # GitHub keeps at most one pending job per group, and a newer pending job replaces an older one,
+    # so of three deploys started in quick succession the middle one is dropped: push again or re-run it.
+    concurrency:
+      group: ${{ github.event_name == 'push' && format('pkgdown-deploy-{0}', github.repository) || format('pkgdown-build-{0}', github.run_id) }}
+      cancel-in-progress: false
 
     permissions:
       # Required by pkgdown::deploy_to_branch(), which pushes to gh-pages

@@ -16,6 +16,11 @@ on:
       - main
       # Release branches such as v2.0-cyanoptera, not their suffixed siblings such as v2.0-cyanoptera-dev
       - "v[0-9]+.[0-9]+-[a-z]+"
+      # Release branches named for their version, such as release-2.0.1, also under claude/ for sessions that may push only there
+      - "release-[0-9]+.[0-9]+.[0-9]+"
+      - "release-[0-9]+.[0-9]+.[0-9]+.[0-9]+"
+      - "claude/release-[0-9]+.[0-9]+.[0-9]+"
+      - "claude/release-[0-9]+.[0-9]+.[0-9]+.[0-9]+"
       - master
   # Dispatchable on any branch, so that a release branch is checked, and its
   # source tarball uploaded, before the CRAN submission takes it.
@@ -148,7 +153,7 @@ jobs:
     timeout-minutes: 120 # longest run seen: 28 min
     # Skip a fork's pull requests against its release branches, and so every job that needs this one: nobody needs them checked there
     # Skip documentation-only pull requests too, see rcc-changes
-    if: ${{ !(github.event_name == 'pull_request' && github.event.repository.fork && startsWith(github.base_ref, 'v')) && needs.rcc-changes.outputs.docs-only != 'true' }}
+    if: ${{ !(github.event_name == 'pull_request' && github.event.repository.fork && (startsWith(github.base_ref, 'v') || startsWith(github.base_ref, 'release-') || startsWith(github.base_ref, 'claude/release-'))) && needs.rcc-changes.outputs.docs-only != 'true' }}
 
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
