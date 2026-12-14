@@ -151,7 +151,7 @@ observed <- motifs(karate, size = 4)
 
 set.seed(1)
 random <- replicate(100, {
-  r <- sample_degseq(degree(karate), method = "vl")
+  r <- sample_degseq(degree(karate), algorithm = "vl")
   motifs(r, size = 4)
 })
 

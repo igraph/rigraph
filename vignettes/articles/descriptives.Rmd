@@ -60,7 +60,7 @@ Its length is the **distance** between the two vertices.
 
 ```{r shortest_path}
 shortest_paths(karate, from = 1, to = 34)$vpath
-distances(karate, v = 1, to = 34)
+distances(karate, vertices = 1, to = 34)
 ```
 
 ```{r karate_shortest_path, echo = FALSE}
@@ -81,7 +81,7 @@ On average, two members of the karate club are fewer than three steps apart.
 This is typical for social networks and is often called the **small-world** property.
 
 These statistics are only well defined if every vertex can be reached from every other vertex, that is, if the graph is **connected**.
-`components()` splits a graph into its connected parts:
+`is_connected()` checks this, and `count_components()` counts the connected parts; `components()` returns them:
 
 ```{r connected}
 is_connected(karate)

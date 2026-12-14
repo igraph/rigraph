@@ -120,11 +120,11 @@ Rewiring 5% of the edges keeps most of the clustering but cuts the mean distance
 
 The **configuration model** generates random graphs in which every vertex has a prescribed degree.
 `sample_degseq()` implements it and several variants.
-`method = "vl"` generates simple, connected graphs; `method = "configuration"` allows multi-edges and loops.
+`algorithm = "vl"` generates simple, connected graphs; `algorithm = "configuration"` allows multi-edges and loops.
 
 ```{r sample_degseq}
 karate <- make_graph("Zachary")
-g_degseq <- sample_degseq(degree(karate), method = "vl")
+g_degseq <- sample_degseq(degree(karate), algorithm = "vl")
 all(degree(g_degseq) == degree(karate))
 ```
 
@@ -135,7 +135,7 @@ A related approach is to shuffle the edges of an existing graph while keeping al
 `rewire()` with `keeping_degseq()` does this:
 
 ```{r rewire}
-g_rewired <- rewire(karate, with = keeping_degseq(niter = 1000))
+g_rewired <- rewire(karate, with = keeping_degseq(n_iter = 1000))
 c(original = transitivity(karate), rewired = transitivity(g_rewired))
 ```
 
@@ -153,7 +153,7 @@ pref <- matrix(
   ),
   nrow = 3
 )
-g_sbm <- sample_sbm(n = 60, pref.matrix = pref, block.sizes = c(20, 20, 20))
+g_sbm <- sample_sbm(n = 60, pref_matrix = pref, block_sizes = c(20, 20, 20))
 V(g_sbm)$color <- rep(c("tomato", "gold", "steelblue"), each = 20)
 plot(g_sbm, vertex.label = NA, vertex.size = 6)
 ```

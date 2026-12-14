@@ -86,11 +86,11 @@ You can choose one explicitly with the `algorithm` argument of `distances()`.
 ## Distances
 
 The length of a shortest path is the **distance** between its endpoints.
-`distances()` computes the distances between all pairs of vertices, or between the subsets given in `v` and `to`:
+`distances()` computes the distances between all pairs of vertices, or between the subsets given in `vertices` and `to`:
 
 ```{r distances}
 distances(roads)
-distances(roads, v = "A", to = c("G", "H"))
+distances(roads, vertices = "A", to = c("G", "H"))
 ```
 
 In a directed graph, the distance from `u` to `v` is usually different from the distance from `v` to `u`.
@@ -120,7 +120,7 @@ mean_distance(roads)
 ```
 
 `distance_table()` counts how many pairs of vertices are at each (unweighted) distance.
-For the karate club network, most members are only two steps apart:
+For the karate club network, the most common distance between two members is two steps:
 
 ```{r distance_table}
 karate <- make_graph("Zachary")
@@ -168,8 +168,8 @@ subcomponent(d, "B", mode = "in")
 `ego()` and `make_ego_graph()` return the vertices, or the subgraph, within a given number of steps (`order`) of a vertex:
 
 ```{r ego}
-ego(roads, order = 1, nodes = "E")
-make_ego_graph(roads, order = 2, nodes = "A")[[1]]
+ego(roads, order = 1, vertices = "E")
+make_ego_graph(roads, order = 2, vertices = "A")[[1]]
 ```
 
 A graph is **connected** if every vertex can be reached from every other vertex.
@@ -205,7 +205,7 @@ By the max-flow min-cut theorem, the total capacity of the smallest cut equals t
 `min_cut()` returns the cut itself and the two sides of the partition:
 
 ```{r min_cut}
-cut <- min_cut(roads, source = "A", target = "H", value.only = FALSE)
+cut <- min_cut(roads, source = "A", target = "H", value_only = FALSE)
 cut$value
 cut$cut
 cut$partition1

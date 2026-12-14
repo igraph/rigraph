@@ -323,7 +323,7 @@ teams <- contract(
 )
 teams <- simplify(
   teams,
-  remove.loops = TRUE,
+  remove_loops = TRUE,
   edge_attr_combine = list(weight = "sum")
 )
 V(teams)$team

@@ -23,10 +23,10 @@ The colors show the true communities, and the goal of community detection is to 
 ```{r example_graph}
 set.seed(1234)
 g <- sample_islands(
-  islands.n = 5,
-  islands.size = 20,
-  islands.pin = 0.9,
-  n.inter = 5
+  n_islands = 5,
+  islands_size = 20,
+  islands_pin = 0.9,
+  n_inter = 5
 )
 g <- simplify(g)
 V(g)$color <- rep(c("red", "green", "blue", "yellow", "purple"), each = 20)
@@ -117,7 +117,7 @@ Use `set.seed()` to make your results reproducible, and consider running an algo
 `compare()` measures how similar two clusterings are, for example with the normalized mutual information (`"nmi"`), which is 1 for identical clusterings:
 
 ```{r compare}
-compare(results$louvain, results$walktrap, method = "nmi")
+compare(results$louvain, results$walktrap, measure = "nmi")
 ```
 
 ## The resolution limit

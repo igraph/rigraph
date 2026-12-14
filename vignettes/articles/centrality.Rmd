@@ -38,6 +38,7 @@ g <- graph_from_literal(
   A - K, B - D, C - E:K, D - H, E - I:K,
   F - G:H:J:K, G - I:J:K, H - I:J, I - J
 )
+set.seed(42)
 plot(g, vertex.size = 20)
 ```
 
@@ -62,15 +63,16 @@ betweenness(g)
 
 ### Closeness
 
-**Closeness** is the inverse of the average distance from a vertex to all other vertices.
+**Closeness** is the inverse of the sum of the distances from a vertex to all other vertices.
 A vertex with a high closeness can reach the others in few steps.
+With `normalized = TRUE`, it is the inverse of the average distance instead.
 
 ```{r closeness}
 closeness(g)
 ```
 
 Closeness is only well defined if all vertices can reach each other.
-**Harmonic centrality** averages the inverse distances instead, so unreachable vertices simply contribute zero.
+**Harmonic centrality** sums the inverse distances instead, so unreachable vertices simply contribute zero.
 This makes it a good choice for graphs that are not connected.
 
 ```{r harmonic}
@@ -124,12 +126,12 @@ E(gw)$weight <- 1:10
 strength(gw)
 ```
 
-Be careful, though: different functions interpret weights differently.
-
-- For **path-based** measures such as betweenness and closeness, weights are **costs** or distances.
-  A heavy edge is a long edge, and shortest paths avoid it.
-- For **eigenvector-based** measures such as `eigen_centrality()` and `page_rank()`, weights express **strength** of a connection.
-  A heavy edge contributes more to the score.
+> ⚠️ **Different functions interpret weights differently.**
+>
+> - For **path-based** measures such as betweenness and closeness, weights are **costs** or distances.
+>   A heavy edge is a long edge, and shortest paths avoid it.
+> - For **eigenvector-based** measures such as `eigen_centrality()` and `page_rank()`, weights express **strength** of a connection.
+>   A heavy edge contributes more to the score.
 
 If your weights measure the strength of a tie, for example the number of messages exchanged, you can use them as they are for eigenvector centrality, but you need to turn them into distances for betweenness and closeness.
 A common way is to take their inverse.

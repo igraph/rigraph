@@ -63,8 +63,8 @@ V(g2)$type <- V(g2)$name %in% memberships$club
 is_bipartite(g2)
 ```
 
-Make sure that the names of the two kinds of vertices do not overlap.
-If a person and a club had the same name, they would be merged into one vertex.
+> ⚠️ **Make sure that the names of the two kinds of vertices do not overlap.**
+> If a person and a club had the same name, they would be merged into one vertex.
 
 `make_bipartite_graph()` creates a bipartite graph from a `type` vector and a vector of edges given as vertex IDs.
 For simulations, `sample_bipartite_gnp()` and `sample_bipartite_gnm()` generate random bipartite graphs.
