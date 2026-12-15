@@ -52,6 +52,17 @@ All of them are available as functions whose names start with `cluster_`:
 | `cluster_label_prop()` | vertices adopt the most common label among their neighbors |
 | `cluster_fluid_communities()` | communities expand and compete like fluids |
 
+A few terms in this table deserve a short explanation:
+
+- A **greedy** algorithm always takes the step that improves its score the most at that moment and never undoes a step.
+  This makes it fast, but it can miss the best overall solution.
+- An **agglomerative** algorithm starts with every vertex in its own community and repeatedly merges two communities.
+  A **divisive** algorithm, such as `cluster_edge_betweenness()`, goes the other way and splits the graph step by step.
+  Both produce a hierarchy of nested communities, which you can cut at any level with `cut_at()`.
+- **Simulated annealing** makes random changes and sometimes accepts changes that make the score worse, to avoid getting stuck.
+  It often finds good solutions but is slow.
+- Methods based on **random walks** use the fact that a walker who moves along randomly chosen edges tends to stay inside a community for a long time before leaving it.
+
 Most of these algorithms are based on **modularity**.
 Modularity compares the number of edges within communities to the number expected if edges were placed at random while keeping the degrees of all vertices.
 It is positive if there are more edges within communities than expected, and higher values indicate a stronger community structure.
@@ -91,6 +102,32 @@ Plotting a `communities` object together with its graph colors the vertices by c
 set.seed(42)
 plot(clu, karate)
 ```
+
+### How does this compare to the real split?
+
+The karate club network is a popular example because we know what happened next.
+After a conflict between the instructor (vertex 1) and the club's administrator (vertex 34), the club split into two factions.
+The igraphdata package contains the same network with a `Faction` vertex attribute that records which side each member joined.
+The vertices are in the same order as in `make_graph("Zachary")`, so we can compare the factions with the communities directly:
+
+```{r faction}
+faction <- V(igraphdata::karate)$Faction
+table(community = membership(clu), faction = faction)
+```
+
+Louvain finds four communities instead of two.
+Three of them lie entirely within one faction, and the fourth contains a single member of the other faction (vertex 10).
+In other words, the algorithm finds smaller groups within the factions, which is not wrong: it simply answers a different question than "which two groups will the club split into?".
+
+If you are looking for exactly two groups, you can ask for them.
+`cluster_leading_eigen()` splits the graph step by step, and with `steps = 1` it stops after the first split:
+
+```{r faction_two}
+two <- cluster_leading_eigen(karate, steps = 1)
+table(community = membership(two), faction = faction)
+```
+
+This split, computed from the friendships alone, matches the two factions exactly.
 
 ## Comparing algorithms
 
@@ -196,6 +233,9 @@ sapply(resolutions, function(r) {
 ```
 
 Ranges of resolutions in which the result stays stable point to meaningful community structure.
+Here, every resolution from 0.05 to 0.9 gives the same 50 communities.
+This is similar in spirit to looking for the "elbow" in a scree plot in principal component analysis: there is no formal rule, and you look at how the result changes as you vary a parameter.
+The difference is that here you look for a plateau, a range in which the result does not change, rather than a bend.
 
 Leiden can also optimize modularity (`objective_function = "modularity"`).
 In that case, the `resolution` parameter scales the random baseline of modularity, and a value of 1 gives standard modularity.
@@ -204,3 +244,12 @@ In that case, the `resolution` parameter scales the random baseline of modularit
 
 Community detection assigns each vertex to exactly one group.
 If you are looking for groups that can overlap, or for groups that satisfy a precise definition of cohesion, such as cliques or k-cores, see [Cliques, Cores and Cohesive Subgroups](cohesive_subgroups.html).
+
+## Further reading
+
+- Fortunato, S., & Hric, D. (2016). Community detection in networks: A user guide. *Physics Reports*, 659, 1–44. <https://doi.org/10.1016/j.physrep.2016.09.002>.
+  An accessible overview of methods, pitfalls and how to evaluate results.
+- Fortunato, S., & Barthélemy, M. (2007). Resolution limit in community detection. *Proceedings of the National Academy of Sciences*, 104(1), 36–41. <https://doi.org/10.1073/pnas.0605965104>.
+  The paper that describes the resolution limit of modularity.
+- Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain to Leiden: guaranteeing well-connected communities. *Scientific Reports*, 9, 5233. <https://doi.org/10.1038/s41598-019-41695-z>.
+  Introduces the Leiden algorithm and explains the problems of Louvain that it fixes.

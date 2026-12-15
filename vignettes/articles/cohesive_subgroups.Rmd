@@ -129,6 +129,16 @@ Computing cohesive blocks is much slower than computing k-cores, so use it on sm
 Instead of looking for particular groups, you can also count how often small patterns appear in a network.
 A **motif** is a small connected subgraph that appears more often than you would expect by chance.
 
+Two examples show why some patterns are common:
+
+- In friendship networks, **triangles** are frequent because people tend to meet the friends of their friends, and some of these meetings turn into friendships.
+  Sociologists call this triadic closure.
+- In gene regulatory networks, the **feed-forward loop** is a classic motif: gene X regulates gene Y, and both X and Y regulate gene Z.
+  It is thought to be common because it lets a cell respond to signals that persist and ignore brief fluctuations.
+  Milo et al. (2002) found this and other motifs in networks from biology, ecology and engineering.
+
+Motifs can thus hint at the processes that shaped a network.
+
 `motifs()` counts, for every possible connected graph on 3 or 4 vertices, how many times it appears as an induced subgraph.
 Each position in the result corresponds to one isomorphism class, that is, one pattern.
 The classes are numbered from zero, so position `i` holds the count of class `i - 1`, which you can draw with `graph_from_isomorphism_class()`.
@@ -182,6 +192,8 @@ It is described in [Descriptive Statistics for Graphs](descriptives.html).
 | Community detection (`cluster_*()`) | no | yes | yes |
 
 ## References
+
+Milo, R., Shen-Orr, S., Itzkovitz, S., Kashtan, N., Chklovskii, D., & Alon, U. (2002). Network motifs: Simple building blocks of complex networks. *Science*, 298(5594), 824–827. <https://doi.org/10.1126/science.298.5594.824>
 
 Moody, J., & White, D. R. (2003). Structural cohesion and embeddedness: A hierarchical concept of social groups. *American Sociological Review*, 68(1), 103–127.
 

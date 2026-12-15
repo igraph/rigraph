@@ -64,7 +64,13 @@ is_bipartite(g2)
 ```
 
 > ⚠️ **Make sure that the names of the two kinds of vertices do not overlap.**
-> If a person and a club had the same name, they would be merged into one vertex.
+> If a person and a club had the same name, `graph_from_data_frame()` would silently merge them into one vertex, without a warning.
+> The `type` assignment above would then mark that vertex as a club, and `is_bipartite()` would still return `TRUE`, because it only checks that the `type` attribute exists.
+> Check for shared names with `intersect()` before you build the graph, and add a prefix such as `"club:"` to one kind of names if needed:
+
+```{r name_overlap}
+intersect(memberships$person, memberships$club)
+```
 
 `make_bipartite_graph()` creates a bipartite graph from a `type` vector and a vector of edges given as vertex IDs.
 For simulations, `sample_bipartite_gnp()` and `sample_bipartite_gnm()` generate random bipartite graphs.
@@ -85,17 +91,23 @@ A graph can be split this way if and only if it contains no cycle of odd length.
 ## Plotting
 
 `layout_as_bipartite()` puts the two groups in two rows and tries to minimize the number of edge crossings.
-Giving the two kinds of vertices different shapes or colors makes the plot easier to read:
+Giving the two kinds of vertices different shapes or colors makes the plot easier to read.
+For rectangles, `vertex.size` sets the width and `vertex.size2` the height, so the width can grow with the length of the label to make the club names fit:
 
 ```{r plot}
 plot(
   g,
   layout = layout_as_bipartite(g),
-  vertex.shape = ifelse(V(g)$type, "square", "circle"),
+  vertex.shape = ifelse(V(g)$type, "rectangle", "circle"),
   vertex.color = ifelse(V(g)$type, "gold", "skyblue"),
-  vertex.size = 30
+  vertex.size = ifelse(V(g)$type, 6 * nchar(V(g)$name), 25),
+  vertex.size2 = 20,
+  vertex.label.cex = 0.8,
+  vertex.label.color = "black"
 )
 ```
+
+`vertex.size` sets the width of the boxes, `vertex.size2` their height, and `vertex.label.cex` the size of the labels; adjust them together until the labels fit.
 
 ## Projections
 
@@ -129,6 +141,7 @@ Projections lose information.
 In the projection onto the people, a club with ten members creates as many edges as ten clubs with two members each, and it is no longer visible who met in which club.
 Large groups produce dense cliques in the projection, which inflates measures such as density and transitivity.
 Keep this in mind when you interpret statistics computed on a projection, and consider analyzing the bipartite graph directly where you can.
+Breiger (1974) is the classic discussion of how the two projections of a bipartite network, of people linked by groups and of groups linked by people, complement each other.
 
 ## Analyzing bipartite graphs directly
 
@@ -168,7 +181,15 @@ m$matching_size
 m$matching
 ```
 
-If the graph has a `weight` edge attribute, `max_bipartite_match()` finds the matching with the largest total weight among all maximum matchings.
+`matching_size` is the number of pairs, and `matching` gives the partner of every vertex, or `NA` if it has none.
+Here, Ada represents chess, Bo hiking, Cy the choir and Di rowing.
+Ed is left out: his only club is rowing, and Di represents it already.
+With five people and four clubs, at least one person has to be left out.
+
+A maximum matching is often not unique.
+Ada could represent the choir, Bo chess, Cy hiking and Ed rowing instead, with Di left out.
+`max_bipartite_match()` returns one of the possible solutions.
+If the graph has a `weight` edge attribute, it finds the matching with the largest total weight among all maximum matchings, for example to take into account how much each person likes each club.
 
 ## Summary
 
@@ -182,3 +203,7 @@ If the graph has a `weight` edge attribute, `max_bipartite_match()` finds the ma
 | Project onto one group | `bipartite_projection()` |
 | Convert back to a matrix | `as_biadjacency_matrix()` |
 | Maximum matching | `max_bipartite_match()` |
+
+## References
+
+Breiger, R. L. (1974). The duality of persons and groups. *Social Forces*, 53(2), 181–190. <https://doi.org/10.2307/2576011>

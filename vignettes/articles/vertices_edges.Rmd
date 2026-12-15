@@ -26,19 +26,33 @@ We use a small, hypothetical network of people who work together.
 The people and their attributes are stored in one data frame, and who works with whom, and how often, in another:
 
 ```{r data}
-people <- data.frame(
-  name = c("Ann", "Ben", "Cleo", "Dora", "Ezra", "Fay", "Gus", "Hal"),
-  team = c("red", "red", "red", "red", "blue", "blue", "blue", "blue"),
-  age = c(34, 29, 41, 25, 38, 52, 31, 27)
+people <- tibble::tribble(
+  ~name,  ~team,  ~age,
+  "Ann",  "red",    34,
+  "Ben",  "red",    29,
+  "Cleo", "red",    41,
+  "Dora", "red",    25,
+  "Ezra", "blue",   38,
+  "Fay",  "blue",   52,
+  "Gus",  "blue",   31,
+  "Hal",  "blue",   27
 )
-people
 
-ties <- data.frame(
-  from = c("Ann", "Ann", "Ann", "Ben", "Cleo", "Cleo", "Dora", "Ezra", "Ezra", "Fay", "Fay", "Gus"),
-  to = c("Ben", "Cleo", "Dora", "Cleo", "Dora", "Ezra", "Ezra", "Fay", "Gus", "Gus", "Hal", "Hal"),
-  weight = c(3, 1, 2, 5, 1, 4, 2, 2, 3, 1, 5, 2)
+ties <- tibble::tribble(
+  ~from,  ~to,    ~weight,
+  "Ann",  "Ben",        3,
+  "Ann",  "Cleo",       1,
+  "Ann",  "Dora",       2,
+  "Ben",  "Cleo",       5,
+  "Cleo", "Dora",       1,
+  "Cleo", "Ezra",       4,
+  "Dora", "Ezra",       2,
+  "Ezra", "Fay",        2,
+  "Ezra", "Gus",        3,
+  "Fay",  "Gus",        1,
+  "Fay",  "Hal",        5,
+  "Gus",  "Hal",        2
 )
-ties
 ```
 
 `graph_from_data_frame()` turns the two into a graph.
@@ -138,7 +152,7 @@ E(g)[.data$weight >= .env$weight]
 ```
 
 > 💡 **Use `.data` and `.env` in reusable code.**
-> This is the same convention as in dplyr.
+> This is the same convention as in dplyr, see [Programming with dplyr](https://dplyr.tidyverse.org/articles/programming.html).
 > In code that others will reuse, such as functions or packages, use the pronouns to avoid surprises.
 
 ## Selecting by structure

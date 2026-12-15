@@ -19,19 +19,74 @@ What is the cheapest route between two cities?
 How much traffic can a network carry, and which links would cut it in two?
 This vignette covers the igraph functions that answer these questions.
 
-As a running example, we use a small road network between eight towns.
+As a running example, we use a small road network between eight fictional towns.
 The `weight` of an edge is the travel time in minutes.
 
 ```{r graph}
 roads <- graph_from_literal(
-  A - B:C, B - C:D, C - E, D - E:F, E - G, F - G:H, G - H
+  Alder - Brightwater:Cove,
+  Brightwater - Cove:Dunmore,
+  Cove - Elm,
+  Dunmore - Elm:Foxley,
+  Elm - Glenhaven,
+  Foxley - Glenhaven:Hollow,
+  Glenhaven - Hollow
 )
 E(roads)$weight <- c(10, 25, 10, 40, 10, 15, 25, 35, 5, 10, 20)
+```
+
+To draw the network, we place the towns by hand and color each road by its travel time, from green for fast roads to red for slow ones.
+We wrap this in a small function, because we will draw the network several times, highlighting different parts of it:
+
+```{r plot_roads, fig.width = 7, fig.height = 4.5}
 xy <- cbind(
   c(0, 1, 1, 2, 2, 3, 3, 4),
   c(1, 2, 0, 2, 0, 2, 0, 1)
 )
-plot(roads, layout = xy, edge.label = E(roads)$weight, vertex.color = "white")
+# Labels to the left, above, below or to the right of each town
+label_side <- c(pi, -pi / 2, pi / 2, -pi / 2, pi / 2, -pi / 2, pi / 2, 0)
+time_palette <- colorRampPalette(c("forestgreen", "gold", "firebrick"))(40)
+
+plot_roads <- function(
+  graph,
+  edge_width = 4,
+  edge_color = time_palette[E(graph)$weight],
+  vertex_color = "white",
+  time_legend = TRUE,
+  ...
+) {
+  plot(
+    graph,
+    layout = xy,
+    asp = 0,
+    xlim = c(-1.25, 1.25),
+    ylim = c(-1.6, 1.2),
+    edge.color = edge_color,
+    edge.width = edge_width,
+    vertex.color = vertex_color,
+    vertex.size = 8,
+    vertex.label.color = "black",
+    vertex.label.dist = 2,
+    vertex.label.degree = label_side,
+    ...
+  )
+  if (time_legend) {
+    legend(
+      x = 0,
+      y = -1.25,
+      xjust = 0.5,
+      legend = c(5, 10, 20, 40),
+      col = time_palette[c(5, 10, 20, 40)],
+      lwd = 4,
+      horiz = TRUE,
+      bty = "n",
+      xpd = TRUE,
+      title = "Travel time (minutes)"
+    )
+  }
+}
+
+plot_roads(roads)
 ```
 
 ## Shortest paths
@@ -41,7 +96,7 @@ A **shortest path** between two vertices is a path with the fewest edges or, in 
 `shortest_paths()` returns one shortest path from a vertex to one or more other vertices.
 
 ```{r shortest_paths}
-sp <- shortest_paths(roads, from = "A", to = "H")
+sp <- shortest_paths(roads, from = "Alder", to = "Hollow")
 sp$vpath
 ```
 
@@ -49,25 +104,40 @@ igraph uses the `weight` edge attribute automatically, so this is the fastest ro
 Set `weights = NA` to ignore the weights:
 
 ```{r shortest_paths_unweighted}
-shortest_paths(roads, from = "A", to = "H", weights = NA)$vpath
+shortest_paths(roads, from = "Alder", to = "Hollow", weights = NA)$vpath
 ```
 
-With `output = "epath"` you get the edges of the path instead of the vertices, which is useful for highlighting a path in a plot:
+With `output = "epath"` you get the edges of the path instead of the vertices, which is useful for highlighting a path in a plot.
+Here the fastest route is drawn with thick lines:
 
-```{r highlight_path}
-route <- shortest_paths(roads, from = "A", to = "H", output = "epath")$epath[[1]]
-E(roads)$color <- "grey70"
-E(roads)[route]$color <- "firebrick"
-plot(roads, layout = xy, edge.label = E(roads)$weight, edge.width = 2, vertex.color = "white")
-roads <- delete_edge_attr(roads, "color")
+```{r highlight_path, fig.width = 7, fig.height = 4.5}
+route <- shortest_paths(roads, from = "Alder", to = "Hollow", output = "epath")$epath[[1]]
+plot_roads(roads, edge_width = ifelse(E(roads) %in% route, 8, 1))
 ```
 
 There can be more than one shortest path between two vertices.
 `all_shortest_paths()` returns all of them, and `k_shortest_paths()` returns the `k` shortest paths, including longer ones, ordered by length:
 
 ```{r all_shortest}
-all_shortest_paths(roads, from = "A", to = "H", weights = NA)$vpaths
-k_shortest_paths(roads, from = "A", to = "H", k = 3)$vpaths
+all_shortest_paths(roads, from = "Alder", to = "Hollow", weights = NA)$vpaths
+k_paths <- k_shortest_paths(roads, from = "Alder", to = "Hollow", k = 3)
+k_paths$vpaths
+```
+
+Drawing the three fastest routes next to each other shows how they differ.
+The first two take 80 minutes each, so both are fastest routes; `shortest_paths()` returns only one of them.
+The weighted routes pass through more towns than the unweighted shortest paths above, because they use the fast roads.
+
+```{r plot_k_shortest, fig.width = 10, fig.height = 4}
+par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
+for (i in 1:3) {
+  route <- k_paths$epaths[[i]]
+  plot_roads(
+    roads,
+    edge_width = ifelse(E(roads) %in% route, 8, 1),
+    main = paste0("Route ", i, ": ", sum(route$weight), " minutes")
+  )
+}
 ```
 
 ### Weights are costs
@@ -80,6 +150,11 @@ If larger weights mean "closer", transform them before computing paths, for exam
 distances(g, weights = 1 / E(g)$weight)
 ```
 
+Which transformation to use depends on what the weights mean.
+The inverse keeps ratios: a tie that is twice as strong becomes half as long.
+Subtracting the weights from a constant, for example `max(w) + 1 - w`, keeps differences instead: every additional message shortens the distance by the same amount.
+There is no single correct choice, so pick the one that matches your interpretation of the weights, and check whether your conclusions change with a different one.
+
 igraph picks an algorithm based on the weights: breadth-first search for unweighted graphs, Dijkstra's algorithm for non-negative weights, and the Bellman-Ford or Johnson algorithm if some weights are negative.
 You can choose one explicitly with the `algorithm` argument of `distances()`.
 
@@ -90,7 +165,7 @@ The length of a shortest path is the **distance** between its endpoints.
 
 ```{r distances}
 distances(roads)
-distances(roads, vertices = "A", to = c("G", "H"))
+distances(roads, vertices = "Alder", to = c("Glenhaven", "Hollow"))
 ```
 
 In a directed graph, the distance from `u` to `v` is usually different from the distance from `v` to `u`.
@@ -108,8 +183,8 @@ distances(d, mode = "all")
 Several functions summarize the distances of a graph in a single number or one number per vertex.
 
 - The **eccentricity** of a vertex is its distance to the vertex farthest away from it.
-- The **radius** is the smallest eccentricity, and the **diameter** is the largest.
-- The **mean distance** is the average over all pairs of vertices.
+- The **radius** of a graph is the smallest eccentricity, and the **diameter** of a graph is the largest.
+- The **mean distance** of a graph is the average over all pairs of vertices.
 
 ```{r summaries}
 eccentricity(roads)
@@ -119,13 +194,14 @@ get_diameter(roads)
 mean_distance(roads)
 ```
 
-`distance_table()` counts how many pairs of vertices are at each (unweighted) distance.
-For the karate club network, the most common distance between two members is two steps:
+`distance_table()` counts how many pairs of vertices are at each distance.
+It ignores the weights and counts steps:
 
 ```{r distance_table}
-karate <- make_graph("Zachary")
-distance_table(karate)
+distance_table(roads)
 ```
+
+Of the 28 pairs of towns, 11 are connected by a direct road, and no two towns are more than four steps apart.
 
 These functions are also the basis of distance-based centrality measures such as `closeness()` and `harmonic_centrality()`, which are described in [Centrality](centrality.html).
 
@@ -136,7 +212,7 @@ Sometimes you need every route between two vertices, not just the shortest one.
 The number of such paths grows very quickly with the size of the graph, so use the `cutoff` argument to limit the path length on anything but small graphs.
 
 ```{r all_simple_paths}
-paths <- all_simple_paths(roads, from = "A", to = "H", cutoff = 5)
+paths <- all_simple_paths(roads, from = "Alder", to = "Hollow", cutoff = 5)
 length(paths)
 paths[1:3]
 ```
@@ -144,17 +220,22 @@ paths[1:3]
 ## Traversal and reachability
 
 Breadth-first search (`bfs()`) and depth-first search (`dfs()`) visit all vertices that can be reached from a root vertex.
-They return the order in which the vertices were visited and, on request, more information such as the distance from the root or the parent of each vertex in the search tree.
+They differ in the order in which they do so.
+Breadth-first search explores the graph in layers: first all neighbors of the root, then all their neighbors that have not been visited yet, and so on.
+It therefore visits the vertices in the order of their distance (in steps) from the root.
+Depth-first search follows one route as far as it can, and only goes back to try another branch when it reaches a dead end.
+
+Both functions return the order in which the vertices were visited and, on request, more information such as the distance from the root or the parent of each vertex in the search tree.
 
 ```{r bfs}
-res <- bfs(roads, root = "A", dist = TRUE, parent = TRUE)
+res <- bfs(roads, root = "Alder", dist = TRUE, parent = TRUE)
 res$order
 res$dist
 res$parent
 ```
 
 ```{r dfs}
-dfs(roads, root = "A")$order
+dfs(roads, root = "Alder")$order
 ```
 
 To get only the set of reachable vertices, use `subcomponent()`.
@@ -165,11 +246,20 @@ subcomponent(d, "B", mode = "out")
 subcomponent(d, "B", mode = "in")
 ```
 
-`ego()` and `make_ego_graph()` return the vertices, or the subgraph, within a given number of steps (`order`) of a vertex:
+`ego()` and `make_ego_graph()` return the vertices, or the subgraph, within a given number of steps (`order`) of a vertex.
+Like `distance_table()`, they count steps and ignore the weights.
 
 ```{r ego}
-ego(roads, order = 1, vertices = "E")
-make_ego_graph(roads, order = 2, vertices = "A")[[1]]
+ego(roads, order = 1, vertices = "Elm")
+make_ego_graph(roads, order = 2, vertices = "Alder")[[1]]
+```
+
+The neighborhood of order 1 of Elm consists of Elm itself and the three towns it has a direct road to.
+In the plot, these are filled in blue:
+
+```{r plot_ego, fig.width = 7, fig.height = 4.5}
+elm_ego <- ego(roads, order = 1, vertices = "Elm")[[1]]
+plot_roads(roads, vertex_color = ifelse(V(roads) %in% elm_ego, "lightblue", "white"))
 ```
 
 A graph is **connected** if every vertex can be reached from every other vertex.
@@ -178,7 +268,7 @@ For directed graphs, `mode = "weak"` ignores edge directions and `mode = "strong
 
 ```{r components}
 is_connected(roads)
-two_parts <- delete_edges(roads, c("D|F", "E|G"))
+two_parts <- delete_edges(roads, c("Dunmore|Foxley", "Elm|Glenhaven"))
 components(two_parts)
 components(d, mode = "strong")$no
 ```
@@ -192,7 +282,7 @@ Here we treat the roads as lanes with different capacities:
 
 ```{r max_flow}
 E(roads)$capacity <- c(4, 2, 3, 1, 3, 2, 1, 1, 3, 2, 2)
-flow <- max_flow(roads, source = "A", target = "H")
+flow <- max_flow(roads, source = "Alder", target = "Hollow")
 flow$value
 flow$flow
 ```
@@ -201,14 +291,29 @@ The `flow` component gives the amount on each edge.
 In undirected graphs a negative value means that the flow runs against the order of the edge's endpoints.
 
 A **cut** is a set of edges whose removal disconnects the source from the target.
-By the max-flow min-cut theorem, the total capacity of the smallest cut equals the maximum flow.
+By the [max-flow min-cut theorem](https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem), the total capacity of the smallest cut equals the maximum flow.
 `min_cut()` returns the cut itself and the two sides of the partition:
 
 ```{r min_cut}
-cut <- min_cut(roads, source = "A", target = "H", value_only = FALSE)
+cut <- min_cut(roads, source = "Alder", target = "Hollow", value_only = FALSE)
 cut$value
 cut$cut
 cut$partition1
+```
+
+In the plot below, the line width shows the capacity of each road.
+The roads of the cut are dashed, and the two sides of the partition are filled in different colors:
+
+```{r plot_min_cut, fig.width = 7, fig.height = 4.5}
+in_cut <- E(roads) %in% cut$cut
+plot_roads(
+  roads,
+  edge_width = 3 * E(roads)$capacity,
+  edge_color = ifelse(in_cut, "firebrick", "grey60"),
+  edge.lty = ifelse(in_cut, "dashed", "solid"),
+  vertex_color = ifelse(V(roads) %in% cut$partition1, "lightblue", "wheat"),
+  time_legend = FALSE
+)
 ```
 
 ### How robust is a network?
@@ -221,7 +326,7 @@ With a source and a target, both functions count the edges or vertices needed to
 ```{r connectivity}
 edge_connectivity(roads)
 vertex_connectivity(roads)
-edge_connectivity(roads, source = "A", target = "H")
+edge_connectivity(roads, source = "Alder", target = "Hollow")
 ```
 
 The weakest spots are vertices and edges whose removal alone splits the graph: **articulation points** (also called cut vertices) and **bridges**.

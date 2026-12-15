@@ -13,14 +13,15 @@ knitr::opts_chunk$set(
 library(igraph)
 ```
 
-igraph can generate many kinds of graphs.
-Graphs with a fixed structure, such as rings and lattices, are useful for testing methods and building examples.
-Random graphs from network models are used to study how networks form and as baselines to compare real networks against.
-This vignette introduces the most commonly used generators.
+igraph has many generators for creating graphs, and this vignette introduces the most commonly used ones.
+They come in two families:
 
-Functions that create graphs with a fixed structure start with `make_`, and functions that sample random graphs start with `sample_`.
+- Functions that create graphs with a fixed structure have names that start with `make_`.
+  Graphs with a fixed structure, such as rings and lattices, are useful for testing methods and building examples.
+- Functions that sample random graphs have names that start with `sample_`.
+  Random graphs from network models are used to study how networks form and as baselines to compare real networks against.
 
-## Deterministic graphs
+## Deterministic graphs (graphs with a fixed structure)
 
 The following functions create graphs that are fully determined by their parameters.
 In all of them, `n` is the number of vertices.
@@ -28,7 +29,8 @@ In all of them, `n` is the number of vertices.
 - `make_empty_graph()`: a graph without edges.
 - `make_full_graph()`: a **complete graph**, in which every pair of vertices is connected.
 - `make_star()`: a **star**, in which one central vertex is connected to all others.
-- `make_ring()`: a **ring** (or cycle); with `circular = FALSE`, a **path**.
+- `make_ring()`: a **ring** (or cycle).
+  Despite the name, `make_ring(circular = FALSE)` creates a **path**: a ring with one edge removed, so that it has two ends.
 - `make_lattice()`: a **lattice** (or grid) with the dimensions given in `dimvector`.
 - `make_tree()`: a **tree** in which every vertex has `children` children.
 
@@ -45,13 +47,20 @@ graphs <- list(
   "Lattice" = make_lattice(dimvector = c(3, 3)),
   "Tree" = make_tree(n = 10, children = 2, mode = "undirected")
 )
-# Draw the path as a straight line
+# Draw the path as a straight line, see below
 graphs$Path$layout <- cbind(1:10, 0)
 
 par(mfrow = c(2, 4), mar = c(0, 0, 2, 0))
 for (name in names(graphs)) {
   plot(graphs[[name]], vertex.label = NA, vertex.size = 15, main = name)
 }
+```
+
+Without the line that sets its `layout`, the path would be drawn with igraph's default layout.
+That layout is chosen automatically and is not designed to draw a path as a straight line, so the path is harder to recognize:
+
+```{r path_default_layout, fig.width = 3, fig.height = 3}
+plot(make_ring(n = 10, circular = FALSE), vertex.label = NA, vertex.size = 15)
 ```
 
 `make_graph()` also knows many well-known graphs by name, such as `make_graph("Petersen")` or the karate club network `make_graph("Zachary")`.
@@ -61,6 +70,8 @@ See `?make_graph` for the full list.
 
 Each call to a `sample_` function returns a different graph.
 Use `set.seed()` to make your results reproducible.
+Pick the seed once, before you look at the results, and do not try different seeds until a result looks the way you want.
+[Andrew Heiss's blog post on seeds](https://www.andrewheiss.com/blog/2026/04/13/seeds-predetermined-universes/) explains how seeds work and why this matters.
 
 ```{r seed}
 set.seed(42)
@@ -68,17 +79,27 @@ set.seed(42)
 
 ### Erdős–Rényi graphs
 
-The simplest random graph model connects every pair of vertices independently with the same probability `p`.
-`sample_gnp()` implements this G(n, p) model.
-`sample_gnm()` implements the closely related G(n, m) model, which picks exactly `m` edges uniformly at random.
+The simplest random graph model starts with `n` vertices and no edges.
+It then goes through every pair of vertices and connects the two with the same probability `p`, independently of all other pairs.
+This model is called **G(n, p)**, after its two parameters, or the Erdős–Rényi model.
+`sample_gnp()` implements it.
+The closely related **G(n, m)** model fixes the number of edges instead: it picks exactly `m` of all possible pairs uniformly at random.
+`sample_gnm()` implements this one.
 
-```{r sample_gnp}
-g_gnp <- sample_gnp(n = 100, p = 0.05)
-g_gnm <- sample_gnm(n = 100, m = 250)
+```{r sample_gnp, fig.width = 7, fig.height = 3.5}
+g_gnp <- sample_gnp(n = 50, p = 0.08)
+g_gnm <- sample_gnm(n = 50, m = 100)
 c(gnp = ecount(g_gnp), gnm = ecount(g_gnm))
+
+par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
+plot(g_gnp, vertex.label = NA, vertex.size = 6, main = "G(n, p)")
+plot(g_gnm, vertex.label = NA, vertex.size = 6, main = "G(n, m)")
 ```
 
-In both models, vertices have similar degrees and there is little clustering.
+The number of edges of a G(n, p) graph varies from sample to sample, while a G(n, m) graph always has exactly `m` edges.
+
+The **degree** of a vertex is the number of edges attached to it.
+In both models, most vertices have similar degrees, and there is little clustering: two neighbors of a vertex are no more likely to be connected than any other pair.
 Real networks usually look different, which makes these models a useful baseline: a property that a real network shares with an Erdős–Rényi graph of the same size and density is probably not very remarkable.
 
 ### Preferential attachment
@@ -91,9 +112,11 @@ The `power` parameter controls how strongly the degree influences the attachment
 ```{r sample_pa}
 g_pa <- sample_pa(n = 100, power = 1, m = 2, directed = FALSE)
 summary(degree(g_pa))
+plot(g_pa, vertex.label = NA, vertex.size = 2 + degree(g_pa) / 2)
 ```
 
 The result is a graph with a few vertices of very high degree, the hubs, and many vertices of low degree.
+In the plot, the size of a vertex shows its degree.
 
 ### Small-world graphs
 
@@ -104,9 +127,14 @@ Graphs that combine high clustering with short distances are called **small-worl
 `sample_smallworld()` implements this model.
 `dim` is the dimension of the lattice and `size` the number of vertices along each dimension.
 
-```{r sample_smallworld}
+```{r sample_smallworld, fig.width = 7, fig.height = 3.5}
 lattice <- sample_smallworld(dim = 1, size = 100, nei = 2, p = 0)
 small_world <- sample_smallworld(dim = 1, size = 100, nei = 2, p = 0.05)
+
+par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
+plot(lattice, layout = layout_in_circle, vertex.label = NA, vertex.size = 3, main = "Lattice")
+plot(small_world, layout = layout_in_circle, vertex.label = NA, vertex.size = 3, main = "Small world")
+
 data.frame(
   graph = c("lattice", "small world"),
   transitivity = c(transitivity(lattice), transitivity(small_world)),
@@ -114,7 +142,8 @@ data.frame(
 )
 ```
 
-Rewiring 5% of the edges keeps most of the clustering but cuts the mean distance by more than half.
+In the plots, the vertices are arranged on a circle, so the rewired edges show up as shortcuts across it.
+Rewiring 5% of the edges keeps much of the clustering but cuts the mean distance by more than half.
 
 ### Graphs with a given degree sequence
 
@@ -160,30 +189,9 @@ plot(g_sbm, vertex.label = NA, vertex.size = 6)
 
 `sample_islands()` is a simpler alternative with equally sized groups.
 
-## Comparing the models
+## Further reading
 
-The models produce graphs with very different properties, even with the same number of vertices and edges.
-The table below compares three of them:
-
-```{r compare_models}
-set.seed(1)
-n <- 1000
-models <- list(
-  "G(n, p)" = sample_gnp(n = n, p = 4 / n),
-  "Preferential attachment" = sample_pa(n = n, m = 2, directed = FALSE),
-  "Small world" = sample_smallworld(dim = 1, size = n, nei = 2, p = 0.05)
-)
-data.frame(
-  edges = sapply(models, ecount),
-  max_degree = sapply(models, function(g) max(degree(g))),
-  transitivity = round(sapply(models, transitivity), 3),
-  mean_distance = round(sapply(models, mean_distance), 2)
-)
-```
-
-The preferential attachment graph has hubs with very high degrees, and the small-world graph is far more clustered than the other two.
-Its mean distance is somewhat longer, but still very short compared to the lattice it started from, in which the mean distance between 1000 vertices is about 125.
-Degree distributions and clustering are described further in [Descriptive Statistics for Graphs](descriptives.html).
+Degree distributions, clustering and distances, the properties that distinguish these models, are described in [Descriptive Statistics for Graphs](descriptives.html).
 
 Many more generators are available, for example for geometric graphs (`sample_grg()`), graphs with given vertex fitness (`sample_fitness()`), forest-fire growth (`sample_forestfire()`), and bipartite graphs (`sample_bipartite_gnp()`).
 See the reference documentation for the full list.
