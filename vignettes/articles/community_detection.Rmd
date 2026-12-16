@@ -111,7 +111,9 @@ The igraphdata package contains the same network with a `Faction` vertex attribu
 The vertices are in the same order as in `make_graph("Zachary")`, so we can compare the factions with the communities directly:
 
 ```{r faction}
-faction <- V(igraphdata::karate)$Faction
+igraphdata_env <- new.env()
+data("karate", package = "igraphdata", envir = igraphdata_env)
+faction <- V(igraphdata_env$karate)$Faction
 table(community = membership(clu), faction = faction)
 ```
 
