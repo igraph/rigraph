@@ -38,3 +38,27 @@
       Error in `vertices()`:
       ! Duplicate attribute names in `vertices()`: "foo" and "bar".
 
+# arithmetic operators name the unsupported operand type
+
+    Code
+      g + TRUE
+    Condition
+      Error:
+      ! Cannot add `TRUE` to igraph graph.
+
+---
+
+    Code
+      g - TRUE
+    Condition
+      Error:
+      ! Cannot subtract `TRUE` from igraph graph.
+
+---
+
+    Code
+      g * "a"
+    Condition
+      Error:
+      ! Cannot multiply igraph graph with a string.
+

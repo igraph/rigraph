@@ -117,14 +117,14 @@ stochastic_matrix <- function(
   column_wise <- as.logical(column_wise)
   if (length(column_wise) != 1) {
     cli::cli_abort(
-      "{.arg column_wise} must be a Logical, not {.obj_type_friendly {column.wise}}."
+      "{.arg column_wise} must be a single logical value, not {.obj_type_friendly {column_wise}}."
     )
   }
 
   sparse <- as.logical(sparse)
   if (length(sparse) != 1) {
     cli::cli_abort(
-      "{.arg sparse} must be a Logical, not {.obj_type_friendly {sparse}}."
+      "{.arg sparse} must be a single logical value, not {.obj_type_friendly {sparse}}."
     )
   }
 
