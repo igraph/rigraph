@@ -599,9 +599,9 @@ static const yytype_int16 yyrline[] =
      140,   141,   144,   145,   151,   151,   155,   155,   157,   172,
      174,   176,   176,   178,   182,   182,   184,   188,   194,   196,
      197,   198,   199,   200,   203,   204,   207,   212,   219,   227,
-     228,   231,   233,   237,   245,   264,   266,   267,   268,   269,
-     270,   273,   274,   277,   279,   286,   286,   294,   295,   298,
-     300,   304,   304
+     228,   231,   233,   237,   245,   270,   272,   273,   274,   275,
+     276,   279,   280,   283,   285,   295,   295,   303,   304,   307,
+     309,   313,   313
 };
 #endif
 
@@ -1970,88 +1970,97 @@ yyreduce:
       IGRAPH_YY_CHECK(igraph_trie_get(&context->trie, igraph_strvector_get(&context->labels, i), &id));
     }
     igraph_strvector_clear(&context->labels);
+    context->declared_labels = igraph_trie_size(&context->trie);
   }
   IGRAPH_YY_CHECK(igraph_trie_get_len(&context->trie, igraph_dl_yyget_text(scanner),
                                    igraph_dl_yyget_leng(scanner), &trie_id));
+  /* With a labels: list, an embedded label that is not in the list is likely a mistake. */
+  if (context->declared_labels > 0 && trie_id >= context->declared_labels) {
+    IGRAPH_YY_ERRORF("Label '%s' in DL file is not in the list of labels.", IGRAPH_PARSEERROR,
+                     igraph_dl_yyget_text(scanner));
+  }
   IGRAPH_ASSERT(0 <= trie_id && trie_id < IGRAPH_DL_MAX_VERTEX_COUNT);
   (yyval.integer) = trie_id;
  }
-#line 1980 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 55: /* nodelist1: FORMATNODELIST1 newline nodelist1rest  */
-#line 264 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                 {}
 #line 1986 "src/vendor/io/dl-parser.c"
     break;
 
-  case 56: /* nodelist1rest: "data:" newline nodelist1data  */
-#line 266 "src/vendor/cigraph/src/io/dl-parser.y"
-                                            {}
+  case 55: /* nodelist1: FORMATNODELIST1 newline nodelist1rest  */
+#line 270 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                 {}
 #line 1992 "src/vendor/io/dl-parser.c"
     break;
 
-  case 57: /* nodelist1rest: "labels:" newline labels newline "data:" newline nodelist1data  */
-#line 267 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        {}
+  case 56: /* nodelist1rest: "data:" newline nodelist1data  */
+#line 272 "src/vendor/cigraph/src/io/dl-parser.y"
+                                            {}
 #line 1998 "src/vendor/io/dl-parser.c"
     break;
 
-  case 58: /* nodelist1rest: "labels embedded:" newline "data:" newline labelednodelist1data  */
-#line 268 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 57: /* nodelist1rest: "labels:" newline labels newline "data:" newline nodelist1data  */
+#line 273 "src/vendor/cigraph/src/io/dl-parser.y"
                                                                         {}
 #line 2004 "src/vendor/io/dl-parser.c"
     break;
 
-  case 59: /* nodelist1rest: "labels:" newline labels newline "labels embedded:" newline "data:" newline labelednodelist1data  */
-#line 269 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                                                      {}
+  case 58: /* nodelist1rest: "labels embedded:" newline "data:" newline labelednodelist1data  */
+#line 274 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                        {}
 #line 2010 "src/vendor/io/dl-parser.c"
     break;
 
-  case 60: /* nodelist1rest: "labels embedded:" newline "labels:" newline labels newline "data:" newline labelednodelist1data  */
-#line 270 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 59: /* nodelist1rest: "labels:" newline labels newline "labels embedded:" newline "data:" newline labelednodelist1data  */
+#line 275 "src/vendor/cigraph/src/io/dl-parser.y"
                                                                                                       {}
 #line 2016 "src/vendor/io/dl-parser.c"
     break;
 
-  case 61: /* nodelist1data: %empty  */
-#line 273 "src/vendor/cigraph/src/io/dl-parser.y"
-               {}
+  case 60: /* nodelist1rest: "labels embedded:" newline "labels:" newline labels newline "data:" newline labelednodelist1data  */
+#line 276 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                                                      {}
 #line 2022 "src/vendor/io/dl-parser.c"
     break;
 
-  case 62: /* nodelist1data: nodelist1data nodelist1dataline  */
-#line 274 "src/vendor/cigraph/src/io/dl-parser.y"
-                                               {}
+  case 61: /* nodelist1data: %empty  */
+#line 279 "src/vendor/cigraph/src/io/dl-parser.y"
+               {}
 #line 2028 "src/vendor/io/dl-parser.c"
     break;
 
-  case 63: /* nodelist1dataline: from tolist "end of line"  */
-#line 277 "src/vendor/cigraph/src/io/dl-parser.y"
-                                       {}
+  case 62: /* nodelist1data: nodelist1data nodelist1dataline  */
+#line 280 "src/vendor/cigraph/src/io/dl-parser.y"
+                                               {}
 #line 2034 "src/vendor/io/dl-parser.c"
     break;
 
+  case 63: /* nodelist1dataline: from tolist "end of line"  */
+#line 283 "src/vendor/cigraph/src/io/dl-parser.y"
+                                       {}
+#line 2040 "src/vendor/io/dl-parser.c"
+    break;
+
   case 64: /* from: "number"  */
-#line 279 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 285 "src/vendor/cigraph/src/io/dl-parser.y"
           {
   IGRAPH_YY_CHECK(igraph_i_parse_integer(igraph_dl_yyget_text(scanner),
                   igraph_dl_yyget_leng(scanner),
                   &context->from));
   IGRAPH_YY_CHECK(igraph_i_dl_check_vid(context->from));
+  if (context->from > context->max_from) {
+    context->max_from = context->from;
+  }
 }
-#line 2045 "src/vendor/io/dl-parser.c"
+#line 2054 "src/vendor/io/dl-parser.c"
     break;
 
   case 65: /* tolist: %empty  */
-#line 286 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 295 "src/vendor/cigraph/src/io/dl-parser.y"
         {}
-#line 2051 "src/vendor/io/dl-parser.c"
+#line 2060 "src/vendor/io/dl-parser.c"
     break;
 
   case 66: /* tolist: tolist integer  */
-#line 286 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 295 "src/vendor/cigraph/src/io/dl-parser.y"
                             {
   igraph_int_t to = (yyvsp[0].integer);
   IGRAPH_YY_CHECK(igraph_i_dl_check_vid(to));
@@ -2059,47 +2068,47 @@ yyreduce:
                                               context->from-1));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(&context->edges, to-1));
  }
-#line 2063 "src/vendor/io/dl-parser.c"
+#line 2072 "src/vendor/io/dl-parser.c"
     break;
 
   case 67: /* labelednodelist1data: %empty  */
-#line 294 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 303 "src/vendor/cigraph/src/io/dl-parser.y"
                       {}
-#line 2069 "src/vendor/io/dl-parser.c"
+#line 2078 "src/vendor/io/dl-parser.c"
     break;
 
   case 68: /* labelednodelist1data: labelednodelist1data labelednodelist1dataline  */
-#line 295 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 304 "src/vendor/cigraph/src/io/dl-parser.y"
                                                                     {}
-#line 2075 "src/vendor/io/dl-parser.c"
+#line 2084 "src/vendor/io/dl-parser.c"
     break;
 
   case 69: /* labelednodelist1dataline: fromelabel labeltolist "end of line"  */
-#line 298 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 307 "src/vendor/cigraph/src/io/dl-parser.y"
                                                          { }
-#line 2081 "src/vendor/io/dl-parser.c"
+#line 2090 "src/vendor/io/dl-parser.c"
     break;
 
   case 70: /* fromelabel: elabel  */
-#line 300 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 309 "src/vendor/cigraph/src/io/dl-parser.y"
                    {
   context->from=(yyvsp[0].integer);
  }
-#line 2089 "src/vendor/io/dl-parser.c"
+#line 2098 "src/vendor/io/dl-parser.c"
     break;
 
   case 72: /* labeltolist: labeltolist elabel  */
-#line 304 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 313 "src/vendor/cigraph/src/io/dl-parser.y"
                                   {
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(&context->edges,
                                               context->from));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(&context->edges, (yyvsp[0].integer)));
  }
-#line 2099 "src/vendor/io/dl-parser.c"
+#line 2108 "src/vendor/io/dl-parser.c"
     break;
 
 
-#line 2103 "src/vendor/io/dl-parser.c"
+#line 2112 "src/vendor/io/dl-parser.c"
 
       default: break;
     }
@@ -2328,7 +2337,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 310 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 319 "src/vendor/cigraph/src/io/dl-parser.y"
 
 
 int igraph_dl_yyerror(YYLTYPE* locp,
