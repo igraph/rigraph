@@ -665,10 +665,11 @@ test_that("graph_from_adjacency_matrix() snapshot", {
       dim = c(2L, 2L)
     )
     graph_from_adjacency_matrix(m2, mode = "undirected")
-
-    graph_from_adjacency_matrix(1)
-    graph_from_adjacency_matrix(1, mode = "undirected")
   })
+})
+
+test_that("graph_from_adjacency_matrix() rejects a non-matrix", {
+  expect_snapshot_igraph_error(graph_from_adjacency_matrix(1))
 })
 
 test_that("graph_from_adjacency_matrix() snapshot for sparse matrices", {

@@ -318,19 +318,11 @@ eccentricity <- function(
   }
 
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "eccentricity(... =)",
       details = "The argument `mode` must be named."
     )
-
-    rlang::check_dots_unnamed()
-
-    dots <- list(...)
-
-    if (missing(mode) && length(dots) > 0) {
-      mode <- dots[[1]]
-    }
   }
 
   if (is.null(vertices)) {
@@ -380,19 +372,11 @@ radius <- function(
   mode = c("all", "out", "in", "total")
 ) {
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "radius(... =)",
       details = "The argument `mode` must be named."
     )
-
-    rlang::check_dots_unnamed()
-
-    dots <- list(...)
-
-    if (missing(mode) && length(dots) > 0) {
-      mode <- dots[[1]]
-    }
   }
 
   radius_impl(

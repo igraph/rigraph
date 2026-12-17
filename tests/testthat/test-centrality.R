@@ -815,30 +815,26 @@ test_that("spectrum() works for symmetric matrices", {
   expect_equal(e0$values[50:47], e2$values)
   expect_equal(std(e0$vectors[, 50:47]), std(e2$vectors))
 
-  rlang::local_options(lifecycle_verbosity = "warning")
-  expect_warning(
+  expect_error(
     spectrum(
       g,
       which = list(howmany = 4, pos = "SA"),
       options = arpack_defaults
     ),
-    "must be a list"
+    class = "defunctError"
   )
 })
 
-test_that("arpack lifecycle warning", {
-  igraph_local_seed(42)
-  rlang::local_options(lifecycle_verbosity = "warning")
-
+test_that("arpack() rejects a function as options", {
   f <- function(x, extra = NULL) x
-  expect_warning(
-    res <- arpack(
+  expect_error(
+    arpack(
       f,
       options = function() list(n = 10, nev = 2, ncv = 4),
       sym = TRUE
-    )
+    ),
+    class = "defunctError"
   )
-  expect_equal(res$values, c(1, 1))
 })
 
 test_that("arpack works for identity matrix", {
@@ -941,11 +937,9 @@ test_that("arpack works for non-symmetric matrices", {
 
 # TODO: further tests for typically hard cases
 
-test_that("eigen_centrality() deprecated scale argument", {
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_local_seed(42)
+test_that("eigen_centrality() defunct scale argument", {
   g <- make_ring(10, directed = FALSE)
-  expect_snapshot_igraph({
+  expect_snapshot_igraph_error({
     invisible(eigen_centrality(g, scale = TRUE))
   })
   # For some reason, this produces different outputs on Windows and macOS
