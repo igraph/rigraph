@@ -40,7 +40,6 @@ reference:
   - realize_degseq
   - realize_bipartite_degseq
   - has_concept("deterministic constructors")
-  - graph_
   - graph_from_lcf
   - as_data_frame
 - subtitle: "Stochastic constructors (random graph models)"

@@ -299,87 +299,6 @@ graph.ring <- function(n, directed = FALSE, mutual = FALSE, circular = TRUE) {
   res
 } # nocov end
 
-#' Create tree graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.tree()` was renamed to [make_tree()] to create a more
-#' consistent API.
-#' @inheritParams make_tree
-#' @keywords internal
-#' @export
-graph.tree <- function(n, children = 2, mode = c("out", "in", "undirected")) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.tree()", "make_tree()")
-  mode <- igraph_match_arg(mode)
-
-  res <- kary_tree_impl(
-    n,
-    children,
-    mode
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- "Tree"
-    res$children <- children
-    res$mode <- mode
-  }
-  res
-} # nocov end
-
-#' Create a star graph, a tree with n vertices and n - 1 leaves
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.star()` was renamed to [make_star()] to create a more
-#' consistent API.
-#' @inheritParams make_star
-#' @keywords internal
-#' @export
-graph.star <- function(
-  n,
-  mode = c("in", "out", "mutual", "undirected"),
-  center = 1
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.star()", "make_star()")
-  mode <- igraph_match_arg(mode)
-
-  res <- star_impl(
-    n,
-    mode,
-    center - 1
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- switch(mode, "in" = "In-star", "out" = "Out-star", "Star")
-    res$mode <- mode
-    res$center <- center
-  }
-  res
-} # nocov end
-
-#' Creating a graph from LCF notation
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.lcf()` was renamed to [graph_from_lcf()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_lcf
-#' @keywords internal
-#' @export
-graph.lcf <- function(n, shifts, repeats = 1) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.lcf()", "graph_from_lcf()")
-  # Use the _impl function
-  lcf_vector_impl(
-    n = n,
-    shifts = shifts,
-    repeats = repeats
-  )
-} # nocov end
-
 #' Create a lattice graph
 #'
 #' @description
@@ -447,99 +366,6 @@ graph.lattice <- function(
   res
 } # nocov end
 
-#' Kautz graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.kautz()` was renamed to [make_kautz_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_kautz_graph
-#' @keywords internal
-#' @export
-graph.kautz <- function(m, n) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.kautz()", "make_kautz_graph()")
-  res <- kautz_impl(
-    m = m,
-    n = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("Kautz graph %i-%i", m, n)
-    res$m <- m
-    res$n <- n
-  }
-  res
-} # nocov end
-
-#' Create a complete (full) citation graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.full.citation()` was renamed to [make_full_citation_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_full_citation_graph
-#' @keywords internal
-#' @export
-graph.full.citation <- function(n, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.full.citation()",
-    "make_full_citation_graph()"
-  )
-  # Function call
-  res <- full_citation_impl(
-    n = n,
-    directed = directed
-  )
-
-  res <- set_graph_attr(res, "name", "Full citation graph")
-  res
-} # nocov end
-
-#' Create a full bipartite graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.full.bipartite()` was renamed to [make_full_bipartite_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_full_bipartite_graph
-#' @keywords internal
-#' @export
-graph.full.bipartite <- function(
-  n1,
-  n2,
-  directed = FALSE,
-  mode = c("all", "out", "in")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.full.bipartite()",
-    "make_full_bipartite_graph()"
-  )
-  n1 <- as.numeric(n1)
-  n2 <- as.numeric(n2)
-  directed <- as.logical(directed)
-
-  res <- full_bipartite_impl(
-    n1 = n1,
-    n2 = n2,
-    directed = directed,
-    mode = mode
-  )
-  if (igraph_opt("add.params")) {
-    res$graph$name <- "Full bipartite graph"
-    res$n1 <- n1
-    res$n2 <- n2
-    res$mode <- mode
-  }
-  set_vertex_attr(res$graph, "type", value = res$types)
-} # nocov end
-
 #' Create a full graph
 #'
 #' @description
@@ -582,35 +408,6 @@ graph.formula <- function(..., simplify = TRUE) {
   graph_from_literal_i(mf)
 } # nocov end
 
-#' Create an extended chordal ring graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.extended.chordal.ring()` was renamed to [make_chordal_ring()] to create a more
-#' consistent API.
-#' @inheritParams make_chordal_ring
-#' @keywords internal
-#' @export
-graph.extended.chordal.ring <- function(n, w, directed = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.extended.chordal.ring()",
-    "make_chordal_ring()"
-  )
-  res <- extended_chordal_ring_impl(
-    nodes = n,
-    W = as.matrix(w),
-    directed = directed
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- "Extended chordal ring"
-    res$w <- w
-  }
-  res
-} # nocov end
-
 #' A graph with no edges
 #'
 #' @description
@@ -630,35 +427,6 @@ graph.empty <- function(n = 0, directed = TRUE) {
     directed = directed
   )
 
-  res
-} # nocov end
-
-#' De Bruijn graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.de.bruijn()` was renamed to [make_de_bruijn_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_de_bruijn_graph
-#' @keywords internal
-#' @export
-graph.de.bruijn <- function(m, n) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.de.bruijn()",
-    "make_de_bruijn_graph()"
-  )
-  res <- de_bruijn_impl(
-    m = m,
-    n = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("De-Bruijn graph %i-%i", m, n)
-    res$m <- m
-    res$n <- n
-  }
   res
 } # nocov end
 
@@ -710,29 +478,6 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
     res <- set_vertex_attr(res, "name", value = vertex.names)
   }
 
-  res
-} # nocov end
-
-#' Create a graph from the Graph Atlas
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.atlas()` was renamed to [graph_from_atlas()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_atlas
-#' @keywords internal
-#' @export
-graph.atlas <- function(n) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.atlas()", "graph_from_atlas()")
-  res <- atlas_impl(
-    number = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("Graph from the Atlas #%i", n)
-    res$n <- n
-  }
   res
 } # nocov end
 
@@ -1018,50 +763,8 @@ sample_ <- function(...) {
   .apply_modifiers(res, extracted$mods)
 }
 
-#' Convert object to a graph
-#'
-#' This is a generic function to convert R objects to igraph graphs.
-#'
-#' @details
-#' TODO
-#'
-#' @param ... Parameters, see details below.
-#'
-#' @export
-#' @examples
-#' ## These are equivalent
-#' graph_(cbind(1:5, 2:6), from_edgelist(directed = FALSE))
-#' graph_(cbind(1:5, 2:6), from_edgelist(), directed = FALSE)
-graph_ <- function(...) {
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph_()",
-    details = c(
-      "Please use constructors directly, for instance graph_from_edgelist().",
-      "graph_() will be removed in a future version of igraph."
-    )
-  )
-  me <- attr(sys.function(), "name") %||% "construct"
-  extracted <- .extract_constructor_and_modifiers(
-    ...,
-    .operation = me,
-    .variant = "graph"
-  )
-  cons <- extracted$cons
-
-  if (cons$lazy) {
-    cons_args <- lapply(cons$args, rlang::quo_get_expr)
-  } else {
-    cons_args <- lapply(cons$args, rlang::eval_tidy)
-  }
-
-  res <- do_call(cons$fun, cons_args, extracted$args)
-  .apply_modifiers(res, extracted$mods)
-}
-
 attr(make_, "name") <- "make_"
 attr(sample_, "name") <- "sample_"
-attr(graph_, "name") <- "graph_"
 
 constructor_spec <- function(fun, ..., .lazy = FALSE) {
   structure(

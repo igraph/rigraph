@@ -75,25 +75,6 @@ hub.score <- function(
   lifecycle::deprecate_stop("2.0.0", "hub.score()", "hits_scores()")
 }
 
-#' Kleinberg's hub and authority centrality scores.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `authority.score()` was renamed to [authority_score()] to create a more
-#' consistent API.
-#' @inheritParams authority_score
-#' @keywords internal
-#' @export
-authority.score <- function(
-  graph,
-  scale = TRUE,
-  weights = NULL,
-  options = arpack_defaults()
-) {
-  lifecycle::deprecate_stop("2.0.0", "authority.score()", "hits_scores()")
-}
-
 #' Strength or weighted vertex degree
 #'
 #' @description
@@ -120,57 +101,6 @@ graph.strength <- function(
     loops = loops,
     weights = weights
   )
-} # nocov end
-
-#' Eigenvalues and eigenvectors of the adjacency matrix of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.eigen()` was renamed to [spectrum()] to create a more
-#' consistent API.
-#' @inheritParams spectrum
-#' @keywords internal
-#' @export
-graph.eigen <- function(
-  graph,
-  algorithm = c(
-    "arpack",
-    "auto",
-    "lapack",
-    "comp_auto",
-    "comp_lapack",
-    "comp_arpack"
-  ),
-  which = list(),
-  options = arpack_defaults()
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.eigen()", "spectrum()")
-  spectrum(
-    graph = graph,
-    algorithm = algorithm,
-    which = which,
-    options = options
-  )
-} # nocov end
-
-#' Graph diversity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.diversity()` was renamed to [diversity()] to create a more
-#' consistent API.
-#' @inheritParams diversity
-#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` in
-#'   [diversity()] instead.
-#' @keywords internal
-#' @export
-graph.diversity <- function(graph, weights = NULL, vids = V(graph)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.diversity()", "diversity()")
-  diversity(graph = graph, weights = weights, vertices = vids)
 } # nocov end
 
 #' Find Eigenvector Centrality Scores of Network Positions

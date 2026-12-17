@@ -346,11 +346,6 @@ test_that("pie chart vertices work correctly", {
 test_that("deprecated functions still work with warnings", {
   # Test deprecated wrapper functions
   lifecycle::expect_deprecated(
-    result1 <- igraph.shape.noplot(matrix(c(0, 0), nrow = 1))
-  )
-  expect_null(result1)
-
-  lifecycle::expect_deprecated(
     result2 <- vertex.shapes()
   )
   expect_type(result2, "character")

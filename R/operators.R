@@ -66,22 +66,6 @@ graph.disjoint.union <- function(...) {
   disjoint_union(...)
 } # nocov end
 
-#' Compose two graphs as binary relations
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.compose()` was renamed to [compose()] to create a more
-#' consistent API.
-#' @inheritParams compose
-#' @keywords internal
-#' @export
-graph.compose <- function(g1, g2, byname = "auto") {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.compose()", "compose()")
-  compose(g1 = g1, g2 = g2, byname = byname)
-} # nocov end
-
 #' Complementer of a graph
 #'
 #' @description

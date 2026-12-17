@@ -179,22 +179,6 @@ clear_native_ptr <- function(g) {
   g
 }
 
-#' Query igraph's version string
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `igraph.version()` was renamed to [igraph_version()] to create a more
-#' consistent API.
-#'
-#' @keywords internal
-#' @export
-igraph.version <- function() {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "igraph.version()", "igraph_version()")
-  igraph_version()
-} # nocov end
-
 
 # R_igraph_vers -----------------------------------------------------------------------
 
