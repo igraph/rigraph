@@ -61,13 +61,13 @@ extern int igraph_dl_yydebug;
     DATA = 262,                    /* "data:"  */
     LABELS = 263,                  /* "labels:"  */
     LABELSEMBEDDED = 264,          /* "labels embedded:"  */
-    FORMATFULLMATRIX = 265,        /* FORMATFULLMATRIX  */
-    FORMATEDGELIST1 = 266,         /* FORMATEDGELIST1  */
-    FORMATNODELIST1 = 267,         /* FORMATNODELIST1  */
+    FORMATFULLMATRIX = 265,        /* "format = fullmatrix"  */
+    FORMATEDGELIST1 = 266,         /* "format = edgelist1"  */
+    FORMATNODELIST1 = 267,         /* "format = nodelist1"  */
     DIGIT = 268,                   /* "binary digit"  */
     LABEL = 269,                   /* "label"  */
-    EOFF = 270,                    /* EOFF  */
-    ERROR = 271                    /* ERROR  */
+    EOFF = 270,                    /* "end of input"  */
+    ERROR = 271                    /* "invalid character"  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif

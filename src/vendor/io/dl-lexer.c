@@ -1381,7 +1381,7 @@ case YY_STATE_EOF(NODELIST):
 case 23:
 YY_RULE_SETUP
 #line 141 "src/vendor/cigraph/src/io/dl-lexer.l"
-{ return 0; }
+{ return ERROR; }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
