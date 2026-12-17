@@ -48,6 +48,6 @@ Other vertex and edge sequence operations:
 ``` r
 g <- make_(ring(10), with_vertex_(name = LETTERS[1:10]))
 c(V(g)[1], V(g)["A"], V(g)[1:4])
-#> ── <vertex sequence> 6/10 · named · from 197633a ───────────────────────────────
+#> ── <vertex sequence> 6/10 · named · from f9239ad ───────────────────────────────
 #> [1] A A A B C D
 ```
