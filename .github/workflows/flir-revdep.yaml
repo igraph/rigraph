@@ -109,7 +109,7 @@ jobs:
       # The CRAN igraph brings the dev one's dependencies.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: any::igraph, any::flir, any::whisker
+          packages: any::igraph, any::flir, any::whisker, any::withr
 
       - uses: actions/download-artifact@v7
         with:

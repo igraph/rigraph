@@ -86,8 +86,9 @@ migrate_igraph_calls <- function(
   fix = TRUE,
   force = FALSE
 ) {
+  # flir::lint() and flir::fix() call withr, which flir only suggests.
   rlang::check_installed(
-    c("flir", "whisker"),
+    c("flir", "whisker", "withr"),
     "to rewrite calls to igraph functions."
   )
   path <- normalizePath(path, mustWork = TRUE)
