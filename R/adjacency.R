@@ -350,11 +350,10 @@ graph_from_adjacency_matrix <- function(
   ensure_no_na(adjmatrix, "adjacency matrix", mode)
 
   if (!is.matrix(adjmatrix) && !inherits(adjmatrix, "Matrix")) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "graph_from_adjacency_matrix(adjmatrix = 'must be a matrix')"
     )
-    adjmatrix <- as.matrix(1)
   }
 
   if (mode == "undirected") {
