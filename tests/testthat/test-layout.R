@@ -1154,3 +1154,13 @@ test_that("merge_coords() names the unsupported algorithm", {
   l <- list(layout_in_circle(g[[1]]))
   expect_snapshot(merge_coords(g, l, algorithm = "foo"), error = TRUE)
 })
+
+test_that("layout_with_sugiyama() routes a flipped edge 0 through its own dummy vertices only", {
+  # upstream igraph@0889f1c4d: a flipped edge 0 was encoded as the -1 that ends
+  # the routing list, so it got an extra dummy vertex (patch/0110 fixes it).
+  g <- make_graph(c(4, 1, 1, 2, 2, 3, 3, 4))
+  l <- layout_with_sugiyama(g)
+  expect_vcount(l$extd_graph, 6)
+  expect_ecount(l$extd_graph, 6)
+  expect_equal(nrow(layout_sugiyama_impl(g)$routing[[1]]), 2)
+})
