@@ -31,7 +31,17 @@ more components"><meta property="og:image" content="https://r.igraph.org/logo.pn
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/vertices_edges.html">Vertices, edges and attributes</a></li>
+    <li><a class="dropdown-item" href="../articles/import_export.html">Importing, exporting and converting</a></li>
+    <li><a class="dropdown-item" href="../articles/graph_generators.html">Generators for graphs</a></li>
+    <li><a class="dropdown-item" href="../articles/descriptives.html">Descriptive statistics</a></li>
+    <li><a class="dropdown-item" href="../articles/paths.html">Paths, distances and flows</a></li>
+    <li><a class="dropdown-item" href="../articles/centrality.html">Centrality</a></li>
+    <li><a class="dropdown-item" href="../articles/community_detection.html">Community detection</a></li>
+    <li><a class="dropdown-item" href="../articles/cohesive_subgroups.html">Cliques, cores and cohesive subgroups</a></li>
+    <li><a class="dropdown-item" href="../articles/bipartite.html">Bipartite networks</a></li>
+    <li><a class="dropdown-item" href="../articles/plotting.html">Plotting graphs</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/installation-troubleshooting.html">Installation FAQs</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
@@ -133,72 +143,72 @@ hierarchical concept of social groups. <em>American Sociological Review</em>,
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">mw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 1/23 · named · from 0c425ed ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 1/23 · named · from c3f272a ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">mw1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from 5f4d38b ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from b2a8244 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5  19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from 5f4d38b ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from b2a8244 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from 5f4d38b ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from b2a8244 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7  21</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from 5f4d38b ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/14 · named · from b2a8244 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 21 19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">mw2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/10 · named · from 0bd44e1 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/10 · named · from 9efb452 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10 16</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/10 · named · from 0bd44e1 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/10 · named · from 9efb452 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 14 16</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/10 · named · from 0bd44e1 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/10 · named · from 9efb452 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8  10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">mw3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/7 · named · from 8dbc5e4 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/7 · named · from 505d9c1 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 21 19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">mw4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from 57290ff ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from a9b61df ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8  11 14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from 57290ff ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from a9b61df ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7  11 14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from 57290ff ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from a9b61df ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7  8  14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from 57290ff ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 3/4 · named · from a9b61df ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7  8  11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">mw5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/7 · named · from 2e449fb ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/7 · named · from 5fd767a ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 3 4 5 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/7 · named · from 2e449fb ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/7 · named · from 5fd767a ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 3 4 5 7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/7 · named · from 2e449fb ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/7 · named · from 5fd767a ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 2 4 6 7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
@@ -219,47 +229,47 @@ hierarchical concept of social groups. <em>American Sociological Review</em>,
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">min_separators</span><span class="op">(</span><span class="va">camp</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Pat   Holly</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Pat     Michael</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Pat  John</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Holly Gery </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[5]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Michael Gery   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[6]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] John Gery</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[7]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Gery Russ</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[8]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Holly   Michael</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[9]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Holly John </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[10]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Steve Bert </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[11]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from cec5590 ───────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/18 · named · from 54471d4 ───────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Steve Russ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>

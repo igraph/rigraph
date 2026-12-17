@@ -62,20 +62,20 @@ Graph cycles:
 g <- make_lattice(c(3, 3))
 find_cycle(g)
 #> $vertices
-#> ── <vertex sequence> 4/9 · from 94fcbd8 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 21a9e9e ────────────────────────────────────────
 #> [1] 9 6 5 8
 #> 
 #> $edges
-#> ── <edge sequence> 4/12 · from 94fcbd8 ─────────────────────────────────────────
+#> ── <edge sequence> 4/12 · from 21a9e9e ─────────────────────────────────────────
 #> [1] 8 ─ 9  6 ─ 9  5 ─ 6  5 ─ 8 
 #> 
 
 # Empty results are returned for acyclic graphs
 find_cycle(sample_tree(5))
 #> $vertices
-#> ── <vertex sequence> 0/5 · from 2fb0c59 ────────────────────────────────────────
+#> ── <vertex sequence> 0/5 · from a5ce26f ────────────────────────────────────────
 #> 
 #> $edges
-#> ── <edge sequence> 0/4 · from 2fb0c59 ──────────────────────────────────────────
+#> ── <edge sequence> 0/4 · from a5ce26f ──────────────────────────────────────────
 #> 
 ```

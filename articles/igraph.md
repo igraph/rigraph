@@ -96,7 +96,7 @@ We can print the graph to get a summary of its nodes and edges:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 5595a1f ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── c328827 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -123,7 +123,7 @@ edges:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 5595a1f ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── c328827 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -252,7 +252,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── 1092d1b ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── 29217a0 ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -393,7 +393,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(graph1)
 ```
 
-    ## ── <igraph> Tree ──────────────────────────────────────────────────── ada2ece ──
+    ## ── <igraph> Tree ──────────────────────────────────────────────────── 9864343 ──
     ## ℹ undirected
     ## ℹ 127 vertices · 126 edges
     ## 
@@ -427,7 +427,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── b01fec3 ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── 88358ef ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -504,7 +504,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── c9ba726 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 2fac277 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -585,7 +585,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from c9ba726 ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from 2fac277 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 To delete attributes:
@@ -760,7 +760,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from 0036143 ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from d02f724 ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -769,7 +769,7 @@ seq <- seq[1, 3] # filtering an existing vertex set
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from 0036143 ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from d02f724 ───────────────────────────────────────
     ## [1] 2 7
 
 Selecting a vertex that does not exist results in an error:
@@ -853,7 +853,7 @@ Carmina (who has vertex index 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from c9ba726 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 2fac277 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -864,7 +864,7 @@ Of course it also works with vertex names:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from c9ba726 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 2fac277 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -887,7 +887,7 @@ index 3), Nang (vertex index 5) and Samira (vertex index 6):
 E(g)[3:5 %--% 5:6]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from c9ba726 ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from 2fac277 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 To make the `%--%` operator work with names, you can build string
@@ -922,7 +922,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from c9ba726 ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from 2fac277 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 
@@ -1140,6 +1140,34 @@ attributes. Edge list and NCOL is also fine if you don’t have attributes
 This tutorial is a brief introduction to `igraph` in R. We sincerely
 hope you enjoyed reading it and that it will be useful for your own
 network analyses.
+
+The following vignettes cover specific topics in more depth:
+
+- [Vertices, Edges and
+  Attributes](https://r.igraph.org/articles/vertices_edges.html):
+  selecting vertices and edges, and working with attributes.
+- [Importing, Exporting and Converting
+  Graphs](https://r.igraph.org/articles/import_export.html): creating
+  graphs from data frames, matrices and files, and converting them back.
+- [Generators for
+  Graphs](https://r.igraph.org/articles/graph_generators.html):
+  deterministic graphs and random graph models.
+- [Descriptive Statistics for
+  Graphs](https://r.igraph.org/articles/descriptives.html): density,
+  distances, transitivity, and other summary statistics.
+- [Paths, Distances and
+  Flows](https://r.igraph.org/articles/paths.html): shortest paths,
+  distances, traversal, flows and cuts.
+- [Centrality](https://r.igraph.org/articles/centrality.html): measuring
+  the importance of vertices.
+- [Community
+  Detection](https://r.igraph.org/articles/community_detection.html):
+  finding communities.
+- [Cliques, Cores and Cohesive
+  Subgroups](https://r.igraph.org/articles/cohesive_subgroups.html):
+  cliques, k-cores, cohesive blocks and motifs.
+- [Bipartite Networks](https://r.igraph.org/articles/bipartite.html):
+  two-mode networks and projections.
 
 For a detailed description of specific functions, see
 <https://r.igraph.org/reference/>. For questions on how to use `igraph`,
