@@ -5,7 +5,7 @@
 \alias{from_edgelist}
 \alias{degseq}
 \alias{tree}
-\title{Constructor specifications for \code{graph_()}, \code{make_()} and \code{sample_()}}
+\title{Constructor specifications for \code{make_()} and \code{sample_()}}
 \usage{
 from_data_frame(...)
 
@@ -27,8 +27,7 @@ An object of class \code{igraph_constructor_spec}.
 }
 \description{
 Each of these functions builds a lazy constructor specification for the
-given graph constructor, to be used with \code{\link[=graph_]{graph_()}}, \code{\link[=make_]{make_()}} or
-\code{\link[=sample_]{sample_()}}. The specification is only evaluated when the graph is actually
+given graph constructor, to be used with \code{\link[=make_]{make_()}} or \code{\link[=sample_]{sample_()}}. The specification is only evaluated when the graph is actually
 constructed, so it can be combined with constructor modifiers such as
 \code{\link[=with_vertex_]{with_vertex_()}} or \code{\link[=with_edge_]{with_edge_()}}.
 
@@ -42,9 +41,9 @@ documented together with the constructor they wrap, e.g. \code{ring()} on the
 \code{\link[=make_ring]{make_ring()}} page.
 }
 \examples{
-# Pass a constructor specification to graph_(), make_() or sample_()
+# Pass a constructor specification to make_() or sample_()
 el <- cbind(1:5, c(2:5, 1))
-graph_(el, from_edgelist(directed = FALSE))
+make_(el, from_edgelist(directed = FALSE))
 
 make_(tree(7))
 
@@ -52,7 +51,7 @@ make_(tree(7))
 make_(tree(7), with_vertex_(color = "red"))
 }
 \seealso{
-\code{\link[=graph_]{graph_()}}, \code{\link[=make_]{make_()}} and \code{\link[=sample_]{sample_()}} to apply a constructor
+\code{\link[=make_]{make_()}} and \code{\link[=sample_]{sample_()}} to apply a constructor
 specification.
 }
 \concept{constructor specifications}

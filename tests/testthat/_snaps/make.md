@@ -20,21 +20,6 @@
       Error in `.extract_constructor_and_modifiers()`:
       ! Don't know how to make_, nothing given
     Code
-      graph_()
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, nothing given
-    Code
-      graph_(1:10)
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, nothing given
-    Code
-      graph_(directed_graph(), directed_graph())
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, multiple constructors given
-    Code
       sample_()
     Condition
       Error in `.extract_constructor_and_modifiers()`:

@@ -3,26 +3,6 @@
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' `bipartite.projection.size()` was renamed to [bipartite_projection_size()] to create a more
-#' consistent API.
-#' @inheritParams bipartite_projection_size
-#' @keywords internal
-#' @export
-bipartite.projection.size <- function(graph, types = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "bipartite.projection.size()",
-    "bipartite_projection_size()"
-  )
-  bipartite_projection_size(graph = graph, types = types)
-} # nocov end
-
-#' Project a bipartite graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
 #' `bipartite.projection()` was renamed to [bipartite_projection()] to create a more
 #' consistent API.
 #' @inheritParams bipartite_projection

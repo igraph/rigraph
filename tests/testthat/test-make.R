@@ -47,8 +47,7 @@ test_that("make_ works with n parameter", {
   expect_vcount(g1, 15)
 })
 
-test_that("sample_, graph_ also work", {
-  rlang::local_options(lifecycle_verbosity = "quiet")
+test_that("sample_ also works", {
   g0 <- make_undirected_graph(1:10)
   g1 <- sample_(undirected_graph(1:10))
   expect_identical_graphs(g0, g1)
@@ -58,28 +57,14 @@ test_that("sample_, graph_ also work", {
 
   g3 <- sample_(1:10, undirected_graph())
   expect_identical_graphs(g0, g3)
-
-  g4 <- graph_(undirected_graph(1:10))
-  expect_identical_graphs(g0, g4)
-
-  g5 <- graph_(undirected_graph(), 1:10)
-  expect_identical_graphs(g0, g5)
-
-  g6 <- graph_(1:10, undirected_graph())
-  expect_identical_graphs(g0, g6)
 })
 
 test_that("error messages are proper", {
-  rlang::local_options(lifecycle_verbosity = "quiet")
   expect_snapshot_igraph_error(
     {
       make_()
       make_(1:10)
 
-      graph_()
-      graph_(1:10)
-
-      graph_(directed_graph(), directed_graph())
       sample_()
       sample_(1:10)
       sample_(directed_graph(), directed_graph())
@@ -88,9 +73,8 @@ test_that("error messages are proper", {
 })
 
 test_that("we pass arguments unevaluated", {
-  rlang::local_options(lifecycle_verbosity = "quiet")
   g0 <- graph_from_literal(A -+ B:C)
-  g1 <- graph_(from_literal(A - +B:C))
+  g1 <- make_(from_literal(A - +B:C))
   expect_identical_graphs(g0, g1)
 })
 

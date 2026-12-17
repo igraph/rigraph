@@ -1,39 +1,3 @@
-#' Shortest (directed or undirected) paths between vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `path.length.hist()` was renamed to [distance_table()] to create a more
-#' consistent API.
-#' @inheritParams distance_table
-#' @keywords internal
-#' @export
-path.length.hist <- function(graph, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "path.length.hist()", "distance_table()")
-  distance_table(graph = graph, directed = directed)
-} # nocov end
-
-#' Maximum cardinality search
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximum.cardinality.search()` was renamed to [max_cardinality()] to create a more
-#' consistent API.
-#' @inheritParams max_cardinality
-#' @keywords internal
-#' @export
-maximum.cardinality.search <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximum.cardinality.search()",
-    "max_cardinality()"
-  )
-  max_cardinality(graph = graph)
-} # nocov end
-
 #' Directed acyclic graphs
 #'
 #' @description

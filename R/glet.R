@@ -1,53 +1,5 @@
 #' Graphlet decomposition of a graph
 #'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graphlets.project()` was renamed to [graphlet_proj()] to create a more
-#' consistent API.
-#' @inheritParams graphlet_proj
-#' @keywords internal
-#' @export
-graphlets.project <- function(
-  graph,
-  weights = NULL,
-  cliques,
-  niter = 1000,
-  Mu = rep(1, length(cliques))
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graphlets.project()", "graphlet_proj()")
-  graphlet_proj(
-    graph = graph,
-    weights = weights,
-    cliques = cliques,
-    niter = niter,
-    Mu = Mu
-  )
-} # nocov end
-
-#' Graphlet decomposition of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graphlets.candidate.basis()` was renamed to [graphlet_basis()] to create a more
-#' consistent API.
-#' @inheritParams graphlet_basis
-#' @keywords internal
-#' @export
-graphlets.candidate.basis <- function(graph, weights = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "graphlets.candidate.basis()",
-    "graphlet_basis()"
-  )
-  graphlet_basis(graph = graph, weights = weights)
-} # nocov end
-
-#' Graphlet decomposition of a graph
-#'
 #' Graphlet decomposition models a weighted undirected graph via the union of
 #' potentially overlapping dense social groups.  This is done by a two-step
 #' algorithm. In the first step a candidate set of groups (a candidate basis)

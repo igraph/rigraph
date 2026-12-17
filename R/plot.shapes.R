@@ -3,22 +3,6 @@
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' `igraph.shape.noplot()` was renamed to [shape_noplot()] to create a more
-#' consistent API.
-#' @inheritParams shape_noplot
-#' @keywords internal
-#' @export
-igraph.shape.noplot <- function(coords, v = NULL, params) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "igraph.shape.noplot()", "shape_noplot()")
-  shape_noplot(coords = coords, v = v, params = params)
-} # nocov end
-
-#' Various vertex shapes when plotting igraph graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
 #' `igraph.shape.noclip()` was renamed to [shape_noclip()] to create a more
 #' consistent API.
 #' @inheritParams shape_noclip

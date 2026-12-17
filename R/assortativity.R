@@ -28,26 +28,6 @@ assortativity.nominal <- function(
   )
 } # nocov end
 
-#' Assortativity coefficient
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `assortativity.degree()` was renamed to [assortativity_degree()] to create a more
-#' consistent API.
-#' @inheritParams assortativity_degree
-#' @keywords internal
-#' @export
-assortativity.degree <- function(graph, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "assortativity.degree()",
-    "assortativity_degree()"
-  )
-  assortativity_degree(graph = graph, directed = directed)
-} # nocov end
-
 ## -----------------------------------------------------------------------
 ##
 ##   IGraph R package
