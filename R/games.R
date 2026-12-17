@@ -285,7 +285,7 @@ sample_pa <- function(
 
   if (!is.null(start_graph) && !is_igraph(start_graph)) {
     cli::cli_abort(
-      "{.arg start_graph} must be an {.cls igraph} object, not {.obj_type_friendly {start.graph}}."
+      "{.arg start_graph} must be an {.cls igraph} object, not {.obj_type_friendly {start_graph}}."
     )
   }
 

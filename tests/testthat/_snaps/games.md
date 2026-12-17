@@ -135,3 +135,11 @@
       i Detected call: sample_grg(n, radius, torus)
       i Use instead: sample_grg(n, radius, torus = )
 
+# sample_pa() rejects a start_graph that is not a graph
+
+    Code
+      sample_pa(10, start_graph = 1)
+    Condition
+      Error in `sample_pa()`:
+      ! `start_graph` must be an <igraph> object, not a number.
+

@@ -1582,3 +1582,10 @@ test_that("reverse_edges(eids = ) is deprecated but still works", {
   lifecycle::expect_deprecated(res <- reverse_edges(g, eids = 1))
   expect_identical_graphs(res, reverse_edges(g, edges = 1))
 })
+
+test_that("arithmetic operators name the unsupported operand type", {
+  g <- make_ring(3)
+  expect_snapshot(g + TRUE, error = TRUE)
+  expect_snapshot(g - TRUE, error = TRUE)
+  expect_snapshot(g * "a", error = TRUE)
+})

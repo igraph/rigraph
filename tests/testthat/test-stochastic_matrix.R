@@ -48,3 +48,10 @@ test_that("stochastic_matrix(column.wise = ) is renamed to `column_wise`", {
     TRUE
   )
 })
+
+test_that("stochastic_matrix() rejects a non-scalar column_wise", {
+  expect_snapshot(
+    stochastic_matrix(make_ring(3), column_wise = c(TRUE, FALSE)),
+    error = TRUE
+  )
+})

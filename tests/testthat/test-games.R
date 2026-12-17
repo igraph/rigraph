@@ -2118,3 +2118,7 @@ test_that("sample_islands() random stream for a fixed seed", {
     rbind(c(1, 3), c(2, 3), c(3, 6), c(4, 5), c(4, 6))
   )
 })
+
+test_that("sample_pa() rejects a start_graph that is not a graph", {
+  expect_snapshot(sample_pa(10, start_graph = 1), error = TRUE)
+})
