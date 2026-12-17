@@ -43,7 +43,6 @@ graph.laplacian(
 
 [`get_laplacian()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_laplacian),
 [`get_laplacian_sparse()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_laplacian_sparse),
-[`is_directed()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
 [`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
