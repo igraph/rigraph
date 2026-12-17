@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9053</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9054</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,35 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9054" id="igraph-299999054">igraph 2.99.99.9054<a class="anchor" aria-label="anchor" href="#igraph-299999054"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9054">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9054"></a></h3>
+<div class="section level4">
+<h4 id="flavor-2-99-99-9054">flavor<a class="anchor" aria-label="anchor" href="#flavor-2-99-99-9054"></a></h4>
+<ul><li><p>Rename the package in the pkgdown articles too (<a href="https://github.com/igraph/rigraph/issues/3062" class="external-link">#3062</a>).</p></li>
+<li><p>Write GML without explicit vertex IDs (<a href="https://github.com/LeonidasZhak" class="external-link">@LeonidasZhak</a>, <a href="https://github.com/igraph/rigraph/issues/2710" class="external-link">#2710</a>, <a href="https://github.com/igraph/rigraph/issues/2745" class="external-link">#2745</a>).</p></li>
+</ul></div>
+<div class="section level4">
+<h4 id="series-2-99-99-9054">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9054"></a></h4>
+<ul><li>Read the GitHub repository out of a remote URL with BSD sed too (<a href="https://github.com/igraph/rigraph/issues/3059" class="external-link">#3059</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="tools-2-99-99-9054">tools<a class="anchor" aria-label="anchor" href="#tools-2-99-99-9054"></a></h4>
+<ul><li>Categorize two functions igraph C 1.0 adds (<a href="https://github.com/igraph/rigraph/issues/3060" class="external-link">#3060</a>).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="performance-2-99-99-9054">Performance<a class="anchor" aria-label="anchor" href="#performance-2-99-99-9054"></a></h3>
+<ul><li>Speed up <code><a href="../reference/read_graph.html">read_graph()</a></code> and <code><a href="../reference/write_graph.html">write_graph()</a></code> for <code>~</code> paths, URLs and connections (<a href="https://github.com/ptweezy" class="external-link">@ptweezy</a>, <a href="https://github.com/igraph/rigraph/issues/3011" class="external-link">#3011</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="testing-2-99-99-9054">Testing<a class="anchor" aria-label="anchor" href="#testing-2-99-99-9054"></a></h3>
+<ul><li><p>Normalize the package name in the new deprecation snapshots (<a href="https://github.com/igraph/rigraph/issues/3061" class="external-link">#3061</a>).</p></li>
+<li><p>Use renamed arguments in <code><a href="../reference/ego.html">ego()</a></code> and <code><a href="../reference/distances.html">shortest_paths()</a></code> tests (<a href="https://github.com/igraph/rigraph/issues/3058" class="external-link">#3058</a>).</p></li>
+<li><p>Record legacy-matrix deprecation snapshots under lifecycle errors (<a href="https://github.com/igraph/rigraph/issues/3056" class="external-link">#3056</a>).</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9053" id="igraph-299999053">igraph 2.99.99.9053<a class="anchor" aria-label="anchor" href="#igraph-299999053"></a></h2>
 <div class="section level3">
@@ -280,9 +309,9 @@
 <li>
 <p>These functions and arguments, deprecated with a warning so far, are now defunct and throw an error (<a href="https://github.com/igraph/rigraph/issues/1485" class="external-link">#1485</a>, <a href="https://github.com/igraph/rigraph/issues/2634" class="external-link">#2634</a>):</p>
 <ul><li>
-<code><a href="../reference/hub.score.html">hub.score()</a></code> and <code><a href="../reference/authority.score.html">authority.score()</a></code>: use <code><a href="../reference/hits_scores.html">hits_scores()</a></code>.</li>
+<code><a href="../reference/hub.score.html">hub.score()</a></code> and <code>authority.score()</code>: use <code><a href="../reference/hits_scores.html">hits_scores()</a></code>.</li>
 <li>
-<code><a href="../reference/bipartite.random.game.html">bipartite.random.game()</a></code>: use <code><a href="../reference/sample_bipartite_gnm.html">sample_bipartite_gnp()</a></code> or <code><a href="../reference/sample_bipartite_gnm.html">sample_bipartite_gnm()</a></code>.</li>
+<code>bipartite.random.game()</code>: use <code><a href="../reference/sample_bipartite_gnm.html">sample_bipartite_gnp()</a></code> or <code><a href="../reference/sample_bipartite_gnm.html">sample_bipartite_gnm()</a></code>.</li>
 <li>
 <code><a href="../reference/layout.spring.html">layout.spring()</a></code>, <code><a href="../reference/layout.svd.html">layout.svd()</a></code> and <code><a href="../reference/layout.fruchterman.reingold.grid.html">layout.fruchterman.reingold.grid()</a></code>: use <code><a href="../reference/layout_with_fr.html">layout_with_fr()</a></code>.</li>
 <li>
@@ -304,7 +333,7 @@
 <ul><li><p>Optional arguments that adjust how a function works, such as <code>mode</code>, <code>weights</code> or <code>normalized</code>, are now keyword-only in about 230 functions: they come after <code>...</code> and must be named in full, for example <code>degree(g, mode = "in")</code>. Calls that pass them by position or by an abbreviated name keep working and signal a deprecation that shows the call to use instead. Defaults that depend on other arguments, such as <code>V(graph)</code>, are now written as <code>NULL</code> and resolved inside the function (<a href="https://github.com/igraph/rigraph/issues/2758" class="external-link">#2758</a>, <a href="https://github.com/igraph/rigraph/issues/2759" class="external-link">#2759</a>, <a href="https://github.com/igraph/rigraph/issues/2760" class="external-link">#2760</a>, <a href="https://github.com/igraph/rigraph/issues/2761" class="external-link">#2761</a>, <a href="https://github.com/igraph/rigraph/issues/2762" class="external-link">#2762</a>, <a href="https://github.com/igraph/rigraph/issues/2763" class="external-link">#2763</a>, <a href="https://github.com/igraph/rigraph/issues/2764" class="external-link">#2764</a>, <a href="https://github.com/igraph/rigraph/issues/2765" class="external-link">#2765</a>, <a href="https://github.com/igraph/rigraph/issues/2766" class="external-link">#2766</a>, <a href="https://github.com/igraph/rigraph/issues/2767" class="external-link">#2767</a>, <a href="https://github.com/igraph/rigraph/issues/2768" class="external-link">#2768</a>, <a href="https://github.com/igraph/rigraph/issues/2769" class="external-link">#2769</a>, <a href="https://github.com/igraph/rigraph/issues/2770" class="external-link">#2770</a>, <a href="https://github.com/igraph/rigraph/issues/2771" class="external-link">#2771</a>, <a href="https://github.com/igraph/rigraph/issues/2772" class="external-link">#2772</a>, <a href="https://github.com/igraph/rigraph/issues/2773" class="external-link">#2773</a>, <a href="https://github.com/igraph/rigraph/issues/2774" class="external-link">#2774</a>, <a href="https://github.com/igraph/rigraph/issues/2775" class="external-link">#2775</a>, <a href="https://github.com/igraph/rigraph/issues/2776" class="external-link">#2776</a>, <a href="https://github.com/igraph/rigraph/issues/2777" class="external-link">#2777</a>, <a href="https://github.com/igraph/rigraph/issues/2778" class="external-link">#2778</a>, <a href="https://github.com/igraph/rigraph/issues/2784" class="external-link">#2784</a>, <a href="https://github.com/igraph/rigraph/issues/2812" class="external-link">#2812</a>).</p></li>
 <li><p>The options <code>vertex.attr.comb</code> and <code>edge.attr.comb</code> are now <code>vertex_attr_combine</code> and <code>edge_attr_combine</code>, and the arguments of the same names in <code><a href="../reference/simplify.html">simplify()</a></code>, <code><a href="../reference/as_directed.html">as_undirected()</a></code> and <code><a href="../reference/contract.html">contract()</a></code> follow suit. The dotted names keep working and signal a deprecation (<a href="https://github.com/igraph/rigraph/issues/2742" class="external-link">#2742</a>).</p></li>
 <li>
-<p>All deprecated functions and arguments that warned only when called from the global environment or from tests now warn wherever they are called from, including from other packages, and the warning names the replacement (<a href="https://github.com/igraph/rigraph/issues/1485" class="external-link">#1485</a>, <a href="https://github.com/igraph/rigraph/issues/2634" class="external-link">#2634</a>). Besides the dotted names that snake_case functions replaced, such as <code><a href="../reference/get.adjacency.html">get.adjacency()</a></code> and <code><a href="../reference/graph.data.frame.html">graph.data.frame()</a></code>, which the <a href="https://github.com/igraph/rigraph/blob/main/handbook/usage/dotted-names/README.md" class="external-link">handbook</a> lists with their replacements, this affects <code><a href="../reference/as_adj.html">as_adj()</a></code>, <code><a href="../reference/as_incidence_matrix.html">as_incidence_matrix()</a></code>, <code><a href="../reference/as_phylo.html">as_phylo()</a></code>, <code><a href="../reference/hub_score.html">authority_score()</a></code>, <code><a href="../reference/automorphisms.html">automorphisms()</a></code>, <code><a href="../reference/sample_bipartite.html">bipartite()</a></code>, <code><a href="../reference/blockGraphs.html">blockGraphs()</a></code>, <code><a href="../reference/bonpow.html">bonpow()</a></code>, <code><a href="../reference/clusters.html">clusters()</a></code>, <code><a href="../reference/cutat.html">cutat()</a></code>, <code><a href="../reference/dendPlot.html">dendPlot()</a></code>, <code><a href="../reference/estimate_betweenness.html">estimate_betweenness()</a></code>, <code><a href="../reference/estimate_closeness.html">estimate_closeness()</a></code>, <code><a href="../reference/estimate_edge_betweenness.html">estimate_edge_betweenness()</a></code>, <code><a href="../reference/evcent.html">evcent()</a></code>, <code><a href="../reference/exportPajek.html">exportPajek()</a></code>, <code><a href="../reference/getIgraphOpt.html">getIgraphOpt()</a></code>, <code><a href="../reference/graph.html">graph()</a></code>, <code><a href="../reference/graph_.html">graph_()</a></code>, <code><a href="../reference/graph_from_incidence_matrix.html">graph_from_incidence_matrix()</a></code>, <code><a href="../reference/hub_score.html">hub_score()</a></code>, <code><a href="../reference/maxcohesion.html">maxcohesion()</a></code>, <code><a href="../reference/maximal_ivs.html">maximal_ivs()</a></code>, <code><a href="../reference/plotHierarchy.html">plotHierarchy()</a></code>, <code><a href="../reference/sample_bipartite.html">sample_bipartite()</a></code>, <code><a href="../reference/showtrace.html">showtrace()</a></code>, <code><a href="../reference/stCuts.html">stCuts()</a></code> and <code><a href="../reference/stMincuts.html">stMincuts()</a></code>, and these arguments:</p>
+<p>All deprecated functions and arguments that warned only when called from the global environment or from tests now warn wherever they are called from, including from other packages, and the warning names the replacement (<a href="https://github.com/igraph/rigraph/issues/1485" class="external-link">#1485</a>, <a href="https://github.com/igraph/rigraph/issues/2634" class="external-link">#2634</a>). Besides the dotted names that snake_case functions replaced, such as <code><a href="../reference/get.adjacency.html">get.adjacency()</a></code> and <code><a href="../reference/graph.data.frame.html">graph.data.frame()</a></code>, which the <a href="https://github.com/igraph/rigraph/blob/main/handbook/usage/dotted-names/README.md" class="external-link">handbook</a> lists with their replacements, this affects <code><a href="../reference/as_adj.html">as_adj()</a></code>, <code><a href="../reference/as_incidence_matrix.html">as_incidence_matrix()</a></code>, <code>as_phylo()</code>, <code><a href="../reference/hub_score.html">authority_score()</a></code>, <code>automorphisms()</code>, <code><a href="../reference/sample_bipartite.html">bipartite()</a></code>, <code>blockGraphs()</code>, <code><a href="../reference/bonpow.html">bonpow()</a></code>, <code><a href="../reference/clusters.html">clusters()</a></code>, <code><a href="../reference/cutat.html">cutat()</a></code>, <code>dendPlot()</code>, <code><a href="../reference/estimate_betweenness.html">estimate_betweenness()</a></code>, <code><a href="../reference/estimate_closeness.html">estimate_closeness()</a></code>, <code><a href="../reference/estimate_edge_betweenness.html">estimate_edge_betweenness()</a></code>, <code><a href="../reference/evcent.html">evcent()</a></code>, <code>exportPajek()</code>, <code><a href="../reference/getIgraphOpt.html">getIgraphOpt()</a></code>, <code><a href="../reference/graph.html">graph()</a></code>, <code>graph_()</code>, <code><a href="../reference/graph_from_incidence_matrix.html">graph_from_incidence_matrix()</a></code>, <code><a href="../reference/hub_score.html">hub_score()</a></code>, <code>maxcohesion()</code>, <code>maximal_ivs()</code>, <code>plotHierarchy()</code>, <code><a href="../reference/sample_bipartite.html">sample_bipartite()</a></code>, <code>showtrace()</code>, <code>stCuts()</code> and <code>stMincuts()</code>, and these arguments:</p>
 <ul><li>
 <code>options = arpack_defaults</code>, the function rather than its result, in <code><a href="../reference/arpack.html">arpack()</a></code>, <code><a href="../reference/hub_score.html">authority_score()</a></code>, <code><a href="../reference/cluster_leading_eigen.html">cluster_leading_eigen()</a></code>, <code><a href="../reference/eigen_centrality.html">eigen_centrality()</a></code>, <code><a href="../reference/hub_score.html">hub_score()</a></code> and <code><a href="../reference/spectrum.html">spectrum()</a></code>.</li>
 <li>
@@ -657,7 +686,7 @@
 <p>We are working towards a more consistent interface, especially as regards function naming: ultimately we want the igraph functions to use snake case. Please update your scripts and codebases as soon as you can.</p>
 <ul><li>Add <code><a href="../reference/ivs.html">independence_number()</a></code> as an alias of <code><a href="../reference/ivs.html">ivs_size()</a></code> (<a href="https://github.com/igraph/rigraph/issues/1522" class="external-link">#1522</a>).</li>
 <li>Add <code><a href="../reference/get_edge_ids.html">get_edge_ids()</a></code> as an alias of <code><a href="../reference/get.edge.ids.html">get.edge.ids()</a></code> (<a href="https://github.com/igraph/rigraph/issues/1510" class="external-link">#1510</a>).</li>
-<li>Increase the deprecation signal to a warning for <code><a href="../reference/hub.score.html">hub.score()</a></code> and <code><a href="../reference/authority.score.html">authority.score()</a></code> both replaced by <code><a href="../reference/hits_scores.html">hits_scores()</a></code> (<a href="https://github.com/igraph/rigraph/issues/1352" class="external-link">#1352</a>).</li>
+<li>Increase the deprecation signal to a warning for <code><a href="../reference/hub.score.html">hub.score()</a></code> and <code>authority.score()</code> both replaced by <code><a href="../reference/hits_scores.html">hits_scores()</a></code> (<a href="https://github.com/igraph/rigraph/issues/1352" class="external-link">#1352</a>).</li>
 <li>Soft-deprecate <code><a href="../reference/erdos.renyi.game.html">erdos.renyi.game()</a></code> and <code><a href="../reference/erdos.renyi.game.html">random.graph.game()</a></code> (<a href="https://github.com/igraph/rigraph/issues/1509" class="external-link">#1509</a>).</li>
 </ul></div>
 </div>
@@ -920,7 +949,7 @@
 <div class="section level3">
 <h3 id="breaking-changes-1-6-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-6-0"></a></h3>
 <ul><li><p>New <code><a href="../reference/arpack.html">arpack_defaults()</a></code> replaces <code>igraph.arpack.default</code> and <code>arpack_defaults</code> lists (<a href="https://github.com/igraph/rigraph/issues/800" class="external-link">#800</a>), with consistent usage checks (<a href="https://github.com/igraph/rigraph/issues/966" class="external-link">#966</a>).</p></li>
-<li><p>Define methods for <code><a href="https://rdrr.io/pkg/ape/man/as.phylo.html" class="external-link">ape::as.phylo()</a></code> instead of own <code><a href="../reference/as_phylo.html">as_phylo()</a></code> generic, remove deprecated <code>asPhylo()</code> (<a href="https://github.com/igraph/rigraph/issues/763" class="external-link">#763</a>).</p></li>
+<li><p>Define methods for <code><a href="https://rdrr.io/pkg/ape/man/as.phylo.html" class="external-link">ape::as.phylo()</a></code> instead of own <code>as_phylo()</code> generic, remove deprecated <code>asPhylo()</code> (<a href="https://github.com/igraph/rigraph/issues/763" class="external-link">#763</a>).</p></li>
 <li><p><code><a href="../reference/bfs.html">bfs()</a></code> with unreachable nodes returns zero instead of <code>NaN</code> as <code>rank</code> (<a href="https://github.com/igraph/rigraph/issues/956" class="external-link">#956</a>), and negative instead of <code>NaN</code> for <code>dist</code> (<a href="https://github.com/igraph/rigraph/issues/926" class="external-link">#926</a>).</p></li>
 <li><p><code><a href="../reference/random_walk.html">random_walk()</a></code> adds one more step, the resulting list of vertices is of length <code>steps + 1</code> (<a href="https://github.com/igraph/rigraph/issues/934" class="external-link">#934</a>).</p></li>
 <li><p><code><a href="../reference/girth.html">girth()</a></code> returns <code>Inf</code> for acyclic graphs (<a href="https://github.com/igraph/rigraph/issues/931" class="external-link">#931</a>).</p></li>
@@ -1166,7 +1195,7 @@ Error in is_directed(object) :
 <div class="section level3">
 <h3 id="deprecated-1-4-0">Deprecated<a class="anchor" aria-label="anchor" href="#deprecated-1-4-0"></a></h3>
 <ul><li>
-<code><a href="../reference/automorphisms.html">automorphisms()</a></code> was renamed to <code><a href="../reference/count_automorphisms.html">count_automorphisms()</a></code>; the old name is still available, but it is deprecated.</li>
+<code>automorphisms()</code> was renamed to <code><a href="../reference/count_automorphisms.html">count_automorphisms()</a></code>; the old name is still available, but it is deprecated.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-1-4-0">Other<a class="anchor" aria-label="anchor" href="#other-1-4-0"></a></h3>
@@ -1228,7 +1257,7 @@ Error in is_directed(object) :
 <li>
 <code><a href="../reference/edge_attr.html">edge_attr()</a></code> does not ignore its <code>index=...</code> argument any more.</li>
 <li>
-<code><a href="../reference/automorphisms.html">automorphisms()</a></code>, <code><a href="../reference/automorphism_group.html">automorphism_group()</a></code> and <code><a href="../reference/canonical_permutation.html">canonical_permutation()</a></code> now allow all possible values supported by the C core in the <code>sh</code> argument. Earlier versions supported only <code>"fm"</code>.</li>
+<code>automorphisms()</code>, <code><a href="../reference/automorphism_group.html">automorphism_group()</a></code> and <code><a href="../reference/canonical_permutation.html">canonical_permutation()</a></code> now allow all possible values supported by the C core in the <code>sh</code> argument. Earlier versions supported only <code>"fm"</code>.</li>
 <li>The <code>vertex.frame.width</code> plotting parameter now allows zero and negative values; these will simply remove the outline of the corresponding vertex.</li>
 <li>The documentation of the <code>sh</code> argument of the BLISS isomorphism algorithm in <code><a href="../reference/isomorphic.html">isomorphic()</a></code> was fixed; earlier versions incorrectly referred to <code>sh1</code> and <code>sh2</code>.</li>
 <li>
@@ -1257,7 +1286,7 @@ Error in is_directed(object) :
 <li>
 <code><a href="../reference/sample_spanning_tree.html">sample_spanning_tree()</a></code> to sample spanning trees of an undirected graph uniformly at random</li>
 <li>
-<code><a href="../reference/automorphisms.html">automorphisms()</a></code> and <code><a href="../reference/canonical_permutation.html">canonical_permutation()</a></code> now supports vertex colors</li>
+<code>automorphisms()</code> and <code><a href="../reference/canonical_permutation.html">canonical_permutation()</a></code> now supports vertex colors</li>
 <li>
 <code><a href="../reference/random_walk.html">random_edge_walk()</a></code> to record the edges traversed during a random walk</li>
 <li>
@@ -1524,7 +1553,7 @@ Error in is_directed(object) :
 <li>Graph drawing: allow fixing edge labels at given positions, issue <a href="https://github.com/igraph/rigraph/issues/181" class="external-link">#181</a>.</li>
 <li>Drop the ‘type’ vertex attribute after bipartite projection, the projections are not bipartite any more, issue <a href="https://github.com/igraph/rigraph/issues/255" class="external-link">#255</a>.</li>
 <li>Print logical attributes in header properly (i.e. encoded by <code>l</code>, not <code>x</code>, which is for complex attributes. Issue <a href="https://github.com/igraph/rigraph/issues/578" class="external-link">#578</a>.</li>
-<li>Add a constructor for <code>communities</code> objects, see <code><a href="../reference/create.communities.html">create.communities()</a></code>. Issue <a href="https://github.com/igraph/rigraph/issues/547" class="external-link">#547</a>.</li>
+<li>Add a constructor for <code>communities</code> objects, see <code>create.communities()</code>. Issue <a href="https://github.com/igraph/rigraph/issues/547" class="external-link">#547</a>.</li>
 <li>Better error handling in the GraphML parser.</li>
 <li>GraphML reader is a bit more lenient now; makes it possible to read GraphML files saved from yWorks apps.</li>
 <li>Fixed a bug in <code>constaint()</code>, issue <a href="https://github.com/igraph/rigraph/issues/580" class="external-link">#580</a>.</li>
@@ -1558,7 +1587,7 @@ Error in is_directed(object) :
 <h3 id="new-features-and-bug-fixes-0-7-0">New features and bug fixes<a class="anchor" aria-label="anchor" href="#new-features-and-bug-fixes-0-7-0"></a></h3>
 <ul><li>Added a demo for hierarchical random graphs, invoke it via <code>demo(hrg)</code>.</li>
 <li>Make attribute prefixes optional when writing a GraphML file.</li>
-<li>Added function <code><a href="../reference/mod.matrix.html">mod.matrix()</a></code>.</li>
+<li>Added function <code>mod.matrix()</code>.</li>
 <li>Support edge weights in leading eigenvector community detection.</li>
 <li>Added the LAD library for checking (sub)graph isomorphism, version 1.</li>
 <li>Logical attributes.</li>
@@ -1578,14 +1607,14 @@ Error in is_directed(object) :
 <li>Rewrite <code><a href="../reference/graph.union.html">graph.union()</a></code> to handle attributes properly.</li>
 <li>
 <code><a href="../reference/rewire.html">rewire()</a></code>: now supports the generation and destruction of loops.</li>
-<li>Erdos-Renyi type bipartite random graphs: <code><a href="../reference/bipartite.random.game.html">bipartite.random.game()</a></code>.</li>
+<li>Erdos-Renyi type bipartite random graphs: <code>bipartite.random.game()</code>.</li>
 <li>Support the new options (predecessors and inbound_edges) of <code>get_shortest_paths()</code>, reorganized the output of <code><a href="../reference/get.shortest.paths.html">get.shortest.paths()</a></code> completely.</li>
 <li>Added <code><a href="../reference/graphlet_basis.html">graphlets()</a></code> and related functions.</li>
 <li>Fix modularity values of multilevel community if there are no merges at all.</li>
 <li>Fixed bug when deleting edges with FALSE in the matrix notation.</li>
 <li>Fix <code><a href="../reference/bonpow.html">bonpow()</a></code> and <code><a href="../reference/alpha.centrality.html">alpha.centrality()</a></code> and make sure that the sparse solver is called.</li>
 <li>
-<code><a href="../reference/tkplot.html">tkplot()</a></code> news: enable setting coordinates from the command line via <code><a href="../reference/tkplot.setcoords.html">tkplot.setcoords()</a></code> and access to the canvas via <code><a href="../reference/tkplot.canvas.html">tkplot.canvas()</a></code>.</li>
+<code><a href="../reference/tkplot.html">tkplot()</a></code> news: enable setting coordinates from the command line via <code>tkplot.setcoords()</code> and access to the canvas via <code>tkplot.canvas()</code>.</li>
 <li>Fixed a potential crash in <code>igraph_edge_connectivity()</code>, because of an un-initialized variable in the C code.</li>
 <li>Avoiding overflow in <code><a href="../reference/closeness.html">closeness()</a></code> and related functions.</li>
 <li>Check for NAs after converting ‘type’ to logical in <code><a href="../reference/bipartite.projection.html">bipartite.projection()</a></code>.</li>
@@ -1601,7 +1630,7 @@ Error in is_directed(object) :
 <li>Fixed a crash in <code><a href="../reference/is.chordal.html">is.chordal()</a></code>.</li>
 <li>Fixed a bug in weighted modularity calculation, sum of the weights was truncated to an integer.</li>
 <li>Fixed a bug in weighted multilevel communtiies, the maximum weight was rounded to an integer.</li>
-<li>Fixed a bug in <code><a href="../reference/centralization.closeness.tmax.html">centralization.closeness.tmax()</a></code>.</li>
+<li>Fixed a bug in <code>centralization.closeness.tmax()</code>.</li>
 <li>Reimplement push-relabel maximum flow with gap heuristics.</li>
 <li>Maximum flow functions now return some statistics about the push relabel algorithm steps.</li>
 <li>Function <code><a href="../reference/arpack.html">arpack()</a></code> now gives error message if unknown options are given.</li>
@@ -1613,16 +1642,16 @@ Error in is_directed(object) :
 <li>Dyad census detects integer overflow now and gives a warning.</li>
 <li>Function <code><a href="../reference/add.edges.html">add.edges()</a></code> does not allow now zeros in the vertex set.</li>
 <li>Added a function to count the number of adjacent triangles: <code><a href="../reference/adjacent.triangles.html">adjacent.triangles()</a></code>.</li>
-<li>Added <code><a href="../reference/graph.eigen.html">graph.eigen()</a></code> function, eigenproblems on adjacency matrices.</li>
+<li>Added <code>graph.eigen()</code> function, eigenproblems on adjacency matrices.</li>
 <li>Added some workarounds for functions that create a lot of graphs, <code><a href="../reference/decompose.graph.html">decompose.graph()</a></code> and <code><a href="../reference/graph.neighborhood.html">graph.neighborhood()</a></code> use it. Fixes issue <a href="https://github.com/igraph/rigraph/issues/508" class="external-link">#508</a>.</li>
-<li>Added weights support for <code><a href="../reference/optimal.community.html">optimal.community()</a></code>, closes <a href="https://github.com/igraph/rigraph/issues/511" class="external-link">#511</a>.</li>
+<li>Added weights support for <code>optimal.community()</code>, closes <a href="https://github.com/igraph/rigraph/issues/511" class="external-link">#511</a>.</li>
 <li>Faster maximal clique finding.</li>
 <li>Added a function to count maximum cliques.</li>
 <li>Set operations: union, intersection, disjoint, union, difference, compose now work based on vertex names (if they are present) and keep attributes, closes <a href="https://github.com/igraph/rigraph/issues/20" class="external-link">#20</a>.</li>
 <li>Removed functions <code>graph.intersection.by.name()</code>, <code>graph.union.by.name()</code>, <code>graph.difference.by.name()</code>.</li>
 <li>The <code>+</code> operator on graphs now calls <code><a href="../reference/graph.union.html">graph.union()</a></code> if both argument graphs are named, and calls <code><a href="../reference/graph.disjoint.union.html">graph.disjoint.union()</a></code> otherwise.</li>
-<li>Added function <code><a href="../reference/igraph.version.html">igraph.version()</a></code>.</li>
-<li>Generate graphs from a stochastic block model: <code><a href="../reference/sbm.game.html">sbm.game()</a></code>.</li>
+<li>Added function <code>igraph.version()</code>.</li>
+<li>Generate graphs from a stochastic block model: <code>sbm.game()</code>.</li>
 <li>Do not suggest the stats, XML, jpeg and png packages any more.</li>
 <li>Fixed a <code>set.vertex/edge.attribute</code> bug that changed both graph objects, after copying (<a href="https://github.com/igraph/rigraph/issues/533" class="external-link">#533</a>)</li>
 <li>Fixed a bug in <code>barabasi.game</code> that caused crashes.</li>

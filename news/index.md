@@ -1,5 +1,51 @@
 # Changelog
 
+## igraph 2.99.99.9054
+
+### Bug fixes
+
+#### flavor
+
+- Rename the package in the pkgdown articles too
+  ([\#3062](https://github.com/igraph/rigraph/issues/3062)).
+
+- Write GML without explicit vertex IDs
+  ([@LeonidasZhak](https://github.com/LeonidasZhak),
+  [\#2710](https://github.com/igraph/rigraph/issues/2710),
+  [\#2745](https://github.com/igraph/rigraph/issues/2745)).
+
+#### series
+
+- Read the GitHub repository out of a remote URL with BSD sed too
+  ([\#3059](https://github.com/igraph/rigraph/issues/3059)).
+
+#### tools
+
+- Categorize two functions igraph C 1.0 adds
+  ([\#3060](https://github.com/igraph/rigraph/issues/3060)).
+
+### Performance
+
+- Speed up
+  [`read_graph()`](https://r.igraph.org/reference/read_graph.md) and
+  [`write_graph()`](https://r.igraph.org/reference/write_graph.md) for
+  `~` paths, URLs and connections
+  ([@ptweezy](https://github.com/ptweezy),
+  [\#3011](https://github.com/igraph/rigraph/issues/3011)).
+
+### Testing
+
+- Normalize the package name in the new deprecation snapshots
+  ([\#3061](https://github.com/igraph/rigraph/issues/3061)).
+
+- Use renamed arguments in
+  [`ego()`](https://r.igraph.org/reference/ego.md) and
+  [`shortest_paths()`](https://r.igraph.org/reference/distances.md)
+  tests ([\#3058](https://github.com/igraph/rigraph/issues/3058)).
+
+- Record legacy-matrix deprecation snapshots under lifecycle errors
+  ([\#3056](https://github.com/igraph/rigraph/issues/3056)).
+
 ## igraph 2.99.99.9053
 
 ### Bug fixes
@@ -440,11 +486,9 @@
   [\#2634](https://github.com/igraph/rigraph/issues/2634)):
 
   - [`hub.score()`](https://r.igraph.org/reference/hub.score.md) and
-    [`authority.score()`](https://r.igraph.org/reference/authority.score.md):
-    use
+    `authority.score()`: use
     [`hits_scores()`](https://r.igraph.org/reference/hits_scores.md).
-  - [`bipartite.random.game()`](https://r.igraph.org/reference/bipartite.random.game.md):
-    use
+  - `bipartite.random.game()`: use
     [`sample_bipartite_gnp()`](https://r.igraph.org/reference/sample_bipartite_gnm.md)
     or
     [`sample_bipartite_gnm()`](https://r.igraph.org/reference/sample_bipartite_gnm.md).
@@ -525,33 +569,26 @@
   lists with their replacements, this affects
   [`as_adj()`](https://r.igraph.org/reference/as_adj.md),
   [`as_incidence_matrix()`](https://r.igraph.org/reference/as_incidence_matrix.md),
-  [`as_phylo()`](https://r.igraph.org/reference/as_phylo.md),
+  `as_phylo()`,
   [`authority_score()`](https://r.igraph.org/reference/hub_score.md),
-  [`automorphisms()`](https://r.igraph.org/reference/automorphisms.md),
+  `automorphisms()`,
   [`bipartite()`](https://r.igraph.org/reference/sample_bipartite.md),
-  [`blockGraphs()`](https://r.igraph.org/reference/blockGraphs.md),
+  `blockGraphs()`,
   [`bonpow()`](https://r.igraph.org/reference/bonpow.md),
   [`clusters()`](https://r.igraph.org/reference/clusters.md),
-  [`cutat()`](https://r.igraph.org/reference/cutat.md),
-  [`dendPlot()`](https://r.igraph.org/reference/dendPlot.md),
+  [`cutat()`](https://r.igraph.org/reference/cutat.md), `dendPlot()`,
   [`estimate_betweenness()`](https://r.igraph.org/reference/estimate_betweenness.md),
   [`estimate_closeness()`](https://r.igraph.org/reference/estimate_closeness.md),
   [`estimate_edge_betweenness()`](https://r.igraph.org/reference/estimate_edge_betweenness.md),
   [`evcent()`](https://r.igraph.org/reference/evcent.md),
-  [`exportPajek()`](https://r.igraph.org/reference/exportPajek.md),
+  `exportPajek()`,
   [`getIgraphOpt()`](https://r.igraph.org/reference/getIgraphOpt.md),
-  [`graph()`](https://r.igraph.org/reference/graph.md),
-  [`graph_()`](https://r.igraph.org/reference/graph_.md),
+  [`graph()`](https://r.igraph.org/reference/graph.md), `graph_()`,
   [`graph_from_incidence_matrix()`](https://r.igraph.org/reference/graph_from_incidence_matrix.md),
   [`hub_score()`](https://r.igraph.org/reference/hub_score.md),
-  [`maxcohesion()`](https://r.igraph.org/reference/maxcohesion.md),
-  [`maximal_ivs()`](https://r.igraph.org/reference/maximal_ivs.md),
-  [`plotHierarchy()`](https://r.igraph.org/reference/plotHierarchy.md),
+  `maxcohesion()`, `maximal_ivs()`, `plotHierarchy()`,
   [`sample_bipartite()`](https://r.igraph.org/reference/sample_bipartite.md),
-  [`showtrace()`](https://r.igraph.org/reference/showtrace.md),
-  [`stCuts()`](https://r.igraph.org/reference/stCuts.md) and
-  [`stMincuts()`](https://r.igraph.org/reference/stMincuts.md), and
-  these arguments:
+  `showtrace()`, `stCuts()` and `stMincuts()`, and these arguments:
 
   - `options = arpack_defaults`, the function rather than its result, in
     [`arpack()`](https://r.igraph.org/reference/arpack.md),
@@ -1642,8 +1679,7 @@ snake case. Please update your scripts and codebases as soon as you can.
   ([\#1510](https://github.com/igraph/rigraph/issues/1510)).
 - Increase the deprecation signal to a warning for
   [`hub.score()`](https://r.igraph.org/reference/hub.score.md) and
-  [`authority.score()`](https://r.igraph.org/reference/authority.score.md)
-  both replaced by
+  `authority.score()` both replaced by
   [`hits_scores()`](https://r.igraph.org/reference/hits_scores.md)
   ([\#1352](https://github.com/igraph/rigraph/issues/1352)).
 - Soft-deprecate
@@ -2211,8 +2247,7 @@ CRAN release: 2023-12-11
 
 - Define methods for
   [`ape::as.phylo()`](https://rdrr.io/pkg/ape/man/as.phylo.html) instead
-  of own [`as_phylo()`](https://r.igraph.org/reference/as_phylo.md)
-  generic, remove deprecated `asPhylo()`
+  of own `as_phylo()` generic, remove deprecated `asPhylo()`
   ([\#763](https://github.com/igraph/rigraph/issues/763)).
 
 - [`bfs()`](https://r.igraph.org/reference/bfs.md) with unreachable
@@ -2742,8 +2777,7 @@ CRAN release: 2023-02-10
 
 ### Deprecated
 
-- [`automorphisms()`](https://r.igraph.org/reference/automorphisms.md)
-  was renamed to
+- `automorphisms()` was renamed to
   [`count_automorphisms()`](https://r.igraph.org/reference/count_automorphisms.md);
   the old name is still available, but it is deprecated.
 
@@ -2897,7 +2931,7 @@ Fixed:
   function on weighted disconnected graphs.
 - [`edge_attr()`](https://r.igraph.org/reference/edge_attr.md) does not
   ignore its `index=...` argument any more.
-- [`automorphisms()`](https://r.igraph.org/reference/automorphisms.md),
+- `automorphisms()`,
   [`automorphism_group()`](https://r.igraph.org/reference/automorphism_group.md)
   and
   [`canonical_permutation()`](https://r.igraph.org/reference/canonical_permutation.md)
@@ -2950,8 +2984,7 @@ Added:
   sample labelled trees uniformly at random
 - [`sample_spanning_tree()`](https://r.igraph.org/reference/sample_spanning_tree.md)
   to sample spanning trees of an undirected graph uniformly at random
-- [`automorphisms()`](https://r.igraph.org/reference/automorphisms.md)
-  and
+- `automorphisms()` and
   [`canonical_permutation()`](https://r.igraph.org/reference/canonical_permutation.md)
   now supports vertex colors
 - [`random_edge_walk()`](https://r.igraph.org/reference/random_walk.md)
@@ -3467,8 +3500,8 @@ Analysis of Network Data with R’ works. See
   `x`, which is for complex attributes. Issue
   [\#578](https://github.com/igraph/rigraph/issues/578).
 - Add a constructor for `communities` objects, see
-  [`create.communities()`](https://r.igraph.org/reference/create.communities.md).
-  Issue [\#547](https://github.com/igraph/rigraph/issues/547).
+  `create.communities()`. Issue
+  [\#547](https://github.com/igraph/rigraph/issues/547).
 - Better error handling in the GraphML parser.
 - GraphML reader is a bit more lenient now; makes it possible to read
   GraphML files saved from yWorks apps.
@@ -3526,8 +3559,7 @@ and OSX), are all built.
 - Added a demo for hierarchical random graphs, invoke it via
   `demo(hrg)`.
 - Make attribute prefixes optional when writing a GraphML file.
-- Added function
-  [`mod.matrix()`](https://r.igraph.org/reference/mod.matrix.md).
+- Added function `mod.matrix()`.
 - Support edge weights in leading eigenvector community detection.
 - Added the LAD library for checking (sub)graph isomorphism, version 1.
 - Logical attributes.
@@ -3566,8 +3598,7 @@ and OSX), are all built.
   handle attributes properly.
 - [`rewire()`](https://r.igraph.org/reference/rewire.md): now supports
   the generation and destruction of loops.
-- Erdos-Renyi type bipartite random graphs:
-  [`bipartite.random.game()`](https://r.igraph.org/reference/bipartite.random.game.md).
+- Erdos-Renyi type bipartite random graphs: `bipartite.random.game()`.
 - Support the new options (predecessors and inbound_edges) of
   `get_shortest_paths()`, reorganized the output of
   [`get.shortest.paths()`](https://r.igraph.org/reference/get.shortest.paths.md)
@@ -3582,10 +3613,8 @@ and OSX), are all built.
   [`alpha.centrality()`](https://r.igraph.org/reference/alpha.centrality.md)
   and make sure that the sparse solver is called.
 - [`tkplot()`](https://r.igraph.org/reference/tkplot.md) news: enable
-  setting coordinates from the command line via
-  [`tkplot.setcoords()`](https://r.igraph.org/reference/tkplot.setcoords.md)
-  and access to the canvas via
-  [`tkplot.canvas()`](https://r.igraph.org/reference/tkplot.canvas.md).
+  setting coordinates from the command line via `tkplot.setcoords()` and
+  access to the canvas via `tkplot.canvas()`.
 - Fixed a potential crash in `igraph_edge_connectivity()`, because of an
   un-initialized variable in the C code.
 - Avoiding overflow in
@@ -3614,8 +3643,7 @@ and OSX), are all built.
   truncated to an integer.
 - Fixed a bug in weighted multilevel communtiies, the maximum weight was
   rounded to an integer.
-- Fixed a bug in
-  [`centralization.closeness.tmax()`](https://r.igraph.org/reference/centralization.closeness.tmax.md).
+- Fixed a bug in `centralization.closeness.tmax()`.
 - Reimplement push-relabel maximum flow with gap heuristics.
 - Maximum flow functions now return some statistics about the push
   relabel algorithm steps.
@@ -3636,17 +3664,15 @@ and OSX), are all built.
   does not allow now zeros in the vertex set.
 - Added a function to count the number of adjacent triangles:
   [`adjacent.triangles()`](https://r.igraph.org/reference/adjacent.triangles.md).
-- Added [`graph.eigen()`](https://r.igraph.org/reference/graph.eigen.md)
-  function, eigenproblems on adjacency matrices.
+- Added `graph.eigen()` function, eigenproblems on adjacency matrices.
 - Added some workarounds for functions that create a lot of graphs,
   [`decompose.graph()`](https://r.igraph.org/reference/decompose.graph.md)
   and
   [`graph.neighborhood()`](https://r.igraph.org/reference/graph.neighborhood.md)
   use it. Fixes issue
   [\#508](https://github.com/igraph/rigraph/issues/508).
-- Added weights support for
-  [`optimal.community()`](https://r.igraph.org/reference/optimal.community.md),
-  closes [\#511](https://github.com/igraph/rigraph/issues/511).
+- Added weights support for `optimal.community()`, closes
+  [\#511](https://github.com/igraph/rigraph/issues/511).
 - Faster maximal clique finding.
 - Added a function to count maximum cliques.
 - Set operations: union, intersection, disjoint, union, difference,
@@ -3660,10 +3686,8 @@ and OSX), are all built.
   both argument graphs are named, and calls
   [`graph.disjoint.union()`](https://r.igraph.org/reference/graph.disjoint.union.md)
   otherwise.
-- Added function
-  [`igraph.version()`](https://r.igraph.org/reference/igraph.version.md).
-- Generate graphs from a stochastic block model:
-  [`sbm.game()`](https://r.igraph.org/reference/sbm.game.md).
+- Added function `igraph.version()`.
+- Generate graphs from a stochastic block model: `sbm.game()`.
 - Do not suggest the stats, XML, jpeg and png packages any more.
 - Fixed a `set.vertex/edge.attribute` bug that changed both graph
   objects, after copying

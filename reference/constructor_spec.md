@@ -1,8 +1,7 @@
-# Constructor specifications for `graph_()`, `make_()` and `sample_()`
+# Constructor specifications for `make_()` and `sample_()`
 
 Each of these functions builds a lazy constructor specification for the
 given graph constructor, to be used with
-[`graph_()`](https://r.igraph.org/reference/graph_.md),
 [`make_()`](https://r.igraph.org/reference/make_.md) or
 [`sample_()`](https://r.igraph.org/reference/sample_.md). The
 specification is only evaluated when the graph is actually constructed,
@@ -56,7 +55,6 @@ An object of class `igraph_constructor_spec`.
 
 ## See also
 
-[`graph_()`](https://r.igraph.org/reference/graph_.md),
 [`make_()`](https://r.igraph.org/reference/make_.md) and
 [`sample_()`](https://r.igraph.org/reference/sample_.md) to apply a
 constructor specification.
@@ -64,13 +62,10 @@ constructor specification.
 ## Examples
 
 ``` r
-# Pass a constructor specification to graph_(), make_() or sample_()
+# Pass a constructor specification to make_() or sample_()
 el <- cbind(1:5, c(2:5, 1))
-graph_(el, from_edgelist(directed = FALSE))
-#> Warning: `graph_()` was deprecated in igraph 2.1.0.
-#> ℹ Please use constructors directly, for instance graph_from_edgelist().
-#> ℹ graph_() will be removed in a future version of igraph.
-#> ── <igraph> ───────────────────────────────────────────────────────── 404b635 ──
+make_(el, from_edgelist(directed = FALSE))
+#> ── <igraph> ───────────────────────────────────────────────────────── 389d707 ──
 #> ℹ undirected
 #> ℹ 5 vertices · 5 edges
 #> 
@@ -78,7 +73,7 @@ graph_(el, from_edgelist(directed = FALSE))
 #> [1] 1 ─ 2  2 ─ 3  3 ─ 4  4 ─ 5  1 ─ 5 
 
 make_(tree(7))
-#> ── <igraph> Tree ──────────────────────────────────────────────────── 620bd9b ──
+#> ── <igraph> Tree ──────────────────────────────────────────────────── af7c9ee ──
 #> ℹ directed
 #> ℹ 7 vertices · 6 edges
 #> 
@@ -90,7 +85,7 @@ make_(tree(7))
 
 # Specifications can be combined with constructor modifiers
 make_(tree(7), with_vertex_(color = "red"))
-#> ── <igraph> Tree ──────────────────────────────────────────────────── 8accb94 ──
+#> ── <igraph> Tree ──────────────────────────────────────────────────── 9bb25e8 ──
 #> ℹ directed
 #> ℹ 7 vertices · 6 edges
 #> 

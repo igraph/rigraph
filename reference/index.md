@@ -95,8 +95,6 @@
 - [`graph_from_literal()`](https://r.igraph.org/reference/graph_from_literal.md)
   [`from_literal()`](https://r.igraph.org/reference/graph_from_literal.md)
   : Creating (small) graphs via a simple interface
-- [`graph_()`](https://r.igraph.org/reference/graph_.md) : Convert
-  object to a graph
 - [`graph_from_lcf()`](https://r.igraph.org/reference/graph_from_lcf.md)
   : Creating a graph from LCF notation
 - [`as_data_frame()`](https://r.igraph.org/reference/graph_from_data_frame.md)
@@ -195,7 +193,6 @@
   [`tree()`](https://r.igraph.org/reference/constructor_spec.md) :
 
   Constructor specifications for
-  [`graph_()`](https://r.igraph.org/reference/graph_.md),
   [`make_()`](https://r.igraph.org/reference/make_.md) and
   [`sample_()`](https://r.igraph.org/reference/sample_.md)
 

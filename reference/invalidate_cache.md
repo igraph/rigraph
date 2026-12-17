@@ -44,7 +44,7 @@ is_simple(g)
 #> [1] TRUE
 # Invalidate cache (for debugging purposes)
 invalidate_cache(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── f514b8a ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 725e4c9 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
