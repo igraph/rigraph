@@ -1,0 +1,35 @@
+From c7edafa3dc4c32acbb72c397d589b737d9765d97 Mon Sep 17 00:00:00 2001
+From: David Schoch <david.schoch@cynkra.com>
+Date: Fri, 18 Dec 2026 00:21:40 +0100
+Subject: [PATCH] Use the edge count as total weight in
+ igraph_community_leiden_simple() without weights
+
+With the ER objective, igraph_community_leiden_simple() computes the
+total edge weight with igraph_vector_sum(weights), which fails the
+v != NULL assertion when the graph is unweighted (weights == NULL).
+Each edge then has weight 1, so the total is the edge count.
+---
+ src/vendor/cigraph/src/community/leiden.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/vendor/cigraph/src/community/leiden.c b/src/vendor/cigraph/src/community/leiden.c
+index 796b547586..1cc79204be 100644
+--- a/src/vendor/cigraph/src/community/leiden.c
++++ b/src/vendor/cigraph/src/community/leiden.c
+@@ -1516,7 +1516,12 @@ igraph_error_t igraph_community_leiden_simple(
+         }
+ 
+         /* p is computed as <k>^2 / (2m) = 2m / n^2 or <k>^2 / m = m / n^2 (directed) */
+-        resolution *= (directed ? 1 : 2) * igraph_vector_sum(weights) / vcount / vcount;
++        {
++            /* Without weights, every edge has weight 1. */
++            igraph_real_t total_weight =
++                weights ? igraph_vector_sum(weights) : (igraph_real_t) igraph_ecount(graph);
++            resolution *= (directed ? 1 : 2) * total_weight / vcount / vcount;
++        }
+ 
+         break;
+ 
+-- 
+2.56.1
+
