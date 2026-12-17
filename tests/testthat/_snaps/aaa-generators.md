@@ -354,7 +354,7 @@
       lcf_vector_impl(n = -1, shifts = c(3, -3, 4), repeats = 2)
     Condition
       Error in `lcf_vector_impl()`:
-      ! Number of vertices must not be negative. Invalid value
+      ! Number of vertices must not be negative, got -1. Invalid value
       Source: <file>:<line>
 
 # mycielski_graph_impl basic
