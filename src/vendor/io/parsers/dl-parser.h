@@ -76,7 +76,7 @@ extern int igraph_dl_yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 78 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 80 "src/vendor/cigraph/src/io/dl-parser.y"
 
   igraph_int_t integer;
   igraph_real_t real;
