@@ -689,13 +689,13 @@ static const yytype_int16 yyrline[] =
      288,   288,   292,   292,   295,   296,   299,   302,   305,   308,
      311,   314,   317,   320,   323,   328,   331,   334,   337,   340,
      343,   358,   358,   358,   358,   358,   358,   360,   361,   363,
-     363,   365,   365,   370,   371,   373,   373,   375,   375,   380,
-     380,   384,   384,   387,   388,   391,   394,   397,   400,   403,
-     406,   409,   412,   415,   418,   421,   424,   427,   432,   435,
-     438,   441,   444,   447,   450,   465,   467,   467,   469,   471,
-     471,   473,   475,   480,   482,   482,   484,   486,   486,   488,
-     490,   497,   499,   504,   504,   506,   508,   508,   510,   530,
-     538,   546,   550,   552,   554,   556
+     363,   365,   365,   371,   372,   374,   374,   376,   376,   382,
+     382,   386,   386,   389,   390,   393,   396,   399,   402,   405,
+     408,   411,   414,   417,   420,   423,   426,   429,   434,   437,
+     440,   443,   446,   449,   452,   467,   469,   469,   471,   473,
+     473,   475,   477,   483,   485,   485,   487,   489,   489,   491,
+     493,   501,   503,   508,   508,   510,   512,   512,   514,   536,
+     544,   552,   556,   558,   560,   562
 };
 #endif
 
@@ -2087,207 +2087,209 @@ yyreduce:
   case 52: /* arcsline: vertex vertex $@2 weight edgeparams "end of line"  */
 #line 365 "src/vendor/cigraph/src/io/pajek-parser.y"
                                                                            {
+  context->has_arcs = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, (yyvsp[-5].intnum)-1));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, (yyvsp[-4].intnum)-1)); }
-#line 2093 "src/vendor/io/pajek-parser.c"
+#line 2094 "src/vendor/io/pajek-parser.c"
     break;
 
   case 53: /* edges: "*Edges line" "end of line" edgesdefs  */
-#line 370 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 371 "src/vendor/cigraph/src/io/pajek-parser.y"
                                      { context->directed=0; }
-#line 2099 "src/vendor/io/pajek-parser.c"
+#line 2100 "src/vendor/io/pajek-parser.c"
     break;
 
   case 54: /* edges: "*Edges line" number "end of line" edgesdefs  */
-#line 371 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 372 "src/vendor/cigraph/src/io/pajek-parser.y"
                                             { context->directed=0; }
-#line 2105 "src/vendor/io/pajek-parser.c"
+#line 2106 "src/vendor/io/pajek-parser.c"
     break;
 
   case 57: /* $@3: %empty  */
-#line 375 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 376 "src/vendor/cigraph/src/io/pajek-parser.y"
                          { context->actedge++; }
-#line 2111 "src/vendor/io/pajek-parser.c"
+#line 2112 "src/vendor/io/pajek-parser.c"
     break;
 
   case 58: /* edgesline: vertex vertex $@3 weight edgeparams "end of line"  */
-#line 375 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 376 "src/vendor/cigraph/src/io/pajek-parser.y"
                                                                            {
+  context->has_edges = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, (yyvsp[-5].intnum)-1));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, (yyvsp[-4].intnum)-1)); }
-#line 2119 "src/vendor/io/pajek-parser.c"
+#line 2121 "src/vendor/io/pajek-parser.c"
     break;
 
   case 60: /* weight: number  */
-#line 380 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 382 "src/vendor/cigraph/src/io/pajek-parser.y"
                              {
   IGRAPH_YY_CHECK(add_numeric_edge_attribute("weight", (yyvsp[0].realnum), context));
 }
-#line 2127 "src/vendor/io/pajek-parser.c"
+#line 2129 "src/vendor/io/pajek-parser.c"
     break;
 
   case 64: /* edgeparam: EP_S number  */
-#line 388 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 390 "src/vendor/cigraph/src/io/pajek-parser.y"
                  {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("arrowsize", (yyvsp[0].realnum), context));
    }
-#line 2135 "src/vendor/io/pajek-parser.c"
+#line 2137 "src/vendor/io/pajek-parser.c"
     break;
 
   case 65: /* edgeparam: EP_W number  */
-#line 391 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 393 "src/vendor/cigraph/src/io/pajek-parser.y"
                  {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("edgewidth", (yyvsp[0].realnum), context));
    }
-#line 2143 "src/vendor/io/pajek-parser.c"
+#line 2145 "src/vendor/io/pajek-parser.c"
     break;
 
   case 66: /* edgeparam: EP_H1 number  */
-#line 394 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 396 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("hook1", (yyvsp[0].realnum), context));
    }
-#line 2151 "src/vendor/io/pajek-parser.c"
+#line 2153 "src/vendor/io/pajek-parser.c"
     break;
 
   case 67: /* edgeparam: EP_H2 number  */
-#line 397 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 399 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("hook2", (yyvsp[0].realnum), context));
    }
-#line 2159 "src/vendor/io/pajek-parser.c"
+#line 2161 "src/vendor/io/pajek-parser.c"
     break;
 
   case 68: /* edgeparam: EP_A1 number  */
-#line 400 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 402 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("angle1", (yyvsp[0].realnum), context));
    }
-#line 2167 "src/vendor/io/pajek-parser.c"
+#line 2169 "src/vendor/io/pajek-parser.c"
     break;
 
   case 69: /* edgeparam: EP_A2 number  */
-#line 403 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 405 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("angle2", (yyvsp[0].realnum), context));
    }
-#line 2175 "src/vendor/io/pajek-parser.c"
+#line 2177 "src/vendor/io/pajek-parser.c"
     break;
 
   case 70: /* edgeparam: EP_K1 number  */
-#line 406 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 408 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("velocity1", (yyvsp[0].realnum), context));
    }
-#line 2183 "src/vendor/io/pajek-parser.c"
+#line 2185 "src/vendor/io/pajek-parser.c"
     break;
 
   case 71: /* edgeparam: EP_K2 number  */
-#line 409 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 411 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("velocity2", (yyvsp[0].realnum), context));
    }
-#line 2191 "src/vendor/io/pajek-parser.c"
+#line 2193 "src/vendor/io/pajek-parser.c"
     break;
 
   case 72: /* edgeparam: EP_AP number  */
-#line 412 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 414 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("arrowpos", (yyvsp[0].realnum), context));
    }
-#line 2199 "src/vendor/io/pajek-parser.c"
+#line 2201 "src/vendor/io/pajek-parser.c"
     break;
 
   case 73: /* edgeparam: EP_LP number  */
-#line 415 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 417 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("labelpos", (yyvsp[0].realnum), context));
    }
-#line 2207 "src/vendor/io/pajek-parser.c"
+#line 2209 "src/vendor/io/pajek-parser.c"
     break;
 
   case 74: /* edgeparam: EP_LR number  */
-#line 418 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 420 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("labelangle", (yyvsp[0].realnum), context));
    }
-#line 2215 "src/vendor/io/pajek-parser.c"
+#line 2217 "src/vendor/io/pajek-parser.c"
     break;
 
   case 75: /* edgeparam: EP_LPHI number  */
-#line 421 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 423 "src/vendor/cigraph/src/io/pajek-parser.y"
                     {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("labelangle2", (yyvsp[0].realnum), context));
    }
-#line 2223 "src/vendor/io/pajek-parser.c"
+#line 2225 "src/vendor/io/pajek-parser.c"
     break;
 
   case 76: /* edgeparam: EP_LA number  */
-#line 424 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 426 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("labeldegree", (yyvsp[0].realnum), context));
    }
-#line 2231 "src/vendor/io/pajek-parser.c"
+#line 2233 "src/vendor/io/pajek-parser.c"
     break;
 
   case 77: /* edgeparam: EP_FOS number  */
-#line 427 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 429 "src/vendor/cigraph/src/io/pajek-parser.y"
                    {
        IGRAPH_YY_CHECK(add_numeric_edge_attribute("fontsize", (yyvsp[0].realnum), context));
    }
-#line 2239 "src/vendor/io/pajek-parser.c"
+#line 2241 "src/vendor/io/pajek-parser.c"
     break;
 
   case 78: /* epword: EP_A parstrval  */
-#line 432 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 434 "src/vendor/cigraph/src/io/pajek-parser.y"
                        {
       IGRAPH_YY_CHECK(add_string_edge_attribute("arrowtype", (yyvsp[0].string).str, (yyvsp[0].string).len, context));
     }
-#line 2247 "src/vendor/io/pajek-parser.c"
+#line 2249 "src/vendor/io/pajek-parser.c"
     break;
 
   case 79: /* epword: EP_P parstrval  */
-#line 435 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 437 "src/vendor/cigraph/src/io/pajek-parser.y"
                      {
       IGRAPH_YY_CHECK(add_string_edge_attribute("linepattern", (yyvsp[0].string).str, (yyvsp[0].string).len, context));
     }
-#line 2255 "src/vendor/io/pajek-parser.c"
+#line 2257 "src/vendor/io/pajek-parser.c"
     break;
 
   case 80: /* epword: EP_L parstrval  */
-#line 438 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 440 "src/vendor/cigraph/src/io/pajek-parser.y"
                      {
       IGRAPH_YY_CHECK(add_string_edge_attribute("label", (yyvsp[0].string).str, (yyvsp[0].string).len, context));
     }
-#line 2263 "src/vendor/io/pajek-parser.c"
+#line 2265 "src/vendor/io/pajek-parser.c"
     break;
 
   case 81: /* epword: EP_LC parstrval  */
-#line 441 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 443 "src/vendor/cigraph/src/io/pajek-parser.y"
                       {
       IGRAPH_YY_CHECK(add_string_edge_attribute("labelcolor", (yyvsp[0].string).str, (yyvsp[0].string).len, context));
     }
-#line 2271 "src/vendor/io/pajek-parser.c"
+#line 2273 "src/vendor/io/pajek-parser.c"
     break;
 
   case 82: /* epword: EP_C parstrval  */
-#line 444 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 446 "src/vendor/cigraph/src/io/pajek-parser.y"
                      {
       IGRAPH_YY_CHECK(add_string_edge_attribute("color", (yyvsp[0].string).str, (yyvsp[0].string).len, context));
     }
-#line 2279 "src/vendor/io/pajek-parser.c"
+#line 2281 "src/vendor/io/pajek-parser.c"
     break;
 
   case 83: /* epword: EP_FONT parstrval  */
-#line 447 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 449 "src/vendor/cigraph/src/io/pajek-parser.y"
                         {
       IGRAPH_YY_CHECK(add_string_edge_attribute("font", (yyvsp[0].string).str, (yyvsp[0].string).len, context));
     }
-#line 2287 "src/vendor/io/pajek-parser.c"
+#line 2289 "src/vendor/io/pajek-parser.c"
     break;
 
   case 84: /* epword: parname parstrval  */
-#line 450 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 452 "src/vendor/cigraph/src/io/pajek-parser.y"
                         {
         IGRAPH_FINALLY(igraph_free, (yyvsp[-1].dynstr));
         if (is_standard_eattr((yyvsp[-1].dynstr))) {
@@ -2301,76 +2303,80 @@ yyreduce:
         IGRAPH_FREE((yyvsp[-1].dynstr));
         IGRAPH_FINALLY_CLEAN(1);
      }
-#line 2305 "src/vendor/io/pajek-parser.c"
+#line 2307 "src/vendor/io/pajek-parser.c"
     break;
 
   case 85: /* arcslist: "*Arcslist line" "end of line" arcslistlines  */
-#line 465 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 467 "src/vendor/cigraph/src/io/pajek-parser.y"
                                              { context->directed=true; }
-#line 2311 "src/vendor/io/pajek-parser.c"
+#line 2313 "src/vendor/io/pajek-parser.c"
     break;
 
   case 91: /* arclistfrom: vertex  */
-#line 473 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 475 "src/vendor/cigraph/src/io/pajek-parser.y"
                     { context->actfrom=(yyvsp[0].intnum)-1; }
-#line 2317 "src/vendor/io/pajek-parser.c"
+#line 2319 "src/vendor/io/pajek-parser.c"
     break;
 
   case 92: /* arclistto: vertex  */
-#line 475 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 477 "src/vendor/cigraph/src/io/pajek-parser.y"
                   {
+  context->has_arcs = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, (yyvsp[0].intnum)-1));
 }
-#line 2326 "src/vendor/io/pajek-parser.c"
+#line 2329 "src/vendor/io/pajek-parser.c"
     break;
 
   case 93: /* edgeslist: "*Edgeslist line" "end of line" edgelistlines  */
-#line 480 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 483 "src/vendor/cigraph/src/io/pajek-parser.y"
                                                { context->directed=0; }
-#line 2332 "src/vendor/io/pajek-parser.c"
+#line 2335 "src/vendor/io/pajek-parser.c"
     break;
 
   case 99: /* edgelistfrom: vertex  */
-#line 488 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 491 "src/vendor/cigraph/src/io/pajek-parser.y"
                      { context->actfrom=(yyvsp[0].intnum)-1; }
-#line 2338 "src/vendor/io/pajek-parser.c"
+#line 2341 "src/vendor/io/pajek-parser.c"
     break;
 
   case 100: /* edgelistto: vertex  */
-#line 490 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 493 "src/vendor/cigraph/src/io/pajek-parser.y"
                    {
+  context->has_edges = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, (yyvsp[0].intnum)-1));
 }
-#line 2347 "src/vendor/io/pajek-parser.c"
+#line 2351 "src/vendor/io/pajek-parser.c"
     break;
 
   case 102: /* matrixline: "*Matrix line"  */
-#line 499 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 503 "src/vendor/cigraph/src/io/pajek-parser.y"
                        { context->actfrom=0;
                          context->actto=0;
                          context->directed=(context->vcount2==0);
                        }
-#line 2356 "src/vendor/io/pajek-parser.c"
+#line 2360 "src/vendor/io/pajek-parser.c"
     break;
 
   case 105: /* adjmatrixline: adjmatrixnumbers "end of line"  */
-#line 506 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 510 "src/vendor/cigraph/src/io/pajek-parser.y"
                                         { context->actfrom++; context->actto=0; }
-#line 2362 "src/vendor/io/pajek-parser.c"
+#line 2366 "src/vendor/io/pajek-parser.c"
     break;
 
   case 108: /* adjmatrixentry: number  */
-#line 510 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 514 "src/vendor/cigraph/src/io/pajek-parser.y"
                        {
   if ((yyvsp[0].realnum) != 0) {
     if (context->vcount2==0) {
+      context->has_arcs = true;
       context->actedge++;
       IGRAPH_YY_CHECK(add_numeric_edge_attribute("weight", (yyvsp[0].realnum), context));
       IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
       IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actto));
     } else if (context->vcount2 + context->actto < context->vcount) {
+      context->has_edges = true;
       context->actedge++;
       IGRAPH_YY_CHECK(add_numeric_edge_attribute("weight", (yyvsp[0].realnum), context));
       IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
@@ -2380,11 +2386,11 @@ yyreduce:
   }
   context->actto++;
 }
-#line 2384 "src/vendor/io/pajek-parser.c"
+#line 2390 "src/vendor/io/pajek-parser.c"
     break;
 
   case 109: /* integer: "number"  */
-#line 530 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 536 "src/vendor/cigraph/src/io/pajek-parser.y"
              {
   igraph_int_t val;
   IGRAPH_YY_CHECK(igraph_i_parse_integer(igraph_pajek_yyget_text(scanner),
@@ -2392,11 +2398,11 @@ yyreduce:
                                          &val));
   (yyval.intnum)=val;
 }
-#line 2396 "src/vendor/io/pajek-parser.c"
+#line 2402 "src/vendor/io/pajek-parser.c"
     break;
 
   case 110: /* number: "number"  */
-#line 538 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 544 "src/vendor/cigraph/src/io/pajek-parser.y"
              {
   igraph_real_t val;
   IGRAPH_YY_CHECK(igraph_i_parse_real(igraph_pajek_yyget_text(scanner),
@@ -2404,46 +2410,46 @@ yyreduce:
                                       &val));
   (yyval.realnum)=val;
 }
-#line 2408 "src/vendor/io/pajek-parser.c"
+#line 2414 "src/vendor/io/pajek-parser.c"
     break;
 
   case 111: /* parname: word  */
-#line 546 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 552 "src/vendor/cigraph/src/io/pajek-parser.y"
               {
   IGRAPH_YY_CHECK(make_dynstr((yyvsp[0].string).str, (yyvsp[0].string).len, &(yyval.dynstr)));
 }
-#line 2416 "src/vendor/io/pajek-parser.c"
-    break;
-
-  case 112: /* parstrval: word  */
-#line 550 "src/vendor/cigraph/src/io/pajek-parser.y"
-                { (yyval.string)=(yyvsp[0].string); }
 #line 2422 "src/vendor/io/pajek-parser.c"
     break;
 
+  case 112: /* parstrval: word  */
+#line 556 "src/vendor/cigraph/src/io/pajek-parser.y"
+                { (yyval.string)=(yyvsp[0].string); }
+#line 2428 "src/vendor/io/pajek-parser.c"
+    break;
+
   case 113: /* word: "word"  */
-#line 552 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 558 "src/vendor/cigraph/src/io/pajek-parser.y"
             { (yyval.string).str=igraph_pajek_yyget_text(scanner);
               (yyval.string).len=igraph_pajek_yyget_leng(scanner); }
-#line 2429 "src/vendor/io/pajek-parser.c"
+#line 2435 "src/vendor/io/pajek-parser.c"
     break;
 
   case 114: /* word: "number"  */
-#line 554 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 560 "src/vendor/cigraph/src/io/pajek-parser.y"
             { (yyval.string).str=igraph_pajek_yyget_text(scanner);
               (yyval.string).len=igraph_pajek_yyget_leng(scanner); }
-#line 2436 "src/vendor/io/pajek-parser.c"
+#line 2442 "src/vendor/io/pajek-parser.c"
     break;
 
   case 115: /* word: "quoted string"  */
-#line 556 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 562 "src/vendor/cigraph/src/io/pajek-parser.y"
              { (yyval.string).str=igraph_pajek_yyget_text(scanner)+1;
                (yyval.string).len=igraph_pajek_yyget_leng(scanner)-2; }
-#line 2443 "src/vendor/io/pajek-parser.c"
+#line 2449 "src/vendor/io/pajek-parser.c"
     break;
 
 
-#line 2447 "src/vendor/io/pajek-parser.c"
+#line 2453 "src/vendor/io/pajek-parser.c"
 
       default: break;
     }
@@ -2672,7 +2678,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 559 "src/vendor/cigraph/src/io/pajek-parser.y"
+#line 565 "src/vendor/cigraph/src/io/pajek-parser.y"
 
 
 int igraph_pajek_yyerror(YYLTYPE* locp,
