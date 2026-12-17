@@ -164,41 +164,43 @@ enum yysymbol_kind_t
   YYSYMBOL_ERROR = 16,                     /* ERROR  */
   YYSYMBOL_YYACCEPT = 17,                  /* $accept  */
   YYSYMBOL_input = 18,                     /* input  */
-  YYSYMBOL_trail = 19,                     /* trail  */
-  YYSYMBOL_eof = 20,                       /* eof  */
-  YYSYMBOL_rest = 21,                      /* rest  */
-  YYSYMBOL_formfullmatrix = 22,            /* formfullmatrix  */
-  YYSYMBOL_newline = 23,                   /* newline  */
-  YYSYMBOL_fullmatrix = 24,                /* fullmatrix  */
-  YYSYMBOL_labels = 25,                    /* labels  */
-  YYSYMBOL_fullmatrixdata = 26,            /* fullmatrixdata  */
-  YYSYMBOL_zerooneseq = 27,                /* zerooneseq  */
-  YYSYMBOL_zeroone = 28,                   /* zeroone  */
-  YYSYMBOL_labeledfullmatrixdata = 29,     /* labeledfullmatrixdata  */
-  YYSYMBOL_reallabeledfullmatrixdata = 30, /* reallabeledfullmatrixdata  */
-  YYSYMBOL_labelseq = 31,                  /* labelseq  */
-  YYSYMBOL_label = 32,                     /* label  */
-  YYSYMBOL_labeledmatrixlines = 33,        /* labeledmatrixlines  */
-  YYSYMBOL_labeledmatrixline = 34,         /* labeledmatrixline  */
-  YYSYMBOL_edgelist1 = 35,                 /* edgelist1  */
-  YYSYMBOL_edgelist1rest = 36,             /* edgelist1rest  */
-  YYSYMBOL_edgelist1data = 37,             /* edgelist1data  */
-  YYSYMBOL_edgelist1dataline = 38,         /* edgelist1dataline  */
-  YYSYMBOL_integer = 39,                   /* integer  */
-  YYSYMBOL_labelededgelist1data = 40,      /* labelededgelist1data  */
-  YYSYMBOL_labelededgelist1dataline = 41,  /* labelededgelist1dataline  */
-  YYSYMBOL_weight = 42,                    /* weight  */
-  YYSYMBOL_elabel = 43,                    /* elabel  */
-  YYSYMBOL_nodelist1 = 44,                 /* nodelist1  */
-  YYSYMBOL_nodelist1rest = 45,             /* nodelist1rest  */
-  YYSYMBOL_nodelist1data = 46,             /* nodelist1data  */
-  YYSYMBOL_nodelist1dataline = 47,         /* nodelist1dataline  */
-  YYSYMBOL_from = 48,                      /* from  */
-  YYSYMBOL_tolist = 49,                    /* tolist  */
-  YYSYMBOL_labelednodelist1data = 50,      /* labelednodelist1data  */
-  YYSYMBOL_labelednodelist1dataline = 51,  /* labelednodelist1dataline  */
-  YYSYMBOL_fromelabel = 52,                /* fromelabel  */
-  YYSYMBOL_labeltolist = 53                /* labeltolist  */
+  YYSYMBOL_restn = 19,                     /* restn  */
+  YYSYMBOL_vcount = 20,                    /* vcount  */
+  YYSYMBOL_trail = 21,                     /* trail  */
+  YYSYMBOL_eof = 22,                       /* eof  */
+  YYSYMBOL_rest = 23,                      /* rest  */
+  YYSYMBOL_formfullmatrix = 24,            /* formfullmatrix  */
+  YYSYMBOL_newline = 25,                   /* newline  */
+  YYSYMBOL_fullmatrix = 26,                /* fullmatrix  */
+  YYSYMBOL_labels = 27,                    /* labels  */
+  YYSYMBOL_fullmatrixdata = 28,            /* fullmatrixdata  */
+  YYSYMBOL_zerooneseq = 29,                /* zerooneseq  */
+  YYSYMBOL_zeroone = 30,                   /* zeroone  */
+  YYSYMBOL_labeledfullmatrixdata = 31,     /* labeledfullmatrixdata  */
+  YYSYMBOL_reallabeledfullmatrixdata = 32, /* reallabeledfullmatrixdata  */
+  YYSYMBOL_labelseq = 33,                  /* labelseq  */
+  YYSYMBOL_label = 34,                     /* label  */
+  YYSYMBOL_labeledmatrixlines = 35,        /* labeledmatrixlines  */
+  YYSYMBOL_labeledmatrixline = 36,         /* labeledmatrixline  */
+  YYSYMBOL_edgelist1 = 37,                 /* edgelist1  */
+  YYSYMBOL_edgelist1rest = 38,             /* edgelist1rest  */
+  YYSYMBOL_edgelist1data = 39,             /* edgelist1data  */
+  YYSYMBOL_edgelist1dataline = 40,         /* edgelist1dataline  */
+  YYSYMBOL_integer = 41,                   /* integer  */
+  YYSYMBOL_labelededgelist1data = 42,      /* labelededgelist1data  */
+  YYSYMBOL_labelededgelist1dataline = 43,  /* labelededgelist1dataline  */
+  YYSYMBOL_weight = 44,                    /* weight  */
+  YYSYMBOL_elabel = 45,                    /* elabel  */
+  YYSYMBOL_nodelist1 = 46,                 /* nodelist1  */
+  YYSYMBOL_nodelist1rest = 47,             /* nodelist1rest  */
+  YYSYMBOL_nodelist1data = 48,             /* nodelist1data  */
+  YYSYMBOL_nodelist1dataline = 49,         /* nodelist1dataline  */
+  YYSYMBOL_from = 50,                      /* from  */
+  YYSYMBOL_tolist = 51,                    /* tolist  */
+  YYSYMBOL_labelednodelist1data = 52,      /* labelednodelist1data  */
+  YYSYMBOL_labelednodelist1dataline = 53,  /* labelednodelist1dataline  */
+  YYSYMBOL_fromelabel = 54,                /* fromelabel  */
+  YYSYMBOL_labeltolist = 55                /* labeltolist  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -527,18 +529,18 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  4
+#define YYFINAL  5
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   118
+#define YYLAST   140
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  17
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  37
+#define YYNNTS  39
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  66
+#define YYNRULES  71
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  138
+#define YYNSTATES  156
 
 /* YYMAXUTOK -- Last valid token kind.  */
 #define YYMAXUTOK   271
@@ -589,13 +591,14 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   104,   104,   114,   114,   116,   116,   118,   119,   120,
-     123,   123,   125,   125,   127,   128,   129,   132,   133,   139,
-     139,   144,   144,   146,   161,   163,   165,   165,   167,   171,
-     175,   180,   184,   186,   187,   188,   189,   190,   193,   194,
-     197,   202,   209,   217,   218,   221,   223,   227,   235,   254,
-     256,   257,   258,   259,   260,   263,   264,   267,   269,   276,
-     276,   284,   285,   288,   290,   294,   294
+       0,   104,   104,   105,   109,   110,   111,   114,   124,   124,
+     126,   126,   128,   129,   130,   133,   133,   135,   135,   137,
+     138,   139,   142,   143,   149,   149,   154,   154,   156,   171,
+     173,   175,   175,   177,   181,   185,   190,   194,   196,   197,
+     198,   199,   200,   203,   204,   207,   212,   219,   227,   228,
+     231,   233,   237,   245,   264,   266,   267,   268,   269,   270,
+     273,   274,   277,   279,   286,   286,   294,   295,   298,   300,
+     304,   304
 };
 #endif
 
@@ -615,9 +618,9 @@ static const char *const yytname[] =
   "\"end of line\"", "\"DL\"", "\"n=vertexcount\"", "\"data:\"",
   "\"labels:\"", "\"labels embedded:\"", "FORMATFULLMATRIX",
   "FORMATEDGELIST1", "FORMATNODELIST1", "\"binary digit\"", "\"label\"",
-  "EOFF", "ERROR", "$accept", "input", "trail", "eof", "rest",
-  "formfullmatrix", "newline", "fullmatrix", "labels", "fullmatrixdata",
-  "zerooneseq", "zeroone", "labeledfullmatrixdata",
+  "EOFF", "ERROR", "$accept", "input", "restn", "vcount", "trail", "eof",
+  "rest", "formfullmatrix", "newline", "fullmatrix", "labels",
+  "fullmatrixdata", "zerooneseq", "zeroone", "labeledfullmatrixdata",
   "reallabeledfullmatrixdata", "labelseq", "label", "labeledmatrixlines",
   "labeledmatrixline", "edgelist1", "edgelist1rest", "edgelist1data",
   "edgelist1dataline", "integer", "labelededgelist1data",
@@ -634,12 +637,12 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-114)
+#define YYPACT_NINF (-91)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
 
-#define YYTABLE_NINF (-22)
+#define YYTABLE_NINF (-27)
 
 #define yytable_value_is_error(Yyn) \
   0
@@ -648,20 +651,22 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-       8,    38,    11,    43,  -114,  -114,    44,    57,    46,    46,
-      46,    46,    46,    46,  -114,  -114,  -114,  -114,  -114,  -114,
-    -114,  -114,    69,    53,    63,    66,     6,    65,    46,    46,
-    -114,    46,    46,    46,  -114,  -114,    46,    46,  -114,  -114,
-    -114,  -114,     5,    19,  -114,  -114,  -114,    76,    84,  -114,
-      82,  -114,  -114,  -114,    46,  -114,  -114,  -114,    93,    43,
-      46,    46,    46,  -114,  -114,  -114,    46,    46,    46,  -114,
-      85,    86,  -114,    43,    23,  -114,  -114,    88,    33,  -114,
-    -114,    65,  -114,    85,  -114,  -114,  -114,    90,    46,    46,
-      87,    46,  -114,  -114,    46,    46,    87,    46,    25,  -114,
-    -114,  -114,    94,  -114,    95,  -114,  -114,    87,    29,  -114,
-      96,  -114,  -114,  -114,    49,  -114,  -114,    43,    46,    92,
-      46,    84,    46,     2,    46,  -114,  -114,   100,  -114,  -114,
-    -114,  -114,  -114,    87,  -114,    87,    87,    87
+       6,     5,     3,   -91,    65,   -91,    33,     5,     5,     5,
+     -91,    76,   -91,     5,    34,    34,    34,    -2,     5,     5,
+       5,     5,     5,     5,   -91,   -91,   -91,   -91,   -91,   -91,
+      19,    72,    83,   -91,   -91,   -91,   -91,   -91,    31,    19,
+      72,    83,    -2,   -91,     5,     5,     5,   -91,     5,     5,
+       5,   -91,    29,     5,     5,   -91,   -91,   -91,   -91,   -91,
+     -91,    89,   -91,   -91,   101,    10,    44,   -91,    33,     5,
+       5,     5,    54,     5,     5,     5,   -91,   -91,   -91,     5,
+     -91,   -91,   -91,    56,   -91,    33,    23,   -91,   -91,   -91,
+     -91,   -91,    32,   -91,   -91,   -91,    53,    86,   107,     5,
+       5,    88,     5,   109,     5,     5,    88,     5,    29,   -91,
+      53,   -91,   -91,   -91,   -91,   -91,   112,   -91,    98,   -91,
+     -91,    88,    47,   -91,   -91,   -91,   110,   -91,   -91,   -91,
+      48,    20,   -91,   -91,    33,     5,   111,     5,    54,     5,
+       1,     5,   -91,   -91,   -91,   114,   -91,   -91,   -91,   -91,
+     -91,    88,   -91,    88,    88,    88
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -669,38 +674,40 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,     0,     0,     0,     1,    42,     0,     0,    12,    12,
-      12,    12,    12,    12,     3,     7,    11,     8,     9,    13,
-      19,    17,     0,     0,     0,     0,     5,    14,    12,    12,
-      10,    12,    12,    12,    32,    55,    12,    12,    49,     6,
-       2,     4,     0,     0,    26,    38,    17,     0,    50,    17,
-       0,    20,    23,    22,    12,    18,    16,    24,    12,    33,
-      12,    12,    12,    58,    56,    59,    12,    12,    12,    19,
-       0,     0,    39,     0,     0,    43,    17,     0,     0,    61,
-      17,    15,    21,    25,    29,    28,    27,     0,    12,    12,
-      35,    12,    57,    60,    12,    12,    52,    12,     0,    30,
-      47,    41,     0,    38,     0,    48,    44,     0,     0,    55,
-       0,    64,    62,    65,     0,    31,    40,    34,    12,     0,
-      12,    51,    12,     0,    12,    43,    46,     0,    43,    61,
-      63,    66,    61,    36,    45,    37,    53,    54
+       0,    17,     0,    18,     0,     1,     0,    17,    17,    17,
+       8,     0,    47,    17,     0,     0,     0,    10,    17,    17,
+      17,    17,    17,    17,     8,    12,    16,    13,    14,     7,
+       0,     0,     0,    11,     3,     9,    24,    22,     0,     0,
+       0,     0,    10,     4,    17,    17,    17,     5,    17,    17,
+      17,     6,    19,    17,    17,    15,    37,    54,     2,    43,
+      22,     0,    60,    22,     0,     0,     0,    31,    38,    17,
+      17,    17,    55,    17,    17,    17,    25,    28,    27,    17,
+      23,    21,    29,    17,    44,     0,     0,    48,    22,    63,
+      61,    64,     0,    66,    22,    24,     0,     0,     0,    17,
+      17,    40,    17,     0,    17,    17,    57,    17,    20,    26,
+      30,    34,    33,    32,    52,    46,     0,    43,     0,    53,
+      49,     0,     0,    62,    65,    60,     0,    69,    67,    70,
+       0,     0,    35,    45,    39,    17,     0,    17,    56,    17,
+       0,    17,    36,    48,    51,     0,    48,    66,    68,    71,
+      66,    41,    50,    42,    58,    59
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-    -114,  -114,  -114,  -114,  -114,  -114,    -9,    83,   -41,    36,
-      26,  -114,  -114,  -114,  -114,  -114,  -114,    24,  -114,  -114,
-       7,  -114,     4,  -113,  -114,    -7,   -82,  -114,  -114,     9,
-    -114,  -114,  -114,   -98,  -114,  -114,  -114
+     -91,   -91,   -91,    79,    95,    78,   -91,   -91,    -1,    -5,
+     -59,    26,    13,   -91,   -91,   -91,   -91,   -91,   -91,    14,
+     -91,    85,     9,   -91,     4,   -87,   -91,   -13,   -90,   -91,
+      87,     2,   -91,   -91,   -91,   -84,   -91,   -91,   -91
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
-static const yytype_int8 yydefgoto[] =
+static const yytype_uint8 yydefgoto[] =
 {
-       0,     2,    26,    40,    14,    15,    20,    16,    28,    27,
-      42,    53,    56,    57,    58,    86,    83,    84,    17,    34,
-      59,    72,    73,    90,   106,   102,   107,    18,    38,    48,
-      64,    65,    77,    96,   112,   113,   123
+       0,     2,    10,    11,    17,    34,    24,    25,    35,    26,
+      53,    52,    65,    78,    81,    82,    83,   113,   110,   111,
+      27,    47,    68,    84,    85,   101,   120,   116,   121,    28,
+      51,    72,    90,    91,   103,   106,   128,   129,   140
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -708,78 +715,88 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int16 yytable[] =
 {
-      21,    22,    23,    24,    25,    60,   130,     6,    66,    51,
-      19,     4,   133,     1,   111,   135,   105,    41,    52,    43,
-      44,    39,    45,    46,    47,   119,    54,    49,    50,   115,
-      88,   136,    89,    55,   137,    91,   120,    55,    52,    97,
-      94,   131,    95,    55,     3,    69,     5,    55,     7,    71,
-      19,    74,    75,    76,   111,   111,   124,    78,    79,    80,
-       8,     9,    10,    55,     8,     9,    10,    11,    12,    13,
-      31,    32,    33,    35,    36,    37,    29,    87,   -21,   103,
-     104,    93,   108,    61,    62,   109,   110,    63,   114,    67,
-      68,     5,    92,   100,   101,   100,   126,    70,   116,    82,
-      85,   105,   118,   122,   134,    81,    30,    99,    98,   125,
-     117,   128,   127,   129,     0,   132,     0,     0,   121
+       4,    69,     3,     5,    73,   148,    14,    15,    16,     3,
+      13,     1,    29,    33,    76,   119,   127,    36,    37,    38,
+      39,    40,    41,    77,   142,    43,    18,    19,    20,   102,
+      99,   136,   100,    77,    55,   107,    12,    80,    54,   104,
+       6,   105,   -26,    59,    60,    61,    80,    62,    63,    64,
+     149,    79,    66,    67,   137,   141,   151,    89,    80,   153,
+      96,    80,    80,   154,   127,   127,   155,   109,    86,    87,
+      88,     6,    92,    93,    94,     7,     8,     9,    95,    44,
+      45,    46,    97,    18,    19,    20,    21,    22,    23,    98,
+      48,    49,    50,    30,    31,    32,    70,    71,   117,   118,
+     112,   122,   119,   125,   126,   135,   130,   124,    74,    75,
+     114,   115,    12,   123,   114,   144,   133,   139,   152,    42,
+      58,   108,   131,   145,   132,    56,   134,   138,    57,     0,
+       0,     0,     0,     0,   143,     0,   146,     0,   147,     0,
+     150
 };
 
 static const yytype_int16 yycheck[] =
 {
-       9,    10,    11,    12,    13,    46,     4,     3,    49,     4,
-       4,     0,   125,     5,    96,   128,    14,    26,    13,    28,
-      29,    15,    31,    32,    33,   107,     7,    36,    37,     4,
-       7,   129,     9,    14,   132,    76,     7,    14,    13,    80,
-       7,   123,     9,    14,     6,    54,     3,    14,     4,    58,
-       4,    60,    61,    62,   136,   137,     7,    66,    67,    68,
-       7,     8,     9,    14,     7,     8,     9,    10,    11,    12,
-       7,     8,     9,     7,     8,     9,     7,    73,    13,    88,
-      89,    77,    91,     7,     8,    94,    95,     3,    97,     7,
-       8,     3,     4,     3,     4,     3,     4,     4,     4,    14,
-      14,    14,     7,     7,     4,    69,    23,    83,    82,   118,
-     103,   120,   119,   122,    -1,   124,    -1,    -1,   109
+       1,    60,     4,     0,    63,     4,     7,     8,     9,     4,
+       6,     5,    13,    15,     4,    14,   106,    18,    19,    20,
+      21,    22,    23,    13,     4,    30,     7,     8,     9,    88,
+       7,   121,     9,    13,    39,    94,     3,    14,     7,     7,
+       6,     9,    13,    44,    45,    46,    14,    48,    49,    50,
+     140,     7,    53,    54,     7,     7,   143,     3,    14,   146,
+       4,    14,    14,   147,   154,   155,   150,    14,    69,    70,
+      71,     6,    73,    74,    75,    10,    11,    12,    79,     7,
+       8,     9,    83,     7,     8,     9,    10,    11,    12,    85,
+       7,     8,     9,    14,    15,    16,     7,     8,    99,   100,
+      14,   102,    14,   104,   105,     7,   107,   103,     7,     8,
+       3,     4,     3,     4,     3,     4,     4,     7,     4,    24,
+      42,    95,   109,   136,   110,    40,   117,   125,    41,    -1,
+      -1,    -1,    -1,    -1,   135,    -1,   137,    -1,   139,    -1,
+     141
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     5,    18,     6,     0,     3,    39,     4,     7,     8,
-       9,    10,    11,    12,    21,    22,    24,    35,    44,     4,
-      23,    23,    23,    23,    23,    23,    19,    26,    25,     7,
-      24,     7,     8,     9,    36,     7,     8,     9,    45,    15,
-      20,    23,    27,    23,    23,    23,    23,    23,    46,    23,
-      23,     4,    13,    28,     7,    14,    29,    30,    31,    37,
-      25,     7,     8,     3,    47,    48,    25,     7,     8,    23,
-       4,    23,    38,    39,    23,    23,    23,    49,    23,    23,
-      23,    26,    14,    33,    34,    14,    32,    39,     7,     9,
-      40,    25,     4,    39,     7,     9,    50,    25,    27,    34,
-       3,     4,    42,    23,    23,    14,    41,    43,    23,    23,
-      23,    43,    51,    52,    23,     4,     4,    37,     7,    43,
-       7,    46,     7,    53,     7,    23,     4,    42,    23,    23,
-       4,    43,    23,    40,     4,    40,    50,    50
+       0,     5,    18,     4,    25,     0,     6,    10,    11,    12,
+      19,    20,     3,    41,    25,    25,    25,    21,     7,     8,
+       9,    10,    11,    12,    23,    24,    26,    37,    46,    25,
+      20,    20,    20,    15,    22,    25,    25,    25,    25,    25,
+      25,    25,    21,    26,     7,     8,     9,    38,     7,     8,
+       9,    47,    28,    27,     7,    26,    38,    47,    22,    25,
+      25,    25,    25,    25,    25,    29,    25,    25,    39,    27,
+       7,     8,    48,    27,     7,     8,     4,    13,    30,     7,
+      14,    31,    32,    33,    40,    41,    25,    25,    25,     3,
+      49,    50,    25,    25,    25,    25,     4,    25,    41,     7,
+       9,    42,    27,    51,     7,     9,    52,    27,    28,    14,
+      35,    36,    14,    34,     3,     4,    44,    25,    25,    14,
+      43,    45,    25,     4,    41,    25,    25,    45,    53,    54,
+      25,    29,    36,     4,    39,     7,    45,     7,    48,     7,
+      55,     7,     4,    25,     4,    44,    25,    25,     4,    45,
+      25,    42,     4,    42,    52,    52
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    17,    18,    19,    19,    20,    20,    21,    21,    21,
-      22,    22,    23,    23,    24,    24,    24,    25,    25,    26,
-      26,    27,    27,    28,    29,    30,    31,    31,    32,    33,
-      33,    34,    35,    36,    36,    36,    36,    36,    37,    37,
-      38,    38,    39,    40,    40,    41,    41,    42,    43,    44,
-      45,    45,    45,    45,    45,    46,    46,    47,    48,    49,
-      49,    50,    50,    51,    52,    53,    53
+       0,    17,    18,    18,    19,    19,    19,    20,    21,    21,
+      22,    22,    23,    23,    23,    24,    24,    25,    25,    26,
+      26,    26,    27,    27,    28,    28,    29,    29,    30,    31,
+      32,    33,    33,    34,    35,    35,    36,    37,    38,    38,
+      38,    38,    38,    39,    39,    40,    40,    41,    42,    42,
+      43,    43,    44,    45,    46,    47,    47,    47,    47,    47,
+      48,    48,    49,    50,    51,    51,    52,    52,    53,    54,
+      55,    55
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     7,     0,     2,     0,     1,     1,     1,     1,
-       3,     1,     0,     1,     3,     7,     5,     0,     3,     0,
-       3,     0,     2,     1,     1,     3,     0,     3,     1,     1,
-       2,     3,     3,     3,     7,     5,     9,     9,     0,     2,
-       4,     3,     1,     0,     2,     4,     3,     1,     1,     3,
-       2,     7,     5,     9,     9,     0,     2,     3,     1,     0,
-       2,     0,     2,     3,     1,     0,     2
+       0,     2,     6,     5,     4,     4,     4,     3,     0,     2,
+       0,     1,     1,     1,     1,     3,     1,     0,     1,     3,
+       7,     5,     0,     3,     0,     3,     0,     2,     1,     1,
+       3,     0,     3,     1,     1,     2,     3,     3,     3,     7,
+       5,     9,     9,     0,     2,     4,     3,     1,     0,     2,
+       4,     3,     1,     1,     3,     3,     7,     5,     9,     9,
+       0,     2,     3,     1,     0,     2,     0,     2,     3,     1,
+       0,     2
 };
 
 
@@ -1636,10 +1653,40 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 2: /* input: "DL" "n=vertexcount" integer "end of line" rest trail eof  */
+  case 2: /* input: "DL" newline vcount rest trail eof  */
 #line 104 "src/vendor/cigraph/src/io/dl-parser.y"
-                                             {
-  context->n=(yyvsp[-4].integer);
+                                        {}
+#line 1660 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 3: /* input: "DL" newline restn trail eof  */
+#line 105 "src/vendor/cigraph/src/io/dl-parser.y"
+                                  {}
+#line 1666 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 4: /* restn: FORMATFULLMATRIX newline vcount fullmatrix  */
+#line 109 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                    { context->type=IGRAPH_DL_MATRIX; }
+#line 1672 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 5: /* restn: FORMATEDGELIST1 newline vcount edgelist1rest  */
+#line 110 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                      { context->type=IGRAPH_DL_EDGELIST1; }
+#line 1678 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 6: /* restn: FORMATNODELIST1 newline vcount nodelist1rest  */
+#line 111 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                      { context->type=IGRAPH_DL_NODELIST1; }
+#line 1684 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 7: /* vcount: "n=vertexcount" integer newline  */
+#line 114 "src/vendor/cigraph/src/io/dl-parser.y"
+                            {
+  context->n=(yyvsp[-1].integer);
   if (context->n < 0) {
     IGRAPH_YY_ERRORF("Invalid vertex count in DL file (%" IGRAPH_PRId ").", IGRAPH_EINVAL, context->n);
   }
@@ -1647,95 +1694,95 @@ yyreduce:
     IGRAPH_YY_ERRORF("Vertex count too large in DL file (%" IGRAPH_PRId ").", IGRAPH_EINVAL, context->n);
   }
 }
-#line 1651 "src/vendor/io/dl-parser.c"
+#line 1698 "src/vendor/io/dl-parser.c"
     break;
 
-  case 7: /* rest: formfullmatrix  */
-#line 118 "src/vendor/cigraph/src/io/dl-parser.y"
-                        { context->type=IGRAPH_DL_MATRIX; }
-#line 1657 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 8: /* rest: edgelist1  */
-#line 119 "src/vendor/cigraph/src/io/dl-parser.y"
-                        { context->type=IGRAPH_DL_EDGELIST1; }
-#line 1663 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 9: /* rest: nodelist1  */
-#line 120 "src/vendor/cigraph/src/io/dl-parser.y"
-                        { context->type=IGRAPH_DL_NODELIST1; }
-#line 1669 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 10: /* formfullmatrix: FORMATFULLMATRIX newline fullmatrix  */
-#line 123 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                     {}
-#line 1675 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 11: /* formfullmatrix: fullmatrix  */
-#line 123 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                     {}
-#line 1681 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 14: /* fullmatrix: "data:" newline fullmatrixdata  */
-#line 127 "src/vendor/cigraph/src/io/dl-parser.y"
-                                          { }
-#line 1687 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 15: /* fullmatrix: "labels:" newline labels newline "data:" newline fullmatrixdata  */
+  case 12: /* rest: formfullmatrix  */
 #line 128 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        { }
-#line 1693 "src/vendor/io/dl-parser.c"
+                        { context->type=IGRAPH_DL_MATRIX; }
+#line 1704 "src/vendor/io/dl-parser.c"
     break;
 
-  case 16: /* fullmatrix: "labels embedded:" newline "data:" newline labeledfullmatrixdata  */
+  case 13: /* rest: edgelist1  */
 #line 129 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        { }
-#line 1699 "src/vendor/io/dl-parser.c"
+                        { context->type=IGRAPH_DL_EDGELIST1; }
+#line 1710 "src/vendor/io/dl-parser.c"
     break;
 
-  case 17: /* labels: %empty  */
-#line 132 "src/vendor/cigraph/src/io/dl-parser.y"
-              {}
-#line 1705 "src/vendor/io/dl-parser.c"
+  case 14: /* rest: nodelist1  */
+#line 130 "src/vendor/cigraph/src/io/dl-parser.y"
+                        { context->type=IGRAPH_DL_NODELIST1; }
+#line 1716 "src/vendor/io/dl-parser.c"
     break;
 
-  case 18: /* labels: labels newline "label"  */
+  case 15: /* formfullmatrix: FORMATFULLMATRIX newline fullmatrix  */
 #line 133 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                     {}
+#line 1722 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 16: /* formfullmatrix: fullmatrix  */
+#line 133 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                     {}
+#line 1728 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 19: /* fullmatrix: "data:" newline fullmatrixdata  */
+#line 137 "src/vendor/cigraph/src/io/dl-parser.y"
+                                          { }
+#line 1734 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 20: /* fullmatrix: "labels:" newline labels newline "data:" newline fullmatrixdata  */
+#line 138 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                        { }
+#line 1740 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 21: /* fullmatrix: "labels embedded:" newline "data:" newline labeledfullmatrixdata  */
+#line 139 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                        { }
+#line 1746 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 22: /* labels: %empty  */
+#line 142 "src/vendor/cigraph/src/io/dl-parser.y"
+              {}
+#line 1752 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 23: /* labels: labels newline "label"  */
+#line 143 "src/vendor/cigraph/src/io/dl-parser.y"
                                    {
               IGRAPH_YY_CHECK(igraph_i_dl_add_str(igraph_dl_yyget_text(scanner),
                                                   igraph_dl_yyget_leng(scanner),
                                                   context)); }
-#line 1714 "src/vendor/io/dl-parser.c"
+#line 1761 "src/vendor/io/dl-parser.c"
     break;
 
-  case 19: /* fullmatrixdata: %empty  */
-#line 139 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 24: /* fullmatrixdata: %empty  */
+#line 149 "src/vendor/cigraph/src/io/dl-parser.y"
                 {}
-#line 1720 "src/vendor/io/dl-parser.c"
+#line 1767 "src/vendor/io/dl-parser.c"
     break;
 
-  case 20: /* fullmatrixdata: fullmatrixdata zerooneseq "end of line"  */
-#line 139 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 25: /* fullmatrixdata: fullmatrixdata zerooneseq "end of line"  */
+#line 149 "src/vendor/cigraph/src/io/dl-parser.y"
                                                        {
   context->from += 1;
   context->to = 0;
  }
-#line 1729 "src/vendor/io/dl-parser.c"
+#line 1776 "src/vendor/io/dl-parser.c"
     break;
 
-  case 22: /* zerooneseq: zerooneseq zeroone  */
-#line 144 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 27: /* zerooneseq: zerooneseq zeroone  */
+#line 154 "src/vendor/cigraph/src/io/dl-parser.y"
                                  { }
-#line 1735 "src/vendor/io/dl-parser.c"
+#line 1782 "src/vendor/io/dl-parser.c"
     break;
 
-  case 23: /* zeroone: "binary digit"  */
-#line 146 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 28: /* zeroone: "binary digit"  */
+#line 156 "src/vendor/cigraph/src/io/dl-parser.y"
                {
   /* TODO: What if the digit is neither 0 or 1? Are multigraphs allowed? */
   char c = igraph_dl_yyget_text(scanner)[0];
@@ -1750,124 +1797,124 @@ yyreduce:
   }
   context->to += 1;
 }
-#line 1754 "src/vendor/io/dl-parser.c"
+#line 1801 "src/vendor/io/dl-parser.c"
     break;
 
-  case 24: /* labeledfullmatrixdata: reallabeledfullmatrixdata  */
-#line 161 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 29: /* labeledfullmatrixdata: reallabeledfullmatrixdata  */
+#line 171 "src/vendor/cigraph/src/io/dl-parser.y"
                                                  {}
-#line 1760 "src/vendor/io/dl-parser.c"
+#line 1807 "src/vendor/io/dl-parser.c"
     break;
 
-  case 25: /* reallabeledfullmatrixdata: labelseq "end of line" labeledmatrixlines  */
-#line 163 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 30: /* reallabeledfullmatrixdata: labelseq "end of line" labeledmatrixlines  */
+#line 173 "src/vendor/cigraph/src/io/dl-parser.y"
                                                                {}
-#line 1766 "src/vendor/io/dl-parser.c"
+#line 1813 "src/vendor/io/dl-parser.c"
     break;
 
-  case 28: /* label: "label"  */
-#line 167 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 33: /* label: "label"  */
+#line 177 "src/vendor/cigraph/src/io/dl-parser.y"
              { IGRAPH_YY_CHECK(igraph_i_dl_add_str(igraph_dl_yyget_text(scanner),
                                                    igraph_dl_yyget_leng(scanner),
                                                    context)); }
-#line 1774 "src/vendor/io/dl-parser.c"
+#line 1821 "src/vendor/io/dl-parser.c"
     break;
 
-  case 29: /* labeledmatrixlines: labeledmatrixline  */
-#line 171 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 34: /* labeledmatrixlines: labeledmatrixline  */
+#line 181 "src/vendor/cigraph/src/io/dl-parser.y"
                                       {
                  context->from += 1;
                  context->to = 0;
                }
-#line 1783 "src/vendor/io/dl-parser.c"
+#line 1830 "src/vendor/io/dl-parser.c"
     break;
 
-  case 30: /* labeledmatrixlines: labeledmatrixlines labeledmatrixline  */
-#line 175 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 35: /* labeledmatrixlines: labeledmatrixlines labeledmatrixline  */
+#line 185 "src/vendor/cigraph/src/io/dl-parser.y"
                                                     {
                  context->from += 1;
                  context->to = 0;
                }
-#line 1792 "src/vendor/io/dl-parser.c"
+#line 1839 "src/vendor/io/dl-parser.c"
     break;
 
-  case 31: /* labeledmatrixline: "label" zerooneseq "end of line"  */
-#line 180 "src/vendor/cigraph/src/io/dl-parser.y"
-                                            { }
-#line 1798 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 32: /* edgelist1: FORMATEDGELIST1 newline edgelist1rest  */
-#line 184 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                 {}
-#line 1804 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 33: /* edgelist1rest: "data:" newline edgelist1data  */
-#line 186 "src/vendor/cigraph/src/io/dl-parser.y"
-                                            {}
-#line 1810 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 34: /* edgelist1rest: "labels:" newline labels newline "data:" newline edgelist1data  */
-#line 187 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        {}
-#line 1816 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 35: /* edgelist1rest: "labels embedded:" newline "data:" newline labelededgelist1data  */
-#line 188 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        {}
-#line 1822 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 36: /* edgelist1rest: "labels:" newline labels newline "labels embedded:" newline "data:" newline labelededgelist1data  */
-#line 189 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                                                      {}
-#line 1828 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 37: /* edgelist1rest: "labels embedded:" newline "labels:" newline labels newline "data:" newline labelededgelist1data  */
+  case 36: /* labeledmatrixline: "label" zerooneseq "end of line"  */
 #line 190 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                                                      {}
-#line 1834 "src/vendor/io/dl-parser.c"
+                                            { }
+#line 1845 "src/vendor/io/dl-parser.c"
     break;
 
-  case 38: /* edgelist1data: %empty  */
-#line 193 "src/vendor/cigraph/src/io/dl-parser.y"
-               {}
-#line 1840 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 39: /* edgelist1data: edgelist1data edgelist1dataline  */
+  case 37: /* edgelist1: FORMATEDGELIST1 newline edgelist1rest  */
 #line 194 "src/vendor/cigraph/src/io/dl-parser.y"
-                                               {}
-#line 1846 "src/vendor/io/dl-parser.c"
+                                                 {}
+#line 1851 "src/vendor/io/dl-parser.c"
     break;
 
-  case 40: /* edgelist1dataline: integer integer weight "end of line"  */
+  case 38: /* edgelist1rest: "data:" newline edgelist1data  */
+#line 196 "src/vendor/cigraph/src/io/dl-parser.y"
+                                            {}
+#line 1857 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 39: /* edgelist1rest: "labels:" newline labels newline "data:" newline edgelist1data  */
 #line 197 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                        {}
+#line 1863 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 40: /* edgelist1rest: "labels embedded:" newline "data:" newline labelededgelist1data  */
+#line 198 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                        {}
+#line 1869 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 41: /* edgelist1rest: "labels:" newline labels newline "labels embedded:" newline "data:" newline labelededgelist1data  */
+#line 199 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                                                      {}
+#line 1875 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 42: /* edgelist1rest: "labels embedded:" newline "labels:" newline labels newline "data:" newline labelededgelist1data  */
+#line 200 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                                                      {}
+#line 1881 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 43: /* edgelist1data: %empty  */
+#line 203 "src/vendor/cigraph/src/io/dl-parser.y"
+               {}
+#line 1887 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 44: /* edgelist1data: edgelist1data edgelist1dataline  */
+#line 204 "src/vendor/cigraph/src/io/dl-parser.y"
+                                               {}
+#line 1893 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 45: /* edgelist1dataline: integer integer weight "end of line"  */
+#line 207 "src/vendor/cigraph/src/io/dl-parser.y"
                                                   {
                     igraph_int_t from = (yyvsp[-3].integer), to = (yyvsp[-2].integer);
                     IGRAPH_YY_CHECK(igraph_i_dl_check_vid(from));
                     IGRAPH_YY_CHECK(igraph_i_dl_check_vid(to));
                     IGRAPH_YY_CHECK(igraph_i_dl_add_edge_w(from-1, to-1, (yyvsp[-1].real), context)); }
-#line 1856 "src/vendor/io/dl-parser.c"
+#line 1903 "src/vendor/io/dl-parser.c"
     break;
 
-  case 41: /* edgelist1dataline: integer integer "end of line"  */
-#line 202 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 46: /* edgelist1dataline: integer integer "end of line"  */
+#line 212 "src/vendor/cigraph/src/io/dl-parser.y"
                                            {
                     igraph_int_t from = (yyvsp[-2].integer), to = (yyvsp[-1].integer);
                     IGRAPH_YY_CHECK(igraph_i_dl_check_vid(from));
                     IGRAPH_YY_CHECK(igraph_i_dl_check_vid(to));
                     IGRAPH_YY_CHECK(igraph_i_dl_add_edge(from-1, to-1, context));
 }
-#line 1867 "src/vendor/io/dl-parser.c"
+#line 1914 "src/vendor/io/dl-parser.c"
     break;
 
-  case 42: /* integer: "number"  */
-#line 209 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 47: /* integer: "number"  */
+#line 219 "src/vendor/cigraph/src/io/dl-parser.y"
              {
     igraph_int_t val;
     IGRAPH_YY_CHECK(igraph_i_parse_integer(igraph_dl_yyget_text(scanner),
@@ -1875,38 +1922,38 @@ yyreduce:
                                            &val));
     (yyval.integer)=val;
 }
-#line 1879 "src/vendor/io/dl-parser.c"
+#line 1926 "src/vendor/io/dl-parser.c"
     break;
 
-  case 43: /* labelededgelist1data: %empty  */
-#line 217 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 48: /* labelededgelist1data: %empty  */
+#line 227 "src/vendor/cigraph/src/io/dl-parser.y"
                       {}
-#line 1885 "src/vendor/io/dl-parser.c"
+#line 1932 "src/vendor/io/dl-parser.c"
     break;
 
-  case 44: /* labelededgelist1data: labelededgelist1data labelededgelist1dataline  */
-#line 218 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 49: /* labelededgelist1data: labelededgelist1data labelededgelist1dataline  */
+#line 228 "src/vendor/cigraph/src/io/dl-parser.y"
                                                                     {}
-#line 1891 "src/vendor/io/dl-parser.c"
+#line 1938 "src/vendor/io/dl-parser.c"
     break;
 
-  case 45: /* labelededgelist1dataline: elabel elabel weight "end of line"  */
-#line 221 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 50: /* labelededgelist1dataline: elabel elabel weight "end of line"  */
+#line 231 "src/vendor/cigraph/src/io/dl-parser.y"
                                                        {
                           IGRAPH_YY_CHECK(igraph_i_dl_add_edge_w((yyvsp[-3].integer), (yyvsp[-2].integer), (yyvsp[-1].real), context)); }
-#line 1898 "src/vendor/io/dl-parser.c"
+#line 1945 "src/vendor/io/dl-parser.c"
     break;
 
-  case 46: /* labelededgelist1dataline: elabel elabel "end of line"  */
-#line 223 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 51: /* labelededgelist1dataline: elabel elabel "end of line"  */
+#line 233 "src/vendor/cigraph/src/io/dl-parser.y"
                                                 {
                           IGRAPH_YY_CHECK(igraph_i_dl_add_edge((yyvsp[-2].integer), (yyvsp[-1].integer), context));
  }
-#line 1906 "src/vendor/io/dl-parser.c"
+#line 1953 "src/vendor/io/dl-parser.c"
     break;
 
-  case 47: /* weight: "number"  */
-#line 227 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 52: /* weight: "number"  */
+#line 237 "src/vendor/cigraph/src/io/dl-parser.y"
             {
     igraph_real_t val;
     IGRAPH_YY_CHECK(igraph_i_parse_real(igraph_dl_yyget_text(scanner),
@@ -1914,11 +1961,11 @@ yyreduce:
                                         &val));
     (yyval.real)=val;
 }
-#line 1918 "src/vendor/io/dl-parser.c"
+#line 1965 "src/vendor/io/dl-parser.c"
     break;
 
-  case 48: /* elabel: "label"  */
-#line 235 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 53: /* elabel: "label"  */
+#line 245 "src/vendor/cigraph/src/io/dl-parser.y"
               {
   igraph_int_t trie_id;
 
@@ -1935,82 +1982,82 @@ yyreduce:
   IGRAPH_ASSERT(0 <= trie_id && trie_id < IGRAPH_DL_MAX_VERTEX_COUNT);
   (yyval.integer) = trie_id;
  }
-#line 1939 "src/vendor/io/dl-parser.c"
+#line 1986 "src/vendor/io/dl-parser.c"
     break;
 
-  case 49: /* nodelist1: FORMATNODELIST1 newline nodelist1rest  */
-#line 254 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                 {}
-#line 1945 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 50: /* nodelist1rest: "data:" nodelist1data  */
-#line 256 "src/vendor/cigraph/src/io/dl-parser.y"
-                                    {}
-#line 1951 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 51: /* nodelist1rest: "labels:" newline labels newline "data:" newline nodelist1data  */
-#line 257 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        {}
-#line 1957 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 52: /* nodelist1rest: "labels embedded:" newline "data:" newline labelednodelist1data  */
-#line 258 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                        {}
-#line 1963 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 53: /* nodelist1rest: "labels:" newline labels newline "labels embedded:" newline "data:" newline labelednodelist1data  */
-#line 259 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                                                      {}
-#line 1969 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 54: /* nodelist1rest: "labels embedded:" newline "labels:" newline labels newline "data:" newline labelednodelist1data  */
-#line 260 "src/vendor/cigraph/src/io/dl-parser.y"
-                                                                                                      {}
-#line 1975 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 55: /* nodelist1data: %empty  */
-#line 263 "src/vendor/cigraph/src/io/dl-parser.y"
-               {}
-#line 1981 "src/vendor/io/dl-parser.c"
-    break;
-
-  case 56: /* nodelist1data: nodelist1data nodelist1dataline  */
+  case 54: /* nodelist1: FORMATNODELIST1 newline nodelist1rest  */
 #line 264 "src/vendor/cigraph/src/io/dl-parser.y"
-                                               {}
-#line 1987 "src/vendor/io/dl-parser.c"
+                                                 {}
+#line 1992 "src/vendor/io/dl-parser.c"
     break;
 
-  case 57: /* nodelist1dataline: from tolist "end of line"  */
+  case 55: /* nodelist1rest: "data:" newline nodelist1data  */
+#line 266 "src/vendor/cigraph/src/io/dl-parser.y"
+                                            {}
+#line 1998 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 56: /* nodelist1rest: "labels:" newline labels newline "data:" newline nodelist1data  */
 #line 267 "src/vendor/cigraph/src/io/dl-parser.y"
-                                       {}
-#line 1993 "src/vendor/io/dl-parser.c"
+                                                                        {}
+#line 2004 "src/vendor/io/dl-parser.c"
     break;
 
-  case 58: /* from: "number"  */
+  case 57: /* nodelist1rest: "labels embedded:" newline "data:" newline labelednodelist1data  */
+#line 268 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                        {}
+#line 2010 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 58: /* nodelist1rest: "labels:" newline labels newline "labels embedded:" newline "data:" newline labelednodelist1data  */
 #line 269 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                                                      {}
+#line 2016 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 59: /* nodelist1rest: "labels embedded:" newline "labels:" newline labels newline "data:" newline labelednodelist1data  */
+#line 270 "src/vendor/cigraph/src/io/dl-parser.y"
+                                                                                                      {}
+#line 2022 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 60: /* nodelist1data: %empty  */
+#line 273 "src/vendor/cigraph/src/io/dl-parser.y"
+               {}
+#line 2028 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 61: /* nodelist1data: nodelist1data nodelist1dataline  */
+#line 274 "src/vendor/cigraph/src/io/dl-parser.y"
+                                               {}
+#line 2034 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 62: /* nodelist1dataline: from tolist "end of line"  */
+#line 277 "src/vendor/cigraph/src/io/dl-parser.y"
+                                       {}
+#line 2040 "src/vendor/io/dl-parser.c"
+    break;
+
+  case 63: /* from: "number"  */
+#line 279 "src/vendor/cigraph/src/io/dl-parser.y"
           {
   IGRAPH_YY_CHECK(igraph_i_parse_integer(igraph_dl_yyget_text(scanner),
                   igraph_dl_yyget_leng(scanner),
                   &context->from));
   IGRAPH_YY_CHECK(igraph_i_dl_check_vid(context->from));
 }
-#line 2004 "src/vendor/io/dl-parser.c"
+#line 2051 "src/vendor/io/dl-parser.c"
     break;
 
-  case 59: /* tolist: %empty  */
-#line 276 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 64: /* tolist: %empty  */
+#line 286 "src/vendor/cigraph/src/io/dl-parser.y"
         {}
-#line 2010 "src/vendor/io/dl-parser.c"
+#line 2057 "src/vendor/io/dl-parser.c"
     break;
 
-  case 60: /* tolist: tolist integer  */
-#line 276 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 65: /* tolist: tolist integer  */
+#line 286 "src/vendor/cigraph/src/io/dl-parser.y"
                             {
   igraph_int_t to = (yyvsp[0].integer);
   IGRAPH_YY_CHECK(igraph_i_dl_check_vid(to));
@@ -2018,47 +2065,47 @@ yyreduce:
                                               context->from-1));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(&context->edges, to-1));
  }
-#line 2022 "src/vendor/io/dl-parser.c"
+#line 2069 "src/vendor/io/dl-parser.c"
     break;
 
-  case 61: /* labelednodelist1data: %empty  */
-#line 284 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 66: /* labelednodelist1data: %empty  */
+#line 294 "src/vendor/cigraph/src/io/dl-parser.y"
                       {}
-#line 2028 "src/vendor/io/dl-parser.c"
+#line 2075 "src/vendor/io/dl-parser.c"
     break;
 
-  case 62: /* labelednodelist1data: labelednodelist1data labelednodelist1dataline  */
-#line 285 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 67: /* labelednodelist1data: labelednodelist1data labelednodelist1dataline  */
+#line 295 "src/vendor/cigraph/src/io/dl-parser.y"
                                                                     {}
-#line 2034 "src/vendor/io/dl-parser.c"
+#line 2081 "src/vendor/io/dl-parser.c"
     break;
 
-  case 63: /* labelednodelist1dataline: fromelabel labeltolist "end of line"  */
-#line 288 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 68: /* labelednodelist1dataline: fromelabel labeltolist "end of line"  */
+#line 298 "src/vendor/cigraph/src/io/dl-parser.y"
                                                          { }
-#line 2040 "src/vendor/io/dl-parser.c"
+#line 2087 "src/vendor/io/dl-parser.c"
     break;
 
-  case 64: /* fromelabel: elabel  */
-#line 290 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 69: /* fromelabel: elabel  */
+#line 300 "src/vendor/cigraph/src/io/dl-parser.y"
                    {
   context->from=(yyvsp[0].integer);
  }
-#line 2048 "src/vendor/io/dl-parser.c"
+#line 2095 "src/vendor/io/dl-parser.c"
     break;
 
-  case 66: /* labeltolist: labeltolist elabel  */
-#line 294 "src/vendor/cigraph/src/io/dl-parser.y"
+  case 71: /* labeltolist: labeltolist elabel  */
+#line 304 "src/vendor/cigraph/src/io/dl-parser.y"
                                   {
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(&context->edges,
                                               context->from));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(&context->edges, (yyvsp[0].integer)));
  }
-#line 2058 "src/vendor/io/dl-parser.c"
+#line 2105 "src/vendor/io/dl-parser.c"
     break;
 
 
-#line 2062 "src/vendor/io/dl-parser.c"
+#line 2109 "src/vendor/io/dl-parser.c"
 
       default: break;
     }
@@ -2287,7 +2334,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 300 "src/vendor/cigraph/src/io/dl-parser.y"
+#line 310 "src/vendor/cigraph/src/io/dl-parser.y"
 
 
 int igraph_dl_yyerror(YYLTYPE* locp,
