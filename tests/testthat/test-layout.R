@@ -1148,3 +1148,9 @@ test_that("layout_with_dh() random stream for a fixed seed", {
     tolerance = 1e-3
   )
 })
+
+test_that("merge_coords() names the unsupported algorithm", {
+  g <- list(make_ring(3))
+  l <- list(layout_in_circle(g[[1]]))
+  expect_snapshot(merge_coords(g, l, algorithm = "foo"), error = TRUE)
+})

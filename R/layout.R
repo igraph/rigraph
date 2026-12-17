@@ -3364,7 +3364,9 @@ merge_coords <- function(
 
   lapply(graphs, ensure_igraph)
   if (algorithm != "dla") {
-    cli::cli_abort("{.arg algorithm} must be {.str dla}, not {.str {method}}.")
+    cli::cli_abort(
+      "{.arg algorithm} must be {.str dla}, not {.str {algorithm}}."
+    )
   }
 
   on.exit(.Call(Rx_igraph_finalizer))

@@ -1055,6 +1055,10 @@ test_that("sample_pa_age() covers tail args by name and recovers positional call
   g_seq <- sample_pa_age(10, 1, -1, out_seq = c(0, rep(2, 9)))
   expect_vcount(g_seq, 10)
   expect_equal(degree(g_seq, mode = "out"), c(0, rep(2, 9)))
+  expect_snapshot(
+    sample_pa_age(10, 1, -1, out_seq = rep(1, 9)),
+    error = TRUE
+  )
   expect_warning(
     g_dist <- sample_pa_age(10, 1, -1, m = 1, out_dist = c(0, 1)),
     "will be ignored"
@@ -1792,10 +1796,11 @@ test_that("sample_grg(nodes = ) keeps the old order for positional values", {
   # A call naming `nodes` was written against the old signature
   # sample_grg(nodes, radius, torus, coords): a positional value fills the
   # next old slot, not `n`.
+  rlang::local_options(lifecycle_verbosity = "warning")
   igraph_local_seed(1)
   expected <- sample_grg(10, 0.5, torus = TRUE)
   igraph_local_seed(1)
-  lifecycle::expect_deprecated(g <- sample_grg(nodes = 10, 0.5, TRUE))
+  expect_snapshot_igraph(g <- sample_grg(nodes = 10, 0.5, TRUE))
   expect_identical_graphs(g, expected)
 })
 
@@ -2114,4 +2119,8 @@ test_that("sample_islands() random stream for a fixed seed", {
     as_edgelist(g),
     rbind(c(1, 3), c(2, 3), c(2, 6), c(4, 5))
   )
+})
+
+test_that("sample_pa() rejects a start_graph that is not a graph", {
+  expect_snapshot(sample_pa(10, start_graph = 1), error = TRUE)
 })
