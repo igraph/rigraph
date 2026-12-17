@@ -1480,7 +1480,7 @@ sample_pa_age <- function(
   }
   if (!is.null(out_seq) && length(out_seq) != n) {
     cli::cli_abort(
-      "{.arg out_seq} must have length {.val n}, not {.val {length( out.seq)}}.'"
+      "{.arg out_seq} must have length {.val {n}}, not {.val {length(out_seq)}}."
     )
   }
   if (!is.null(out_seq) && min(out_seq) < 0) {

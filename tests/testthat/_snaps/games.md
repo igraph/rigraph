@@ -96,6 +96,14 @@
       ! `permutation` must not contain duplicate values.
       i Found 4 more than once.
 
+# sample_pa_age() covers tail args by name and recovers positional calls
+
+    Code
+      sample_pa_age(10, 1, -1, out_seq = rep(1, 9))
+    Condition
+      Error in `sample_pa_age()`:
+      ! `out_seq` must have length 10, not 9.
+
 # sample_grg(nodes = ) is deprecated but still works
 
     Code
@@ -113,4 +121,17 @@
       Error in `sample_grg()`:
       ! Argument `n` of `sample_grg()` was supplied more than once.
       i It was also supplied via its legacy name `nodes`.
+
+# sample_grg(nodes = ) keeps the old order for positional values
+
+    Code
+      g <- sample_grg(nodes = 10, 0.5, TRUE)
+    Condition
+      Warning:
+      The `nodes` argument of `sample_grg()` is deprecated as of igraph 3.0.0.
+      i Please use the `n` argument instead.
+      Warning:
+      Calling `sample_grg()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: sample_grg(n, radius, torus)
+      i Use instead: sample_grg(n, radius, torus = )
 
