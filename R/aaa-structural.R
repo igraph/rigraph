@@ -637,7 +637,7 @@ get_adjacency_impl <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = NULL,
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -672,7 +672,7 @@ get_adjacency_sparse_impl <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = NULL,
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   ensure_igraph(graph)
