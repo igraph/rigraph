@@ -634,6 +634,10 @@ if [ -f "$STATE" ]; then
     check_aligned
     [ "$(series_seed_of "$rc")" = "$seed" ] ||
       { echo "Error: $src_name has a new seed; --abort and rebuild" >&2; exit 1; }
+    # The commits replayed so far carry the prefix the build started with.
+    [ "$(git show "$rc:DESCRIPTION" |
+      sed -rn 's/^Version: ([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+$/\1/p')" = "$prefix" ] ||
+      { echo "Error: $src_name moved past version prefix $prefix; --abort and rebuild" >&2; exit 1; }
     echo "$L: $src_name moved from $(git rev-parse --short "$src") to $(git rev-parse --short "$rc");" \
       "following it"
     src=$(git rev-parse "$rc")
@@ -646,9 +650,11 @@ else
   src=$(git rev-parse "$rc")
   seed=$(series_seed_of "$src")
   [ -n "$seed" ] || { echo "Error: $src_name has no seed" >&2; exit 1; }
-  prefix=$(git show "$seed:DESCRIPTION" |
+  # The prefix the series carries at the commit landed, not at its seed: a port
+  # of a fledge bump moves it, and the tip has to carry the series' version.
+  prefix=$(git show "$src:DESCRIPTION" |
     sed -rn 's/^Version: ([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+$/\1/p')
-  [ -n "$prefix" ] || { echo "Error: the seed of $src_name has no five-component version" >&2; exit 1; }
+  [ -n "$prefix" ] || { echo "Error: $src_name has no five-component version" >&2; exit 1; }
   base=$base_req
   wt=$(mktemp -d "${TMPDIR:-/tmp}/series-land-$L-XXXXXX")
   git worktree add --detach -q "$wt" "$base"
