@@ -726,6 +726,10 @@ test_that("[<- sets the number of edges of a cell in a graph without attribute",
   g[1, 2:3] <- c(2, 1)
   expect_equal(g[1, ], c(0, 2, 1))
 
+  # A cell given twice gets its count once
+  g[c(1, 1), 2] <- 2
+  expect_equal(g[1, 2], 2)
+
   g <- make_empty_graph(3, directed = FALSE)
   g[1:2, 3] <- 2
   expect_equal(
@@ -748,7 +752,15 @@ test_that("[<- keeps a graph when assigning what [ returns", {
     expect_equal(as.matrix(h[]), A)
 
     h <- g
-    h[1:4, 2:6, loops = TRUE] <- as.matrix(g[1:4, 2:6])
+    h[1:4, 2:6, loops = TRUE] <- g[1:4, 2:6]
+    expect_equal(as.matrix(h[]), A)
+
+    h <- g
+    h[1:6, 1:6] <- g[1:6, 1:6]
+    expect_equal(as.matrix(h[]), A)
+
+    h <- g
+    h[c(2, 2, 5), c(5, 1, 5), loops = TRUE] <- g[c(2, 2, 5), c(5, 1, 5)]
     expect_equal(as.matrix(h[]), A)
 
     h <- g

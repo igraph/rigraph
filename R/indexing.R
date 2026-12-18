@@ -255,19 +255,20 @@ get_cell_edge_ids <- function(x, from, to) {
 #'     matrix of edge IDs. If there are parallel edges, one of their
 #'     IDs is returned; `graph[[v, w, edges = TRUE]]` returns all of them.
 #'   \item Adding one or more edges to a graph. For this the element(s) of
-#'     the imaginary adjacency matrix must be set to a non-zero numeric
-#'     value (or `TRUE`): \preformatted{  graph[1, 2] <- 1
+#'     the imaginary adjacency matrix must be set to a positive whole
+#'     number (or `TRUE`): \preformatted{  graph[1, 2] <- 1
 #' graph[1:3,1] <- 1
 #' graph[from=1:3, to=c(2,3,5)] <- TRUE}
 #'     Without an edge attribute, the value is the number of edges the
 #'     cell gets, as in the adjacency matrix: `graph[1, 2] <- 2` makes
 #'     two parallel edges, and `TRUE` or `1` leaves exactly one edge,
-#'     removing parallel edges. So `graph[i, j] <- graph[i, j]` leaves
-#'     the graph unchanged.
+#'     removing parallel edges. So, without an attribute,
+#'     `graph[i, j] <- graph[i, j]` leaves the graph unchanged. With an attribute it does not, as zero cells add edges
+#'     with value zero.
 #'   \item Adding weighted edges to a graph. The `attr` argument
 #'     contains the name of the edge attribute to set, so it does not
 #'     have to be \sQuote{weight}: \preformatted{  graph[1, 2, attr="weight"]<- 5
-#' graph[from=1:3, to=c(2,3,5)] <- c(1,-1,4)}
+#' graph[from=1:3, to=c(2,3,5), attr="weight"] <- c(1,-1,4)}
 #'     If an edge is already present in the network, then only its
 #'     weights or other attribute are updated. A cell with parallel
 #'     edges is an error, as it is unclear which edge to update; use
