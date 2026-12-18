@@ -74,10 +74,10 @@ repository: https://CRAN.R-project.org/package=igraph
 repository-code: https://github.com/igraph/rigraph
 url: https://r.igraph.org/
 contact:
-- family-names: Müller
-  given-names: Kirill
-  email: kirill@cynkra.com
-  orcid: https://orcid.org/0000-0002-1416-3412
+- family-names: Schoch
+  given-names: David
+  email: david.schoch@cynkra.com
+  orcid: https://orcid.org/0000-0003-2952-4812
 keywords:
 - complex-networks
 - graph-algorithms
