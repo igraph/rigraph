@@ -56,11 +56,11 @@ Other deterministic constructors:
 
 ``` r
 make_empty_graph(n = 10)
-#> ── <igraph> ───────────────────────────────────────────────────────── 2730940 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── de7b529 ──
 #> ℹ directed
 #> ℹ 10 vertices · 0 edges
 make_empty_graph(n = 5, directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── b3d1b7a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 8292569 ──
 #> ℹ undirected
 #> ℹ 5 vertices · 0 edges
 ```

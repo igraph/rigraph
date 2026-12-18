@@ -70,7 +70,7 @@ Other deterministic constructors:
 ``` r
 el <- matrix(c("foo", "bar", "bar", "foobar"), nc = 2, byrow = TRUE)
 graph_from_edgelist(el)
-#> ── <igraph> ───────────────────────────────────────────────────────── 29c5b96 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 9412fcb ──
 #> ℹ directed · named
 #> ℹ 3 vertices · 2 edges
 #> 
@@ -82,7 +82,7 @@ graph_from_edgelist(el)
 
 # Create a ring by hand
 graph_from_edgelist(cbind(1:10, c(2:10, 1)))
-#> ── <igraph> ───────────────────────────────────────────────────────── 03b6068 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 7da9d7a ──
 #> ℹ directed
 #> ℹ 10 vertices · 10 edges
 #> 

@@ -31,13 +31,13 @@ the ID of the graph they were created from.
 ``` r
 g <- make_ring(10)
 graph_id(g)
-#> [1] "4df9d41c-0afa-4cdf-80a8-70b56ffd093b"
+#> [1] "248e2c6c-8c53-41f8-8778-750436a2111b"
 graph_id(V(g))
-#> [1] "4df9d41c-0afa-4cdf-80a8-70b56ffd093b"
+#> [1] "248e2c6c-8c53-41f8-8778-750436a2111b"
 graph_id(E(g))
-#> [1] "4df9d41c-0afa-4cdf-80a8-70b56ffd093b"
+#> [1] "248e2c6c-8c53-41f8-8778-750436a2111b"
 
 g2 <- g + 1
 graph_id(g2)
-#> [1] "605e40ba-a7c0-41eb-9f27-2a88c3a97169"
+#> [1] "702bd0e6-52e8-4a70-add1-c4d48abf2131"
 ```
