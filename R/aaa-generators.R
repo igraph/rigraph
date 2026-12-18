@@ -7,7 +7,7 @@
 adjacency_impl <- function(
   adjmatrix,
   mode = c("directed", "undirected", "upper", "lower", "min", "plus", "max"),
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   adjmatrix[] <- as.numeric(adjmatrix)
@@ -139,7 +139,7 @@ sparse_weighted_adjacency_impl <- function(
 weighted_adjacency_impl <- function(
   adjmatrix,
   mode = c("directed", "undirected", "upper", "lower", "min", "plus", "max"),
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   adjmatrix[] <- as.numeric(adjmatrix)
