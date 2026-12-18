@@ -19,7 +19,7 @@
 
 - **[Daniel Noom](https://github.com/GroteGnoom)**. Author.
 
-- **[Kirill Müller](https://krlmlr.info/)**. Author, maintainer.
+- **[Kirill Müller](https://krlmlr.info/)**. Author.
   [](https://orcid.org/0000-0002-1416-3412)
 
 - **Michael Antonov**. Contributor.
@@ -27,7 +27,7 @@
 - **Chan Zuckerberg Initiative**. Funder.
   [![ROR](https://raw.githubusercontent.com/ror-community/ror-logos/main/ror-icon-rgb.svg)](https://ror.org/02qenvm24)
 
-- **[David Schoch](https://mr.schochastics.net/)**. Author.
+- **[David Schoch](https://mr.schochastics.net/)**. Author, maintainer.
   [](https://orcid.org/0000-0003-2952-4812)
 
 - **[Maëlle Salmon](https://masalmon.eu/)**. Author.
@@ -73,13 +73,13 @@ Csárdi G, Nepusz T, Traag V, Horvát Sz, Zanini F, Noom D, Müller K,
 Schoch D, Salmon M (2026). \_igraph: Network Analysis and Visualization
 in R\_. doi:10.5281/zenodo.7682609
 \<https://doi.org/10.5281/zenodo.7682609\>. R package version
-2.99.99.9054, \<https://CRAN.R-project.org/package=igraph\>.
+2.99.99.9055, \<https://CRAN.R-project.org/package=igraph\>.
 
     @Manual{,
       title = {{igraph}: Network Analysis and Visualization in R},
       author = {Gábor Csárdi and Tamás Nepusz and Vincent Traag and Szabolcs Horvát and Fabio Zanini and Daniel Noom and Kirill Müller and David Schoch and Maëlle Salmon},
       year = {2026},
-      note = {R package version 2.99.99.9054},
+      note = {R package version 2.99.99.9055},
       doi = {10.5281/zenodo.7682609},
       url = {https://CRAN.R-project.org/package=igraph},
     }

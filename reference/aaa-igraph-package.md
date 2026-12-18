@@ -190,13 +190,13 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Kirill Müller <kirill@cynkra.com>
-([ORCID](https://orcid.org/0000-0002-1416-3412))
+**Maintainer**: David Schoch <david.schoch@cynkra.com>
+([ORCID](https://orcid.org/0000-0003-2952-4812))
 
 Authors:
 
-- Kirill Müller <kirill@cynkra.com>
-  ([ORCID](https://orcid.org/0000-0002-1416-3412))
+- David Schoch <david.schoch@cynkra.com>
+  ([ORCID](https://orcid.org/0000-0003-2952-4812))
 
 - Gábor Csárdi <csardi.gabor@gmail.com>
   ([ORCID](https://orcid.org/0000-0001-7098-9676))
@@ -214,8 +214,8 @@ Authors:
 
 - Daniel Noom
 
-- David Schoch <david.schoch@cynkra.com>
-  ([ORCID](https://orcid.org/0000-0003-2952-4812))
+- Kirill Müller <kirill@cynkra.com>
+  ([ORCID](https://orcid.org/0000-0002-1416-3412))
 
 - Maëlle Salmon <maelle@cynkra.com>
   ([ORCID](https://orcid.org/0000-0002-2815-0399))
