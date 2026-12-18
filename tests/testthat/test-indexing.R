@@ -676,8 +676,64 @@ test_that("[ manipulation works as intended for weighted", {
 
 test_that("[ manipulation handles errors properly", {
   g1 <- make_empty_graph(n = 10, directed = FALSE)
-  expect_error(g1[1:5, ] <- 2)
+  expect_snapshot(error = TRUE, {
+    g1[1:5, ] <- 1.5
+    g1[1, 2] <- -1
+  })
+  expect_equal(ecount(g1), 0)
 })
+
+test_that("[<- sets the number of edges of a cell in a graph without attribute", {
+  g <- make_empty_graph(3)
+  g[1, 2] <- 2
+  expect_equal(g[1, 2], 2)
+  expect_equal(ecount(g), 2)
+
+  g[1, 2] <- 3
+  expect_equal(g[1, 2], 3)
+  g[1, 2] <- TRUE
+  expect_equal(g[1, 2], 1)
+  expect_equal(ecount(g), 1)
+
+  g[1, 2:3] <- c(2, 1)
+  expect_equal(g[1, ], c(0, 2, 1))
+
+  g <- make_empty_graph(3, directed = FALSE)
+  g[1:2, 3] <- 2
+  expect_equal(
+    as_unnamed_dense_matrix(g[]),
+    matrix(c(0, 0, 2, 0, 0, 2, 2, 2, 0), 3)
+  )
+})
+
+test_that("[<- keeps a graph when assigning what [ returns", {
+  igraph_local_seed(42)
+  for (directed in c(TRUE, FALSE)) {
+    g <- make_test_multigraph(directed)
+    g <- delete_edge_attr(g, "weight")
+    A <- as.matrix(g[])
+
+    h <- g
+    h[] <- 0
+    expect_equal(ecount(h), 0)
+    h[loops = TRUE] <- A
+    expect_equal(as.matrix(h[]), A)
+
+    h <- g
+    h[1:4, 2:6, loops = TRUE] <- as.matrix(g[1:4, 2:6])
+    expect_equal(as.matrix(h[]), A)
+
+    h <- g
+    h[1:4, 2:6, loops = TRUE] <- 1
+    B <- A
+    B[1:4, 2:6] <- 1
+    if (!directed) {
+      B[2:6, 1:4] <- t(B[1:4, 2:6])
+    }
+    expect_equal(as.matrix(h[]), B)
+  }
+})
+
 
 test_that("[ deletion works as intended", {
   # see issue https://github.com/igraph/rigraph/issues/1662

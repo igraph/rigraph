@@ -6,6 +6,21 @@
       Error in `g[1, 2, attr = "label"]`:
       ! Edge attribute "label" must be numeric or logical to index the adjacency matrix.
 
+# [ manipulation handles errors properly
+
+    Code
+      g1[1:5, ] <- 1.5
+    Condition
+      Error in `[<-`:
+      ! `value` must be a number of edges: a whole number, zero or more.
+      i To set an edge attribute, give its name in `attr`.
+    Code
+      g1[1, 2] <- -1
+    Condition
+      Error in `[<-`:
+      ! `value` must be a number of edges: a whole number, zero or more.
+      i To set an edge attribute, give its name in `attr`.
+
 # [<- refuses to set the attribute of parallel edges
 
     Code
