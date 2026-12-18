@@ -429,6 +429,8 @@ test_that("[ agrees with the adjacency matrix for loops and multi-edges", {
       expect_equal(as.matrix(g[i, j, attr = attr]), A[i, j])
       expect_equal(as.matrix(g[i, , attr = attr]), A[i, ])
       expect_equal(as.matrix(g[, j, attr = attr]), A[, j])
+      expect_equal(g[i, j, attr = attr, sparse = FALSE], A[i, j])
+      expect_equal(g[3, j, attr = attr, sparse = FALSE], A[3, j])
       expect_equal(g[3, 2, attr = attr], A[3, 2])
       expect_equal(g[8, 8, attr = attr], A[8, 8])
       from <- rep(1:8, 8)
@@ -460,12 +462,28 @@ test_that("[ sums the weights of parallel edges", {
 test_that("[ returns edge IDs for i and j with edges = TRUE", {
   g <- make_graph(c(1, 2, 1, 3, 2, 3, 3, 1))
   expect_equal(
-    g[1:3, 1:3, edges = TRUE],
+    as.matrix(g[1:3, 1:3, edges = TRUE]),
     matrix(c(0, 0, 4, 1, 0, 0, 2, 3, 0), 3)
   )
+  expect_equal(
+    g[1:3, 1:3, edges = TRUE, sparse = FALSE],
+    matrix(c(0, 0, 4, 1, 0, 0, 2, 3, 0), 3)
+  )
+  expect_equal(as.matrix(g[edges = TRUE]), as.matrix(g[1:3, 1:3, edges = TRUE]))
   expect_equal(g[1, 3, edges = TRUE], 2)
   expect_equal(g[1:2, 3, edges = TRUE], c(2, 3))
-  expect_equal(g[c(1, 1), 2:3, edges = TRUE], matrix(c(1, 1, 2, 2), 2))
+  expect_equal(
+    as.matrix(g[c(1, 1), 2:3, edges = TRUE]),
+    matrix(c(1, 1, 2, 2), 2)
+  )
+
+  # One of the IDs of parallel edges, the edges of an undirected cell
+  # from both ends
+  gm <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  ids <- as.matrix(gm[edges = TRUE])
+  expect_in(ids[1, 2], 1:2)
+  expect_equal(ids[2, 1], ids[1, 2])
+  expect_equal(ids[3, 2], 3)
 
   V(g)$name <- c("a", "b", "c")
   expect_equal(
@@ -474,12 +492,22 @@ test_that("[ returns edge IDs for i and j with edges = TRUE", {
   )
 })
 
-test_that("[ refuses a non-numeric edge attribute", {
-  g <- make_ring(3)
-  E(g)$label <- c("x", "y", "z")
+test_that("[ refuses a non-numeric or missing edge attribute", {
+  g <- make_ring(4)
+  E(g)$label <- c("x", "y", "z", "w")
   expect_snapshot(error = TRUE, {
     g[1, 2, attr = "label"]
+    g[from = 1, to = 3, attr = "label"]
+    g[1, 2, attr = "foo"]
   })
+  expect_error(g[1, 3, attr = "label"], "numeric or logical")
+  expect_error(g[from = 1, to = 3, attr = "label"], "numeric or logical")
+})
+
+test_that("[ drops dimensions with sparse = FALSE too", {
+  g <- make_ring(3)
+  expect_equal(g[1, 1:3, sparse = FALSE], c(0, 1, 1))
+  expect_equal(g[1, 1:3, sparse = FALSE, drop = FALSE], matrix(c(0, 1, 1), 1))
 })
 
 test_that("[ can add and delete edges", {
@@ -790,6 +818,59 @@ test_that("[<- refuses values that do not fit the cells", {
     g[1:2, 1:2, attr = "weight", loops = TRUE] <- 1:4
     g[1:2, 3, attr = "weight"] <- 1:3
   })
+})
+
+test_that("[<- assigns a character attribute", {
+  g <- make_ring(3)
+  g[1, 2, attr = "label"] <- "x"
+  g[from = 1, to = 3, attr = "label"] <- "y"
+  expect_equal(E(g)$label, c("x", NA, "y"))
+})
+
+test_that("[<- changes a cell given more than once only once", {
+  g <- make_empty_graph(3)
+  g[from = c(1, 1), to = c(2, 2)] <- TRUE
+  expect_equal(ecount(g), 1)
+
+  g <- make_empty_graph(3)
+  g[c(1, 1), 2, attr = "weight"] <- 5
+  expect_equal(E(g)$weight, 5)
+
+  g <- make_empty_graph(3)
+  expect_snapshot(error = TRUE, {
+    g[c(1, 1), 2, attr = "weight"] <- c(5, 7)
+  })
+  g <- make_empty_graph(3, directed = FALSE)
+  expect_error(
+    g[from = c(1, 1), to = c(2, 2), attr = "weight"] <- c(5, 7),
+    "different values"
+  )
+})
+
+test_that("[<- treats a missing value as different from any other", {
+  g <- make_empty_graph(2, directed = FALSE)
+  expect_error(
+    g[1:2, 1:2, attr = "weight"] <- c(0, NA, 5, 0),
+    "different values"
+  )
+  g[1:2, 1:2, attr = "weight"] <- c(0, NA, NA, 0)
+  expect_equal(E(g)$weight, NA_real_)
+})
+
+test_that("[<- accepts the sparse matrix that [ returns", {
+  g <- make_ring(4)
+  E(g)$weight <- 1:4
+  h <- make_empty_graph(4, directed = FALSE)
+  h[1:4, 1:4, attr = "weight"] <- g[1:4, 1:4]
+  expect_equal(as.matrix(h[]), as.matrix(g[]))
+})
+
+test_that("[<- with no cells does nothing", {
+  g <- make_ring(3)
+  E(g)$weight <- 1
+  g2 <- g
+  g2[integer(0), 1] <- 1:2
+  expect_identical(as_edgelist(g2), as_edgelist(g))
 })
 
 test_that("Indexing multi-graphs as adjacency list", {
