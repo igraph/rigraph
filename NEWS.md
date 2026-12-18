@@ -1,5 +1,28 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9055
+
+## Bug fixes
+
+- Error messages that referred to renamed or undefined arguments (#3075).
+
+## Chore
+
+- Breaking change: Make argument deprecations from before igraph 2.2.0 defunct (#3067).
+
+- Breaking change: Remove 132 deprecated functions that no reverse dependency uses (#3066).
+
+## Documentation
+
+- Add topic vignettes (#3034).
+
+## Breaking changes
+
+- Breaking change: Make argument deprecations from before igraph 2.2.0 defunct (#3067).
+
+- Breaking change: Remove 132 deprecated functions that no reverse dependency uses (#3066).
+
+
 # igraph 2.99.99.9054
 
 ## Bug fixes
