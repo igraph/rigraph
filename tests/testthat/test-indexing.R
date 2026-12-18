@@ -730,6 +730,68 @@ test_that("[ deletion works as intended", {
   expect_equal(as_unnamed_dense_matrix(g8[]), A8)
 })
 
+test_that("[<- deletes all parallel edges of a cell", {
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  g[1, 2] <- FALSE
+  expect_equal(as_edgelist(g), matrix(c(2, 3), 1))
+
+  g <- make_graph(c(1, 2, 2, 1, 1, 2, 2, 3), n = 3)
+  g[from = 1, to = 2] <- NULL
+  expect_equal(as_edgelist(g), matrix(c(2, 2, 1, 3), 2))
+
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  E(g)$weight <- c(1, 10, 5)
+  g[1, ] <- NULL
+  expect_equal(E(g)$weight, 5)
+})
+
+test_that("[<- refuses to set the attribute of parallel edges", {
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  E(g)$weight <- c(1, 10, 5)
+  expect_snapshot(error = TRUE, {
+    g[1, 2] <- 7
+  })
+  expect_equal(E(g)$weight, c(1, 10, 5))
+
+  g[2, 3] <- 7
+  expect_equal(E(g)$weight, c(1, 10, 7))
+})
+
+test_that("[<- deletes with negative and logical indices", {
+  g <- make_full_graph(4)
+  g[1, -1] <- FALSE
+  expect_equal(degree(g), c(0, 2, 2, 2))
+
+  g <- make_full_graph(4)
+  g[1, c(FALSE, TRUE, TRUE, FALSE)] <- FALSE
+  expect_equal(g[1, ], c(0, 0, 0, 1))
+})
+
+test_that("[<- recycles values over the cells in column-major order", {
+  g <- make_empty_graph(3)
+  A <- matrix(0, 3, 3)
+  A[1:2, 2:3] <- g[1:2, 2:3, attr = "weight", loops = TRUE] <- 1:4
+  expect_equal(as_unnamed_dense_matrix(g[]), A)
+
+  g <- make_ring(3)
+  E(g)$weight <- 1:3
+  g[1, 2:3] <- c(100, 200)
+  expect_equal(g[1, ], c(0, 100, 200))
+  expect_equal(g[2, 3], 2)
+
+  g <- make_empty_graph(3, directed = FALSE)
+  g[1:2, 1:2, attr = "weight", loops = TRUE] <- c(1, 2, 2, 4)
+  expect_equal(as_unnamed_dense_matrix(g[1:2, 1:2]), matrix(c(1, 2, 2, 4), 2))
+})
+
+test_that("[<- refuses values that do not fit the cells", {
+  g <- make_empty_graph(3, directed = FALSE)
+  expect_snapshot(error = TRUE, {
+    g[1:2, 1:2, attr = "weight", loops = TRUE] <- 1:4
+    g[1:2, 3, attr = "weight"] <- 1:3
+  })
+})
+
 test_that("Indexing multi-graphs as adjacency list", {
   g <- make_graph(~ A -+ B:C, A -+ B:C:D, simplify = FALSE)
   e <- g[["A", "B", edges = TRUE]]
