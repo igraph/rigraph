@@ -407,6 +407,81 @@ test_that("[ handles duplicated i/j well", {
   )
 })
 
+make_test_multigraph <- function(directed) {
+  # Sampling endpoints with replacement gives loops and parallel edges
+  g <- make_graph(sample(8, 60, replace = TRUE), n = 8, directed = directed)
+  E(g)$weight <- sample(ecount(g))
+  g
+}
+
+test_that("[ agrees with the adjacency matrix for loops and multi-edges", {
+  igraph_local_seed(42)
+  for (directed in c(TRUE, FALSE)) {
+    g <- make_test_multigraph(directed)
+    expect_true(any_multiple(g))
+    expect_true(any_loop(g))
+    i <- c(1, 3, 3, 8)
+    j <- c(8, 1, 2, 3, 2)
+    for (weights in list(NA, "weight")) {
+      attr <- if (is.na(weights)) NULL else weights
+      A <- as.matrix(as_adjacency_matrix(g, weights = weights))
+      expect_equal(as.matrix(g[attr = attr]), A)
+      expect_equal(as.matrix(g[i, j, attr = attr]), A[i, j])
+      expect_equal(as.matrix(g[i, , attr = attr]), A[i, ])
+      expect_equal(as.matrix(g[, j, attr = attr]), A[, j])
+      expect_equal(g[3, 2, attr = attr], A[3, 2])
+      expect_equal(g[8, 8, attr = attr], A[8, 8])
+      from <- rep(1:8, 8)
+      to <- rep(1:8, each = 8)
+      expect_equal(g[from = from, to = to, attr = attr], A[cbind(from, to)])
+    }
+  }
+})
+
+test_that("[ counts an undirected loop once, like as_adjacency_matrix()", {
+  g <- make_graph(c(1, 1, 1, 2), n = 2, directed = FALSE)
+  expect_equal(g[1, 1], 1)
+  expect_equal(as_unnamed_dense_matrix(g[1:2, 1:2]), matrix(c(1, 1, 1, 0), 2))
+  E(g)$weight <- c(5, 3)
+  expect_equal(g[1, 1], 5)
+  expect_equal(g[from = 1, to = 1], 5)
+})
+
+test_that("[ sums the weights of parallel edges", {
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  expect_equal(g[1, 2], 2)
+  expect_equal(g[from = c(1, 2), to = c(2, 3)], c(2, 1))
+  E(g)$weight <- c(1, 10, 5)
+  expect_equal(g[1, 2], 11)
+  expect_equal(g[2, 1], 11)
+  expect_equal(g[from = c(1, 2, 1), to = c(2, 3, 3)], c(11, 5, 0))
+})
+
+test_that("[ returns edge IDs for i and j with edges = TRUE", {
+  g <- make_graph(c(1, 2, 1, 3, 2, 3, 3, 1))
+  expect_equal(
+    g[1:3, 1:3, edges = TRUE],
+    matrix(c(0, 0, 4, 1, 0, 0, 2, 3, 0), 3)
+  )
+  expect_equal(g[1, 3, edges = TRUE], 2)
+  expect_equal(g[1:2, 3, edges = TRUE], c(2, 3))
+  expect_equal(g[c(1, 1), 2:3, edges = TRUE], matrix(c(1, 1, 2, 2), 2))
+
+  V(g)$name <- c("a", "b", "c")
+  expect_equal(
+    g["a", , edges = TRUE],
+    c(a = 0, b = 1, c = 2)
+  )
+})
+
+test_that("[ refuses a non-numeric edge attribute", {
+  g <- make_ring(3)
+  E(g)$label <- c("x", "y", "z")
+  expect_snapshot(error = TRUE, {
+    g[1, 2, attr = "label"]
+  })
+})
+
 test_that("[ can add and delete edges", {
   g <- make_empty_graph(10)
   A <- matrix(0, 10, 10)

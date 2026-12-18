@@ -53,57 +53,98 @@
 # - G[1:3,2,eid=TRUE]
 #               create an edge sequence
 
+# The nonzero cells `i` x `j` of the adjacency matrix that
+# `as_adjacency_matrix()` returns, found from the edges incident to `i` only:
+# one row per edge, with its row and column position in `i` and `j` and its
+# value, 1 or `attr`. Parallel edges give one row each, to be summed by the
+# caller. A loop gives one row, also in undirected graphs where igraph lists
+# it twice among the incident edges of its vertex.
+adjacency_cells <- function(x, i, j, attr = NULL, call = rlang::caller_env()) {
+  inc <- with_igraph_opt(
+    list(return.vs.es = FALSE),
+    incident_edges(x, i, mode = "out")
+  )
+  row <- rep(seq_along(i), lengths(inc))
+  eid <- as.numeric(unlist(inc, use.names = FALSE))
+  keep <- !duplicated((row - 1) * ecount(x) + eid)
+  row <- row[keep]
+  eid <- eid[keep]
+
+  el <- ends(x, eid, names = FALSE)
+  # For an undirected edge the row vertex may be either end
+  other <- ifelse(el[, 1] == i[row], el[, 2], el[, 1])
+  col <- match(other, j)
+  keep <- !is.na(col)
+  eid <- eid[keep]
+
+  value <- if (is.null(attr)) {
+    rep(1, length(eid))
+  } else {
+    value <- edge_attr(x, attr, eid)
+    if (!is.numeric(value) && !is.logical(value)) {
+      adjacency_attr_abort(attr, call)
+    }
+    as.numeric(value)
+  }
+
+  list(row = row[keep], col = col[keep], value = value)
+}
+
+adjacency_attr_abort <- function(attr, call) {
+  cli::cli_abort(
+    "Edge attribute {.val {attr}} must be numeric or logical to index the adjacency matrix.",
+    call = call
+  )
+}
+
+# The submatrix `i` x `j`, for vertex IDs without duplicates
 get_adjacency_submatrix <- function(x, i, j, attr = NULL) {
-  # If i or j is NULL, assume all nodes
-  # if not NULL make sure to handle duplicates correctly
-  if (missing(i)) {
-    i_seq <- seq_len(vcount(x))
-    has_i <- FALSE
-  } else {
-    i_seq <- i
-    has_i <- TRUE
-  }
-  if (missing(j)) {
-    j_seq <- seq_len(vcount(x))
-    has_j <- FALSE
-  } else {
-    j_seq <- j
-    has_j <- TRUE
-  }
-
-  adj <- adjacent_vertices(x, i_seq, mode = "out")
-  i_degree <- lengths(adj)
-
-  from_id <- rep(i_seq, i_degree)
-  to_id <- unlist(adj)
-
-  edge_list <- data.frame(from = as.integer(from_id), to = as.integer(to_id))
-  if (has_j) {
-    edge_list <- edge_list[edge_list$to %in% j_seq, ]
-  }
-
-  row_indices <- edge_list[[1]]
-  col_indices <- edge_list[[2]]
-
-  values <- if (is.null(attr)) {
-    1
-  } else {
-    valid_edges <- get_edge_ids(x, edge_list)
-    edge_attr(x, attr, valid_edges)
-  }
-
+  cells <- adjacency_cells(x, i, j, attr, call = rlang::caller_env())
   res <- Matrix::sparseMatrix(
-    i = if (has_i) match(row_indices, i_seq) else row_indices,
-    j = if (has_j) match(col_indices, j_seq) else col_indices,
-    x = values,
-    dims = c(length(i_seq), length(j_seq))
+    i = cells$row,
+    j = cells$col,
+    x = cells$value,
+    dims = c(length(i), length(j))
   )
 
-  if ("name" %in% vertex_attr_names(x) && !is.null(dim(res))) {
-    rownames(res) <- vertex_attr(x, "name", i_seq)
-    colnames(res) <- vertex_attr(x, "name", j_seq)
+  if (is_named(x)) {
+    rownames(res) <- vertex_attr(x, "name", i)
+    colnames(res) <- vertex_attr(x, "name", j)
   }
 
+  res
+}
+
+# The cells `from[k]`, `to[k]`, for vertex IDs
+get_adjacency_cells <- function(x, from, to, attr = NULL) {
+  if (!any_multiple(x)) {
+    # At most one edge per cell: looking the pairs up is faster than
+    # scanning the edges incident to `from`. `any_multiple()` is cached.
+    eid <- get_edge_ids(x, c(rbind(from, to)), error = FALSE)
+    res <- as.numeric(eid != 0)
+    if (!is.null(attr) && any(eid != 0)) {
+      value <- edge_attr(x, attr, eid[eid != 0])
+      if (!is.numeric(value) && !is.logical(value)) {
+        adjacency_attr_abort(attr, rlang::caller_env())
+      }
+      res[eid != 0] <- value
+    }
+    return(res)
+  }
+
+  from_u <- unique(from)
+  to_u <- unique(to)
+  cells <- adjacency_cells(x, from_u, to_u, attr, call = rlang::caller_env())
+  # One key per cell, to sum the parallel edges and to look the pairs up
+  key <- (cells$row - 1) * length(to_u) + cells$col
+  key_u <- unique(key)
+  sums <- as.vector(rowsum(cells$value, match(key, key_u)))
+  idx <- match(
+    (match(from, from_u) - 1) * length(to_u) + match(to, to_u),
+    key_u
+  )
+  res <- numeric(length(from))
+  res[!is.na(idx)] <- sums[idx[!is.na(idx)]]
   res
 }
 
@@ -117,14 +158,17 @@ get_adjacency_submatrix <- function(x, i, j, attr = NULL) {
 #' \enumerate{
 #' \item Check whether there is an edge between two vertices (\eqn{v}
 #'   and \eqn{w}) in the graph: \preformatted{  graph[v, w]}
-#'    A numeric scalar is returned, one if the edge exists, zero
-#'     otherwise.
+#'    A numeric scalar is returned: the number of edges from \eqn{v}
+#'     to \eqn{w}, so zero if there is none and more than one if there
+#'     are parallel edges.
 #'   \item Extract the (sparse) adjacency matrix of the graph, or part of
 #'     it: \preformatted{  graph[]
 #' graph[1:3,5:6]
 #' graph[c(1,3,5),]}
 #'     The first variants returns the full adjacency matrix, the other
-#'     two return part of it.
+#'     two return part of it. Every form returns cells of the matrix
+#'     that [as_adjacency_matrix()] returns, so a loop counts once,
+#'     also in undirected graphs.
 #'   \item The `from` and `to` arguments can be used to check
 #'     the existence of many edges. In this case, both `from` and
 #'     `to` must be present and they must have the same length. They
@@ -133,13 +177,16 @@ get_adjacency_submatrix <- function(x, i, j, attr = NULL) {
 #'     for existing edges edges and zeros for non-existing ones.
 #'     Example: \preformatted{  graph[from=1:3, to=c(2,3,5)]}.
 #'   \item For weighted graphs, the `[` operator returns the edge
-#'     weights. For non-esistent edges zero weights are returned. Other
+#'     weights, summed over parallel edges.
+#'     For non-existent edges zero weights are returned. Other
 #'     edge attributes can be queried as well, by giving the `attr`
 #'     argument.
 #'   \item Querying edge IDs instead of the existance of edges or edge
 #'     attributes. E.g. \preformatted{  graph[1, 2, edges=TRUE]}
 #'     returns the ID of the edge between vertices 1 and 2, or zero if
-#'     there is no such edge.
+#'     there is no such edge. With vectors of vertices it returns a
+#'     matrix of edge IDs. If there are parallel edges, one of their
+#'     IDs is returned; `graph[[v, w, edges = TRUE]]` returns all of them.
 #'   \item Adding one or more edges to a graph. For this the element(s) of
 #'     the imaginary adjacency matrix must be set to a non-zero numeric
 #'     value (or `TRUE`): \preformatted{  graph[1, 2] <- 1
@@ -196,7 +243,7 @@ get_adjacency_submatrix <- function(x, i, j, attr = NULL) {
 #'   well.
 #' @param sparse Logical, whether to return sparse matrices.
 #' @param edges Logical, whether to return edge IDs.
-#' @param drop Ignored.
+#' @param drop Logical, whether to drop the dimensions of extent one.
 #' @param attr Name of an edge attribute. This attribute is queried and returned.
 #'   Default: `NULL`.
 #' @return A scalar or matrix. See details below.
@@ -252,20 +299,18 @@ get_adjacency_submatrix <- function(x, i, j, attr = NULL) {
   ##################################################################
 
   if (!missing(from)) {
-    res <- get_edge_ids(x, data.frame(from, to), error = FALSE)
     if (edges) {
-      ## nop
-    } else if (!is.null(attr)) {
-      if (any(res != 0)) {
-        res[res != 0] <- edge_attr(x, attr, res[res != 0])
-      }
-    } else {
-      res <- as.logical(res) + 0
+      return(get_edge_ids(x, data.frame(from, to), error = FALSE))
     }
-    return(res)
+    return(get_adjacency_cells(
+      x,
+      as_igraph_vs(x, from),
+      as_igraph_vs(x, to),
+      attr = attr
+    ))
   }
 
-  if (missing(i) && missing(j)) {
+  if (missing(i) && missing(j) && !edges) {
     return(as_adjacency_matrix(
       x,
       sparse = sparse,
@@ -273,36 +318,30 @@ get_adjacency_submatrix <- function(x, i, j, attr = NULL) {
     ))
   }
 
-  # convert logical, character or negative i/j to proper vertex ids
-  # also check if any vertex is duplicated and record a mapping
-  i_has_dupes <- FALSE
-  j_has_dupes <- FALSE
+  # Logical, character or negative indices become vertex IDs.
+  # Duplicated indices are looked up once and repeated afterwards.
+  i <- if (missing(i)) as.numeric(V(x)) else as_igraph_vs(x, i)
+  j <- if (missing(j)) as.numeric(V(x)) else as_igraph_vs(x, j)
 
-  if (!missing(i)) {
-    i <- as_igraph_vs(x, i)
-    if (anyDuplicated(i)) {
-      i_has_dupes <- TRUE
-      i_dupl <- i
-      i <- unique(i)
-      i_map <- match(i_dupl, i)
+  if (edges) {
+    # Column-major order, as `matrix()` fills
+    pairs <- vctrs::vec_expand_grid(j = j, i = i)
+    ids <- get_edge_ids(x, c(rbind(pairs$i, pairs$j)), error = FALSE)
+    res <- matrix(ids, nrow = length(i), ncol = length(j))
+    if (is_named(x)) {
+      dimnames(res) <- list(V(x)$name[i], V(x)$name[j])
     }
-  }
-  if (!missing(j)) {
-    j <- as_igraph_vs(x, j)
-    if (anyDuplicated(j)) {
-      j_has_dupes <- TRUE
-      j_dupl <- j
-      j <- unique(j)
-      j_map <- match(j_dupl, j)
-    }
+    return(res[,, drop = drop])
   }
 
-  sub_adjmat <- get_adjacency_submatrix(x, i = i, j = j, attr = attr)
-  if (i_has_dupes) {
-    sub_adjmat <- sub_adjmat[i_map, , drop = FALSE]
+  i_u <- unique(i)
+  j_u <- unique(j)
+  sub_adjmat <- get_adjacency_submatrix(x, i = i_u, j = j_u, attr = attr)
+  if (length(i_u) != length(i)) {
+    sub_adjmat <- sub_adjmat[match(i, i_u), , drop = FALSE]
   }
-  if (j_has_dupes) {
-    sub_adjmat <- sub_adjmat[, j_map, drop = FALSE]
+  if (length(j_u) != length(j)) {
+    sub_adjmat <- sub_adjmat[, match(j, j_u), drop = FALSE]
   }
 
   if (!sparse) {
