@@ -32,6 +32,10 @@ random dot product graphs
 (the \code{(dim-1)}-sphere) with radius \code{radius}, i.e. the Euclidean
 norm of the samples equal \code{radius}.
 }
+\section{Related documentation in the C library}{
+\href{https://igraph.org/c/html/1.0.1/igraph-Nongraph.html#igraph_rng_sample_sphere_surface}{\code{rng_sample_sphere_surface()}}
+}
+
 \examples{
 lpvs.sph <- sample_sphere_surface(dim = 10, n = 20, radius = 1)
 RDP.graph.3 <- sample_dot_product(lpvs.sph)
