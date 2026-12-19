@@ -30,7 +30,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`empty()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty)
+[`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty)
 
 ## See also
 
@@ -56,11 +56,11 @@ Other deterministic constructors:
 
 ``` r
 make_empty_graph(n = 10)
-#> ── <igraph> ───────────────────────────────────────────────────────── de7b529 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 0df7793 ──
 #> ℹ directed
 #> ℹ 10 vertices · 0 edges
 make_empty_graph(n = 5, directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 8292569 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 2a07794 ──
 #> ℹ undirected
 #> ℹ 5 vertices · 0 edges
 ```

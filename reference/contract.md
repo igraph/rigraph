@@ -46,7 +46,7 @@ unchanged, vertex attributes are combined, according to the
 
 ## Related documentation in the C library
 
-[`contract_vertices()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_contract_vertices)
+[`contract_vertices()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_contract_vertices)
 
 ## See also
 
@@ -96,7 +96,7 @@ g2 <- contract(g, rep(1:5, each = 2),
 ## graph and edge attributes are kept, vertex attributes are
 ## combined using the 'toString' function.
 print(g2, g = TRUE, v = TRUE, e = TRUE)
-#> ── <igraph> Ring ──────────────────────────────────────────────────── bf1e3e1 ──
+#> ── <igraph> Ring ──────────────────────────────────────────────────── ac347e5 ──
 #> ℹ undirected · named · weighted
 #> ℹ 5 vertices · 10 edges
 #> 

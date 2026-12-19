@@ -266,12 +266,12 @@ are specified.)
 
 ## Related documentation in the C library
 
-[`create()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_create),
-[`famous()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_famous),
-[`empty()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty),
-[`simplify()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify),
-[`is_simple()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`create()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create),
+[`famous()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous),
+[`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
+[`simplify()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify),
+[`is_simple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -297,14 +297,14 @@ Other deterministic constructors:
 
 ``` r
 make_graph(c(1, 2, 2, 3, 3, 4, 5, 6), directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── bd03652 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── fbec339 ──
 #> ℹ undirected
 #> ℹ 6 vertices · 4 edges
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3  3 ─ 4  5 ─ 6 
 make_graph(c("A", "B", "B", "C", "C", "D"), directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── baf4ce4 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── f55f240 ──
 #> ℹ undirected · named
 #> ℹ 4 vertices · 3 edges
 #> 

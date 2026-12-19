@@ -53,11 +53,11 @@ vertices, constraint is undefined.
 
 ## Related documentation in the C library
 
-[`constraint()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_constraint),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`constraint()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_constraint),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -104,7 +104,7 @@ and Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- sample_gnp(20, 5 / 20)
 constraint(g)
-#>  [1] 0.2000000 0.3644141 0.2176519 0.4253472 0.3258333 0.3333333 0.3203125
-#>  [8] 1.0000000 0.2331250 0.3676476 0.2266705 0.2351119 0.2500000 0.3333333
-#> [15] 0.3009722 0.3703819 0.4223457 0.2794232 0.3000694 0.3333333
+#>  [1] 0.2592009 0.4013281 0.3008758 0.2077180 0.3384497 0.2086029 0.2135388
+#>  [8] 0.5000000 0.2925434 0.7070312 0.3650000 0.2836111 0.4223457 0.2152395
+#> [15] 0.2025369 0.1862674 0.5000000 0.3333333 0.3536111 0.2500000
 ```

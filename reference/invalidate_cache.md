@@ -33,7 +33,7 @@ after calling this function.
 
 ## Related documentation in the C library
 
-[`invalidate_cache()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_invalidate_cache)
+[`invalidate_cache()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_invalidate_cache)
 
 ## Examples
 
@@ -44,7 +44,7 @@ is_simple(g)
 #> [1] TRUE
 # Invalidate cache (for debugging purposes)
 invalidate_cache(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 73d47e7 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 78c63b2 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

@@ -88,12 +88,12 @@ but this behaviour is deprecated. In the next major version,
 
 ## Related documentation in the C library
 
-[`induced_subgraph()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_induced_subgraph),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`subgraph_from_edges()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_subgraph_from_edges),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`induced_subgraph()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_induced_subgraph),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`subgraph_from_edges()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_subgraph_from_edges),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## See also
 

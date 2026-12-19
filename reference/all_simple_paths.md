@@ -64,8 +64,8 @@ This function ignores multiple and loop edges.
 
 ## Related documentation in the C library
 
-[`get_all_simple_paths()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_all_simple_paths),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`get_all_simple_paths()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_all_simple_paths),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -82,28 +82,28 @@ Other paths: [`diameter()`](https://r.igraph.org/reference/diameter.md),
 g <- make_ring(10)
 all_simple_paths(g, 1, 5)
 #> [[1]]
-#> ── <vertex sequence> 5/10 · from 2600c5a ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from b768e7d ───────────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 7/10 · from 2600c5a ───────────────────────────────────────
+#> ── <vertex sequence> 7/10 · from b768e7d ───────────────────────────────────────
 #> [1]  1 10  9  8  7  6  5
 #> 
 all_simple_paths(g, 1, c(3, 5))
 #> [[1]]
-#> ── <vertex sequence> 3/10 · from 2600c5a ───────────────────────────────────────
+#> ── <vertex sequence> 3/10 · from b768e7d ───────────────────────────────────────
 #> [1] 1 2 3
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/10 · from 2600c5a ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from b768e7d ───────────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 7/10 · from 2600c5a ───────────────────────────────────────
+#> ── <vertex sequence> 7/10 · from b768e7d ───────────────────────────────────────
 #> [1]  1 10  9  8  7  6  5
 #> 
 #> [[4]]
-#> ── <vertex sequence> 9/10 · from 2600c5a ───────────────────────────────────────
+#> ── <vertex sequence> 9/10 · from b768e7d ───────────────────────────────────────
 #> [1]  1 10  9  8  7  6  5  4  3
 #> 
 ```

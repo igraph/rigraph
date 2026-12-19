@@ -34,7 +34,7 @@ An igraph graph
 
 ## Related documentation in the C library
 
-[`full()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_full)
+[`full()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_full)
 
 ## See also
 
@@ -60,7 +60,7 @@ Other deterministic constructors:
 
 ``` r
 make_full_graph(5)
-#> ── <igraph> Full graph ────────────────────────────────────────────── 4651f9b ──
+#> ── <igraph> Full graph ────────────────────────────────────────────── 3166833 ──
 #> ℹ undirected
 #> ℹ 5 vertices · 10 edges
 #> 
@@ -70,7 +70,7 @@ make_full_graph(5)
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #>  [1] 1 ─ 2  1 ─ 3  1 ─ 4  1 ─ 5  2 ─ 3  2 ─ 4  2 ─ 5  3 ─ 4  3 ─ 5  4 ─ 5 
 print_all(make_full_graph(4, directed = TRUE))
-#> ── <igraph> Full graph ────────────────────────────────────────────── f91f501 ──
+#> ── <igraph> Full graph ────────────────────────────────────────────── a2caedc ──
 #> ℹ directed
 #> ℹ 4 vertices · 12 edges
 #> 

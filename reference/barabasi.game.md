@@ -62,5 +62,5 @@ barabasi.game(
 
 ## Related documentation in the C library
 
-[`barabasi_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_barabasi_game),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`barabasi_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_barabasi_game),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)

@@ -92,16 +92,16 @@ avoid confusion with the edge-vertex incidence matrix.
 
 ## Related documentation in the C library
 
-[`biadjacency()`](https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_biadjacency),
-[`create()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_create),
-[`empty()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`famous()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_famous),
-[`simplify()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify),
-[`is_simple()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount)
+[`biadjacency()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_biadjacency),
+[`create()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create),
+[`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`famous()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous),
+[`simplify()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify),
+[`is_simple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## See also
 
@@ -123,7 +123,7 @@ inc <- matrix(sample(0:1, 15, repl = TRUE), 3, 5)
 colnames(inc) <- letters[1:5]
 rownames(inc) <- LETTERS[1:3]
 graph_from_biadjacency_matrix(inc)
-#> ── <igraph> ───────────────────────────────────────────────────────── be4a486 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e03d7fe ──
 #> ℹ undirected · named · bipartite
 #> ℹ 8 vertices · 5 edges
 #> 
@@ -131,5 +131,5 @@ graph_from_biadjacency_matrix(inc)
 #> → vertex: type <lgl>, name <chr>
 #> 
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
-#> [1] A ─ d  A ─ e  B ─ a  C ─ a  C ─ d 
+#> [1] B ─ a  C ─ a  A ─ d  C ─ d  A ─ e 
 ```

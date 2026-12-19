@@ -67,7 +67,7 @@ having short path lengths and high clustering.
 
 ## Related documentation in the C library
 
-[`watts_strogatz_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_watts_strogatz_game)
+[`watts_strogatz_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_watts_strogatz_game)
 
 ## References
 
@@ -117,7 +117,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- sample_smallworld(1, 100, 5, 0.05)
 mean_distance(g)
-#> [1] 2.704444
+#> [1] 2.702626
 transitivity(g, type = "average")
-#> [1] 0.5105538
+#> [1] 0.4962184
 ```

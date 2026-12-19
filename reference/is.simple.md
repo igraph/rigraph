@@ -20,4 +20,4 @@ is.simple(graph)
 
 ## Related documentation in the C library
 
-[`is_simple()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple)
+[`is_simple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple)

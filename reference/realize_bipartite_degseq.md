@@ -76,8 +76,8 @@ The “index” method selects the vertices in order of their index.
 
 ## Related documentation in the C library
 
-[`realize_bipartite_degree_sequence()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_realize_bipartite_degree_sequence),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`realize_bipartite_degree_sequence()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_realize_bipartite_degree_sequence),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 

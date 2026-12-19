@@ -170,17 +170,17 @@ on the value of the `mode` argument:
 
 ## Related documentation in the C library
 
-[`adjacency()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_adjacency),
-[`weighted_adjacency()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_weighted_adjacency),
-[`create()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_create),
-[`empty()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty),
-[`famous()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_famous),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`simplify()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify),
-[`is_simple()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount)
+[`adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency),
+[`weighted_adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency),
+[`create()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create),
+[`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
+[`famous()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`simplify()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify),
+[`is_simple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## See also
 
@@ -210,7 +210,7 @@ g2 <- sample(
   matrix(ncol = 10) %>%
   graph_from_adjacency_matrix(weighted = TRUE)
 E(g2)$weight
-#>  [1] 3 1 4 4 5 5 3 4 4 3 5 2
+#>  [1] 3 5 5 3 4 3 1 5 2 4 4 4
 
 ## various modes for weighted graphs, with some tests
 non_zero_sort <- function(x) sort(x[x != 0])
@@ -305,7 +305,7 @@ g10 <- graph_from_adjacency_matrix(
   add_rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── 9e7af0a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 18264b7 ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 57 edges
 #> 

@@ -44,8 +44,8 @@ A vertex sequence containing the neighbors of the input vertex.
 
 ## Related documentation in the C library
 
-[`neighbors()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_neighbors),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`neighbors()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_neighbors),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -71,6 +71,6 @@ g <- make_graph("Zachary")
 n1 <- neighbors(g, 1)
 n34 <- neighbors(g, 34)
 intersection(n1, n34)
-#> ── <vertex sequence> 4/34 · from 0cccaec ───────────────────────────────────────
+#> ── <vertex sequence> 4/34 · from c164054 ───────────────────────────────────────
 #> [1]  9 14 20 32
 ```

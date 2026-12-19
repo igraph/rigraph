@@ -125,9 +125,9 @@ vertex attribute for `sample_asym_pref()`.
 
 ## Related documentation in the C library
 
-[`preference_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_preference_game),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`asymmetric_preference_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_asymmetric_preference_game)
+[`preference_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_preference_game),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`asymmetric_preference_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_asymmetric_preference_game)
 
 ## See also
 

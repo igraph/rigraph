@@ -60,7 +60,7 @@ consensus_tree(graph, hrg = NULL, ..., start = FALSE, n_samples = 10000)
 
 ## Related documentation in the C library
 
-[`hrg_consensus()`](https://igraph.org/c/html/0.10.17/igraph-HRG.html#igraph_hrg_consensus)
+[`hrg_consensus()`](https://igraph.org/c/html/1.0.1/igraph-HRG.html#igraph_hrg_consensus)
 
 ## See also
 

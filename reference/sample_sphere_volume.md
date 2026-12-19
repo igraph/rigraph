@@ -43,10 +43,6 @@ times `n` matrix, whose columns are the sample vectors.
 (the `(dim-1)`-sphere) i.e. the Euclidean norm of the samples is smaller
 or equal to `radius`.
 
-## Related documentation in the C library
-
-[`sample_sphere_volume()`](https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_sample_sphere_volume)
-
 ## See also
 
 Other latent position vector samplers:
@@ -62,7 +58,7 @@ vec.norm <- apply(lpvs.sph.vol, 2, function(x) {
   sum(x^2)
 })
 vec.norm
-#>  [1] 0.7877281 0.7171085 0.9518279 0.7578889 0.9594476 0.8536693 0.8357129
-#>  [8] 0.9662138 0.7459983 0.6767769 0.9014655 0.9316284 0.9158282 0.8733909
-#> [15] 0.9222619 0.9996337 0.5291639 0.7421754 0.8308839 0.1709651
+#>  [1] 0.7867434 0.9956882 0.6639430 0.9083770 0.5924568 0.7309690 0.9103595
+#>  [8] 0.7216948 0.7147221 0.7999102 0.8166766 0.8638300 0.9337273 0.9643705
+#> [15] 0.6988419 0.9598255 0.9686225 0.7929019 0.8574511 0.6911943
 ```

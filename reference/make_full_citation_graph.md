@@ -32,7 +32,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`full_citation()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_full_citation)
+[`full_citation()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_full_citation)
 
 ## See also
 
@@ -58,7 +58,7 @@ Other deterministic constructors:
 
 ``` r
 print_all(make_full_citation_graph(10))
-#> ── <igraph> Full citation graph ───────────────────────────────────── a7330ba ──
+#> ── <igraph> Full citation graph ───────────────────────────────────── ea8ba48 ──
 #> ℹ directed
 #> ℹ 10 vertices · 45 edges
 #> 

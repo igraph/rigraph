@@ -97,7 +97,7 @@ directed graphs.
 
 ## Related documentation in the C library
 
-[`degree_sequence_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_degree_sequence_game)
+[`degree_sequence_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_degree_sequence_game)
 
 ## See also
 
@@ -153,7 +153,7 @@ degree(undirected_graph)
 #>  [38] 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 #>  [75] 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 is_simple(undirected_graph) # sometimes TRUE, but can be FALSE
-#> [1] FALSE
+#> [1] TRUE
 
 
 directed_graph <- sample_degseq(1:10, 10:1)

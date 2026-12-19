@@ -71,7 +71,7 @@ A named list with the following components:
 
 ## Related documentation in the C library
 
-[`centralization_eigenvector_centrality()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization_eigenvector_centrality)
+[`centralization_eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality)
 
 ## See also
 
@@ -103,6 +103,8 @@ centr_eigen(g, directed = FALSE)$centralization
 g0 <- make_graph(c(2, 1), n = 10, dir = FALSE)
 g1 <- make_star(10, mode = "undirected")
 centr_eigen(g0)$centralization
+#> Warning: Some eigenvector centralities are nearly zero, indicating that the graph may not be (strongly) connected. Eigenvector centrality is not meaningful for disconnected graphs.
+#> Source: centrality/eigenvector.c:101
 #> [1] 1
 centr_eigen(g1)$centralization
 #> [1] 0.75

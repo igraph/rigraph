@@ -36,8 +36,8 @@ to create the canonical form of a graph.
 
 ## Related documentation in the C library
 
-[`permute_vertices()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_permute_vertices),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`permute_vertices()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_permute_vertices),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -93,11 +93,11 @@ isomorphic(g, g2)
 g2$name
 #> [1] "Random graph, Gnm, 20, 50"
 V(g2)$name
-#>  [1] "q" "m" "k" "t" "h" "j" "n" "r" "g" "f" "i" "l" "b" "s" "e" "d" "a" "c" "o"
-#> [20] "p"
+#>  [1] "n" "h" "t" "o" "a" "i" "s" "l" "g" "j" "k" "f" "c" "q" "e" "d" "m" "p" "r"
+#> [20] "b"
 E(g2)$weight
-#>  [1] 2 3 1 4 2 4 3 5 4 4 3 3 2 3 3 2 1 3 3 3 5 5 1 2 3 2 3 1 1 1 3 2 1 5 2 2 5 3
-#> [39] 4 4 1 1 4 1 3 3 2 5 1 2
+#>  [1] 5 2 3 3 2 3 5 5 4 4 3 3 4 2 5 5 4 2 1 2 4 5 3 3 2 2 3 4 5 1 2 2 2 2 1 5 1 5
+#> [39] 5 2 5 2 2 1 5 3 3 1 4 2
 all(sort(E(g2)$weight) == sort(E(g)$weight))
 #> [1] TRUE
 ```

@@ -19,7 +19,7 @@ probability that an old vertex is cited depends on its in-degree
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055.488</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -249,7 +249,7 @@ the vertex itself except if <code>out_pref</code> is set to <code>TRUE</code>.</
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_barabasi_aging_game" class="external-link"><code>barabasi_aging_game()</code></a>, <a href="https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_recent_degree_aging_game" class="external-link"><code>recent_degree_aging_game()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_barabasi_aging_game" class="external-link"><code>barabasi_aging_game()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_recent_degree_aging_game" class="external-link"><code>recent_degree_aging_game()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -294,9 +294,9 @@ the vertex itself except if <code>out_pref</code> is set to <code>TRUE</code>.</
 <span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g3</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="op">-</span><span class="fl">3</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 142</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 33</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 20</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 11</span>
 </code></pre></div>

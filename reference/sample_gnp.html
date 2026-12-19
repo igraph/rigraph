@@ -17,7 +17,7 @@ connectivity status of vertex pairs follows a Bernoulli distribution."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055.488</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,7 +118,7 @@ graph is directed or undirected and whether self-loops are allowed.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_erdos_renyi_game_gnp" class="external-link"><code>erdos_renyi_game_gnp()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_erdos_renyi_game_gnp" class="external-link"><code>erdos_renyi_game_gnp()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -166,9 +166,9 @@ Mathematicae</em> 6, 290–297 (1959).</p>
 <span class="r-in"><span><span class="co"># Random graph with expected mean degree of 2</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_gnp</span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">2</span> <span class="op">/</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.912</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.058</span>
 <span class="r-in"><span><span class="fu"><a href="degree.html">degree_distribution</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.159 0.274 0.242 0.201 0.082 0.033 0.007 0.000 0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.127 0.284 0.230 0.202 0.103 0.036 0.012 0.004 0.002</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Pick a simple graph on 6 vertices uniformly at random</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sample_gnp</span><span class="op">(</span><span class="fl">6</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>

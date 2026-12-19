@@ -58,7 +58,7 @@ with appropriately constructed degree sequences.
 
 ## Related documentation in the C library
 
-[`k_regular_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_k_regular_game)
+[`k_regular_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_k_regular_game)
 
 ## See also
 

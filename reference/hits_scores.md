@@ -28,9 +28,10 @@ hits_scores(
 
 - normalized:
 
-  Logical, whether to scale the result to have a maximum score of one.
-  If no scaling is used then the result vector has unit length in the
-  Euclidean norm.
+  **\[superseded\]** Logical, whether to scale the result to have a
+  maximum score of one, which the C core now always does. With `FALSE`,
+  the result vector is rescaled to unit length in the Euclidean norm,
+  except for graphs without (nonzero) edges, where all scores stay one.
 
 - weights:
 
@@ -85,11 +86,11 @@ scores are the same as authority scores.
 
 ## Related documentation in the C library
 
-[`hub_and_authority_scores()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_hub_and_authority_scores),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`hub_and_authority_scores()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_hub_and_authority_scores),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -127,8 +128,7 @@ Centrality measures:
 g <- make_star(10)
 hits_scores(g)
 #> $hub
-#>  [1] 3.118782e-18 1.000000e+00 1.000000e+00 1.000000e+00 1.000000e+00
-#>  [6] 1.000000e+00 1.000000e+00 1.000000e+00 1.000000e+00 1.000000e+00
+#>  [1] 0 1 1 1 1 1 1 1 1 1
 #> 
 #> $authority
 #>  [1] 1 0 0 0 0 0 0 0 0 0
@@ -189,24 +189,26 @@ hits_scores(g)
 #> [1] 1
 #> 
 #> $options$numop
-#> [1] 7
+#> [1] 10
 #> 
 #> $options$numopb
 #> [1] 0
 #> 
 #> $options$numreo
-#> [1] 7
+#> [1] 10
 #> 
 #> 
 
 ## A ring
 g2 <- make_ring(10)
 hits_scores(g2)
+#> Warning: Hub and authority scores requested for undirected graph. These are the same as eigenvector centralities.
+#> Source: centrality/hub_authority.c:296
 #> $hub
-#>  [1] 1 0 1 0 1 0 1 0 1 0
+#>  [1] 1 1 1 1 1 1 1 1 1 1
 #> 
 #> $authority
-#>  [1] 0 1 0 1 0 1 0 1 0 1
+#>  [1] 1 1 1 1 1 1 1 1 1 1
 #> 
 #> $value
 #> [1] 4
@@ -264,13 +266,13 @@ hits_scores(g2)
 #> [1] 1
 #> 
 #> $options$numop
-#> [1] 7
+#> [1] 10
 #> 
 #> $options$numopb
 #> [1] 0
 #> 
 #> $options$numreo
-#> [1] 5
+#> [1] 6
 #> 
 #> 
 ```

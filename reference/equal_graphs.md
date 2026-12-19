@@ -86,9 +86,9 @@ always isomorphic, but not the other way round.
 
 ## Related documentation in the C library
 
-[`is_same_graph()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_same_graph),
-[`permute_vertices()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_permute_vertices),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`is_same_graph()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_same_graph),
+[`permute_vertices()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_permute_vertices),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 

@@ -126,7 +126,7 @@ the results, respectively, in bins calculated with `time_bins()`.
 
 ## Related documentation in the C library
 
-[`sir()`](https://igraph.org/c/html/0.10.17/igraph-Spatial-Games.html#igraph_sir)
+[`sir()`](https://igraph.org/c/html/1.0.1/igraph-Processes.html#igraph_sir)
 
 ## References
 

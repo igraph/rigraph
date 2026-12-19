@@ -66,8 +66,8 @@ See the referenced paper below for the details of the algorithm.
 
 ## Related documentation in the C library
 
-[`layout_gem()`](https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_gem),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`layout_gem()`](https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_gem),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## References
 

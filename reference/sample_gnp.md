@@ -52,7 +52,7 @@ are allowed.
 
 ## Related documentation in the C library
 
-[`erdos_renyi_game_gnp()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_erdos_renyi_game_gnp)
+[`erdos_renyi_game_gnp()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_erdos_renyi_game_gnp)
 
 ## References
 
@@ -100,9 +100,9 @@ Gabor Csardi <csardi.gabor@gmail.com>
 # Random graph with expected mean degree of 2
 g <- sample_gnp(1000, 2 / 1000)
 mean(degree(g))
-#> [1] 1.912
+#> [1] 2.058
 degree_distribution(g)
-#> [1] 0.159 0.274 0.242 0.201 0.082 0.033 0.007 0.000 0.002
+#> [1] 0.127 0.284 0.230 0.202 0.103 0.036 0.012 0.004 0.002
 
 # Pick a simple graph on 6 vertices uniformly at random
 plot(sample_gnp(6, 0.5))

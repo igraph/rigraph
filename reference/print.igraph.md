@@ -143,12 +143,12 @@ LaTeX output pdflatex cannot typeset otherwise; setting the
 
 ## Related documentation in the C library
 
-[`degree()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_degree),
-[`is_directed()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids)
+[`degree()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_degree),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids)
 
 ## Author
 
@@ -160,7 +160,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- make_ring(10)
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── f5ef364 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── c88fa35 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -171,7 +171,7 @@ g
 #>  [1] 1 ─ 2   2 ─ 3   3 ─ 4   4 ─ 5   5 ─ 6   6 ─ 7   7 ─ 8   8 ─ 9   9 ─ 10 
 #> [10] 1 ─ 10 
 summary(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── f5ef364 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── c88fa35 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

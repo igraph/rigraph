@@ -43,8 +43,8 @@ containing the feedback vertex set.
 
 ## Related documentation in the C library
 
-[`feedback_vertex_set()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_feedback_vertex_set),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`feedback_vertex_set()`](https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_feedback_vertex_set),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -89,6 +89,6 @@ Graph cycles:
 
 g <- make_lattice(c(3,3))
 feedback_vertex_set(g)
-#> ── <vertex sequence> 2/9 · from 2ce4d50 ────────────────────────────────────────
+#> ── <vertex sequence> 2/9 · from 5f2da8f ────────────────────────────────────────
 #> [1] 2 8
 ```

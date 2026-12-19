@@ -66,8 +66,8 @@ the motifs is defined by their isomorphism class, see
 
 ## Related documentation in the C library
 
-[`motifs_randesu_callback()`](https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_callback),
-[`motifs_randesu()`](https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu)
+[`motifs_randesu_callback()`](https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_callback),
+[`motifs_randesu()`](https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu)
 
 ## See also
 
@@ -83,11 +83,11 @@ Other graph motifs:
 ``` r
 g <- sample_pa(100)
 motifs(g, 3)
-#>  [1]  NA  NA 240  NA  84   0   0   0   0   0   0   0   0   0   0   0
+#>  [1]  NA  NA 256  NA  86   0   0   0   0   0   0   0   0   0   0   0
 count_motifs(g, 3)
-#> [1] 324
+#> [1] 342
 sample_motifs(g, 3)
-#> [1] 1910
+#> [1] 10
 
 # Using callback to stop search after finding 5 motifs
 count <- 0

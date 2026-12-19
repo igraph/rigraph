@@ -133,13 +133,13 @@ argument.
 
 ## Related documentation in the C library
 
-[`community_leiden()`](https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_leiden),
-[`strength()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_strength),
-[`is_directed()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`community_leiden()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden),
+[`strength()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_strength),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 

@@ -44,8 +44,8 @@ chordal, see References below, and also
 
 ## Related documentation in the C library
 
-[`maximum_cardinality_search()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_maximum_cardinality_search),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`maximum_cardinality_search()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maximum_cardinality_search),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## References
 
@@ -80,7 +80,7 @@ max_cardinality(g1)
 #> [1] 9 4 6 8 3 5 7 2 1
 #> 
 #> $alpham1
-#> ── <vertex sequence> 9/9 · named · from aaa703f ────────────────────────────────
+#> ── <vertex sequence> 9/9 · named · from 229fae3 ────────────────────────────────
 #> [1] G F D B E C H I A
 #> 
 is_chordal(g1, fillin = TRUE)
@@ -104,7 +104,7 @@ max_cardinality(g2)
 #>  [1] 10  8  9  6  7  5  4  2  3  1
 #> 
 #> $alpham1
-#> ── <vertex sequence> 10/10 · named · from 92f1cb7 ──────────────────────────────
+#> ── <vertex sequence> 10/10 · named · from e6a11a1 ──────────────────────────────
 #>  [1] J H I G C F D B E A
 #> 
 is_chordal(g2, fillin = TRUE)

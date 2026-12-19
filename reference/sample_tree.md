@@ -44,7 +44,7 @@ the given number of nodes with the same probability.
 
 ## Related documentation in the C library
 
-[`tree_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_tree_game)
+[`tree_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_tree_game)
 
 ## See also
 

@@ -35,7 +35,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`atlas()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_atlas)
+[`atlas()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_atlas)
 
 ## See also
 
@@ -62,7 +62,7 @@ Other deterministic constructors:
 ``` r
 ## Some randomly picked graphs from the atlas
 graph_from_atlas(sample(0:1252, 1))
-#> ── <igraph> Graph from the Atlas #464 ─────────────────────────────── 0cd1ed8 ──
+#> ── <igraph> Graph from the Atlas #464 ─────────────────────────────── 3548eb3 ──
 #> ℹ undirected
 #> ℹ 7 vertices · 9 edges
 #> 
@@ -72,7 +72,7 @@ graph_from_atlas(sample(0:1252, 1))
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 2 ─ 4  2 ─ 3  1 ─ 3  1 ─ 6  5 ─ 6  4 ─ 5  3 ─ 4  1 ─ 4  1 ─ 5 
 graph_from_atlas(sample(0:1252, 1))
-#> ── <igraph> Graph from the Atlas #139 ─────────────────────────────── 7d9b144 ──
+#> ── <igraph> Graph from the Atlas #139 ─────────────────────────────── b7b2fff ──
 #> ℹ undirected
 #> ℹ 6 vertices · 8 edges
 #> 

@@ -143,7 +143,7 @@ Hofstad (2013).
 
 ## Related documentation in the C library
 
-[`chung_lu_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_chung_lu_game)
+[`chung_lu_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_chung_lu_game)
 
 ## References
 
@@ -225,11 +225,11 @@ rowMeans(replicate(
   100,
   degree(sample_chung_lu(c(1, 3, 2, 1), c(2, 1, 2, 2)), mode = "out")
 ))
-#> [1] 0.94 3.00 1.95 1.06
+#> [1] 0.94 3.01 1.92 0.98
 
 rowMeans(replicate(
   100,
   degree(sample_chung_lu(c(1, 3, 2, 1), c(2, 1, 2, 2), variant = "maxent"), mode = "out")
 ))
-#> [1] 0.72 1.67 1.36 0.76
+#> [1] 0.81 1.70 1.33 0.68
 ```

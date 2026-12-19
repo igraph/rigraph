@@ -112,13 +112,13 @@ canonical forms are compared. Extra arguments:
 
 ## Related documentation in the C library
 
-[`isomorphic()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isomorphic),
-[`isomorphic_bliss()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isomorphic_bliss),
-[`isomorphic_vf2()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isomorphic_vf2),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`isomorphic()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic),
+[`isomorphic_bliss()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_bliss),
+[`isomorphic_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_vf2),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 

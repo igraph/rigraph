@@ -42,5 +42,5 @@ cluster.distribution(graph, cumulative = FALSE, mul.size = FALSE, ...)
 
 ## Related documentation in the C library
 
-[`connected_components()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_connected_components),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`connected_components()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_connected_components),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)

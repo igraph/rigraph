@@ -40,7 +40,7 @@ in graph.
 
 ## Related documentation in the C library
 
-[`motifs_randesu_no()`](https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_no)
+[`motifs_randesu_no()`](https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_no)
 
 ## See also
 
@@ -56,9 +56,9 @@ Other graph motifs:
 ``` r
 g <- sample_pa(100)
 motifs(g, 3)
-#>  [1]  NA  NA 366  NA  78   0   0   0   0   0   0   0   0   0   0   0
+#>  [1]  NA  NA 226  NA  86   0   0   0   0   0   0   0   0   0   0   0
 count_motifs(g, 3)
-#> [1] 444
+#> [1] 312
 sample_motifs(g, 3)
-#> [1] 2950
+#> [1] 80
 ```

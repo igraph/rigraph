@@ -78,12 +78,12 @@ The Laplacian matrix \\L\\ is defined in terms of the adjacency matrix
 
 ## Related documentation in the C library
 
-[`get_laplacian()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_laplacian),
-[`get_laplacian_sparse()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_laplacian_sparse),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`get_laplacian()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_laplacian),
+[`get_laplacian_sparse()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_laplacian_sparse),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## Author
 

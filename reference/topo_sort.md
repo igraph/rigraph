@@ -42,8 +42,8 @@ contains any cycles that are not self-loops, an error is raised.
 
 ## Related documentation in the C library
 
-[`topological_sorting()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_topological_sorting),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`topological_sorting()`](https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_topological_sorting),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -84,7 +84,7 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 
 g <- sample_pa(100)
 topo_sort(g)
-#> ── <vertex sequence> 100/100 · from ec0c2b9 ────────────────────────────────────
+#> ── <vertex sequence> 100/100 · from 8d204e1 ────────────────────────────────────
 #>   [1]   6   9  12  13  18  19  20  22  23  24  30  31  32  34  35  36  37  38
 #>  [19]  39  40  41  44  46  47  50  51  52  53  54  55  56  60  61  62  63  64
 #>  [37]  66  68  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84

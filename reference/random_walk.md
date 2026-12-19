@@ -85,11 +85,11 @@ changed to improve consistency with the underlying C library.
 
 ## Related documentation in the C library
 
-[`random_walk()`](https://igraph.org/c/html/0.10.17/igraph-Visitors.html#igraph_random_walk),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`random_walk()`](https://igraph.org/c/html/1.0.1/igraph-Visitors.html#igraph_random_walk),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## Examples
 
@@ -104,9 +104,9 @@ w <- random_walk(g, start = 1, steps = 10000)
 
 ## These are similar, but not exactly the same
 cor(table(w), ec)
-#> [1] 0.9623483
+#> [1] 0.9620929
 
 ## But these are (almost) the same
 cor(table(w), pg)
-#> [1] 0.9999208
+#> [1] 0.9999708
 ```

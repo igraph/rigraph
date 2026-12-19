@@ -88,11 +88,11 @@ label to form communities.”
 
 ## Related documentation in the C library
 
-[`community_label_propagation()`](https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_label_propagation),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`community_label_propagation()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_label_propagation),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -146,7 +146,7 @@ Tamas Nepusz <ntamas@gmail.com> for the C implementation, Gabor Csardi
 g <- sample_gnp(10, 5 / 10) %du% sample_gnp(9, 5 / 9)
 g <- add_edges(g, c(1, 12))
 cluster_label_prop(g)
-#> IGRAPH clustering label propagation, groups: 2, mod: 0.48
+#> IGRAPH clustering label propagation, groups: 2, mod: 0.47
 #> + groups:
 #>   $`1`
 #>    [1]  1  2  3  4  5  6  7  8  9 10

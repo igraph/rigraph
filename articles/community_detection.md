@@ -229,7 +229,7 @@ results <- list(
 )
 sapply(results, modularity)
 #>       infomap leading_eigen       louvain     spinglass      walktrap 
-#>     0.4020381     0.3934089     0.4197896     0.4197896     0.3532216
+#>     0.4020381     0.3934089     0.4151052     0.4197896     0.3532216
 sapply(results, length)
 #>       infomap leading_eigen       louvain     spinglass      walktrap 
 #>             3             4             4             4             5
@@ -250,7 +250,7 @@ information (`"nmi"`), which is 1 for identical clusterings:
 ``` r
 
 compare(results$louvain, results$walktrap, measure = "nmi")
-#> [1] 0.7619674
+#> [1] 0.6795085
 ```
 
 ## The resolution limit
@@ -274,11 +274,11 @@ algorithm, however, merges neighboring cliques:
 set.seed(42)
 clu_louvain <- cluster_louvain(K50)
 length(clu_louvain)
-#> [1] 23
+#> [1] 21
 table(sizes(clu_louvain))
 #> 
 #> 10 15 
-#> 19  4
+#> 13  8
 ```
 
 Instead of 50 communities of size 5, it finds fewer, larger communities.
@@ -332,7 +332,7 @@ resolutions <- c(0.01, 0.05, 0.1, 0.5, 0.9)
 sapply(resolutions, function(r) {
   length(cluster_leiden(K50, objective_function = "CPM", resolution = r))
 })
-#> [1] 21 50 50 50 50
+#> [1] 22 50 50 50 50
 ```
 
 Ranges of resolutions in which the result stays stable point to

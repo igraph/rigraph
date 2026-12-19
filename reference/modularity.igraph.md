@@ -98,12 +98,12 @@ the graph, if it is weighed).
 
 ## Related documentation in the C library
 
-[`modularity()`](https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_modularity),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`modularity_matrix()`](https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_modularity_matrix)
+[`modularity()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`modularity_matrix()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity_matrix)
 
 ## References
 

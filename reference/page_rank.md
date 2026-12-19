@@ -124,11 +124,11 @@ performance increase at all.
 
 ## Related documentation in the C library
 
-[`personalized_pagerank()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_personalized_pagerank),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`personalized_pagerank()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_personalized_pagerank),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -168,10 +168,10 @@ Tamas Nepusz <ntamas@gmail.com> and Gabor Csardi
 
 g <- sample_gnp(20, 5 / 20, directed = TRUE)
 page_rank(g)$vector
-#>  [1] 0.04215661 0.09824681 0.03977792 0.01910739 0.05193305 0.06261304
-#>  [7] 0.04569037 0.08245031 0.07998563 0.04030150 0.04855028 0.02141830
-#> [13] 0.02684548 0.03068174 0.01994499 0.04604005 0.04787266 0.03632619
-#> [19] 0.04341032 0.11664736
+#>  [1] 0.03605382 0.02104325 0.11077640 0.06184321 0.08101647 0.04547813
+#>  [7] 0.02425828 0.04130726 0.02604355 0.08312015 0.05936210 0.03962722
+#> [13] 0.05252843 0.02530426 0.07126653 0.03375620 0.06371624 0.05482663
+#> [19] 0.04368657 0.02498531
 
 g2 <- make_star(10)
 page_rank(g2)$vector

@@ -42,6 +42,6 @@ edge.connectivity(graph, source = NULL, target = NULL, checks = TRUE)
 
 ## Related documentation in the C library
 
-[`edge_connectivity()`](https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_edge_connectivity),
-[`st_edge_connectivity()`](https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_st_edge_connectivity),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`edge_connectivity()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_edge_connectivity),
+[`st_edge_connectivity()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_st_edge_connectivity),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)

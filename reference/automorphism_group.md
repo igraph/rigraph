@@ -80,8 +80,8 @@ depend on the splitting heuristics used by BLISS.
 
 ## Related documentation in the C library
 
-[`automorphism_group()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_automorphism_group),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`automorphism_group()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_automorphism_group),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## References
 
@@ -114,11 +114,11 @@ Nepusz <ntamas@gmail.com> for this manual page.
 g <- make_ring(10)
 automorphism_group(g)
 #> [[1]]
-#> ── <vertex sequence> 10/10 · from 187a103 ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from f1630bc ──────────────────────────────────────
 #>  [1]  1 10  9  8  7  6  5  4  3  2
 #> 
 #> [[2]]
-#> ── <vertex sequence> 10/10 · from 187a103 ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from f1630bc ──────────────────────────────────────
 #>  [1]  2  3  4  5  6  7  8  9 10  1
 #> 
 ```

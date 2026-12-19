@@ -104,13 +104,13 @@ algorithm with greedy initialization and a global relabeling after every
 
 ## Related documentation in the C library
 
-[`is_matching()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_matching),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`maximum_bipartite_matching()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_maximum_bipartite_matching),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`is_maximal_matching()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_maximal_matching)
+[`is_matching()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_matching),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`maximum_bipartite_matching()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maximum_bipartite_matching),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_maximal_matching()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_maximal_matching)
 
 ## See also
 
@@ -166,7 +166,7 @@ is_max_matching(g, m3)
 
 V(g)$type <- rep(c(FALSE, TRUE), 3)
 print_all(g, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 77d5a14 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 74156b4 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 6 vertices · 5 edges
 #> 
@@ -199,7 +199,7 @@ max_bipartite_match(g)
 g2 <- graph_from_literal(a - b - c - d - e - f - g)
 V(g2)$type <- rep(c(FALSE, TRUE), length.out = vcount(g2))
 print_all(g2, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 1aa4acf ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e7fa031 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 7 vertices · 6 edges
 #> 

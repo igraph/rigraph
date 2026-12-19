@@ -47,7 +47,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`wheel()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_wheel)
+[`wheel()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_wheel)
 
 ## See also
 
@@ -73,7 +73,7 @@ Other deterministic constructors:
 
 ``` r
 make_wheel(10, mode = "out")
-#> ── <igraph> Out-wheel ─────────────────────────────────────────────── f3b451a ──
+#> ── <igraph> Out-wheel ─────────────────────────────────────────────── cd10bd6 ──
 #> ℹ directed
 #> ℹ 10 vertices · 18 edges
 #> 
@@ -84,7 +84,7 @@ make_wheel(10, mode = "out")
 #>  [1] 1 → 2   1 → 3   1 → 4   1 → 5   1 → 6   1 → 7   1 → 8   1 → 9   1 → 10 
 #> [10] 2 → 3   3 → 4   4 → 5   5 → 6   6 → 7   7 → 8   8 → 9   9 → 10  10 → 2 
 make_wheel(5, mode = "undirected")
-#> ── <igraph> Wheel ─────────────────────────────────────────────────── 0c8b257 ──
+#> ── <igraph> Wheel ─────────────────────────────────────────────────── 73076fc ──
 #> ℹ undirected
 #> ℹ 5 vertices · 8 edges
 #> 

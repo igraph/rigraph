@@ -122,9 +122,13 @@ undirected graphs.
 
 ## Related documentation in the C library
 
-[`assortativity()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_assortativity),
-[`assortativity_nominal()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_assortativity_nominal),
-[`assortativity_degree()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_assortativity_degree)
+[`assortativity()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`assortativity_nominal()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity_nominal),
+[`assortativity_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity_degree)
 
 ## References
 

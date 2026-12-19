@@ -61,8 +61,8 @@ type for each vertex name that occurs in `edges`.
 
 ## Related documentation in the C library
 
-[`create_bipartite()`](https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_create_bipartite),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`create_bipartite()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_create_bipartite),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -84,7 +84,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- make_bipartite_graph(rep(0:1, length.out = 10), c(1:10))
 print(g, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── c17b73a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 90039e3 ──
 #> ℹ undirected · bipartite
 #> ℹ 10 vertices · 5 edges
 #> 

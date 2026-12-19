@@ -76,11 +76,11 @@ reference below.
 
 ## Related documentation in the C library
 
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`largest_independent_vertex_sets()`](https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_largest_independent_vertex_sets),
-[`maximal_independent_vertex_sets()`](https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_maximal_independent_vertex_sets),
-[`independence_number()`](https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_independence_number),
-[`is_independent_vertex_set()`](https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_is_independent_vertex_set)
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`largest_independent_vertex_sets()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_largest_independent_vertex_sets),
+[`maximal_independent_vertex_sets()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_maximal_independent_vertex_sets),
+[`independence_number()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_independence_number),
+[`is_independent_vertex_set()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_is_independent_vertex_set)
 
 ## References
 
@@ -113,81 +113,81 @@ ivs_size(g)
 #> [1] 4
 ivs(g, min = ivs_size(g))
 #> [[1]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  7 37 55 56
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  7 55 56 69
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  7 56 69 74
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  8 15 73 80
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  8 15 73 84
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 13 16 37 40
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 21 32 45 61
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 22 55 56 64
 #> 
 #> [[9]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 23 69 75 90
 #> 
 largest_ivs(g)
 #> [[1]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 21 32 45 61
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  7 37 55 56
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  7 55 56 69
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  7 56 69 74
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  8 15 73 80
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1]  8 15 73 84
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 22 55 56 64
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 23 69 75 90
 #> 
 #> [[9]]
-#> ── <vertex sequence> 4/100 · from 95f8917 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from db8edc8 ──────────────────────────────────────
 #> [1] 13 16 37 40
 #> 
 # Empty graph
 induced_subgraph(g, largest_ivs(g)[[1]])
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 4263f9a ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 3a39d42 ──
 #> ℹ undirected
 #> ℹ 4 vertices · 0 edges
 #> 

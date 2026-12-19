@@ -28,8 +28,8 @@ separator or not. lists all vertex separator of minimum size.
 
 ## Related documentation in the C library
 
-[`is_separator()`](https://igraph.org/c/html/0.10.17/igraph-Separators.html#igraph_is_separator),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`is_separator()`](https://igraph.org/c/html/1.0.1/igraph-Separators.html#igraph_is_separator),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -51,11 +51,11 @@ Other flow:
 ring <- make_ring(4)
 min_st_separators(ring)
 #> [[1]]
-#> ── <vertex sequence> 2/4 · from 309ef58 ────────────────────────────────────────
+#> ── <vertex sequence> 2/4 · from 02cf28a ────────────────────────────────────────
 #> [1] 2 4
 #> 
 #> [[2]]
-#> ── <vertex sequence> 2/4 · from 309ef58 ────────────────────────────────────────
+#> ── <vertex sequence> 2/4 · from 02cf28a ────────────────────────────────────────
 #> [1] 1 3
 #> 
 is_separator(ring, 1)

@@ -55,9 +55,9 @@ otherwise an error message is given.
 
 ## Related documentation in the C library
 
-[`difference()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_difference),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`permute_vertices()`](https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_permute_vertices)
+[`difference()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_difference),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`permute_vertices()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_permute_vertices)
 
 ## See also
 
@@ -107,7 +107,7 @@ sstar <- make_star(6, center = 6, mode = "undirected")
 V(sstar)$name <- letters[c(1, 3, 5, 7, 9, 11)]
 G <- wheel %m% sstar
 print_all(G)
-#> ── <igraph> ───────────────────────────────────────────────────────── 98387e3 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 7eec8fa ──
 #> ℹ undirected · named
 #> ℹ 11 vertices · 15 edges
 #> 

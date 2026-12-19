@@ -35,7 +35,7 @@ big. It is much faster (but of course less general) than the builtin
 
 ## Related documentation in the C library
 
-[`random_sample()`](https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_random_sample)
+[`random_sample()`](https://igraph.org/c/html/1.0.1/igraph-Nongraph.html#igraph_random_sample)
 
 ## References
 
@@ -58,6 +58,6 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 rs <- sample_seq(1, 100000000, 10)
 rs
-#>  [1]  2662227 24236172 35448755 39988062 41932117 59510264 82661021 83083078
-#>  [9] 84348974 99264300
+#>  [1]  9530122 27603282 29183558 45334863 50067660 70081668 89296860 89794869
+#>  [9] 97236896 98931291
 ```

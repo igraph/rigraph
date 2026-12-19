@@ -90,11 +90,11 @@ maximum flow is the flow of maximum value.
 
 ## Related documentation in the C library
 
-[`maxflow()`](https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_maxflow),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`maxflow()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_maxflow),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -130,15 +130,15 @@ max_flow(g1, source = V(g1)["1"], target = V(g1)["2"])
 #> [1] 1 1 1 1 1 1
 #> 
 #> $cut
-#> ── <edge sequence> 2/6 · vertex names · from b86e461 ───────────────────────────
+#> ── <edge sequence> 2/6 · vertex names · from c59707d ───────────────────────────
 #> [1] 3 → 4  1 → 5 
 #> 
 #> $partition1
-#> ── <vertex sequence> 2/6 · named · from b86e461 ────────────────────────────────
+#> ── <vertex sequence> 2/6 · named · from c59707d ────────────────────────────────
 #> [1] 1 3
 #> 
 #> $partition2
-#> ── <vertex sequence> 4/6 · named · from b86e461 ────────────────────────────────
+#> ── <vertex sequence> 4/6 · named · from c59707d ────────────────────────────────
 #> [1] 4 5 6 2
 #> 
 #> $stats

@@ -20,4 +20,4 @@ is.directed(graph)
 
 ## Related documentation in the C library
 
-[`is_directed()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed)
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)

@@ -38,7 +38,7 @@ lost.
 
 ## Related documentation in the C library
 
-[`complementer()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_complementer)
+[`complementer()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_complementer)
 
 ## See also
 
@@ -79,7 +79,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ## Complementer of a ring
 g <- make_ring(10)
 complementer(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 205383d ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 27fe84a ──
 #> ℹ undirected
 #> ℹ 10 vertices · 35 edges
 #> 
@@ -97,7 +97,7 @@ g <- make_ring(10)
 gc <- complementer(g)
 gu <- union(g, gc)
 gu
-#> ── <igraph> ───────────────────────────────────────────────────────── 864ef76 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 1c3eb0f ──
 #> ℹ undirected
 #> ℹ 10 vertices · 45 edges
 #> 

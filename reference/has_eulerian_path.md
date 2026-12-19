@@ -54,13 +54,13 @@ such cycle exists.
 
 ## Related documentation in the C library
 
-[`is_eulerian()`](https://igraph.org/c/html/0.10.17/igraph-Cycles.html#igraph_is_eulerian),
-[`eulerian_path()`](https://igraph.org/c/html/0.10.17/igraph-Cycles.html#igraph_eulerian_path),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`eulerian_cycle()`](https://igraph.org/c/html/0.10.17/igraph-Cycles.html#igraph_eulerian_cycle)
+[`is_eulerian()`](https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_is_eulerian),
+[`eulerian_path()`](https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_eulerian_path),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`eulerian_cycle()`](https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_eulerian_cycle)
 
 ## See also
 
@@ -83,11 +83,11 @@ has_eulerian_path(g)
 #> [1] TRUE
 eulerian_path(g)
 #> $epath
-#> ── <edge sequence> 10/10 · vertex names · from 3e86371 ─────────────────────────
+#> ── <edge sequence> 10/10 · vertex names · from 156536a ─────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  B ─ D  B ─ F  A ─ F  A ─ E  D ─ E  D ─ F  E ─ F 
 #> 
 #> $vpath
-#> ── <vertex sequence> 11/6 · named · from 3e86371 ───────────────────────────────
+#> ── <vertex sequence> 11/6 · named · from 156536a ───────────────────────────────
 #>  [1] A B C D B F A E D F E
 #> 
 
@@ -96,5 +96,5 @@ has_eulerian_cycle(g)
 try(eulerian_cycle(g))
 #> Error in eulerian_cycle_impl(graph = graph) : 
 #>   The graph does not have an Eulerian cycle. Input problem has no solution
-#> Source: paths/eulerian.c:615
+#> Source: paths/eulerian.c:613
 ```

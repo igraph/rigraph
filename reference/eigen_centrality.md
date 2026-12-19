@@ -117,11 +117,11 @@ for more about ARPACK in igraph.
 
 ## Related documentation in the C library
 
-[`eigenvector_centrality()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_eigenvector_centrality),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_eigenvector_centrality),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -217,13 +217,13 @@ eigen_centrality(g)
 #> [1] 1
 #> 
 #> $options$numop
-#> [1] 7
+#> [1] 10
 #> 
 #> $options$numopb
 #> [1] 0
 #> 
 #> $options$numreo
-#> [1] 5
+#> [1] 8
 #> 
 #> 
 ```

@@ -31,8 +31,8 @@ separator, such that none of its proper subsets are a vertex separator.
 
 ## Related documentation in the C library
 
-[`is_minimal_separator()`](https://igraph.org/c/html/0.10.17/igraph-Separators.html#igraph_is_minimal_separator),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`is_minimal_separator()`](https://igraph.org/c/html/1.0.1/igraph-Separators.html#igraph_is_minimal_separator),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -81,7 +81,7 @@ check.sep(mw2)
 check.sep(mw3)
 #> [1] TRUE
 check.sep(mw4)
-#> [1] FALSE FALSE FALSE FALSE
+#> list()
 check.sep(mw5)
 #> [1] TRUE TRUE TRUE
 ```

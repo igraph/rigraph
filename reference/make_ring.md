@@ -40,7 +40,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`ring()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_ring)
+[`ring()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_ring)
 
 ## See also
 
@@ -66,7 +66,7 @@ Other deterministic constructors:
 
 ``` r
 print_all(make_ring(10))
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 83eec5d ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── e8e2320 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -85,7 +85,7 @@ print_all(make_ring(10))
 #>  [1] 1 ─ 2   2 ─ 3   3 ─ 4   4 ─ 5   5 ─ 6   6 ─ 7   7 ─ 8   8 ─ 9   9 ─ 10 
 #> [10] 1 ─ 10 
 print_all(make_ring(10, directed = TRUE, mutual = TRUE))
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 33cac4f ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 741b9fa ──
 #> ℹ directed
 #> ℹ 10 vertices · 20 edges
 #> 

@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055.488</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -331,7 +331,7 @@ One way to compare them is by the modularity of their results:</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">modularity</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       infomap leading_eigen       louvain     spinglass      walktrap </span></span>
-<span><span class="co">#&gt;     0.4020381     0.3934089     0.4197896     0.4197896     0.3532216</span></span>
+<span><span class="co">#&gt;     0.4020381     0.3934089     0.4151052     0.4197896     0.3532216</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">results</span>, <span class="va">length</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       infomap leading_eigen       louvain     spinglass      walktrap </span></span>
 <span><span class="co">#&gt;             3             4             4             4             5</span></span></code></pre></div>
@@ -346,7 +346,7 @@ example with the normalized mutual information (<code>"nmi"</code>),
 which is 1 for identical clusterings:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare.html">compare</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">louvain</span>, <span class="va">results</span><span class="op">$</span><span class="va">walktrap</span>, measure <span class="op">=</span> <span class="st">"nmi"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.7619674</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.6795085</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="the-resolution-limit">The resolution limit<a class="anchor" aria-label="anchor" href="#the-resolution-limit"></a>
@@ -365,11 +365,11 @@ Louvain algorithm, however, merges neighboring cliques:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">clu_louvain</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cluster_louvain.html">cluster_louvain</a></span><span class="op">(</span><span class="va">K50</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">clu_louvain</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 23</span></span>
+<span><span class="co">#&gt; [1] 21</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="../reference/communities.html">sizes</a></span><span class="op">(</span><span class="va">clu_louvain</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; 10 15 </span></span>
-<span><span class="co">#&gt; 19  4</span></span></code></pre></div>
+<span><span class="co">#&gt; 13  8</span></span></code></pre></div>
 <p>Instead of 50 communities of size 5, it finds fewer, larger
 communities.</p>
 <p>The Leiden algorithm avoids this problem when it uses the
@@ -412,7 +412,7 @@ number and size of the communities change:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">resolutions</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="../reference/cluster_leiden.html">cluster_leiden</a></span><span class="op">(</span><span class="va">K50</span>, objective_function <span class="op">=</span> <span class="st">"CPM"</span>, resolution <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 21 50 50 50 50</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 22 50 50 50 50</span></span></code></pre></div>
 <p>Ranges of resolutions in which the result stays stable point to
 meaningful community structure. Here, every resolution from 0.05 to 0.9
 gives the same 50 communities. This is similar in spirit to looking for

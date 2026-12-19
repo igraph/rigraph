@@ -175,16 +175,16 @@ It is not recommended for data exchange or archival.
 
 ## Related documentation in the C library
 
-[`write_graph_edgelist()`](https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_edgelist),
-[`write_graph_pajek()`](https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_pajek),
-[`write_graph_graphml()`](https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_graphml),
-[`write_graph_gml()`](https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_gml),
-[`write_graph_dot()`](https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_dot),
-[`write_graph_leda()`](https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_leda),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`write_graph_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_edgelist),
+[`write_graph_pajek()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_pajek),
+[`write_graph_graphml()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_graphml),
+[`write_graph_gml()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_gml),
+[`write_graph_dot()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_dot),
+[`write_graph_leda()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_leda),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 

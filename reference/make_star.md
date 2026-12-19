@@ -38,7 +38,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`star()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_star)
+[`star()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_star)
 
 ## See also
 
@@ -64,7 +64,7 @@ Other deterministic constructors:
 
 ``` r
 make_star(10, mode = "out")
-#> ── <igraph> Out-star ──────────────────────────────────────────────── 823b54f ──
+#> ── <igraph> Out-star ──────────────────────────────────────────────── a213b21 ──
 #> ℹ directed
 #> ℹ 10 vertices · 9 edges
 #> 
@@ -74,7 +74,7 @@ make_star(10, mode = "out")
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 2   1 → 3   1 → 4   1 → 5   1 → 6   1 → 7   1 → 8   1 → 9   1 → 10 
 make_star(5, mode = "undirected")
-#> ── <igraph> Star ──────────────────────────────────────────────────── 89031c6 ──
+#> ── <igraph> Star ──────────────────────────────────────────────────── b0d00c6 ──
 #> ℹ undirected
 #> ℹ 5 vertices · 4 edges
 #> 

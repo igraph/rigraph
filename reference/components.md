@@ -110,10 +110,10 @@ consecutive depth-first searches.
 
 ## Related documentation in the C library
 
-[`connected_components()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_connected_components),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`induced_subgraph()`](https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_induced_subgraph),
-[`is_connected()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_connected)
+[`connected_components()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_connected_components),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`induced_subgraph()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_induced_subgraph),
+[`is_connected()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_connected)
 
 ## See also
 
@@ -166,37 +166,43 @@ g <- sample_gnp(20, 1 / 20)
 clu <- components(g)
 groups(clu)
 #> $`1`
-#> [1] 1
+#> [1]  1  2  7  9 10 11 14
 #> 
 #> $`2`
-#> [1]  2  5  6  8 15
-#> 
-#> $`3`
 #> [1] 3
 #> 
+#> $`3`
+#> [1] 4
+#> 
 #> $`4`
-#> [1]  4 19
+#> [1]  5 17
 #> 
 #> $`5`
-#> [1]  7 10 11 12 13 14 18 20
+#> [1]  6 12 19
 #> 
 #> $`6`
-#> [1] 9
+#> [1] 8
 #> 
 #> $`7`
-#> [1] 16
+#> [1] 13 20
 #> 
 #> $`8`
-#> [1] 17
+#> [1] 15
+#> 
+#> $`9`
+#> [1] 16
+#> 
+#> $`10`
+#> [1] 18
 #> 
 largest_component(g)
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 986b09c ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── fbdcc17 ──
 #> ℹ undirected
-#> ℹ 8 vertices · 7 edges
+#> ℹ 7 vertices · 7 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, type <chr>, loops <lgl>, p <dbl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#> [1] 2 ─ 3  1 ─ 4  4 ─ 5  2 ─ 6  5 ─ 6  6 ─ 7  6 ─ 8 
+#> [1] 2 ─ 4  3 ─ 4  1 ─ 5  3 ─ 5  1 ─ 6  2 ─ 6  5 ─ 7 
 ```

@@ -45,7 +45,7 @@ A list of vertex sequences.
 
 ## Related documentation in the C library
 
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -70,11 +70,11 @@ Other structural queries:
 g <- make_graph("Zachary")
 adjacent_vertices(g, c(1, 34))
 #> [[1]]
-#> ── <vertex sequence> 16/34 · from 1f0edf4 ──────────────────────────────────────
+#> ── <vertex sequence> 16/34 · from e5fded6 ──────────────────────────────────────
 #>  [1]  2  3  4  5  6  7  8  9 11 12 13 14 18 20 22 32
 #> 
 #> [[2]]
-#> ── <vertex sequence> 17/34 · from 1f0edf4 ──────────────────────────────────────
+#> ── <vertex sequence> 17/34 · from e5fded6 ──────────────────────────────────────
 #>  [1]  9 10 14 15 16 19 20 21 23 24 27 28 29 30 31 32 33
 #> 
 ```

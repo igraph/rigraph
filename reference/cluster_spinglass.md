@@ -172,10 +172,10 @@ of the the given vertex. See also the examples below.
 
 ## Related documentation in the C library
 
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`get_eids()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges)
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 
@@ -232,26 +232,26 @@ g <- sample_gnp(10, 5 / 10) %du% sample_gnp(9, 5 / 9)
 g <- add_edges(g, c(1, 12))
 g <- induced_subgraph(g, subcomponent(g, 1))
 cluster_spinglass(g, spins = 2)
-#> IGRAPH clustering spinglass, groups: 2, mod: 0.47
+#> IGRAPH clustering spinglass, groups: 2, mod: 0.48
 #> + groups:
 #>   $`1`
-#>   [1] 11 12 13 14 15 16 17 18 19
+#>    [1]  1  2  3  4  5  6  7  8  9 10
 #>   
 #>   $`2`
-#>    [1]  1  2  3  4  5  6  7  8  9 10
+#>   [1] 11 12 13 14 15 16 17 18 19
 #>   
 cluster_spinglass(g, vertex = 1)
 #> $community
-#>  [1]  1  5  6  7  9 10  4  3  2  8
+#>  [1]  1  2  4  7 10  9  3  8  5  6
 #> 
 #> $cohesion
-#> [1] 8.940789
+#> [1] 11.49479
 #> 
 #> $adhesion
-#> [1] -17.88158
+#> [1] -22.98958
 #> 
 #> $inner.links
-#> [1] 20
+#> [1] 23
 #> 
 #> $outer.links
 #> [1] 1

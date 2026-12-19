@@ -184,8 +184,8 @@ This function might generate graphs with multiple edges.
 
 ## Related documentation in the C library
 
-[`barabasi_aging_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_barabasi_aging_game),
-[`recent_degree_aging_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_recent_degree_aging_game)
+[`barabasi_aging_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_barabasi_aging_game),
+[`recent_degree_aging_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_recent_degree_aging_game)
 
 ## See also
 
@@ -230,9 +230,9 @@ g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
 g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
 g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
 max(degree(g1))
-#> [1] 193
+#> [1] 142
 max(degree(g2))
-#> [1] 33
+#> [1] 20
 max(degree(g3))
 #> [1] 11
 ```

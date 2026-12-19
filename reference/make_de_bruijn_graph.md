@@ -42,7 +42,7 @@ source, e.g. Wikipedia for details.
 
 ## Related documentation in the C library
 
-[`de_bruijn()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_de_bruijn)
+[`de_bruijn()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_de_bruijn)
 
 ## See also
 
@@ -60,7 +60,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 # de Bruijn graphs can be created recursively by line graphs as well
 g <- make_de_bruijn_graph(2, 1)
 make_de_bruijn_graph(2, 2)
-#> ── <igraph> De-Bruijn graph 2-2 ───────────────────────────────────── 8bb2cc3 ──
+#> ── <igraph> De-Bruijn graph 2-2 ───────────────────────────────────── b5bddf0 ──
 #> ℹ directed
 #> ℹ 4 vertices · 8 edges
 #> 
@@ -70,7 +70,7 @@ make_de_bruijn_graph(2, 2)
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 1  1 → 2  2 → 3  2 → 4  3 → 1  3 → 2  4 → 3  4 → 4 
 make_line_graph(g)
-#> ── <igraph> Line graph ────────────────────────────────────────────── 2471cdd ──
+#> ── <igraph> Line graph ────────────────────────────────────────────── a3ae978 ──
 #> ℹ directed
 #> ℹ 4 vertices · 8 edges
 #> 

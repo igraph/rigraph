@@ -98,7 +98,7 @@ implementation is based on this.
 
 ## Related documentation in the C library
 
-[`forest_fire_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_forest_fire_game)
+[`forest_fire_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_forest_fire_game)
 
 ## References
 
@@ -159,6 +159,6 @@ dd2 <- degree_distribution(g, mode = "out")
 # Note that some in- or out-degrees are zero which will be excluded from the logarithmic plot.
 plot(seq(along.with = dd1) - 1, dd1, log = "xy")
 #> Warning: 1 x value <= 0 omitted from logarithmic plot
-#> Warning: 487 y values <= 0 omitted from logarithmic plot
+#> Warning: 418 y values <= 0 omitted from logarithmic plot
 points(seq(along.with = dd2) - 1, dd2, col = 2, pch = 2)
 ```

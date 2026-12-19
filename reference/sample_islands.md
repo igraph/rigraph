@@ -65,7 +65,7 @@ An igraph graph.
 
 ## Related documentation in the C library
 
-[`simple_interconnected_islands_game()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_simple_interconnected_islands_game)
+[`simple_interconnected_islands_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_simple_interconnected_islands_game)
 
 ## See also
 

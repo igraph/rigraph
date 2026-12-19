@@ -20,5 +20,5 @@ bipartite.mapping(graph)
 
 ## Related documentation in the C library
 
-[`is_bipartite()`](https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_is_bipartite),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`is_bipartite()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_is_bipartite),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)

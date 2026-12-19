@@ -76,9 +76,9 @@ realize.
 
 ## Related documentation in the C library
 
-[`bipartite_game_gnm()`](https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_bipartite_game_gnm),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount),
-[`bipartite_game_gnp()`](https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_bipartite_game_gnp)
+[`bipartite_game_gnm()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_bipartite_game_gnm),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`bipartite_game_gnp()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_bipartite_game_gnp)
 
 ## See also
 
@@ -116,7 +116,7 @@ Random graph models (games):
 
 ## empty graph
 sample_bipartite_gnp(10, 5, p = 0)
-#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── a0ea716 ──
+#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 768a993 ──
 #> ℹ undirected · bipartite
 #> ℹ 15 vertices · 0 edges
 #> 
@@ -126,7 +126,7 @@ sample_bipartite_gnp(10, 5, p = 0)
 
 ## full graph
 sample_bipartite_gnp(10, 5, p = 1)
-#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 5f1d323 ──
+#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 3082f65 ──
 #> ℹ undirected · bipartite
 #> ℹ 15 vertices · 50 edges
 #> 
@@ -145,20 +145,20 @@ sample_bipartite_gnp(10, 5, p = 1)
 
 ## random bipartite graph
 sample_bipartite_gnp(10, 5, p = 0.1)
-#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 8b4b857 ──
+#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── c7049fb ──
 #> ℹ undirected · bipartite
-#> ℹ 15 vertices · 4 edges
+#> ℹ 15 vertices · 6 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, p <dbl>
 #> → vertex: type <lgl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#> [1] 7 ─ 12  2 ─ 13  3 ─ 13  6 ─ 15 
+#> [1] 4 ─ 11  6 ─ 11  9 ─ 11  4 ─ 13  1 ─ 14  9 ─ 15 
 
 ## directed bipartite graph, G(n,m)
 sample_bipartite_gnm(10, 5, m = 20, directed = TRUE, mode = "all")
-#> ── <igraph> Bipartite Gnm random graph ────────────────────────────── 70109e1 ──
+#> ── <igraph> Bipartite Gnm random graph ────────────────────────────── 9bc70bc ──
 #> ℹ directed · bipartite
 #> ℹ 15 vertices · 20 edges
 #> 
@@ -167,7 +167,7 @@ sample_bipartite_gnm(10, 5, m = 20, directed = TRUE, mode = "all")
 #> → vertex: type <lgl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#>  [1] 10 → 11  2 → 12   3 → 12   4 → 12   3 → 13   6 → 13   7 → 13   8 → 13  
-#>  [9] 10 → 13  6 → 14   10 → 14  7 → 15   11 → 1   11 → 3   12 → 3   14 → 4  
-#> [17] 11 → 7   11 → 8   12 → 8   15 → 8  
+#>  [1] 2 → 11   7 → 13   3 → 14   4 → 15   7 → 15   10 → 15  11 → 2   12 → 2  
+#>  [9] 14 → 2   13 → 4   14 → 5   13 → 6   14 → 6   15 → 6   14 → 8   15 → 8  
+#> [17] 11 → 9   12 → 9   12 → 10  15 → 10 
 ```

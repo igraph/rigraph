@@ -57,8 +57,8 @@ considered not to be a tree.
 
 ## Related documentation in the C library
 
-[`is_tree()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_tree),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`is_tree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_tree),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -80,7 +80,7 @@ is_tree(g, details = TRUE)
 #> [1] TRUE
 #> 
 #> $root
-#> ── <vertex sequence> 1/7 · from e686617 ────────────────────────────────────────
+#> ── <vertex sequence> 1/7 · from ea6aaf5 ────────────────────────────────────────
 #> [1] 1
 #> 
 ```

@@ -44,7 +44,7 @@ self-connections as well if the `loops` parameter is `TRUE`.
 
 ## Related documentation in the C library
 
-[`erdos_renyi_game_gnm()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_erdos_renyi_game_gnm)
+[`erdos_renyi_game_gnm()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_erdos_renyi_game_gnm)
 
 ## References
 
@@ -91,5 +91,5 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- sample_gnm(1000, 1000)
 degree_distribution(g)
-#>  [1] 0.126 0.277 0.277 0.182 0.088 0.033 0.015 0.001 0.000 0.001
+#> [1] 0.140 0.266 0.255 0.202 0.090 0.029 0.014 0.003 0.001
 ```

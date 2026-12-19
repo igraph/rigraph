@@ -60,8 +60,8 @@ in a graph based on a sample.
 
 ## Related documentation in the C library
 
-[`motifs_randesu_estimate()`](https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_estimate),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`motifs_randesu_estimate()`](https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_estimate),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -77,9 +77,9 @@ Other graph motifs:
 ``` r
 g <- sample_pa(100)
 motifs(g, 3)
-#>  [1]  NA  NA 347  NA  88   0   0   0   0   0   0   0   0   0   0   0
+#>  [1]  NA  NA 391  NA  95   0   0   0   0   0   0   0   0   0   0   0
 count_motifs(g, 3)
-#> [1] 435
+#> [1] 486
 sample_motifs(g, 3)
-#> [1] 30
+#> [1] 50
 ```

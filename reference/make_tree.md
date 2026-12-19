@@ -36,7 +36,7 @@ An igraph graph
 
 ## Related documentation in the C library
 
-[`kary_tree()`](https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_kary_tree)
+[`kary_tree()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_kary_tree)
 
 ## See also
 
@@ -67,7 +67,7 @@ Other deterministic constructors:
 
 ``` r
 make_tree(10, 2)
-#> ── <igraph> Tree ──────────────────────────────────────────────────── 1a8090f ──
+#> ── <igraph> Tree ──────────────────────────────────────────────────── 5083e9f ──
 #> ℹ directed
 #> ℹ 10 vertices · 9 edges
 #> 
@@ -77,7 +77,7 @@ make_tree(10, 2)
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 2   1 → 3   2 → 4   2 → 5   3 → 6   3 → 7   4 → 8   4 → 9   5 → 10 
 make_tree(10, 3, mode = "undirected")
-#> ── <igraph> Tree ──────────────────────────────────────────────────── a4d2ace ──
+#> ── <igraph> Tree ──────────────────────────────────────────────────── 9f0b77a ──
 #> ℹ undirected
 #> ℹ 10 vertices · 9 edges
 #> 

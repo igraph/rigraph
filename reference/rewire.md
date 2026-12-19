@@ -37,7 +37,7 @@ g %>%
   plot(layout = layout_in_circle)
 
 print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 4eb9c5d ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── f099f5b ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -53,6 +53,6 @@ print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
 #>   [1] TRUE
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#>  [1] 6 ─ 7   5 ─ 7   3 ─ 9   5 ─ 10  1 ─ 4   4 ─ 8   2 ─ 3   1 ─ 2   8 ─ 9  
-#> [10] 6 ─ 10 
+#>  [1] 7 ─ 10  3 ─ 5   2 ─ 5   2 ─ 6   1 ─ 10  8 ─ 9   4 ─ 7   1 ─ 4   6 ─ 9  
+#> [10] 3 ─ 8  
 ```

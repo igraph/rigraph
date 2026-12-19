@@ -27,4 +27,4 @@ cutat(communities, no, steps)
 
 ## Related documentation in the C library
 
-[`le_community_to_membership()`](https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_le_community_to_membership)
+[`le_community_to_membership()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_le_community_to_membership)

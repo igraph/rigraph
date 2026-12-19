@@ -57,8 +57,8 @@ considered to be a forest.
 
 ## Related documentation in the C library
 
-[`is_forest()`](https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_forest),
-[`vcount()`](https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount)
+[`is_forest()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_forest),
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -79,7 +79,7 @@ is_forest(g, details = TRUE)
 #> [1] TRUE
 #> 
 #> $roots
-#> ── <vertex sequence> 2/8 · from 317d8b1 ────────────────────────────────────────
+#> ── <vertex sequence> 2/8 · from 7f0ec3d ────────────────────────────────────────
 #> [1] 1 4
 #> 
 ```

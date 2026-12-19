@@ -15,7 +15,7 @@ has the smallest area."><meta property="og:image" content="https://r.igraph.org/
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055.488</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,7 +92,7 @@ has the smallest area.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_convex_hull_2d" class="external-link"><code>convex_hull_2d()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Spatial.html#igraph_convex_hull_2d" class="external-link"><code>convex_hull_2d()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -118,24 +118,20 @@ the convex hull.</p>
 <span class="r-in"><span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">convex_hull</span><span class="op">(</span><span class="va">M</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $resverts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 54 50 10 59 37 23 38 30 13 84 62 68 78 17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 23 36 94 86 29  2 30 38 67 22</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $rescoords</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]         [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1,] 0.41360641 0.0004089405</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [2,] 0.17683178 0.0637957274</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [3,] 0.14906443 0.0863903970</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4,] 0.09793522 0.1299316953</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,] 0.00116260 0.2829708355</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,] 0.01487720 0.5181068776</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,] 0.02794066 0.7152773645</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,] 0.04592172 0.8429875011</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,] 0.08588107 0.9472874610</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10,] 0.17329233 0.9745946184</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [11,] 0.93064225 0.9971063628</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [12,] 0.96088367 0.9796547727</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13,] 0.96420736 0.2522159629</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [14,] 0.94734815 0.0134271339</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             [,1]        [,2]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1,] 0.24804472 0.002887303</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [2,] 0.03137677 0.193735105</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [3,] 0.01887413 0.454662493</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4,] 0.07786012 0.992471894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,] 0.71638201 0.978324961</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,] 0.83859157 0.953195624</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,] 0.95455453 0.649909083</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,] 0.99599837 0.409320338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,] 0.98000754 0.047058657</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10,] 0.96139995 0.038065922</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

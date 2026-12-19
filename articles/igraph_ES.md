@@ -100,7 +100,7 @@ aristas:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 07267aa ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 1c9c9c7 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -127,7 +127,7 @@ aristas:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 07267aa ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 1c9c9c7 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -244,7 +244,7 @@ g <- add_edges(g, edges = c(38, 37))
 
     ## Error in `add_edges()`:
     ## ! Out-of-range vertex IDs when adding edges. Invalid vertex ID
-    ## Source: graph/type_indexededgelist.c:261
+    ## Source: graph/type_indexededgelist.c:270
 
 Añadamos más vértices y aristas a nuestro grafo. En `igraph` podemos
 utilizar el paquete `magrittr`, que proporciona un mecanismo para
@@ -259,7 +259,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── 8a17f13 ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── 60f8392 ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -402,7 +402,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(g)
 ```
 
-    ## ── <igraph> Ring graph ────────────────────────────────────────────── 32c5f91 ──
+    ## ── <igraph> Ring graph ────────────────────────────────────────────── 6a6af15 ──
     ## ℹ undirected
     ## ℹ 5 vertices · 3 edges
     ## 
@@ -436,7 +436,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── d806e75 ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── 3e2d24e ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -517,7 +517,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 9c0c4ec ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 2b4ec06 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -601,7 +601,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from 9c0c4ec ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from 2b4ec06 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 Para eliminar atributos:
@@ -783,7 +783,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from 9e8e88e ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from 02e9ddb ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -792,7 +792,7 @@ seq <- seq[1, 3]    # filtrar un conjunto de vértices existente
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from 9e8e88e ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from 02e9ddb ───────────────────────────────────────
     ## [1] 2 7
 
 Al seleccionar un vértice que no existe se produce un error:
@@ -882,7 +882,7 @@ Carmina (cuyo ID de vértice es el 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from 9c0c4ec ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 2b4ec06 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -893,7 +893,7 @@ Por supuesto, también funciona con nombres de vértices:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from 9c0c4ec ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 2b4ec06 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -920,7 +920,7 @@ vértice es el 6):
 E(g) [ 3:5 %--% 5:6 ]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from 9c0c4ec ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from 2b4ec06 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 Para que el operador `%--%` funcione con nombres, puedes construir
@@ -956,7 +956,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from 9c0c4ec ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from 2b4ec06 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 
@@ -1264,11 +1264,11 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] igraph_2.99.99.9055
+    ## [1] igraph_2.99.99.9055.488
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] vctrs_0.7.4        cli_3.6.6          knitr_1.52         rlang_1.3.0       
-    ##  [5] xfun_0.63          otel_0.3.0         textshaping_1.1.0  jsonlite_2.0.0    
+    ##  [5] xfun_0.64          otel_0.3.0         textshaping_1.1.0  jsonlite_2.0.0    
     ##  [9] glue_1.8.1         htmltools_0.5.9    ragg_1.6.0         sass_0.5.0        
     ## [13] rmarkdown_2.32     grid_4.6.2         evaluate_1.0.5     jquerylib_0.1.4   
     ## [17] fastmap_1.2.0      yaml_2.3.12        lifecycle_1.0.5    compiler_4.6.2    
