@@ -6035,11 +6035,12 @@ SEXP Rx_igraph_walktrap_community(SEXP graph, SEXP pweights,
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_community_edge_betweenness(SEXP graph, SEXP pweights,
-                                         SEXP pdirected,
+                                         SEXP plengths, SEXP pdirected,
                                          SEXP peb, SEXP pmerges, SEXP pbridges,
                                          SEXP pmodularity, SEXP pmembership) {
   igraph_t g;
   igraph_vector_t weights, *ppweights=0;
+  igraph_vector_t lengths, *pplengths=0;
   igraph_vector_int_t res;
   igraph_vector_t eb, *ppeb=0;
   igraph_matrix_int_t merges, *ppmerges=0;
@@ -6053,6 +6054,10 @@ SEXP Rx_igraph_community_edge_betweenness(SEXP graph, SEXP pweights,
   if (!Rf_isNull(pweights)) {
     ppweights=&weights;
     Rz_SEXP_to_vector(pweights, ppweights);
+  }
+  if (!Rf_isNull(plengths)) {
+    pplengths=&lengths;
+    Rz_SEXP_to_vector(plengths, pplengths);
   }
   igraph_vector_int_init(&res, 0);
   if (LOGICAL(peb)[0]) {
@@ -6075,22 +6080,7 @@ SEXP Rx_igraph_community_edge_betweenness(SEXP graph, SEXP pweights,
     ppmembership=&membership;
     igraph_vector_int_init(&membership, 0);
   }
-  /* Upstream splits the weights of igraph_community_edge_betweenness() into
-   * weights, which are strengths and also weigh modularity, and lengths
-   * (krlmlr/igraph@3267d9d). cluster_edge_betweenness() has always used its
-   * weights as path lengths for the betweenness, and to weigh the modularity
-   * that picks the membership. So the edges are removed by lengths, and the
-   * merges, modularity and membership come from
-   * igraph_community_eb_get_merges() with the weights, as igraph 0.10 did.
-   * The warnings igraph 0.10 gave here are raised by cluster_edge_betweenness(). */
-  if (ppweights) {
-    IGRAPH_R_CHECK(igraph_community_edge_betweenness(&g, &res, ppeb, 0, 0, 0, 0, directed, /* weights = */ 0, /* lengths = */ ppweights));
-    if (ppmerges || ppbridges || ppmodularity || ppmembership) {
-      IGRAPH_R_CHECK(igraph_community_eb_get_merges(&g, directed, &res, ppweights, ppmerges, ppbridges, ppmodularity, ppmembership));
-    }
-  } else {
-    IGRAPH_R_CHECK(igraph_community_edge_betweenness(&g, &res, ppeb, ppmerges, ppbridges, ppmodularity, ppmembership, directed, /* weights = */ 0, /* lengths = */ 0));
-  }
+  IGRAPH_R_CHECK(igraph_community_edge_betweenness(&g, &res, ppeb, ppmerges, ppbridges, ppmodularity, ppmembership, directed, ppweights, pplengths));
 
   PROTECT(result=NEW_LIST(6));
   SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&res));
