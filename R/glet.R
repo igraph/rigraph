@@ -265,7 +265,8 @@ function() {
   g <- graph_from_adjacency_matrix(
     D1 + D2 + D3,
     mode = "undirected",
-    weighted = TRUE
+    weighted = TRUE,
+    loops = "none"
   )
   gl <- graphlets(g, iter = 1000)
 

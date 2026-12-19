@@ -589,7 +589,11 @@ from_adjacency <- function(
     adjmatrix = adjmatrix,
     mode = mode,
     weighted = weighted,
-    loops = loops,
+    # Only a given `loops`, so that `graph_from_adjacency_matrix()` warns
+    # about the new default
+    !!!if (!missing(loops) || lifecycle::is_present(diag)) {
+      list(loops = loops)
+    },
     add_colnames = add_colnames,
     add_rownames = add_rownames
   )

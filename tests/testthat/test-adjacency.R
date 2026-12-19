@@ -996,11 +996,11 @@ test_that("from_adjacency() covers tail args by name and recovers positional cal
   expect_identical(V(g_spec)$row_code, c("r1", "r2", "r3"))
 
   lifecycle::expect_deprecated(
-    spec_legacy <- from_adjacency(M, "undirected")
+    spec_legacy <- from_adjacency(M, "undirected", loops = "twice")
   )
   expect_identical_graphs(
     make_(spec_legacy),
-    make_(from_adjacency(M, mode = "undirected"))
+    make_(from_adjacency(M, mode = "undirected", loops = "twice"))
   )
 })
 
@@ -1178,6 +1178,18 @@ test_that("graph_from_adjacency_matrix() warns about the new default only when i
     matrix(c(0, 1, 1, 0), 2),
     mode = "undirected"
   ))
+
+  # from_adjacency() passes `loops` on only when it is given
+  expect_warning(
+    g <- make_(from_adjacency(A, mode = "undirected")),
+    "counts a loop of an undirected graph twice"
+  )
+  expect_equal(count_loops(g), 1)
+  expect_no_warning(make_(from_adjacency(
+    A,
+    mode = "undirected",
+    loops = "once"
+  )))
 })
 
 test_that("graph_from_adjacency_matrix(diag = ) is deprecated and keeps its meaning", {
