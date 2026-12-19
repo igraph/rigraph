@@ -1054,3 +1054,48 @@ test_that("unweighted sparse adjacency ignores explicitly stored zeros", {
   expect_equal(ecount(g), 1)
   expect_true(are_adjacent(g, 1, 2))
 })
+
+test_that("graph_from_adjacency_matrix() gives the same graph for sparse and dense input", {
+  skip_if_not_installed("Matrix")
+  # Loops, parallel edges and an asymmetric part; symmetric input as well,
+  # which `Matrix::Matrix()` stores as one triangle in a `dsCMatrix`
+  mats <- list(
+    matrix(c(2, 1, 0, 1, 0, 1, 0, 1, 0), 3),
+    matrix(c(1, 2, 0, 0, 0, 3, 1, 0, 1), 3),
+    matrix(3, 1, 1)
+  )
+  modes <- c("directed", "undirected", "max", "min", "upper", "lower", "plus")
+  canonical <- function(g) {
+    el <- as_edgelist(g)
+    if (!is_directed(g)) {
+      el <- cbind(pmin(el[, 1], el[, 2]), pmax(el[, 1], el[, 2]))
+    }
+    w <- if (is_weighted(g)) E(g)$weight else rep(1, ecount(g))
+    o <- order(el[, 1], el[, 2], w)
+    list(directed = is_directed(g), el = el[o, , drop = FALSE], w = w[o])
+  }
+  for (A in mats) {
+    for (mode in modes) {
+      if (mode == "undirected" && !isSymmetric(A)) {
+        next
+      }
+      for (weighted in list(NULL, TRUE)) {
+        for (diag in c(TRUE, FALSE)) {
+          dense <- graph_from_adjacency_matrix(
+            A,
+            mode = mode,
+            weighted = weighted,
+            diag = diag
+          )
+          sparse <- graph_from_adjacency_matrix(
+            Matrix::Matrix(A, sparse = TRUE),
+            mode = mode,
+            weighted = weighted,
+            diag = diag
+          )
+          expect_equal(canonical(sparse), canonical(dense))
+        }
+      }
+    }
+  }
+})
