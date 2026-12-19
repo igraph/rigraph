@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2009-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2009-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -15,10 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc.,  51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
-
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef IGRAPH_ITERATORS_H
@@ -31,7 +26,7 @@
 #include "igraph_types.h"
 #include "igraph_vector.h"
 
-__BEGIN_DECLS
+IGRAPH_BEGIN_C_DECLS
 
 /* -------------------------------------------------- */
 /* Vertex selectors                                   */
@@ -51,15 +46,17 @@ typedef enum {
 typedef struct igraph_vs_t {
     igraph_vs_type_t type;
     union {
-        igraph_integer_t vid;               /* single vertex  */
+        igraph_int_t vid;               /* single vertex  */
         const igraph_vector_int_t *vecptr;  /* vector of vertices  */
         struct {
-            igraph_integer_t vid;
+            igraph_int_t vid;
             igraph_neimode_t mode;
+            igraph_loops_t loops;
+            igraph_bool_t multiple;
         } adj;                              /* adjacent vertices  */
         struct {
-            igraph_integer_t start;         /* first index (inclusive) */
-            igraph_integer_t end;           /* last index (exclusive) */
+            igraph_int_t start;         /* first index (inclusive) */
+            igraph_int_t end;           /* last index (exclusive) */
         } range;                            /* range of vertices */
     } data;
 } igraph_vs_t;
@@ -67,17 +64,19 @@ typedef struct igraph_vs_t {
 IGRAPH_EXPORT igraph_error_t igraph_vs_all(igraph_vs_t *vs);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_vs_t igraph_vss_all(void);
 
-IGRAPH_EXPORT igraph_error_t igraph_vs_adj(igraph_vs_t *vs,
-                                igraph_integer_t vid, igraph_neimode_t mode);
+IGRAPH_EXPORT igraph_error_t igraph_vs_adj(
+    igraph_vs_t *vs, igraph_int_t vid, igraph_neimode_t mode,
+    igraph_loops_t loops, igraph_bool_t multiple
+);
 
-IGRAPH_EXPORT igraph_error_t igraph_vs_nonadj(igraph_vs_t *vs, igraph_integer_t vid,
+IGRAPH_EXPORT igraph_error_t igraph_vs_nonadj(igraph_vs_t *vs, igraph_int_t vid,
                                    igraph_neimode_t mode);
 
 IGRAPH_EXPORT igraph_error_t igraph_vs_none(igraph_vs_t *vs);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_vs_t igraph_vss_none(void);
 
-IGRAPH_EXPORT igraph_error_t igraph_vs_1(igraph_vs_t *vs, igraph_integer_t vid);
-IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_vs_t igraph_vss_1(igraph_integer_t vid);
+IGRAPH_EXPORT igraph_error_t igraph_vs_1(igraph_vs_t *vs, igraph_int_t vid);
+IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_vs_t igraph_vss_1(igraph_int_t vid);
 
 IGRAPH_EXPORT igraph_error_t igraph_vs_vector(igraph_vs_t *vs,
                                    const igraph_vector_int_t *v);
@@ -88,11 +87,8 @@ IGRAPH_EXPORT igraph_error_t igraph_vs_vector_small(igraph_vs_t *vs, ...);
 IGRAPH_EXPORT igraph_error_t igraph_vs_vector_copy(igraph_vs_t *vs,
                                         const igraph_vector_int_t *v);
 
-IGRAPH_EXPORT IGRAPH_DEPRECATED igraph_error_t igraph_vs_seq(igraph_vs_t *vs, igraph_integer_t from, igraph_integer_t to);
-IGRAPH_EXPORT IGRAPH_DEPRECATED igraph_vs_t igraph_vss_seq(igraph_integer_t from, igraph_integer_t to);
-
-IGRAPH_EXPORT igraph_error_t igraph_vs_range(igraph_vs_t *vs, igraph_integer_t start, igraph_integer_t end);
-IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_vs_t igraph_vss_range(igraph_integer_t start, igraph_integer_t end);
+IGRAPH_EXPORT igraph_error_t igraph_vs_range(igraph_vs_t *vs, igraph_int_t start, igraph_int_t end);
+IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_vs_t igraph_vss_range(igraph_int_t start, igraph_int_t end);
 
 IGRAPH_EXPORT void igraph_vs_destroy(igraph_vs_t *vs);
 
@@ -103,7 +99,7 @@ IGRAPH_EXPORT igraph_error_t igraph_vs_copy(igraph_vs_t* dest, const igraph_vs_t
 IGRAPH_EXPORT igraph_error_t igraph_vs_as_vector(const igraph_t *graph, igraph_vs_t vs,
                                       igraph_vector_int_t *v);
 IGRAPH_EXPORT igraph_error_t igraph_vs_size(const igraph_t *graph, const igraph_vs_t *vs,
-                                 igraph_integer_t *result);
+                                 igraph_int_t *result);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE igraph_vs_type_t igraph_vs_type(const igraph_vs_t *vs);
 
 /* -------------------------------------------------- */
@@ -118,9 +114,9 @@ typedef enum {
 
 typedef struct igraph_vit_t {
     igraph_vit_type_t type;
-    igraph_integer_t pos;
-    igraph_integer_t start; /* first index */
-    igraph_integer_t end;   /* one past last index */
+    igraph_int_t pos;
+    igraph_int_t start; /* first index */
+    igraph_int_t end;   /* one past last index */
     const igraph_vector_int_t *vec;
 } igraph_vit_t;
 
@@ -128,7 +124,7 @@ typedef struct igraph_vit_t {
  * \section IGRAPH_VIT Stepping over the vertices
  *
  * <para>After creating an iterator with \ref igraph_vit_create(), it
- * points to the first vertex in the vertex determined by the vertex
+ * points to the first vertex in the vertex set determined by the vertex
  * selector (if there is any). The \ref IGRAPH_VIT_NEXT() macro steps
  * to the next vertex, \ref IGRAPH_VIT_END() checks whether there are
  * more vertices to visit, \ref IGRAPH_VIT_SIZE() gives the total size
@@ -194,7 +190,7 @@ typedef struct igraph_vit_t {
 #define IGRAPH_VIT_SIZE(vit)  ((vit).end - (vit).start)
 /**
  * \define IGRAPH_VIT_RESET
- * \brief Reset a vertex iterator.
+ * \brief Resets a vertex iterator.
  *
  * Resets a vertex iterator. After calling this macro the iterator
  * will point to the first vertex.
@@ -205,7 +201,7 @@ typedef struct igraph_vit_t {
 #define IGRAPH_VIT_RESET(vit) ((vit).pos = (vit).start)
 /**
  * \define IGRAPH_VIT_GET
- * \brief Query the current position.
+ * \brief Queries the current position.
  *
  * Gives the vertex ID of the current vertex pointed to by the
  * iterator.
@@ -215,7 +211,7 @@ typedef struct igraph_vit_t {
  * Time complexity: O(1).
  */
 #define IGRAPH_VIT_GET(vit)  \
-    ((igraph_integer_t)(((vit).type == IGRAPH_VIT_RANGE) ? (vit).pos : \
+    ((igraph_int_t)(((vit).type == IGRAPH_VIT_RANGE) ? (vit).pos : \
                         VECTOR(*(vit).vec)[(vit).pos]))
 
 IGRAPH_EXPORT igraph_error_t igraph_vit_create(const igraph_t *graph,
@@ -240,31 +236,31 @@ typedef enum {
     IGRAPH_ES_RANGE,
     IGRAPH_ES_PAIRS,
     IGRAPH_ES_PATH,
-    IGRAPH_ES_UNUSED_WAS_MULTIPAIRS,  /* placeholder for deprecated IGRAPH_ES_MULTIPAIRS from igraph 0.10 */
     IGRAPH_ES_ALL_BETWEEN,
 } igraph_es_type_t;
 
 typedef struct igraph_es_t {
     igraph_es_type_t type;
     union {
-        igraph_integer_t vid;
-        igraph_integer_t eid;
+        igraph_int_t vid;
+        igraph_int_t eid;
         const igraph_vector_int_t *vecptr;
         struct {
-            igraph_integer_t vid;
+            igraph_int_t vid;
             igraph_neimode_t mode;
+            igraph_loops_t loops;
         } incident;
         struct {
-            igraph_integer_t start; /* first index (inclusive) */
-            igraph_integer_t end;   /* last index (exclusive) */
+            igraph_int_t start; /* first index (inclusive) */
+            igraph_int_t end;   /* last index (exclusive) */
         } range;
         struct {
             const igraph_vector_int_t *ptr;
             igraph_bool_t mode;
         } path;
         struct {
-            igraph_integer_t from;
-            igraph_integer_t to;
+            igraph_int_t from;
+            igraph_int_t to;
             igraph_bool_t directed;
         } between;
     } data;
@@ -274,24 +270,23 @@ IGRAPH_EXPORT igraph_error_t igraph_es_all(igraph_es_t *es,
                                 igraph_edgeorder_type_t order);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_es_t igraph_ess_all(igraph_edgeorder_type_t order);
 
-IGRAPH_EXPORT igraph_error_t igraph_es_incident(igraph_es_t *es,
-                                     igraph_integer_t vid, igraph_neimode_t mode);
+IGRAPH_EXPORT igraph_error_t igraph_es_incident(
+    igraph_es_t *es, igraph_int_t vid, igraph_neimode_t mode,
+    igraph_loops_t loops
+);
 
 IGRAPH_EXPORT igraph_error_t igraph_es_none(igraph_es_t *es);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_es_t igraph_ess_none(void);
 
-IGRAPH_EXPORT igraph_error_t igraph_es_1(igraph_es_t *es, igraph_integer_t eid);
-IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_es_t igraph_ess_1(igraph_integer_t eid);
+IGRAPH_EXPORT igraph_error_t igraph_es_1(igraph_es_t *es, igraph_int_t eid);
+IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_es_t igraph_ess_1(igraph_int_t eid);
 
 IGRAPH_EXPORT igraph_error_t igraph_es_vector(igraph_es_t *es,
                                    const igraph_vector_int_t *v);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE igraph_es_t igraph_ess_vector(const igraph_vector_int_t *v);
 
-IGRAPH_EXPORT igraph_error_t igraph_es_range(igraph_es_t *es, igraph_integer_t from, igraph_integer_t to);
-IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_es_t igraph_ess_range(igraph_integer_t from, igraph_integer_t to);
-
-IGRAPH_EXPORT IGRAPH_DEPRECATED igraph_error_t igraph_es_seq(igraph_es_t *es, igraph_integer_t from, igraph_integer_t to);
-IGRAPH_EXPORT IGRAPH_DEPRECATED igraph_es_t igraph_ess_seq(igraph_integer_t from, igraph_integer_t to);
+IGRAPH_EXPORT igraph_error_t igraph_es_range(igraph_es_t *es, igraph_int_t from, igraph_int_t to);
+IGRAPH_EXPORT IGRAPH_FUNCATTR_CONST igraph_es_t igraph_ess_range(igraph_int_t from, igraph_int_t to);
 
 IGRAPH_EXPORT igraph_error_t igraph_es_vector_copy(igraph_es_t *es, const igraph_vector_int_t *v);
 
@@ -304,7 +299,7 @@ IGRAPH_EXPORT igraph_error_t igraph_es_path(igraph_es_t *es, const igraph_vector
 IGRAPH_EXPORT igraph_error_t igraph_es_path_small(igraph_es_t *es, igraph_bool_t directed, int first, ...);
 
 IGRAPH_EXPORT igraph_error_t igraph_es_all_between(
-    igraph_es_t *es, igraph_integer_t from, igraph_integer_t to,
+    igraph_es_t *es, igraph_int_t from, igraph_int_t to,
     igraph_bool_t directed
 );
 
@@ -317,7 +312,7 @@ IGRAPH_EXPORT igraph_error_t igraph_es_copy(igraph_es_t* dest, const igraph_es_t
 IGRAPH_EXPORT igraph_error_t igraph_es_as_vector(const igraph_t *graph, igraph_es_t es,
                                       igraph_vector_int_t *v);
 IGRAPH_EXPORT igraph_error_t igraph_es_size(const igraph_t *graph, const igraph_es_t *es,
-                                 igraph_integer_t *result);
+                                 igraph_int_t *result);
 IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE igraph_es_type_t igraph_es_type(const igraph_es_t *es);
 
 
@@ -333,9 +328,9 @@ typedef enum {
 
 typedef struct igraph_eit_t {
     igraph_eit_type_t type;
-    igraph_integer_t pos;
-    igraph_integer_t start; /* first index */
-    igraph_integer_t end;   /* one past last index */
+    igraph_int_t pos;
+    igraph_int_t start; /* first index */
+    igraph_int_t end;   /* one past last index */
     const igraph_vector_int_t *vec;
 } igraph_eit_t;
 
@@ -347,7 +342,7 @@ typedef struct igraph_eit_t {
  * the next edge, \ref IGRAPH_EIT_END() checks whether there are more
  * edges to visit, \ref IGRAPH_EIT_SIZE() gives the number of edges in
  * the edge sequence, \ref IGRAPH_EIT_RESET() resets the iterator to
- * the first edge and \ref IGRAPH_EIT_GET() returns the id of the
+ * the first edge and \ref IGRAPH_EIT_GET() returns the ID of the
  * current edge.</para>
  */
 
@@ -387,7 +382,7 @@ typedef struct igraph_eit_t {
 #define IGRAPH_EIT_SIZE(eit)  ((eit).end - (eit).start)
 /**
  * \define IGRAPH_EIT_RESET
- * \brief Reset an edge iterator.
+ * \brief Resets an edge iterator.
  *
  * Resets an edge iterator. After calling this macro the iterator will
  * point to the first edge.
@@ -398,16 +393,16 @@ typedef struct igraph_eit_t {
 #define IGRAPH_EIT_RESET(eit) ((eit).pos = (eit).start)
 /**
  * \define IGRAPH_EIT_GET
- * \brief Query an edge iterator.
+ * \brief Queries an edge iterator.
  *
  * Gives the edge ID of the current edge pointed to by an iterator.
  * \param eit The edge iterator.
- * \return The id of the current edge.
+ * \return The ID of the current edge.
  *
  * Time complexity: O(1).
  */
 #define IGRAPH_EIT_GET(eit)  \
-    (igraph_integer_t)((((eit).type == IGRAPH_EIT_RANGE) ? (eit).pos : \
+    (igraph_int_t)((((eit).type == IGRAPH_EIT_RANGE) ? (eit).pos : \
                         VECTOR(*(eit).vec)[(eit).pos]))
 
 IGRAPH_EXPORT igraph_error_t igraph_eit_create(const igraph_t *graph,
@@ -416,6 +411,6 @@ IGRAPH_EXPORT void igraph_eit_destroy(const igraph_eit_t *eit);
 
 IGRAPH_EXPORT igraph_error_t igraph_eit_as_vector(const igraph_eit_t *eit, igraph_vector_int_t *v);
 
-__END_DECLS
+IGRAPH_END_C_DECLS
 
 #endif

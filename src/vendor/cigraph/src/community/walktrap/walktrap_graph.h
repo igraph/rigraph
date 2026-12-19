@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard st, Cambridge, MA, 02138 USA
 
@@ -77,6 +76,7 @@ public:
     Edge* edges;          // the edges of the vertex
     int degree;           // number of neighbors
     double total_weight;       // the total weight of the vertex
+    double loop_weight;        // the total weight of the input self-loops on the vertex
 
     Vertex();         // creates empty vertex
     ~Vertex();            // destructor

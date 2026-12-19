@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -58,7 +57,6 @@
 #include "igraph_interface.h"
 
 #include <algorithm>
-#include <stdexcept>
 #include <climits>
 
 using namespace std;
@@ -76,6 +74,7 @@ Vertex::Vertex() {
     degree = 0;
     edges = nullptr;
     total_weight = 0.;
+    loop_weight = 0.;
 }
 
 Vertex::~Vertex() {
@@ -146,8 +145,8 @@ igraph_error_t Graph::convert_from_igraph(const igraph_t *graph,
                                const igraph_vector_t *weights) {
     Graph &G = *this;
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
 
     // Avoid warnings with GCC when compiling with LTO.
     IGRAPH_ASSUME(no_of_nodes >= 0);
@@ -161,7 +160,7 @@ igraph_error_t Graph::convert_from_igraph(const igraph_t *graph,
 
     Edge_list EL;
 
-    for (igraph_integer_t i = 0; i < no_of_edges; i++) {
+    for (igraph_int_t i = 0; i < no_of_edges; i++) {
         igraph_real_t w = weights ? VECTOR(*weights)[i] : 1.0;
         EL.add(IGRAPH_FROM(graph, i), IGRAPH_TO(graph, i), w);
     }
@@ -178,6 +177,9 @@ igraph_error_t Graph::convert_from_igraph(const igraph_t *graph,
         G.vertices[EL.V2[i]].total_weight += EL.W[i];
         G.nb_edges++;
         G.total_weight += EL.W[i];
+        if (EL.V1[i] == EL.V2[i]) {
+            G.vertices[EL.V1[i]].loop_weight += EL.W[i];
+        }
     }
 
     for (int i = 0; i < G.nb_vertices; i++) {

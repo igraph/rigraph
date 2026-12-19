@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -31,7 +29,7 @@
  * \function igraph_callaway_traits_game
  * \brief Simulates a growing network with vertex types.
  *
- * The different types of vertices prefer to connect other types of
+ * The different types of vertices prefer to connect to other types of
  * vertices with a given probability.
  *
  * </para><para>
@@ -70,13 +68,13 @@
  * Time complexity: O(|V|*k*log(|V|)), |V| is the number of vertices,
  * k is \p edges_per_step.
  */
-igraph_error_t igraph_callaway_traits_game(igraph_t *graph, igraph_integer_t nodes,
-                                igraph_integer_t types, igraph_integer_t edges_per_step,
+igraph_error_t igraph_callaway_traits_game(igraph_t *graph, igraph_int_t nodes,
+                                igraph_int_t types, igraph_int_t edges_per_step,
                                 const igraph_vector_t *type_dist,
                                 const igraph_matrix_t *pref_matrix,
                                 igraph_bool_t directed,
                                 igraph_vector_int_t *node_type_vec) {
-    igraph_integer_t i, j;
+    igraph_int_t i, j;
     igraph_vector_int_t edges;
     igraph_vector_t cumdist;
     igraph_real_t maxcum;
@@ -163,21 +161,19 @@ igraph_error_t igraph_callaway_traits_game(igraph_t *graph, igraph_integer_t nod
         IGRAPH_VECTOR_INT_INIT_FINALLY(nodetypes, nodes);
     }
 
-    RNG_BEGIN();
-
     for (i = 0; i < nodes; i++) {
         igraph_real_t uni = RNG_UNIF(0, maxcum);
-        igraph_integer_t type;
+        igraph_int_t type;
         igraph_vector_binsearch(&cumdist, uni, &type);
         VECTOR(*nodetypes)[i] = type - 1;
     }
 
     for (i = 1; i < nodes; i++) {
         for (j = 0; j < edges_per_step; j++) {
-            igraph_integer_t node1 = RNG_INTEGER(0, i);
-            igraph_integer_t node2 = RNG_INTEGER(0, i);
-            igraph_integer_t type1 = VECTOR(*nodetypes)[node1];
-            igraph_integer_t type2 = VECTOR(*nodetypes)[node2];
+            igraph_int_t node1 = RNG_INTEGER(0, i);
+            igraph_int_t node2 = RNG_INTEGER(0, i);
+            igraph_int_t type1 = VECTOR(*nodetypes)[node1];
+            igraph_int_t type2 = VECTOR(*nodetypes)[node2];
             /*    printf("unif: %f, %f, types: %li, %li\n", uni1, uni2, type1, type2); */
             if (RNG_UNIF01() < MATRIX(*pref_matrix, type1, type2)) {
                 IGRAPH_CHECK(igraph_vector_int_push_back(&edges, node1));
@@ -185,8 +181,6 @@ igraph_error_t igraph_callaway_traits_game(igraph_t *graph, igraph_integer_t nod
             }
         }
     }
-
-    RNG_END();
 
     if (! node_type_vec) {
         igraph_vector_int_destroy(nodetypes);

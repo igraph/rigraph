@@ -32,7 +32,7 @@ function returns a possible topological sort among them.
 If the graph contains any cycles that are not self-loops, an error is raised.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_topological_sorting}{\code{topological_sorting()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_topological_sorting}{\code{topological_sorting()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

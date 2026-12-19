@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -22,20 +21,20 @@
 
 #include "igraph_constructors.h"
 
-#include "internal/hacks.h" /* strcasecmp */
+#include "internal/utils.h" /* igraph_i_strcasecmp_ascii */
 
-const igraph_integer_t igraph_i_famous_bull[] = {
+const igraph_int_t igraph_i_famous_bull[] = {
     5, 5, 0,
     0, 1, 0, 2, 1, 2, 1, 3, 2, 4
 };
 
-const igraph_integer_t igraph_i_famous_chvatal[] = {
+const igraph_int_t igraph_i_famous_chvatal[] = {
     12, 24, 0,
     5, 6, 6, 7, 7, 8, 8, 9, 5, 9, 4, 5, 4, 8, 2, 8, 2, 6, 0, 6, 0, 9, 3, 9, 3, 7,
     1, 7, 1, 5, 1, 10, 4, 10, 4, 11, 2, 11, 0, 10, 0, 11, 3, 11, 3, 10, 1, 2
 };
 
-const igraph_integer_t igraph_i_famous_coxeter[] = {
+const igraph_int_t igraph_i_famous_coxeter[] = {
     28, 42, 0,
     0, 1, 0, 2, 0, 7, 1, 4, 1, 13, 2, 3, 2, 8, 3, 6, 3, 9, 4, 5, 4, 12, 5, 6, 5,
     11, 6, 10, 7, 19, 7, 24, 8, 20, 8, 23, 9, 14, 9, 22, 10, 15, 10, 21, 11, 16,
@@ -43,24 +42,24 @@ const igraph_integer_t igraph_i_famous_coxeter[] = {
     16, 20, 17, 20, 21, 23, 21, 26, 22, 24, 22, 27, 23, 25, 24, 26, 25, 27
 };
 
-const igraph_integer_t igraph_i_famous_cubical[] = {
+const igraph_int_t igraph_i_famous_cubical[] = {
     8, 12, 0,
     0, 1, 1, 2, 2, 3, 0, 3, 4, 5, 5, 6, 6, 7, 4, 7, 0, 4, 1, 5, 2, 6, 3, 7
 };
 
-const igraph_integer_t igraph_i_famous_diamond[] = {
+const igraph_int_t igraph_i_famous_diamond[] = {
     4, 5, 0,
     0, 1, 0, 2, 1, 2, 1, 3, 2, 3
 };
 
-const igraph_integer_t igraph_i_famous_dodecahedron[] = {
+const igraph_int_t igraph_i_famous_dodecahedron[] = {
     20, 30, 0,
     0, 1, 0, 4, 0, 5, 1, 2, 1, 6, 2, 3, 2, 7, 3, 4, 3, 8, 4, 9, 5, 10, 5, 11, 6,
     10, 6, 14, 7, 13, 7, 14, 8, 12, 8, 13, 9, 11, 9, 12, 10, 15, 11, 16, 12, 17,
     13, 18, 14, 19, 15, 16, 15, 19, 16, 17, 17, 18, 18, 19
 };
 
-const igraph_integer_t igraph_i_famous_folkman[] = {
+const igraph_int_t igraph_i_famous_folkman[] = {
     20, 40, 0,
     0, 5, 0, 8, 0, 10, 0, 13, 1, 7, 1, 9, 1, 12, 1, 14, 2, 6, 2, 8, 2, 11, 2, 13,
     3, 5, 3, 7, 3, 10, 3, 12, 4, 6, 4, 9, 4, 11, 4, 14, 5, 15, 5, 19, 6, 15, 6, 16,
@@ -68,59 +67,59 @@ const igraph_integer_t igraph_i_famous_folkman[] = {
     16, 12, 17, 13, 17, 13, 18, 14, 18, 14, 19
 };
 
-const igraph_integer_t igraph_i_famous_franklin[] = {
+const igraph_int_t igraph_i_famous_franklin[] = {
     12, 18, 0,
     0, 1, 0, 2, 0, 6, 1, 3, 1, 7, 2, 4, 2, 10, 3, 5, 3, 11, 4, 5, 4, 6, 5, 7, 6, 8,
     7, 9, 8, 9, 8, 11, 9, 10, 10, 11
 };
 
-const igraph_integer_t igraph_i_famous_frucht[] = {
+const igraph_int_t igraph_i_famous_frucht[] = {
     12, 18, 0,
     0, 1, 0, 2, 0, 11, 1, 3, 1, 6, 2, 5, 2, 10, 3, 4, 3, 6, 4, 8, 4, 11, 5, 9, 5,
     10, 6, 7, 7, 8, 7, 9, 8, 9, 10, 11
 };
 
-const igraph_integer_t igraph_i_famous_grotzsch[] = {
+const igraph_int_t igraph_i_famous_grotzsch[] = {
     11, 20, 0,
     0, 1, 0, 2, 0, 7, 0, 10, 1, 3, 1, 6, 1, 9, 2, 4, 2, 6, 2, 8, 3, 4, 3, 8, 3, 10,
     4, 7, 4, 9, 5, 6, 5, 7, 5, 8, 5, 9, 5, 10
 };
 
-const igraph_integer_t igraph_i_famous_heawood[] = {
+const igraph_int_t igraph_i_famous_heawood[] = {
     14, 21, 0,
     0, 1, 0, 5, 0, 13, 1, 2, 1, 10, 2, 3, 2, 7, 3, 4, 3, 12, 4, 5, 4, 9, 5, 6, 6,
     7, 6, 11, 7, 8, 8, 9, 8, 13, 9, 10, 10, 11, 11, 12, 12, 13
 };
 
-const igraph_integer_t igraph_i_famous_herschel[] = {
+const igraph_int_t igraph_i_famous_herschel[] = {
     11, 18, 0,
     0, 2, 0, 3, 0, 4, 0, 5, 1, 2, 1, 3, 1, 6, 1, 7, 2, 10, 3, 9, 4, 8, 4, 9, 5, 8,
     5, 10, 6, 8, 6, 9, 7, 8, 7, 10
 };
 
-const igraph_integer_t igraph_i_famous_house[] = {
+const igraph_int_t igraph_i_famous_house[] = {
     5, 6, 0,
     0, 1, 0, 2, 1, 3, 2, 3, 2, 4, 3, 4
 };
 
-const igraph_integer_t igraph_i_famous_housex[] = {
+const igraph_int_t igraph_i_famous_housex[] = {
     5, 8, 0,
     0, 1, 0, 2, 0, 3, 1, 2, 1, 3, 2, 3, 2, 4, 3, 4
 };
 
-const igraph_integer_t igraph_i_famous_icosahedron[] = {
+const igraph_int_t igraph_i_famous_icosahedron[] = {
     12, 30, 0,
     0, 1, 0, 2, 0, 3, 0, 4, 0, 8, 1, 2, 1, 6, 1, 7, 1, 8, 2, 4, 2, 5, 2, 6, 3, 4,
     3, 8, 3, 9, 3, 11, 4, 5, 4, 11, 5, 6, 5, 10, 5, 11, 6, 7, 6, 10, 7, 8, 7, 9, 7,
     10, 8, 9, 9, 10, 9, 11, 10, 11
 };
 
-const igraph_integer_t igraph_i_famous_krackhardt_kite[] = {
+const igraph_int_t igraph_i_famous_krackhardt_kite[] = {
     10, 18, 0,
     0, 1, 0, 2, 0, 3, 0, 5, 1, 3, 1, 4, 1, 6, 2, 3, 2, 5, 3, 4, 3, 5, 3, 6, 4, 6, 5, 6, 5, 7, 6, 7, 7, 8, 8, 9
 };
 
-const igraph_integer_t igraph_i_famous_levi[] = {
+const igraph_int_t igraph_i_famous_levi[] = {
     30, 45, 0,
     0, 1, 0, 7, 0, 29, 1, 2, 1, 24, 2, 3, 2, 11, 3, 4, 3, 16, 4, 5, 4, 21, 5, 6, 5,
     26, 6, 7, 6, 13, 7, 8, 8, 9, 8, 17, 9, 10, 9, 22, 10, 11, 10, 27, 11, 12, 12,
@@ -129,7 +128,7 @@ const igraph_integer_t igraph_i_famous_levi[] = {
     28, 28, 29
 };
 
-const igraph_integer_t igraph_i_famous_mcgee[] = {
+const igraph_int_t igraph_i_famous_mcgee[] = {
     24, 36, 0,
     0, 1, 0, 7, 0, 23, 1, 2, 1, 18, 2, 3, 2, 14, 3, 4, 3, 10, 4, 5, 4, 21, 5, 6, 5,
     17, 6, 7, 6, 13, 7, 8, 8, 9, 8, 20, 9, 10, 9, 16, 10, 11, 11, 12, 11, 23, 12,
@@ -137,7 +136,7 @@ const igraph_integer_t igraph_i_famous_mcgee[] = {
     21, 21, 22, 22, 23
 };
 
-const igraph_integer_t igraph_i_famous_meredith[] = {
+const igraph_int_t igraph_i_famous_meredith[] = {
     70, 140, 0,
     0, 4, 0, 5, 0, 6, 1, 4, 1, 5, 1, 6, 2, 4, 2, 5, 2, 6, 3, 4, 3, 5, 3, 6, 7, 11,
     7, 12, 7, 13, 8, 11, 8, 12, 8, 13, 9, 11, 9, 12, 9, 13, 10, 11, 10, 12, 10, 13,
@@ -155,14 +154,14 @@ const igraph_integer_t igraph_i_famous_meredith[] = {
     28, 38, 42, 35, 66, 59, 63, 52, 56, 45, 49
 };
 
-const igraph_integer_t igraph_i_famous_noperfectmatching[] = {
+const igraph_int_t igraph_i_famous_noperfectmatching[] = {
     16, 27, 0,
     0, 1, 0, 2, 0, 3, 1, 2, 1, 3, 2, 3, 2, 4, 3, 4, 4, 5, 5, 6, 5, 7, 6, 12, 6, 13,
     7, 8, 7, 9, 8, 9, 8, 10, 8, 11, 9, 10, 9, 11, 10, 11, 12, 13, 12, 14, 12, 15,
     13, 14, 13, 15, 14, 15
 };
 
-const igraph_integer_t igraph_i_famous_nonline[] = {
+const igraph_int_t igraph_i_famous_nonline[] = {
     50, 72, 0,
     0, 1, 0, 2, 0, 3, 4, 6, 4, 7, 5, 6, 5, 7, 6, 7, 7, 8, 9, 11, 9, 12, 9, 13, 10,
     11, 10, 12, 10, 13, 11, 12, 11, 13, 12, 13, 14, 15, 15, 16, 15, 17, 16, 17, 16,
@@ -173,17 +172,17 @@ const igraph_integer_t igraph_i_famous_nonline[] = {
     43, 44, 45, 44, 46, 45, 46, 45, 47, 46, 47, 46, 48, 47, 48, 47, 49, 48, 49
 };
 
-const igraph_integer_t igraph_i_famous_octahedron[] = {
+const igraph_int_t igraph_i_famous_octahedron[] = {
     6, 12, 0,
     0, 1, 0, 2, 1, 2, 3, 4, 3, 5, 4, 5, 0, 3, 0, 5, 1, 3, 1, 4, 2, 4, 2, 5
 };
 
-const igraph_integer_t igraph_i_famous_petersen[] = {
+const igraph_int_t igraph_i_famous_petersen[] = {
     10, 15, 0,
     0, 1, 0, 4, 0, 5, 1, 2, 1, 6, 2, 3, 2, 7, 3, 4, 3, 8, 4, 9, 5, 7, 5, 8, 6, 8, 6, 9, 7, 9
 };
 
-const igraph_integer_t igraph_i_famous_robertson[] = {
+const igraph_int_t igraph_i_famous_robertson[] = {
     19, 38, 0,
     0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12,
     12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 0, 18, 0, 4, 4, 9, 9, 13, 13,
@@ -191,18 +190,18 @@ const igraph_integer_t igraph_i_famous_robertson[] = {
     7, 14, 3, 14, 3, 11, 11, 18
 };
 
-const igraph_integer_t igraph_i_famous_smallestcyclicgroup[] = {
+const igraph_int_t igraph_i_famous_smallestcyclicgroup[] = {
     9, 15, 0,
     0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 1, 2, 1, 3, 1, 7, 1, 8, 2, 5, 2, 6, 2, 7, 3, 8,
     4, 5, 6, 7
 };
 
-const igraph_integer_t igraph_i_famous_tetrahedron[] = {
+const igraph_int_t igraph_i_famous_tetrahedron[] = {
     4, 6, 0,
     0, 3, 1, 3, 2, 3, 0, 1, 1, 2, 0, 2
 };
 
-const igraph_integer_t igraph_i_famous_thomassen[] = {
+const igraph_int_t igraph_i_famous_thomassen[] = {
     34, 52, 0,
     0, 2, 0, 3, 1, 3, 1, 4, 2, 4, 5, 7, 5, 8, 6, 8, 6, 9, 7, 9, 10, 12, 10, 13, 11,
     13, 11, 14, 12, 14, 15, 17, 15, 18, 16, 18, 16, 19, 17, 19, 9, 19, 4, 14, 24,
@@ -211,7 +210,7 @@ const igraph_integer_t igraph_i_famous_thomassen[] = {
     23, 10, 27, 11, 28, 12, 29, 13, 30, 15, 30, 16, 31, 17, 32, 18, 33
 };
 
-const igraph_integer_t igraph_i_famous_tutte[] = {
+const igraph_int_t igraph_i_famous_tutte[] = {
     46, 69, 0,
     0, 10, 0, 11, 0, 12, 1, 2, 1, 7, 1, 19, 2, 3, 2, 41, 3, 4, 3, 27, 4, 5, 4, 33,
     5, 6, 5, 45, 6, 9, 6, 29, 7, 8, 7, 21, 8, 9, 8, 22, 9, 24, 10, 13, 10, 14, 11,
@@ -222,20 +221,20 @@ const igraph_integer_t igraph_i_famous_tutte[] = {
     40, 39, 41, 40, 41, 42, 43, 43, 45, 44, 45
 };
 
-const igraph_integer_t igraph_i_famous_uniquely3colorable[] = {
+const igraph_int_t igraph_i_famous_uniquely3colorable[] = {
     12, 22, 0,
     0, 1, 0, 3, 0, 6, 0, 8, 1, 4, 1, 7, 1, 9, 2, 3, 2, 6, 2, 7, 2, 9, 2, 11, 3, 4,
     3, 10, 4, 5, 4, 11, 5, 6, 5, 7, 5, 8, 5, 10, 8, 11, 9, 10
 };
 
-const igraph_integer_t igraph_i_famous_walther[] = {
+const igraph_int_t igraph_i_famous_walther[] = {
     25, 31, 0,
     0, 1, 1, 2, 1, 8, 2, 3, 2, 13, 3, 4, 3, 16, 4, 5, 5, 6, 5, 19, 6, 7, 6, 20, 7,
     21, 8, 9, 8, 13, 9, 10, 9, 22, 10, 11, 10, 20, 11, 12, 13, 14, 14, 15, 14, 23,
     15, 16, 15, 17, 17, 18, 18, 19, 18, 24, 20, 24, 22, 23, 23, 24
 };
 
-const igraph_integer_t igraph_i_famous_zachary[] = {
+const igraph_int_t igraph_i_famous_zachary[] = {
     34, 78, 0,
     0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0, 7, 0, 8,
     0, 10, 0, 11, 0, 12, 0, 13, 0, 17, 0, 19, 0, 21, 0, 31,
@@ -250,24 +249,24 @@ const igraph_integer_t igraph_i_famous_zachary[] = {
     32, 33
 };
 
-static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *data) {
-    igraph_integer_t no_of_nodes = data[0];
-    igraph_integer_t no_of_edges = data[1];
+static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_int_t *data) {
+    igraph_int_t no_of_nodes = data[0];
+    igraph_int_t no_of_edges = data[1];
     igraph_bool_t directed = (igraph_bool_t) data[2];
-    igraph_vector_int_t edges;
+    const igraph_vector_int_t edges = igraph_vector_int_view(data + 3, 2 * no_of_edges);
 
-    igraph_vector_int_view(&edges, data + 3, 2 * no_of_edges);
     IGRAPH_CHECK(igraph_create(graph, &edges, no_of_nodes, directed));
+
     return IGRAPH_SUCCESS;
 }
 
 /**
  * \function igraph_famous
- * \brief Create a famous graph by simply providing its name.
+ * \brief Creates a famous graph by simply providing its name.
  *
  * </para><para>
  * The name of the graph can be simply supplied as a string.
- * Note that this function creates graphs which don't take any parameters,
+ * Note that this function creates graphs which don't take any parameters;
  * there are separate functions for graphs with parameters, e.g. \ref
  * igraph_full() for creating a full graph.
  *
@@ -300,8 +299,8 @@ static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *d
  *           vertices, 20 and 40 edges. A semisymmetric graph is
  *           regular, edge transitive and not vertex transitive.
  *   \cli Franklin
- *           This is a graph whose embedding to the Klein
- *           bottle can be colored with six colors, it is a
+ *           This is a graph whose embedding on the Klein
+ *           bottle can be colored with six colors; it is a
  *           counterexample to the necessity of the Heawood
  *           conjecture on a Klein bottle. It has 12 vertices and 18
  *           edges.
@@ -328,7 +327,7 @@ static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *d
  *           unique such graph on 11 nodes, and has 18 edges.
  *   \cli House
  *           The house graph is a 5-vertex, 6-edge graph, the
- *           schematic draw of a house if drawn properly, basically a
+ *           schematic drawing of a house if drawn properly, basically a
  *           triangle on top of a square.
  *   \cli HouseX
  *           The same as the house graph with an X in the square. 5
@@ -340,13 +339,14 @@ static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *d
  *           A social network with 10 vertices and 18 edges.
  *           Krackhardt, D. Assessing the Political Landscape:
  *           Structure, Cognition, and Power in Organizations.
- *           Admin. Sci. Quart. 35, 342-369, 1990.
+ *           Admin. Sci. Quart. 35, 342–369, 1990.
+ *           https://doi.org/10.2307/2393394
  *   \cli Levi
- *           The graph is a 4-arc transitive cubic graph, it has
+ *           The graph is a 4-arc transitive cubic graph; it has
  *           30 vertices and 45 edges.
  *   \cli McGee
  *           The McGee graph is the unique 3-regular 7-cage
- *           graph, it has 24 vertices and 36 edges.
+ *           graph; it has 24 vertices and 36 edges.
  *   \cli Meredith
  *           The Meredith graph is a quartic graph on 70
  *           nodes and 140 edges that is a counterexample to the conjecture that
@@ -381,7 +381,7 @@ static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *d
  *           vertices and 6 edges.
  *   \cli Thomassen
  *           The smallest hypotraceable graph,
- *           on 34 vertices and 52 edges. A hypotracable graph does
+ *           on 34 vertices and 52 edges. A hypotraceable graph does
  *           not contain a Hamiltonian path but after removing any
  *           single vertex from it the remainder always contains a
  *           Hamiltonian path. A graph containing a Hamiltonian path
@@ -404,12 +404,13 @@ static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *d
  *           karate club at a US university in the 1970s. See
  *           W. W. Zachary, An information flow model for conflict and
  *           fission in small groups, Journal of Anthropological
- *           Research 33, 452-473 (1977).
+ *           Research 33, 452–473 (1977).
+ *           https://doi.org/10.1086/jar.33.4.3629752
  * \endclist
  *
  * \param graph Pointer to an uninitialized graph object.
  * \param name Character constant, the name of the graph to be
- *     created, it is case insensitive.
+ *     created. It is case-insensitive.
  * \return Error code, \c IGRAPH_EINVAL if there is no graph with the
  *     given name.
  *
@@ -423,72 +424,72 @@ static igraph_error_t igraph_i_famous(igraph_t *graph, const igraph_integer_t *d
 
 igraph_error_t igraph_famous(igraph_t *graph, const char *name) {
 
-    if (!strcasecmp(name, "bull")) {
+    if (!igraph_i_strcasecmp_ascii(name, "bull")) {
         return igraph_i_famous(graph, igraph_i_famous_bull);
-    } else if (!strcasecmp(name, "chvatal")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "chvatal")) {
         return igraph_i_famous(graph, igraph_i_famous_chvatal);
-    } else if (!strcasecmp(name, "coxeter")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "coxeter")) {
         return igraph_i_famous(graph, igraph_i_famous_coxeter);
-    } else if (!strcasecmp(name, "cubical")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "cubical")) {
         return igraph_i_famous(graph, igraph_i_famous_cubical);
-    } else if (!strcasecmp(name, "diamond")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "diamond")) {
         return igraph_i_famous(graph, igraph_i_famous_diamond);
-    } else if (!strcasecmp(name, "dodecahedral") ||
-               !strcasecmp(name, "dodecahedron")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "dodecahedral") ||
+               !igraph_i_strcasecmp_ascii(name, "dodecahedron")) {
         return igraph_i_famous(graph, igraph_i_famous_dodecahedron);
-    } else if (!strcasecmp(name, "folkman")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "folkman")) {
         return igraph_i_famous(graph, igraph_i_famous_folkman);
-    } else if (!strcasecmp(name, "franklin")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "franklin")) {
         return igraph_i_famous(graph, igraph_i_famous_franklin);
-    } else if (!strcasecmp(name, "frucht")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "frucht")) {
         return igraph_i_famous(graph, igraph_i_famous_frucht);
-    } else if (!strcasecmp(name, "grotzsch") ||
-               !strcasecmp(name, "groetzsch")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "grotzsch") ||
+               !igraph_i_strcasecmp_ascii(name, "groetzsch")) {
         return igraph_i_famous(graph, igraph_i_famous_grotzsch);
-    } else if (!strcasecmp(name, "heawood")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "heawood")) {
         return igraph_i_famous(graph, igraph_i_famous_heawood);
-    } else if (!strcasecmp(name, "herschel")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "herschel")) {
         return igraph_i_famous(graph, igraph_i_famous_herschel);
-    } else if (!strcasecmp(name, "house")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "house")) {
         return igraph_i_famous(graph, igraph_i_famous_house);
-    } else if (!strcasecmp(name, "housex")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "housex")) {
         return igraph_i_famous(graph, igraph_i_famous_housex);
-    } else if (!strcasecmp(name, "icosahedral") ||
-               !strcasecmp(name, "icosahedron")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "icosahedral") ||
+               !igraph_i_strcasecmp_ascii(name, "icosahedron")) {
         return igraph_i_famous(graph, igraph_i_famous_icosahedron);
-    } else if (!strcasecmp(name, "krackhardt_kite")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "krackhardt_kite")) {
         return igraph_i_famous(graph, igraph_i_famous_krackhardt_kite);
-    } else if (!strcasecmp(name, "levi")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "levi")) {
         return igraph_i_famous(graph, igraph_i_famous_levi);
-    } else if (!strcasecmp(name, "mcgee")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "mcgee")) {
         return igraph_i_famous(graph, igraph_i_famous_mcgee);
-    } else if (!strcasecmp(name, "meredith")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "meredith")) {
         return igraph_i_famous(graph, igraph_i_famous_meredith);
-    } else if (!strcasecmp(name, "noperfectmatching")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "noperfectmatching")) {
         return igraph_i_famous(graph, igraph_i_famous_noperfectmatching);
-    } else if (!strcasecmp(name, "nonline")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "nonline")) {
         return igraph_i_famous(graph, igraph_i_famous_nonline);
-    } else if (!strcasecmp(name, "octahedral") ||
-               !strcasecmp(name, "octahedron")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "octahedral") ||
+               !igraph_i_strcasecmp_ascii(name, "octahedron")) {
         return igraph_i_famous(graph, igraph_i_famous_octahedron);
-    } else if (!strcasecmp(name, "petersen")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "petersen")) {
         return igraph_i_famous(graph, igraph_i_famous_petersen);
-    } else if (!strcasecmp(name, "robertson")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "robertson")) {
         return igraph_i_famous(graph, igraph_i_famous_robertson);
-    } else if (!strcasecmp(name, "smallestcyclicgroup")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "smallestcyclicgroup")) {
         return igraph_i_famous(graph, igraph_i_famous_smallestcyclicgroup);
-    } else if (!strcasecmp(name, "tetrahedral") ||
-               !strcasecmp(name, "tetrahedron")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "tetrahedral") ||
+               !igraph_i_strcasecmp_ascii(name, "tetrahedron")) {
         return igraph_i_famous(graph, igraph_i_famous_tetrahedron);
-    } else if (!strcasecmp(name, "thomassen")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "thomassen")) {
         return igraph_i_famous(graph, igraph_i_famous_thomassen);
-    } else if (!strcasecmp(name, "tutte")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "tutte")) {
         return igraph_i_famous(graph, igraph_i_famous_tutte);
-    } else if (!strcasecmp(name, "uniquely3colorable")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "uniquely3colorable")) {
         return igraph_i_famous(graph, igraph_i_famous_uniquely3colorable);
-    } else if (!strcasecmp(name, "walther")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "walther")) {
         return igraph_i_famous(graph, igraph_i_famous_walther);
-    } else if (!strcasecmp(name, "zachary")) {
+    } else if (!igraph_i_strcasecmp_ascii(name, "zachary")) {
         return igraph_i_famous(graph, igraph_i_famous_zachary);
     }
 

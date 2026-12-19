@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2021  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -14,20 +12,21 @@
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
    GNU General Public License for more details.
 
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "igraph_centrality.h"
 
 #include "igraph_adjlist.h"
+#include "igraph_cycles.h"
 #include "igraph_interface.h"
 #include "igraph_random.h"
 #include "igraph_structural.h"
-#include "igraph_topology.h"
 
 #include "centrality/centrality_internal.h"
 
+#include <float.h>
 #include <limits.h>
 
 /* Multiplies vector 'from' by the unweighted adjacency matrix and stores the result in 'to'. */
@@ -35,14 +34,14 @@ static igraph_error_t adjmat_mul_unweighted(igraph_real_t *to, const igraph_real
                                            int n, void *extra) {
     igraph_adjlist_t *adjlist = extra;
     igraph_vector_int_t *neis;
-    igraph_integer_t i, j, nlen;
+    igraph_int_t i, j, nlen;
 
     for (i = 0; i < n; i++) {
         neis = igraph_adjlist_get(adjlist, i);
         nlen = igraph_vector_int_size(neis);
         to[i] = 0.0;
         for (j = 0; j < nlen; j++) {
-            igraph_integer_t nei = VECTOR(*neis)[j];
+            igraph_int_t nei = VECTOR(*neis)[j];
             to[i] += from[nei];
         }
     }
@@ -65,15 +64,15 @@ static igraph_error_t adjmat_mul_weighted(igraph_real_t *to, const igraph_real_t
     const igraph_inclist_t *inclist = data->inclist;
     const igraph_vector_t *weights = data->weights;
     igraph_vector_int_t *edges;
-    igraph_integer_t i, j, nlen;
+    igraph_int_t i, j, nlen;
 
     for (i = 0; i < n; i++) {
         edges = igraph_inclist_get(inclist, i);
         nlen = igraph_vector_int_size(edges);
         to[i] = 0.0;
         for (j = 0; j < nlen; j++) {
-            igraph_integer_t edge = VECTOR(*edges)[j];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, edge, i);
+            igraph_int_t edge = VECTOR(*edges)[j];
+            igraph_int_t nei = IGRAPH_OTHER(graph, edge, i);
             igraph_real_t w = VECTOR(*weights)[edge];
             to[i] += w * from[nei];
         }
@@ -82,23 +81,48 @@ static igraph_error_t adjmat_mul_weighted(igraph_real_t *to, const igraph_real_t
     return IGRAPH_SUCCESS;
 }
 
+/* Checks if any eigenvector centrality values are zero. If they are, it indicates that the
+ * graph is not (strongly) connected. Eigenvector centrality is not meaningful for such graphs.
+ * To account for numerical inaccuracies, a threshold of 'eps' is used when testing for zero.
+ * This function is intended to be used with eigenvector centrality values scaled such that
+ * the maximum is 1. 'eps' is chosen accordinly.
+ */
+static void warn_zero_entries(const igraph_vector_t *evcent) {
+    /* This is a conservative tolerance that will still catch most values
+     * which should be zero without being triggered by small yet truly
+     * nonzero values.
+     * See https://github.com/igraph/igraph/pull/2592 */
+    const igraph_real_t tol = 10 * DBL_EPSILON;
+    const igraph_int_t n = igraph_vector_size(evcent);
+
+    for (igraph_int_t i=0; i < n; i++) {
+        igraph_real_t x = VECTOR(*evcent)[i];
+        if (-tol < x && x < tol) {
+            IGRAPH_WARNING("Some eigenvector centralities are nearly zero, indicating that the graph may not be (strongly) connected. "
+                           "Eigenvector centrality is not meaningful for disconnected graphs.");
+            return;
+        }
+    }
+}
+
 static igraph_error_t igraph_i_eigenvector_centrality_undirected(const igraph_t *graph, igraph_vector_t *vector,
-                                                      igraph_real_t *value, igraph_bool_t scale,
+                                                      igraph_real_t *value,
                                                       const igraph_vector_t *weights,
                                                       igraph_arpack_options_t *options) {
 
     igraph_vector_t values;
     igraph_matrix_t vectors;
     igraph_vector_t degree;
-    igraph_integer_t i;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t i;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_bool_t negative_weights = false;
 
     if (no_of_nodes > INT_MAX) {
         IGRAPH_ERROR("Graph has too many vertices for ARPACK.", IGRAPH_EOVERFLOW);
     }
 
-    if (igraph_ecount(graph) == 0) {
+    if (no_of_edges == 0) {
         /* special case: empty graph */
         if (value) {
             *value = 0;
@@ -107,16 +131,20 @@ static igraph_error_t igraph_i_eigenvector_centrality_undirected(const igraph_t 
             IGRAPH_CHECK(igraph_vector_resize(vector, igraph_vcount(graph)));
             igraph_vector_fill(vector, 1);
         }
+        if (no_of_nodes > 1) {
+            IGRAPH_WARNING("The graph has no edges and is disconnected. "
+                           "Eigenvector centrality is not meaningful for disconnected graphs.");
+        }
         return IGRAPH_SUCCESS;
     }
 
     if (weights) {
         igraph_real_t min, max;
 
-        if (igraph_vector_size(weights) != igraph_ecount(graph)) {
+        if (igraph_vector_size(weights) != no_of_edges) {
             IGRAPH_ERRORF("Weights vector length (%" IGRAPH_PRId ") not equal to "
                     "number of edges (%" IGRAPH_PRId ").", IGRAPH_EINVAL,
-                    igraph_vector_size(weights), igraph_ecount(graph));
+                    igraph_vector_size(weights), no_of_edges);
         }
         /* Safe to call minmax, ecount == 0 case was caught earlier */
         igraph_vector_minmax(weights, &min, &max);
@@ -128,6 +156,10 @@ static igraph_error_t igraph_i_eigenvector_centrality_undirected(const igraph_t 
             if (vector) {
                 IGRAPH_CHECK(igraph_vector_resize(vector, igraph_vcount(graph)));
                 igraph_vector_fill(vector, 1);
+            }
+            if (no_of_nodes > 1) {
+                IGRAPH_WARNING("All edge weights are zero, making the graph effectively disconnected. "
+                               "Eigenvector centrality is not meaningful for disconnected graphs.");
             }
             return IGRAPH_SUCCESS;
         }
@@ -148,16 +180,24 @@ static igraph_error_t igraph_i_eigenvector_centrality_undirected(const igraph_t 
     IGRAPH_VECTOR_INIT_FINALLY(&degree, no_of_nodes);
     IGRAPH_CHECK(igraph_strength(graph, &degree, igraph_vss_all(),
                                  IGRAPH_ALL, IGRAPH_LOOPS, weights));
-    RNG_BEGIN();
+
     for (i = 0; i < no_of_nodes; i++) {
         if (VECTOR(degree)[i]) {
             /* Note: Keep random perturbation non-negative. */
             MATRIX(vectors, i, 0) = VECTOR(degree)[i] + RNG_UNIF(0, 1e-4);
+        } else if (! negative_weights) {
+            /* The eigenvector centrality of zero degree vertices is also zero. */
+            MATRIX(vectors, i, 0) = 0.0;
         } else {
-            MATRIX(vectors, i, 0) = 0.01;
+            /* When negative weights are present, a zero strength may occur even
+             * if the degree is not zero, and some edges have non-zero weight. */
+            igraph_int_t deg;
+            IGRAPH_CHECK(igraph_degree_1(graph, &deg, i, IGRAPH_ALL, IGRAPH_LOOPS));
+            MATRIX(vectors, i, 0) = deg == 0 ? 0.0 : 1.0;
         }
+
     }
-    RNG_END();
+
     igraph_vector_destroy(&degree);
     IGRAPH_FINALLY_CLEAN(1);
 
@@ -200,41 +240,28 @@ static igraph_error_t igraph_i_eigenvector_centrality_undirected(const igraph_t 
     }
 
     if (vector) {
-        igraph_real_t amax = 0;
-        igraph_integer_t which = 0;
         IGRAPH_CHECK(igraph_vector_resize(vector, no_of_nodes));
 
-        if (!negative_weights && VECTOR(values)[0] <= 0) {
-            /* Pathological case: largest eigenvalue is zero, therefore all the
-             * scores can also be zeros, this will be a valid eigenvector.
-             * This usually happens with graphs that have lots of sinks and
-             * sources only. */
-            igraph_vector_fill(vector, 0);
-            VECTOR(values)[0] = 0;
-        } else {
+        /* Note: With non-negative weights, a zero eigenvalue should only occur
+         * when there are no edges, or all edge have zero weight. This case is
+         * caught earlier. Thus we do not handle the case of zero eigenvalues here .*/
+
+        for (i = 0; i < no_of_nodes; i++) {
+            VECTOR(*vector)[i] = MATRIX(vectors, i, 0);
+        }
+
+        /* Scale result so that the largest value is 1.0. */
+        igraph_i_vector_scale_by_max_abs(vector);
+
+        /* Correction for numeric inaccuracies (eliminating -0.0) */
+        if (! negative_weights) {
             for (i = 0; i < no_of_nodes; i++) {
-                igraph_real_t tmp;
-                VECTOR(*vector)[i] = MATRIX(vectors, i, 0);
-                tmp = fabs(VECTOR(*vector)[i]);
-                if (tmp > amax) {
-                    amax = tmp;
-                    which = i;
+                if (VECTOR(*vector)[i] < 0) {
+                    VECTOR(*vector)[i] = 0;
                 }
-            }
-            if (scale && amax != 0) {
-                igraph_vector_scale(vector, 1 / VECTOR(*vector)[which]);
-            } else if (igraph_i_vector_mostly_negative(vector)) {
-                igraph_vector_scale(vector, -1.0);
             }
 
-            /* Correction for numeric inaccuracies (eliminating -0.0) */
-            if (! negative_weights) {
-                for (i = 0; i < no_of_nodes; i++) {
-                    if (VECTOR(*vector)[i] < 0) {
-                        VECTOR(*vector)[i] = 0;
-                    }
-                }
-            }
+            warn_zero_entries(vector);
         }
     }
 
@@ -254,7 +281,8 @@ static igraph_error_t igraph_i_eigenvector_centrality_undirected(const igraph_t 
 }
 
 static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *graph, igraph_vector_t *vector,
-                                                    igraph_real_t *value, igraph_bool_t scale,
+                                                    igraph_real_t *value,
+                                                    igraph_neimode_t mode,
                                                     const igraph_vector_t *weights,
                                                     igraph_arpack_options_t *options) {
 
@@ -262,11 +290,13 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
     igraph_matrix_t vectors;
     igraph_vector_t indegree;
     igraph_bool_t dag;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t i;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_bool_t negative_weights = false;
 
-    if (igraph_ecount(graph) == 0) {
+    mode = IGRAPH_REVERSE_MODE(mode);
+
+    if (no_of_edges == 0) {
         /* special case: empty graph */
         if (value) {
             *value = 0;
@@ -275,16 +305,20 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
             IGRAPH_CHECK(igraph_vector_resize(vector, igraph_vcount(graph)));
             igraph_vector_fill(vector, 1);
         }
+        if (no_of_nodes > 1) {
+            IGRAPH_WARNING("The graph has no edges and is disconnected. "
+                           "Eigenvector centrality is not meaningful for disconnected graphs.");
+        }
         return IGRAPH_SUCCESS;
     }
 
     if (weights) {
         igraph_real_t min, max;
 
-        if (igraph_vector_size(weights) != igraph_ecount(graph)) {
+        if (igraph_vector_size(weights) != no_of_edges) {
             IGRAPH_ERRORF("Weights vector length (%" IGRAPH_PRId ") not equal to "
                     "number of edges (%" IGRAPH_PRId ").", IGRAPH_EINVAL,
-                    igraph_vector_size(weights), igraph_ecount(graph));
+                    igraph_vector_size(weights), no_of_edges);
         }
 
         /* Safe to call minmax, ecount == 0 case was caught earlier */
@@ -304,6 +338,10 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
             if (vector) {
                 IGRAPH_CHECK(igraph_vector_resize(vector, igraph_vcount(graph)));
                 igraph_vector_fill(vector, 1);
+            }
+            if (no_of_nodes > 1) {
+                IGRAPH_WARNING("All edge weights are zero, making the graph effectively disconnected. "
+                               "Eigenvector centrality is not meaningful for disconnected graphs.");
             }
             return IGRAPH_SUCCESS;
         }
@@ -339,8 +377,11 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
                 *value = 0;
             }
             if (vector) {
-                IGRAPH_CHECK(igraph_strength(graph, vector, igraph_vss_all(), IGRAPH_OUT, true, weights));
-                for (i=0; i < no_of_nodes; i++) {
+                IGRAPH_CHECK(igraph_strength(
+                    graph, vector, igraph_vss_all(), IGRAPH_REVERSE_MODE(mode),
+                    IGRAPH_LOOPS, weights
+                ));
+                for (igraph_int_t i=0; i < no_of_nodes; i++) {
                     if (VECTOR(*vector)[i] == 0) {
                         VECTOR(*vector)[i] = 1;
                     } else {
@@ -372,24 +413,31 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
 
     IGRAPH_VECTOR_INIT_FINALLY(&indegree, no_of_nodes);
     IGRAPH_CHECK(igraph_strength(graph, &indegree, igraph_vss_all(),
-                                 IGRAPH_IN, IGRAPH_LOOPS, weights));
-    RNG_BEGIN();
-    for (i = 0; i < no_of_nodes; i++) {
+                                 mode, IGRAPH_LOOPS, weights));
+
+    for (igraph_int_t i = 0; i < no_of_nodes; i++) {
         if (VECTOR(indegree)[i]) {
             /* Note: Keep random perturbation non-negative. */
             MATRIX(vectors, i, 0) = VECTOR(indegree)[i] + RNG_UNIF(0, 1e-4);
+        } else if (! negative_weights) {
+            /* The eigenvector centrality of zero in-degree vertices is also zero. */
+            MATRIX(vectors, i, 0) = 0.0;
         } else {
-            MATRIX(vectors, i, 0) = 0.01;
+            /* When negative weights are present, a zero in-strength may occur even
+             * if the in-degree is not zero, and some in-edges have non-zero weight. */
+            igraph_int_t deg;
+            IGRAPH_CHECK(igraph_degree_1(graph, &deg, i, mode, IGRAPH_LOOPS));
+            MATRIX(vectors, i, 0) = deg == 0 ? 0.0 : 1.0;
         }
     }
-    RNG_END();
+
     igraph_vector_destroy(&indegree);
     IGRAPH_FINALLY_CLEAN(1);
 
     if (!weights) {
         igraph_adjlist_t adjlist;
 
-        IGRAPH_CHECK(igraph_adjlist_init(graph, &adjlist, IGRAPH_IN, IGRAPH_LOOPS_ONCE, IGRAPH_MULTIPLE));
+        IGRAPH_CHECK(igraph_adjlist_init(graph, &adjlist, mode, IGRAPH_LOOPS_ONCE, IGRAPH_MULTIPLE));
         IGRAPH_FINALLY(igraph_adjlist_destroy, &adjlist);
 
         IGRAPH_CHECK(igraph_arpack_rnsolve(adjmat_mul_unweighted,
@@ -406,7 +454,7 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
         data.inclist = &inclist;
         data.weights = weights;
 
-        IGRAPH_CHECK(igraph_inclist_init(graph, &inclist, IGRAPH_IN, IGRAPH_LOOPS_ONCE));
+        IGRAPH_CHECK(igraph_inclist_init(graph, &inclist, mode, IGRAPH_LOOPS_ONCE));
         IGRAPH_FINALLY(igraph_inclist_destroy, &inclist);
 
         IGRAPH_CHECK(igraph_arpack_rnsolve(adjmat_mul_weighted,
@@ -417,9 +465,6 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
     }
 
     if (vector) {
-        igraph_real_t amax = 0;
-        igraph_integer_t which = 0;
-
         IGRAPH_CHECK(igraph_vector_resize(vector, options->n));
 
         if (!negative_weights && MATRIX(values, 0, 0) <= 0) {
@@ -430,29 +475,23 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
             igraph_vector_fill(vector, 0);
             MATRIX(values, 0, 0) = 0;
         } else {
-            for (i = 0; i < no_of_nodes; i++) {
-                igraph_real_t tmp;
+            for (igraph_int_t i = 0; i < no_of_nodes; i++) {
                 VECTOR(*vector)[i] = MATRIX(vectors, i, 0);
-                tmp = fabs(VECTOR(*vector)[i]);
-                if (tmp > amax) {
-                    amax = tmp;
-                    which = i;
-                }
             }
-            if (scale && amax != 0) {
-                igraph_vector_scale(vector, 1 / VECTOR(*vector)[which]);
-            } else if (igraph_i_vector_mostly_negative(vector)) {
-                igraph_vector_scale(vector, -1.0);
-            }
+
+            /* Scale result so that the largest value is 1.0. */
+            igraph_i_vector_scale_by_max_abs(vector);
         }
 
         /* Correction for numeric inaccuracies (eliminating -0.0) */
         if (! negative_weights) {
-            for (i = 0; i < no_of_nodes; i++) {
+            for (igraph_int_t i = 0; i < no_of_nodes; i++) {
                 if (VECTOR(*vector)[i] < 0) {
                     VECTOR(*vector)[i] = 0;
                 }
             }
+
+            warn_zero_entries(vector);
         }
     }
 
@@ -483,64 +522,82 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
  * vertex is proportional to the sum of eigenvector centralities of its
  * neighbors. In practice, the centralities are determined by calculating the
  * eigenvector corresponding to the largest positive eigenvalue of the
- * adjacency matrix. In the undirected case, this function considers
+ * adjacency matrix. This is motivated by the fact that the principal
+ * eigenvector is guaranteed to be non-negative, assuming that edge weights
+ * are also non-negative. In fact, in connected undirected graphs, this is
+ * the \em only non-negative eigenvector.
+ *
+ * </para><para>
+ * In the undirected case, this function considers
  * the diagonal entries of the adjacency matrix to be \em twice the number of
  * self-loops on the corresponding vertex.
  *
  * </para><para>
  * In the weighted case, the eigenvector centrality of a vertex is proportional
- * to the weighted sum of centralities of its neighbours, i.e.
+ * to the weighted sum of centralities of its neighbors, i.e.
  * <code>c_j = sum_i w_ij c_i</code>, where <code>w_ij</code> is the weight
  * of the edge connecting vertex \c i to \c j. The weights of parallel edges
  * are added up.
  *
  * </para><para>
- * The centrality scores returned by igraph can be normalized
- * (using the \p scale parameter) such that the largest eigenvector centrality
- * score is 1 (with one exception, see below).
- *
- * </para><para>
- * In the directed case, the left eigenvector of the adjacency matrix is
- * calculated. In other words, the centrality of a vertex is proportional
- * to the sum of centralities of vertices pointing to it.
+ * The centrality scores returned by igraph are normalized such that the largest
+ * eigenvector centrality score is 1, unless all scores are zeros.
  *
  * </para><para>
  * Eigenvector centrality is meaningful only for (strongly) connected graphs.
  * Undirected graphs that are not connected should be decomposed into connected
  * components, and the eigenvector centrality calculated for each separately.
- * The scores between components will not be comparable.
- * This function does not verify that the graph is connected. If it is not,
- * in the undirected case the scores of all but one component will be zeros.
+ * This function does not directly verify that the graph is connected. If it is
+ * not, in the undirected case the scores of all but one component will typically
+ * be zeros. When zeros are detected, a warning is issued.
  *
  * </para><para>
  * Also note that the adjacency matrix of a directed acyclic graph or the
- * adjacency matrix of an empty graph does not possess positive eigenvalues,
+ * adjacency matrix of an empty graph does not possess positive eigenvalues;
  * therefore the eigenvector centrality is not meaningful for these graphs.
  * igraph will return an eigenvalue of zero in such cases. The returned
- * eigenvector centralities will all be equal for vertices with zero out-degree,
+ * eigenvector centralities will all be equal for vertices with zero out-degree
+ * or zero in-degree (depending on whether \p mode is \c IGRAPH_OUT or \c IGRAPH_IN)
  * and zeros for other vertices. Such pathological cases can be detected
  * by asking igraph to calculate the eigenvalue as well (using the \p value
  * parameter, see below) and checking whether the eigenvalue is very close
  * to zero.
  *
  * </para><para>
+ * Eigenvector centrality was developed for networks with non-negative edge
+ * weights. While igraph does not refuse to carry out the calculation with
+ * negative weights, it will issue a warning.
+ *
+ * </para><para>
  * When working with directed graphs, consider using hub and authority
- * scores instead, see \ref igraph_hub_and_authority_scores().
+ * scores instead; see \ref igraph_hub_and_authority_scores().
  *
  * \param graph The input graph. It may be directed.
  * \param vector Pointer to an initialized vector, it will be resized
  *     as needed. The result of the computation is stored here. It can
- *     be a null pointer, then it is ignored.
+ *     be a null pointer, in which case it is ignored.
  * \param value If not a null pointer, then the eigenvalue
- *     corresponding to the found eigenvector is stored here.
- * \param directed Boolean scalar, whether to consider edge directions
- *     in a directed graph. It is ignored for undirected graphs.
- * \param scale If not zero then the result will be scaled such that
- *     the absolute value of the maximum centrality is one.
+ *     corresponding to the calculated eigenvector is stored here.
+ * \param mode How to consider edge directions in directed graphs.
+ *     It is ignored for undirected graphs. Possible values:
+ *        \clist
+ *        \cli IGRAPH_OUT
+ *          the left eigenvector of the adjacency matrix is calculated,
+ *          i.e. the centrality of a vertex is proportional to the sum
+ *          of centralities of vertices pointing to it. This is the standard
+ *          eigenvector centrality.
+ *        \cli IGRAPH_IN
+ *          the right eigenvector of the adjacency matrix is calculated,
+ *          i.e. the centrality of a vertex is proportional to the sum
+ *          of centralities of vertices it points to.
+ *        \cli IGRAPH_ALL
+ *          edge directions are ignored, and the unweighted eigenvector
+ *          centrality is calculated.
+ *        \endclist
  * \param weights A null pointer (indicating no edge weights), or a vector
  *     giving the weights of the edges. Weights should be positive to guarantee
  *     a meaningful result. The algorithm might produce complex numbers when some
- *     weights are negative and the graph is directed. In this case only
+ *     weights are negative and the graph is directed. In this case, only
  *     the real part is reported.
  * \param options Options to ARPACK. See \ref igraph_arpack_options_t
  *    for details. Supply \c NULL here to use the defaults. Note that the
@@ -549,9 +606,9 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
  *    calculated based on the degree of the vertices.
  * \return Error code.
  *
- * Time complexity: depends on the input graph, usually it is O(|V|+|E|).
+ * Time complexity: depends on the input graph; usually it is O(|V|+|E|).
  *
- * \sa \ref igraph_pagerank and \ref igraph_personalized_pagerank for
+ * \sa \ref igraph_pagerank() and \ref igraph_personalized_pagerank() for
  *   modifications of eigenvector centrality.
  * \ref igraph_hub_and_authority_scores() for a similar pair of measures
  * intended for directed graphs.
@@ -562,7 +619,7 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
 igraph_error_t igraph_eigenvector_centrality(const igraph_t *graph,
                                   igraph_vector_t *vector,
                                   igraph_real_t *value,
-                                  igraph_bool_t directed, igraph_bool_t scale,
+                                  igraph_neimode_t mode,
                                   const igraph_vector_t *weights,
                                   igraph_arpack_options_t *options) {
 
@@ -570,11 +627,19 @@ igraph_error_t igraph_eigenvector_centrality(const igraph_t *graph,
         options = igraph_arpack_options_get_default();
     }
 
-    if (directed && igraph_is_directed(graph)) {
-        return igraph_i_eigenvector_centrality_directed(graph, vector, value,
-                scale, weights, options);
-    } else {
+    if (mode != IGRAPH_ALL && mode != IGRAPH_OUT && mode != IGRAPH_IN) {
+        IGRAPH_ERROR("Invalid mode for eigenvector centrality.", IGRAPH_EINVAL);
+    }
+
+    if (! igraph_is_directed(graph)) {
+        mode = IGRAPH_ALL;
+    }
+
+    if (mode == IGRAPH_ALL) {
         return igraph_i_eigenvector_centrality_undirected(graph, vector, value,
-                scale, weights, options);
+                                                          weights, options);
+    } else {
+        return igraph_i_eigenvector_centrality_directed(graph, vector, value,
+                                                        mode, weights, options);
     }
 }

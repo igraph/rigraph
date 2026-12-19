@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -35,7 +33,7 @@
  * vertices, also known as structural holes.
  *
  * </para><para>
- * Burt's constraint is higher if ego has less, or mutually stronger
+ * Burt's constraint is higher if ego has fewer, or mutually stronger
  * related (i.e. more redundant) contacts. Burt's measure of
  * constraint, C[i], of vertex i's ego network V[i], is defined for
  * directed and valued graphs,
@@ -55,6 +53,7 @@
  * </para><para>
  * Burt, R.S. (2004). Structural holes and good ideas. American
  * Journal of Sociology 110, 349-399.
+ * https://doi.org/10.1086/421787
  *
  * </para><para>
  * The first R version of this function was contributed by Jeroen
@@ -69,7 +68,7 @@
  *        \c NULL then each edge is supposed to have the same weight.
  * \return Error code.
  *
- * Time complexity: O(|V|+E|+n*d^2), n is the number of vertices for
+ * Time complexity: O(|V|+|E|+n*d^2), n is the number of vertices for
  * which the constraint is calculated and d is the average degree, |V|
  * is the number of vertices, |E| the number of edges in the
  * graph. If the weights argument is \c NULL then the time complexity
@@ -78,19 +77,19 @@
 igraph_error_t igraph_constraint(const igraph_t *graph, igraph_vector_t *res,
                       igraph_vs_t vids, const igraph_vector_t *weights) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_vit_t vit;
-    igraph_integer_t nodes_to_calc;
-    igraph_integer_t a, b, c, i, j, q, vsize, vsize2;
-    igraph_integer_t edge, edge2;
+    igraph_int_t nodes_to_calc;
+    igraph_int_t a, b, c, i, j, q, vsize, vsize2;
+    igraph_int_t edge, edge2;
 
     igraph_vector_t contrib;
     igraph_vector_t degree;
     igraph_vector_int_t ineis_in, ineis_out, jneis_in, jneis_out;
 
     if (weights != 0 && igraph_vector_size(weights) != no_of_edges) {
-        IGRAPH_ERROR("Invalid length of weight vector", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid length of weight vector.", IGRAPH_EINVAL);
     }
 
     IGRAPH_VECTOR_INIT_FINALLY(&contrib, no_of_nodes);
@@ -113,10 +112,8 @@ igraph_error_t igraph_constraint(const igraph_t *graph, igraph_vector_t *res,
         i = IGRAPH_VIT_GET(vit);
 
         /* get neighbors of i */
-        IGRAPH_CHECK(igraph_incident(graph, &ineis_in, i,
-                                     IGRAPH_IN));
-        IGRAPH_CHECK(igraph_incident(graph, &ineis_out, i,
-                                     IGRAPH_OUT));
+        IGRAPH_CHECK(igraph_incident(graph, &ineis_in, i, IGRAPH_IN, IGRAPH_LOOPS));
+        IGRAPH_CHECK(igraph_incident(graph, &ineis_out, i, IGRAPH_OUT, IGRAPH_LOOPS));
 
         /* NaN for isolates */
         if (igraph_vector_int_size(&ineis_in) == 0 &&
@@ -176,10 +173,8 @@ igraph_error_t igraph_constraint(const igraph_t *graph, igraph_vector_t *res,
             if (i == j) {
                 continue;
             }
-            IGRAPH_CHECK(igraph_incident(graph, &jneis_in, j,
-                                         IGRAPH_IN));
-            IGRAPH_CHECK(igraph_incident(graph, &jneis_out, j,
-                                         IGRAPH_OUT));
+            IGRAPH_CHECK(igraph_incident(graph, &jneis_in, j, IGRAPH_IN, IGRAPH_LOOPS));
+            IGRAPH_CHECK(igraph_incident(graph, &jneis_out, j, IGRAPH_OUT, IGRAPH_LOOPS));
             vsize2 = igraph_vector_int_size(&jneis_in);
             for (c = 0; c < vsize2; c++) {
                 edge2 = VECTOR(jneis_in)[c];
@@ -221,10 +216,8 @@ igraph_error_t igraph_constraint(const igraph_t *graph, igraph_vector_t *res,
                 if (i == j) {
                     continue;
                 }
-                IGRAPH_CHECK(igraph_incident(graph, &jneis_in, j,
-                                             IGRAPH_IN));
-                IGRAPH_CHECK(igraph_incident(graph, &jneis_out, j,
-                                             IGRAPH_OUT));
+                IGRAPH_CHECK(igraph_incident(graph, &jneis_in, j, IGRAPH_IN, IGRAPH_LOOPS));
+                IGRAPH_CHECK(igraph_incident(graph, &jneis_out, j, IGRAPH_OUT, IGRAPH_LOOPS));
                 vsize2 = igraph_vector_int_size(&jneis_in);
                 for (c = 0; c < vsize2; c++) {
                     edge2 = VECTOR(jneis_in)[c];

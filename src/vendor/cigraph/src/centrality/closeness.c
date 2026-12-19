@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2020  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -14,8 +12,8 @@
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
    GNU General Public License for more details.
 
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "igraph_centrality.h"
@@ -50,9 +48,9 @@
  *
  * </para><para>
  * While there is no universally adopted definition of closeness centrality
- * for disconnected graphs, there have been some attempts for generalizing
- * the concept to the disconnected case. One type of approach considers the mean distance
- * only to reachable vertices, then re-scales the obtained certrality score
+ * for disconnected graphs, there have been some attempts at generalizing
+ * the concept to the disconnected case. One type of approach considers the
+ * mean distance only to reachable vertices, then rescales the obtained centrality score
  * by a factor that depends on the number of reachable vertices
  * (i.e. the size of the component in the undirected case).
  * To facilitate computing these generalizations of closeness centrality,
@@ -90,7 +88,7 @@
  *          undirected one for the computation.
  *        \endclist
  * \param weights An optional vector containing edge weights for weighted
- *        closeness. NaN values re not allowed as weights. Supply a null
+ *        closeness. NaN values are not allowed as weights. Supply a null
  *        pointer here for traditional, unweighted closeness.
  * \param normalized If true, the inverse of the mean distance to reachable
  *        vertices is returned. If false, the inverse of the sum of distances
@@ -135,19 +133,19 @@ static igraph_error_t igraph_i_closeness_cutoff_weighted(const igraph_t *graph,
     /* See igraph_distances_dijkstra() for the implementation
        details and the dirty tricks. */
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
 
     igraph_2wheap_t Q;
     igraph_vit_t vit;
-    igraph_integer_t nodes_to_calc;
+    igraph_int_t nodes_to_calc;
 
     igraph_lazy_inclist_t inclist;
-    igraph_integer_t i, j;
+    igraph_int_t i, j;
 
     igraph_vector_t dist;
     igraph_vector_int_t which;
-    igraph_integer_t nodes_reached;
+    igraph_int_t nodes_reached;
 
     igraph_real_t mindist = 0;
 
@@ -190,18 +188,18 @@ static igraph_error_t igraph_i_closeness_cutoff_weighted(const igraph_t *graph,
 
     for (i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
 
-        igraph_integer_t source = IGRAPH_VIT_GET(vit);
+        igraph_int_t source = IGRAPH_VIT_GET(vit);
         igraph_2wheap_clear(&Q);
-        igraph_2wheap_push_with_index(&Q, source, -1.0);
+        igraph_2wheap_push_with_index(&Q, source, -1.0); /* reserved */
         VECTOR(which)[source] = i + 1;
         VECTOR(dist)[source] = 1.0;     /* actual distance is zero but we need to store distance + 1 */
         nodes_reached = 0;
 
         while (!igraph_2wheap_empty(&Q)) {
-            igraph_integer_t minnei = igraph_2wheap_max_index(&Q);
+            igraph_int_t minnei = igraph_2wheap_max_index(&Q);
             /* Now check all neighbors of minnei for a shorter path */
             igraph_vector_int_t *neis = igraph_lazy_inclist_get(&inclist, minnei);
-            igraph_integer_t nlen;
+            igraph_int_t nlen;
 
             IGRAPH_CHECK_OOM(neis, "Failed to query incident edges.");
 
@@ -216,8 +214,8 @@ static igraph_error_t igraph_i_closeness_cutoff_weighted(const igraph_t *graph,
             nodes_reached++;
 
             for (j = 0; j < nlen; j++) {
-                igraph_integer_t edge = VECTOR(*neis)[j];
-                igraph_integer_t to = IGRAPH_OTHER(graph, edge, minnei);
+                igraph_int_t edge = VECTOR(*neis)[j];
+                igraph_int_t to = IGRAPH_OTHER(graph, edge, minnei);
                 igraph_real_t altdist = mindist + VECTOR(*weights)[edge];
                 igraph_real_t curdist = VECTOR(dist)[to];
 
@@ -267,11 +265,11 @@ static igraph_error_t igraph_i_closeness_cutoff_weighted(const igraph_t *graph,
 /**
  * \ingroup structural
  * \function igraph_closeness_cutoff
- * \brief Range limited closeness centrality.
+ * \brief Range-limited closeness centrality.
  *
  * This function computes a range-limited version of closeness centrality
  * by considering only those shortest paths whose length is no greater
- * then the given cutoff value.
+ * than the given cutoff value.
  *
  * \param graph The graph object.
  * \param res The result of the computation, a vector containing the
@@ -282,7 +280,7 @@ static igraph_error_t igraph_i_closeness_cutoff_weighted(const igraph_t *graph,
  * \param all_reachable Pointer to a Boolean. If not \c NULL, it indicates if all
  *        vertices of the graph were reachable from each vertex in \p vids within
  *        the given cutoff distance.
- * \param vids The vertices for which the range limited closeness centrality
+ * \param vids The vertices for which the range-limited closeness centrality
  *             will be computed.
  * \param mode The type of shortest paths to be used for the
  *        calculation in directed graphs. Possible values:
@@ -302,8 +300,8 @@ static igraph_error_t igraph_i_closeness_cutoff_weighted(const igraph_t *graph,
  *        reachable within the cutoff is returned. If false, the inverse
  *        of the sum of distances is returned.
  * \param cutoff The maximal length of paths that will be considered.
- *        If negative, the exact closeness will be calculated (no upper
- *        limit on path lengths).
+ *        If negative or \ref IGRAPH_UNLIMITED, the exact closeness will be
+ *        calculated (no upper limit on path lengths).
  * \return Error code:
  *        \clist
  *        \cli IGRAPH_ENOMEM
@@ -330,19 +328,23 @@ igraph_error_t igraph_closeness_cutoff(const igraph_t *graph, igraph_vector_t *r
                             igraph_bool_t normalized,
                             igraph_real_t cutoff) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vector_int_t already_counted;
     igraph_vector_int_t *neis;
-    igraph_integer_t i, j;
-    igraph_integer_t nodes_reached;
+    igraph_int_t i, j;
+    igraph_int_t nodes_reached;
     igraph_adjlist_t allneis;
 
-    igraph_integer_t actdist = 0;
+    igraph_int_t actdist = 0;
 
     igraph_dqueue_int_t q;
 
-    igraph_integer_t nodes_to_calc;
+    igraph_int_t nodes_to_calc;
     igraph_vit_t vit;
+
+    if (isnan(cutoff)) {
+        IGRAPH_ERROR("The cutoff must not be NaN.", IGRAPH_EINVAL);
+    }
 
     if (weights) {
         return igraph_i_closeness_cutoff_weighted(graph, res, reachable_count, all_reachable, vids, mode, cutoff,
@@ -389,7 +391,7 @@ igraph_error_t igraph_closeness_cutoff(const igraph_t *graph, igraph_vector_t *r
         IGRAPH_ALLOW_INTERRUPTION();
 
         while (!igraph_dqueue_int_empty(&q)) {
-            igraph_integer_t act = igraph_dqueue_int_pop(&q);
+            igraph_int_t act = igraph_dqueue_int_pop(&q);
             actdist = igraph_dqueue_int_pop(&q);
 
             if (cutoff >= 0 && actdist > cutoff) {
@@ -401,9 +403,9 @@ igraph_error_t igraph_closeness_cutoff(const igraph_t *graph, igraph_vector_t *r
 
             /* check the neighbors */
             neis = igraph_adjlist_get(&allneis, act);
-            igraph_integer_t nei_count = igraph_vector_int_size(neis);
+            igraph_int_t nei_count = igraph_vector_int_size(neis);
             for (j = 0; j < nei_count; j++) {
-                igraph_integer_t neighbor = VECTOR(*neis)[j];
+                igraph_int_t neighbor = VECTOR(*neis)[j];
                 if (VECTOR(already_counted)[neighbor] == i + 1) {
                     continue;
                 }
@@ -452,17 +454,17 @@ static igraph_error_t igraph_i_harmonic_centrality_unweighted(const igraph_t *gr
                                                    igraph_bool_t normalized,
                                                    igraph_real_t cutoff) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vector_int_t already_counted;
     igraph_vector_int_t *neis;
-    igraph_integer_t i, j;
+    igraph_int_t i, j;
     igraph_adjlist_t allneis;
 
-    igraph_integer_t actdist = 0;
+    igraph_int_t actdist = 0;
 
     igraph_dqueue_int_t q;
 
-    igraph_integer_t nodes_to_calc;
+    igraph_int_t nodes_to_calc;
     igraph_vit_t vit;
 
     IGRAPH_CHECK(igraph_vit_create(graph, vids, &vit));
@@ -488,7 +490,7 @@ static igraph_error_t igraph_i_harmonic_centrality_unweighted(const igraph_t *gr
          !IGRAPH_VIT_END(vit);
          IGRAPH_VIT_NEXT(vit), i++)
     {
-        igraph_integer_t source = IGRAPH_VIT_GET(vit);
+        igraph_int_t source = IGRAPH_VIT_GET(vit);
 
         igraph_dqueue_int_clear(&q);
         IGRAPH_CHECK(igraph_dqueue_int_push(&q, source));
@@ -499,7 +501,7 @@ static igraph_error_t igraph_i_harmonic_centrality_unweighted(const igraph_t *gr
         IGRAPH_ALLOW_INTERRUPTION();
 
         while (!igraph_dqueue_int_empty(&q)) {
-            igraph_integer_t act = igraph_dqueue_int_pop(&q);
+            igraph_int_t act = igraph_dqueue_int_pop(&q);
             actdist = igraph_dqueue_int_pop(&q);
 
             if (cutoff >= 0 && actdist > cutoff) {
@@ -513,9 +515,9 @@ static igraph_error_t igraph_i_harmonic_centrality_unweighted(const igraph_t *gr
 
             /* check the neighbors */
             neis = igraph_adjlist_get(&allneis, act);
-            igraph_integer_t nei_count = igraph_vector_int_size(neis);
+            igraph_int_t nei_count = igraph_vector_int_size(neis);
             for (j = 0; j < nei_count; j++) {
-                igraph_integer_t neighbor = VECTOR(*neis)[j];
+                igraph_int_t neighbor = VECTOR(*neis)[j];
                 if (VECTOR(already_counted)[neighbor] == i + 1) {
                     continue;
                 }
@@ -554,15 +556,15 @@ static igraph_error_t igraph_i_harmonic_centrality_weighted(const igraph_t *grap
     /* See igraph_distances_dijkstra() for the implementation
        details and the dirty tricks. */
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
 
     igraph_2wheap_t Q;
     igraph_vit_t vit;
-    igraph_integer_t nodes_to_calc;
+    igraph_int_t nodes_to_calc;
 
     igraph_lazy_inclist_t inclist;
-    igraph_integer_t i, j;
+    igraph_int_t i, j;
 
     igraph_vector_t dist;
     igraph_vector_int_t which;
@@ -600,17 +602,17 @@ static igraph_error_t igraph_i_harmonic_centrality_weighted(const igraph_t *grap
 
     for (i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
 
-        igraph_integer_t source = IGRAPH_VIT_GET(vit);
+        igraph_int_t source = IGRAPH_VIT_GET(vit);
         igraph_2wheap_clear(&Q);
-        igraph_2wheap_push_with_index(&Q, source, -1.0);
+        igraph_2wheap_push_with_index(&Q, source, -1.0); /* reserved */
         VECTOR(which)[source] = i + 1;
         VECTOR(dist)[source] = 1.0;     /* actual distance is zero but we need to store distance + 1 */
 
         while (!igraph_2wheap_empty(&Q)) {
-            igraph_integer_t minnei = igraph_2wheap_max_index(&Q);
+            igraph_int_t minnei = igraph_2wheap_max_index(&Q);
             /* Now check all neighbors of minnei for a shorter path */
             igraph_vector_int_t *neis = igraph_lazy_inclist_get(&inclist, minnei);
-            igraph_integer_t nlen;
+            igraph_int_t nlen;
 
             IGRAPH_CHECK_OOM(neis, "Failed to query incident edges.");
 
@@ -627,8 +629,8 @@ static igraph_error_t igraph_i_harmonic_centrality_weighted(const igraph_t *grap
             }
 
             for (j = 0; j < nlen; j++) {
-                igraph_integer_t edge = VECTOR(*neis)[j];
-                igraph_integer_t to = IGRAPH_OTHER(graph, edge, minnei);
+                igraph_int_t edge = VECTOR(*neis)[j];
+                igraph_int_t to = IGRAPH_OTHER(graph, edge, minnei);
                 igraph_real_t altdist = mindist + VECTOR(*weights)[edge];
                 igraph_real_t curdist = VECTOR(dist)[to];
 
@@ -666,16 +668,16 @@ static igraph_error_t igraph_i_harmonic_centrality_weighted(const igraph_t *grap
 /**
  * \ingroup structural
  * \function igraph_harmonic_centrality_cutoff
- * \brief Range limited harmonic centrality.
+ * \brief Range-limited harmonic centrality.
  *
- * This function computes the range limited version of harmonic centrality:
+ * This function computes the range-limited version of harmonic centrality:
  * only those shortest paths are considered whose length is not above the given cutoff.
  * The inverse distance to vertices not reachable within the cutoff is considered
  * to be zero.
  *
  * \param graph The graph object.
  * \param res The result of the computation, a vector containing the
- *        range limited harmonic centrality scores for the given vertices.
+ *        range-limited harmonic centrality scores for the given vertices.
  * \param vids The vertices for which the harmonic centrality will be computed.
  * \param mode The type of shortest paths to be used for the
  *        calculation in directed graphs. Possible values:
@@ -692,7 +694,7 @@ static igraph_error_t igraph_i_harmonic_centrality_weighted(const igraph_t *grap
  *        weighted harmonic centrality. No edge weight may be NaN.
  *        If \c NULL, all weights are considered to be one.
  * \param normalized Boolean, whether to normalize the result. If true,
- *        the result is the mean inverse path length to other vertices.
+ *        the result is the mean inverse path length to other vertices,
  *        i.e. it is normalized by the number of vertices minus one.
  *        If false, the result is the sum of inverse path lengths to other
  *        vertices.
@@ -726,6 +728,10 @@ igraph_error_t igraph_harmonic_centrality_cutoff(const igraph_t *graph, igraph_v
                                       const igraph_vector_t *weights,
                                       igraph_bool_t normalized,
                                       igraph_real_t cutoff) {
+    if (isnan(cutoff)) {
+        IGRAPH_ERROR("The cutoff must not be NaN.", IGRAPH_EINVAL);
+    }
+
     if (weights) {
         return igraph_i_harmonic_centrality_weighted(graph, res, vids, mode, weights, normalized, cutoff);
     } else {
@@ -747,7 +753,7 @@ igraph_error_t igraph_harmonic_centrality_cutoff(const igraph_t *graph, igraph_v
  * References:
  *
  * </para><para>
- * M. Marchiori and V. Latora, Harmony in the small-world, Physica A 285, pp. 539-546 (2000).
+ * M. Marchiori and V. Latora, Harmony in the small-world, Physica A 285, pp. 539–546 (2000).
  * https://doi.org/10.1016/S0378-4371%2800%2900311-3
  *
  * </para><para>
@@ -791,7 +797,7 @@ igraph_error_t igraph_harmonic_centrality_cutoff(const igraph_t *graph, igraph_v
  *           invalid mode argument.
  *        \endclist
  *
- * Time complexity: O(n|E|) for the unweighted case and O(n*|E|log|V|+|V|)
+ * Time complexity: O(n|E|) for the unweighted case and O(n|E|log|V|+|V|)
  * for the weighted case, where n is the number
  * of vertices for which the calculation is done, |V| is the number of vertices
  * and |E| is the number of edges in the graph.

@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -29,6 +29,53 @@
 #define KK_EPS 1e-13
 #define KK3D_EPS 1e-8
 
+/* Computes the matrix of graph distances used by the Kamada-Kawai layouts,
+ * and returns the largest finite distance in 'max_dij'. Infinite distances
+ * are replaced by the largest finite one, effectively making the graph
+ * connected.
+ *
+ * The result is made exactly symmetric by copying the lower triangle to the
+ * upper one: with weights, the distances computed from the two endpoints of
+ * a path may differ in the last bits. Symmetry ensures that a vertex pair
+ * acts the same way on both vertices, and lets the main loops read column
+ * 'm' instead of row 'm', which is contiguous in memory.
+ *
+ * 'weights' may be NULL. */
+static igraph_error_t igraph_i_layout_kamada_kawai_distances(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_matrix_t *dij, igraph_real_t *max_dij) {
+
+    const igraph_int_t vcount = igraph_vcount(graph);
+    igraph_real_t max = 0.0;
+
+    IGRAPH_CHECK(igraph_distances_dijkstra(graph, dij, igraph_vss_all(),
+                 igraph_vss_all(), weights, IGRAPH_ALL));
+
+    for (igraph_int_t j = 0; j < vcount; j++) {
+        for (igraph_int_t i = j + 1; i < vcount; i++) {
+            const igraph_real_t d = MATRIX(*dij, i, j);
+            if (isfinite(d) && d > max) {
+                max = d;
+            }
+        }
+    }
+
+    for (igraph_int_t j = 0; j < vcount; j++) {
+        for (igraph_int_t i = j + 1; i < vcount; i++) {
+            igraph_real_t d = MATRIX(*dij, i, j);
+            if (d > max) {
+                d = max;
+            }
+            MATRIX(*dij, i, j) = d;
+            MATRIX(*dij, j, i) = d;
+        }
+    }
+
+    *max_dij = max;
+
+    return IGRAPH_SUCCESS;
+}
+
 /**
  * \ingroup layout
  * \function igraph_layout_kamada_kawai
@@ -40,7 +87,7 @@
  * between the corresponding pair of vertices. Thus, in a weighted graph, increasing
  * the weight between two vertices pushes them apart. The Young modulus of springs
  * is inversely proportional to the graph distance, ensuring that springs between
- * far-apart veritces will have a smaller effect on the layout.
+ * far-apart vertices will have a smaller effect on the layout.
  *
  * </para><para>
  * Disconnected graphs are handled by assuming that the graph distance between
@@ -68,7 +115,7 @@
  *        contain the result (x-positions in column zero and
  *        y-positions in column one) and will be resized if needed.
  * \param use_seed Boolean, whether to use the values supplied in the
- *        \p res argument as the initial configuration. If zero and there
+ *        \p res argument as the initial configuration. If \c false and there
  *        are any limits on the X or Y coordinates, then a random initial
  *        configuration is used. Otherwise the vertices are placed on a
  *        circle of radius 1 as the initial configuration.
@@ -103,19 +150,19 @@
  */
 
 igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t *res,
-                               igraph_bool_t use_seed, igraph_integer_t maxiter,
+                               igraph_bool_t use_seed, igraph_int_t maxiter,
                                igraph_real_t epsilon, igraph_real_t kkconst,
                                const igraph_vector_t *weights,
                                const igraph_vector_t *minx, const igraph_vector_t *maxx,
                                const igraph_vector_t *miny, const igraph_vector_t *maxy) {
 
-    igraph_integer_t vcount = igraph_vcount(graph);
-    igraph_integer_t ecount = igraph_ecount(graph);
+    igraph_int_t vcount = igraph_vcount(graph);
+    igraph_int_t ecount = igraph_ecount(graph);
     igraph_real_t L, L0 = sqrt(vcount);
-    igraph_matrix_t dij, lij, kij;
+    igraph_matrix_t dij;
     igraph_real_t max_dij;
     igraph_vector_t D1, D2;
-    igraph_integer_t m;
+    igraph_int_t m;
 
     if (maxiter < 0) {
         IGRAPH_ERROR("Number of iterations must be non-negative in "
@@ -159,9 +206,9 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
 
     if (!use_seed) {
         if (minx || maxx || miny || maxy) {
-            igraph_i_layout_random_bounded(graph, res, minx, maxx, miny, maxy);
+            IGRAPH_CHECK(igraph_i_layout_random_bounded(graph, res, minx, maxx, miny, maxy));
         } else {
-            igraph_layout_circle(graph, res, /* order= */ igraph_vss_all());
+            IGRAPH_CHECK(igraph_layout_circle(graph, res, /* order= */ igraph_vss_all()));
             /* The original paper recommends using a radius of 0.5*L0 here.
              * The coefficient of 0.36 was chosen empirically so that this initial
              * layout would be as close as possible to the equilibrium layout
@@ -175,76 +222,46 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
     }
 
     IGRAPH_MATRIX_INIT_FINALLY(&dij, vcount, vcount);
-    IGRAPH_MATRIX_INIT_FINALLY(&kij, vcount, vcount);
-    IGRAPH_MATRIX_INIT_FINALLY(&lij, vcount, vcount);
-
-    IGRAPH_CHECK(igraph_distances_dijkstra(graph, &dij, igraph_vss_all(),
-                 igraph_vss_all(), weights, IGRAPH_ALL));
-
-    /* Find largest finite distance */
-    max_dij = 0.0;
-    for (igraph_integer_t j = 0; j < vcount; j++) {
-        for (igraph_integer_t i = j + 1; i < vcount; i++) {
-            if (!isfinite(MATRIX(dij, i, j))) {
-                continue;
-            }
-            if (MATRIX(dij, i, j) > max_dij) {
-                max_dij = MATRIX(dij, i, j);
-            }
-        }
-    }
-
-    /* Replace infinite distances by the largest finite distance,
-     * effectively making the graph connected. */
-    for (igraph_integer_t j = 0; j < vcount; j++) {
-        for (igraph_integer_t i = 0; i < vcount; i++) {
-            if (MATRIX(dij, i, j) > max_dij) {
-                MATRIX(dij, i, j) = max_dij;
-            }
-        }
-    }
-
+    IGRAPH_CHECK(igraph_i_layout_kamada_kawai_distances(graph, weights, &dij, &max_dij));
     L = L0 / max_dij;
-    for (igraph_integer_t j = 0; j < vcount; j++) {
-        for (igraph_integer_t i = 0; i < vcount; i++) {
-            if (i == j) {
-                continue;
-            }
-            igraph_real_t tmp = MATRIX(dij, i, j) * MATRIX(dij, i, j);
-            MATRIX(kij, i, j) = kkconst / tmp;
-            MATRIX(lij, i, j) = L * MATRIX(dij, i, j);
-        }
-    }
+
+    /* The spring constants and lengths, kkconst / d_mi^2 and L * d_mi, are
+     * computed on the fly from d_mi instead of being stored in matrices.
+     * This needs less memory and memory bandwidth. */
 
     /* Initialize delta */
     IGRAPH_VECTOR_INIT_FINALLY(&D1, vcount);
     IGRAPH_VECTOR_INIT_FINALLY(&D2, vcount);
-    for (igraph_integer_t i = 0; i < vcount; i++) {
+    for (igraph_int_t i = 0; i < vcount; i++) {
         for (m = 0; m < vcount; m++) {
             igraph_real_t dx, dy, mi_dist;
             if (i == m) {
                 continue;
             }
+            /* m is the inner loop variable, so read column i */
+            const igraph_real_t d_mi = MATRIX(dij, m, i);
+            const igraph_real_t k_mi = kkconst / (d_mi * d_mi);
+            const igraph_real_t l_mi = L * d_mi;
             dx = MATRIX(*res, m, 0) - MATRIX(*res, i, 0);
             dy = MATRIX(*res, m, 1) - MATRIX(*res, i, 1);
             mi_dist = sqrt(dx*dx + dy*dy);
-            VECTOR(D1)[m] += MATRIX(kij, m, i) * (dx - MATRIX(lij, m, i) * dx / mi_dist);
-            VECTOR(D2)[m] += MATRIX(kij, m, i) * (dy - MATRIX(lij, m, i) * dy / mi_dist);
+            VECTOR(D1)[m] += k_mi * (dx - l_mi * dx / mi_dist);
+            VECTOR(D2)[m] += k_mi * (dy - l_mi * dy / mi_dist);
         }
     }
 
-    for (igraph_integer_t j = 0; j < maxiter; j++) {
-        igraph_real_t myD1, myD2, A, B, C;
+    for (igraph_int_t j = 0; j < maxiter; j++) {
+        igraph_real_t myD1, myD2, A, B, C, k_sum;
         igraph_real_t max_delta, delta_x, delta_y;
         igraph_real_t old_x, old_y, new_x, new_y;
 
         IGRAPH_ALLOW_INTERRUPTION();
 
-        myD1 = 0.0, myD2 = 0.0, A = 0.0, B = 0.0, C = 0.0;
+        myD1 = 0.0, myD2 = 0.0, A = 0.0, B = 0.0, C = 0.0, k_sum = 0.0;
 
         /* Select maximal delta */
         m = 0; max_delta = -1;
-        for (igraph_integer_t i = 0; i < vcount; i++) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
             igraph_real_t delta = (VECTOR(D1)[i] * VECTOR(D1)[i] +
                                    VECTOR(D2)[i] * VECTOR(D2)[i]);
             if (delta > max_delta) {
@@ -258,18 +275,22 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
         old_y = MATRIX(*res, m, 1);
 
         /* Calculate D1 and D2, A, B, C */
-        for (igraph_integer_t i = 0; i < vcount; i++) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
             igraph_real_t dx, dy, dist, den;
             if (i == m) {
                 continue;
             }
+            const igraph_real_t d_mi = MATRIX(dij, i, m);
+            const igraph_real_t k_mi = kkconst / (d_mi * d_mi);
+            const igraph_real_t l_mi = L * d_mi;
             dx = old_x - MATRIX(*res, i, 0);
             dy = old_y - MATRIX(*res, i, 1);
             dist = sqrt(dx*dx + dy*dy);
             den = dist * (dx * dx + dy * dy);
-            A += MATRIX(kij, m, i) * (1 - MATRIX(lij, m, i) * dy * dy / den);
-            B += MATRIX(kij, m, i) * MATRIX(lij, m, i) * dx * dy / den;
-            C += MATRIX(kij, m, i) * (1 - MATRIX(lij, m, i) * dx * dx / den);
+            A += k_mi * (1 - l_mi * dy * dy / den);
+            B += k_mi * l_mi * dx * dy / den;
+            C += k_mi * (1 - l_mi * dx * dx / den);
+            k_sum += k_mi;
         }
         myD1 = VECTOR(D1)[m];
         myD2 = VECTOR(D2)[m];
@@ -277,21 +298,41 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
         /* We need to solve the following linear equations, corresponding to
          * eqs. (11) and (12) in the paper.
          *
-         * A * delta_x + B * delta_y == myD1
-         * B * delta_x + C * delta_y == myD2
+         * A * delta_x + B * delta_y == -myD1
+         * B * delta_x + C * delta_y == -myD2
          *
          * We special-case the equilibrium case, i.e. when the energy gradient
          * is zero and no displacement is necessary. This is important for the
          * case of path graphs, where the determinant of the LHS will be
          * zero in equilibrium, causing numerical problems.
+         *
+         * This Newton-Raphson step moves towards a minimum of the energy
+         * only when the LHS matrix (the Hessian of the energy with respect to
+         * the position of vertex m) is positive definite. Otherwise it moves
+         * towards a saddle point or a maximum, possibly very far away. Such
+         * steps can make the iteration cycle forever with the same vertex,
+         * leaving the rest of the layout unconverged. In this case we use the
+         * step of localized stress majorization instead, which never
+         * increases the energy:
+         *
+         * delta == -gradient / sum_i k_mi
+         *
+         * See Gansner, Koren and North: Graph Drawing by Stress Majorization,
+         * Graph Drawing 2004, LNCS 3383, 239--250,
+         * https://doi.org/10.1007/978-3-540-31843-9_25
          */
         if (myD1*myD1 + myD2*myD2 < KK_EPS*KK_EPS) {
             delta_x = 0;
             delta_y = 0;
         } else {
-            igraph_real_t det = C * A - B * B;
-            delta_y = (B * myD1 - A * myD2) / det;
-            delta_x = (B * myD2 - C * myD1) / det;
+            const igraph_real_t det = C * A - B * B;
+            if (A > 0 && det > 0) {
+                delta_y = (B * myD1 - A * myD2) / det;
+                delta_x = (B * myD2 - C * myD1) / det;
+            } else {
+                delta_x = -myD1 / k_sum;
+                delta_y = -myD2 / k_sum;
+            }
         }
 
         new_x = old_x + delta_x;
@@ -313,11 +354,14 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
 
         /* Update delta, only with/for the affected node */
         VECTOR(D1)[m] = VECTOR(D2)[m] = 0.0;
-        for (igraph_integer_t i = 0; i < vcount; i++) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
             igraph_real_t old_dx, old_dy, new_dx, new_dy, new_mi_dist, old_mi_dist;
             if (i == m) {
                 continue;
             }
+            const igraph_real_t d_mi = MATRIX(dij, i, m);
+            const igraph_real_t k_mi = kkconst / (d_mi * d_mi);
+            const igraph_real_t l_mi = L * d_mi;
             old_dx = old_x - MATRIX(*res, i, 0);
             old_dy = old_y - MATRIX(*res, i, 1);
             old_mi_dist = sqrt(old_dx*old_dx + old_dy*old_dy);
@@ -325,19 +369,19 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
             new_dy = new_y - MATRIX(*res, i, 1);
             new_mi_dist = sqrt(new_dx*new_dx + new_dy*new_dy);
 
-            VECTOR(D1)[i] -= MATRIX(kij, m, i) *
-                             (-old_dx + MATRIX(lij, m, i) * old_dx / old_mi_dist);
-            VECTOR(D2)[i] -= MATRIX(kij, m, i) *
-                             (-old_dy + MATRIX(lij, m, i) * old_dy / old_mi_dist);
-            VECTOR(D1)[i] += MATRIX(kij, m, i) *
-                             (-new_dx + MATRIX(lij, m, i) * new_dx / new_mi_dist);
-            VECTOR(D2)[i] += MATRIX(kij, m, i) *
-                             (-new_dy + MATRIX(lij, m, i) * new_dy / new_mi_dist);
+            VECTOR(D1)[i] -= k_mi *
+                             (-old_dx + l_mi * old_dx / old_mi_dist);
+            VECTOR(D2)[i] -= k_mi *
+                             (-old_dy + l_mi * old_dy / old_mi_dist);
+            VECTOR(D1)[i] += k_mi *
+                             (-new_dx + l_mi * new_dx / new_mi_dist);
+            VECTOR(D2)[i] += k_mi *
+                             (-new_dy + l_mi * new_dy / new_mi_dist);
 
-            VECTOR(D1)[m] += MATRIX(kij, m, i) *
-                             (new_dx - MATRIX(lij, m, i) * new_dx / new_mi_dist);
-            VECTOR(D2)[m] += MATRIX(kij, m, i) *
-                             (new_dy - MATRIX(lij, m, i) * new_dy / new_mi_dist);
+            VECTOR(D1)[m] += k_mi *
+                             (new_dx - l_mi * new_dx / new_mi_dist);
+            VECTOR(D2)[m] += k_mi *
+                             (new_dy - l_mi * new_dy / new_mi_dist);
         }
 
         /* Update coordinates*/
@@ -347,10 +391,8 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
 
     igraph_vector_destroy(&D2);
     igraph_vector_destroy(&D1);
-    igraph_matrix_destroy(&lij);
-    igraph_matrix_destroy(&kij);
     igraph_matrix_destroy(&dij);
-    IGRAPH_FINALLY_CLEAN(5);
+    IGRAPH_FINALLY_CLEAN(3);
 
     return IGRAPH_SUCCESS;
 }
@@ -372,8 +414,8 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
  *        contain the result (x-, y- and z-positions in columns one
  *        through three) and will be resized if needed.
  * \param use_seed Boolean, whether to use the values supplied in the
- *        \p res argument as the initial configuration. If zero and there
- *        are any limits on the z, y or z coordinates, then a random initial
+ *        \p res argument as the initial configuration. If \c false and there
+ *        are any limits on the x, y or z coordinates, then a random initial
  *        configuration is used. Otherwise the vertices are placed uniformly
  *        on a sphere of radius 1 as the initial configuration.
  * \param maxiter The maximum number of iterations to perform. A reasonable
@@ -412,20 +454,20 @@ igraph_error_t igraph_layout_kamada_kawai(const igraph_t *graph, igraph_matrix_t
  */
 
 igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matrix_t *res,
-                                  igraph_bool_t use_seed, igraph_integer_t maxiter,
+                                  igraph_bool_t use_seed, igraph_int_t maxiter,
                                   igraph_real_t epsilon, igraph_real_t kkconst,
                                   const igraph_vector_t *weights,
                                   const igraph_vector_t *minx, const igraph_vector_t *maxx,
                                   const igraph_vector_t *miny, const igraph_vector_t *maxy,
                                   const igraph_vector_t *minz, const igraph_vector_t *maxz) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
     igraph_real_t L, L0 = sqrt(vcount);
-    igraph_matrix_t dij, lij, kij;
+    igraph_matrix_t dij;
     igraph_real_t max_dij;
     igraph_vector_t D1, D2, D3;
-    igraph_integer_t m;
+    igraph_int_t m;
 
     if (maxiter < 0) {
         IGRAPH_ERROR("Number of iterations must be non-negative in "
@@ -478,9 +520,9 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
 
     if (!use_seed) {
         if (minx || maxx || miny || maxy || minz || maxz) {
-            igraph_i_layout_random_bounded_3d(graph, res, minx, maxx, miny, maxy, minz, maxz);
+            IGRAPH_CHECK(igraph_i_layout_random_bounded_3d(graph, res, minx, maxx, miny, maxy, minz, maxz));
         } else {
-            igraph_layout_sphere(graph, res);
+            IGRAPH_CHECK(igraph_layout_sphere(graph, res));
             /* The coefficient of 0.36 was chosen empirically so that this initial layout
              * would be as close as possible to the equilibrium layout when the graph is
              * a Goldberg polyhedron, i.e. having a naturally spherical layout. */
@@ -493,41 +535,11 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
     }
 
     IGRAPH_MATRIX_INIT_FINALLY(&dij, vcount, vcount);
-    IGRAPH_MATRIX_INIT_FINALLY(&kij, vcount, vcount);
-    IGRAPH_MATRIX_INIT_FINALLY(&lij, vcount, vcount);
-    IGRAPH_CHECK(igraph_distances_dijkstra(graph, &dij, igraph_vss_all(),
-                 igraph_vss_all(), weights, IGRAPH_ALL));
-
-    max_dij = 0.0;
-    for (igraph_integer_t i = 0; i < vcount; i++) {
-        for (igraph_integer_t j = i + 1; j < vcount; j++) {
-            if (!isfinite(MATRIX(dij, i, j))) {
-                continue;
-            }
-            if (MATRIX(dij, i, j) > max_dij) {
-                max_dij = MATRIX(dij, i, j);
-            }
-        }
-    }
-    for (igraph_integer_t i = 0; i < vcount; i++) {
-        for (igraph_integer_t j = 0; j < vcount; j++) {
-            if (MATRIX(dij, i, j) > max_dij) {
-                MATRIX(dij, i, j) = max_dij;
-            }
-        }
-    }
-
+    IGRAPH_CHECK(igraph_i_layout_kamada_kawai_distances(graph, weights, &dij, &max_dij));
     L = L0 / max_dij;
-    for (igraph_integer_t i = 0; i < vcount; i++) {
-        for (igraph_integer_t j = 0; j < vcount; j++) {
-            igraph_real_t tmp = MATRIX(dij, i, j) * MATRIX(dij, i, j);
-            if (i == j) {
-                continue;
-            }
-            MATRIX(kij, i, j) = kkconst / tmp;
-            MATRIX(lij, i, j) = L * MATRIX(dij, i, j);
-        }
-    }
+
+    /* See igraph_layout_kamada_kawai() for why kkconst / d_mi^2 and L * d_mi
+     * are not stored in matrices. */
 
     /* Initialize delta */
     IGRAPH_VECTOR_INIT_FINALLY(&D1, vcount);
@@ -536,27 +548,31 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
     for (m = 0; m < vcount; m++) {
         igraph_real_t dx, dy, dz, mi_dist;
         igraph_real_t myD1 = 0.0, myD2 = 0.0, myD3 = 0.0;
-        for (igraph_integer_t i = 0; i < vcount; i++) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
             if (i == m) {
                 continue;
             }
+            const igraph_real_t d_mi = MATRIX(dij, i, m);
+            const igraph_real_t k_mi = kkconst / (d_mi * d_mi);
+            const igraph_real_t l_mi = L * d_mi;
             dx = MATRIX(*res, m, 0) - MATRIX(*res, i, 0);
             dy = MATRIX(*res, m, 1) - MATRIX(*res, i, 1);
             dz = MATRIX(*res, m, 2) - MATRIX(*res, i, 2);
             mi_dist = sqrt(dx * dx + dy * dy + dz * dz);
-            myD1 += MATRIX(kij, m, i) * (dx - MATRIX(lij, m, i) * dx / mi_dist);
-            myD2 += MATRIX(kij, m, i) * (dy - MATRIX(lij, m, i) * dy / mi_dist);
-            myD3 += MATRIX(kij, m, i) * (dz - MATRIX(lij, m, i) * dz / mi_dist);
+            myD1 += k_mi * (dx - l_mi * dx / mi_dist);
+            myD2 += k_mi * (dy - l_mi * dy / mi_dist);
+            myD3 += k_mi * (dz - l_mi * dz / mi_dist);
         }
         VECTOR(D1)[m] = myD1;
         VECTOR(D2)[m] = myD2;
         VECTOR(D3)[m] = myD3;
     }
 
-    for (igraph_integer_t j = 0; j < maxiter; j++) {
+    for (igraph_int_t j = 0; j < maxiter; j++) {
 
         igraph_real_t Ax = 0.0, Ay = 0.0, Az = 0.0;
         igraph_real_t Axx = 0.0, Axy = 0.0, Axz = 0.0, Ayy = 0.0, Ayz = 0.0, Azz = 0.0;
+        igraph_real_t k_sum = 0.0;
         igraph_real_t max_delta, delta_x, delta_y, delta_z;
         igraph_real_t old_x, old_y, old_z, new_x, new_y, new_z;
 
@@ -564,7 +580,7 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
 
         /* Select maximal delta */
         m = 0; max_delta = -1;
-        for (igraph_integer_t i = 0; i < vcount; i++) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
             igraph_real_t delta = (VECTOR(D1)[i] * VECTOR(D1)[i] +
                                    VECTOR(D2)[i] * VECTOR(D2)[i] +
                                    VECTOR(D3)[i] * VECTOR(D3)[i]);
@@ -580,25 +596,27 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
         old_z = MATRIX(*res, m, 2);
 
         /* Calculate D1, D2 and D3, and other coefficients */
-        for (igraph_integer_t i = 0; i < vcount; i++) {
-            igraph_real_t dx, dy, dz, dist, den, k_mi, l_mi;
+        for (igraph_int_t i = 0; i < vcount; i++) {
+            igraph_real_t dx, dy, dz, dist, den;
             if (i == m) {
                 continue;
             }
+            const igraph_real_t d_mi = MATRIX(dij, i, m);
+            const igraph_real_t k_mi = kkconst / (d_mi * d_mi);
+            const igraph_real_t l_mi = L * d_mi;
             dx = old_x - MATRIX(*res, i, 0);
             dy = old_y - MATRIX(*res, i, 1);
             dz = old_z - MATRIX(*res, i, 2);
             dist = sqrt(dx * dx + dy * dy + dz * dz);
             den = dist * (dx * dx + dy * dy + dz * dz);
 
-            k_mi = MATRIX(kij, m, i);
-            l_mi = MATRIX(lij, m, i);
             Axx += k_mi * (1 - l_mi * (dy * dy + dz * dz) / den);
             Ayy += k_mi * (1 - l_mi * (dx * dx + dz * dz) / den);
             Azz += k_mi * (1 - l_mi * (dx * dx + dy * dy) / den);
             Axy += k_mi * l_mi * dx * dy / den;
             Axz += k_mi * l_mi * dx * dz / den;
             Ayz += k_mi * l_mi * dy * dz / den;
+            k_sum += k_mi;
         }
         Ax = -VECTOR(D1)[m];
         Ay = -VECTOR(D2)[m];
@@ -613,11 +631,20 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
         if (Ax*Ax + Ay*Ay + Az*Az < KK3D_EPS*KK3D_EPS) {
             delta_x = delta_y = delta_z = 0;
         } else {
-            igraph_real_t detnum;
-            detnum  = DET(Axx, Axy, Axz, Axy, Ayy, Ayz, Axz, Ayz, Azz);
-            delta_x = DET(Ax, Ay, Az, Axy, Ayy, Ayz, Axz, Ayz, Azz) / detnum;
-            delta_y = DET(Axx, Axy, Axz, Ax, Ay, Az, Axz, Ayz, Azz) / detnum;
-            delta_z = DET(Axx, Axy, Axz, Axy, Ayy, Ayz, Ax, Ay, Az ) / detnum;
+            const igraph_real_t detnum = DET(Axx, Axy, Axz, Axy, Ayy, Ayz, Axz, Ayz, Azz);
+            /* As in the 2D version, take the Newton-Raphson step only when
+             * the Hessian is positive definite, which we check with Sylvester's
+             * criterion. Otherwise use the step of localized stress
+             * majorization. Note that Ax, Ay and Az are the negated gradient. */
+            if (Axx > 0 && Axx * Ayy - Axy * Axy > 0 && detnum > 0) {
+                delta_x = DET(Ax, Ay, Az, Axy, Ayy, Ayz, Axz, Ayz, Azz) / detnum;
+                delta_y = DET(Axx, Axy, Axz, Ax, Ay, Az, Axz, Ayz, Azz) / detnum;
+                delta_z = DET(Axx, Axy, Axz, Axy, Ayy, Ayz, Ax, Ay, Az ) / detnum;
+            } else {
+                delta_x = Ax / k_sum;
+                delta_y = Ay / k_sum;
+                delta_z = Az / k_sum;
+            }
         }
 
         new_x = old_x + delta_x;
@@ -646,11 +673,14 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
 
         /* Update delta, only with/for the affected node */
         VECTOR(D1)[m] = VECTOR(D2)[m] = VECTOR(D3)[m] = 0.0;
-        for (igraph_integer_t i = 0; i < vcount; i++) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
             igraph_real_t old_dx, old_dy, old_dz, old_mi_dist, new_dx, new_dy, new_dz, new_mi_dist;
             if (i == m) {
                 continue;
             }
+            const igraph_real_t d_mi = MATRIX(dij, i, m);
+            const igraph_real_t k_mi = kkconst / (d_mi * d_mi);
+            const igraph_real_t l_mi = L * d_mi;
             old_dx = old_x - MATRIX(*res, i, 0);
             old_dy = old_y - MATRIX(*res, i, 1);
             old_dz = old_z - MATRIX(*res, i, 2);
@@ -662,26 +692,26 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
             new_mi_dist = sqrt(new_dx * new_dx + new_dy * new_dy +
                                new_dz * new_dz);
 
-            VECTOR(D1)[i] -= MATRIX(kij, m, i) *
-                             (-old_dx + MATRIX(lij, m, i) * old_dx / old_mi_dist);
-            VECTOR(D2)[i] -= MATRIX(kij, m, i) *
-                             (-old_dy + MATRIX(lij, m, i) * old_dy / old_mi_dist);
-            VECTOR(D3)[i] -= MATRIX(kij, m, i) *
-                             (-old_dz + MATRIX(lij, m, i) * old_dz / old_mi_dist);
+            VECTOR(D1)[i] -= k_mi *
+                             (-old_dx + l_mi * old_dx / old_mi_dist);
+            VECTOR(D2)[i] -= k_mi *
+                             (-old_dy + l_mi * old_dy / old_mi_dist);
+            VECTOR(D3)[i] -= k_mi *
+                             (-old_dz + l_mi * old_dz / old_mi_dist);
 
-            VECTOR(D1)[i] += MATRIX(kij, m, i) *
-                             (-new_dx + MATRIX(lij, m, i) * new_dx / new_mi_dist);
-            VECTOR(D2)[i] += MATRIX(kij, m, i) *
-                             (-new_dy + MATRIX(lij, m, i) * new_dy / new_mi_dist);
-            VECTOR(D3)[i] += MATRIX(kij, m, i) *
-                             (-new_dz + MATRIX(lij, m, i) * new_dz / new_mi_dist);
+            VECTOR(D1)[i] += k_mi *
+                             (-new_dx + l_mi * new_dx / new_mi_dist);
+            VECTOR(D2)[i] += k_mi *
+                             (-new_dy + l_mi * new_dy / new_mi_dist);
+            VECTOR(D3)[i] += k_mi *
+                             (-new_dz + l_mi * new_dz / new_mi_dist);
 
-            VECTOR(D1)[m] += MATRIX(kij, m, i) *
-                             (new_dx - MATRIX(lij, m, i) * new_dx / new_mi_dist);
-            VECTOR(D2)[m] += MATRIX(kij, m, i) *
-                             (new_dy - MATRIX(lij, m, i) * new_dy / new_mi_dist);
-            VECTOR(D3)[m] += MATRIX(kij, m, i) *
-                             (new_dz - MATRIX(lij, m, i) * new_dz / new_mi_dist);
+            VECTOR(D1)[m] += k_mi *
+                             (new_dx - l_mi * new_dx / new_mi_dist);
+            VECTOR(D2)[m] += k_mi *
+                             (new_dy - l_mi * new_dy / new_mi_dist);
+            VECTOR(D3)[m] += k_mi *
+                             (new_dz - l_mi * new_dz / new_mi_dist);
         }
 
         /* Update coordinates*/
@@ -693,10 +723,8 @@ igraph_error_t igraph_layout_kamada_kawai_3d(const igraph_t *graph, igraph_matri
     igraph_vector_destroy(&D3);
     igraph_vector_destroy(&D2);
     igraph_vector_destroy(&D1);
-    igraph_matrix_destroy(&lij);
-    igraph_matrix_destroy(&kij);
     igraph_matrix_destroy(&dij);
-    IGRAPH_FINALLY_CLEAN(6);
+    IGRAPH_FINALLY_CLEAN(4);
 
     return IGRAPH_SUCCESS;
 }

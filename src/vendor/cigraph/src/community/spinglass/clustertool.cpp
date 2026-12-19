@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -49,7 +48,6 @@
 #include "igraph_components.h"
 #include "igraph_error.h"
 #include "igraph_interface.h"
-#include "igraph_random.h"
 
 #include "core/interruption.h"
 #include "core/exceptions.h"
@@ -61,7 +59,7 @@ static igraph_error_t igraph_i_community_spinglass_orig(
         igraph_real_t *temperature,
         igraph_vector_int_t *membership,
         igraph_vector_int_t *csize,
-        igraph_integer_t spins,
+        igraph_int_t spins,
         igraph_bool_t parupdate,
         igraph_real_t starttemp,
         igraph_real_t stoptemp,
@@ -76,7 +74,7 @@ static igraph_error_t igraph_i_community_spinglass_negative(
         igraph_real_t *temperature,
         igraph_vector_int_t *membership,
         igraph_vector_int_t *csize,
-        igraph_integer_t spins,
+        igraph_int_t spins,
         igraph_bool_t parupdate,
         igraph_real_t starttemp,
         igraph_real_t stoptemp,
@@ -91,14 +89,17 @@ static igraph_error_t igraph_i_community_spinglass_negative(
  *
  * This function implements the community structure detection
  * algorithm proposed by Joerg Reichardt and Stefan Bornholdt.
- * The algorithm is described in their paper: Statistical Mechanics of
- * Community Detection, http://arxiv.org/abs/cond-mat/0603718 .
+ * The algorithm is described in their paper:
+ *
+ * </para><para>
+ * Statistical Mechanics of
+ * Community Detection, https://arxiv.org/abs/cond-mat/0603718 .
  *
  * </para><para>
  * From version 0.6, igraph also supports an extension to
  * the algorithm that allows negative edge weights. This is described
- * in  V. A. Traag and Jeroen Bruggeman: Community detection in networks
- * with positive and negative links, http://arxiv.org/abs/0811.2329 .
+ * in V. A. Traag and Jeroen Bruggeman: Community detection in networks
+ * with positive and negative links, https://arxiv.org/abs/0811.2329 .
  *
  * \param graph The input graph, it may be directed but the direction
  *     of the edges is ignored by the algorithm.
@@ -108,7 +109,7 @@ static igraph_error_t igraph_i_community_spinglass_negative(
  *     implementation.
  * \param modularity Pointer to a real number, if not \c NULL then the
  *     modularity score of the solution will be stored here. This is the
- *     gereralized modularity, taking into account the resolution parameter
+ *     generalized modularity, taking into account the resolution parameter
  *     \p gamma. See \ref igraph_modularity() for details.
  * \param temperature Pointer to a real number, if not \c NULL then
  *     the temperature at the end of the algorithm will be stored
@@ -119,13 +120,13 @@ static igraph_error_t igraph_i_community_spinglass_negative(
  *     first cluster numbered zero. The vector will be resized as
  *     needed.
  * \param csize Pointer to an initialized vector or \c NULL. If not \c
- *     NULL then the sizes of the clusters will stored here in cluster
+ *     NULL then the sizes of the clusters will be stored here in cluster
  *     number order. The vector will be resized as needed.
  * \param spins Integer giving the number of spins, i.e. the maximum
  *     number of clusters. Even if the number of spins is high the number of
  *     clusters in the result might be small.
  * \param parupdate A Boolean constant, whether to update all spins in
- *     parallel. It is not implemented in the \c IGRAPH_SPINCOMM_INP_NEG
+ *     parallel. It is not implemented in the \c IGRAPH_SPINCOMM_IMP_NEG
  *     implementation.
  * \param starttemp Real number, the temperature at the start. A reasonable
  *     default is 1.0.
@@ -138,7 +139,7 @@ static igraph_error_t igraph_i_community_spinglass_negative(
  *     IGRAPH_SPINCOMM_UPDATE_CONFIG. Basically this parameter defines
  *     the null model based on which the actual clustering is done. If
  *     this is \c IGRAPH_SPINCOMM_UPDATE_SIMPLE then the random graph
- *     (i.e. G(n,p)), if it is \c IGRAPH_SPINCOMM_UPDATE then the
+ *     (i.e. G(n,p)), if it is \c IGRAPH_SPINCOMM_UPDATE_CONFIG then the
  *     configuration model is used. The configuration means that the
  *     baseline for the clustering is a random graph with the same
  *     degree distribution as the input graph.
@@ -148,11 +149,11 @@ static igraph_error_t igraph_i_community_spinglass_negative(
  * \param implementation Constant, chooses between the two
  *     implementations of the spin-glass algorithm that are included
  *     in igraph. \c IGRAPH_SPINCOMM_IMP_ORIG selects the original
- *     implementation, this is faster, \c IGRAPH_SPINCOMM_INP_NEG selects
+ *     implementation, this is faster, \c IGRAPH_SPINCOMM_IMP_NEG selects
  *     an implementation that allows negative edge weights.
  * \param gamma_minus Real number. Parameter for the \c IGRAPH_SPINCOMM_IMP_NEG
  *     implementation. This acts as a resolution parameter for the negative part
- *     of the network. Smaller values of \p gamma_minus leads to fewer negative
+ *     of the network. Smaller values of \p gamma_minus lead to fewer negative
  *     edges within clusters. If this argument is set to zero, the algorithm
  *     reduces to a graph coloring algorithm when all edges have negative
  *     weights, using the number of spins as the number of colors.
@@ -171,7 +172,7 @@ igraph_error_t igraph_community_spinglass(const igraph_t *graph,
                                igraph_real_t *temperature,
                                igraph_vector_int_t *membership,
                                igraph_vector_int_t *csize,
-                               igraph_integer_t spins,
+                               igraph_int_t spins,
                                igraph_bool_t parupdate,
                                igraph_real_t starttemp,
                                igraph_real_t stoptemp,
@@ -212,7 +213,7 @@ static igraph_error_t igraph_i_community_spinglass_orig(
         igraph_real_t *temperature,
         igraph_vector_int_t *membership,
         igraph_vector_int_t *csize,
-        igraph_integer_t spins,
+        igraph_int_t spins,
         igraph_bool_t parupdate,
         igraph_real_t starttemp,
         igraph_real_t stoptemp,
@@ -220,8 +221,8 @@ static igraph_error_t igraph_i_community_spinglass_orig(
         igraph_spincomm_update_t update_rule,
         igraph_real_t gamma) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t changes, runs;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t changes, runs;
     igraph_bool_t use_weights = false;
     bool zeroT;
     double kT, acc, prob;
@@ -247,10 +248,10 @@ static igraph_error_t igraph_i_community_spinglass_orig(
                 IGRAPH_EINVAL);
         }
     }
-    if (coolfact < 0 || coolfact >= 1.0) {
+    if (!(coolfact >= 0 && coolfact < 1.0)) {
         IGRAPH_ERROR("Cooling factor must be positive and strictly smaller than 1.", IGRAPH_EINVAL);
     }
-    if (gamma < 0.0) {
+    if (!(gamma >= 0.0)) {
         IGRAPH_ERROR("Gamma value must not be negative.", IGRAPH_EINVAL);
     }
     if ( !(starttemp == 0 && stoptemp == 0) ) {
@@ -289,7 +290,7 @@ static igraph_error_t igraph_i_community_spinglass_orig(
     igraph_bool_t conn;
     IGRAPH_CHECK(igraph_is_connected(graph, &conn, IGRAPH_WEAK));
     if (!conn) {
-        IGRAPH_ERROR("Cannot work with unconnected graph.", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Cannot work with an unconnected graph.", IGRAPH_EINVAL);
     }
 
     network net;
@@ -302,9 +303,6 @@ static igraph_error_t igraph_i_community_spinglass_orig(
            / double(net.node_list.Size() - 1);
 
     PottsModel pm(&net, spins, update_rule);
-
-    /* initialize the random number generator */
-    RNG_BEGIN();
 
     if ((stoptemp == 0.0) && (starttemp == 0.0)) {
         zeroT = true;
@@ -353,9 +351,7 @@ static igraph_error_t igraph_i_community_spinglass_orig(
         }
     } /* while loop */
 
-    pm.WriteClusters(modularity, temperature, csize, membership, kT, gamma);
-
-    RNG_END();
+    IGRAPH_CHECK(pm.WriteClusters(modularity, temperature, csize, membership, kT, gamma));
 
     return IGRAPH_SUCCESS;
 }
@@ -366,8 +362,11 @@ static igraph_error_t igraph_i_community_spinglass_orig(
  *
  * This function implements the community structure detection
  * algorithm proposed by Joerg Reichardt and Stefan Bornholdt. It is
- * described in their paper: Statistical Mechanics of
- * Community Detection, http://arxiv.org/abs/cond-mat/0603718 .
+ * described in their paper:
+ *
+ * </para><para>
+ * Statistical Mechanics of
+ * Community Detection, https://arxiv.org/abs/cond-mat/0603718 .
  *
  * </para><para>
  * This function calculates the community of a single vertex without
@@ -378,7 +377,7 @@ static igraph_error_t igraph_i_community_spinglass_orig(
  * \param weights Pointer to a vector with the weights of the edges.
  *    Alternatively \c NULL can be supplied to have the same weight
  *    for every edge.
- * \param vertex The vertex ID of the vertex of which ths community is
+ * \param vertex The vertex ID of the vertex of which this community is
  *    calculated.
  * \param community Pointer to an initialized vector, the result, the
  *    IDs of the vertices in the community of the input vertex will be
@@ -387,34 +386,35 @@ static igraph_error_t igraph_i_community_spinglass_orig(
  *     cohesion index of the community will be stored here.
  * \param adhesion Pointer to a real variable, if not \c NULL the
  *     adhesion index of the community will be stored here.
- * \param inner_links Pointer to an integer, if not \c NULL the
- *     number of edges within the community is stored here.
- * \param outer_links Pointer to an integer, if not \c NULL the
+ * \param inner_links Pointer to a real, if not \c NULL the
+ *     number of edges within the community (or the sum of their weights)
+ *     is stored here.
+ * \param outer_links Pointer to a real, if not \c NULL the
  *     number of edges between the community and the rest of the graph
- *     will be stored here.
+ *     (or the sum of their weights) will be stored here.
  * \param spins The number of spins to use, this can be higher than
  *    the actual number of clusters in the network, in which case some
  *    clusters will contain zero vertices.
  * \param update_rule The type of the update rule. Possible values: \c
  *     IGRAPH_SPINCOMM_UPDATE_SIMPLE and \c
- *     IGRAPH_SPINCOMM_UPDATE_CONFIG. Basically this parameter defined
+ *     IGRAPH_SPINCOMM_UPDATE_CONFIG. Basically this parameter defines
  *     the null model based on which the actual clustering is done. If
  *     this is \c IGRAPH_SPINCOMM_UPDATE_SIMPLE then the random graph
- *     (ie. G(n,p)), if it is \c IGRAPH_SPINCOMM_UPDATE then the
+ *     (i.e. G(n,p)), if it is \c IGRAPH_SPINCOMM_UPDATE_CONFIG then the
  *     configuration model is used. The configuration means that the
  *     baseline for the clustering is a random graph with the same
  *     degree distribution as the input graph.
  * \param gamma Real number. The gamma parameter of the
- *     algorithm. This defined the weight of the missing and existing
+ *     algorithm. This defines the weight of the missing and existing
  *     links in the quality function for the clustering. The default
  *     value in the original code was 1.0, which is equal weight to
  *     missing and existing edges. Smaller values make the existing
- *     links contibute more to the energy function which is minimized
+ *     links contribute more to the energy function which is minimized
  *     in the algorithm. Bigger values make the missing links more
  *     important. (If my understanding is correct.)
  * \return Error code.
  *
- * \sa igraph_community_spinglass() for the traditional version of the
+ * \sa \ref igraph_community_spinglass() for the traditional version of the
  * algorithm.
  *
  * Time complexity: TODO.
@@ -422,13 +422,13 @@ static igraph_error_t igraph_i_community_spinglass_orig(
 
 igraph_error_t igraph_community_spinglass_single(const igraph_t *graph,
                                       const igraph_vector_t *weights,
-                                      igraph_integer_t vertex,
+                                      igraph_int_t vertex,
                                       igraph_vector_int_t *community,
                                       igraph_real_t *cohesion,
                                       igraph_real_t *adhesion,
-                                      igraph_integer_t *inner_links,
-                                      igraph_integer_t *outer_links,
-                                      igraph_integer_t spins,
+                                      igraph_real_t *inner_links,
+                                      igraph_real_t *outer_links,
+                                      igraph_int_t spins,
                                       igraph_spincomm_update_t update_rule,
                                       igraph_real_t gamma) {
     IGRAPH_HANDLE_EXCEPTIONS(
@@ -438,7 +438,7 @@ igraph_error_t igraph_community_spinglass_single(const igraph_t *graph,
         /* Check arguments */
 
         if (spins < 2) {
-            IGRAPH_ERROR("Number of spins must be at least 2", IGRAPH_EINVAL);
+            IGRAPH_ERROR("Number of spins must be at least 2.", IGRAPH_EINVAL);
         }
         if (update_rule != IGRAPH_SPINCOMM_UPDATE_SIMPLE &&
             update_rule != IGRAPH_SPINCOMM_UPDATE_CONFIG) {
@@ -446,22 +446,22 @@ igraph_error_t igraph_community_spinglass_single(const igraph_t *graph,
         }
         if (weights) {
             if (igraph_vector_size(weights) != igraph_ecount(graph)) {
-                IGRAPH_ERROR("Invalid weight vector length", IGRAPH_EINVAL);
+                IGRAPH_ERROR("Invalid edge weight vector length.", IGRAPH_EINVAL);
             }
             use_weights = 1;
         }
-        if (gamma < 0.0) {
-            IGRAPH_ERROR("Invalid gamme value", IGRAPH_EINVAL);
+        if (!(gamma >= 0.0)) {
+            IGRAPH_ERROR("Invalid gamma value.", IGRAPH_EINVAL);
         }
-        if (vertex < 0 || vertex > igraph_vcount(graph)) {
-            IGRAPH_ERROR("Invalid vertex ID", IGRAPH_EINVAL);
+        if (vertex < 0 || vertex >= igraph_vcount(graph)) {
+            IGRAPH_ERROR("Invalid vertex ID.", IGRAPH_EINVVID);
         }
 
         /* Check whether we have a single component */
         igraph_bool_t conn;
         IGRAPH_CHECK(igraph_is_connected(graph, &conn, IGRAPH_WEAK));
         if (!conn) {
-            IGRAPH_ERROR("Cannot work with unconnected graph", IGRAPH_EINVAL);
+            IGRAPH_ERROR("Cannot work with a disconnected graph.", IGRAPH_EINVAL);
         }
 
         network net;
@@ -472,18 +472,13 @@ igraph_error_t igraph_community_spinglass_single(const igraph_t *graph,
 
         PottsModel pm(&net, spins, update_rule);
 
-        /* initialize the random number generator */
-        RNG_BEGIN();
-
         /* to be expected, if we want to find the community around a particular node*/
         /* the initial conf is needed, because otherwise,
            the degree of the nodes is not in the weight property, stupid!!! */
         pm.assign_initial_conf(-1);
         snprintf(startnode, sizeof(startnode) / sizeof(startnode[0]), "%" IGRAPH_PRId "", vertex + 1);
-        pm.FindCommunityFromStart(gamma, startnode, community,
-                                   cohesion, adhesion, inner_links, outer_links);
-
-        RNG_END();
+        IGRAPH_CHECK(pm.FindCommunityFromStart(gamma, startnode, community,
+                                   cohesion, adhesion, inner_links, outer_links));
     );
 
     return IGRAPH_SUCCESS;
@@ -496,7 +491,7 @@ static igraph_error_t igraph_i_community_spinglass_negative(
         igraph_real_t *temperature,
         igraph_vector_int_t *membership,
         igraph_vector_int_t *csize,
-        igraph_integer_t spins,
+        igraph_int_t spins,
         igraph_bool_t parupdate,
         igraph_real_t starttemp,
         igraph_real_t stoptemp,
@@ -505,8 +500,8 @@ static igraph_error_t igraph_i_community_spinglass_negative(
         igraph_real_t gamma,
         igraph_real_t gamma_minus) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t runs;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t runs;
     igraph_bool_t use_weights = false;
     bool zeroT;
     double kT, acc;
@@ -533,10 +528,10 @@ static igraph_error_t igraph_i_community_spinglass_negative(
         }
         use_weights = true;
     }
-    if (coolfact < 0 || coolfact >= 1.0) {
+    if (!(coolfact >= 0 && coolfact < 1.0)) {
         IGRAPH_ERROR("Cooling factor must be positive and strictly smaller than 1.", IGRAPH_EINVAL);
     }
-    if (gamma < 0.0) {
+    if (!(gamma >= 0.0)) {
         IGRAPH_ERROR("Gamma value must not be negative.", IGRAPH_EINVAL);
     }
     if ( !(starttemp == 0 && stoptemp == 0) ) {
@@ -575,7 +570,7 @@ static igraph_error_t igraph_i_community_spinglass_negative(
     igraph_bool_t conn;
     IGRAPH_CHECK(igraph_is_connected(graph, &conn, IGRAPH_WEAK));
     if (!conn) {
-        IGRAPH_ERROR("Cannot work with unconnected graph.", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Cannot work with an unconnected graph.", IGRAPH_EINVAL);
     }
 
     if (weights && igraph_vector_size(weights) > 0) {
@@ -601,9 +596,6 @@ static igraph_error_t igraph_i_community_spinglass_negative(
     bool directed = igraph_is_directed(graph);
 
     PottsModelN pm(&net, spins, directed);
-
-    /* initialize the random number generator */
-    RNG_BEGIN();
 
     if ((stoptemp == 0.0) && (starttemp == 0.0)) {
         zeroT = true;
@@ -634,14 +626,12 @@ static igraph_error_t igraph_i_community_spinglass_negative(
     igraph_real_t polarization;
     IGRAPH_MATRIX_INIT_FINALLY(&adhesion, 0, 0);
     IGRAPH_MATRIX_INIT_FINALLY(&normalized_adhesion, 0, 0);
-    pm.WriteClusters(modularity, temperature, csize, membership,
+    IGRAPH_CHECK(pm.WriteClusters(modularity, temperature, csize, membership,
                       &adhesion, &normalized_adhesion, &polarization,
-                      kT, d_p, d_n);
+                      kT, d_p, d_n));
     igraph_matrix_destroy(&normalized_adhesion);
     igraph_matrix_destroy(&adhesion);
     IGRAPH_FINALLY_CLEAN(2);
-
-    RNG_END();
 
     return IGRAPH_SUCCESS;
 }

@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2020 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -36,7 +35,7 @@
  *
  * The result graph contains only edges present both in the first and
  * the second graph. The number of vertices in the result graph is the
- * same as the larger from the two arguments.
+ * same as that of the larger of the two arguments.
  *
  * </para><para>
  * The directedness of the operand graphs must be the same.
@@ -65,7 +64,7 @@
  *
  * Time complexity: O(|V|+|E|), |V| is the number of nodes, |E|
  * is the number of edges in the smaller graph of the two. (The one
- * containing less vertices is considered smaller.)
+ * containing fewer vertices is considered smaller.)
  *
  * \example examples/simple/igraph_intersection.c
  */
@@ -95,13 +94,13 @@ igraph_error_t igraph_intersection(
  * graph with no vertices.
  *
  * </para><para>
- * Edge multiplicities are handled by taking the \em minimum multiplicity of the
+ * Edge multiplicities are handled by taking the \em minimum multiplicity of
  * all multiplicities for the same vertex pair (u, v) in the input graphs; this
  * will be the multiplicity of (u, v) in the result graph.
  *
  * \param res Pointer to an uninitialized graph object, the result of
  *        the operation will be stored here.
- * \param graphs Pointer vector, contains pointers to graphs objects,
+ * \param graphs Pointer vector, contains pointers to graph objects,
  *        the operands of the intersection operator.
  * \param edgemaps If not a null pointer, then it must be an initialized
  *        list of integer vectors, and the mappings of edges from the graphs to
@@ -116,23 +115,23 @@ igraph_error_t igraph_intersection(
  *
  * Time complexity: O(|V|+|E|), |V| is the number of vertices,
  * |E| is the number of edges in the smallest graph (i.e. the graph having
- * the less vertices).
+ * the fewest vertices).
  */
 igraph_error_t igraph_intersection_many(
     igraph_t *res, const igraph_vector_ptr_t *graphs,
     igraph_vector_int_list_t *edgemaps
 ) {
 
-    igraph_integer_t no_of_graphs = igraph_vector_ptr_size(graphs);
-    igraph_integer_t no_of_nodes = 0;
+    igraph_int_t no_of_graphs = igraph_vector_ptr_size(graphs);
+    igraph_int_t no_of_nodes = 0;
     igraph_bool_t directed = true;
     igraph_vector_int_t edges;
     igraph_vector_int_list_t edge_vects, order_vects;
-    igraph_integer_t i, j, tailfrom = no_of_graphs > 0 ? 0 : -1, tailto = -1;
+    igraph_int_t i, j, tailfrom = no_of_graphs > 0 ? 0 : -1, tailto = -1;
     igraph_vector_int_t no_edges;
     igraph_bool_t allne = no_of_graphs > 0;
     igraph_bool_t allsame = false;
-    igraph_integer_t idx = 0;
+    igraph_int_t idx = 0;
 
     /* Check directedness */
     if (no_of_graphs != 0) {
@@ -151,7 +150,7 @@ igraph_error_t igraph_intersection_many(
 
     /* Calculate number of nodes, query number of edges */
     for (i = 0; i < no_of_graphs; i++) {
-        igraph_integer_t n = igraph_vcount(VECTOR(*graphs)[i]);
+        igraph_int_t n = igraph_vcount(VECTOR(*graphs)[i]);
         if (n > no_of_nodes) {
             no_of_nodes = n;
         }
@@ -174,14 +173,14 @@ igraph_error_t igraph_intersection_many(
 
     /* Query and sort the edge lists */
     for (i = 0; i < no_of_graphs; i++) {
-        igraph_integer_t k, j, n = VECTOR(no_edges)[i];
+        igraph_int_t k, j, n = VECTOR(no_edges)[i];
         igraph_vector_int_t *ev = igraph_vector_int_list_get_ptr(&edge_vects, i);
         igraph_vector_int_t *order = igraph_vector_int_list_get_ptr(&order_vects, i);
         IGRAPH_CHECK(igraph_get_edgelist(VECTOR(*graphs)[i], ev, /*bycol=*/ false));
         if (!directed) {
             for (k = 0, j = 0; k < n; k++, j += 2) {
                 if (VECTOR(*ev)[j] > VECTOR(*ev)[j + 1]) {
-                    igraph_integer_t tmp = VECTOR(*ev)[j];
+                    igraph_int_t tmp = VECTOR(*ev)[j];
                     VECTOR(*ev)[j] = VECTOR(*ev)[j + 1];
                     VECTOR(*ev)[j + 1] = tmp;
                 }
@@ -207,9 +206,9 @@ igraph_error_t igraph_intersection_many(
         for (j = 0, tailfrom = IGRAPH_INTEGER_MAX, tailto = IGRAPH_INTEGER_MAX; j < no_of_graphs; j++) {
             igraph_vector_int_t *order = igraph_vector_int_list_get_ptr(&order_vects, j);
             igraph_vector_int_t *ev = igraph_vector_int_list_get_ptr(&edge_vects, j);
-            igraph_integer_t edge = igraph_vector_int_tail(order);
-            igraph_integer_t from = VECTOR(*ev)[2 * edge];
-            igraph_integer_t to = VECTOR(*ev)[2 * edge + 1];
+            igraph_int_t edge = igraph_vector_int_tail(order);
+            igraph_int_t from = VECTOR(*ev)[2 * edge];
+            igraph_int_t to = VECTOR(*ev)[2 * edge + 1];
             if (from < tailfrom || (from == tailfrom && to < tailto)) {
                 tailfrom = from; tailto = to;
             }
@@ -218,10 +217,10 @@ igraph_error_t igraph_intersection_many(
         /* OK, now remove all elements from the tail(s) that are bigger
            than the smallest tail element. */
         for (j = 0, allsame = true; j < no_of_graphs; j++) {
-            igraph_integer_t from = -1, to = -1;
+            igraph_int_t from = -1, to = -1;
             igraph_vector_int_t *order = igraph_vector_int_list_get_ptr(&order_vects, j);
             while (true) {
-                igraph_integer_t edge = igraph_vector_int_tail(order);
+                igraph_int_t edge = igraph_vector_int_tail(order);
                 igraph_vector_int_t *ev = igraph_vector_int_list_get_ptr(&edge_vects, j);
                 from = VECTOR(*ev)[2 * edge];
                 to = VECTOR(*ev)[2 * edge + 1];
@@ -252,10 +251,10 @@ igraph_error_t igraph_intersection_many(
         if (allne) {
             for (j = 0; j < no_of_graphs; j++) {
                 igraph_vector_int_t *order = igraph_vector_int_list_get_ptr(&order_vects, j);
-                igraph_integer_t edge = igraph_vector_int_tail(order);
+                igraph_int_t edge = igraph_vector_int_tail(order);
                 igraph_vector_int_t *ev = igraph_vector_int_list_get_ptr(&edge_vects, j);
-                igraph_integer_t from = VECTOR(*ev)[2 * edge];
-                igraph_integer_t to = VECTOR(*ev)[2 * edge + 1];
+                igraph_int_t from = VECTOR(*ev)[2 * edge];
+                igraph_int_t to = VECTOR(*ev)[2 * edge + 1];
                 if (from == tailfrom && to == tailto) {
                     igraph_vector_int_pop_back(order);
                     if (igraph_vector_int_empty(order)) {

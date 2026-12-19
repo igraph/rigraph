@@ -473,9 +473,12 @@
 
     Code
       eigenvector_centrality_impl(graph = g, directed = TRUE, scale = FALSE)
+    Condition
+      Warning in `eigenvector_centrality_impl()`:
+      Argument `scale' is deprecated and has no effect
     Output
       $vector
-      [1] 0.5000000 0.7071068 0.5000000
+      [1] 0.7071068 1.0000000 0.7071068
       
       $value
       [1] 1.414214
@@ -555,6 +558,10 @@
 
     Code
       hub_and_authority_scores_impl(graph = g)
+    Condition
+      Warning in `hub_and_authority_scores_impl()`:
+      Hub and authority scores requested for undirected graph. These are the same as eigenvector centralities.
+      Source: centrality/hub_authority.c:296
     Output
       $hub
       [1] 1 1 1 1 1
@@ -618,13 +625,13 @@
       [1] 1
       
       $options$numop
-      [1] 4
+      [1] 5
       
       $options$numopb
       [1] 0
       
       $options$numreo
-      [1] 4
+      [1] 5
       
       
 
@@ -632,12 +639,18 @@
 
     Code
       hub_and_authority_scores_impl(graph = g, scale = FALSE)
+    Condition
+      Warning in `hub_and_authority_scores_impl()`:
+      Argument `scale' is deprecated and has no effect
+      Warning in `hub_and_authority_scores_impl()`:
+      Hub and authority scores requested for undirected graph. These are the same as eigenvector centralities.
+      Source: centrality/hub_authority.c:296
     Output
       $hub
-      [1] 0.4472136 0.4472136 0.4472136 0.4472136 0.4472136
+      [1] 1 1 1 1 1
       
       $authority
-      [1] 0.4472136 0.4472136 0.4472136 0.4472136 0.4472136
+      [1] 1 1 1 1 1
       
       $value
       [1] 16
@@ -695,13 +708,13 @@
       [1] 1
       
       $options$numop
-      [1] 4
+      [1] 5
       
       $options$numopb
       [1] 0
       
       $options$numreo
-      [1] 4
+      [1] 5
       
       
 
@@ -1168,147 +1181,5 @@
       
       $options
       NULL
-      
-
-# hub_score_impl basic
-
-    Code
-      out
-    Output
-      $value
-      [1] 4
-      
-      $options
-      $options$bmat
-      [1] "I"
-      
-      $options$n
-      [1] 5
-      
-      $options$which
-      [1] "LA"
-      
-      $options$nev
-      [1] 1
-      
-      $options$tol
-      [1] 0
-      
-      $options$ncv
-      [1] 0
-      
-      $options$ldv
-      [1] 0
-      
-      $options$ishift
-      [1] 1
-      
-      $options$maxiter
-      [1] 3000
-      
-      $options$nb
-      [1] 1
-      
-      $options$mode
-      [1] 1
-      
-      $options$start
-      [1] 1
-      
-      $options$sigma
-      [1] 0
-      
-      $options$sigmai
-      [1] 0
-      
-      $options$info
-      [1] 0
-      
-      $options$iter
-      [1] 1
-      
-      $options$nconv
-      [1] 1
-      
-      $options$numop
-      [1] 4
-      
-      $options$numopb
-      [1] 0
-      
-      $options$numreo
-      [1] 4
-      
-      
-
-# authority_score_impl basic
-
-    Code
-      out
-    Output
-      $value
-      [1] 4
-      
-      $options
-      $options$bmat
-      [1] "I"
-      
-      $options$n
-      [1] 5
-      
-      $options$which
-      [1] "LA"
-      
-      $options$nev
-      [1] 1
-      
-      $options$tol
-      [1] 0
-      
-      $options$ncv
-      [1] 0
-      
-      $options$ldv
-      [1] 0
-      
-      $options$ishift
-      [1] 1
-      
-      $options$maxiter
-      [1] 3000
-      
-      $options$nb
-      [1] 1
-      
-      $options$mode
-      [1] 1
-      
-      $options$start
-      [1] 1
-      
-      $options$sigma
-      [1] 0
-      
-      $options$sigmai
-      [1] 0
-      
-      $options$info
-      [1] 0
-      
-      $options$iter
-      [1] 1
-      
-      $options$nconv
-      [1] 1
-      
-      $options$numop
-      [1] 4
-      
-      $options$numopb
-      [1] 0
-      
-      $options$numreo
-      [1] 4
-      
       
 

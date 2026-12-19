@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2020  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -14,8 +12,8 @@
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
    GNU General Public License for more details.
 
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "igraph_centrality.h"
@@ -24,14 +22,12 @@
 #include "igraph_structural.h"
 #include "igraph_vector.h"
 
-#include "core/math.h"
-
 /**
  * \function igraph_centralization
- * \brief Calculate the centralization score from the node level scores.
+ * \brief Calculates the centralization score from the node-level scores.
  *
  * For a centrality score defined on the vertices of a graph, it is
- * possible to define a graph level centralization index, by
+ * possible to define a graph-level centralization index by
  * calculating the sum of the deviations from the maximum centrality
  * score. Consequently, the higher the centralization index of the
  * graph, the more centralized the structure is.
@@ -39,7 +35,7 @@
  * </para><para>
  * In order to make graphs of different sizes comparable,
  * the centralization index is usually normalized to a number between
- * zero and one, by dividing the (unnormalized) centralization score
+ * zero and one by dividing by the (unnormalized) centralization score
  * of the most centralized structure with the same number of vertices.
  *
  * </para><para>
@@ -49,24 +45,24 @@
  * whether loop edges are allowed, etc.
  *
  * </para><para>
- * This function simply calculates the graph level index, if the node
- * level scores and the theoretical maximum are given. It is called by
+ * This function simply calculates the graph-level index if the node-level
+ * scores and the theoretical maximum are given. It is called by
  * all the measure-specific centralization functions. It uses the calculation
  *
  * </para><para>
  * <code>C = sum_v ((max_u c_u) - c_v)</code>
  *
  * </para><para>
- * where \c c are the centrality scores passed in \p scores. If \p normalized
- * is \c true, then <code>C/theoretical_max</code> is returned.
+ * where \c c denotes the centrality scores passed in \p scores. If \p normalized
+ * is \c true, then <code>C / theoretical_max</code> is returned.
  *
  * \param scores A vector containing the node-level centrality scores.
- * \param theoretical_max The graph level centrality score of the most
+ * \param theoretical_max The graph-level centrality score of the most
  *     centralized graph with the same number of vertices. Only used
- *     if \c normalized set to true.
+ *     if \p normalized is set to \c true.
  * \param normalized Boolean, whether to normalize the centralization
- *     by dividing the supplied theoretical maximum.
- * \return The graph level index.
+ *     by dividing by the supplied theoretical maximum.
+ * \return The graph-level index.
  *
  * \sa \ref igraph_centralization_degree(), \ref
  * igraph_centralization_betweenness(), \ref
@@ -83,7 +79,7 @@ igraph_real_t igraph_centralization(const igraph_vector_t *scores,
                                     igraph_real_t theoretical_max,
                                     igraph_bool_t normalized) {
 
-    igraph_integer_t no_of_nodes = igraph_vector_size(scores);
+    igraph_int_t no_of_nodes = igraph_vector_size(scores);
     igraph_real_t cent;
 
     if (no_of_nodes != 0) {
@@ -101,27 +97,30 @@ igraph_real_t igraph_centralization(const igraph_vector_t *scores,
 
 /**
  * \function igraph_centralization_degree
- * \brief Calculate vertex degree and graph centralization.
+ * \brief Calculates vertex degree and graph centralization.
  *
  * This function calculates the degree of the vertices by passing its
- * arguments to \ref igraph_degree(); and it calculates the graph
- * level centralization index based on the results by calling \ref
- * igraph_centralization().
+ * arguments to \ref igraph_degree(), and it calculates the graph-level
+ * centralization index based on the results by calling
+ * \ref igraph_centralization().
  *
  * \param graph The input graph.
  * \param res A vector if you need the node-level degree scores, or a
  *     null pointer otherwise.
- * \param mode Constant the specifies the type of degree for directed
+ * \param mode Constant that specifies the type of degree for directed
  *     graphs. Possible values: \c IGRAPH_IN, \c IGRAPH_OUT and \c
  *     IGRAPH_ALL. This argument is ignored for undirected graphs.
- * \param loops Boolean, whether to consider loop edges when
- *     calculating the degree (and the centralization).
+ * \param loops Specifies how to treat self-loops when calculating the
+ *     degree (and the centralization). \c IGRAPH_NO_LOOPS ignores
+ *     self-loops; \c IGRAPH_LOOPS_ONCE counts each self-loop only once;
+ *     \c IGRAPH_LOOPS_TWICE counts each self-loop twice if the graph is
+ *     undirected or \p mode is \c IGRAPH_ALL, and once otherwise.
  * \param centralization Pointer to a real number, the centralization
  *     score is placed here.
- * \param theoretical_max Pointer to real number or a null pointer. If
+ * \param theoretical_max Pointer to a real number or a null pointer. If
  *     not a null pointer, then the theoretical maximum graph
- *     centrality score for a graph with the same number vertices is
- *     stored here.
+ *     centrality score for a graph with the same number of vertices and
+ *     no multi-edges is stored here.
  * \param normalized Boolean, whether to calculate a normalized
  *     centralization score. See \ref igraph_centralization() for how
  *     the normalization is done.
@@ -134,11 +133,11 @@ igraph_real_t igraph_centralization(const igraph_vector_t *scores,
  * score.
  */
 
-igraph_error_t igraph_centralization_degree(const igraph_t *graph, igraph_vector_t *res,
-                                 igraph_neimode_t mode, igraph_bool_t loops,
-                                 igraph_real_t *centralization,
-                                 igraph_real_t *theoretical_max,
-                                 igraph_bool_t normalized) {
+igraph_error_t igraph_centralization_degree(
+    const igraph_t *graph, igraph_vector_t *res, igraph_neimode_t mode,
+    igraph_loops_t loops, igraph_real_t *centralization,
+    igraph_real_t *theoretical_max, igraph_bool_t normalized
+) {
 
     igraph_vector_t myscores;
     igraph_vector_t *scores = res;
@@ -174,7 +173,7 @@ igraph_error_t igraph_centralization_degree(const igraph_t *graph, igraph_vector
  * based on vertex degree.
  *
  * </para><para>
- * There are two ways to call this function, the first is to supply a
+ * There are two ways to call this function. The first is to supply a
  * graph as the \p graph argument, and then the number of
  * vertices is taken from this object, and its directedness is
  * considered as well. The \p nodes argument is ignored in
@@ -187,9 +186,11 @@ igraph_error_t igraph_centralization_degree(const igraph_t *graph, igraph_vector
  * arguments are considered.
  *
  * </para><para>
- * The most centralized structure is the star. More specifically, for
- * undirected graphs it is the star, for directed graphs it is the
- * in-star or the out-star.
+ * The most centralized structure is the star. For directed graphs, it is
+ * the in-star or the out-star with \c IGRAPH_IN or \c IGRAPH_OUT mode,
+ * and the star with mutual edges with \c IGRAPH_ALL mode. When self-loops
+ * are counted, the centre also has a self-loop. Graphs with multi-edges are
+ * not considered.
  *
  * \param graph A graph object or a null pointer, see the description
  *     above.
@@ -200,8 +201,11 @@ igraph_error_t igraph_centralization_degree(const igraph_t *graph, igraph_vector
  *     or total degree (\c IGRAPH_ALL). This is ignored if
  *     the \p graph argument is not a null pointer and the
  *     given graph is undirected.
- * \param loops Boolean, whether to consider loop edges in the
- *     calculation.
+ * \param loops Specifies how to treat self-loops when calculating the
+ *     degree (and the centralization). \c IGRAPH_NO_LOOPS ignores
+ *     self-loops; \c IGRAPH_LOOPS_ONCE counts each self-loop only once;
+ *     \c IGRAPH_LOOPS_TWICE counts each self-loop twice if the graph is
+ *     undirected or \p mode is \c IGRAPH_ALL, and once otherwise.
  * \param res Pointer to a real variable, the result is stored here.
  * \return Error code.
  *
@@ -211,11 +215,10 @@ igraph_error_t igraph_centralization_degree(const igraph_t *graph, igraph_vector
  * igraph_centralization().
  */
 
-igraph_error_t igraph_centralization_degree_tmax(const igraph_t *graph,
-                                      igraph_integer_t nodes,
-                                      igraph_neimode_t mode,
-                                      igraph_bool_t loops,
-                                      igraph_real_t *res) {
+igraph_error_t igraph_centralization_degree_tmax(
+    const igraph_t *graph, igraph_int_t nodes, igraph_neimode_t mode,
+    igraph_loops_t loops, igraph_real_t *res
+) {
 
     igraph_bool_t directed = (mode != IGRAPH_ALL);
     igraph_real_t real_nodes;
@@ -240,23 +243,27 @@ igraph_error_t igraph_centralization_degree_tmax(const igraph_t *graph,
         switch (mode) {
         case IGRAPH_IN:
         case IGRAPH_OUT:
-            if (!loops) {
+            if (loops == IGRAPH_NO_LOOPS) {
                 *res = (real_nodes - 1) * (real_nodes - 1);
             } else {
                 *res = (real_nodes - 1) * real_nodes;
             }
             break;
         case IGRAPH_ALL:
-            if (!loops) {
+            if (loops == IGRAPH_NO_LOOPS) {
                 *res = 2 * (real_nodes - 1) * (real_nodes - 2);
+            } else if (loops == IGRAPH_LOOPS_ONCE) {
+                *res = (real_nodes - 1) * (2 * real_nodes - 3);
             } else {
                 *res = 2 * (real_nodes - 1) * (real_nodes - 1);
             }
             break;
         }
     } else {
-        if (!loops) {
+        if (loops == IGRAPH_NO_LOOPS) {
             *res = (real_nodes - 1) * (real_nodes - 2);
+        } else if (loops == IGRAPH_LOOPS_ONCE) {
+            *res = (real_nodes - 1) * (real_nodes - 1);
         } else {
             *res = (real_nodes - 1) * real_nodes;
         }
@@ -267,11 +274,11 @@ igraph_error_t igraph_centralization_degree_tmax(const igraph_t *graph,
 
 /**
  * \function igraph_centralization_betweenness
- * \brief Calculate vertex betweenness and graph centralization.
+ * \brief Calculates vertex betweenness and graph centralization.
  *
  * This function calculates the betweenness centrality of the vertices
- * by passing its arguments to \ref igraph_betweenness(); and it
- * calculates the graph level centralization index based on the
+ * by passing its arguments to \ref igraph_betweenness(), and it
+ * calculates the graph-level centralization index based on the
  * results by calling \ref igraph_centralization().
  *
  * \param graph The input graph.
@@ -281,9 +288,9 @@ igraph_error_t igraph_centralization_degree_tmax(const igraph_t *graph,
  *     calculating betweenness.
  * \param centralization Pointer to a real number, the centralization
  *     score is placed here.
- * \param theoretical_max Pointer to real number or a null pointer. If
+ * \param theoretical_max Pointer to a real number or a null pointer. If
  *     not a null pointer, then the theoretical maximum graph
- *     centrality score for a graph with the same number vertices is
+ *     centrality score for a graph with the same number of vertices is
  *     stored here.
  * \param normalized Boolean, whether to calculate a normalized
  *     centralization score. See \ref igraph_centralization() for how
@@ -317,7 +324,7 @@ igraph_error_t igraph_centralization_betweenness(const igraph_t *graph,
         IGRAPH_VECTOR_INIT_FINALLY(scores, 0);
     }
 
-    IGRAPH_CHECK(igraph_betweenness(graph, scores, igraph_vss_all(), directed, /*weights=*/ 0));
+    IGRAPH_CHECK(igraph_betweenness(graph, /*weights=*/ 0, scores, igraph_vss_all(), directed, false));
 
     IGRAPH_CHECK(igraph_centralization_betweenness_tmax(graph, 0, directed, tmax));
 
@@ -339,7 +346,7 @@ igraph_error_t igraph_centralization_betweenness(const igraph_t *graph,
  * based on vertex betweenness.
  *
  * </para><para>
- * There are two ways to call this function, the first is to supply a
+ * There are two ways to call this function. The first is to supply a
  * graph as the \p graph argument, and then the number of
  * vertices is taken from this object, and its directedness is
  * considered as well. The \p nodes argument is ignored in
@@ -371,7 +378,7 @@ igraph_error_t igraph_centralization_betweenness(const igraph_t *graph,
  */
 
 igraph_error_t igraph_centralization_betweenness_tmax(const igraph_t *graph,
-        igraph_integer_t nodes,
+        igraph_int_t nodes,
         igraph_bool_t directed,
         igraph_real_t *res) {
     igraph_real_t real_nodes;
@@ -403,25 +410,25 @@ igraph_error_t igraph_centralization_betweenness_tmax(const igraph_t *graph,
 
 /**
  * \function igraph_centralization_closeness
- * \brief Calculate vertex closeness and graph centralization.
+ * \brief Calculates vertex closeness and graph centralization.
  *
  * This function calculates the closeness centrality of the vertices
- * by passing its arguments to \ref igraph_closeness(); and it
- * calculates the graph level centralization index based on the
+ * by passing its arguments to \ref igraph_closeness(), and it
+ * calculates the graph-level centralization index based on the
  * results by calling \ref igraph_centralization().
  *
  * \param graph The input graph.
  * \param res A vector if you need the node-level closeness scores, or a
  *     null pointer otherwise.
- * \param mode Constant the specifies the type of closeness for directed
+ * \param mode Constant that specifies the type of closeness for directed
  *     graphs. Possible values: \c IGRAPH_IN, \c IGRAPH_OUT and \c
- *     IGRAPH_ALL. This argument is ignored for undirected graphs. See
- *     \ref igraph_closeness() argument with the same name for more.
+ *     IGRAPH_ALL. This argument is ignored for undirected graphs. See the
+ *     argument with the same name in \ref igraph_closeness() for details.
  * \param centralization Pointer to a real number, the centralization
  *     score is placed here.
- * \param theoretical_max Pointer to real number or a null pointer. If
+ * \param theoretical_max Pointer to a real number or a null pointer. If
  *     not a null pointer, then the theoretical maximum graph
- *     centrality score for a graph with the same number vertices is
+ *     centrality score for a graph with the same number of vertices is
  *     stored here.
  * \param normalized Boolean, whether to calculate a normalized
  *     centralization score. See \ref igraph_centralization() for how
@@ -479,7 +486,7 @@ igraph_error_t igraph_centralization_closeness(const igraph_t *graph,
  * based on vertex closeness.
  *
  * </para><para>
- * There are two ways to call this function, the first is to supply a
+ * There are two ways to call this function. The first is to supply a
  * graph as the \p graph argument, and then the number of
  * vertices is taken from this object, and its directedness is
  * considered as well. The \p nodes argument is ignored in
@@ -512,7 +519,7 @@ igraph_error_t igraph_centralization_closeness(const igraph_t *graph,
  */
 
 igraph_error_t igraph_centralization_closeness_tmax(const igraph_t *graph,
-        igraph_integer_t nodes,
+        igraph_int_t nodes,
         igraph_neimode_t mode,
         igraph_real_t *res) {
     igraph_real_t real_nodes;
@@ -546,11 +553,11 @@ igraph_error_t igraph_centralization_closeness_tmax(const igraph_t *graph,
 
 /**
  * \function igraph_centralization_eigenvector_centrality
- * \brief Calculate eigenvector centrality scores and graph centralization.
+ * \brief Calculates eigenvector centrality scores and graph centralization.
  *
  * This function calculates the eigenvector centrality of the vertices
- * by passing its arguments to \ref igraph_eigenvector_centrality);
- * and it calculates the graph level centralization index based on the
+ * by passing its arguments to \ref igraph_eigenvector_centrality(),
+ * and it calculates the graph-level centralization index based on the
  * results by calling \ref igraph_centralization().
  *
  * </para><para>
@@ -563,17 +570,16 @@ igraph_error_t igraph_centralization_closeness_tmax(const igraph_t *graph,
  * on the choice of normalization for centralities. This function makes
  * the specific choice of scaling vertex-level centrality scores by their
  * maximum (i.e. it uses the ∞-norm). Other normalization choices, such
- * as the 1-norm or 2-norm are not currently implemented.
+ * as the 1-norm or 2-norm, are not currently implemented.
  *
  * \param graph The input graph.
  * \param vector A vector if you need the node-level eigenvector
  *      centrality scores, or a null pointer otherwise.
  * \param value If not a null pointer, then the leading eigenvalue is
  *      stored here.
- * \param directed Boolean scalar, whether to consider edge directions
- *     in a directed graph. It is ignored for undirected graphs.
- * \param scale This parameter is deprecated and ignored since igraph 0.10.14.
- *     Vertex-level centrality scores are always scaled to have a maximum of one.
+ * \param mode How to consider edge directions in directed graphs.
+ *     See \ref igraph_eigenvector_centrality() for details. Ignored
+ *     for directed graphs.
  * \param options Options to ARPACK. See \ref igraph_arpack_options_t
  *    for details. Note that the function overwrites the
  *    <code>n</code> (number of vertices) parameter and
@@ -581,9 +587,9 @@ igraph_error_t igraph_centralization_closeness_tmax(const igraph_t *graph,
  *    calculated based on the degree of the vertices.
  * \param centralization Pointer to a real number, the centralization
  *     score is placed here.
- * \param theoretical_max Pointer to real number or a null pointer. If
+ * \param theoretical_max Pointer to a real number or a null pointer. If
  *     not a null pointer, then the theoretical maximum graph
- *     centrality score for a graph with the same number vertices is
+ *     centrality score for a graph with the same number of vertices is
  *     stored here.
  * \param normalized Boolean, whether to calculate a normalized
  *     centralization score. See \ref igraph_centralization() for how
@@ -593,16 +599,15 @@ igraph_error_t igraph_centralization_closeness_tmax(const igraph_t *graph,
  * \sa \ref igraph_centralization(), \ref igraph_eigenvector_centrality().
  *
  * Time complexity: the complexity of \ref
- * igraph_eigenvector_centrality() plus O(|V|), the number of vertices
- * for the calculating the centralization.
+ * igraph_eigenvector_centrality() plus O(|V|), the number of vertices,
+ * for calculating the centralization.
  */
 
 igraph_error_t igraph_centralization_eigenvector_centrality(
     const igraph_t *graph,
     igraph_vector_t *vector,
     igraph_real_t *value,
-    igraph_bool_t directed,
-    igraph_bool_t scale,
+    igraph_neimode_t mode,
     igraph_arpack_options_t *options,
     igraph_real_t *centralization,
     igraph_real_t *theoretical_max,
@@ -610,16 +615,7 @@ igraph_error_t igraph_centralization_eigenvector_centrality(
 
     igraph_vector_t myscores;
     igraph_vector_t *scores = vector;
-    igraph_real_t realvalue, *myvalue = value;
     igraph_real_t *tmax = theoretical_max, mytmax;
-
-    if (! scale) {
-        scale = true;
-        IGRAPH_WARNING("Computing eigenvector centralization requires normalized "
-                       "eigenvector centrality scores. Normalizing eigenvector centralities "
-                       "by their maximum even though 'scale=false' was requested. The 'scale' "
-                       "parameter will be removed in the future.");
-    }
 
     if (!tmax) {
         tmax = &mytmax;
@@ -629,18 +625,13 @@ igraph_error_t igraph_centralization_eigenvector_centrality(
         scores = &myscores;
         IGRAPH_VECTOR_INIT_FINALLY(scores, 0);
     }
-    if (!value) {
-        myvalue = &realvalue;
-    }
 
-    IGRAPH_CHECK(igraph_eigenvector_centrality(graph, scores, myvalue, directed,
-                 scale, /*weights=*/ 0,
+    IGRAPH_CHECK(igraph_eigenvector_centrality(graph, scores, value, mode,
+                 /*weights=*/ NULL,
                  options));
 
     IGRAPH_CHECK(igraph_centralization_eigenvector_centrality_tmax(
-                     graph, 0, directed,
-                     scale,
-                     tmax));
+                     graph, 0, mode, tmax));
 
     *centralization = igraph_centralization(scores, *tmax, normalized);
 
@@ -660,49 +651,30 @@ igraph_error_t igraph_centralization_eigenvector_centrality(
  * based on vertex eigenvector centrality.
  *
  * </para><para>
- * There are two ways to call this function, the first is to supply a
+ * There are two ways to call this function. The first is to supply a
  * graph as the \p graph argument, and then the number of
  * vertices is taken from this object, and its directedness is
  * considered as well. The \p nodes argument is ignored in
- * this case. The \p directed argument is also ignored if the
+ * this case. The \p mode argument is also ignored if the
  * supplied graph is undirected.
  *
  * </para><para>
- * The other way is to supply a null pointer as the \p graph
- * argument. In this case the \p nodes and \p directed
- * arguments are considered.
+ * The other way is to supply a null pointer as the \p graph argument.
+ * In this case the \p nodes and \p mode arguments are considered.
  *
  * </para><para>
- * The most centralized directed structure is assumed to bethe in-star.
- * The most centralized undirected structure is assumed to be the graph
- * with a single edge. igraph continues to implement these choices for
- * historical reason. Keep in mind that neither of these two structures
- * is connected, which makes their use debatable in the context of
- * eigenvector centrality calculations. Eigenvector centrality is not
- * uniquely defined for disconnected structures.
- *
- * </para><para>
- * Note that vertex-level eigenvector centrality scores do not have
- * a natural scale. As with any eigenvector, their interpretation is
- * invariant to scaling by a constant factor. However, due to how
- * graph-level \em centralization is defined, its value depends on the
- * specific scale/normalization used for vertex-level scores. Moreover,
- * which of two graphs will have a higher eigenvector \em centralization
- * also depends on the choice of normalization for centralities. This
- * function makes the specific choice of scaling vertex-level centrality
- * scores by their maximum (i.e. it uses the ∞-norm). Other normalization
- * choices, such as the 1-norm or 2-norm are not currently implemented.
+ * The most centralized directed structure is the in-star with \p mode
+ * set to \c IGRAPH_OUT, and the out-star with \p mode set to \c IGRAPH_IN.
+ * The most centralized undirected structure is the graph with a single edge.
  *
  * \param graph A graph object or a null pointer, see the description
  *     above.
  * \param nodes The number of nodes. This is ignored if the
  *     \p graph argument is not a null pointer.
- * \param directed Boolean, whether to consider edge
- *     directions. This argument is ignored if
- *     \p graph is not a null pointer and it is undirected.
- * \param scale This parameter is deprecated and ignored since igraph 0.10.14.
- *     Vertex-level centrality scores are always assumed to be scaled to
- *     have a maximum of one.
+ * \param mode How to consider edge directions in directed graphs.
+ *     See \ref igraph_eigenvector_centrality() for details. This argument
+ *     is ignored if \p graph is not a null pointer and it is
+ *     undirected.
  * \param res Pointer to a real variable, the result is stored here.
  * \return Error code.
  *
@@ -714,23 +686,15 @@ igraph_error_t igraph_centralization_eigenvector_centrality(
 
 igraph_error_t igraph_centralization_eigenvector_centrality_tmax(
     const igraph_t *graph,
-    igraph_integer_t nodes,
-    igraph_bool_t directed,
-    igraph_bool_t scale,
+    igraph_int_t nodes,
+    igraph_neimode_t mode,
     igraph_real_t *res) {
-
-    if (! scale) {
-        scale = true;
-        IGRAPH_WARNING("Theoretical maximum for eigenvector centralization can "
-                       "only be computed with normalized eigenvector centrality "
-                       "scores. Assuming that eigenvector centralities are normalized "
-                       "by their maximum even though 'scale=false' was passed. The 'scale' "
-                       "parameter will be removed in the future.");
-    }
 
     if (graph) {
         nodes = igraph_vcount(graph);
-        directed = directed && igraph_is_directed(graph);
+        if (! igraph_is_directed(graph)) {
+            mode = IGRAPH_ALL;
+        }
     } else {
         if (nodes < 0) {
             IGRAPH_ERROR("Number of vertices must not be negative.", IGRAPH_EINVAL);
@@ -747,14 +711,10 @@ igraph_error_t igraph_centralization_eigenvector_centrality_tmax(
         return IGRAPH_SUCCESS;
     }
 
-    if (directed) {
+    if (mode != IGRAPH_ALL) {
         *res = nodes - 1;
     } else {
-        if (scale) {
-            *res = nodes - 2;
-        } else {
-            *res = (nodes - 2.0) / M_SQRT2;
-        }
+        *res = nodes - 2;
     }
 
     return IGRAPH_SUCCESS;

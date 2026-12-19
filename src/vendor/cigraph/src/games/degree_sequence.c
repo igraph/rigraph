@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2024  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -39,12 +39,12 @@ static igraph_error_t configuration(
         const igraph_vector_int_t *out_seq,
         const igraph_vector_int_t *in_seq) {
 
-    const igraph_bool_t directed = (in_seq != NULL && igraph_vector_int_size(in_seq) != 0);
-    igraph_integer_t outsum = 0, insum = 0;
+    const igraph_bool_t directed = (in_seq != NULL);
+    igraph_int_t outsum = 0, insum = 0;
     igraph_bool_t graphical;
-    igraph_integer_t no_of_nodes, no_of_edges;
-    igraph_integer_t *bag1, *bag2;
-    igraph_integer_t bagp1 = 0, bagp2 = 0;
+    igraph_int_t no_of_nodes, no_of_edges;
+    igraph_int_t *bag1, *bag2;
+    igraph_int_t bagp1 = 0, bagp2 = 0;
     igraph_vector_int_t edges;
 
     IGRAPH_CHECK(igraph_is_graphical(out_seq, in_seq, IGRAPH_LOOPS_SW | IGRAPH_MULTI_SW, &graphical));
@@ -61,21 +61,21 @@ static igraph_error_t configuration(
     no_of_nodes = igraph_vector_int_size(out_seq);
     no_of_edges = directed ? outsum : outsum / 2;
 
-    bag1 = IGRAPH_CALLOC(outsum, igraph_integer_t);
+    bag1 = IGRAPH_CALLOC(outsum, igraph_int_t);
     IGRAPH_CHECK_OOM(bag1, "Insufficient memory for sampling from configuration model.");
     IGRAPH_FINALLY(igraph_free, bag1);
 
-    for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
-        for (igraph_integer_t j = 0; j < VECTOR(*out_seq)[i]; j++) {
+    for (igraph_int_t i = 0; i < no_of_nodes; i++) {
+        for (igraph_int_t j = 0; j < VECTOR(*out_seq)[i]; j++) {
             bag1[bagp1++] = i;
         }
     }
     if (directed) {
-        bag2 = IGRAPH_CALLOC(insum, igraph_integer_t);
+        bag2 = IGRAPH_CALLOC(insum, igraph_int_t);
         IGRAPH_CHECK_OOM(bag2, "Insufficient memory for sampling from configuration model.");
         IGRAPH_FINALLY(igraph_free, bag2);
-        for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
-            for (igraph_integer_t j = 0; j < VECTOR(*in_seq)[i]; j++) {
+        for (igraph_int_t i = 0; i < no_of_nodes; i++) {
+            for (igraph_int_t j = 0; j < VECTOR(*in_seq)[i]; j++) {
                 bag2[bagp2++] = i;
             }
         }
@@ -84,12 +84,10 @@ static igraph_error_t configuration(
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
     IGRAPH_CHECK(igraph_vector_int_reserve(&edges, no_of_edges * 2));
 
-    RNG_BEGIN();
-
     if (directed) {
-        for (igraph_integer_t i = 0; i < no_of_edges; i++) {
-            igraph_integer_t from = RNG_INTEGER(0, bagp1 - 1);
-            igraph_integer_t to = RNG_INTEGER(0, bagp2 - 1);
+        for (igraph_int_t i = 0; i < no_of_edges; i++) {
+            igraph_int_t from = RNG_INTEGER(0, bagp1 - 1);
+            igraph_int_t to = RNG_INTEGER(0, bagp2 - 1);
             igraph_vector_int_push_back(&edges, bag1[from]); /* safe, already reserved */
             igraph_vector_int_push_back(&edges, bag2[to]);   /* ditto */
             bag1[from] = bag1[bagp1 - 1];
@@ -97,9 +95,9 @@ static igraph_error_t configuration(
             bagp1--; bagp2--;
         }
     } else {
-        for (igraph_integer_t i = 0; i < no_of_edges; i++) {
-            igraph_integer_t from = RNG_INTEGER(0, bagp1 - 1);
-            igraph_integer_t to;
+        for (igraph_int_t i = 0; i < no_of_edges; i++) {
+            igraph_int_t from = RNG_INTEGER(0, bagp1 - 1);
+            igraph_int_t to;
             igraph_vector_int_push_back(&edges, bag1[from]); /* safe, already reserved */
             bag1[from] = bag1[bagp1 - 1];
             bagp1--;
@@ -109,8 +107,6 @@ static igraph_error_t configuration(
             bagp1--;
         }
     }
-
-    RNG_END();
 
     IGRAPH_FREE(bag1);
     IGRAPH_FINALLY_CLEAN(1);
@@ -136,9 +132,9 @@ static igraph_error_t fast_heur_undirected(
     igraph_set_t incomplete_vertices;
     igraph_adjlist_t al;
     igraph_bool_t finished, failed;
-    igraph_integer_t from, to, dummy;
-    igraph_integer_t i, j, k;
-    igraph_integer_t no_of_nodes, outsum = 0;
+    igraph_int_t from, to, dummy;
+    igraph_int_t i, j, k;
+    igraph_int_t no_of_nodes, outsum = 0;
     igraph_bool_t graphical;
     int iter = 0;
 
@@ -159,9 +155,6 @@ static igraph_error_t fast_heur_undirected(
     IGRAPH_VECTOR_INT_INIT_FINALLY(&residual_degrees, no_of_nodes);
     IGRAPH_CHECK(igraph_set_init(&incomplete_vertices, 0));
     IGRAPH_FINALLY(igraph_set_destroy, &incomplete_vertices);
-
-    /* Start the RNG */
-    RNG_BEGIN();
 
     /* Outer loop; this will try to construct a graph several times from scratch
      * until it finally succeeds. */
@@ -184,7 +177,7 @@ static igraph_error_t fast_heur_undirected(
             igraph_vector_int_clear(&stubs);
             for (i = 0; i < no_of_nodes; i++) {
                 for (j = 0; j < VECTOR(residual_degrees)[i]; j++) {
-                    igraph_vector_int_push_back(&stubs, i);
+                    igraph_vector_int_push_back(&stubs, i); /* reserved */
                 }
             }
 
@@ -248,9 +241,6 @@ static igraph_error_t fast_heur_undirected(
         }
     }
 
-    /* Finish the RNG */
-    RNG_END();
-
     /* Clean up */
     igraph_set_destroy(&incomplete_vertices);
     igraph_vector_int_destroy(&residual_degrees);
@@ -282,9 +272,9 @@ static igraph_error_t fast_heur_directed(
     igraph_vector_int_t *neis;
     igraph_vector_int_t residual_in_degrees, residual_out_degrees;
     igraph_set_t incomplete_in_vertices, incomplete_out_vertices;
-    igraph_integer_t from, to;
-    igraph_integer_t i, j, k;
-    igraph_integer_t no_of_nodes, outsum;
+    igraph_int_t from, to;
+    igraph_int_t i, j, k;
+    igraph_int_t no_of_nodes, outsum;
     int iter = 0;
 
     IGRAPH_CHECK(igraph_is_graphical(out_seq, in_seq, IGRAPH_SIMPLE_SW, &deg_seq_ok));
@@ -310,9 +300,6 @@ static igraph_error_t fast_heur_directed(
     IGRAPH_CHECK(igraph_set_init(&incomplete_in_vertices, 0));
     IGRAPH_FINALLY(igraph_set_destroy, &incomplete_in_vertices);
 
-    /* Start the RNG */
-    RNG_BEGIN();
-
     /* Outer loop; this will try to construct a graph several times from scratch
      * until it finally succeeds. */
     finished = false;
@@ -336,10 +323,10 @@ static igraph_error_t fast_heur_directed(
             igraph_vector_int_clear(&in_stubs);
             for (i = 0; i < no_of_nodes; i++) {
                 for (j = 0; j < VECTOR(residual_out_degrees)[i]; j++) {
-                    igraph_vector_int_push_back(&out_stubs, i);
+                    igraph_vector_int_push_back(&out_stubs, i); /* reserved */
                 }
                 for (j = 0; j < VECTOR(residual_in_degrees)[i]; j++) {
-                    igraph_vector_int_push_back(&in_stubs, i);
+                    igraph_vector_int_push_back(&in_stubs, i); /* reserved */
                 }
             }
 
@@ -395,9 +382,6 @@ static igraph_error_t fast_heur_directed(
         }
     }
 
-    /* Finish the RNG */
-    RNG_END();
-
     /* Clean up */
     igraph_set_destroy(&incomplete_in_vertices);
     igraph_set_destroy(&incomplete_out_vertices);
@@ -420,7 +404,7 @@ static igraph_error_t fast_heur_directed(
 /* swap two elements of a vector_int */
 #define SWAP_INT_ELEM(vec, i, j) \
     { \
-        igraph_integer_t temp; \
+        igraph_int_t temp; \
         temp = VECTOR(vec)[i]; \
         VECTOR(vec)[i] = VECTOR(vec)[j]; \
         VECTOR(vec)[j] = temp; \
@@ -430,9 +414,9 @@ static igraph_error_t fast_heur_directed(
 static igraph_error_t configuration_simple_undirected_set(
         const igraph_vector_int_t *degseq,
         igraph_vector_int_t *stubs,
-        igraph_integer_t vcount, igraph_integer_t stub_count) {
+        igraph_int_t vcount, igraph_int_t stub_count) {
 
-    const igraph_integer_t ecount = stub_count / 2;
+    const igraph_int_t ecount = stub_count / 2;
     igraph_vector_ptr_t adjlist;
     int iter = 0;
 
@@ -440,7 +424,7 @@ static igraph_error_t configuration_simple_undirected_set(
     IGRAPH_CHECK(igraph_vector_ptr_init(&adjlist, vcount));
     IGRAPH_VECTOR_PTR_SET_ITEM_DESTRUCTOR(&adjlist, igraph_set_destroy);
     IGRAPH_FINALLY(igraph_vector_ptr_destroy_all, &adjlist);
-    for (igraph_integer_t i = 0; i < vcount; ++i) {
+    for (igraph_int_t i = 0; i < vcount; ++i) {
         igraph_set_t *set = IGRAPH_CALLOC(1, igraph_set_t);
         IGRAPH_CHECK_OOM(set, "Insufficient memory for configuration model (simple graphs).");
         IGRAPH_CHECK(igraph_set_init(set, 0));
@@ -448,14 +432,12 @@ static igraph_error_t configuration_simple_undirected_set(
         IGRAPH_CHECK(igraph_set_reserve(set, VECTOR(*degseq)[i]));
     }
 
-    RNG_BEGIN();
-
     for (;;) {
         igraph_bool_t success = true;
 
         /* Shuffle stubs vector with Fisher-Yates and check for self-loops and multi-edges as we go. */
-        for (igraph_integer_t i = 0; i < ecount; ++i) {
-            igraph_integer_t k, from, to;
+        for (igraph_int_t i = 0; i < ecount; ++i) {
+            igraph_int_t k, from, to;
 
             k = RNG_INTEGER(2*i, stub_count-1);
             SWAP_INT_ELEM(*stubs, 2*i, k);
@@ -488,14 +470,12 @@ static igraph_error_t configuration_simple_undirected_set(
         }
 
         /* Clear adjacency list. */
-        for (igraph_integer_t j = 0; j < vcount; ++j) {
+        for (igraph_int_t j = 0; j < vcount; ++j) {
             igraph_set_clear((igraph_set_t *) VECTOR(adjlist)[j]);
         }
 
         IGRAPH_ALLOW_INTERRUPTION_LIMITED(iter, 1 << 8);
     }
-
-    RNG_END();
 
     igraph_vector_ptr_destroy_all(&adjlist);
     IGRAPH_FINALLY_CLEAN(1);
@@ -506,26 +486,24 @@ static igraph_error_t configuration_simple_undirected_set(
 /* Uses a bitset to check for multi-edges. Efficient for smaller graphs. */
 static igraph_error_t configuration_simple_undirected_bitset(
         igraph_vector_int_t *stubs,
-        igraph_integer_t vcount, igraph_integer_t stub_count) {
+        igraph_int_t vcount, igraph_int_t stub_count) {
 
-    const igraph_integer_t ecount = stub_count / 2;
+    const igraph_int_t ecount = stub_count / 2;
     igraph_bitset_list_t adjlist;
     int iter = 0;
 
     /* Build an adjacency list in terms of bitsets; used to check for multi-edges. */
     IGRAPH_BITSET_LIST_INIT_FINALLY(&adjlist, vcount);
-    for (igraph_integer_t i = 0; i < vcount; ++i) {
+    for (igraph_int_t i = 0; i < vcount; ++i) {
         IGRAPH_CHECK(igraph_bitset_resize(igraph_bitset_list_get_ptr(&adjlist, i), vcount));
     }
-
-    RNG_BEGIN();
 
     for (;;) {
         igraph_bool_t success = true;
 
         /* Shuffle stubs vector with Fisher-Yates and check for self-loops and multi-edges as we go. */
-        for (igraph_integer_t i = 0; i < ecount; ++i) {
-            igraph_integer_t k, from, to;
+        for (igraph_int_t i = 0; i < ecount; ++i) {
+            igraph_int_t k, from, to;
 
             k = RNG_INTEGER(2*i, stub_count-1);
             SWAP_INT_ELEM(*stubs, 2*i, k);
@@ -558,14 +536,12 @@ static igraph_error_t configuration_simple_undirected_bitset(
         }
 
         /* Clear adjacency list. */
-        for (igraph_integer_t j = 0; j < vcount; ++j) {
+        for (igraph_int_t j = 0; j < vcount; ++j) {
             igraph_bitset_null(igraph_bitset_list_get_ptr(&adjlist, j));
         }
 
         IGRAPH_ALLOW_INTERRUPTION_LIMITED(iter, 1 << 8);
     }
-
-    RNG_END();
 
     igraph_bitset_list_destroy(&adjlist);
     IGRAPH_FINALLY_CLEAN(1);
@@ -579,7 +555,7 @@ static igraph_error_t configuration_simple_undirected(
 
     igraph_vector_int_t stubs;
     igraph_bool_t graphical;
-    igraph_integer_t vcount, stub_count;
+    igraph_int_t vcount, stub_count;
 
     IGRAPH_CHECK(igraph_is_graphical(degseq, NULL, IGRAPH_SIMPLE_SW, &graphical));
     if (!graphical) {
@@ -593,10 +569,10 @@ static igraph_error_t configuration_simple_undirected(
 
     /* Fill stubs vector. */
     {
-        igraph_integer_t k = 0;
-        for (igraph_integer_t i = 0; i < vcount; ++i) {
-            igraph_integer_t deg = VECTOR(*degseq)[i];
-            for (igraph_integer_t j = 0; j < deg; ++j) {
+        igraph_int_t k = 0;
+        for (igraph_int_t i = 0; i < vcount; ++i) {
+            igraph_int_t deg = VECTOR(*degseq)[i];
+            for (igraph_int_t j = 0; j < deg; ++j) {
                 VECTOR(stubs)[k++] = i;
             }
         }
@@ -627,12 +603,12 @@ static igraph_error_t configuration_simple_directed(
     igraph_vector_int_t edges;
     igraph_vector_int_t vertex_done;
     igraph_bool_t graphical;
-    igraph_integer_t vcount, ecount;
+    igraph_int_t vcount, ecount;
     int iter = 0;
 
     IGRAPH_CHECK(igraph_is_graphical(out_deg, in_deg, IGRAPH_SIMPLE_SW, &graphical));
     if (!graphical) {
-        IGRAPH_ERROR("No simple directed graph can realize the given degree sequence", IGRAPH_EINVAL);
+        IGRAPH_ERROR("No simple directed graph can realize the given degree sequence.", IGRAPH_EINVAL);
     }
 
     ecount = igraph_vector_int_sum(out_deg);
@@ -653,33 +629,31 @@ static igraph_error_t configuration_simple_directed(
 
     /* Fill in- and out-stubs vectors. */
     {
-        igraph_integer_t k = 0, l = 0;
-        for (igraph_integer_t i = 0; i < vcount; ++i) {
-            igraph_integer_t dout, din;
+        igraph_int_t k = 0, l = 0;
+        for (igraph_int_t i = 0; i < vcount; ++i) {
+            igraph_int_t dout, din;
 
             dout = VECTOR(*out_deg)[i];
-            for (igraph_integer_t j = 0; j < dout; ++j) {
+            for (igraph_int_t j = 0; j < dout; ++j) {
                 VECTOR(out_stubs)[k++] = i;
             }
 
             din  = VECTOR(*in_deg)[i];
-            for (igraph_integer_t j = 0; j < din; ++j) {
+            for (igraph_int_t j = 0; j < din; ++j) {
                 VECTOR(in_stubs)[l++] = i;
             }
         }
     }
 
-    igraph_integer_t vertex_done_mark = 1;
-
-    RNG_BEGIN();
+    igraph_int_t vertex_done_mark = 1;
 
     for (;;) {
         igraph_bool_t success = true;
-        igraph_integer_t previous_to = -1;
+        igraph_int_t previous_to = -1;
 
         /* Shuffle out-stubs vector with Fisher-Yates and check for self-loops and multi-edges as we go. */
-        for (igraph_integer_t i = 0; i < ecount; ++i) {
-            igraph_integer_t k, from, to;
+        for (igraph_int_t i = 0; i < ecount; ++i) {
+            igraph_int_t k, from, to;
 
             k = RNG_INTEGER(i, ecount-1);
             SWAP_INT_ELEM(out_stubs, i, k);
@@ -715,9 +689,7 @@ static igraph_error_t configuration_simple_directed(
         IGRAPH_ALLOW_INTERRUPTION_LIMITED(iter, 1 << 8);
     }
 
-    RNG_END();
-
-    for (igraph_integer_t i=0; i < ecount; i++) {
+    for (igraph_int_t i=0; i < ecount; i++) {
         VECTOR(edges)[2*i]   = VECTOR(out_stubs)[i];
         VECTOR(edges)[2*i+1] = VECTOR(in_stubs)[i];
     }
@@ -744,7 +716,7 @@ igraph_error_t edge_switching(
 
     IGRAPH_CHECK(igraph_realize_degree_sequence(graph, out_seq, in_seq, IGRAPH_SIMPLE_SW, IGRAPH_REALIZE_DEGSEQ_INDEX));
     IGRAPH_FINALLY(igraph_destroy, graph);
-    IGRAPH_CHECK(igraph_rewire(graph, 10 * igraph_ecount(graph), IGRAPH_REWIRING_SIMPLE));
+    IGRAPH_CHECK(igraph_rewire(graph, 10 * igraph_ecount(graph), IGRAPH_SIMPLE_SW, NULL));
     IGRAPH_FINALLY_CLEAN(1);
     return IGRAPH_SUCCESS;
 }
@@ -778,13 +750,10 @@ igraph_error_t edge_switching(
  * https://doi.org/10.1088/2632-072x/abced5.
  *
  * \param graph Pointer to an uninitialized graph object.
- * \param out_deg The degree sequence for an undirected graph (if
- *        \p in_seq is \c NULL or of length zero), or the out-degree
- *        sequence of a directed graph (if \p in_deq is not
- *        of length zero).
- * \param in_deg It is either a zero-length vector or
- *        \c NULL (if an undirected
- *        graph is generated), or the in-degree sequence.
+ * \param out_degrees A vector of integers specifying the degree sequence for
+ *     undirected graphs or the out-degree sequence for directed graphs.
+ * \param in_degrees A vector of integers specifying the in-degree sequence for
+ *     directed graphs. For undirected graphs, it must be \c NULL.
  * \param method The method to generate the graph. Possible values:
  *        \clist
  *          \cli IGRAPH_DEGSEQ_CONFIGURATION
@@ -800,7 +769,7 @@ igraph_error_t edge_switching(
  *          where \c A denotes the adjacency matrix and <code>!!</code> denotes
  *          the double factorial. Here \c A is assumed to have twice the number of
  *          self-loops on its diagonal.
- *          The corresponding  expression for directed graphs is
+ *          The corresponding expression for directed graphs is
  *          <code>(\prod_{i,j} A_{ij}!)^{-1}</code>.
  *          Thus the probability of all simple graphs (which only have 0s and 1s
  *          in the adjacency matrix) is the same, while that of
@@ -834,15 +803,18 @@ igraph_error_t edge_switching(
  *          and the paper https://arxiv.org/abs/cs/0502085
  *        \endclist
  * \return Error code:
- *          \c IGRAPH_ENOMEM: there is not enough
- *           memory to perform the operation.
- *          \c IGRAPH_EINVAL: invalid method parameter, or
- *           invalid in- and/or out-degree vectors. The degree vectors
- *           should be non-negative, \p out_deg should sum
- *           up to an even integer for undirected graphs; the length
- *           and sum of \p out_deg and
- *           \p in_deg
- *           should match for directed graphs.
+ *        \clist
+ *        \cli IGRAPH_ENOMEM
+ *           there is not enough memory to perform the operation.
+ *        \cli IGRAPH_EINVAL
+ *           invalid method parameter, or invalid in- and/or out-degree
+ *           vectors. The degree vectors should be non-negative,
+ *           \p out_degrees should sum up to an even integer for undirected
+ *           graphs; the length and sum of \p out_degrees and \p in_degrees
+ *           should match for directed graphs. This error is also returned
+ *           when no graph of the kind generated by \p method has the given
+ *           degrees.
+ *        \endclist
  *
  * Time complexity: O(|V|+|E|), the number of vertices plus the number of edges
  * for \c IGRAPH_DEGSEQ_CONFIGURATION and \c IGRAPH_DEGSEQ_EDGE_SWITCHING_SIMPLE.
@@ -861,37 +833,33 @@ igraph_error_t edge_switching(
 
 igraph_error_t igraph_degree_sequence_game(
         igraph_t *graph,
-        const igraph_vector_int_t *out_deg,
-        const igraph_vector_int_t *in_deg,
+        const igraph_vector_int_t *out_degrees,
+        const igraph_vector_int_t *in_degrees,
         igraph_degseq_t method) {
-
-    if (in_deg && igraph_vector_int_empty(in_deg) && !igraph_vector_int_empty(out_deg)) {
-        in_deg = NULL;
-    }
 
     switch (method) {
     case IGRAPH_DEGSEQ_CONFIGURATION:
-        return configuration(graph, out_deg, in_deg);
+        return configuration(graph, out_degrees, in_degrees);
 
     case IGRAPH_DEGSEQ_VL:
-        return igraph_i_degree_sequence_game_vl(graph, out_deg, in_deg);
+        return igraph_i_degree_sequence_game_vl(graph, out_degrees, in_degrees);
 
     case IGRAPH_DEGSEQ_FAST_HEUR_SIMPLE:
-        if (! in_deg) {
-            return fast_heur_undirected(graph, out_deg);
+        if (! in_degrees) {
+            return fast_heur_undirected(graph, out_degrees);
         } else {
-            return fast_heur_directed(graph, out_deg, in_deg);
+            return fast_heur_directed(graph, out_degrees, in_degrees);
         }
 
     case IGRAPH_DEGSEQ_CONFIGURATION_SIMPLE:
-        if (! in_deg) {
-            return configuration_simple_undirected(graph, out_deg);
+        if (! in_degrees) {
+            return configuration_simple_undirected(graph, out_degrees);
         } else {
-            return configuration_simple_directed(graph, out_deg, in_deg);
+            return configuration_simple_directed(graph, out_degrees, in_degrees);
         }
 
     case IGRAPH_DEGSEQ_EDGE_SWITCHING_SIMPLE:
-        return edge_switching(graph, out_deg, in_deg);
+        return edge_switching(graph, out_degrees, in_degrees);
 
     default:
         IGRAPH_ERROR("Invalid degree sequence game method.", IGRAPH_EINVAL);

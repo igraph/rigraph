@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2009-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2009-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -15,10 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc.,  51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
-
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef IGRAPH_COMMUNITY_H
@@ -33,7 +28,7 @@
 #include "igraph_types.h"
 #include "igraph_vector_list.h"
 
-__BEGIN_DECLS
+IGRAPH_BEGIN_C_DECLS
 
 /* -------------------------------------------------- */
 /* K-Cores and K-Truss                                */
@@ -53,9 +48,10 @@ IGRAPH_EXPORT igraph_error_t igraph_trussness(
 /* TODO:  */
 
 IGRAPH_EXPORT igraph_error_t igraph_community_optimal_modularity(const igraph_t *graph,
-                                                      igraph_real_t *modularity,
-                                                      igraph_vector_int_t *membership,
-                                                      const igraph_vector_t *weights);
+                                                                 const igraph_vector_t *weights,
+                                                                 igraph_real_t resolution,
+                                                                 igraph_real_t *modularity,
+                                                                 igraph_vector_int_t *membership);
 
 IGRAPH_EXPORT igraph_error_t igraph_community_spinglass(const igraph_t *graph,
                                              const igraph_vector_t *weights,
@@ -63,7 +59,7 @@ IGRAPH_EXPORT igraph_error_t igraph_community_spinglass(const igraph_t *graph,
                                              igraph_real_t *temperature,
                                              igraph_vector_int_t *membership,
                                              igraph_vector_int_t *csize,
-                                             igraph_integer_t spins,
+                                             igraph_int_t spins,
                                              igraph_bool_t parupdate,
                                              igraph_real_t starttemp,
                                              igraph_real_t stoptemp,
@@ -75,27 +71,29 @@ IGRAPH_EXPORT igraph_error_t igraph_community_spinglass(const igraph_t *graph,
 
 IGRAPH_EXPORT igraph_error_t igraph_community_spinglass_single(const igraph_t *graph,
                                                     const igraph_vector_t *weights,
-                                                    igraph_integer_t vertex,
+                                                    igraph_int_t vertex,
                                                     igraph_vector_int_t *community,
                                                     igraph_real_t *cohesion,
                                                     igraph_real_t *adhesion,
-                                                    igraph_integer_t *inner_links,
-                                                    igraph_integer_t *outer_links,
-                                                    igraph_integer_t spins,
+                                                    igraph_real_t *inner_links,
+                                                    igraph_real_t *outer_links,
+                                                    igraph_int_t spins,
                                                     igraph_spincomm_update_t update_rule,
                                                     igraph_real_t gamma);
 
 IGRAPH_EXPORT igraph_error_t igraph_community_walktrap(const igraph_t *graph,
                                             const igraph_vector_t *weights,
-                                            igraph_integer_t steps,
+                                            igraph_int_t steps,
                                             igraph_matrix_int_t *merges,
                                             igraph_vector_t *modularity,
                                             igraph_vector_int_t *membership);
 
-IGRAPH_EXPORT igraph_error_t igraph_community_infomap(const igraph_t * graph,
-                                           const igraph_vector_t *e_weights,
-                                           const igraph_vector_t *v_weights,
-                                           igraph_integer_t nb_trials,
+IGRAPH_EXPORT igraph_error_t igraph_community_infomap(const igraph_t *graph,
+                                           const igraph_vector_t *edge_weights,
+                                           const igraph_vector_t *vertex_weights,
+                                           igraph_int_t nb_trials,
+                                           igraph_bool_t is_regularized,
+                                           igraph_real_t regularization_strength,
                                            igraph_vector_int_t *membership,
                                            igraph_real_t *codelength);
 
@@ -107,9 +105,10 @@ IGRAPH_EXPORT igraph_error_t igraph_community_edge_betweenness(const igraph_t *g
                                                     igraph_vector_t *modularity,
                                                     igraph_vector_int_t *membership,
                                                     igraph_bool_t directed,
-                                                    const igraph_vector_t *weights);
+                                                    const igraph_vector_t *weights,
+                                                    const igraph_vector_t *lengths);
 IGRAPH_EXPORT igraph_error_t igraph_community_eb_get_merges(const igraph_t *graph,
-                                                 const igraph_bool_t directed,
+                                                 igraph_bool_t directed,
                                                  const igraph_vector_int_t *edges,
                                                  const igraph_vector_t *weights,
                                                  igraph_matrix_int_t *merges,
@@ -124,16 +123,16 @@ IGRAPH_EXPORT igraph_error_t igraph_community_fastgreedy(const igraph_t *graph,
                                               igraph_vector_int_t *membership);
 
 IGRAPH_EXPORT igraph_error_t igraph_community_to_membership(const igraph_matrix_int_t *merges,
-                                                 igraph_integer_t nodes,
-                                                 igraph_integer_t steps,
+                                                 igraph_int_t nodes,
+                                                 igraph_int_t steps,
                                                  igraph_vector_int_t *membership,
                                                  igraph_vector_int_t *csize);
 IGRAPH_EXPORT igraph_error_t igraph_le_community_to_membership(const igraph_matrix_int_t *merges,
-                                                    igraph_integer_t steps,
+                                                    igraph_int_t steps,
                                                     igraph_vector_int_t *membership,
                                                     igraph_vector_int_t *csize);
 
-IGRAPH_EXPORT igraph_error_t igraph_community_voronoi(
+IGRAPH_EXPERIMENTAL IGRAPH_EXPORT igraph_error_t igraph_community_voronoi(
     const igraph_t *graph,
     igraph_vector_int_t *membership, igraph_vector_int_t *generators, igraph_real_t *modularity,
     const igraph_vector_t *lengths, const igraph_vector_t *weights,
@@ -142,19 +141,19 @@ IGRAPH_EXPORT igraph_error_t igraph_community_voronoi(
 IGRAPH_EXPORT igraph_error_t igraph_modularity(const igraph_t *graph,
                                     const igraph_vector_int_t *membership,
                                     const igraph_vector_t *weights,
-                                    const igraph_real_t resolution,
-                                    const igraph_bool_t directed,
+                                    igraph_real_t resolution,
+                                    igraph_bool_t directed,
                                     igraph_real_t *modularity);
 
 IGRAPH_EXPORT igraph_error_t igraph_modularity_matrix(const igraph_t *graph,
                                            const igraph_vector_t *weights,
-                                           const igraph_real_t resolution,
+                                           igraph_real_t resolution,
                                            igraph_matrix_t *modmat,
                                            igraph_bool_t directed);
 
 IGRAPH_EXPORT igraph_error_t igraph_reindex_membership(igraph_vector_int_t *membership,
                                             igraph_vector_int_t *new_to_old,
-                                            igraph_integer_t *nb_clusters);
+                                            igraph_int_t *nb_clusters);
 
 typedef enum { IGRAPH_LEVC_HIST_SPLIT = 1,
                IGRAPH_LEVC_HIST_FAILED,
@@ -173,7 +172,7 @@ typedef enum { IGRAPH_LEVC_HIST_SPLIT = 1,
  * The following arguments are passed to the callback:
  * \param membership The actual membership vector, before recording
  *    the potential change implied by the newly found eigenvalue.
- * \param comm The id of the community that the algorithm tried to
+ * \param comm The ID of the community that the algorithm tried to
  *    split in the last iteration. The community IDs are indexed from
  *    zero here!
  * \param eigenvalue The eigenvalue the algorithm has just found.
@@ -183,7 +182,7 @@ typedef enum { IGRAPH_LEVC_HIST_SPLIT = 1,
  *    igraph_arpack_rssolve() to solve the last eigenproblem.
  * \param arpack_extra The extra argument that was passed to the
  *    ARPACK solver.
- * \param extra Extra argument that as passed to \ref
+ * \param extra Extra argument that was passed to \ref
  *    igraph_community_leading_eigenvector().
  *
  * \sa \ref igraph_community_leading_eigenvector(), \ref
@@ -192,7 +191,7 @@ typedef enum { IGRAPH_LEVC_HIST_SPLIT = 1,
 
 typedef igraph_error_t igraph_community_leading_eigenvector_callback_t(
     const igraph_vector_int_t *membership,
-    igraph_integer_t comm,
+    igraph_int_t comm,
     igraph_real_t eigenvalue,
     const igraph_vector_t *eigenvector,
     igraph_arpack_function_t *arpack_multiplier,
@@ -203,44 +202,66 @@ IGRAPH_EXPORT igraph_error_t igraph_community_leading_eigenvector(const igraph_t
                                                        const igraph_vector_t *weights,
                                                        igraph_matrix_int_t *merges,
                                                        igraph_vector_int_t *membership,
-                                                       igraph_integer_t steps,
+                                                       igraph_int_t steps,
                                                        igraph_arpack_options_t *options,
                                                        igraph_real_t *modularity,
                                                        igraph_bool_t start,
                                                        igraph_vector_t *eigenvalues,
                                                        igraph_vector_list_t *eigenvectors,
-                                                       igraph_vector_t *history,
+                                                       igraph_vector_int_t *history,
                                                        igraph_community_leading_eigenvector_callback_t *callback,
                                                        void *callback_extra);
 
 IGRAPH_EXPORT igraph_error_t igraph_community_fluid_communities(const igraph_t *graph,
-                                                     igraph_integer_t no_of_communities,
+                                                     igraph_int_t no_of_communities,
                                                      igraph_vector_int_t *membership);
+
 
 IGRAPH_EXPORT igraph_error_t igraph_community_label_propagation(const igraph_t *graph,
                                                      igraph_vector_int_t *membership,
                                                      igraph_neimode_t mode,
                                                      const igraph_vector_t *weights,
                                                      const igraph_vector_int_t *initial,
-                                                     const igraph_vector_bool_t *fixed);
+                                                     const igraph_vector_bool_t *fixed,
+                                                     igraph_lpa_variant_t variant);
 
 IGRAPH_EXPORT igraph_error_t igraph_community_multilevel(const igraph_t *graph,
                                               const igraph_vector_t *weights,
-                                              const igraph_real_t resolution,
+                                              igraph_real_t resolution,
                                               igraph_vector_int_t *membership,
                                               igraph_matrix_int_t *memberships,
                                               igraph_vector_t *modularity);
 
-IGRAPH_EXPORT igraph_error_t igraph_community_leiden(const igraph_t *graph,
-                                          const igraph_vector_t *edge_weights,
-                                          const igraph_vector_t *node_weights,
-                                          const igraph_real_t resolution_parameter,
-                                          const igraph_real_t beta,
-                                          const igraph_bool_t start,
-                                          const igraph_integer_t n_iterations,
-                                          igraph_vector_int_t *membership,
-                                          igraph_integer_t *nb_clusters,
-                                          igraph_real_t *quality);
+typedef enum {
+    IGRAPH_LEIDEN_OBJECTIVE_MODULARITY = 0,
+    IGRAPH_LEIDEN_OBJECTIVE_CPM,
+    IGRAPH_LEIDEN_OBJECTIVE_ER
+} igraph_leiden_objective_t;
+
+IGRAPH_EXPORT igraph_error_t igraph_community_leiden(
+        const igraph_t *graph,
+        const igraph_vector_t *edge_weights,
+        const igraph_vector_t *vertex_out_weights,
+        const igraph_vector_t *vertex_in_weights,
+        igraph_real_t resolution,
+        igraph_real_t beta,
+        igraph_bool_t start,
+        igraph_int_t n_iterations,
+        igraph_vector_int_t *membership,
+        igraph_int_t *nb_clusters, igraph_real_t *quality);
+
+IGRAPH_EXPORT igraph_error_t igraph_community_leiden_simple(
+        const igraph_t *graph,
+        const igraph_vector_t *weights,
+        igraph_leiden_objective_t objective,
+        igraph_real_t resolution,
+        igraph_real_t beta,
+        igraph_bool_t start,
+        igraph_int_t n_iterations,
+        igraph_vector_int_t *membership,
+        igraph_int_t *nb_clusters,
+        igraph_real_t *quality);
+
 /* -------------------------------------------------- */
 /* Community Structure Comparison                     */
 /* -------------------------------------------------- */
@@ -251,9 +272,9 @@ IGRAPH_EXPORT igraph_error_t igraph_compare_communities(const igraph_vector_int_
                                              igraph_community_comparison_t method);
 IGRAPH_EXPORT igraph_error_t igraph_split_join_distance(const igraph_vector_int_t *comm1,
                                              const igraph_vector_int_t *comm2,
-                                             igraph_integer_t* distance12,
-                                             igraph_integer_t* distance21);
+                                             igraph_int_t* distance12,
+                                             igraph_int_t* distance21);
 
-__END_DECLS
+IGRAPH_END_C_DECLS
 
 #endif

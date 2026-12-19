@@ -214,8 +214,10 @@
 
     Code
       fundamental_cycles_impl(graph = g, start = 1, bfs_cutoff = 2, weights = c(1, 2))
-    Output
-      list()
+    Condition
+      Error in `fundamental_cycles_impl()`:
+      ! Weighted fundamental cycle bases are not implemented yet. Unimplemented function call
+      Source: <file>:<line>
 
 # fundamental_cycles_impl errors
 
@@ -237,8 +239,10 @@
     Code
       minimum_cycle_basis_impl(graph = g, bfs_cutoff = 2, complete = FALSE,
         use_cycle_order = FALSE, weights = c(1, 2))
-    Output
-      list()
+    Condition
+      Error in `minimum_cycle_basis_impl()`:
+      ! Weighted minimum cycle bases are not implemented yet. Unimplemented function call
+      Source: <file>:<line>
 
 # minimum_cycle_basis_impl errors
 

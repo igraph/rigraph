@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -30,7 +28,7 @@
 
 #include "core/grid.h"
 #include "core/interruption.h"
-#include "core/math.h"
+#include "core/math.h" /* M_PI */
 
 static void igraph_i_norm2d(igraph_real_t *x, igraph_real_t *y) {
     igraph_real_t len = sqrt(*x * *x + *y * *y);
@@ -42,17 +40,17 @@ static void igraph_i_norm2d(igraph_real_t *x, igraph_real_t *y) {
 
 /**
  * \function igraph_layout_lgl
- * \brief Force based layout algorithm for large graphs.
+ * \brief Force-based layout algorithm for large graphs.
  *
  * </para><para>
  * This is a layout generator similar to the Large Graph Layout
- * algorithm and program (http://lgl.sourceforge.net/). But unlike LGL, this
+ * algorithm and program (https://lgl.sourceforge.net/). But unlike LGL, this
  * version uses a Fruchterman-Reingold style simulated annealing
  * algorithm for placing the vertices. The speedup is achieved by
  * placing the vertices on a grid and calculating the repulsion only
  * for vertices which are closer to each other than a limit.
  *
- * \param graph The (initialized) graph object to place. It must be connnected;
+ * \param graph The (initialized) graph object to place. It must be connected;
  *   disconnected graphs are not handled by the algorithm.
  * \param res Pointer to an initialized matrix object to hold the
  *   result. It will be resized if needed.
@@ -88,16 +86,16 @@ static void igraph_i_norm2d(igraph_real_t *x, igraph_real_t *y) {
  */
 
 igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
-                      igraph_integer_t maxit, igraph_real_t maxdelta,
+                      igraph_int_t maxit, igraph_real_t maxdelta,
                       igraph_real_t area, igraph_real_t coolexp,
                       igraph_real_t repulserad, igraph_real_t cellsize,
-                      igraph_integer_t proot) {
+                      igraph_int_t proot) {
 
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
-    igraph_integer_t root;
-    igraph_integer_t no_of_layers, actlayer = 0;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t root;
+    igraph_int_t no_of_layers, actlayer = 0;
     igraph_vector_int_t vids;
     igraph_vector_int_t layers;
     igraph_vector_int_t parents;
@@ -123,23 +121,23 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
         IGRAPH_ERRORF("Maximum number of iterations must not be negative, got %" IGRAPH_PRId ".", IGRAPH_EINVAL, maxit);
     }
 
-    if (maxdelta <= 0) {
+    if (!(maxdelta > 0)) {
         IGRAPH_ERRORF("Maximum delta must be positive, got %g.", IGRAPH_EINVAL, maxdelta);
     }
 
-    if (area <= 0) {
+    if (!(area > 0)) {
         IGRAPH_ERRORF("Placement area size must be positive, got %g.", IGRAPH_EINVAL, area);
     }
 
-    if (coolexp <= 0) {
+    if (!(coolexp > 0)) {
         IGRAPH_ERRORF("Cooling exponent must be positive, got %g.", IGRAPH_EINVAL, coolexp);
     }
 
-    if (repulserad <= 0) {
+    if (!(repulserad > 0)) {
         IGRAPH_ERRORF("Repulsion cutoff radius must be positive, got %g.", IGRAPH_EINVAL, repulserad);
     }
 
-    if (cellsize <= 0) {
+    if (!(cellsize > 0)) {
         IGRAPH_ERRORF("Cell size must be positive, got %g.", IGRAPH_EINVAL, cellsize);
     }
 
@@ -154,8 +152,6 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
      *
      * TODO: If this function is updated to handle weights, it should
      * construct the MST and traverse that instead. */
-
-    RNG_BEGIN();
 
     /* Determine the root vertex, random pick right now */
     if (proot < 0) {
@@ -205,15 +201,15 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
     for (actlayer = 1; actlayer < no_of_layers; actlayer++) {
 
         igraph_real_t c = 1;
-        igraph_integer_t i, j;
+        igraph_int_t i, j;
         igraph_real_t massx, massy;
         igraph_real_t px, py;
         igraph_real_t sx, sy;
 
-        igraph_integer_t it = 0;
+        igraph_int_t it = 0;
         igraph_real_t epsilon = 10e-6;
         igraph_real_t maxchange = epsilon + 1;
-        /* igraph_integer_t pairs; */
+        /* igraph_int_t pairs; */
         igraph_real_t sconst = sqrt(area / M_PI) / H_n;
         igraph_2dgrid_iterator_t vidit;
 
@@ -227,8 +223,8 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
         for (i = VECTOR(layers)[actlayer - 1];
              i < VECTOR(layers)[actlayer]; i++) {
 
-            igraph_integer_t vid = VECTOR(vids)[i];
-            igraph_integer_t par = VECTOR(parents)[vid];
+            igraph_int_t vid = VECTOR(vids)[i];
+            igraph_int_t par = VECTOR(parents)[vid];
 
             if (par < 0) {
                 if (par == -1) {
@@ -275,16 +271,17 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
 
         for (j = VECTOR(layers)[actlayer];
              j < VECTOR(layers)[actlayer + 1]; j++) {
-            igraph_integer_t vid = VECTOR(vids)[j];
-            igraph_integer_t k;
+            igraph_int_t vid = VECTOR(vids)[j];
+            igraph_int_t k;
             IGRAPH_ALLOW_INTERRUPTION();
-            IGRAPH_CHECK(igraph_incident(graph, &eids, vid, IGRAPH_ALL));
-            for (k = 0; k < igraph_vector_int_size(&eids); k++) {
-                igraph_integer_t eid = VECTOR(eids)[k];
-                igraph_integer_t from = IGRAPH_FROM(graph, eid), to = IGRAPH_TO(graph, eid);
+            IGRAPH_CHECK(igraph_incident(graph, &eids, vid, IGRAPH_ALL, IGRAPH_LOOPS));
+            const igraph_int_t incident_count = igraph_vector_int_size(&eids);
+            for (k = 0; k < incident_count; k++) {
+                igraph_int_t eid = VECTOR(eids)[k];
+                igraph_int_t from = IGRAPH_FROM(graph, eid), to = IGRAPH_TO(graph, eid);
                 if ((from != vid && igraph_2dgrid_in(&grid, from)) ||
                     (to   != vid && igraph_2dgrid_in(&grid, to))) {
-                    igraph_vector_int_push_back(&edges, eid);
+                    igraph_vector_int_push_back(&edges, eid); /* reserved */
                 }
             }
         }
@@ -293,11 +290,12 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
         /* Step 3: let the springs spring          */
         /*-----------------------------------------*/
 
+        const igraph_int_t active_edge_count = igraph_vector_int_size(&edges);
         maxchange = epsilon + 1;
         while (it < maxit && maxchange > epsilon) {
-            igraph_integer_t jj;
+            igraph_int_t jj;
             igraph_real_t t = maxdelta * pow((maxit - it) / (igraph_real_t) maxit, coolexp);
-            igraph_integer_t vid, nei;
+            igraph_int_t vid, nei;
 
             IGRAPH_PROGRESS("Large graph layout",
                             100.0 * ((actlayer - 1.0) / (no_of_layers - 1.0) + (it) / (maxit * (no_of_layers - 1.0))),
@@ -309,9 +307,9 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
             maxchange = 0;
 
             /* attractive "forces" along the edges */
-            for (jj = 0; jj < igraph_vector_int_size(&edges); jj++) {
-                igraph_integer_t from = IGRAPH_FROM(graph, VECTOR(edges)[jj]);
-                igraph_integer_t to = IGRAPH_TO(graph, VECTOR(edges)[jj]);
+            for (jj = 0; jj < active_edge_count; jj++) {
+                igraph_int_t from = IGRAPH_FROM(graph, VECTOR(edges)[jj]);
+                igraph_int_t to = IGRAPH_TO(graph, VECTOR(edges)[jj]);
                 igraph_real_t xd, yd, dist, force;
                 IGRAPH_ALLOW_INTERRUPTION();
                 xd = MATRIX(*res, from, 0) - MATRIX(*res, to, 0);
@@ -357,7 +355,7 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
 
             /* apply the changes */
             for (jj = 0; jj < VECTOR(layers)[actlayer + 1]; jj++) {
-                igraph_integer_t vvid = VECTOR(vids)[jj];
+                igraph_int_t vvid = VECTOR(vids)[jj];
                 igraph_real_t fx = VECTOR(forcex)[vvid];
                 igraph_real_t fy = VECTOR(forcey)[vvid];
                 igraph_real_t ded = sqrt(fx*fx + fy*fy);
@@ -377,8 +375,6 @@ igraph_error_t igraph_layout_lgl(const igraph_t *graph, igraph_matrix_t *res,
             /*       printf("%li iterations, maxchange: %f\n", it, (double)maxchange); */
         }
     }
-
-    RNG_END();
 
     IGRAPH_PROGRESS("Large graph layout", 100.0, 0);
     igraph_vector_int_destroy(&vids);
