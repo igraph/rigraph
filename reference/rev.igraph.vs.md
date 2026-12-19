@@ -43,6 +43,6 @@ Other vertex and edge sequence operations:
 ``` r
 g <- make_(ring(10), with_vertex_(name = LETTERS[1:10]))
 V(g) %>% rev()
-#> ── <vertex sequence> 10/10 · named · from be1b101 ──────────────────────────────
+#> ── <vertex sequence> 10/10 · named · from 209d3a7 ──────────────────────────────
 #>  [1] J I H G F E D C B A
 ```

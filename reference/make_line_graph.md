@@ -49,7 +49,7 @@ was written by Vincent Matossian.
 # generate the first De-Bruijn graphs
 g <- make_full_graph(2, directed = TRUE, loops = TRUE)
 make_line_graph(g)
-#> ── <igraph> Line graph ────────────────────────────────────────────── 026b904 ──
+#> ── <igraph> Line graph ────────────────────────────────────────────── b0831c2 ──
 #> ℹ directed
 #> ℹ 4 vertices · 8 edges
 #> 
@@ -59,7 +59,7 @@ make_line_graph(g)
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 1  3 → 1  1 → 2  3 → 2  2 → 3  4 → 3  2 → 4  4 → 4 
 make_line_graph(make_line_graph(g))
-#> ── <igraph> Line graph ────────────────────────────────────────────── 0bda912 ──
+#> ── <igraph> Line graph ────────────────────────────────────────────── 1698aed ──
 #> ℹ directed
 #> ℹ 8 vertices · 16 edges
 #> 
@@ -70,7 +70,7 @@ make_line_graph(make_line_graph(g))
 #>  [1] 1 → 1  2 → 1  5 → 2  6 → 2  1 → 3  2 → 3  5 → 4  6 → 4  3 → 5  4 → 5 
 #> [11] 7 → 6  8 → 6  3 → 7  4 → 7  7 → 8  8 → 8 
 make_line_graph(make_line_graph(make_line_graph(g)))
-#> ── <igraph> Line graph ────────────────────────────────────────────── 15e838e ──
+#> ── <igraph> Line graph ────────────────────────────────────────────── 8eb7a20 ──
 #> ℹ directed
 #> ℹ 16 vertices · 32 edges
 #> 

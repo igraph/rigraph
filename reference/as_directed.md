@@ -136,7 +136,7 @@ as_directed(g, "mutual")
 #> in igraph 3.0.0.
 #> ℹ Detected call: as_directed(graph, mode)
 #> ℹ Use instead: as_directed(graph, mode = )
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 0794302 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 1a4e86f ──
 #> ℹ directed
 #> ℹ 10 vertices · 20 edges
 #> 
@@ -149,7 +149,7 @@ as_directed(g, "mutual")
 #> [19] 10 → 9  10 → 1 
 g2 <- make_star(10)
 as_undirected(g)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── c94f025 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── f8b9807 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -165,7 +165,7 @@ g3 <- make_ring(10, directed = TRUE, mutual = TRUE)
 E(g3)$weight <- seq_len(ecount(g3))
 ug3 <- as_undirected(g3)
 print(ug3, e = TRUE)
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 2fb4cf9 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 141481b ──
 #> ℹ undirected · weighted
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -194,7 +194,7 @@ ug4 <- as_undirected(g4,
   edge_attr_combine = list(weight = length)
 )
 print(ug4, e = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 795187c ──
+#> ── <igraph> ───────────────────────────────────────────────────────── a49e1a4 ──
 #> ℹ undirected · weighted
 #> ℹ 10 vertices · 7 edges
 #> 

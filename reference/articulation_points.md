@@ -69,11 +69,11 @@ g <- disjoint_union(make_full_graph(5), make_full_graph(5))
 clu <- components(g)$membership
 g <- add_edges(g, c(match(1, clu), match(2, clu)))
 articulation_points(g)
-#> ── <vertex sequence> 2/10 · from e119c0e ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c4f2a14 ───────────────────────────────────────
 #> [1] 6 1
 
 g <- make_graph("krackhardt_kite")
 bridges(g)
-#> ── <edge sequence> 2/18 · from eab8415 ─────────────────────────────────────────
+#> ── <edge sequence> 2/18 · from 2a9de8d ─────────────────────────────────────────
 #> [1] 9 ─ 10  8 ─ 9  
 ```
