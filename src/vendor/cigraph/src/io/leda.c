@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -41,7 +40,7 @@
  * \brief Write a graph in LEDA native graph format.
  *
  * This function writes a graph to an output stream in LEDA format.
- * See http://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html
+ * See https://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html
  *
  * </para><para>
  * The support for the LEDA format is very basic at the moment; igraph
@@ -65,13 +64,13 @@
 igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
                                        const char *vertex_attr_name,
                                        const char *edge_attr_name) {
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_eit_t it;
-    igraph_integer_t i = 0;
+    igraph_int_t i = 0;
     igraph_attribute_type_t vertex_attr_type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
     igraph_attribute_type_t edge_attr_type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
-    igraph_integer_t from, to, rev;
+    igraph_int_t from, to, rev;
 
     IGRAPH_CHECK(igraph_eit_create(graph, igraph_ess_all(IGRAPH_EDGEORDER_FROM), &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
@@ -84,7 +83,7 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         vertex_attr_name = NULL;
     }
     if (vertex_attr_name) {
-        IGRAPH_CHECK(igraph_i_attribute_gettype(graph, &vertex_attr_type,
+        IGRAPH_CHECK(igraph_i_attribute_get_type(graph, &vertex_attr_type,
                                                 IGRAPH_ATTRIBUTE_VERTEX, vertex_attr_name));
         if (vertex_attr_type != IGRAPH_ATTRIBUTE_NUMERIC &&
             vertex_attr_type != IGRAPH_ATTRIBUTE_STRING &&
@@ -104,7 +103,7 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         edge_attr_name = NULL;
     }
     if (edge_attr_name) {
-        IGRAPH_CHECK(igraph_i_attribute_gettype(graph, &edge_attr_type,
+        IGRAPH_CHECK(igraph_i_attribute_get_type(graph, &edge_attr_type,
                                                 IGRAPH_ATTRIBUTE_EDGE, edge_attr_name));
         if (edge_attr_type != IGRAPH_ATTRIBUTE_NUMERIC &&
             edge_attr_type != IGRAPH_ATTRIBUTE_STRING &&
@@ -221,9 +220,9 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         IGRAPH_CHECK(igraph_i_attribute_get_numeric_edge_attr(
                          graph, edge_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
         while (!IGRAPH_EIT_END(it)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(it);
-            igraph_edge(graph, eid, &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
+            igraph_int_t eid = IGRAPH_EIT_GET(it);
+            IGRAPH_CHECK(igraph_edge(graph, eid, &from, &to));
+            IGRAPH_CHECK(igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false));
             if (rev == IGRAPH_EIT_GET(it)) {
                 rev = -1;
             }
@@ -244,10 +243,10 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         IGRAPH_CHECK(igraph_i_attribute_get_string_edge_attr(
                          graph, edge_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
         while (!IGRAPH_EIT_END(it)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(it);
+            igraph_int_t eid = IGRAPH_EIT_GET(it);
             const char *str = igraph_strvector_get(&values, eid);
-            igraph_edge(graph, eid, &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
+            IGRAPH_CHECK(igraph_edge(graph, eid, &from, &to));
+            IGRAPH_CHECK(igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false));
             if (rev == IGRAPH_EIT_GET(it)) {
                 rev = -1;
             }
@@ -271,9 +270,9 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
                          graph, vertex_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
 
         while (!IGRAPH_EIT_END(it)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(it);
-            igraph_edge(graph, eid, &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
+            igraph_int_t eid = IGRAPH_EIT_GET(it);
+            IGRAPH_CHECK(igraph_edge(graph, eid, &from, &to));
+            IGRAPH_CHECK(igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false));
             if (rev == IGRAPH_EIT_GET(it)) {
                 rev = -1;
             }
@@ -289,8 +288,8 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
     } else {
         /* Edges with no attributes */
         while (!IGRAPH_EIT_END(it)) {
-            igraph_edge(graph, IGRAPH_EIT_GET(it), &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
+            IGRAPH_CHECK(igraph_edge(graph, IGRAPH_EIT_GET(it), &from, &to));
+            IGRAPH_CHECK(igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false));
             if (rev == IGRAPH_EIT_GET(it)) {
                 rev = -1;
             }

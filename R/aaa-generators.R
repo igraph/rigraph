@@ -7,7 +7,7 @@
 adjacency_impl <- function(
   adjmatrix,
   mode = c("directed", "undirected", "upper", "lower", "min", "plus", "max"),
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   adjmatrix[] <- as.numeric(adjmatrix)
@@ -21,6 +21,9 @@ adjacency_impl <- function(
     "plus" = 5L,
     "max" = 6L
   )
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
   loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -81,6 +84,9 @@ sparse_adjacency_impl <- function(
     "plus" = 5L,
     "max" = 6L
   )
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
   loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -113,6 +119,9 @@ sparse_weighted_adjacency_impl <- function(
     "plus" = 5L,
     "max" = 6L
   )
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
   loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -130,7 +139,7 @@ sparse_weighted_adjacency_impl <- function(
 weighted_adjacency_impl <- function(
   adjmatrix,
   mode = c("directed", "undirected", "upper", "lower", "min", "plus", "max"),
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   adjmatrix[] <- as.numeric(adjmatrix)
@@ -144,6 +153,9 @@ weighted_adjacency_impl <- function(
     "plus" = 5L,
     "max" = 6L
   )
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
   loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -152,31 +164,6 @@ weighted_adjacency_impl <- function(
     R_igraph_weighted_adjacency,
     adjmatrix,
     mode,
-    loops
-  )
-
-  res
-}
-
-weighted_sparsemat_impl <- function(
-  A,
-  directed,
-  attr,
-  loops = FALSE
-) {
-  # Argument checks
-  requireNamespace("Matrix", quietly = TRUE)
-  A <- as(as(as(A, "dMatrix"), "generalMatrix"), "CsparseMatrix")
-  directed <- as.logical(directed)
-  loops <- as.logical(loops)
-
-  on.exit(.Call(R_igraph_finalizer))
-  # Function call
-  res <- .Call(
-    R_igraph_weighted_sparsemat,
-    A,
-    directed,
-    attr,
     loops
   )
 
@@ -576,6 +563,50 @@ extended_chordal_ring_impl <- function(
   res
 }
 
+hamming_impl <- function(
+  n,
+  q,
+  directed = FALSE
+) {
+  # Argument checks
+  n <- as.numeric(n)
+  q <- as.numeric(q)
+  directed <- as.logical(directed)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_hamming,
+    n,
+    q,
+    directed
+  )
+
+  res
+}
+
+hexagonal_lattice_impl <- function(
+  dims,
+  directed = FALSE,
+  mutual = FALSE
+) {
+  # Argument checks
+  dims <- as.numeric(dims)
+  directed <- as.logical(directed)
+  mutual <- as.logical(mutual)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_hexagonal_lattice,
+    dims,
+    directed,
+    mutual
+  )
+
+  res
+}
+
 hypercube_impl <- function(
   n,
   directed = FALSE
@@ -608,7 +639,7 @@ lcf_vector_impl <- function(
   on.exit(.Call(R_igraph_finalizer))
   # Function call
   res <- .Call(
-    R_igraph_lcf_vector,
+    R_igraph_lcf,
     n,
     shifts,
     repeats

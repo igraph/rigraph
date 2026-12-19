@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -48,7 +46,7 @@
  * </para><para>
  * In other words, this function generates a graph according to a
  * block-model. Vertices are divided into groups (or blocks), and
- * the probability the two vertices are connected depends on their
+ * the probability that two vertices are connected depends on their
  * groups only.
  *
  * \param graph Pointer to an uninitialized graph.
@@ -82,8 +80,8 @@
  * \ref igraph_establishment_game(), \ref igraph_callaway_traits_game()
  */
 
-igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
-                           igraph_integer_t types,
+igraph_error_t igraph_preference_game(igraph_t *graph, igraph_int_t nodes,
+                           igraph_int_t types,
                            const igraph_vector_t *type_dist,
                            igraph_bool_t fixed_sizes,
                            const igraph_matrix_t *pref_matrix,
@@ -91,7 +89,7 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
                            igraph_bool_t directed,
                            igraph_bool_t loops) {
 
-    igraph_integer_t i, j, no_reserved_edges;
+    igraph_int_t i, j, no_reserved_edges;
     igraph_vector_int_t edges;
     igraph_vector_t s;
     igraph_vector_int_t* nodetypes;
@@ -161,8 +159,6 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
 
     IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&vids_by_type, types);
 
-    RNG_BEGIN();
-
     if (!fixed_sizes) {
 
         igraph_vector_t cumdist;
@@ -181,7 +177,7 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
         maxcum = igraph_vector_tail(&cumdist);
 
         for (i = 0; i < nodes; i++) {
-            igraph_integer_t type1;
+            igraph_int_t type1;
             igraph_real_t uni1 = RNG_UNIF(0, maxcum);
             igraph_vector_binsearch(&cumdist, uni1, &type1);
             VECTOR(*nodetypes)[i] = type1 - 1;
@@ -194,10 +190,10 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
         IGRAPH_FINALLY_CLEAN(1);
 
     } else {
-        igraph_integer_t an = 0;
+        igraph_int_t an = 0;
         if (type_dist) {
             for (i = 0; i < types; i++) {
-                igraph_integer_t no = VECTOR(*type_dist)[i];
+                igraph_int_t no = VECTOR(*type_dist)[i];
                 igraph_vector_int_t *v = igraph_vector_int_list_get_ptr(&vids_by_type, i);
                 for (j = 0; j < no && an < nodes; j++) {
                     VECTOR(*nodetypes)[an] = i;
@@ -206,8 +202,8 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
                 }
             }
         } else {
-            igraph_integer_t size_of_one_group = nodes / types;
-            igraph_integer_t num_groups_with_one_extra_node = nodes - size_of_one_group * types;
+            igraph_int_t size_of_one_group = nodes / types;
+            igraph_int_t num_groups_with_one_extra_node = nodes - size_of_one_group * types;
             for (i = 0; i < types; i++) {
                 igraph_vector_int_t *v = igraph_vector_int_list_get_ptr(&vids_by_type, i);
                 for (j = 0; j < size_of_one_group; j++) {
@@ -230,10 +226,10 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
     for (i = 0; i < types; i++) {
         for (j = 0; j < types; j++) {
             /* Generating the random subgraph between vertices of type i and j */
-            igraph_integer_t k, l, l_x2;
+            igraph_int_t k, l, l_x2;
             igraph_real_t p, last;
             igraph_vector_int_t *v1, *v2;
-            igraph_integer_t v1_size, v2_size;
+            igraph_int_t v1_size, v2_size;
 
             IGRAPH_ALLOW_INTERRUPTION();
 
@@ -284,50 +280,48 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
             if (i != j) {
                 /* Generating the subgraph between vertices of type i and j */
                 for (k = 0; k < l; k++) {
-                    igraph_integer_t to = floor(VECTOR(s)[k] / v1_size);
-                    igraph_integer_t from = (VECTOR(s)[k] - ((igraph_real_t)to) * v1_size);
-                    igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                    igraph_vector_int_push_back(&edges, VECTOR(*v2)[to]);
+                    igraph_int_t to = floor(VECTOR(s)[k] / v1_size);
+                    igraph_int_t from = (VECTOR(s)[k] - ((igraph_real_t)to) * v1_size);
+                    igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                    igraph_vector_int_push_back(&edges, VECTOR(*v2)[to]); /* reserved */
                 }
             } else {
                 /* Generating the subgraph among vertices of type i */
                 if (directed && loops) {
                     for (k = 0; k < l; k++) {
-                        igraph_integer_t to = floor(VECTOR(s)[k] / v1_size);
-                        igraph_integer_t from = (VECTOR(s)[k] - ((igraph_real_t)to) * v1_size);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]);
+                        igraph_int_t to = floor(VECTOR(s)[k] / v1_size);
+                        igraph_int_t from = (VECTOR(s)[k] - ((igraph_real_t)to) * v1_size);
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]); /* reserved */
                     }
                 } else if (directed && !loops) {
                     for (k = 0; k < l; k++) {
-                        igraph_integer_t to = floor(VECTOR(s)[k] / v1_size);
-                        igraph_integer_t from = (VECTOR(s)[k] - ((igraph_real_t)to) * v1_size);
+                        igraph_int_t to = floor(VECTOR(s)[k] / v1_size);
+                        igraph_int_t from = (VECTOR(s)[k] - ((igraph_real_t)to) * v1_size);
                         if (from == to) {
                             to = v1_size - 1;
                         }
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]);
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]); /* reserved */
                     }
                 } else if (!directed && loops) {
                     for (k = 0; k < l; k++) {
-                        igraph_integer_t to = floor((sqrt(8 * VECTOR(s)[k] + 1) - 1) / 2);
-                        igraph_integer_t from = (VECTOR(s)[k] - (((igraph_real_t)to) * (to + 1)) / 2);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]);
+                        igraph_int_t to = floor((sqrt(8 * VECTOR(s)[k] + 1) - 1) / 2);
+                        igraph_int_t from = (VECTOR(s)[k] - (((igraph_real_t)to) * (to + 1)) / 2);
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]); /* reserved */
                     }
                 } else {
                     for (k = 0; k < l; k++) {
-                        igraph_integer_t to = floor((sqrt(8 * VECTOR(s)[k] + 1) + 1) / 2);
-                        igraph_integer_t from = (VECTOR(s)[k] - (((igraph_real_t)to) * (to - 1)) / 2);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]);
+                        igraph_int_t to = floor((sqrt(8 * VECTOR(s)[k] + 1) + 1) / 2);
+                        igraph_int_t from = (VECTOR(s)[k] - (((igraph_real_t)to) * (to - 1)) / 2);
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                        igraph_vector_int_push_back(&edges, VECTOR(*v1)[to]); /* reserved */
                     }
                 }
             }
         }
     }
-
-    RNG_END();
 
     igraph_vector_destroy(&s);
     igraph_vector_int_list_destroy(&vids_by_type);
@@ -353,7 +347,7 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
  * </para><para>
  * This is the asymmetric variant of \ref igraph_preference_game().
  * A given number of vertices are generated. Every vertex is assigned to an
- * "outgoing" and an "incoming " vertex type according to the given joint
+ * "outgoing" and an "incoming" vertex type according to the given joint
  * type probabilities. Finally, every vertex pair is evaluated and a
  * directed edge is created between them with a probability depending on the
  * "outgoing" type of the source vertex and the "incoming" type of the target
@@ -384,16 +378,16 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_integer_t nodes,
  * \sa \ref igraph_preference_game()
  */
 
-igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer_t nodes,
-                                      igraph_integer_t no_out_types,
-                                      igraph_integer_t no_in_types,
+igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_int_t nodes,
+                                      igraph_int_t no_out_types,
+                                      igraph_int_t no_in_types,
                                       const igraph_matrix_t *type_dist_matrix,
                                       const igraph_matrix_t *pref_matrix,
                                       igraph_vector_int_t *node_type_out_vec,
                                       igraph_vector_int_t *node_type_in_vec,
                                       igraph_bool_t loops) {
 
-    igraph_integer_t i, j, k, no_reserved_edges;
+    igraph_int_t i, j, k, no_reserved_edges;
     igraph_vector_int_t edges;
     igraph_vector_t s;
     igraph_vector_t cumdist;
@@ -449,15 +443,13 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
         }
     }
 
-    IGRAPH_VECTOR_INIT_FINALLY(&cumdist, no_in_types * no_out_types + 1);
-
     if (node_type_in_vec) {
         nodetypes_in = node_type_in_vec;
         IGRAPH_CHECK(igraph_vector_int_resize(nodetypes_in, nodes));
     } else {
         nodetypes_in = IGRAPH_CALLOC(1, igraph_vector_int_t);
         IGRAPH_CHECK_OOM(nodetypes_in, "Insufficient memory for asymmetric preference game.");
-        IGRAPH_FINALLY(igraph_free, &nodetypes_in);
+        IGRAPH_FINALLY(igraph_free, nodetypes_in);
         IGRAPH_VECTOR_INT_INIT_FINALLY(nodetypes_in, nodes);
     }
 
@@ -467,12 +459,14 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
     } else {
         nodetypes_out = IGRAPH_CALLOC(1, igraph_vector_int_t);
         IGRAPH_CHECK_OOM(nodetypes_out, "Insufficient memory for asymmetric preference game.");
-        IGRAPH_FINALLY(igraph_free, &nodetypes_out);
+        IGRAPH_FINALLY(igraph_free, nodetypes_out);
         IGRAPH_VECTOR_INT_INIT_FINALLY(nodetypes_out, nodes);
     }
 
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
     IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&vids_by_intype, no_in_types);
     IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&vids_by_outtype, no_out_types);
+    IGRAPH_VECTOR_INIT_FINALLY(&cumdist, no_in_types * no_out_types + 1);
 
     VECTOR(cumdist)[0] = 0;
     k = 0;
@@ -490,10 +484,8 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
     }
     maxcum = igraph_vector_tail(&cumdist);
 
-    RNG_BEGIN();
-
     for (i = 0; i < nodes; i++) {
-        igraph_integer_t in_type, out_type;
+        igraph_int_t in_type, out_type;
         igraph_real_t uni1 = RNG_UNIF(0, maxcum);
         igraph_vector_binsearch(&cumdist, uni1, &in_type);
         out_type = (in_type - 1) % no_out_types;
@@ -511,16 +503,15 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
     igraph_vector_destroy(&cumdist);
     IGRAPH_FINALLY_CLEAN(1);
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
     IGRAPH_VECTOR_INIT_FINALLY(&s, 0);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&intersect, 0);
     for (i = 0; i < no_out_types; i++) {
         for (j = 0; j < no_in_types; j++) {
-            igraph_integer_t kk, l, l_x2;
-            igraph_integer_t c = 0;
+            igraph_int_t kk, l, l_x2;
+            igraph_int_t c = 0;
             igraph_real_t p, last;
             igraph_vector_int_t *v1, *v2;
-            igraph_integer_t v1_size, v2_size;
+            igraph_int_t v1_size, v2_size;
 
             IGRAPH_ALLOW_INTERRUPTION();
 
@@ -562,8 +553,8 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
 
             if (!loops && c > 0) {
                 for (kk = 0; kk < l; kk++) {
-                    igraph_integer_t to = floor(VECTOR(s)[kk] / v1_size);
-                    igraph_integer_t from = (VECTOR(s)[kk] - ((igraph_real_t) to) * v1_size);
+                    igraph_int_t to = floor(VECTOR(s)[kk] / v1_size);
+                    igraph_int_t from = (VECTOR(s)[kk] - ((igraph_real_t) to) * v1_size);
                     if (VECTOR(*v1)[from] == VECTOR(*v2)[to]) {
                         /* remap loop edges */
                         to = v2_size - 1;
@@ -579,27 +570,29 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
                             }
                         }
                     }
-                    igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                    igraph_vector_int_push_back(&edges, VECTOR(*v2)[to]);
+                    igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                    igraph_vector_int_push_back(&edges, VECTOR(*v2)[to]); /* reserved */
                 }
             } else {
                 for (kk = 0; kk < l; kk++) {
-                    igraph_integer_t to = floor(VECTOR(s)[kk] / v1_size);
-                    igraph_integer_t from = (VECTOR(s)[kk] - ((igraph_real_t)to) * v1_size);
-                    igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]);
-                    igraph_vector_int_push_back(&edges, VECTOR(*v2)[to]);
+                    igraph_int_t to = floor(VECTOR(s)[kk] / v1_size);
+                    igraph_int_t from = (VECTOR(s)[kk] - ((igraph_real_t)to) * v1_size);
+                    igraph_vector_int_push_back(&edges, VECTOR(*v1)[from]); /* reserved */
+                    igraph_vector_int_push_back(&edges, VECTOR(*v2)[to]); /* reserved */
                 }
             }
         }
     }
 
-    RNG_END();
-
-    igraph_vector_destroy(&s);
     igraph_vector_int_destroy(&intersect);
-    igraph_vector_int_list_destroy(&vids_by_intype);
+    igraph_vector_destroy(&s);
     igraph_vector_int_list_destroy(&vids_by_outtype);
+    igraph_vector_int_list_destroy(&vids_by_intype);
     IGRAPH_FINALLY_CLEAN(4);
+
+    IGRAPH_CHECK(igraph_create(graph, &edges, nodes, IGRAPH_DIRECTED));
+    igraph_vector_int_destroy(&edges);
+    IGRAPH_FINALLY_CLEAN(1);
 
     if (node_type_out_vec == 0) {
         igraph_vector_int_destroy(nodetypes_out);
@@ -612,10 +605,6 @@ igraph_error_t igraph_asymmetric_preference_game(igraph_t *graph, igraph_integer
         IGRAPH_FREE(nodetypes_in);
         IGRAPH_FINALLY_CLEAN(2);
     }
-
-    IGRAPH_CHECK(igraph_create(graph, &edges, nodes, 1));
-    igraph_vector_int_destroy(&edges);
-    IGRAPH_FINALLY_CLEAN(1);
 
     return IGRAPH_SUCCESS;
 }

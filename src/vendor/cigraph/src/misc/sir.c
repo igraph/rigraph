@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2014  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -59,7 +58,7 @@ void igraph_sir_destroy(igraph_sir_t *sir) {
 }
 
 static void igraph_i_sir_destroy(igraph_vector_ptr_t *v) {
-    igraph_integer_t i, n = igraph_vector_ptr_size(v);
+    igraph_int_t i, n = igraph_vector_ptr_size(v);
     for (i = 0; i < n; i++) {
         if ( VECTOR(*v)[i] ) {
             igraph_sir_destroy( VECTOR(*v)[i]) ;
@@ -110,18 +109,18 @@ static void igraph_i_sir_destroy(igraph_vector_ptr_t *v) {
  */
 
 igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
-               igraph_real_t gamma, igraph_integer_t no_sim,
+               igraph_real_t gamma, igraph_int_t no_sim,
                igraph_vector_ptr_t *result) {
 
-    igraph_integer_t infected;
+    igraph_int_t infected;
     igraph_vector_int_t status;
     igraph_adjlist_t adjlist;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t i, j, ns, ni, nr;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t i, j, ns, ni, nr;
     igraph_vector_int_t *neis;
     igraph_psumtree_t tree;
     igraph_real_t psum;
-    igraph_integer_t neilen;
+    igraph_int_t neilen;
     igraph_bool_t simple;
 
     if (no_of_nodes == 0) {
@@ -138,19 +137,13 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
         IGRAPH_ERROR("Number of SIR simulations must be positive.", IGRAPH_EINVAL);
     }
 
-    IGRAPH_CHECK(igraph_is_simple(graph, &simple));
+    if (igraph_is_directed(graph)) {
+        IGRAPH_WARNING("Edge directions are ignored in SIR model.");
+    }
+
+    IGRAPH_CHECK(igraph_is_simple(graph, &simple, IGRAPH_UNDIRECTED));
     if (!simple) {
         IGRAPH_ERROR("SIR model only works with simple graphs.", IGRAPH_EINVAL);
-    }
-    if (igraph_is_directed(graph)) {
-        igraph_bool_t has_mutual;
-        IGRAPH_WARNING("Edge directions are ignored in SIR model.");
-        /* When the graph is directed, mutual edges are effectively multi-edges as we
-         * are ignoring edge directions. */
-        IGRAPH_CHECK(igraph_has_mutual(graph, &has_mutual, false));
-        if (has_mutual) {
-            IGRAPH_ERROR("SIR model only works with simple graphs.", IGRAPH_EINVAL);
-        }
     }
 
     IGRAPH_CHECK(igraph_vector_int_init(&status, no_of_nodes));
@@ -171,8 +164,6 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
         IGRAPH_CHECK(igraph_sir_init(sir));
         VECTOR(*result)[i] = sir;
     }
-
-    RNG_BEGIN();
 
     for (j = 0; j < no_sim; j++) {
 
@@ -205,14 +196,14 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
         neis = igraph_adjlist_get(&adjlist, infected);
         neilen = igraph_vector_int_size(neis);
         for (i = 0; i < neilen; i++) {
-            igraph_integer_t nei = VECTOR(*neis)[i];
+            igraph_int_t nei = VECTOR(*neis)[i];
             IGRAPH_CHECK(igraph_psumtree_update(&tree, nei, beta));
         }
 
         while (ni > 0) {
             igraph_real_t tt;
             igraph_real_t r;
-            igraph_integer_t vchange;
+            igraph_int_t vchange;
 
             IGRAPH_ALLOW_INTERRUPTION();
 
@@ -220,7 +211,7 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
             tt = igraph_rng_get_exp(igraph_rng_default(), psum);
             r = RNG_UNIF(0, psum);
 
-            igraph_psumtree_search(&tree, &vchange, r);
+            IGRAPH_CHECK(igraph_psumtree_search(&tree, &vchange, r));
             neis = igraph_adjlist_get(&adjlist, vchange);
             neilen = igraph_vector_int_size(neis);
 
@@ -229,7 +220,7 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
                 ni--; nr++;
                 IGRAPH_CHECK(igraph_psumtree_update(&tree, vchange, 0.0));
                 for (i = 0; i < neilen; i++) {
-                    igraph_integer_t nei = VECTOR(*neis)[i];
+                    igraph_int_t nei = VECTOR(*neis)[i];
                     if (VECTOR(status)[nei] == S_S) {
                         igraph_real_t rate = igraph_psumtree_get(&tree, nei);
                         rate -= beta;
@@ -247,7 +238,7 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
                 ns--; ni++;
                 IGRAPH_CHECK(igraph_psumtree_update(&tree, vchange, gamma));
                 for (i = 0; i < neilen; i++) {
-                    igraph_integer_t nei = VECTOR(*neis)[i];
+                    igraph_int_t nei = VECTOR(*neis)[i];
                     if (VECTOR(status)[nei] == S_S) {
                         igraph_real_t rate = igraph_psumtree_get(&tree, nei);
                         rate += beta;
@@ -264,8 +255,6 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
         } /* psum > 0 */
 
     } /* j < no_sim */
-
-    RNG_END();
 
     igraph_psumtree_destroy(&tree);
     igraph_adjlist_destroy(&adjlist);

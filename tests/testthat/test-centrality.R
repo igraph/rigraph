@@ -1377,31 +1377,57 @@ test_that("edge_betweenness(e = ) is deprecated but still works", {
 # These pin the behaviour of the vendored C core,
 # so that the vendor commit that changes it also flips the expectation.
 
-test_that("hits_scores() on an edgeless graph gives NaN silently", {
+# upstream igraph@fec442e5b: always scales the HITS scores to a maximum of one,
+# so the edgeless graph no longer gives NaN; that pin is replaced by the next.
+
+# upstream igraph@bbb078ad5: warns that the scores of an edgeless graph are
+# not meaningful, so it no longer runs silently; that pin is replaced by the next.
+
+test_that("hits_scores() on an edgeless graph warns and gives zero", {
   g <- make_empty_graph(3)
-  expect_silent(res <- hits_scores(g))
-  expect_identical(res$value, NaN)
+  expect_warning(res <- hits_scores(g), "no edges")
+  expect_identical(res$value, 0)
+  expect_identical(res$hub, c(1, 1, 1))
+  expect_identical(res$authority, c(1, 1, 1))
 })
 
-test_that("hits_scores() on an undirected graph does not warn", {
+# upstream igraph@bbb078ad5: warns that the scores of an undirected graph are
+# its eigenvector centralities; that pin is replaced by the next.
+
+test_that("hits_scores() on an undirected graph warns of eigenvector centralities", {
   igraph_local_seed(42)
-  expect_silent(res <- hits_scores(make_ring(3)))
+  expect_warning(
+    res <- hits_scores(make_ring(3)),
+    "same as eigenvector centralities"
+  )
   expect_equal(res$value, 4)
 })
 
-test_that("eigen_centrality() on a disconnected graph does not warn", {
+# upstream igraph@ab42b6f0d: warns when some eigenvector centralities are
+# nearly zero, so a disconnected graph no longer runs silently; that pin is
+# replaced by the next.
+
+test_that("eigen_centrality() on a disconnected graph warns of zero scores", {
   igraph_local_seed(42)
   g <- make_star(3, mode = "undirected") + make_ring(3)
-  expect_silent(res <- eigen_centrality(g))
+  expect_warning(res <- eigen_centrality(g), "nearly zero")
   expect_equal(res$vector, c(0, 0, 0, 1, 1, 1))
 
   # Both rings share the leading eigenvalue 2, so the eigenspace is spanned
   # by the two ring indicators. Which vector of it ARPACK returns follows
   # from the random start vector and differs across seeds and platforms
   # (a seed is not enough: windows-11-arm differs). Check only what holds
-  # for every vector of the eigenspace.
+  # for every vector of the eigenspace. A vector that is zero on one ring
+  # also brings the warning, so it is allowed but not required.
   g <- make_ring(3) + make_ring(4)
-  expect_silent(res <- eigen_centrality(g))
+  res <- withCallingHandlers(
+    eigen_centrality(g),
+    warning = function(w) {
+      if (grepl("nearly zero", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   expect_equal(res$value, 2)
   expect_equal(max(res$vector), 1)
   expect_gte(min(res$vector), 0)

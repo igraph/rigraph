@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -19,7 +18,7 @@
    02110-1301 USA
 */
 
-#include "igraph_topology.h"
+#include "igraph_isomorphism.h"
 
 #include "igraph_constructors.h"
 #include "igraph_interface.h"
@@ -2506,7 +2505,7 @@ const unsigned int igraph_i_classedges_6u[] = { 4, 5, 3, 5, 2, 5, 1, 5, 0, 5, 3,
 
 /**
  * \function igraph_isoclass
- * \brief Determine the isomorphism class of small graphs.
+ * \brief Determines the isomorphism class of small graphs.
  *
  * </para><para>
  * All graphs with a given number of vertices belong to a number of
@@ -2524,12 +2523,12 @@ const unsigned int igraph_i_classedges_6u[] = { 4, 5, 3, 5, 2, 5, 1, 5, 0, 5, 3,
  * isomorphism classes for directed graphs with three vertices is 16
  * (between 0 and 15), for undirected graph it is only 4. For graphs
  * with four vertices it is 218 (directed) and 11 (undirected).
- * For 5 and 6 vertex undirected graphs, it is 34 and 156, respectively.
+ * For 5- and 6-vertex undirected graphs, it is 34 and 156, respectively.
  * These values can also be retrieved using \ref igraph_graph_count().
  * For more information, see https://oeis.org/A000273 and https://oeis.org/A000088.
  *
  * </para><para>
- * At the moment, 3- and 4-vertex directed graphs and 3 to 6 vertex
+ * At the moment, 3- and 4-vertex directed graphs and 3- to 6-vertex
  * undirected graphs are supported.
  *
  * </para><para>
@@ -2542,16 +2541,12 @@ const unsigned int igraph_i_classedges_6u[] = { 4, 5, 3, 5, 2, 5, 1, 5, 0, 5, 3,
  * \sa \ref igraph_isomorphic(), \ref igraph_isoclass_subgraph(),
  * \ref igraph_isoclass_create(), \ref igraph_motifs_randesu().
  *
- * Because of some limitations this function works only for graphs
- * with three of four vertices.
- *
- * </para><para>
  * Time complexity: O(|E|), the number of edges in the graph.
  */
-igraph_error_t igraph_isoclass(const igraph_t *graph, igraph_integer_t *isoclass) {
-    igraph_integer_t e;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+igraph_error_t igraph_isoclass(const igraph_t *graph, igraph_int_t *isoclass) {
+    igraph_int_t e;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     unsigned int idx, mul;
     const unsigned int *arr_idx, *arr_code;
     unsigned int code;
@@ -2606,7 +2601,7 @@ igraph_error_t igraph_isoclass(const igraph_t *graph, igraph_integer_t *isoclass
         code |= arr_idx[idx];
     }
 
-    *isoclass = (igraph_integer_t) arr_code[code];
+    *isoclass = (igraph_int_t) arr_code[code];
 
     return IGRAPH_SUCCESS;
 }
@@ -2616,18 +2611,17 @@ igraph_error_t igraph_isoclass(const igraph_t *graph, igraph_integer_t *isoclass
  * \brief The isomorphism class of a subgraph of a graph.
  *
  * This function identifies the isomorphism class of the subgraph
- * induced the vertices specified in \p vids.
+ * induced by the vertices specified in \p vids.
  *
  * </para><para>
- * At the moment, 3- and 4-vertex directed graphs and 3 to 6 vertex
+ * At the moment, 3- and 4-vertex directed graphs and 3- to 6-vertex
  * undirected graphs are supported.
  *
  * </para><para>
  * Multi-edges and self-loops are ignored by this function.
  *
  * \param graph The graph object.
- * \param vids A vector containing the vertex IDs to be considered as
- *        a subgraph. Each vertex ID should be included at most once.
+ * \param vids The vertices of the subgraph. Each vertex must be included at most once.
  * \param isoclass Pointer to an integer, this will be set to the
  *        isomorphism class.
  * \return Error code.
@@ -2637,16 +2631,18 @@ igraph_error_t igraph_isoclass(const igraph_t *graph, igraph_integer_t *isoclass
  * Time complexity: O((d+n)*n), d is the average degree in the network,
  * and n is the number of vertices in \c vids.
  */
-igraph_error_t igraph_isoclass_subgraph(const igraph_t *graph, const igraph_vector_int_t *vids,
-                             igraph_integer_t *isoclass) {
-    igraph_integer_t subgraph_size = igraph_vector_int_size(vids);
-    igraph_vector_int_t neis;
+igraph_error_t igraph_isoclass_subgraph(const igraph_t *graph, igraph_vs_t vids,
+                             igraph_int_t *isoclass) {
+    igraph_int_t subgraph_size;
+    igraph_vector_int_t vertices, neis;
 
     unsigned int mul, idx;
     const unsigned int *arr_idx, *arr_code;
     unsigned int code = 0;
 
-    igraph_integer_t i, j, s;
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&vertices, 0);
+    IGRAPH_CHECK(igraph_vs_as_vector(graph, vids, &vertices));
+    subgraph_size = igraph_vector_int_size(&vertices);
 
     IGRAPH_VECTOR_INT_INIT_FINALLY(&neis, 0);
 
@@ -2694,13 +2690,15 @@ igraph_error_t igraph_isoclass_subgraph(const igraph_t *graph, const igraph_vect
         }
     }
 
-    for (i = 0; i < subgraph_size; i++) {
-        igraph_integer_t from = VECTOR(*vids)[i];
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, from, IGRAPH_OUT));
-        s = igraph_vector_int_size(&neis);
-        for (j = 0; j < s; j++) {
-            igraph_integer_t nei = VECTOR(neis)[j], to;
-            if (igraph_vector_int_search(vids, 0, nei, &to)) {
+    for (igraph_int_t i = 0; i < subgraph_size; i++) {
+        igraph_int_t from = VECTOR(vertices)[i];
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, from, IGRAPH_OUT, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+        ));
+        const igraph_int_t s = igraph_vector_int_size(&neis);
+        for (igraph_int_t j = 0; j < s; j++) {
+            igraph_int_t nei = VECTOR(neis)[j], to;
+            if (igraph_vector_int_search(&vertices, 0, nei, &to)) {
                 idx = (mul * i + to);
                 code |= arr_idx[idx];
             }
@@ -2709,7 +2707,8 @@ igraph_error_t igraph_isoclass_subgraph(const igraph_t *graph, const igraph_vect
 
     *isoclass = arr_code[code];
     igraph_vector_int_destroy(&neis);
-    IGRAPH_FINALLY_CLEAN(1);
+    igraph_vector_int_destroy(&vertices);
+    IGRAPH_FINALLY_CLEAN(2);
 
     return IGRAPH_SUCCESS;
 }
@@ -2725,12 +2724,12 @@ igraph_error_t igraph_isoclass_subgraph(const igraph_t *graph, const igraph_vect
  * </para><para>
  * The isomorphism class is an integer between 0 and the number of
  * unique unlabeled (i.e. non-isomorphic) graphs on the given number
- * of vertices and give directedness. See https://oeis.org/A000273
+ * of vertices and given directedness. See https://oeis.org/A000273
  * and https://oeis.org/A000088 for the number of directed and
  * undirected graphs on \p size nodes.
  *
  * </para><para>
- * At the moment, 3- and 4-vertex directed graphs and 3 to 6 vertex
+ * At the moment, 3- and 4-vertex directed graphs and 3- to 6-vertex
  * undirected graphs are supported.
  *
  * \param graph Pointer to an uninitialized graph object.
@@ -2746,12 +2745,12 @@ igraph_error_t igraph_isoclass_subgraph(const igraph_t *graph, const igraph_vect
  * Time complexity: O(|V|+|E|), the number of vertices plus the number
  * of edges in the graph to create.
  */
-igraph_error_t igraph_isoclass_create(igraph_t *graph, igraph_integer_t size,
-                           igraph_integer_t number, igraph_bool_t directed) {
+igraph_error_t igraph_isoclass_create(igraph_t *graph, igraph_int_t size,
+                           igraph_int_t number, igraph_bool_t directed) {
     igraph_vector_int_t edges;
     const unsigned int *classedges;
-    igraph_integer_t graphcount;
-    igraph_integer_t pos;
+    igraph_int_t graphcount;
+    igraph_int_t pos;
     unsigned int power;
     unsigned int code;
 
@@ -2877,7 +2876,7 @@ igraph_error_t igraph_isoclass_create(igraph_t *graph, igraph_integer_t size,
 }
 
 /* https://oeis.org/A000088 */
-static igraph_integer_t undirected_graph_counts[] = {
+static igraph_int_t undirected_graph_counts[] = {
     1, 1, 2, 4, 11, 34, 156, 1044, 12346, 274668, 12005168, 1018997864,
 #if IGRAPH_INTEGER_SIZE == 64
     165091172592, 50502031367952, 29054155657235488
@@ -2885,7 +2884,7 @@ static igraph_integer_t undirected_graph_counts[] = {
 };
 
 /* https://oeis.org/A000273 */
-static igraph_integer_t directed_graph_counts[] = {
+static igraph_int_t directed_graph_counts[] = {
     1, 1, 3, 16, 218, 9608, 1540944, 882033440,
 #if IGRAPH_INTEGER_SIZE == 64
     1793359192848, 13027956824399552
@@ -2894,15 +2893,15 @@ static igraph_integer_t directed_graph_counts[] = {
 
 /**
  * \function igraph_graph_count
- * \brief The number of unlabelled graphs on the given number of vertices.
+ * \brief The number of unlabeled graphs on the given number of vertices.
  *
- * Gives the number of unlabelled \em simple graphs on the specified number of vertices.
+ * Gives the number of unlabeled \em simple graphs on the specified number of vertices.
  * The "isoclass" of a graph of this size is at most one less than this value.
  *
  * </para><para>
  * This function is meant to be used in conjunction with isoclass and motif finder
  * functions. It will only work for small \p n values for which the result is
- * represetable in an \type igraph_integer_t. For larger \p n values, an overflow
+ * representable in an \type igraph_int_t. For larger \p n values, an overflow
  * error is raised.
  *
  * \param n The number of vertices.
@@ -2914,17 +2913,17 @@ static igraph_integer_t directed_graph_counts[] = {
  *
  * Time complexity: O(1).
  */
-igraph_error_t igraph_graph_count(igraph_integer_t n, igraph_bool_t directed, igraph_integer_t *count) {
+igraph_error_t igraph_graph_count(igraph_int_t n, igraph_bool_t directed, igraph_int_t *count) {
     if (n < 0) {
         IGRAPH_ERROR("Graph size must not be negative.", IGRAPH_EINVAL);
     }
     if (directed) {
-        if (n >= (igraph_integer_t) (sizeof directed_graph_counts / sizeof directed_graph_counts[0])) {
+        if (n >= (igraph_int_t) (sizeof directed_graph_counts / sizeof directed_graph_counts[0])) {
             IGRAPH_ERRORF("Graph size of % " IGRAPH_PRId " too large.", IGRAPH_EOVERFLOW, n);
         }
         *count = directed_graph_counts[n];
     } else {
-        if (n >= (igraph_integer_t) (sizeof undirected_graph_counts / sizeof undirected_graph_counts[0])) {
+        if (n >= (igraph_int_t) (sizeof undirected_graph_counts / sizeof undirected_graph_counts[0])) {
             IGRAPH_ERRORF("Graph size of % " IGRAPH_PRId " too large.", IGRAPH_EOVERFLOW, n);
         }
         *count = undirected_graph_counts[n];

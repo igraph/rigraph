@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2024  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -20,13 +20,15 @@
 
 #include "igraph_constructors.h"
 #include "igraph_interface.h"
+#include "igraph_nongraph.h"
 #include "igraph_random.h"
 #include "igraph_vector.h"
 
 #include "core/interruption.h"
 #include "math/safe_intop.h"
 
-#include <math.h> /* isfinite() */
+#include <float.h> /* DBL_EPSILON */
+#include <math.h> /* isfinite(), sqrt() */
 
 /* This implementation follows the ideas in:
  *
@@ -97,14 +99,14 @@ static igraph_error_t check_expected_degrees(const igraph_vector_t *weights) {
  * original Chung-Lu model cannot produce certain (large) expected degrees.
  *
  * </para><para>
- * The overcome this limitation, this function implements additional variants of
+ * To overcome this limitation, this function implements additional variants of
  * the model, with modified expressions for the connection probability \c p_ij
  * between vertices \c i and \c j. Let <code>q_ij = w_i w_j / S</code>, or
  * <code>q_ij = w^out_i w^in_j / S</code> in the directed case. All model
  * variants become equivalent in the limit of sparse graphs where \c q_ij
  * approaches zero. In the original Chung-Lu model, selectable by setting
  * \p variant to \c IGRAPH_CHUNG_LU_ORIGINAL, <code>p_ij = min(q_ij, 1)</code>.
- * The \c IGRAPH_CHUNG_LU_MAXENT variant, sometiems referred to a the generalized
+ * The \c IGRAPH_CHUNG_LU_MAXENT variant, sometimes referred to as the generalized
  * random graph, uses <code>p_ij = q_ij / (1 + q_ij)</code>, and is equivalent
  * to a maximum entropy model (i.e. exponential random graph model) with
  * a constraint on expected degrees; see Park and Newman (2004), Section B,
@@ -196,7 +198,7 @@ igraph_error_t igraph_chung_lu_game(igraph_t *graph,
                                     igraph_bool_t loops,
                                     igraph_chung_lu_t variant) {
 
-    const igraph_integer_t no_of_nodes = igraph_vector_size(out_weights);
+    const igraph_int_t no_of_nodes = igraph_vector_size(out_weights);
     const igraph_bool_t directed = in_weights != NULL;
     igraph_vector_int_t edges, idx;
     igraph_real_t wsum = igraph_vector_sum(out_weights);
@@ -223,9 +225,12 @@ igraph_error_t igraph_chung_lu_game(igraph_t *graph,
     if (directed) {
         IGRAPH_CHECK(check_expected_degrees(in_weights));
 
-        if (igraph_vector_sum(in_weights) != wsum) {
-            IGRAPH_ERRORF("Sum of out- and in-weights must be the same, got %g and %g, respectively.",
-                          IGRAPH_EINVAL, wsum, igraph_vector_sum(in_weights));
+        /* The sums are compared with a tolerance, as floating point sums
+         * of the same values in a different order may differ slightly. */
+        const igraph_real_t in_wsum = igraph_vector_sum(in_weights);
+        if (! igraph_almost_equals(in_wsum, wsum, sqrt(DBL_EPSILON))) {
+            IGRAPH_ERRORF("Sums of out- and in-weights must be the same, got %.17g and %.17g, respectively.",
+                          IGRAPH_EINVAL, wsum, in_wsum);
         }
     }
 
@@ -234,13 +239,12 @@ igraph_error_t igraph_chung_lu_game(igraph_t *graph,
 
     IGRAPH_CHECK(igraph_vector_sort_ind(in_weights, &idx, IGRAPH_DESCENDING));
 
-    RNG_BEGIN();
-    for (igraph_integer_t i=0; i < no_of_nodes; i++) {
-        igraph_integer_t vi, vj;
+    for (igraph_int_t i=0; i < no_of_nodes; i++) {
+        igraph_int_t vi, vj;
         igraph_real_t wi, wj;
         igraph_real_t p, q;
 
-        igraph_integer_t j = directed ? 0 : i;
+        igraph_int_t j = directed ? 0 : i;
 
         vi = VECTOR(idx)[i];
         wi = VECTOR(*out_weights)[vi];
@@ -257,7 +261,7 @@ igraph_error_t igraph_chung_lu_game(igraph_t *graph,
             /* This formulation not only terminates the loop when necessary,
              * but also protects against overflow when 'p' is very small
              * and 'gap' becomes very large, perhaps larger than representable
-             * in an igraph_integer_t. */
+             * in an igraph_int_t. */
             if (gap >= no_of_nodes-j) {
                 break;
             }
@@ -309,7 +313,6 @@ igraph_error_t igraph_chung_lu_game(igraph_t *graph,
             IGRAPH_ALLOW_INTERRUPTION_LIMITED(iter, 1 << 16);
         }
     }
-    RNG_END();
 
     igraph_vector_int_destroy(&idx);
     IGRAPH_FINALLY_CLEAN(1);

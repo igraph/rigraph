@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2022  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -19,8 +19,10 @@
 #include "igraph_interface.h"
 
 #include "graph/caching.h"
+#include "internal/hacks.h" /* IGRAPH_STATIC_ASSERT */
 
 #include <assert.h>
+#include <string.h> /* memset */
 
 /****** Strictly internal functions ******/
 

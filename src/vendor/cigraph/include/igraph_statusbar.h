@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2010-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -15,10 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
-
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef IGRAPH_STATUSBAR_H
@@ -27,7 +22,7 @@
 #include "igraph_decls.h"
 #include "igraph_error.h"
 
-__BEGIN_DECLS
+IGRAPH_BEGIN_C_DECLS
 
 /**
  * \section about_status_handlers Status reporting
@@ -57,12 +52,12 @@ __BEGIN_DECLS
 /**
  * \typedef igraph_status_handler_t
  *
- * The type of the igraph status handler functions
+ * The type of the igraph status handler functions.
  * \param message The status message.
  * \param data Additional context, with user-defined semantics.
  *        Existing igraph functions pass a null pointer here.
  * \return Error code. The current calculation will abort if you return anything
- *         else than \c IGRAPH_SUCCESS here.
+ *         other than \c IGRAPH_SUCCESS here.
  */
 
 typedef igraph_error_t igraph_status_handler_t(const char *message, void *data);
@@ -75,7 +70,7 @@ IGRAPH_EXPORT igraph_error_t igraph_status(const char *message, void *data);
 
 /**
  * \define IGRAPH_STATUS
- * Report the status of an igraph function.
+ * \brief Reports the status of an igraph function.
  *
  * Typically this function is called only a handful of times from
  * an igraph function. E.g. if an algorithm has three major
@@ -86,44 +81,39 @@ IGRAPH_EXPORT igraph_error_t igraph_status(const char *message, void *data);
  *        Existing igraph functions pass a null pointer here.
  * \return If the status handler returns with a value other than
  *        \c IGRAPH_SUCCESS, then the function that called this
- *        macro returns as well, with error code
- *        \c IGRAPH_INTERRUPTED.
+ *        macro returns as well, with the same error code, after
+ *        cleaning up all allocated memory as needed.
  */
 
 #define IGRAPH_STATUS(message, data) \
     do { \
-        if (igraph_status((message), (data)) != IGRAPH_SUCCESS) { \
-            IGRAPH_FINALLY_FREE(); \
-            return IGRAPH_INTERRUPTED; \
-        } \
+        IGRAPH_CHECK(igraph_status((message), (data))); \
     } while (0)
 
 IGRAPH_EXPORT igraph_error_t igraph_statusf(const char *message, void *data, ...);
 
 /**
  * \define IGRAPH_STATUSF
- * Report the status from an igraph function
+ * \brief Reports the status from an igraph function.
  *
  * This is the more flexible version of \ref IGRAPH_STATUS(),
- * having a printf-like syntax. As this macro takes variable
+ * having a printf-like syntax. As this macro takes a variable
  * number of arguments, they must be all supplied as a single
- * argument, enclosed in parentheses. Then \ref igraph_statusf()
- * is called with the given arguments.
+ * argument, enclosed in parentheses. \ref igraph_statusf() is then
+ * called with the given arguments.
+ *
  * \param args The arguments to pass to \ref igraph_statusf().
  * \return If the status handler returns with a value other than
  *        \c IGRAPH_SUCCESS, then the function that called this
- *        macro returns as well, with error code
- *        \c IGRAPH_INTERRUPTED.
+ *        macro returns as well, with the same error code, after
+ *        cleaning up all allocated memory as needed.
  */
 
 #define IGRAPH_STATUSF(args) \
     do { \
-        if (igraph_statusf args != IGRAPH_SUCCESS) { \
-            IGRAPH_FINALLY_FREE(); \
-            return IGRAPH_INTERRUPTED; \
-        } \
+        IGRAPH_CHECK(igraph_statusf args); \
     } while (0)
 
-__END_DECLS
+IGRAPH_END_C_DECLS
 
 #endif

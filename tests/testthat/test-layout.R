@@ -245,6 +245,22 @@ test_that("layout_with_sugiyama() does not demote matrices to vectors in res$lay
   expect_equal(nrow(layex$layout.dummy), 1)
 })
 
+test_that("layout_with_sugiyama() numbers dummy vertices the same for any vgap", {
+  # Edge 5, 4 -> 1, runs against the layering; igraph 0.10 chains its dummy
+  # vertices 4 -> 8 -> 7 -> 1 for any vgap.
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 4, 4, 1))
+  l0 <- layout_with_sugiyama(g, vgap = 0)
+  l1 <- layout_with_sugiyama(g)
+  expect_identical(as_edgelist(l0$extd_graph), as_edgelist(l1$extd_graph))
+  expect_identical(l0$layout.dummy[, 1], l1$layout.dummy[, 1])
+  expect_true(all(c(l0$layout[, 2], l0$layout.dummy[, 2]) == 1))
+  orig <- E(l0$extd_graph)$orig
+  expect_identical(
+    as_edgelist(l0$extd_graph)[orig == 5, ],
+    rbind(c(4, 8), c(8, 7), c(7, 1))
+  )
+})
+
 test_that("merge_coords() works", {
   igraph_local_seed(42)
 
@@ -1109,22 +1125,26 @@ test_that("merge_coords(method = ) is renamed to `algorithm`", {
 
 test_that("layout_with_gem() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this layout.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   l <- layout_with_gem(make_ring(3))
   expect_equal(
     l,
-    cbind(c(130.218, -34.753, 88.118), c(238.780, 196.748, 71.715)),
+    cbind(c(148.772, -18.421, 87.966), c(244.735, 210.296, 79.321)),
     tolerance = 1e-4
   )
 })
 
 test_that("layout_with_dh() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this layout.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   l <- layout_with_dh(make_ring(3))
   expect_equal(
     l,
-    cbind(c(0.444, -1.310, -0.350), c(-7.937, -7.812, -6.384)),
+    cbind(c(2.312, 1.550, 3.274), c(-0.071, 1.515, 1.448)),
     tolerance = 1e-3
   )
 })
@@ -1133,4 +1153,14 @@ test_that("merge_coords() names the unsupported algorithm", {
   g <- list(make_ring(3))
   l <- list(layout_in_circle(g[[1]]))
   expect_snapshot(merge_coords(g, l, algorithm = "foo"), error = TRUE)
+})
+
+test_that("layout_with_sugiyama() routes a flipped edge 0 through its own dummy vertices only", {
+  # upstream igraph@0889f1c4d: a flipped edge 0 was encoded as the -1 that ends
+  # the routing list, so it got an extra dummy vertex (patch/0110 fixes it).
+  g <- make_graph(c(4, 1, 1, 2, 2, 3, 3, 4))
+  l <- layout_with_sugiyama(g)
+  expect_vcount(l$extd_graph, 6)
+  expect_ecount(l$extd_graph, 6)
+  expect_equal(nrow(layout_sugiyama_impl(g)$routing[[1]]), 2)
 })

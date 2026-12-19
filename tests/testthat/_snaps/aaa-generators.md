@@ -22,7 +22,7 @@
       wheel_impl(n = -1)
     Condition
       Error in `wheel_impl()`:
-      ! Invalid number of vertices. Invalid vertex ID
+      ! Invalid number of vertices. Invalid value
       Source: <file>:<line>
 
 # hypercube_impl basic
@@ -77,7 +77,7 @@
       square_lattice_impl(dimvector = -1)
     Condition
       Error in `square_lattice_impl()`:
-      ! Invalid dimension vector. Invalid value
+      ! Lattice dimensions must not be negative. Invalid value
       Source: <file>:<line>
 
 # triangular_lattice_impl basic
@@ -104,7 +104,7 @@
       triangular_lattice_impl(dimvector = -1)
     Condition
       Error in `triangular_lattice_impl()`:
-      ! Invalid dimension vector. Invalid value
+      ! Lattice dimensions must not be negative. Invalid value
       Source: <file>:<line>
 
 # path_graph_impl basic
@@ -354,7 +354,7 @@
       lcf_vector_impl(n = -1, shifts = c(3, -3, 4), repeats = 2)
     Condition
       Error in `lcf_vector_impl()`:
-      ! Number of vertices must not be negative. Invalid value
+      ! Number of vertices must not be negative, got -1. Invalid value
       Source: <file>:<line>
 
 # mycielski_graph_impl basic
@@ -795,14 +795,4 @@
       $weights
       [1] 2.5 1.0 0.5 3.0
       
-
-# weighted_sparsemat_impl basic
-
-    Code
-      weighted_sparsemat_impl(A = M, directed = TRUE, attr = "weight", loops = FALSE)
-    Output
-      IGRAPH D-W- 4 4 -- 
-      + attr: weight (e/n)
-      + edges:
-      [1] 4->1 1->2 2->3 3->4
 

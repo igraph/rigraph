@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -76,7 +75,7 @@ static igraph_error_t handle_input_error(FILE *instream) {
  * first node of the graph has index 0.</para> \endblockquote
  *
  * <para>
- * As of igraph 0.10, only unlabelled graphs are implemented.
+ * As of igraph 0.10, only unlabeled graphs are implemented.
  * </para>
  *
  * <para>
@@ -110,7 +109,7 @@ static igraph_error_t handle_input_error(FILE *instream) {
 igraph_error_t igraph_read_graph_graphdb(igraph_t *graph, FILE *instream,
                               igraph_bool_t directed) {
 
-    const igraph_integer_t nodes = igraph_i_read_graph_graphdb_getword(instream);
+    const igraph_int_t nodes = igraph_i_read_graph_graphdb_getword(instream);
     if (nodes < 0) {
         IGRAPH_CHECK(handle_input_error(instream));
     }
@@ -119,15 +118,20 @@ igraph_error_t igraph_read_graph_graphdb(igraph_t *graph, FILE *instream,
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 100);
     igraph_vector_int_clear(&edges);
 
-    for (igraph_integer_t i = 0; i < nodes; i++) {
-        igraph_integer_t len = igraph_i_read_graph_graphdb_getword(instream);
+    for (igraph_int_t i = 0; i < nodes; i++) {
+        igraph_int_t len = igraph_i_read_graph_graphdb_getword(instream);
         if (len < 0) {
             IGRAPH_CHECK(handle_input_error(instream));
         }
-        for (igraph_integer_t j = 0; j < len; j++) {
-            igraph_integer_t to = igraph_i_read_graph_graphdb_getword(instream);
+        for (igraph_int_t j = 0; j < len; j++) {
+            igraph_int_t to = igraph_i_read_graph_graphdb_getword(instream);
             if (to < 0) {
                 IGRAPH_CHECK(handle_input_error(instream));
+            }
+            if (to >= nodes) {
+                IGRAPH_ERRORF("Invalid zero-based vertex ID %" IGRAPH_PRId " in graphdb file. "
+                              "Number of vertices is %" IGRAPH_PRId ".",
+                              IGRAPH_PARSEERROR, to, nodes);
             }
             IGRAPH_CHECK(igraph_vector_int_push_back(&edges, i));
             IGRAPH_CHECK(igraph_vector_int_push_back(&edges, to));

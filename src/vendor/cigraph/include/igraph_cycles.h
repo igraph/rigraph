@@ -1,6 +1,6 @@
 /*
-   IGraph library.
-   Copyright (C) 2022-2024  The igraph development team
+   igraph library.
+   Copyright (C) 2022-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -13,9 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc.,  51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef IGRAPH_CYCLES_H
@@ -28,22 +26,31 @@
 #include "igraph_types.h"
 #include "igraph_vector_list.h"
 
-__BEGIN_DECLS
+IGRAPH_BEGIN_C_DECLS
 
-IGRAPH_EXPORT igraph_error_t igraph_fundamental_cycles(
-        const igraph_t *graph,
-        igraph_vector_int_list_t *result,
-        igraph_integer_t start_vid,
-        igraph_integer_t bfs_cutoff,
-        const igraph_vector_t *weights);
+/* -------------------------------------------------- */
+/* Directed acyclic graphs                            */
+/* -------------------------------------------------- */
 
-IGRAPH_EXPORT igraph_error_t igraph_minimum_cycle_basis(
-        const igraph_t *graph,
+IGRAPH_EXPORT igraph_error_t igraph_topological_sorting(
+        const igraph_t *graph, igraph_vector_int_t *res, igraph_neimode_t mode);
+
+IGRAPH_EXPORT igraph_error_t igraph_is_dag(const igraph_t *graph, igraph_bool_t *res);
+
+/* -------------------------------------------------- */
+/* Cycle bases                                        */
+/* -------------------------------------------------- */
+
+IGRAPH_EXPERIMENTAL IGRAPH_EXPORT igraph_error_t igraph_fundamental_cycles(
+        const igraph_t *graph, const igraph_vector_t *weights,
         igraph_vector_int_list_t *result,
-        igraph_integer_t bfs_cutoff,
-        igraph_bool_t complete,
-        igraph_bool_t use_cycle_order,
-        const igraph_vector_t *weights);
+        igraph_int_t start_vid, igraph_real_t bfs_cutoff);
+
+IGRAPH_EXPERIMENTAL IGRAPH_EXPORT igraph_error_t igraph_minimum_cycle_basis(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_int_list_t *result,
+        igraph_real_t bfs_cutoff,
+        igraph_bool_t complete, igraph_bool_t use_cycle_order);
 
 IGRAPH_EXPORT igraph_error_t igraph_find_cycle(
         const igraph_t *graph,
@@ -60,7 +67,7 @@ IGRAPH_EXPORT igraph_error_t igraph_find_cycle(
  *
  * \param vertices The vertices of the current cycle. Must not be modified.
  * \param edges The edges of the current cycle. Must not be modified.
- * \param arg The extra parameter passed to \ref igraph_simple_cycles_callback()
+ * \param arg The extra parameter passed to \ref igraph_simple_cycles_callback().
  * \return Error code; \c IGRAPH_SUCCESS to continue the search or
  *   \c IGRAPH_STOP to stop the search without signaling an error.
  */
@@ -69,21 +76,28 @@ typedef igraph_error_t igraph_cycle_handler_t(
         const igraph_vector_int_t *edges,
         void *arg);
 
-IGRAPH_EXPORT igraph_error_t igraph_simple_cycles_callback(
+IGRAPH_EXPERIMENTAL IGRAPH_EXPORT igraph_error_t igraph_simple_cycles_callback(
         const igraph_t *graph,
         igraph_neimode_t mode,
-        igraph_integer_t min_cycle_length,
-        igraph_integer_t max_cycle_length,
+        igraph_int_t min_cycle_length,
+        igraph_int_t max_cycle_length,
         igraph_cycle_handler_t *callback, void *arg);
 
-IGRAPH_EXPORT igraph_error_t igraph_simple_cycles(
+IGRAPH_EXPERIMENTAL IGRAPH_EXPORT igraph_error_t igraph_simple_cycles(
         const igraph_t *graph,
-        igraph_vector_int_list_t *vertices,
-        igraph_vector_int_list_t *edges,
+        igraph_vector_int_list_t *vertices, igraph_vector_int_list_t *edges,
         igraph_neimode_t mode,
-        igraph_integer_t min_cycle_length,
-        igraph_integer_t max_cycle_length);
+        igraph_int_t min_cycle_length, igraph_int_t max_cycle_length,
+        igraph_int_t max_results);
 
-__END_DECLS
+IGRAPH_EXPORT igraph_error_t igraph_feedback_arc_set(
+        const igraph_t *graph, igraph_vector_int_t *result,
+        const igraph_vector_t *weights, igraph_fas_algorithm_t algo);
+
+IGRAPH_EXPORT igraph_error_t igraph_feedback_vertex_set(
+        const igraph_t *graph, igraph_vector_int_t *result,
+        const igraph_vector_t *vertex_weights, igraph_fvs_algorithm_t algo);
+
+IGRAPH_END_C_DECLS
 
 #endif

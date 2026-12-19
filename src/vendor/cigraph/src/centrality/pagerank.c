@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2021  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -14,8 +12,8 @@
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
    GNU General Public License for more details.
 
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "igraph_centrality.h"
@@ -68,7 +66,7 @@ static igraph_error_t pagerank_operator_unweighted(igraph_real_t *to, const igra
     igraph_vector_t *tmp = data->tmp;
     igraph_vector_t *reset = data->reset;
     igraph_vector_int_t *neis;
-    igraph_integer_t i, j, nlen;
+    igraph_int_t i, j, nlen;
     igraph_real_t sumfrom = 0.0;
     igraph_real_t fact = 1 - data->damping;
 
@@ -94,7 +92,7 @@ static igraph_error_t pagerank_operator_unweighted(igraph_real_t *to, const igra
         nlen = igraph_vector_int_size(neis);
         to[i] = 0.0;
         for (j = 0; j < nlen; j++) {
-            igraph_integer_t nei = VECTOR(*neis)[j];
+            igraph_int_t nei = VECTOR(*neis)[j];
             to[i] += VECTOR(*tmp)[nei];
         }
         to[i] *= data->damping;
@@ -131,7 +129,7 @@ static igraph_error_t pagerank_operator_weighted(igraph_real_t *to, const igraph
     igraph_vector_t *outdegree = data->outdegree;
     igraph_vector_t *tmp = data->tmp;
     igraph_vector_t *reset = data->reset;
-    igraph_integer_t i, j, nlen;
+    igraph_int_t i, j, nlen;
     igraph_real_t sumfrom = 0.0;
     igraph_vector_int_t *neis;
     igraph_real_t fact = 1 - data->damping;
@@ -161,8 +159,8 @@ static igraph_error_t pagerank_operator_weighted(igraph_real_t *to, const igraph
         nlen = igraph_vector_int_size(neis);
         to[i] = 0.0;
         for (j = 0; j < nlen; j++) {
-            igraph_integer_t edge = VECTOR(*neis)[j];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, edge, i);
+            igraph_int_t edge = VECTOR(*neis)[j];
+            igraph_int_t nei = IGRAPH_OTHER(graph, edge, i);
             to[i] += VECTOR(*weights)[edge] * VECTOR(*tmp)[nei];
         }
         to[i] *= data->damping;
@@ -212,12 +210,12 @@ static igraph_error_t pagerank_operator_weighted(igraph_real_t *to, const igraph
  * </para><para>
  * Starting from version 0.9, igraph has two PageRank implementations,
  * and the user can choose between them. The first implementation is
- * \c IGRAPH_PAGERANK_ALGO_ARPACK, which phrases the PageRank calculation
+ * \c IGRAPH_PAGERANK_ALGO_ARPACK, which formulates the PageRank calculation
  * as an eigenvalue problem, which is then solved using the ARPACK library.
  * This was the default before igraph version 0.7. The second and recommended
- * implementation is \c IGRAPH_PAGERANK_ALGO_PRPACK. This is using the
- * PRPACK package, see https://github.com/dgleich/prpack. PRPACK uses an
- * algebraic method, i.e. solves a linear system to obtain the PageRank
+ * implementation is \c IGRAPH_PAGERANK_ALGO_PRPACK. This uses the
+ * PRPACK package; see https://github.com/dgleich/prpack. PRPACK uses an
+ * algebraic method, i.e. it solves a linear system to obtain the PageRank
  * scores.
  *
  * </para><para>
@@ -237,25 +235,25 @@ static igraph_error_t pagerank_operator_weighted(igraph_real_t *to, const igraph
  * https://doi.org/10.1016/S0169-7552(98)00110-X
  *
  * \param graph The graph object.
- * \param algo The PageRank implementation to use. Possible values:
- *    \c IGRAPH_PAGERANK_ALGO_ARPACK, \c IGRAPH_PAGERANK_ALGO_PRPACK.
+ * \param weights Optional edge weights. May be a \c NULL pointer,
+ *    meaning unweighted edges, or a vector of non-negative, finite values
+ *    of the same length as the number of edges.
  * \param vector Pointer to an initialized vector, the result is
  *    stored here. It is resized as needed.
- * \param value Pointer to a real variable. When using \c IGRAPH_PAGERANK_ALGO_ARPACK,
+ * \param value If not a null pointer, then when using \c IGRAPH_PAGERANK_ALGO_ARPACK,
  *    the eigenvalue corresponding to the PageRank vector is stored here. It is
  *    expected to be exactly one. Checking this value can be used to diagnose cases
  *    when ARPACK failed to converge to the leading eigenvector.
  *    When using \c IGRAPH_PAGERANK_ALGO_PRPACK, this is always set to 1.0.
+ * \param damping The damping factor ("d" in the original paper).
+ *    Must be a probability in the range [0, 1]. A commonly used value is 0.85.
+ * \param directed Boolean, whether to consider the directedness of
+ *    the edges. This is ignored for undirected graphs.
  * \param vids The vertex IDs for which the PageRank is returned. This parameter
  *    is only for convenience. Computing PageRank for fewer than all vertices will
  *    not speed up the calculation.
- * \param directed Boolean, whether to consider the directedness of
- *    the edges. This is ignored for undirected graphs.
- * \param damping The damping factor ("d" in the original paper).
- *    Must be a probability in the range [0, 1]. A commonly used value is 0.85.
- * \param weights Optional edge weights. May be a \c NULL pointer,
- *    meaning unweighted edges, or a vector of non-negative values
- *    of the same length as the number of edges.
+ * \param algo The PageRank implementation to use. Possible values:
+ *    \c IGRAPH_PAGERANK_ALGO_ARPACK, \c IGRAPH_PAGERANK_ALGO_PRPACK.
  * \param options Options for the ARPACK method. See \ref igraph_arpack_options_t
  *    for details. Supply \c NULL here to use the defaults. Note that the function
  *    overwrites the <code>n</code> (number of vertices), <code>nev</code> (1),
@@ -266,7 +264,7 @@ static igraph_error_t pagerank_operator_weighted(igraph_real_t *to, const igraph
  *         \c IGRAPH_ENOMEM, not enough memory for temporary data.
  *         \c IGRAPH_EINVVID, invalid vertex ID in \p vids.
  *
- * Time complexity: depends on the input graph, usually it is O(|E|),
+ * Time complexity: depends on the input graph; usually it is O(|E|),
  * the number of edges.
  *
  * \sa \ref igraph_personalized_pagerank() and \ref igraph_personalized_pagerank_vs()
@@ -276,15 +274,21 @@ static igraph_error_t pagerank_operator_weighted(igraph_real_t *to, const igraph
  *
  * \example examples/simple/igraph_pagerank.c
  */
-
-igraph_error_t igraph_pagerank(const igraph_t *graph, igraph_pagerank_algo_t algo,
-                    igraph_vector_t *vector,
-                    igraph_real_t *value, const igraph_vs_t vids,
-                    igraph_bool_t directed, igraph_real_t damping,
-                    const igraph_vector_t *weights, igraph_arpack_options_t *options) {
-    return igraph_personalized_pagerank(graph, algo, vector, value, vids,
-                                        directed, damping, NULL, weights,
-                                        options);
+igraph_error_t igraph_pagerank(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *vector, igraph_real_t *value,
+        igraph_real_t damping, igraph_bool_t directed,
+        igraph_vs_t vids,
+        igraph_pagerank_algo_t algo,
+        igraph_arpack_options_t *options) {
+    return igraph_personalized_pagerank(
+            graph, weights,
+            vector, value,
+            NULL,
+            damping, directed,
+            vids,
+            algo,
+            options);
 }
 
 /**
@@ -295,14 +299,14 @@ igraph_error_t igraph_pagerank(const igraph_t *graph, igraph_pagerank_algo_t alg
  * when the random walk is restarted, a new starting vertex is chosen according to
  * a specified distribution.
  * This distribution is used both when restarting randomly with probability
- * <code>1 - damping</code>, and when the walker is forced to restart due to being
+ * <code>1 - damping</code> and when the walker is forced to restart due to being
  * stuck in a sink vertex (a vertex with no outgoing edges).
  *
  * </para><para>
  * This simplified interface takes a vertex sequence and resets the random walk to
  * one of the vertices in the specified vertex sequence, chosen uniformly. A typical
  * application of personalized PageRank is when the random walk is reset to the same
- * vertex every time: this can easily be achieved using \ref igraph_vss_1() which
+ * vertex every time: this can easily be achieved using \ref igraph_vss_1(), which
  * generates a vertex sequence containing only a single vertex.
  *
  * </para><para>
@@ -313,28 +317,28 @@ igraph_error_t igraph_pagerank(const igraph_t *graph, igraph_pagerank_algo_t alg
  * does not result in any performance increase at all.
  *
  * \param graph The graph object.
- * \param algo The PageRank implementation to use. Possible values:
- *    \c IGRAPH_PAGERANK_ALGO_ARPACK, \c IGRAPH_PAGERANK_ALGO_PRPACK.
+ * \param weights Optional edge weights: either a null pointer,
+ *    indicating unweighted edges, or a vector of non-negative, finite values of the same length
+ *    as the number of edges.
  * \param vector Pointer to an initialized vector, the result is
  *    stored here. It is resized as needed.
- * \param value Pointer to a real variable. When using \c IGRAPH_PAGERANK_ALGO_ARPACK,
+ * \param value If not a null pointer, then when using \c IGRAPH_PAGERANK_ALGO_ARPACK,
  *    the eigenvalue corresponding to the PageRank vector is stored here. It is
  *    expected to be exactly one. Checking this value can be used to diagnose cases
  *    when ARPACK failed to converge to the leading eigenvector.
  *    When using \c IGRAPH_PAGERANK_ALGO_PRPACK, this is always set to 1.0.
- * \param vids The vertex IDs for which the PageRank is returned. This parameter
- *    is only for convenience. Computing PageRank for fewer than all vertices will
- *    not speed up the calculation.
- * \param directed Boolean, whether to consider the directedness of
- *    the edges. This is ignored for undirected graphs.
- * \param damping The damping factor ("d" in the original paper).
- *    Must be a probability in the range [0, 1]. A commonly used value is 0.85.
  * \param reset_vids IDs of the vertices used when resetting the random walk.
  *    The walk will be restarted from a vertex in this set, chosen uniformly at
  *    random. Duplicate vertices are allowed.
- * \param weights Optional edge weights, it is either a null pointer,
- *    then the edges are not weighted, or a vector of the same length
- *    as the number of edges.
+ * \param damping The damping factor ("d" in the original paper).
+ *    Must be a probability in the range [0, 1]. A commonly used value is 0.85.
+ * \param directed Boolean, whether to consider the directedness of
+ *    the edges. This is ignored for undirected graphs.
+ * \param vids The vertex IDs for which the PageRank is returned. This parameter
+ *    is only for convenience. Computing PageRank for fewer than all vertices will
+ *    not speed up the calculation.
+ * \param algo The PageRank implementation to use. Possible values:
+ *    \c IGRAPH_PAGERANK_ALGO_ARPACK, \c IGRAPH_PAGERANK_ALGO_PRPACK.
  * \param options Options for the ARPACK method. See \ref igraph_arpack_options_t
  *    for details. Supply \c NULL here to use the defaults. Note that the function
  *    overwrites the <code>n</code> (number of vertices), <code>nev</code> (1),
@@ -345,22 +349,24 @@ igraph_error_t igraph_pagerank(const igraph_t *graph, igraph_pagerank_algo_t alg
  *         \c IGRAPH_ENOMEM, not enough memory for
  *         temporary data.
  *         \c IGRAPH_EINVVID, invalid vertex ID in
- *         \p vids or an empty reset vertex sequence in
- *         \p vids_reset.
+ *         \p vids or \p reset_vids.
+ *         \c IGRAPH_EINVAL, empty reset vertex sequence in
+ *         \p reset_vids.
  *
- * Time complexity: depends on the input graph, usually it is O(|E|),
+ * Time complexity: depends on the input graph; usually it is O(|E|),
  * the number of edges.
  *
  * \sa \ref igraph_pagerank() for the non-personalized implementation.
  */
+igraph_error_t igraph_personalized_pagerank_vs(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *vector, igraph_real_t *value,
+        igraph_vs_t reset_vids,
+        igraph_real_t damping, igraph_bool_t directed,
+        igraph_vs_t vids,
+        igraph_pagerank_algo_t algo,
+        igraph_arpack_options_t *options) {
 
-igraph_error_t igraph_personalized_pagerank_vs(const igraph_t *graph,
-                                    igraph_pagerank_algo_t algo, igraph_vector_t *vector,
-                                    igraph_real_t *value, const igraph_vs_t vids,
-                                    igraph_bool_t directed, igraph_real_t damping,
-                                    igraph_vs_t reset_vids,
-                                    const igraph_vector_t *weights,
-                                    igraph_arpack_options_t *options) {
     igraph_vector_t reset;
     igraph_vit_t vit;
 
@@ -377,9 +383,9 @@ igraph_error_t igraph_personalized_pagerank_vs(const igraph_t *graph,
     IGRAPH_FINALLY_CLEAN(1);
 
     IGRAPH_CHECK(igraph_personalized_pagerank(
-            graph, algo, vector,
-            value, vids, directed,
-            damping, &reset, weights,
+            graph, weights, vector,
+            value, &reset,
+            damping, directed, vids, algo,
             options));
 
     igraph_vector_destroy(&reset);
@@ -397,7 +403,7 @@ igraph_error_t igraph_personalized_pagerank_vs(const igraph_t *graph,
  * according to the distribution specified in \p reset
  * (instead of the uniform distribution in the original PageRank measure).
  * The \p reset distribution is used both when restarting randomly with probability
- * <code>1 - damping</code>, and when the walker is forced to restart due to being
+ * <code>1 - damping</code> and when the walker is forced to restart due to being
  * stuck in a sink vertex (a vertex with no outgoing edges).
  *
  * </para><para>
@@ -408,29 +414,29 @@ igraph_error_t igraph_personalized_pagerank_vs(const igraph_t *graph,
  * does not result in any performance increase at all.
  *
  * \param graph The graph object.
- * \param algo The PageRank implementation to use. Possible values:
- *    \c IGRAPH_PAGERANK_ALGO_ARPACK, \c IGRAPH_PAGERANK_ALGO_PRPACK.
+ * \param weights Optional edge weights. May be a \c NULL pointer,
+ *    meaning unweighted edges, or a vector of non-negative, finite values
+ *    of the same length as the number of edges.
  * \param vector Pointer to an initialized vector, the result is
  *    stored here. It is resized as needed.
- * \param value Pointer to a real variable. When using \c IGRAPH_PAGERANK_ALGO_ARPACK,
+ * \param value If not a null pointer, then when using \c IGRAPH_PAGERANK_ALGO_ARPACK,
  *    the eigenvalue corresponding to the PageRank vector is stored here. It is
  *    expected to be exactly one. Checking this value can be used to diagnose cases
  *    when ARPACK failed to converge to the leading eigenvector.
  *    When using \c IGRAPH_PAGERANK_ALGO_PRPACK, this is always set to 1.0.
- * \param vids The vertex IDs for which the PageRank is returned. This parameter
- *    is only for convenience. Computing PageRank for fewer than all vertices will
- *    not speed up the calculation.
- * \param directed Boolean, whether to consider the directedness of
- *    the edges. This is ignored for undirected graphs.
- * \param damping The damping factor ("d" in the original paper).
- *    Must be a probability in the range [0, 1]. A commonly used value is 0.85.
  * \param reset The probability distribution over the vertices used when
  *    resetting the random walk. It is either a \c NULL pointer (denoting
  *    a uniform choice that results in the original PageRank measure)
  *    or a vector of the same length as the number of vertices.
- * \param weights Optional edge weights. May be a \c NULL pointer,
- *    meaning unweighted edges, or a vector of non-negative values
- *    of the same length as the number of edges.
+ * \param damping The damping factor ("d" in the original paper).
+ *    Must be a probability in the range [0, 1]. A commonly used value is 0.85.
+ * \param directed Boolean, whether to consider the directedness of
+ *    the edges. This is ignored for undirected graphs.
+ * \param vids The vertex IDs for which the PageRank is returned. This parameter
+ *    is only for convenience. Computing PageRank for fewer than all vertices will
+ *    not speed up the calculation.
+ * \param algo The PageRank implementation to use. Possible values:
+ *    \c IGRAPH_PAGERANK_ALGO_ARPACK, \c IGRAPH_PAGERANK_ALGO_PRPACK.
  * \param options Options for the ARPACK method. See \ref igraph_arpack_options_t
  *    for details. Supply \c NULL here to use the defaults. Note that the function
  *    overwrites the <code>n</code> (number of vertices), <code>nev</code> (1),
@@ -440,25 +446,26 @@ igraph_error_t igraph_personalized_pagerank_vs(const igraph_t *graph,
  * \return Error code:
  *         \c IGRAPH_ENOMEM, not enough memory for
  *         temporary data.
- *         \c IGRAPH_EINVVID, invalid vertex ID in
- *         \p vids or an invalid reset vector in \p reset.
+ *         \c IGRAPH_EINVVID, invalid vertex ID in \p vids.
+ *         \c IGRAPH_EINVAL, invalid reset vector in \p reset.
  *
- * Time complexity: depends on the input graph, usually it is O(|E|),
+ * Time complexity: depends on the input graph; usually it is O(|E|),
  * the number of edges.
  *
  * \sa \ref igraph_pagerank() for the non-personalized implementation,
  * \ref igraph_personalized_pagerank_vs() for a personalized implementation
  * with resetting to specific vertices.
  */
-igraph_error_t igraph_personalized_pagerank(const igraph_t *graph,
-                                 igraph_pagerank_algo_t algo, igraph_vector_t *vector,
-                                 igraph_real_t *value, const igraph_vs_t vids,
-                                 igraph_bool_t directed, igraph_real_t damping,
-                                 const igraph_vector_t *reset,
-                                 const igraph_vector_t *weights,
-                                 igraph_arpack_options_t *options) {
+igraph_error_t igraph_personalized_pagerank(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *vector, igraph_real_t *value,
+        const igraph_vector_t *reset,
+        igraph_real_t damping, igraph_bool_t directed,
+        igraph_vs_t vids,
+        igraph_pagerank_algo_t algo,
+        igraph_arpack_options_t *options) {
 
-    if (damping < 0.0 || damping > 1.0) {
+    if (!(damping >= 0.0 && damping <= 1.0)) {
         IGRAPH_ERROR("The PageRank damping factor must be in the range [0,1].", IGRAPH_EINVAL);
     }
 
@@ -473,7 +480,57 @@ igraph_error_t igraph_personalized_pagerank(const igraph_t *graph,
                 weights);
     }
 
-    IGRAPH_ERROR("Unknown PageRank algorithm", IGRAPH_EINVAL);
+    IGRAPH_ERROR("Unknown PageRank algorithm.", IGRAPH_EINVAL);
+}
+
+/*
+ * Copies the PageRank scores of the vertices in 'vit' from the first column
+ * of 'vectors' to 'vector', normalizing them so that the scores of all
+ * vertices sum to 1.
+ */
+static igraph_error_t igraph_i_pagerank_select_result(igraph_vector_t *vector,
+                                                      const igraph_matrix_t *vectors,
+                                                      igraph_vit_t *vit) {
+    igraph_int_t i;
+    const igraph_int_t vcount = igraph_matrix_nrow(vectors);
+    igraph_real_t sum = 0;
+
+    for (i = 0; i < vcount; i++) {
+        sum += MATRIX(*vectors, i, 0);
+    }
+
+    IGRAPH_CHECK(igraph_vector_resize(vector, IGRAPH_VIT_SIZE(*vit)));
+    for (IGRAPH_VIT_RESET(*vit), i = 0; !IGRAPH_VIT_END(*vit);
+         IGRAPH_VIT_NEXT(*vit), i++) {
+        VECTOR(*vector)[i] = MATRIX(*vectors, IGRAPH_VIT_GET(*vit), 0) / sum;
+    }
+
+    return IGRAPH_SUCCESS;
+}
+
+/*
+ * Handles the special case when the result is the same as the
+ * personalization vector: graphs with no edges, or with all weights zero.
+ * 'vector', 'value' and 'reset' may be NULL.
+ */
+static igraph_error_t igraph_i_pagerank_trivial_result(igraph_vector_t *vector,
+                                                       igraph_real_t *value,
+                                                       const igraph_vector_t *reset,
+                                                       igraph_matrix_t *vectors,
+                                                       igraph_vit_t *vit) {
+    const igraph_int_t vcount = igraph_matrix_nrow(vectors);
+
+    if (value) {
+        *value = 1.0;
+    }
+    if (vector) {
+        for (igraph_int_t i = 0; i < vcount; i++) {
+            MATRIX(*vectors, i, 0) = reset ? VECTOR(*reset)[i] : 1.0;
+        }
+        IGRAPH_CHECK(igraph_i_pagerank_select_result(vector, vectors, vit));
+    }
+
+    return IGRAPH_SUCCESS;
 }
 
 /*
@@ -494,10 +551,11 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
     igraph_vector_t indegree;
     igraph_vector_t tmp;
     igraph_vector_t normalized_reset;
+    igraph_vit_t vit;
 
-    igraph_integer_t i;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t i;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
 
     igraph_real_t reset_sum; /* used only when reset != NULL */
 
@@ -528,20 +586,22 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
         }
     }
 
+    /* Validates 'vids' before any computation. */
+    IGRAPH_CHECK(igraph_vit_create(graph, vids, &vit));
+    IGRAPH_FINALLY(igraph_vit_destroy, &vit);
+
+    IGRAPH_MATRIX_INIT_FINALLY(&values, 0, 0);
+    IGRAPH_MATRIX_INIT_FINALLY(&vectors, no_of_nodes, 1);
+
     if (no_of_edges == 0) {
         /* Special case: graph with no edges. Result is the same as the personalization vector. */
-        if (value) {
-            *value = 1.0;
-        }
-        if (vector) {
-            if (reset && no_of_nodes > 0) {
-                IGRAPH_CHECK(igraph_vector_update(vector, reset));
-                igraph_vector_scale(vector, 1.0 / reset_sum);
-            } else {
-                IGRAPH_CHECK(igraph_vector_resize(vector, no_of_nodes));
-                igraph_vector_fill(vector, 1.0 / no_of_nodes);
-            }
-        }
+        IGRAPH_CHECK(igraph_i_pagerank_trivial_result(vector, value, reset, &vectors, &vit));
+
+        igraph_matrix_destroy(&vectors);
+        igraph_matrix_destroy(&values);
+        igraph_vit_destroy(&vit);
+        IGRAPH_FINALLY_CLEAN(3);
+
         return IGRAPH_SUCCESS;
     }
 
@@ -562,30 +622,23 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
             IGRAPH_ERROR("Edge weights must not be negative.", IGRAPH_EINVAL);
         }
         if (isnan(min)) {
-            IGRAPH_ERROR("Weight vector must not contain NaN values.", IGRAPH_EINVAL);
+            IGRAPH_ERROR("Edge weights must not be NaN.", IGRAPH_EINVAL);
+        }
+        if (!isfinite(max)) {
+            IGRAPH_ERROR("Edge weights must not be infinite.", IGRAPH_EINVAL);
         }
         if (min == 0 && max == 0) {
             /* Special case: all weights are zeros. Result is the same as the personalization vector. */
-            if (value) {
-                *value = 1.0;
-            }
-            if (vector) {
-                IGRAPH_CHECK(igraph_vector_resize(vector, no_of_nodes));
-                if (reset) {
-                    for (i=0; i < no_of_nodes; ++i) {
-                        VECTOR(*vector)[i] = VECTOR(*reset)[i];
-                    }
-                    igraph_vector_scale(vector, 1.0 / igraph_vector_sum(vector));
-                } else {
-                    igraph_vector_fill(vector, 1.0 / no_of_nodes);
-                }
-            }
+            IGRAPH_CHECK(igraph_i_pagerank_trivial_result(vector, value, reset, &vectors, &vit));
+
+            igraph_matrix_destroy(&vectors);
+            igraph_matrix_destroy(&values);
+            igraph_vit_destroy(&vit);
+            IGRAPH_FINALLY_CLEAN(3);
+
             return IGRAPH_SUCCESS;
         }
     }
-
-    IGRAPH_MATRIX_INIT_FINALLY(&values, 0, 0);
-    IGRAPH_MATRIX_INIT_FINALLY(&vectors, options->n, 1);
 
     if (directed) {
         dirmode = IGRAPH_IN;
@@ -596,8 +649,6 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
     IGRAPH_VECTOR_INIT_FINALLY(&indegree, options->n);
     IGRAPH_VECTOR_INIT_FINALLY(&outdegree, options->n);
     IGRAPH_VECTOR_INIT_FINALLY(&tmp, options->n);
-
-    RNG_BEGIN();
 
     if (reset) {
         /* Normalize reset vector so the sum is 1 */
@@ -612,8 +663,8 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
     IGRAPH_CHECK(igraph_strength(graph, &indegree, igraph_vss_all(),
                                  directed ? IGRAPH_IN : IGRAPH_ALL, IGRAPH_LOOPS, weights));
 
-    /* Set up an appropriate starting vector. We start from the (possibly weight) in-degrees
-     * plus some small random noise to avoid convergence problems. */
+    /* Set up an appropriate starting vector. We start from the (possibly weighted)
+     * in-degrees plus some small random noise to avoid convergence problems. */
     for (i = 0; i < no_of_nodes; i++) {
         if (VECTOR(indegree)[i] > 0) {
             /* Note: Keep random perturbation non-negative. */
@@ -667,8 +718,6 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
         IGRAPH_FINALLY_CLEAN(1);
     }
 
-    RNG_END();
-
     if (reset) {
         igraph_vector_destroy(&normalized_reset);
         IGRAPH_FINALLY_CLEAN(1);
@@ -684,27 +733,7 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
     }
 
     if (vector) {
-        igraph_vit_t vit;
-        igraph_integer_t nodes_to_calc;
-        igraph_real_t sum = 0;
-
-        for (i = 0; i < no_of_nodes; i++) {
-            sum += MATRIX(vectors, i, 0);
-        }
-
-        IGRAPH_CHECK(igraph_vit_create(graph, vids, &vit));
-        IGRAPH_FINALLY(igraph_vit_destroy, &vit);
-        nodes_to_calc = IGRAPH_VIT_SIZE(vit);
-
-        IGRAPH_CHECK(igraph_vector_resize(vector, nodes_to_calc));
-        for (IGRAPH_VIT_RESET(vit), i = 0; !IGRAPH_VIT_END(vit);
-             IGRAPH_VIT_NEXT(vit), i++) {
-            VECTOR(*vector)[i] = MATRIX(vectors, IGRAPH_VIT_GET(vit), 0);
-            VECTOR(*vector)[i] /= sum;
-        }
-
-        igraph_vit_destroy(&vit);
-        IGRAPH_FINALLY_CLEAN(1);
+        IGRAPH_CHECK(igraph_i_pagerank_select_result(vector, &vectors, &vit));
     }
 
     if (options->info) {
@@ -713,7 +742,8 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
 
     igraph_matrix_destroy(&vectors);
     igraph_matrix_destroy(&values);
-    IGRAPH_FINALLY_CLEAN(2);
+    igraph_vit_destroy(&vit);
+    IGRAPH_FINALLY_CLEAN(3);
 
     return IGRAPH_SUCCESS;
 }

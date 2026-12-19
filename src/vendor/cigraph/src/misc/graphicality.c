@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2020  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -20,8 +18,27 @@
 
 #include "igraph_graphicality.h"
 
-#define IGRAPH_I_MULTI_EDGES_SW 0x02 /* 010, more than one edge allowed between distinct vertices */
-#define IGRAPH_I_MULTI_LOOPS_SW 0x04 /* 100, more than one self-loop allowed on the same vertex   */
+#include "misc/graphicality.h"
+
+
+igraph_error_t igraph_i_edge_type_to_loops_multiple(
+    igraph_edge_type_sw_t allowed_edge_types,
+    igraph_bool_t *loops, igraph_bool_t *multiple) {
+
+    *loops = (allowed_edge_types & IGRAPH_LOOPS_SW) ? true : false;
+    *multiple = (allowed_edge_types & IGRAPH_I_MULTI_EDGES_SW) ? true : false;
+
+    if (*loops) {
+        igraph_bool_t multi_loops = (allowed_edge_types & IGRAPH_I_MULTI_LOOPS_SW) ? true : false;
+        if (*multiple != multi_loops) {
+            IGRAPH_ERROR("Either both multi-edges and multi-loops should be allowed or neither.",
+                         IGRAPH_EINVAL);
+        }
+    }
+
+    return IGRAPH_SUCCESS;
+}
+
 
 static igraph_error_t igraph_i_is_graphical_undirected_multi_loops(const igraph_vector_int_t *degrees, igraph_bool_t *res);
 static igraph_error_t igraph_i_is_graphical_undirected_loopless_multi(const igraph_vector_int_t *degrees, igraph_bool_t *res);
@@ -43,15 +60,15 @@ static igraph_error_t igraph_i_is_bigraphical_simple(const igraph_vector_int_t *
  *
  * Determines whether a sequence of integers can be the degree sequence of some graph.
  * The classical concept of graphicality assumes simple graphs. This function can perform
- * the check also when either self-loops, multi-edge, or both are allowed in the graph.
+ * the check also when either self-loops, multi-edges, or both are allowed in the graph.
  *
  * </para><para>
  * For simple undirected graphs, the Erdős-Gallai conditions are checked using the linear-time
  * algorithm of Cloteaux. If both self-loops and multi-edges are allowed,
- * it is sufficient to chek that that sum of degrees is even. If only multi-edges are allowed, but
+ * it is sufficient to check that the sum of degrees is even. If only multi-edges are allowed, but
  * not self-loops, there is an additional condition that the sum of degrees be no smaller than twice
  * the maximum degree. If at most one self-loop is allowed per vertex, but no multi-edges, a modified
- * version of the Erdős-Gallai conditions are used (see Cairns &amp; Mendan).
+ * version of the Erdős-Gallai conditions is used (see Cairns &amp; Mendan).
  *
  * </para><para>
  * For simple directed graphs, the Fulkerson-Chen-Anstee theorem is used with the relaxation by Berger.
@@ -90,7 +107,8 @@ static igraph_error_t igraph_i_is_bigraphical_simple(const igraph_vector_int_t *
  *     undirected graphs or the out-degree sequence for directed graphs.
  * \param in_degrees A vector of integers specifying the in-degree sequence for
  *     directed graphs. For undirected graphs, it must be \c NULL.
- * \param allowed_edge_types The types of edges to allow in the graph:
+ * \param allowed_edge_types The types of edges to allow in the graph. See
+ *     \ref igraph_edge_type_sw_t for details.
  *     \clist
  *     \cli IGRAPH_SIMPLE_SW
  *       simple graphs (i.e. no self-loops or multi-edges allowed).
@@ -145,7 +163,7 @@ igraph_error_t igraph_is_graphical(const igraph_vector_int_t *out_degrees,
     else
     {
         if (igraph_vector_int_size(in_degrees) != igraph_vector_int_size(out_degrees)) {
-            IGRAPH_ERROR("The length of out- and in-degree sequences must be the same.", IGRAPH_EINVAL);
+            IGRAPH_ERROR("The lengths of out- and in-degree sequences must be the same.", IGRAPH_EINVAL);
         }
 
         if ( (allowed_edge_types & IGRAPH_LOOPS_SW) && (allowed_edge_types & IGRAPH_I_MULTI_EDGES_SW) && (allowed_edge_types & IGRAPH_I_MULTI_LOOPS_SW ) ) {
@@ -177,7 +195,7 @@ igraph_error_t igraph_is_graphical(const igraph_vector_int_t *out_degrees,
  * \brief Is there a bipartite graph with the given bi-degree-sequence?
  *
  * Determines whether two sequences of integers can be the degree sequences of
- * a bipartite graph. Such a pair of degree sequence is called \em bigraphical.
+ * a bipartite graph. Such a pair of degree sequences is called \em bigraphical.
  *
  * </para><para>
  * When multi-edges are allowed, it is sufficient to check that the sum of degrees is the
@@ -230,6 +248,309 @@ igraph_error_t igraph_is_bigraphical(const igraph_vector_int_t *degrees1,
 }
 
 
+/**
+ * \function igraph_is_potentially_connected
+ * \brief Is there a connected graph with the given graphical degree sequence?
+ *
+ * \experimental
+ *
+ * This function determines if there is a connected graph with a given graphical
+ * degree sequence. This function assumes that the degree sequence is graphical
+ * for the given allowed_edge_types, and does not check it.
+ * For non-graphical input the result is unspecified.
+ * The function will not crash or take excessive time, but the value it returns has no meaning.
+ * If graphicality is not known to hold, check it with \ref igraph_is_graphical() first.
+ *
+ * </para><para>
+ * For undirected graphs, it suffices that the sequence satisfies two conditions.
+ * Each degree must be positive, otherwise there would be an isolated vertex.
+ * The sum of degrees must be large enough to support n - 1 edges, that is, at least form a tree.
+ * There is one exception in the case of simple graphs with self-loops.
+ * For the sequence (2, 2), there are technically enough edges to form a tree,
+ * but placing them in such a way would require multiedges.
+ * Therefore, the only possible realization of two self-loops is disconnected.
+ *
+ * </para><para>
+ * For weak connectivity in directed graphs, the same conditions apply,
+ * essentially treating edges as if they were undirected.
+ *
+ * </para><para>
+ * For strong connectivity, there are differences between simple graphs and multigraphs.
+ * In multigraphs, it is sufficient that each in-degree and out-degree is positive.
+ * In simple graphs, an additional condition must be satisfied, given by Beineke-Harary,
+ * and later also by Hong-Liu-Lai.
+ *
+ * </para><para>
+ * References:
+ *
+ * </para><para>
+ * Horvát, Sz. and Modes, C.D., Connectedness matters: construction and exact random sampling of connected networks. J. Phys. Complex. 2 015008 (2021).
+ * https://doi.org/10.1088/2632-072x/abced5
+ *
+ * </para><para>
+ * Hong, Y., Liu, Q. and Lai, H.-J.,
+ * Characterization of Digraphic Sequences with Strongly Connected Realizations. J. Graph Theory, 84: 191-201 (2016).
+ * https://doi.org/10.1002/jgt.22020
+ *
+ * </para><para>
+ * Beineke, L.W. and Harary, F., Local Restrictions for Various Classes of Directed Graphs.
+ * Journal of the London Mathematical Society, s1-40: 87-95 (1965).
+ * https://doi.org/10.1112/jlms/s1-40.1.87
+ *
+ * \param out_degrees A vector of integers specifying the degree sequence for
+ *     undirected graphs or the out-degree sequence for directed graphs.
+ * \param in_degrees A vector of integers specifying the in-degree sequence for
+ *     directed graphs. For undirected graphs, it must be \c NULL.
+ * \param allowed_edge_types The types of edges to allow in the graph:
+ *     \clist
+ *     \cli IGRAPH_SIMPLE_SW
+ *       simple graphs (i.e. no self-loops or multi-edges allowed).
+ *     \cli IGRAPH_LOOPS_SW
+ *       single self-loops are allowed, but not multi-edges.
+ *     \cli IGRAPH_MULTI_SW
+ *       multi-edges are allowed, but not self-loops.
+ *     \cli IGRAPH_LOOPS_SW | IGRAPH_MULTI_SW
+ *       both self-loops and multi-edges are allowed.
+ *     \endclist
+ * \param mode Can be \c IGRAPH_WEAK or \c IGRAPH_STRONG. Controls checking
+ *     for a weakly or strongly connected realization of the degrees.
+ *     Ignored in the undirected case. For directed graphs, \c IGRAPH_STRONG
+ *     with self-loops allowed but multi-edges disallowed is not implemented
+ *     and returns \c IGRAPH_UNIMPLEMENTED.
+ * \param res Pointer to a Boolean. The result will be stored here.
+ *     This function assumes that the degree sequence is graphical for the given allowed_edge_types, and does not check it.
+ *     For non-graphical input the result is unspecified.
+ *     The function will not crash or take excessive time, but the value it returns has no meaning.
+ *     If graphicality is not known to hold, check it with \ref igraph_is_graphical() first.
+ *
+ * \return Error code.
+ *
+ * \sa \ref igraph_is_graphical
+ *
+ * Time complexity: O(n), where n is the length of the degree sequence(s).
+ */
+igraph_error_t igraph_is_potentially_connected(
+        const igraph_vector_int_t *out_degrees,
+        const igraph_vector_int_t *in_degrees,
+        const igraph_edge_type_sw_t allowed_edge_types,
+        igraph_connectedness_t mode,
+        igraph_bool_t *res) {
+
+    const igraph_bool_t directed = in_degrees != NULL;
+    const igraph_bool_t multigraph = !!(allowed_edge_types & IGRAPH_MULTI_SW);
+    const igraph_bool_t loopy = !!(allowed_edge_types & IGRAPH_LOOPS_SW);
+    const igraph_int_t n = igraph_vector_int_size(out_degrees);
+    igraph_int_t m;
+    igraph_int_t min_d = IGRAPH_INTEGER_MAX;
+    igraph_int_t min_outd = IGRAPH_INTEGER_MAX, min_ind = IGRAPH_INTEGER_MAX;
+
+    if (!directed) {
+        mode = IGRAPH_WEAK;
+    } else if (mode != IGRAPH_WEAK && mode != IGRAPH_STRONG) {
+        IGRAPH_ERROR("Invalid connectedness mode.", IGRAPH_EINVAL);
+    }
+
+    if (!multigraph && loopy && mode == IGRAPH_STRONG) {
+        /* Strongly connected for simple graphs with self-loops unimplemented */
+        IGRAPH_ERROR("Potentially strongly connected check is not implemented"
+                     " for simple directed graphs with loops.", IGRAPH_UNIMPLEMENTED);
+    }
+
+    if (directed) {
+        if (igraph_vector_int_size(in_degrees) != n) {
+            IGRAPH_ERROR("The length of out- and in-degree sequences must be the same.", IGRAPH_EINVAL);
+        }
+        igraph_int_t outdegsum = 0, indegsum = 0;
+
+        for (igraph_int_t i=0; i < n; i++) {
+            const igraph_int_t outd = VECTOR(*out_degrees)[i];
+            const igraph_int_t ind =  VECTOR(*in_degrees)[i];
+            if (outd < 0) {
+                IGRAPH_ERROR("Out-degrees must not be negative.", IGRAPH_EINVAL);
+            }
+            if (ind < 0) {
+                IGRAPH_ERROR("In-degrees must not be negative.", IGRAPH_EINVAL);
+            }
+            outdegsum += outd;
+            indegsum += ind;
+            if (outd < min_outd) min_outd = outd;
+            if (ind < min_ind) min_ind = ind;
+            if (outd + ind < min_d) min_d = outd + ind;
+        }
+        if (outdegsum != indegsum) {
+            /* Not graphical */
+            *res = false;
+            return IGRAPH_SUCCESS;
+        }
+        m = outdegsum;
+    }
+    else /* undirected */ {
+        igraph_int_t degsum = 0;
+
+        for (igraph_int_t i=0; i < n; i++) {
+            const igraph_int_t d = VECTOR(*out_degrees)[i];
+            if (d < 0) {
+                IGRAPH_ERROR("Degrees must not be negative.", IGRAPH_EINVAL);
+            }
+            degsum += d;
+            if (d < min_d) min_d = d;
+        }
+        if (degsum % 2 == 1) {
+            /* Not graphical */
+            *res = false;
+            return IGRAPH_SUCCESS;
+        }
+        m = degsum / 2;
+    }
+
+    /* The null graph is disconnected. */
+    if (n == 0) {
+        *res = false;
+        return IGRAPH_SUCCESS;
+    }
+
+    /* The singleton graph is connected, regardless of its degree. */
+    if (n == 1) {
+        *res = true;
+        return IGRAPH_SUCCESS;
+    }
+
+    /* From here on, we assume n >= 2 */
+
+    if (mode == IGRAPH_WEAK) {
+        /* Special case: Undirected graph, multi-edges disallowed, self-loops allowed.
+         * The degree sequence (2, 2) has only a disconnected realization (a self loop
+         * on each vertex), even though its edge count is larger than that of a tree.
+         */
+        if (n == 2 && !directed && loopy && !multigraph) {
+            if (VECTOR(*out_degrees)[0] == 2 && VECTOR(*out_degrees)[1] == 2) {
+                *res = false;
+                return IGRAPH_SUCCESS;
+            }
+        }
+
+        *res = min_d > 0 && m >= n-1;
+        return IGRAPH_SUCCESS;
+    } else /* mode == IGRAPH_STRONG */ {
+        if (min_outd == 0 || min_ind == 0) {
+            *res = false;
+            return IGRAPH_SUCCESS;
+        }
+        /* Min outdegree >= 1 and min indegree >= 1 */
+        if (multigraph) {
+            // Multigraphs can be connected into one hamiltonian cycle
+            // Then rest of stubs can be assigned arbitrarily
+            *res = true;
+            return IGRAPH_SUCCESS;
+        }
+        if (loopy) {
+            /* TODO: Implement potentially strongly connected for loopy simple directed graph case.
+             * This is now caught at the beginning of this function and IGRAPH_UNIMPLEMENTED is returned. */
+        }
+
+        /* Assume simple loopless now */
+        /* We follow Hong-Liu-Lai (2016) and Beineke-Harary (1965) */
+        igraph_vector_int_t out_degree_cumcounts, out_degree_counts;
+        igraph_vector_int_t sorted_in_degrees, sorted_out_degrees;
+        igraph_vector_int_t over;
+        igraph_int_t lhs, rhs_sum;
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&sorted_out_degrees, n);
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&sorted_in_degrees, n);
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&out_degree_cumcounts, n+1);
+
+        /* Compute out_degree_cumcounts[d+1] to be the no. of out-degrees == d */
+        for (igraph_int_t v = 0; v < n; v++) {
+            igraph_int_t indeg = VECTOR(*in_degrees)[v];
+            igraph_int_t outdeg = VECTOR(*out_degrees)[v];
+            if (indeg >= n || outdeg >= n) {
+                *res = false;
+                igraph_vector_int_destroy(&out_degree_cumcounts);
+                igraph_vector_int_destroy(&sorted_in_degrees);
+                igraph_vector_int_destroy(&sorted_out_degrees);
+                IGRAPH_FINALLY_CLEAN(3);
+                return IGRAPH_SUCCESS;
+            }
+            VECTOR(out_degree_cumcounts)[outdeg + 1]++;
+        }
+
+        /* Compute out_degree_cumcounts[d] to be the no. of out-degrees < d */
+        for (igraph_int_t outdeg = 0; outdeg < n; outdeg++) {
+            VECTOR(out_degree_cumcounts)[outdeg+1] += VECTOR(out_degree_cumcounts)[outdeg];
+        }
+
+        /* In the following loop, out_degree_counts[d] keeps track of the number of vertices
+         * with out-degree d that were already placed. */
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&out_degree_counts, n);
+
+        for (igraph_int_t v = 0; v < n; v++) {
+            igraph_int_t outdeg = VECTOR(*out_degrees)[v];
+            igraph_int_t indeg  = VECTOR(*in_degrees)[v];
+            igraph_int_t idx = VECTOR(out_degree_cumcounts)[outdeg] + VECTOR(out_degree_counts)[outdeg];
+            VECTOR(sorted_out_degrees)[n - idx - 1] = outdeg;
+            VECTOR(sorted_in_degrees)[n - idx - 1] = indeg;
+            VECTOR(out_degree_counts)[outdeg]++;
+        }
+
+        igraph_vector_int_destroy(&out_degree_counts);
+        igraph_vector_int_destroy(&out_degree_cumcounts);
+        IGRAPH_FINALLY_CLEAN(2);
+
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&over, n);
+        lhs = 0;
+        rhs_sum = 0;
+        igraph_int_t at = 0;
+        igraph_int_t count = n;
+
+        for (igraph_int_t v = 0; v < n; v++) {
+            const igraph_int_t indeg = VECTOR(sorted_in_degrees)[v];
+            VECTOR(over)[indeg]++;
+        }
+
+
+        /* The sequence has a strongly connected realization unless a subset
+         * of the first k vertices, in non-increasing order of out-degree,
+         * has fewer incoming edges than outgoing ones, that is unless the
+         * Beineke-Harary / Hong-Liu-Lai condition fails for some k.
+         * Be optimistic and set to false if the condition is violated below.
+         */
+        *res = true;
+        for (igraph_int_t k = 1; k < n; k++) {
+            const igraph_int_t indeg = VECTOR(sorted_in_degrees)[k - 1];
+            const igraph_int_t outdeg = VECTOR(sorted_out_degrees)[k - 1];
+            lhs += (indeg - outdeg);
+
+            while (at < k) {
+                while (VECTOR(over)[at] > 0) {
+                    VECTOR(over)[at]--;
+                    count--;
+                    rhs_sum += at;
+                }
+                at++;
+            }
+            if (indeg >= k) {
+                VECTOR(over)[indeg]--;
+                count--;
+            }
+            else {
+                rhs_sum -= indeg;
+            }
+
+
+            const igraph_int_t rhs = rhs_sum + k * count;
+            if (lhs + rhs < 1) {
+                *res = false;
+                break;
+            }
+        }
+
+        igraph_vector_int_destroy(&over);
+        igraph_vector_int_destroy(&sorted_in_degrees);
+        igraph_vector_int_destroy(&sorted_out_degrees);
+        IGRAPH_FINALLY_CLEAN(3);
+        return IGRAPH_SUCCESS;
+    }
+}
+
 /***** Undirected case *****/
 
 /* Undirected graph with multi-self-loops:
@@ -239,12 +560,12 @@ igraph_error_t igraph_is_bigraphical(const igraph_vector_int_t *degrees1,
  * These conditions are valid regardless of whether multi-edges are allowed between distinct vertices.
  */
 static igraph_error_t igraph_i_is_graphical_undirected_multi_loops(const igraph_vector_int_t *degrees, igraph_bool_t *res) {
-    igraph_integer_t sum_parity = 0; /* 0 if the degree sum is even, 1 if it is odd */
-    igraph_integer_t n = igraph_vector_int_size(degrees);
-    igraph_integer_t i;
+    igraph_int_t sum_parity = 0; /* 0 if the degree sum is even, 1 if it is odd */
+    igraph_int_t n = igraph_vector_int_size(degrees);
+    igraph_int_t i;
 
     for (i = 0; i < n; ++i) {
-        igraph_integer_t d = VECTOR(*degrees)[i];
+        igraph_int_t d = VECTOR(*degrees)[i];
 
         if (d < 0) {
             *res = false;
@@ -265,9 +586,9 @@ static igraph_error_t igraph_i_is_graphical_undirected_multi_loops(const igraph_
  *  - The sum of degrees must be no smaller than 2*d_max.
  */
 static igraph_error_t igraph_i_is_graphical_undirected_loopless_multi(const igraph_vector_int_t *degrees, igraph_bool_t *res) {
-    igraph_integer_t i;
-    igraph_integer_t n = igraph_vector_int_size(degrees);
-    igraph_integer_t dsum, dmax;
+    igraph_int_t i;
+    igraph_int_t n = igraph_vector_int_size(degrees);
+    igraph_int_t dsum, dmax;
 
     /* Zero-length sequences are considered graphical. */
     if (n == 0) {
@@ -277,7 +598,7 @@ static igraph_error_t igraph_i_is_graphical_undirected_loopless_multi(const igra
 
     dsum = 0; dmax = 0;
     for (i = 0; i < n; ++i) {
-        igraph_integer_t d = VECTOR(*degrees)[i];
+        igraph_int_t d = VECTOR(*degrees)[i];
 
         if (d < 0) {
             *res = false;
@@ -302,7 +623,7 @@ static igraph_error_t igraph_i_is_graphical_undirected_loopless_multi(const igra
  */
 static igraph_error_t igraph_i_is_graphical_undirected_loopy_simple(const igraph_vector_int_t *degrees, igraph_bool_t *res) {
     igraph_vector_int_t num_degs;
-    igraph_integer_t w, b, s, c, n, k, wd, kd;
+    igraph_int_t w, b, s, c, n, k, wd, kd;
 
     n = igraph_vector_int_size(degrees);
 
@@ -344,8 +665,8 @@ static igraph_error_t igraph_i_is_graphical_undirected_loopy_simple(const igraph
 
     IGRAPH_VECTOR_INT_INIT_FINALLY(&num_degs, n+2);
 
-    for (igraph_integer_t i = 0; i < n; ++i) {
-        igraph_integer_t degree = VECTOR(*degrees)[i];
+    for (igraph_int_t i = 0; i < n; ++i) {
+        igraph_int_t degree = VECTOR(*degrees)[i];
 
         /* Negative degrees are already checked in igraph_i_is_graphical_undirected_multi_loops() */
         if (degree > n+1) {
@@ -357,7 +678,7 @@ static igraph_error_t igraph_i_is_graphical_undirected_loopy_simple(const igraph
     }
 
     /* Convert num_degs to a cumulative sum array. */
-    for (igraph_integer_t d = n; d >= 0; --d) {
+    for (igraph_int_t d = n; d >= 0; --d) {
         VECTOR(num_degs)[d] += VECTOR(num_degs)[d+1];
     }
 
@@ -403,12 +724,12 @@ undirected_loopy_simple_finish:
  */
 static igraph_error_t igraph_i_is_graphical_undirected_simple(const igraph_vector_int_t *degrees, igraph_bool_t *res) {
     igraph_vector_int_t num_degs; /* num_degs[d] is the # of vertices with degree d */
-    const igraph_integer_t p = igraph_vector_int_size(degrees);
-    igraph_integer_t dmin, dmax, dsum;
-    igraph_integer_t n; /* number of non-zero degrees */
-    igraph_integer_t k, sum_deg, sum_ni, sum_ini;
-    igraph_integer_t i, dk;
-    igraph_integer_t zverovich_bound;
+    const igraph_int_t p = igraph_vector_int_size(degrees);
+    igraph_int_t dmin, dmax, dsum;
+    igraph_int_t n; /* number of non-zero degrees */
+    igraph_int_t k, sum_deg, sum_ni, sum_ini;
+    igraph_int_t i, dk;
+    igraph_int_t zverovich_bound;
 
     if (p == 0) {
         *res = true;
@@ -429,7 +750,7 @@ static igraph_error_t igraph_i_is_graphical_undirected_simple(const igraph_vecto
 
     dmin = p; dmax = 0; dsum = 0; n = 0;
     for (i = 0; i < p; ++i) {
-        igraph_integer_t d = VECTOR(*degrees)[i];
+        igraph_int_t d = VECTOR(*degrees)[i];
 
         if (d < 0 || d >= p) {
             *res = false;
@@ -485,7 +806,7 @@ static igraph_error_t igraph_i_is_graphical_undirected_simple(const igraph_vecto
 
     k = 0; sum_deg = 0; sum_ni = 0; sum_ini = 0;
     for (dk = dmax; dk >= dmin; --dk) {
-        igraph_integer_t run_size, v;
+        igraph_int_t run_size, v;
 
         if (dk < k+1) {
             *res = true;
@@ -527,16 +848,16 @@ finish:
  *  - The sum of in- and out-degrees must be the same.
  */
 static igraph_error_t igraph_i_is_graphical_directed_loopy_multi(const igraph_vector_int_t *out_degrees, const igraph_vector_int_t *in_degrees, igraph_bool_t *res) {
-    igraph_integer_t sumdiff; /* difference between sum of in- and out-degrees */
-    igraph_integer_t n = igraph_vector_int_size(out_degrees);
-    igraph_integer_t i;
+    igraph_int_t sumdiff; /* difference between sum of in- and out-degrees */
+    igraph_int_t n = igraph_vector_int_size(out_degrees);
+    igraph_int_t i;
 
     IGRAPH_ASSERT(igraph_vector_int_size(in_degrees) == n);
 
     sumdiff = 0;
     for (i = 0; i < n; ++i) {
-        igraph_integer_t dout = VECTOR(*out_degrees)[i];
-        igraph_integer_t din  = VECTOR(*in_degrees)[i];
+        igraph_int_t dout = VECTOR(*out_degrees)[i];
+        igraph_int_t din  = VECTOR(*in_degrees)[i];
 
         if (dout < 0 || din < 0) {
             *res = false;
@@ -559,17 +880,17 @@ static igraph_error_t igraph_i_is_graphical_directed_loopy_multi(const igraph_ve
  *    where d_max is the largest total degree.
  */
 static igraph_error_t igraph_i_is_graphical_directed_loopless_multi(const igraph_vector_int_t *out_degrees, const igraph_vector_int_t *in_degrees, igraph_bool_t *res) {
-    igraph_integer_t i, sumin, sumout, dmax;
-    igraph_integer_t n = igraph_vector_int_size(out_degrees);
+    igraph_int_t i, sumin, sumout, dmax;
+    igraph_int_t n = igraph_vector_int_size(out_degrees);
 
     IGRAPH_ASSERT(igraph_vector_int_size(in_degrees) == n);
 
     sumin = 0; sumout = 0;
     dmax = 0;
     for (i = 0; i < n; ++i) {
-        igraph_integer_t dout = VECTOR(*out_degrees)[i];
-        igraph_integer_t din  = VECTOR(*in_degrees)[i];
-        igraph_integer_t d = dout + din;
+        igraph_int_t dout = VECTOR(*out_degrees)[i];
+        igraph_int_t din  = VECTOR(*in_degrees)[i];
+        igraph_int_t d = dout + din;
 
         if (dout < 0 || din < 0) {
             *res = false;
@@ -607,7 +928,7 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
     igraph_vector_int_t in_degree_cumcounts, in_degree_counts;
     igraph_vector_int_t sorted_in_degrees, sorted_out_degrees;
     igraph_vector_int_t left_pq, right_pq;
-    igraph_integer_t lhs, rhs, left_pq_size, right_pq_size, left_i, right_i, left_sum, right_sum;
+    igraph_int_t lhs, rhs, left_pq_size, right_pq_size, left_i, right_i, left_sum, right_sum;
 
     /* The conditions from the loopy multigraph case are necessary here as well. */
     IGRAPH_CHECK(igraph_i_is_graphical_directed_loopy_multi(out_degrees, in_degrees, res));
@@ -615,7 +936,7 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
         return IGRAPH_SUCCESS;
     }
 
-    const igraph_integer_t vcount = igraph_vector_int_size(out_degrees);
+    const igraph_int_t vcount = igraph_vector_int_size(out_degrees);
     if (vcount == 0) {
         *res = true;
         return IGRAPH_SUCCESS;
@@ -625,9 +946,9 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
     IGRAPH_VECTOR_INT_INIT_FINALLY(&in_degree_cumcounts, vcount+1);
 
     /* Compute in_degree_cumcounts[d+1] to be the no. of in-degrees == d */
-    for (igraph_integer_t v = 0; v < vcount; v++) {
-        igraph_integer_t indeg = VECTOR(*in_degrees)[v];
-        igraph_integer_t outdeg = VECTOR(*out_degrees)[v];
+    for (igraph_int_t v = 0; v < vcount; v++) {
+        igraph_int_t indeg = VECTOR(*in_degrees)[v];
+        igraph_int_t outdeg = VECTOR(*out_degrees)[v];
         if (indeg >= vcount || outdeg >= vcount) {
             *res = false;
             igraph_vector_int_destroy(&in_degree_cumcounts);
@@ -638,7 +959,7 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
     }
 
     /* Compute in_degree_cumcounts[d] to be the no. of in-degrees < d */
-    for (igraph_integer_t indeg = 0; indeg < vcount; indeg++) {
+    for (igraph_int_t indeg = 0; indeg < vcount; indeg++) {
         VECTOR(in_degree_cumcounts)[indeg+1] += VECTOR(in_degree_cumcounts)[indeg];
     }
 
@@ -649,10 +970,10 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
      * with in-degree d that were already placed. */
     IGRAPH_VECTOR_INT_INIT_FINALLY(&in_degree_counts, vcount);
 
-    for (igraph_integer_t v = 0; v < vcount; v++) {
-        igraph_integer_t outdeg = VECTOR(*out_degrees)[v];
-        igraph_integer_t indeg  = VECTOR(*in_degrees)[v];
-        igraph_integer_t idx = VECTOR(in_degree_cumcounts)[indeg] + VECTOR(in_degree_counts)[indeg];
+    for (igraph_int_t v = 0; v < vcount; v++) {
+        igraph_int_t outdeg = VECTOR(*out_degrees)[v];
+        igraph_int_t indeg  = VECTOR(*in_degrees)[v];
+        igraph_int_t idx = VECTOR(in_degree_cumcounts)[indeg] + VECTOR(in_degree_counts)[indeg];
         VECTOR(sorted_out_degrees)[vcount - idx - 1] = outdeg;
         VECTOR(sorted_in_degrees)[vcount - idx - 1] = indeg;
         VECTOR(in_degree_counts)[indeg]++;
@@ -683,14 +1004,14 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
     right_i = 0;
     left_sum = 0;
     right_sum = 0;
-    for (igraph_integer_t i = 0; i < vcount; i++) {
+    for (igraph_int_t i = 0; i < vcount; i++) {
         VECTOR(right_pq)[OUTDEGREE(i)]++;
     }
 
     *res = true;
     lhs = 0;
     rhs = 0;
-    for (igraph_integer_t i = 0; i < vcount; i++) {
+    for (igraph_int_t i = 0; i < vcount; i++) {
         lhs += INDEGREE(i);
 
         /* It is enough to check for indexes where the in-degree is about to
@@ -758,13 +1079,13 @@ static igraph_error_t igraph_i_is_graphical_directed_simple(const igraph_vector_
  *  - Sum of degrees must be the same in the two partitions.
  */
 static igraph_error_t igraph_i_is_bigraphical_multi(const igraph_vector_int_t *degrees1, const igraph_vector_int_t *degrees2, igraph_bool_t *res) {
-    igraph_integer_t i;
-    igraph_integer_t sum1, sum2;
-    igraph_integer_t n1 = igraph_vector_int_size(degrees1), n2 = igraph_vector_int_size(degrees2);
+    igraph_int_t i;
+    igraph_int_t sum1, sum2;
+    igraph_int_t n1 = igraph_vector_int_size(degrees1), n2 = igraph_vector_int_size(degrees2);
 
     sum1 = 0;
     for (i = 0; i < n1; ++i) {
-        igraph_integer_t d = VECTOR(*degrees1)[i];
+        igraph_int_t d = VECTOR(*degrees1)[i];
 
         if (d < 0) {
             *res = false;
@@ -776,7 +1097,7 @@ static igraph_error_t igraph_i_is_bigraphical_multi(const igraph_vector_int_t *d
 
     sum2 = 0;
     for (i = 0; i < n2; ++i) {
-        igraph_integer_t d = VECTOR(*degrees2)[i];
+        igraph_int_t d = VECTOR(*degrees2)[i];
 
         if (d < 0) {
             *res = false;
@@ -798,10 +1119,10 @@ static igraph_error_t igraph_i_is_bigraphical_multi(const igraph_vector_int_t *d
  *  - Use the Gale-Ryser theorem.
  */
 static igraph_error_t igraph_i_is_bigraphical_simple(const igraph_vector_int_t *degrees1, const igraph_vector_int_t *degrees2, igraph_bool_t *res) {
-    igraph_integer_t n1 = igraph_vector_int_size(degrees1), n2 = igraph_vector_int_size(degrees2);
+    igraph_int_t n1 = igraph_vector_int_size(degrees1), n2 = igraph_vector_int_size(degrees2);
     igraph_vector_int_t deg_freq1, deg_freq2;
-    igraph_integer_t lhs_sum, partial_rhs_sum, partial_rhs_count;
-    igraph_integer_t a, b, k;
+    igraph_int_t lhs_sum, partial_rhs_sum, partial_rhs_count;
+    igraph_int_t a, b, k;
 
     if (n1 == 0 && n2 == 0) {
         *res = true;
@@ -817,7 +1138,7 @@ static igraph_error_t igraph_i_is_bigraphical_simple(const igraph_vector_int_t *
     /* Ensure that degrees1 is the shorter vector as a minor optimization: */
     if (n2 < n1) {
         const igraph_vector_int_t *tmp;
-        igraph_integer_t n;
+        igraph_int_t n;
 
         tmp = degrees1;
         degrees1 = degrees2;
@@ -833,16 +1154,16 @@ static igraph_error_t igraph_i_is_bigraphical_simple(const igraph_vector_int_t *
     IGRAPH_VECTOR_INT_INIT_FINALLY(&deg_freq1, n2+1);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&deg_freq2, n1+1);
 
-    for (igraph_integer_t i = 0; i < n1; ++i) {
-        igraph_integer_t degree = VECTOR(*degrees1)[i];
+    for (igraph_int_t i = 0; i < n1; ++i) {
+        igraph_int_t degree = VECTOR(*degrees1)[i];
         if (degree > n2) {
             *res = false;
             goto bigraphical_simple_done;
         }
         ++VECTOR(deg_freq1)[degree];
     }
-    for (igraph_integer_t i = 0; i < n2; ++i) {
-        igraph_integer_t degree = VECTOR(*degrees2)[i];
+    for (igraph_int_t i = 0; i < n2; ++i) {
+        igraph_int_t degree = VECTOR(*degrees2)[i];
         if (degree > n1) {
             *res = false;
             goto bigraphical_simple_done;
@@ -882,12 +1203,12 @@ static igraph_error_t igraph_i_is_bigraphical_simple(const igraph_vector_int_t *
     b = 0; /* index in deg_freq2 */
     k = -1;
     for (a = n2; a >= 0; --a) {
-        igraph_integer_t acount = VECTOR(deg_freq1)[a];
+        igraph_int_t acount = VECTOR(deg_freq1)[a];
         lhs_sum += a * acount;
         k += acount;
 
         while (b <= k + 1) {
-            igraph_integer_t bcount = VECTOR(deg_freq2)[b];
+            igraph_int_t bcount = VECTOR(deg_freq2)[b];
             partial_rhs_sum += b * bcount;
             partial_rhs_count += bcount;
 

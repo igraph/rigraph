@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -48,32 +47,6 @@ void igraph_pajek_yylex_destroy_wrapper (void *scanner ) {
     (void) igraph_pajek_yylex_destroy(scanner);
 }
 
-static void pajek_destroy_attr_vector(igraph_vector_ptr_t *attrs) {
-    const igraph_integer_t attr_count = igraph_vector_ptr_size(attrs);
-    for (igraph_integer_t i = 0; i < attr_count; i++) {
-        igraph_attribute_record_t *rec = VECTOR(*attrs)[i];
-        if (rec->type == IGRAPH_ATTRIBUTE_NUMERIC) {
-            igraph_vector_t *vec = (igraph_vector_t*) rec->value;
-            igraph_vector_destroy(vec);
-            IGRAPH_FREE(vec);
-        } else if (rec->type == IGRAPH_ATTRIBUTE_BOOLEAN) {
-            igraph_vector_bool_t *vec = (igraph_vector_bool_t*) rec->value;
-            igraph_vector_bool_destroy(vec);
-            IGRAPH_FREE(vec);
-        } else if (rec->type == IGRAPH_ATTRIBUTE_STRING) {
-            igraph_strvector_t *strvec = (igraph_strvector_t *)rec->value;
-            igraph_strvector_destroy(strvec);
-            IGRAPH_FREE(strvec);
-        } else {
-            /* Must never reach here */
-            IGRAPH_FATAL("Unknown attribute type encountered.");
-        }
-        IGRAPH_FREE(rec->name);
-        IGRAPH_FREE(rec);
-    }
-    igraph_vector_ptr_destroy(attrs);
-}
-
 /**
  * \function igraph_read_graph_pajek
  * \brief Reads a file in Pajek format.
@@ -81,7 +54,7 @@ static void pajek_destroy_attr_vector(igraph_vector_ptr_t *attrs) {
  * Only a subset of the Pajek format is implemented. This is partially
  * because there is no formal specification for this format, but also because
  * <command>igraph</command> does not support some Pajek features, like
- * mixed graphs.
+ * mixed directed/undirected graphs.
  *
  * </para><para>
  * Starting from version 0.6.1 igraph reads bipartite (two-mode)
@@ -97,6 +70,8 @@ static void pajek_destroy_attr_vector(igraph_vector_ptr_t *attrs) {
  * \oli Temporal networks (i.e. with time events) are not supported.
  * \oli Graphs with both directed and non-directed edges are not
  * supported, as they cannot be represented in <command>igraph</command>.
+ * Such files are read as directed graphs, with a warning, and each
+ * undirected edge is converted to a single directed arc.
  * \oli Only Pajek networks are supported; permutations, hierarchies,
  * clusters and vectors are not.
  * \oli Multi-relational networks (i.e. networks with multiple edge
@@ -130,25 +105,24 @@ static void pajek_destroy_attr_vector(igraph_vector_ptr_t *attrs) {
  *
  * </para><para>
  * Unknown vertex or edge parameters are read as string vertex
- * or edge attributes. If the parameter name conflicts with one
+ * or edge attributes. If the parameter name conflicts with one of
  * the standard attribute names mentioned above, a <code>_</code>
  * character is appended to it to avoid conflict.
  *
  * </para><para>
- * In addition the following vertex attributes might be added: \c id
- * and \c name are added (with the same value) if there are vertex IDs in the
- * file. \c id is deprecated in favour of \c name and will no longer be used
- * by future versions of igraph. \c x and \c y, and potentially \c z are also
- * added if there are vertex coordinates in the file.
+ * In addition the following vertex attributes might be added: \c name is added
+ * (with the same value) if there are vertex IDs in the file.
+ * \c x and \c y, and potentially \c z are also added if there are vertex
+ * coordinates in the file.
  *
  * </para><para>
  * The \c weight edge attribute will be added if there are edge weights present.
  *
  * </para><para>
  * See the Pajek homepage:
- * http://vlado.fmf.uni-lj.si/pub/networks/pajek/ for more info on
+ * http://mrvar.fdv.uni-lj.si/pajek/ for more info on
  * Pajek. The Pajek manual,
- * http://vlado.fmf.uni-lj.si/pub/networks/pajek/doc/pajekman.pdf,
+ * http://mrvar.fdv.uni-lj.si/pajek/pajekman.pdf,
  * and http://mrvar.fdv.uni-lj.si/pajek/DrawEPS.htm
  * have information on the Pajek file format. There is additional
  * useful information and sample files at
@@ -172,26 +146,29 @@ igraph_error_t igraph_read_graph_pajek(igraph_t *graph, FILE *instream) {
 
     igraph_vector_int_t edges;
     igraph_trie_t vattrnames;
-    igraph_vector_ptr_t vattrs;
+    igraph_attribute_record_list_t vattrs;
     igraph_trie_t eattrnames;
-    igraph_vector_ptr_t eattrs;
-    igraph_integer_t i, j;
+    igraph_attribute_record_list_t eattrs;
+    igraph_int_t i;
     igraph_i_pajek_parsedata_t context;
     igraph_bitset_t seen; /* used to mark already seen vertex IDs */
 
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
 
     IGRAPH_TRIE_INIT_FINALLY(&vattrnames, 1);
-    IGRAPH_CHECK(igraph_vector_ptr_init(&vattrs, 0));
-    IGRAPH_FINALLY(pajek_destroy_attr_vector, &vattrs);
+    IGRAPH_CHECK(igraph_attribute_record_list_init(&vattrs, 0));
+    IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &vattrs);
 
     IGRAPH_TRIE_INIT_FINALLY(&eattrnames, 1);
-    IGRAPH_CHECK(igraph_vector_ptr_init(&eattrs, 0));
-    IGRAPH_FINALLY(pajek_destroy_attr_vector, &eattrs);
+    IGRAPH_CHECK(igraph_attribute_record_list_init(&eattrs, 0));
+    IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &eattrs);
 
     IGRAPH_BITSET_INIT_FINALLY(&seen, 0);
 
-    context.directed = false; /* assume undirected until an element implying directedness is encountered */
+    context.has_arcs = false;
+    context.has_edges = false;
+    context.has_arcs_header = false;
+    context.has_edges_header = false;
     context.vector = &edges;
     context.seen = &seen;
     context.vcount = -1;
@@ -243,45 +220,34 @@ igraph_error_t igraph_read_graph_pajek(igraph_t *graph, FILE *instream) {
     IGRAPH_FINALLY_CLEAN(2);
 
     /* Prepare attributes */
-    const igraph_integer_t eattr_count = igraph_vector_ptr_size(&eattrs);
+    const igraph_int_t eattr_count = igraph_attribute_record_list_size(&eattrs);
     for (i = 0; i < eattr_count; i++) {
-        igraph_attribute_record_t *rec = VECTOR(eattrs)[i];
-        if (rec->type == IGRAPH_ATTRIBUTE_NUMERIC) {
-            igraph_vector_t *vec = (igraph_vector_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_size(vec);
-            IGRAPH_CHECK(igraph_vector_resize(vec, context.actedge));
-            for (j = origsize; j < context.actedge; j++) {
-                VECTOR(*vec)[j] = IGRAPH_NAN;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_BOOLEAN) {
-            /* Boolean attributes are not currently added by the parser.
-             * This section is here for future-proofing. */
-            igraph_vector_bool_t *vec = (igraph_vector_bool_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_bool_size(vec);
-            IGRAPH_CHECK(igraph_vector_bool_resize(vec, context.actedge));
-            for (j = origsize; j < context.actedge; j++) {
-                VECTOR(*vec)[j] = 0;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_STRING) {
-            igraph_strvector_t *strvec = (igraph_strvector_t*)rec->value;
-            /* strvector_resize() adds empty strings */
-            IGRAPH_CHECK(igraph_strvector_resize(strvec, context.actedge));
-        } else {
-            /* Must never reach here */
-            IGRAPH_FATAL("Unknown attribute type encountered.");
-        }
+        igraph_attribute_record_t *rec = igraph_attribute_record_list_get_ptr(&eattrs, i);
+        IGRAPH_CHECK(igraph_attribute_record_resize(rec, context.actedge));
     }
 
+    /* Pajek writes both an *Arcs and an *Edges header even when one of the
+     * sections is empty, so directedness is decided by the sections that
+     * contain data. If none does, the graph is directed only if all section
+     * headers are for arcs. The order of the sections is not meaningful. */
+    if (context.has_arcs && context.has_edges) {
+        IGRAPH_WARNING("Pajek file contains both directed and undirected edges, which igraph does not support. "
+                       "Reading the graph as directed, with each undirected edge converted to a single directed arc.");
+    }
+    const igraph_bool_t directed = (context.has_arcs || context.has_edges)
+                                   ? context.has_arcs
+                                   : (context.has_arcs_header && !context.has_edges_header);
+
     /* Create graph */
-    IGRAPH_CHECK(igraph_empty(graph, 0, context.directed));
+    IGRAPH_CHECK(igraph_empty(graph, 0, directed));
     IGRAPH_FINALLY(igraph_destroy, graph);
     IGRAPH_CHECK(igraph_add_vertices(graph, context.vcount, &vattrs));
     IGRAPH_CHECK(igraph_add_edges(graph, &edges, &eattrs));
 
     igraph_vector_int_destroy(&edges);
-    pajek_destroy_attr_vector(&eattrs);
+    igraph_attribute_record_list_destroy(&eattrs);
     igraph_trie_destroy(&eattrnames);
-    pajek_destroy_attr_vector(&vattrs);
+    igraph_attribute_record_list_destroy(&vattrs);
     igraph_trie_destroy(&vattrnames);
     IGRAPH_FINALLY_CLEAN(6); /* +1 for 'graph' */
 
@@ -319,7 +285,7 @@ igraph_error_t igraph_read_graph_pajek(igraph_t *graph, FILE *instream) {
 /* Pajek encodes newlines as \n, and any unicode character can be encoded
  * in the form &#hhhh;. Therefore we encode quotation marks as &#34; */
 static igraph_error_t pajek_escape(const char* src, char** dest) {
-    igraph_integer_t destlen = 0;
+    igraph_int_t destlen = 0;
     igraph_bool_t need_escape = false;
 
     /* Determine whether the string contains characters to be escaped */
@@ -332,7 +298,7 @@ static igraph_error_t pajek_escape(const char* src, char** dest) {
         } else if (*s == '"') {
             need_escape = true;
             destlen += 4;
-        } else if (!isalnum(*s)) {
+        } else if (!isalnum((unsigned char) *s)) {
             need_escape = true;
         }
     }
@@ -396,7 +362,7 @@ static igraph_error_t pajek_escape(const char* src, char** dest) {
  * the attributes of the vertices and edges. Of course this requires
  * an attribute handler to be installed. The names of the
  * corresponding vertex and edge attributes are listed at \ref
- * igraph_read_graph_pajek(), e.g. the \c color vertex attributes
+ * igraph_read_graph_pajek(), e.g. the \c color vertex attribute
  * determines the color (\c c in Pajek) parameter.
  *
  * </para><para>
@@ -422,7 +388,7 @@ static igraph_error_t pajek_escape(const char* src, char** dest) {
  * are using an old version of Pajek, you are on Unix and you are having
  * problems reading files written by igraph on a Windows machine, convert the
  * line endings manually with a text editor or with \c unix2dos or \c iconv
- * from the command line).
+ * from the command line.
  *
  * </para><para>
  * Pajek will only interpret UTF-8 encoded files if they contain a byte-order
@@ -440,19 +406,19 @@ static igraph_error_t pajek_escape(const char* src, char** dest) {
  *
  * \sa \ref igraph_read_graph_pajek() for reading Pajek graphs, \ref
  * igraph_write_graph_graphml() for writing a graph in GraphML format,
- * this suites <command>igraph</command> graphs better.
+ * this suits <command>igraph</command> graphs better.
  *
  * \example examples/simple/igraph_write_graph_pajek.c
  */
 
 igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) {
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
 
     igraph_attribute_type_t vtypes[V_LAST], etypes[E_LAST];
     igraph_bool_t write_vertex_attrs = false;
 
     /* Same order as the #define's */
-    const char *vnames[] = { "id", "x", "y", "z", "shape", "xfact", "yfact",
+    const char *vnames[] = { "name", "x", "y", "z", "shape", "xfact", "yfact",
         "labeldist", "labeldegree2", "framewidth",
         "fontsize", "rotation", "radius",
         "diamondratio", "labeldegree",
@@ -521,7 +487,7 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
     igraph_bool_t bipartite = false;
     igraph_vector_int_t bip_index, bip_index2;
     igraph_vector_bool_t bvec;
-    igraph_integer_t notop = 0, nobottom = 0;
+    igraph_int_t notop = 0, nobottom = 0;
 
     IGRAPH_VECTOR_INIT_FINALLY(&numv, 1);
     IGRAPH_STRVECTOR_INIT_FINALLY(&strv, 1);
@@ -534,7 +500,7 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
     /* Check if graph is bipartite, i.e. whether it has a Boolean 'type' vertex attribute. */
     if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_VERTEX, "type")) {
         igraph_attribute_type_t type_type;
-        IGRAPH_CHECK(igraph_i_attribute_gettype(graph, &type_type, IGRAPH_ATTRIBUTE_VERTEX, "type"));
+        IGRAPH_CHECK(igraph_i_attribute_get_type(graph, &type_type, IGRAPH_ATTRIBUTE_VERTEX, "type"));
         if (type_type == IGRAPH_ATTRIBUTE_BOOLEAN) {
             bipartite = true; write_vertex_attrs = true;
             /* Count top and bottom vertices, we go over them twice,
@@ -542,7 +508,7 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
             IGRAPH_VECTOR_INT_INIT_FINALLY(&bip_index, no_of_nodes);
             IGRAPH_VECTOR_INT_INIT_FINALLY(&bip_index2, no_of_nodes);
             IGRAPH_VECTOR_BOOL_INIT_FINALLY(&bvec, 1);
-            for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
+            for (igraph_int_t i = 0; i < no_of_nodes; i++) {
                 IGRAPH_CHECK(igraph_i_attribute_get_bool_vertex_attr(graph,
                              "type", igraph_vss_1(i), &bvec));
                 if (VECTOR(bvec)[0]) {
@@ -551,7 +517,7 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
                     nobottom++;
                 }
             }
-            for (igraph_integer_t i = 0, bptr = 0, tptr = nobottom; i < no_of_nodes; i++) {
+            for (igraph_int_t i = 0, bptr = 0, tptr = nobottom; i < no_of_nodes; i++) {
                 IGRAPH_CHECK(igraph_i_attribute_get_bool_vertex_attr(graph,
                              "type", igraph_vss_1(i), &bvec));
                 if (VECTOR(bvec)[0]) {
@@ -583,29 +549,29 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
 
     /* Check the vertex attributes, and determine if we need to write them. */
     memset(vtypes, 0, sizeof(vtypes[0])*V_LAST);
-    for (igraph_integer_t i = 0; i < V_LAST; i++) {
+    for (igraph_int_t i = 0; i < V_LAST; i++) {
         if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_VERTEX, vnames[i])) {
-            IGRAPH_CHECK(igraph_i_attribute_gettype(
+            IGRAPH_CHECK(igraph_i_attribute_get_type(
                              graph, &vtypes[i], IGRAPH_ATTRIBUTE_VERTEX, vnames[i]));
             write_vertex_attrs = true;
         } else {
             vtypes[i] = (igraph_attribute_type_t) -1;
         }
     }
-    for (igraph_integer_t i = 0; i < (igraph_integer_t) (sizeof(vnumnames) / sizeof(vnumnames[0])); i++) {
+    for (igraph_int_t i = 0; i < (igraph_int_t) (sizeof(vnumnames) / sizeof(vnumnames[0])); i++) {
         igraph_attribute_type_t type;
         if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_VERTEX, vnumnames[i])) {
-            IGRAPH_CHECK(igraph_i_attribute_gettype(
+            IGRAPH_CHECK(igraph_i_attribute_get_type(
                              graph, &type, IGRAPH_ATTRIBUTE_VERTEX, vnumnames[i]));
             if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
                 IGRAPH_CHECK(igraph_vector_int_push_back(&vx_numa, i));
             }
         }
     }
-    for (igraph_integer_t i = 0; i < (igraph_integer_t) (sizeof(vstrnames) / sizeof(vstrnames[0])); i++) {
+    for (igraph_int_t i = 0; i < (igraph_int_t) (sizeof(vstrnames) / sizeof(vstrnames[0])); i++) {
         igraph_attribute_type_t type;
         if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_VERTEX, vstrnames[i])) {
-            IGRAPH_CHECK(igraph_i_attribute_gettype(
+            IGRAPH_CHECK(igraph_i_attribute_get_type(
                              graph, &type, IGRAPH_ATTRIBUTE_VERTEX, vstrnames[i]));
             if (type == IGRAPH_ATTRIBUTE_STRING) {
                 IGRAPH_CHECK(igraph_vector_int_push_back(&vx_stra, i));
@@ -615,8 +581,10 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
 
     /* Write vertices */
     if (write_vertex_attrs) {
-        for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
-            igraph_integer_t id = bipartite ? VECTOR(bip_index)[i] : i;
+        const igraph_int_t vx_num_count = igraph_vector_int_size(&vx_numa);
+        const igraph_int_t vx_str_count = igraph_vector_int_size(&vx_stra);
+        for (igraph_int_t i = 0; i < no_of_nodes; i++) {
+            igraph_int_t id = bipartite ? VECTOR(bip_index)[i] : i;
 
             /* vertex ID */
             fprintf(outstream, "%" IGRAPH_PRId, i + 1);
@@ -667,8 +635,8 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
             }
 
             /* numeric parameters */
-            for (igraph_integer_t j = 0; j < igraph_vector_int_size(&vx_numa); j++) {
-                igraph_integer_t idx = VECTOR(vx_numa)[j];
+            for (igraph_int_t j = 0; j < vx_num_count; j++) {
+                igraph_int_t idx = VECTOR(vx_numa)[j];
                 IGRAPH_CHECK(igraph_i_attribute_get_numeric_vertex_attr(
                                  graph, vnumnames[idx], igraph_vss_1(id), &numv));
                 fprintf(outstream, " %s ", vnumnames2[idx]);
@@ -676,8 +644,8 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
             }
 
             /* string parameters */
-            for (igraph_integer_t j = 0; j < igraph_vector_int_size(&vx_stra); j++) {
-                igraph_integer_t idx = VECTOR(vx_stra)[j];
+            for (igraph_int_t j = 0; j < vx_str_count; j++) {
+                igraph_int_t idx = VECTOR(vx_stra)[j];
                 IGRAPH_CHECK(igraph_i_attribute_get_string_vertex_attr(
                                  graph, vstrnames[idx], igraph_vss_1(id), &strv));
                 s = igraph_strvector_get(&strv, 0);
@@ -705,28 +673,28 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
 
     /* Check edge attributes */
     /* TODO: refactor and simplify since only "weight" is relevant */
-    for (igraph_integer_t i = 0; i < E_LAST; i++) {
+    for (igraph_int_t i = 0; i < E_LAST; i++) {
         if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_EDGE, enames[i])) {
-            IGRAPH_CHECK(igraph_i_attribute_gettype(
+            IGRAPH_CHECK(igraph_i_attribute_get_type(
                              graph, &etypes[i], IGRAPH_ATTRIBUTE_EDGE, enames[i]));
         } else {
             etypes[i] = (igraph_attribute_type_t) -1;
         }
     }
-    for (igraph_integer_t i = 0; i < (igraph_integer_t) (sizeof(enumnames) / sizeof(enumnames[0])); i++) {
+    for (igraph_int_t i = 0; i < (igraph_int_t) (sizeof(enumnames) / sizeof(enumnames[0])); i++) {
         igraph_attribute_type_t type;
         if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_EDGE, enumnames[i])) {
-            IGRAPH_CHECK(igraph_i_attribute_gettype(
+            IGRAPH_CHECK(igraph_i_attribute_get_type(
                              graph, &type, IGRAPH_ATTRIBUTE_EDGE, enumnames[i]));
             if (type == IGRAPH_ATTRIBUTE_NUMERIC) {
                 IGRAPH_CHECK(igraph_vector_int_push_back(&ex_numa, i));
             }
         }
     }
-    for (igraph_integer_t i = 0; i < (igraph_integer_t) (sizeof(estrnames) / sizeof(estrnames[0])); i++) {
+    for (igraph_int_t i = 0; i < (igraph_int_t) (sizeof(estrnames) / sizeof(estrnames[0])); i++) {
         igraph_attribute_type_t type;
         if (igraph_i_attribute_has_attr(graph, IGRAPH_ATTRIBUTE_EDGE, estrnames[i])) {
-            IGRAPH_CHECK(igraph_i_attribute_gettype(
+            IGRAPH_CHECK(igraph_i_attribute_get_type(
                              graph, &type, IGRAPH_ATTRIBUTE_EDGE, estrnames[i]));
             if (type == IGRAPH_ATTRIBUTE_STRING) {
                 IGRAPH_CHECK(igraph_vector_int_push_back(&ex_stra, i));
@@ -734,10 +702,13 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
         }
     }
 
-    for (igraph_integer_t i = 0; !IGRAPH_EIT_END(eit); IGRAPH_EIT_NEXT(eit), i++) {
-        igraph_integer_t edge = IGRAPH_EIT_GET(eit);
-        igraph_integer_t from, to;
-        igraph_edge(graph, edge, &from,  &to);
+    const igraph_int_t ex_num_count = igraph_vector_int_size(&ex_numa);
+    const igraph_int_t ex_str_count = igraph_vector_int_size(&ex_stra);
+    for (igraph_int_t i = 0; !IGRAPH_EIT_END(eit); IGRAPH_EIT_NEXT(eit), i++) {
+        igraph_int_t edge = IGRAPH_EIT_GET(eit);
+        igraph_int_t from, to;
+
+        IGRAPH_CHECK(igraph_edge(graph, edge, &from,  &to));
         if (bipartite) {
             from = VECTOR(bip_index2)[from];
             to  = VECTOR(bip_index2)[to];
@@ -753,8 +724,8 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
         }
 
         /* numeric parameters */
-        for (igraph_integer_t j = 0; j < igraph_vector_int_size(&ex_numa); j++) {
-            igraph_integer_t idx = VECTOR(ex_numa)[j];
+        for (igraph_int_t j = 0; j < ex_num_count; j++) {
+            igraph_int_t idx = VECTOR(ex_numa)[j];
             IGRAPH_CHECK(igraph_i_attribute_get_numeric_edge_attr(
                              graph, enumnames[idx], igraph_ess_1(edge), &numv));
             fprintf(outstream, " %s ", enumnames2[idx]);
@@ -762,8 +733,8 @@ igraph_error_t igraph_write_graph_pajek(const igraph_t *graph, FILE *outstream) 
         }
 
         /* string parameters */
-        for (igraph_integer_t j = 0; j < igraph_vector_int_size(&ex_stra); j++) {
-            igraph_integer_t idx = VECTOR(ex_stra)[j];
+        for (igraph_int_t j = 0; j < ex_str_count; j++) {
+            igraph_int_t idx = VECTOR(ex_stra)[j];
             IGRAPH_CHECK(igraph_i_attribute_get_string_edge_attr(
                              graph, estrnames[idx], igraph_ess_1(edge), &strv));
             s = igraph_strvector_get(&strv, 0);

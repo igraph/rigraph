@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2024  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -29,7 +29,7 @@
 static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
                               igraph_matrix_t *res,
                               igraph_bool_t use_seed,
-                              igraph_integer_t niter,
+                              igraph_int_t niter,
                               igraph_real_t start_temp,
                               const igraph_vector_t *weight,
                               const igraph_vector_t *minx,
@@ -37,8 +37,8 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
                               const igraph_vector_t *miny,
                               const igraph_vector_t *maxy) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
     igraph_vector_t dispx, dispy;
     igraph_real_t temp = start_temp;
     igraph_real_t difftemp = start_temp / niter;
@@ -51,14 +51,13 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
     }
 
     if (!use_seed) {
-        igraph_i_layout_random_bounded(graph, res, minx, maxx, miny, maxy);
+        IGRAPH_CHECK(igraph_i_layout_random_bounded(graph, res, minx, maxx, miny, maxy));
     }
 
     IGRAPH_VECTOR_INIT_FINALLY(&dispx, vcount);
     IGRAPH_VECTOR_INIT_FINALLY(&dispy, vcount);
 
-    RNG_BEGIN();
-    for (igraph_integer_t i = 0; i < niter; i++) {
+    for (igraph_int_t i = 0; i < niter; i++) {
         IGRAPH_ALLOW_INTERRUPTION();
 
         /* calculate repulsive forces, we have a special version
@@ -66,8 +65,8 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
         igraph_vector_null(&dispx);
         igraph_vector_null(&dispy);
         if (conn) {
-            for (igraph_integer_t v = 0; v < vcount; v++) {
-                for (igraph_integer_t u = v + 1; u < vcount; u++) {
+            for (igraph_int_t v = 0; v < vcount; v++) {
+                for (igraph_int_t u = v + 1; u < vcount; u++) {
                     igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
                     igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
                     igraph_real_t dlen = dx * dx + dy * dy;
@@ -85,8 +84,8 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
                 }
             }
         } else {
-            for (igraph_integer_t v = 0; v < vcount; v++) {
-                for (igraph_integer_t u = v + 1; u < vcount; u++) {
+            for (igraph_int_t v = 0; v < vcount; v++) {
+                for (igraph_int_t u = v + 1; u < vcount; u++) {
                     igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
                     igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
                     igraph_real_t dlen, rdlen;
@@ -109,10 +108,10 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
         }
 
         /* calculate attractive forces */
-        for (igraph_integer_t e = 0; e < ecount; e++) {
+        for (igraph_int_t e = 0; e < ecount; e++) {
             /* each edge is an ordered pair of vertices v and u */
-            igraph_integer_t v = IGRAPH_FROM(graph, e);
-            igraph_integer_t u = IGRAPH_TO(graph, e);
+            igraph_int_t v = IGRAPH_FROM(graph, e);
+            igraph_int_t u = IGRAPH_TO(graph, e);
             igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
             igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
             igraph_real_t w = weight ? VECTOR(*weight)[e] : 1.0;
@@ -125,7 +124,7 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
 
         /* limit max displacement to temperature t and prevent from
            displacement outside frame */
-        for (igraph_integer_t v = 0; v < vcount; v++) {
+        for (igraph_int_t v = 0; v < vcount; v++) {
             igraph_real_t dx = VECTOR(dispx)[v] + RNG_UNIF(-1e-9, 1e-9);
             igraph_real_t dy = VECTOR(dispy)[v] + RNG_UNIF(-1e-9, 1e-9);
             igraph_real_t displen = sqrt(dx * dx + dy * dy);
@@ -155,7 +154,6 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
 
         temp -= difftemp;
     }
-    RNG_END();
 
     igraph_vector_destroy(&dispx);
     igraph_vector_destroy(&dispy);
@@ -167,13 +165,13 @@ static igraph_error_t igraph_layout_i_fr(const igraph_t *graph,
 static igraph_error_t igraph_layout_i_grid_fr(
         const igraph_t *graph,
         igraph_matrix_t *res, igraph_bool_t use_seed,
-        igraph_integer_t niter, igraph_real_t start_temp,
+        igraph_int_t niter, igraph_real_t start_temp,
         const igraph_vector_t *weight, const igraph_vector_t *minx,
         const igraph_vector_t *maxx, const igraph_vector_t *miny,
         const igraph_vector_t *maxy) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
     const igraph_real_t width = sqrt(vcount), height = width;
     igraph_2dgrid_t grid;
     igraph_vector_t dispx, dispy;
@@ -183,7 +181,7 @@ static igraph_error_t igraph_layout_i_grid_fr(
     const igraph_real_t cellsize = 2.0;
 
     if (!use_seed) {
-        igraph_i_layout_random_bounded(graph, res, minx, maxx, miny, maxy);
+        IGRAPH_CHECK(igraph_i_layout_random_bounded(graph, res, minx, maxx, miny, maxy));
     }
 
     /* make grid */
@@ -192,16 +190,15 @@ static igraph_error_t igraph_layout_i_grid_fr(
     IGRAPH_FINALLY(igraph_2dgrid_destroy, &grid);
 
     /* place vertices on grid */
-    for (igraph_integer_t i = 0; i < vcount; i++) {
+    for (igraph_int_t i = 0; i < vcount; i++) {
         igraph_2dgrid_add2(&grid, i);
     }
 
     IGRAPH_VECTOR_INIT_FINALLY(&dispx, vcount);
     IGRAPH_VECTOR_INIT_FINALLY(&dispy, vcount);
 
-    RNG_BEGIN();
-    for (igraph_integer_t i = 0; i < niter; i++) {
-        igraph_integer_t v, u;
+    for (igraph_int_t i = 0; i < niter; i++) {
+        igraph_int_t v, u;
 
         IGRAPH_ALLOW_INTERRUPTION();
 
@@ -230,9 +227,9 @@ static igraph_error_t igraph_layout_i_grid_fr(
         }
 
         /* attraction */
-        for (igraph_integer_t e = 0; e < ecount; e++) {
-            igraph_integer_t v = IGRAPH_FROM(graph, e);
-            igraph_integer_t u = IGRAPH_TO(graph, e);
+        for (igraph_int_t e = 0; e < ecount; e++) {
+            igraph_int_t v = IGRAPH_FROM(graph, e);
+            igraph_int_t u = IGRAPH_TO(graph, e);
             igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
             igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
             igraph_real_t w = weight ? VECTOR(*weight)[e] : 1.0;
@@ -274,7 +271,6 @@ static igraph_error_t igraph_layout_i_grid_fr(
 
         temp -= difftemp;
     }
-    RNG_END();
 
     igraph_vector_destroy(&dispx);
     igraph_vector_destroy(&dispy);
@@ -326,10 +322,10 @@ static igraph_error_t igraph_layout_i_grid_fr(
  *        of movement allowed along one axis, within one step, for a
  *        vertex. Currently it is decreased linearly to zero during
  *        the iteration.
- * \param grid Whether to use the (fast but less accurate) grid based
+ * \param grid Whether to use the (fast but less accurate) grid-based
  *        version of the algorithm. Possible values: \c
  *        IGRAPH_LAYOUT_GRID, \c IGRAPH_LAYOUT_NOGRID, \c
- *        IGRAPH_LAYOUT_AUTOGRID. The last one uses the grid based
+ *        IGRAPH_LAYOUT_AUTOGRID. The last one uses the grid-based
  *        version only for large graphs, currently the ones with
  *        more than 1000 vertices.
  * \param weights Pointer to a vector containing edge weights. Weights must
@@ -357,7 +353,7 @@ static igraph_error_t igraph_layout_i_grid_fr(
 igraph_error_t igraph_layout_fruchterman_reingold(const igraph_t *graph,
                                        igraph_matrix_t *res,
                                        igraph_bool_t use_seed,
-                                       igraph_integer_t niter,
+                                       igraph_int_t niter,
                                        igraph_real_t start_temp,
                                        igraph_layout_grid_t grid,
                                        const igraph_vector_t *weights,
@@ -366,8 +362,8 @@ igraph_error_t igraph_layout_fruchterman_reingold(const igraph_t *graph,
                                        const igraph_vector_t *miny,
                                        const igraph_vector_t *maxy) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
 
     if (niter < 0) {
         IGRAPH_ERROR("Number of iterations must be non-negative in "
@@ -383,7 +379,7 @@ igraph_error_t igraph_layout_fruchterman_reingold(const igraph_t *graph,
     if (weights && igraph_vector_size(weights) != ecount) {
         IGRAPH_ERROR("Invalid weight vector length.", IGRAPH_EINVAL);
     }
-    if (weights && ecount > 0 && igraph_vector_min(weights) <= 0) {
+    if (weights && ecount > 0 && !(igraph_vector_min(weights) > 0)) {
         IGRAPH_ERROR("Weights must be positive for Fruchterman-Reingold layout.", IGRAPH_EINVAL);
     }
 
@@ -427,7 +423,7 @@ igraph_error_t igraph_layout_fruchterman_reingold(const igraph_t *graph,
  * \function igraph_layout_fruchterman_reingold_3d
  * \brief 3D Fruchterman-Reingold algorithm.
  *
- * This is the 3D version of the force based Fruchterman-Reingold layout.
+ * This is the 3D version of the force-based Fruchterman-Reingold layout.
  * See \ref igraph_layout_fruchterman_reingold() for the 2D version.
  *
  * \param graph Pointer to an initialized graph object.
@@ -439,7 +435,7 @@ igraph_error_t igraph_layout_fruchterman_reingold(const igraph_t *graph,
  * \param niter The number of iterations to do. A reasonable
  *        default value is 500.
  * \param start_temp Start temperature. This is the maximum amount
- *        of movement alloved along one axis, within one step, for a
+ *        of movement allowed along one axis, within one step, for a
  *        vertex. Currently it is decreased linearly to zero during
  *        the iteration.
  * \param weights Pointer to a vector containing edge weights. Weights must
@@ -475,7 +471,7 @@ igraph_error_t igraph_layout_fruchterman_reingold(const igraph_t *graph,
 igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
         igraph_matrix_t *res,
         igraph_bool_t use_seed,
-        igraph_integer_t niter,
+        igraph_int_t niter,
         igraph_real_t start_temp,
         const igraph_vector_t *weights,
         const igraph_vector_t *minx,
@@ -485,8 +481,8 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
         const igraph_vector_t *minz,
         const igraph_vector_t *maxz) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
     igraph_vector_t dispx, dispy, dispz;
     igraph_real_t temp = start_temp;
     igraph_real_t difftemp = start_temp / niter;
@@ -495,48 +491,48 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
 
     if (niter < 0) {
         IGRAPH_ERROR("Number of iterations must be non-negative in "
-                     "Fruchterman-Reingold layout", IGRAPH_EINVAL);
+                     "Fruchterman-Reingold layout.", IGRAPH_EINVAL);
     }
 
     if (use_seed && (igraph_matrix_nrow(res) != vcount ||
                      igraph_matrix_ncol(res) != 3)) {
         IGRAPH_ERROR("Invalid start position matrix size in "
-                     "Fruchterman-Reingold layout", IGRAPH_EINVAL);
+                     "Fruchterman-Reingold layout.", IGRAPH_EINVAL);
     }
 
     if (weights && igraph_vector_size(weights) != igraph_ecount(graph)) {
-        IGRAPH_ERROR("Invalid weight vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid weight vector length.", IGRAPH_EINVAL);
     }
-    if (weights && ecount > 0 && igraph_vector_min(weights) <= 0) {
+    if (weights && ecount > 0 && !(igraph_vector_min(weights) > 0)) {
         IGRAPH_ERROR("Weights must be positive for Fruchterman-Reingold layout.", IGRAPH_EINVAL);
     }
 
     if (minx && igraph_vector_size(minx) != vcount) {
-        IGRAPH_ERROR("Invalid minx vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid minx vector length.", IGRAPH_EINVAL);
     }
     if (maxx && igraph_vector_size(maxx) != vcount) {
-        IGRAPH_ERROR("Invalid maxx vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid maxx vector length.", IGRAPH_EINVAL);
     }
     if (minx && maxx && !igraph_vector_all_le(minx, maxx)) {
-        IGRAPH_ERROR("minx must not be greater than maxx", IGRAPH_EINVAL);
+        IGRAPH_ERROR("minx must not be greater than maxx.", IGRAPH_EINVAL);
     }
     if (miny && igraph_vector_size(miny) != vcount) {
-        IGRAPH_ERROR("Invalid miny vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid miny vector length.", IGRAPH_EINVAL);
     }
     if (maxy && igraph_vector_size(maxy) != vcount) {
-        IGRAPH_ERROR("Invalid maxy vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid maxy vector length.", IGRAPH_EINVAL);
     }
     if (miny && maxy && !igraph_vector_all_le(miny, maxy)) {
-        IGRAPH_ERROR("miny must not be greater than maxy", IGRAPH_EINVAL);
+        IGRAPH_ERROR("miny must not be greater than maxy.", IGRAPH_EINVAL);
     }
     if (minz && igraph_vector_size(minz) != vcount) {
-        IGRAPH_ERROR("Invalid minz vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid minz vector length.", IGRAPH_EINVAL);
     }
     if (maxz && igraph_vector_size(maxz) != vcount) {
-        IGRAPH_ERROR("Invalid maxz vector length", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid maxz vector length.", IGRAPH_EINVAL);
     }
     if (minz && maxz && !igraph_vector_all_le(minz, maxz)) {
-        IGRAPH_ERROR("minz must not be greater than maxz", IGRAPH_EINVAL);
+        IGRAPH_ERROR("minz must not be greater than maxz.", IGRAPH_EINVAL);
     }
 
     IGRAPH_CHECK(igraph_is_connected(graph, &conn, IGRAPH_WEAK));
@@ -545,15 +541,14 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
     }
 
     if (!use_seed) {
-        igraph_i_layout_random_bounded_3d(graph, res, minx, maxx, miny, maxy, minz, maxz);
+        IGRAPH_CHECK(igraph_i_layout_random_bounded_3d(graph, res, minx, maxx, miny, maxy, minz, maxz));
     }
 
     IGRAPH_VECTOR_INIT_FINALLY(&dispx, vcount);
     IGRAPH_VECTOR_INIT_FINALLY(&dispy, vcount);
     IGRAPH_VECTOR_INIT_FINALLY(&dispz, vcount);
 
-    RNG_BEGIN();
-    for (igraph_integer_t i = 0; i < niter; i++) {
+    for (igraph_int_t i = 0; i < niter; i++) {
         IGRAPH_ALLOW_INTERRUPTION();
 
         /* calculate repulsive forces, we have a special version
@@ -562,8 +557,8 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
         igraph_vector_null(&dispy);
         igraph_vector_null(&dispz);
         if (conn) {
-            for (igraph_integer_t v = 0; v < vcount; v++) {
-                for (igraph_integer_t u = v + 1; u < vcount; u++) {
+            for (igraph_int_t v = 0; v < vcount; v++) {
+                for (igraph_int_t u = v + 1; u < vcount; u++) {
                     igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
                     igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
                     igraph_real_t dz = MATRIX(*res, v, 2) - MATRIX(*res, u, 2);
@@ -585,8 +580,8 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
                 }
             }
         } else {
-            for (igraph_integer_t v = 0; v < vcount; v++) {
-                for (igraph_integer_t u = v + 1; u < vcount; u++) {
+            for (igraph_int_t v = 0; v < vcount; v++) {
+                for (igraph_int_t u = v + 1; u < vcount; u++) {
                     igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
                     igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
                     igraph_real_t dz = MATRIX(*res, v, 2) - MATRIX(*res, u, 2);
@@ -613,10 +608,10 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
         }
 
         /* calculate attractive forces */
-        for (igraph_integer_t e = 0; e < ecount; e++) {
+        for (igraph_int_t e = 0; e < ecount; e++) {
             /* each edges is an ordered pair of vertices v and u */
-            igraph_integer_t v = IGRAPH_FROM(graph, e);
-            igraph_integer_t u = IGRAPH_TO(graph, e);
+            igraph_int_t v = IGRAPH_FROM(graph, e);
+            igraph_int_t u = IGRAPH_TO(graph, e);
             igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
             igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
             igraph_real_t dz = MATRIX(*res, v, 2) - MATRIX(*res, u, 2);
@@ -632,7 +627,7 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
 
         /* limit max displacement to temperature t and prevent from
            displacement outside frame */
-        for (igraph_integer_t v = 0; v < vcount; v++) {
+        for (igraph_int_t v = 0; v < vcount; v++) {
             igraph_real_t dx = VECTOR(dispx)[v] + RNG_UNIF(-1e-9, 1e-9);
             igraph_real_t dy = VECTOR(dispy)[v] + RNG_UNIF(-1e-9, 1e-9);
             igraph_real_t dz = VECTOR(dispz)[v] + RNG_UNIF(-1e-9, 1e-9);
@@ -671,7 +666,6 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
 
         temp -= difftemp;
     }
-    RNG_END();
 
     igraph_vector_destroy(&dispx);
     igraph_vector_destroy(&dispy);

@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2023  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -31,7 +29,7 @@
  * 0 is returned, as this is the smallest possible value for degrees.
  *
  * \param graph The input graph.
- * \param res Pointer to an integer (\c igraph_integer_t), the result
+ * \param res Pointer to an integer (\c igraph_int_t), the result
  *        will be stored here.
  * \param vids Vector giving the vertex IDs for which the maximum degree will
  *        be calculated.
@@ -41,8 +39,11 @@
  *        \c IGRAPH_ALL, total degree (sum of the
  *        in- and out-degree).
  *        This parameter is ignored for undirected graphs.
- * \param loops Boolean, gives whether the self-loops should be
- *        counted.
+ * \param loops Specifies how to treat self-loops when calculating the
+ *        degree. \c IGRAPH_NO_LOOPS ignores self-loops; \c IGRAPH_LOOPS_ONCE
+ *        counts each self-loop only once; \c IGRAPH_LOOPS_TWICE counts each
+ *        self-loop twice if the graph is undirected or \p mode is
+ *        \c IGRAPH_ALL, and once otherwise.
  * \return Error code:
  *         \c IGRAPH_EINVVID: invalid vertex ID.
  *         \c IGRAPH_EINVMODE: invalid mode argument.
@@ -53,9 +54,10 @@
  *
  * \sa \ref igraph_degree() to retrieve the degrees for several vertices.
  */
-igraph_error_t igraph_maxdegree(const igraph_t *graph, igraph_integer_t *res,
-                     igraph_vs_t vids, igraph_neimode_t mode,
-                     igraph_bool_t loops) {
+igraph_error_t igraph_maxdegree(
+    const igraph_t *graph, igraph_int_t *res, igraph_vs_t vids,
+    igraph_neimode_t mode, igraph_loops_t loops
+) {
 
     igraph_vector_int_t tmp;
 
@@ -82,14 +84,14 @@ static igraph_error_t avg_nearest_neighbor_degree_weighted(const igraph_t *graph
         igraph_vector_t *knnk,
         const igraph_vector_t *weights) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vector_int_t neis, edge_neis;
-    igraph_integer_t no_vids;
+    igraph_int_t no_vids;
     igraph_vit_t vit;
     igraph_vector_t my_knn_v, *my_knn = knn;
     igraph_vector_t strength;
     igraph_vector_int_t deg;
-    igraph_integer_t maxdeg;
+    igraph_int_t maxdeg;
     igraph_vector_t deghist;
 
     if (igraph_vector_size(weights) != igraph_ecount(graph)) {
@@ -131,18 +133,18 @@ static igraph_error_t avg_nearest_neighbor_degree_weighted(const igraph_t *graph
         IGRAPH_VECTOR_INIT_FINALLY(&deghist, maxdeg);
     }
 
-    for (igraph_integer_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
+    for (igraph_int_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
         igraph_real_t sum = 0.0;
-        igraph_integer_t v = IGRAPH_VIT_GET(vit);
-        igraph_integer_t nv;
+        igraph_int_t v = IGRAPH_VIT_GET(vit);
+        igraph_int_t nv;
         igraph_real_t str = VECTOR(strength)[v];
         /* Get neighbours and incident edges */
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v, mode));
-        IGRAPH_CHECK(igraph_incident(graph, &edge_neis, v, mode));
+        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v, mode, IGRAPH_LOOPS, IGRAPH_MULTIPLE));
+        IGRAPH_CHECK(igraph_incident(graph, &edge_neis, v, mode, IGRAPH_LOOPS));
         nv = igraph_vector_int_size(&neis);
-        for (igraph_integer_t j = 0; j < nv; j++) {
-            igraph_integer_t nei = VECTOR(neis)[j];
-            igraph_integer_t e = VECTOR(edge_neis)[j];
+        for (igraph_int_t j = 0; j < nv; j++) {
+            igraph_int_t nei = VECTOR(neis)[j];
+            igraph_int_t e = VECTOR(edge_neis)[j];
             igraph_real_t w = VECTOR(*weights)[e];
             sum += w * VECTOR(deg)[nei];
         }
@@ -162,7 +164,7 @@ static igraph_error_t avg_nearest_neighbor_degree_weighted(const igraph_t *graph
     IGRAPH_FINALLY_CLEAN(2);
 
     if (knnk) {
-        for (igraph_integer_t i = 0; i < maxdeg; i++) {
+        for (igraph_int_t i = 0; i < maxdeg; i++) {
             igraph_real_t dh = VECTOR(deghist)[i];
             if (dh != 0) {
                 VECTOR(*knnk)[i] /= dh;
@@ -218,7 +220,7 @@ static igraph_error_t avg_nearest_neighbor_degree_weighted(const igraph_t *graph
  * </para><para>
  * When only the <code>k_nn(k)</code> degree correlation function is needed,
  * \ref igraph_degree_correlation_vector() can be used as well. This function provides
- * more flexible control over how degree at each end of directed edges are computed.
+ * more flexible control over how degrees at each end of directed edges are computed.
  *
  * </para><para>
  * Reference:
@@ -267,13 +269,13 @@ igraph_error_t igraph_avg_nearest_neighbor_degree(const igraph_t *graph,
                                        igraph_vector_t *knnk,
                                        const igraph_vector_t *weights) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vector_int_t neis;
-    igraph_integer_t no_vids;
+    igraph_int_t no_vids;
     igraph_vit_t vit;
     igraph_vector_t my_knn_v, *my_knn = knn;
     igraph_vector_int_t deg;
-    igraph_integer_t maxdeg;
+    igraph_int_t maxdeg;
     igraph_vector_int_t deghist;
 
     if (weights) {
@@ -305,14 +307,14 @@ igraph_error_t igraph_avg_nearest_neighbor_degree(const igraph_t *graph,
         IGRAPH_VECTOR_INT_INIT_FINALLY(&deghist, maxdeg);
     }
 
-    for (igraph_integer_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
+    for (igraph_int_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
         igraph_real_t sum = 0.0;
-        igraph_integer_t v = IGRAPH_VIT_GET(vit);
-        igraph_integer_t nv;
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v, mode));
+        igraph_int_t v = IGRAPH_VIT_GET(vit);
+        igraph_int_t nv;
+        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v, mode, IGRAPH_LOOPS, IGRAPH_MULTIPLE));
         nv = igraph_vector_int_size(&neis);
-        for (igraph_integer_t j = 0; j < nv; j++) {
-            igraph_integer_t nei = VECTOR(neis)[j];
+        for (igraph_int_t j = 0; j < nv; j++) {
+            igraph_int_t nei = VECTOR(neis)[j];
             sum += VECTOR(deg)[nei];
         }
         if (nv != 0) {
@@ -327,8 +329,8 @@ igraph_error_t igraph_avg_nearest_neighbor_degree(const igraph_t *graph,
     }
 
     if (knnk) {
-        for (igraph_integer_t i = 0; i < maxdeg; i++) {
-            igraph_integer_t dh = VECTOR(deghist)[i];
+        for (igraph_int_t i = 0; i < maxdeg; i++) {
+            igraph_int_t dh = VECTOR(deghist)[i];
             if (dh != 0) {
                 VECTOR(*knnk)[i] /= dh;
             } else {
@@ -355,8 +357,6 @@ igraph_error_t igraph_avg_nearest_neighbor_degree(const igraph_t *graph,
 /**
  * \function igraph_degree_correlation_vector
  * \brief Degree correlation function.
- *
- * \experimental
  *
  * Computes the degree correlation function <code>k_nn(k)</code>, defined as the
  * mean degree of the targets of directed edges whose source has degree \c k.
@@ -421,7 +421,7 @@ igraph_error_t igraph_avg_nearest_neighbor_degree(const igraph_t *graph,
  *    Ignored in undirected graphs.
  * \return Error code.
  *
- * \sa \ref igraph_avg_nearest_neighbor_degree() for computing the average neighbour
+ * \sa \ref igraph_avg_nearest_neighbor_degree() for computing the average neighbor
  * degree of a set of vertices, \ref igraph_joint_degree_distribution() to get the
  * complete joint degree distribution, and \ref igraph_assortativity_degree()
  * to compute the degree assortativity.
@@ -434,9 +434,9 @@ igraph_error_t igraph_degree_correlation_vector(
         igraph_neimode_t from_mode, igraph_neimode_t to_mode,
         igraph_bool_t directed_neighbors) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
-    igraph_integer_t maxdeg;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t maxdeg;
     igraph_vector_t weight_sums;
     igraph_vector_int_t *deg_from, *deg_to, deg_out, deg_in, deg_all;
 
@@ -493,11 +493,11 @@ igraph_error_t igraph_degree_correlation_vector(
     IGRAPH_CHECK(igraph_vector_resize(knnk, maxdeg+1));
     igraph_vector_null(knnk);
 
-    for (igraph_integer_t eid=0; eid < no_of_edges; eid++) {
-        igraph_integer_t from = IGRAPH_FROM(graph, eid);
-        igraph_integer_t to   = IGRAPH_TO(graph, eid);
-        igraph_integer_t fromdeg = VECTOR(*deg_from)[from];
-        igraph_integer_t todeg   = VECTOR(*deg_to)[to];
+    for (igraph_int_t eid=0; eid < no_of_edges; eid++) {
+        igraph_int_t from = IGRAPH_FROM(graph, eid);
+        igraph_int_t to   = IGRAPH_TO(graph, eid);
+        igraph_int_t fromdeg = VECTOR(*deg_from)[from];
+        igraph_int_t todeg   = VECTOR(*deg_to)[to];
         igraph_real_t w = weights ? VECTOR(*weights)[eid] : 1;
 
         VECTOR(weight_sums)[fromdeg] += w;
@@ -537,12 +537,12 @@ igraph_error_t igraph_degree_correlation_vector(
 
 static igraph_error_t strength_all(
         const igraph_t *graph, igraph_vector_t *res,
-        igraph_neimode_t mode, igraph_bool_t loops,
+        igraph_neimode_t mode, igraph_loops_t loops,
         const igraph_vector_t *weights) {
 
     // When calculating strength for all vertices, iterating over edges is faster
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
 
     IGRAPH_CHECK(igraph_vector_resize(res, no_of_nodes));
     igraph_vector_null(res);
@@ -551,29 +551,47 @@ static igraph_error_t strength_all(
         mode = IGRAPH_ALL;
     }
 
-    if (loops) {
+    /* With only out- or in-edges, each self-loop is seen once anyway. */
+    if (loops == IGRAPH_LOOPS_ONCE && mode != IGRAPH_ALL) {
+        loops = IGRAPH_LOOPS_TWICE;
+    }
+
+    if (loops == IGRAPH_LOOPS_TWICE) {
         if (mode & IGRAPH_OUT) {
-            for (igraph_integer_t edge = 0; edge < no_of_edges; ++edge) {
+            for (igraph_int_t edge = 0; edge < no_of_edges; ++edge) {
                 VECTOR(*res)[IGRAPH_FROM(graph, edge)] += VECTOR(*weights)[edge];
             }
         }
         if (mode & IGRAPH_IN) {
-            for (igraph_integer_t edge = 0; edge < no_of_edges; ++edge) {
+            for (igraph_int_t edge = 0; edge < no_of_edges; ++edge) {
                 VECTOR(*res)[IGRAPH_TO(graph, edge)] += VECTOR(*weights)[edge];
+            }
+        }
+    } else if (loops == IGRAPH_LOOPS_ONCE) {
+        /* mode == IGRAPH_ALL: count self-loops in the out-pass only. Two separate
+         * passes keep the summation order, thus the result for graphs without
+         * self-loops, identical to IGRAPH_LOOPS_TWICE. */
+        for (igraph_int_t edge = 0; edge < no_of_edges; ++edge) {
+            VECTOR(*res)[IGRAPH_FROM(graph, edge)] += VECTOR(*weights)[edge];
+        }
+        for (igraph_int_t edge = 0; edge < no_of_edges; ++edge) {
+            const igraph_int_t to = IGRAPH_TO(graph, edge);
+            if (IGRAPH_FROM(graph, edge) != to) {
+                VECTOR(*res)[to] += VECTOR(*weights)[edge];
             }
         }
     } else {
         if (mode & IGRAPH_OUT) {
-            for (igraph_integer_t edge = 0; edge < no_of_edges; ++edge) {
-                igraph_integer_t from = IGRAPH_FROM(graph, edge);
+            for (igraph_int_t edge = 0; edge < no_of_edges; ++edge) {
+                igraph_int_t from = IGRAPH_FROM(graph, edge);
                 if (from != IGRAPH_TO(graph, edge)) {
                    VECTOR(*res)[from] += VECTOR(*weights)[edge];
                 }
             }
         }
         if (mode & IGRAPH_IN) {
-            for (igraph_integer_t edge = 0; edge < no_of_edges; ++edge) {
-                igraph_integer_t to = IGRAPH_TO(graph, edge);
+            for (igraph_int_t edge = 0; edge < no_of_edges; ++edge) {
+                igraph_int_t to = IGRAPH_TO(graph, edge);
                 if (IGRAPH_FROM(graph, edge) != to) {
                     VECTOR(*res)[to] += VECTOR(*weights)[edge];
                 }
@@ -599,32 +617,38 @@ static igraph_error_t strength_all(
  * \param mode Gives whether to count only outgoing (\c IGRAPH_OUT),
  *   incoming (\c IGRAPH_IN) edges or both (\c IGRAPH_ALL).
  *   This parameter is ignored for undirected graphs.
- * \param loops Boolean, whether to count loop edges as well.
+ * \param loops Constant of type \ref igraph_loops_t. Specifies how to treat
+ *   self-loops when calculating the strength. \c IGRAPH_NO_LOOPS ignores
+ *   self-loops; \c IGRAPH_LOOPS_ONCE counts each self-loop only once;
+ *   \c IGRAPH_LOOPS_TWICE counts each self-loop twice if the graph is
+ *   undirected or \p mode is \c IGRAPH_ALL, and once otherwise.
  * \param weights A vector giving the edge weights. If this is a \c NULL
  *   pointer, then \ref igraph_degree() is called to perform the
  *   calculation.
  * \return Error code.
  *
- * Time complexity: O(|V|+|E|), linear in the number vertices and
+ * Time complexity: O(|V|+|E|), linear in the number of vertices and
  * edges.
  *
  * \sa \ref igraph_degree() for the traditional, non-weighted version.
  */
-igraph_error_t igraph_strength(const igraph_t *graph, igraph_vector_t *res,
-                    const igraph_vs_t vids, igraph_neimode_t mode,
-                    igraph_bool_t loops, const igraph_vector_t *weights) {
+igraph_error_t igraph_strength(
+    const igraph_t *graph, igraph_vector_t *res, const igraph_vs_t vids,
+    igraph_neimode_t mode, igraph_loops_t loops, const igraph_vector_t *weights
+) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vit_t vit;
-    igraph_integer_t no_vids;
+    igraph_int_t no_vids;
     igraph_vector_int_t degrees;
     igraph_vector_int_t neis;
 
     if (! weights) {
-        IGRAPH_VECTOR_INT_INIT_FINALLY(&degrees, no_of_nodes);
-        IGRAPH_CHECK(igraph_vector_resize(res, no_of_nodes));
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&degrees, 0);
         IGRAPH_CHECK(igraph_degree(graph, &degrees, vids, mode, loops));
-        for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
+        no_vids = igraph_vector_int_size(&degrees);
+        IGRAPH_CHECK(igraph_vector_resize(res, no_vids));
+        for (igraph_int_t i = 0; i < no_vids; i++) {
             VECTOR(*res)[i] = VECTOR(degrees)[i];
         }
         igraph_vector_int_destroy(&degrees);
@@ -653,27 +677,12 @@ igraph_error_t igraph_strength(const igraph_t *graph, igraph_vector_t *res,
     IGRAPH_CHECK(igraph_vector_resize(res, no_vids));
     igraph_vector_null(res);
 
-    if (loops) {
-        for (igraph_integer_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
-            IGRAPH_CHECK(igraph_incident(graph, &neis, IGRAPH_VIT_GET(vit), mode));
-            const igraph_integer_t n = igraph_vector_int_size(&neis);
-            for (igraph_integer_t j = 0; j < n; j++) {
-                igraph_integer_t edge = VECTOR(neis)[j];
-                VECTOR(*res)[i] += VECTOR(*weights)[edge];
-            }
-        }
-    } else {
-        for (igraph_integer_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
-            IGRAPH_CHECK(igraph_incident(graph, &neis, IGRAPH_VIT_GET(vit), mode));
-            const igraph_integer_t n = igraph_vector_int_size(&neis);
-            for (igraph_integer_t j = 0; j < n; j++) {
-                igraph_integer_t edge = VECTOR(neis)[j];
-                igraph_integer_t from = IGRAPH_FROM(graph, edge);
-                igraph_integer_t to = IGRAPH_TO(graph, edge);
-                if (from != to) {
-                    VECTOR(*res)[i] += VECTOR(*weights)[edge];
-                }
-            }
+    for (igraph_int_t i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
+        IGRAPH_CHECK(igraph_incident(graph, &neis, IGRAPH_VIT_GET(vit), mode, loops));
+        const igraph_int_t n = igraph_vector_int_size(&neis);
+        for (igraph_int_t j = 0; j < n; j++) {
+            igraph_int_t edge = VECTOR(neis)[j];
+            VECTOR(*res)[i] += VECTOR(*weights)[edge];
         }
     }
 
@@ -687,7 +696,7 @@ igraph_error_t igraph_strength(const igraph_t *graph, igraph_vector_t *res,
 
 /**
  * \function igraph_sort_vertex_ids_by_degree
- * \brief Calculate a list of vertex IDs sorted by degree of the corresponding vertex.
+ * \brief Calculates a list of vertex IDs sorted by degree of the corresponding vertex.
  *
  * The list of vertex IDs is returned in a vector that is sorted
  * in ascending or descending order of vertex degree.
@@ -703,8 +712,11 @@ igraph_error_t igraph_strength(const igraph_t *graph, igraph_vector_t *res,
  *        \c IGRAPH_ALL, total degree (sum of the
  *        in- and out-degree).
  *        This parameter is ignored for undirected graphs.
- * \param loops Boolean, gives whether the self-loops should be
- *        counted.
+ * \param loops Specifies how to treat self-loops when calculating the
+ *        degrees. \c IGRAPH_NO_LOOPS ignores self-loops; \c IGRAPH_LOOPS_ONCE
+ *        counts each self-loop only once; \c IGRAPH_LOOPS_TWICE counts each
+ *        self-loop twice if the graph is undirected or \p mode is
+ *        \c IGRAPH_ALL, and once otherwise.
  * \param order Specifies whether the ordering should be ascending
  *        (\c IGRAPH_ASCENDING) or descending (\c IGRAPH_DESCENDING).
  * \param only_indices If true, then return a sorted list of indices
@@ -718,14 +730,12 @@ igraph_error_t igraph_strength(const igraph_t *graph, igraph_vector_t *res,
  *         \c IGRAPH_EINVMODE: invalid mode argument.
  *
  */
-igraph_error_t igraph_sort_vertex_ids_by_degree(const igraph_t *graph,
-                                     igraph_vector_int_t *outvids,
-                                     igraph_vs_t vids,
-                                     igraph_neimode_t mode,
-                                     igraph_bool_t loops,
-                                     igraph_order_t order,
-                                     igraph_bool_t only_indices) {
-    igraph_integer_t i, n;
+igraph_error_t igraph_sort_vertex_ids_by_degree(
+    const igraph_t *graph, igraph_vector_int_t *outvids,
+    igraph_vs_t vids, igraph_neimode_t mode, igraph_loops_t loops,
+    igraph_order_t order, igraph_bool_t only_indices
+) {
+    igraph_int_t i, n;
     igraph_vector_int_t degrees;
     igraph_vector_int_t vs_vec;
     IGRAPH_VECTOR_INT_INIT_FINALLY(&degrees, 0);

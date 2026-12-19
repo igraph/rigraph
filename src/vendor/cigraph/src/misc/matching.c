@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2012  Tamas Nepusz <ntamas@gmail.com>
 
    This program is free software; you can redistribute it and/or modify
@@ -34,23 +32,10 @@
 
 /* #define MATCHING_DEBUG */
 
-#ifdef _MSC_VER
-/* MSVC does not support variadic macros */
-#include <stdarg.h>
-static void debug(const char* fmt, ...) {
-    va_list args;
-    va_start(args, fmt);
-#ifdef MATCHING_DEBUG
-    vfprintf(stderr, fmt, args);
-#endif
-    va_end(args);
-}
-#else
 #ifdef MATCHING_DEBUG
     #define debug(...) fprintf(stderr, __VA_ARGS__)
 #else
     #define debug(...)
-#endif
 #endif
 
 /**
@@ -86,7 +71,7 @@ static void debug(const char* fmt, ...) {
 igraph_error_t igraph_is_matching(const igraph_t *graph,
                        const igraph_vector_bool_t *types, const igraph_vector_int_t *matching,
                        igraph_bool_t *result) {
-    igraph_integer_t i, j, no_of_nodes = igraph_vcount(graph);
+    igraph_int_t i, j, no_of_nodes = igraph_vcount(graph);
     igraph_bool_t conn;
 
     /* Checking match vector length */
@@ -170,7 +155,7 @@ igraph_error_t igraph_is_maximal_matching(const igraph_t *graph,
                                const igraph_vector_bool_t *types, const igraph_vector_int_t *matching,
                                igraph_bool_t *result) {
 
-    igraph_integer_t i, j, n, no_of_nodes = igraph_vcount(graph);
+    igraph_int_t i, j, n, no_of_nodes = igraph_vcount(graph);
     igraph_vector_int_t neis;
     igraph_bool_t valid;
 
@@ -188,8 +173,9 @@ igraph_error_t igraph_is_maximal_matching(const igraph_t *graph,
             continue;
         }
 
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, i,
-                                      IGRAPH_ALL));
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, i, IGRAPH_ALL, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+        ));
         n = igraph_vector_int_size(&neis);
         for (j = 0; j < n; j++) {
             if (VECTOR(*matching)[VECTOR(neis)[j]] == -1) {
@@ -210,12 +196,12 @@ igraph_error_t igraph_is_maximal_matching(const igraph_t *graph,
 
 static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted(
         const igraph_t *graph,
-        const igraph_vector_bool_t *types, igraph_integer_t *matching_size,
+        const igraph_vector_bool_t *types, igraph_int_t *matching_size,
         igraph_vector_int_t *matching);
 
 static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
         const igraph_t *graph,
-        const igraph_vector_bool_t *types, igraph_integer_t *matching_size,
+        const igraph_vector_bool_t *types, igraph_int_t *matching_size,
         igraph_real_t *matching_weight, igraph_vector_int_t *matching,
         const igraph_vector_t *weights, igraph_real_t eps);
 
@@ -242,10 +228,14 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
  * n is the number of vertices in the graph.
  *
  * </para><para>
- * References: Cherkassky BV, Goldberg AV, Martin P, Setubal JC and Stolfi J:
+ * References:
+ *
+ * </para><para>
+ * Cherkassky BV, Goldberg AV, Martin P, Setubal JC and Stolfi J:
  * Augment or push: A computational study of bipartite matching and
  * unit-capacity flow algorithms. ACM Journal of Experimental Algorithmics 3,
  * 1998.
+ * https://doi.org/10.1145/297096.297140
  *
  * </para><para>
  * Kaya K, Langguth J, Manne F and Ucar B: Experiments on push-relabel-based
@@ -284,7 +274,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
  * \example examples/simple/igraph_maximum_bipartite_matching.c
  */
 igraph_error_t igraph_maximum_bipartite_matching(const igraph_t *graph,
-                                      const igraph_vector_bool_t *types, igraph_integer_t *matching_size,
+                                      const igraph_vector_bool_t *types, igraph_int_t *matching_size,
                                       igraph_real_t *matching_weight, igraph_vector_int_t *matching,
                                       const igraph_vector_t *weights, igraph_real_t eps) {
 
@@ -330,17 +320,17 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted_relabel(
  */
 static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted(
         const igraph_t *graph,
-        const igraph_vector_bool_t *types, igraph_integer_t *matching_size,
+        const igraph_vector_bool_t *types, igraph_int_t *matching_size,
         igraph_vector_int_t *matching) {
-    igraph_integer_t i, j, k, n, no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t num_matched;             /* number of matched vertex pairs */
+    igraph_int_t i, j, k, n, no_of_nodes = igraph_vcount(graph);
+    igraph_int_t num_matched;             /* number of matched vertex pairs */
     igraph_vector_int_t match;       /* will store the matching */
     igraph_vector_int_t labels;           /* will store the labels */
     igraph_vector_int_t neis;             /* used to retrieve the neighbors of a node */
     igraph_dqueue_int_t q;           /* a FIFO for push ordering */
     igraph_bool_t smaller_set;        /* denotes which part of the bipartite graph is smaller */
-    igraph_integer_t label_changed = 0;       /* Counter to decide when to run a global relabeling */
-    igraph_integer_t relabeling_freq = no_of_nodes / 2;
+    igraph_int_t label_changed = 0;       /* Counter to decide when to run a global relabeling */
+    igraph_int_t relabeling_freq = no_of_nodes / 2;
 
     /* We will use:
      * - FIFO push ordering
@@ -369,8 +359,9 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted(
         if (MATCHED(i)) {
             continue;
         }
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, i,
-                                      IGRAPH_ALL));
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, i, IGRAPH_ALL, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+        ));
         n = igraph_vector_int_size(&neis);
         for (j = 0; j < n; j++) {
             k = VECTOR(neis)[j];
@@ -402,9 +393,9 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted(
     /* (6) Main loop from the referenced tech report -- lines 4--13 */
     label_changed = 0;
     while (!igraph_dqueue_int_empty(&q)) {
-        igraph_integer_t v = igraph_dqueue_int_pop(&q);             /* Line 13 */
-        igraph_integer_t u = -1, label_u = 2 * no_of_nodes;
-        igraph_integer_t w;
+        igraph_int_t v = igraph_dqueue_int_pop(&q);             /* Line 13 */
+        igraph_int_t u = -1, label_u = 2 * no_of_nodes;
+        igraph_int_t w;
 
         if (label_changed >= relabeling_freq) {
             /* Run global relabeling */
@@ -413,11 +404,12 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted(
             label_changed = 0;
         }
 
-        debug("Considering vertex %ld\n", v);
+        debug("Considering vertex %" IGRAPH_PRId "\n", v);
 
         /* Line 5: find row u among the neighbors of v s.t. label(u) is minimal */
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v,
-                                      IGRAPH_ALL));
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, v, IGRAPH_ALL, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+        ));
         n = igraph_vector_int_size(&neis);
         for (i = 0; i < n; i++) {
             if (VECTOR(labels)[VECTOR(neis)[i]] < label_u) {
@@ -427,17 +419,17 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted(
             }
         }
 
-        debug("  Neighbor with smallest label: %ld (label=%ld)\n", u, label_u);
+        debug("  Neighbor with smallest label: %" IGRAPH_PRId " (label=%" IGRAPH_PRId ")\n", u, label_u);
 
         if (label_u < no_of_nodes) {                         /* Line 6 */
             VECTOR(labels)[v] = VECTOR(labels)[u] + 1;         /* Line 7 */
             if (MATCHED(u)) {                                  /* Line 8 */
                 w = VECTOR(match)[u];
-                debug("  Vertex %ld is matched to %ld, performing a double push\n", u, w);
+                debug("  Vertex %" IGRAPH_PRId " is matched to %" IGRAPH_PRId ", performing a double push\n", u, w);
                 if (w != v) {
                     VECTOR(match)[u] = -1; VECTOR(match)[w] = -1;  /* Line 9 */
                     IGRAPH_CHECK(igraph_dqueue_int_push(&q, w));  /* Line 10 */
-                    debug("  Unmatching & activating vertex %ld\n", w);
+                    debug("  Unmatching & activating vertex %" IGRAPH_PRId "\n", w);
                     num_matched--;
                 }
             }
@@ -470,7 +462,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted_relabel(
         const igraph_t *graph,
         const igraph_vector_bool_t *types, igraph_vector_int_t *labels,
         igraph_vector_int_t *match, igraph_bool_t smaller_set) {
-    igraph_integer_t i, j, n, no_of_nodes = igraph_vcount(graph), matched_to;
+    igraph_int_t i, j, n, no_of_nodes = igraph_vcount(graph), matched_to;
     igraph_dqueue_int_t q;
     igraph_vector_int_t neis;
 
@@ -495,11 +487,12 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted_relabel(
 
     /* Run the BFS */
     while (!igraph_dqueue_int_empty(&q)) {
-        igraph_integer_t v = igraph_dqueue_int_pop(&q);
-        igraph_integer_t w;
+        igraph_int_t v = igraph_dqueue_int_pop(&q);
+        igraph_int_t w;
 
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v,
-                                      IGRAPH_ALL));
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, v, IGRAPH_ALL, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+        ));
 
         n = igraph_vector_int_size(&neis);
         for (j = 0; j < n; j++) {
@@ -532,17 +525,17 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_unweighted_relabel(
  * graph.
  *
  * The algorithm works reliably only if the weights are integers. The
- * \c eps parameter should specity a very small number; if the slack on
+ * \c eps parameter should specify a very small number; if the slack on
  * an edge falls below \c eps, it will be considered tight. If all your
  * weights are integers, you can safely set \c eps to zero.
  */
 static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
         const igraph_t *graph,
-        const igraph_vector_bool_t *types, igraph_integer_t *matching_size,
+        const igraph_vector_bool_t *types, igraph_int_t *matching_size,
         igraph_real_t *matching_weight, igraph_vector_int_t *matching,
         const igraph_vector_t *weights, igraph_real_t eps) {
-    igraph_integer_t i, j, k, n, no_of_nodes, no_of_edges;
-    igraph_integer_t u, v, w, msize;
+    igraph_int_t i, j, k, n, no_of_nodes, no_of_edges;
+    igraph_int_t u, v, w, msize;
     igraph_t newgraph;
     igraph_vector_int_t match;       /* will store the matching */
     igraph_vector_t slack;            /* will store the slack on each edge */
@@ -553,12 +546,12 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
     igraph_bool_t smaller_set_type;   /* denotes which part of the bipartite graph is smaller */
     igraph_vector_t smaller_set;      /* stores the vertex IDs of the smaller set */
     igraph_vector_t larger_set;       /* stores the vertex IDs of the larger set */
-    igraph_integer_t smaller_set_size;        /* size of the smaller set */
-    igraph_integer_t larger_set_size;         /* size of the larger set */
+    igraph_int_t smaller_set_size;        /* size of the smaller set */
+    igraph_int_t larger_set_size;         /* size of the larger set */
     igraph_real_t dual;               /* solution of the dual problem */
     IGRAPH_UNUSED(dual);              /* We mark it as unused to prevent warnings about unused-but-set-variables. */
     igraph_adjlist_t tight_phantom_edges; /* adjacency list to manage tight phantom edges */
-    igraph_integer_t alternating_path_endpoint;
+    igraph_int_t alternating_path_endpoint;
     igraph_vector_int_t* neis;
     igraph_vector_int_t *neis2;
     igraph_inclist_t inclist;         /* incidence list of the original graph */
@@ -670,7 +663,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
     /* (5) Main loop until the matching becomes maximal */
     while (msize < smaller_set_size) {
         igraph_real_t min_slack, min_slack_2;
-        igraph_integer_t min_slack_u, min_slack_v;
+        igraph_int_t min_slack_u, min_slack_v;
 
         /* mark min_slack_u as unused; it is actually used when debugging, but
          * gcc complains when we are not debugging */
@@ -693,7 +686,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
         debug("Matching:");
         igraph_vector_int_print(&match);
         debug("Unmatched vertices are marked by non-negative numbers:\n");
-        igraph_vector_print(&parent);
+        igraph_vector_int_print(&parent);
         debug("Labeling:");
         igraph_vector_print(&labels);
         debug("Slacks:");
@@ -705,7 +698,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
         while (!igraph_dqueue_int_empty(&q)) {
             v = igraph_dqueue_int_pop(&q);
 
-            debug("Considering vertex %ld\n", v);
+            debug("Considering vertex %" IGRAPH_PRId "\n", v);
 
             /* v is always in the smaller set. Find the neighbors of v, which
              * are all in the larger set. Find the pairs of these nodes in
@@ -787,12 +780,12 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
         if (alternating_path_endpoint != -1) {
 #ifdef MATCHING_DEBUG
             debug("BFS parent tree:");
-            igraph_vector_print(&parent);
+            igraph_vector_int_print(&parent);
 #endif
             /* Increase the size of the matching with the alternating path. */
             v = alternating_path_endpoint;
             u = VECTOR(parent)[v];
-            debug("Extending matching with alternating path ending in %ld.\n", v);
+            debug("Extending matching with alternating path ending in %" IGRAPH_PRId ".\n", v);
 
             while (u != v) {
                 w = VECTOR(match)[v];
@@ -825,7 +818,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
 #ifdef MATCHING_DEBUG
         debug("Vertices reachable from unmatched ones via tight edges:\n");
         igraph_vector_int_print(&vec1);
-        igraph_vector_print(&vec2);
+        igraph_vector_int_print(&vec2);
 #endif
 
         /* At this point, vec1 contains the nodes in the smaller set (A)
@@ -865,7 +858,7 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
             }
         }
         min_slack += min_slack_2;
-        debug("Starting approximation for min_slack = %.4f (based on vertex pair %ld--%ld)\n",
+        debug("Starting approximation for min_slack = %.4f (based on vertex pair %" IGRAPH_PRId "--%" IGRAPH_PRId ")\n",
               min_slack, min_slack_u, min_slack_v);
 
         n = igraph_vector_int_size(&vec1);
@@ -996,6 +989,8 @@ static igraph_error_t igraph_i_maximum_bipartite_matching_weighted(
                 IGRAPH_CHECK(igraph_edge(graph, i, &u, &v));
                 if (VECTOR(match)[u] == v) {
                     *matching_weight += VECTOR(*weights)[i];
+                    /* Prevent parallel edges from being counted more than once. */
+                    VECTOR(match)[u] = VECTOR(match)[v] = -1;
                 }
             }
         }

@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard st, Cambridge, MA, 02138 USA
 
@@ -23,7 +23,7 @@
 %{
 
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard st, Cambridge, MA, 02138 USA
 
@@ -78,18 +78,20 @@ static igraph_error_t add_numeric_edge_attribute(const char *name,
                                               igraph_real_t value,
                                               igraph_i_pajek_parsedata_t *context);
 static igraph_error_t add_numeric_attribute(igraph_trie_t *names,
-                                         igraph_vector_ptr_t *attrs,
-                                         igraph_integer_t count,
+                                         igraph_attribute_record_list_t *attrs,
+                                         igraph_int_t count,
                                          const char *attrname,
-                                         igraph_integer_t vid,
+                                         igraph_real_t default_value,
+                                         igraph_int_t vid,
                                          igraph_real_t number);
 static igraph_error_t add_string_attribute(igraph_trie_t *names,
-                                        igraph_vector_ptr_t *attrs,
-                                        igraph_integer_t count,
+                                        igraph_attribute_record_list_t *attrs,
+                                        igraph_int_t count,
                                         const char *attrname,
-                                        igraph_integer_t vid,
+                                        const char *default_value,
+                                        igraph_int_t vid,
                                         const char *str,
-                                        igraph_integer_t str_len);
+                                        igraph_int_t str_len);
 
 static igraph_error_t add_bipartite_type(igraph_i_pajek_parsedata_t *context);
 static igraph_error_t check_bipartite(igraph_i_pajek_parsedata_t *context);
@@ -98,6 +100,10 @@ static igraph_error_t make_dynstr(const char *src, size_t len, char **res);
 static igraph_bool_t is_standard_vattr(const char *attrname);
 static igraph_bool_t is_standard_eattr(const char *attrname);
 static igraph_error_t deconflict_attrname(char **attrname);
+static igraph_real_t get_default_value_for_numeric_vattr(const char *attrname);
+static igraph_real_t get_default_value_for_numeric_eattr(const char *attrname);
+static const char* get_default_value_for_string_vattr(const char *attrname);
+static const char* get_default_value_for_string_eattr(const char *attrname);
 
 #define scanner context->scanner
 
@@ -114,7 +120,7 @@ static igraph_error_t deconflict_attrname(char **attrname);
 %lex-param { void *scanner }
 
 %union {
-  igraph_integer_t intnum;
+  igraph_int_t intnum;
   igraph_real_t    realnum;
   struct {
     char *str;
@@ -186,7 +192,7 @@ static igraph_error_t deconflict_attrname(char **attrname);
 %%
 
 input: nethead vertices edgeblock final_newlines {
-  if (context->vcount2 > 0) { check_bipartite(context); }
+  if (context->vcount2 > 0) { IGRAPH_YY_CHECK(check_bipartite(context)); }
   if (! context->eof) {
     /* In Pajek files, an empty line after *Vertices signifies the end of the network data.
      * If there is more data after one or more empty lines, we warn the user, as this
@@ -236,7 +242,7 @@ vertdefs: /* empty */  | vertdefs vertexline;
 
 vertexline: vertex NEWLINE |
             vertex { context->actvertex=$1; } vertexid vertexcoords shape vertparams NEWLINE {
-              igraph_integer_t v = $1-1; /* zero-based vertex ID */
+              igraph_int_t v = $1-1; /* zero-based vertex ID */
               if (IGRAPH_BIT_TEST(*context->seen, v)) {
                 IGRAPH_WARNINGF("Vertex ID %" IGRAPH_PRId " appears twice in Pajek file. Duplicate attributes will be overwritten.", v+1);
               } else {
@@ -246,7 +252,7 @@ vertexline: vertex NEWLINE |
 ;
 
 vertex: integer {
-  igraph_integer_t v = $1;
+  igraph_int_t v = $1;
   /* Per feedback from Pajek's authors, negative signs should be ignored for vertex IDs.
    * See https://nascol.discourse.group/t/pajek-arcslist-edgelist-format/44/2
    * This applies to all of *Edges, *Arcs, *Edgeslist, *Arcslist and *Vertices section.
@@ -265,7 +271,6 @@ vertex: integer {
 };
 
 vertexid: word {
-  IGRAPH_YY_CHECK(add_string_vertex_attribute("id", $1.str, $1.len, context));
   IGRAPH_YY_CHECK(add_string_vertex_attribute("name", $1.str, $1.len, context));
 };
 
@@ -352,22 +357,24 @@ vpword: VP_FONT parstrval {
 
 edgeblock: /* empty */ | edgeblock arcs | edgeblock edges | edgeblock arcslist | edgeblock edgeslist | edgeblock adjmatrix;
 
-arcs:   ARCSLINE NEWLINE arcsdefs        { context->directed=true; }
-      | ARCSLINE number NEWLINE arcsdefs { context->directed=true; };
+arcs:   ARCSLINE NEWLINE arcsdefs        { context->has_arcs_header = true; }
+      | ARCSLINE number NEWLINE arcsdefs { context->has_arcs_header = true; };
 
 arcsdefs: /* empty */ | arcsdefs arcsline;
 
 arcsline: vertex vertex { context->actedge++; } weight edgeparams NEWLINE  {
+  context->has_arcs = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, $1-1));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, $2-1)); }
 ;
 
-edges:   EDGESLINE NEWLINE edgesdefs { context->directed=0; }
-       | EDGESLINE number NEWLINE edgesdefs { context->directed=0; }
+edges:   EDGESLINE NEWLINE edgesdefs { context->has_edges_header = true; }
+       | EDGESLINE number NEWLINE edgesdefs { context->has_edges_header = true; }
 
 edgesdefs: /* empty */ | edgesdefs edgesline;
 
 edgesline: vertex vertex { context->actedge++; } weight edgeparams NEWLINE {
+  context->has_edges = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, $1-1));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, $2-1)); }
 ;
@@ -457,7 +464,7 @@ epword: EP_A parstrval {
      }
 ;
 
-arcslist: ARCSLISTLINE NEWLINE arcslistlines { context->directed=true; };
+arcslist: ARCSLISTLINE NEWLINE arcslistlines { context->has_arcs_header = true; };
 
 arcslistlines: /* empty */ | arcslistlines arclistline;
 
@@ -468,11 +475,12 @@ arctolist: /* empty */ | arctolist arclistto;
 arclistfrom: vertex { context->actfrom=$1-1; };
 
 arclistto: vertex {
+  context->has_arcs = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, $1-1));
 };
 
-edgeslist: EDGESLISTLINE NEWLINE edgelistlines { context->directed=0; };
+edgeslist: EDGESLISTLINE NEWLINE edgelistlines { context->has_edges_header = true; };
 
 edgelistlines: /* empty */ | edgelistlines edgelistline;
 
@@ -483,6 +491,7 @@ edgetolist: /* empty */ | edgetolist edgelistto;
 edgelistfrom: vertex { context->actfrom=$1-1; };
 
 edgelistto: vertex {
+  context->has_edges = true;
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
   IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, $1-1));
 };
@@ -493,7 +502,11 @@ adjmatrix: matrixline NEWLINE adjmatrixlines;
 
 matrixline: MATRIXLINE { context->actfrom=0;
                          context->actto=0;
-                         context->directed=(context->vcount2==0);
+                         if (context->vcount2 == 0) {
+                             context->has_arcs_header = true;
+                         } else {
+                             context->has_edges_header = true;
+                         }
                        };
 
 adjmatrixlines: /* empty */ | adjmatrixlines adjmatrixline;
@@ -505,11 +518,13 @@ adjmatrixnumbers: /* empty */ | adjmatrixentry adjmatrixnumbers;
 adjmatrixentry: number {
   if ($1 != 0) {
     if (context->vcount2==0) {
+      context->has_arcs = true;
       context->actedge++;
       IGRAPH_YY_CHECK(add_numeric_edge_attribute("weight", $1, context));
       IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
       IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actto));
     } else if (context->vcount2 + context->actto < context->vcount) {
+      context->has_edges = true;
       context->actedge++;
       IGRAPH_YY_CHECK(add_numeric_edge_attribute("weight", $1, context));
       IGRAPH_YY_CHECK(igraph_vector_int_push_back(context->vector, context->actfrom));
@@ -523,7 +538,7 @@ adjmatrixentry: number {
 /* -----------------------------------------------------*/
 
 integer: NUM {
-  igraph_integer_t val;
+  igraph_int_t val;
   IGRAPH_YY_CHECK(igraph_i_parse_integer(igraph_pajek_yyget_text(scanner),
                                          igraph_pajek_yyget_leng(scanner),
                                          &val));
@@ -565,49 +580,38 @@ int igraph_pajek_yyerror(YYLTYPE* locp,
 /* TODO: NA's */
 
 static igraph_error_t add_numeric_attribute(igraph_trie_t *names,
-                                            igraph_vector_ptr_t *attrs,
-                                            igraph_integer_t count,
+                                            igraph_attribute_record_list_t *attrs,
+                                            igraph_int_t count,
                                             const char *attrname,
-                                            igraph_integer_t elem_id,
+                                            igraph_real_t default_value,
+                                            igraph_int_t elem_id,
                                             igraph_real_t number) {
-  igraph_integer_t attrsize = igraph_trie_size(names);
-  igraph_integer_t id;
+  igraph_int_t attrsize = igraph_trie_size(names);
+  igraph_int_t id;
   igraph_vector_t *na;
-  igraph_attribute_record_t *rec;
+  igraph_attribute_record_t *prec;
 
   IGRAPH_CHECK(igraph_trie_get(names, attrname, &id));
   if (id == attrsize) {
+    igraph_attribute_record_t rec;
+
     /* add a new attribute */
-    rec = IGRAPH_CALLOC(1, igraph_attribute_record_t);
-    CHECK_OOM_RP(rec);
-    IGRAPH_FINALLY(igraph_free, rec);
+    IGRAPH_CHECK(igraph_attribute_record_init(&rec, attrname, IGRAPH_ATTRIBUTE_NUMERIC));
+    IGRAPH_FINALLY(igraph_attribute_record_destroy, &rec);
 
-    na = IGRAPH_CALLOC(1, igraph_vector_t);
-    CHECK_OOM_RP(na);
-    IGRAPH_FINALLY(igraph_free, na);
-    IGRAPH_VECTOR_INIT_FINALLY(na, count);
+    IGRAPH_CHECK(igraph_attribute_record_set_default_numeric(&rec, default_value));
 
-    rec->name = strdup(attrname);
-    CHECK_OOM_RP(rec->name);
-    IGRAPH_FINALLY(igraph_free, (void *) rec->name);
-
-    rec->type = IGRAPH_ATTRIBUTE_NUMERIC;
-    rec->value = na;
-
-    IGRAPH_CHECK(igraph_vector_ptr_push_back(attrs, rec));
-    IGRAPH_FINALLY_CLEAN(4); /* ownership of rec transferred to attrs */
+    IGRAPH_CHECK(igraph_attribute_record_resize(&rec, count));
+    IGRAPH_CHECK(igraph_attribute_record_list_push_back(attrs, &rec));
+    IGRAPH_FINALLY_CLEAN(1); /* ownership of rec transferred to attrs */
   }
 
-  rec = VECTOR(*attrs)[id];
-  na = (igraph_vector_t *) rec->value;
+  prec = igraph_attribute_record_list_get_ptr(attrs, id);
+  na = prec->value.as_vector;
   if (igraph_vector_size(na) == elem_id) {
     IGRAPH_CHECK(igraph_vector_push_back(na, number));
   } else if (igraph_vector_size(na) < elem_id) {
-    igraph_integer_t origsize=igraph_vector_size(na);
-    IGRAPH_CHECK(igraph_vector_resize(na, elem_id+1));
-    for (;origsize<count; origsize++) {
-      VECTOR(*na)[origsize] = IGRAPH_NAN;
-    }
+    IGRAPH_CHECK(igraph_attribute_record_resize(prec, elem_id+1));
     VECTOR(*na)[elem_id] = number;
   } else {
     VECTOR(*na)[elem_id] = number;
@@ -616,8 +620,6 @@ static igraph_error_t add_numeric_attribute(igraph_trie_t *names,
   return IGRAPH_SUCCESS;
 }
 
-/* TODO: NA's */
-
 static igraph_error_t make_dynstr(const char *src, size_t len, char **res) {
   *res = strndup(src, len);
   CHECK_OOM_RP(*res);
@@ -625,16 +627,17 @@ static igraph_error_t make_dynstr(const char *src, size_t len, char **res) {
 }
 
 static igraph_error_t add_string_attribute(igraph_trie_t *names,
-                                           igraph_vector_ptr_t *attrs,
-                                           igraph_integer_t count,
+                                           igraph_attribute_record_list_t *attrs,
+                                           igraph_int_t count,
                                            const char *attrname,
-                                           igraph_integer_t elem_id,
+                                           const char *default_value,
+                                           igraph_int_t elem_id,
                                            const char *str,
-                                           igraph_integer_t str_len) {
-  igraph_integer_t attrsize=igraph_trie_size(names);
-  igraph_integer_t id;
+                                           igraph_int_t str_len) {
+  igraph_int_t attrsize=igraph_trie_size(names);
+  igraph_int_t id;
   igraph_strvector_t *na;
-  igraph_attribute_record_t *rec;
+  igraph_attribute_record_t *prec;
 
   if (attrname[0] == '\0') {
     /* This is relevant only for custom attributes, which are always of string type.
@@ -644,6 +647,7 @@ static igraph_error_t add_string_attribute(igraph_trie_t *names,
 
   IGRAPH_CHECK(igraph_trie_get(names, attrname, &id));
   if (id == attrsize) {
+    igraph_attribute_record_t rec;
 
 #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
     /* There are 21 standard vertex attributes and 21 standard edge attributes.
@@ -653,29 +657,18 @@ static igraph_error_t add_string_attribute(igraph_trie_t *names,
     }
 #endif
 
-    /* add a new attribute */
-    rec = IGRAPH_CALLOC(1, igraph_attribute_record_t);
-    CHECK_OOM_RP(rec);
-    IGRAPH_FINALLY(igraph_free, rec);
+    IGRAPH_CHECK(igraph_attribute_record_init(&rec, attrname, IGRAPH_ATTRIBUTE_STRING));
+    IGRAPH_FINALLY(igraph_attribute_record_destroy, &rec);
 
-    na = IGRAPH_CALLOC(1, igraph_strvector_t);
-    CHECK_OOM_RP(na);
-    IGRAPH_FINALLY(igraph_free, na);
-    IGRAPH_STRVECTOR_INIT_FINALLY(na, count);
+    IGRAPH_CHECK(igraph_attribute_record_set_default_string(&rec, default_value));
 
-    rec->name = strdup(attrname);
-    CHECK_OOM_RP(rec->name);
-    IGRAPH_FINALLY(igraph_free, (char *) rec->name);
-
-    rec->type = IGRAPH_ATTRIBUTE_STRING;
-    rec->value = na;
-
-    IGRAPH_CHECK(igraph_vector_ptr_push_back(attrs, rec));
-    IGRAPH_FINALLY_CLEAN(4); /* ownership of rec transferred to attrs */
+    IGRAPH_CHECK(igraph_attribute_record_resize(&rec, count));
+    IGRAPH_CHECK(igraph_attribute_record_list_push_back(attrs, &rec));
+    IGRAPH_FINALLY_CLEAN(1); /* ownership of rec transferred to attrs */
   }
 
-  rec = VECTOR(*attrs)[id];
-  na = (igraph_strvector_t *) rec->value;
+  prec = igraph_attribute_record_list_get_ptr(attrs, id);
+  na = prec->value.as_strvector;
   if (igraph_strvector_size(na) <= elem_id) {
     IGRAPH_CHECK(igraph_strvector_resize(na, elem_id+1));
   }
@@ -692,7 +685,9 @@ static igraph_error_t add_string_vertex_attribute(const char *name,
   return add_string_attribute(context->vertex_attribute_names,
                               context->vertex_attributes,
                               context->vcount,
-                              name, context->actvertex-1,
+                              name,
+                              get_default_value_for_string_vattr(name),
+                              context->actvertex-1,
                               value, len);
 }
 
@@ -704,7 +699,9 @@ static igraph_error_t add_string_edge_attribute(const char *name,
   return add_string_attribute(context->edge_attribute_names,
                               context->edge_attributes,
                               context->actedge,
-                              name, context->actedge-1,
+                              name,
+                              get_default_value_for_string_eattr(name),
+                              context->actedge-1,
                               value, len);
 }
 
@@ -715,7 +712,9 @@ static igraph_error_t add_numeric_vertex_attribute(const char *name,
   return add_numeric_attribute(context->vertex_attribute_names,
                                context->vertex_attributes,
                                context->vcount,
-                               name, context->actvertex-1,
+                               name,
+                               get_default_value_for_numeric_vattr(name),
+                               context->actvertex-1,
                                value);
 }
 
@@ -726,7 +725,9 @@ static igraph_error_t add_numeric_edge_attribute(const char *name,
   return add_numeric_attribute(context->edge_attribute_names,
                                context->edge_attributes,
                                context->actedge,
-                               name, context->actedge-1,
+                               name,
+                               get_default_value_for_numeric_eattr(name),
+                               context->actedge-1,
                                value);
 }
 
@@ -734,10 +735,10 @@ static igraph_error_t add_bipartite_type(igraph_i_pajek_parsedata_t *context) {
 
   const char *attrname="type";
   igraph_trie_t *names=context->vertex_attribute_names;
-  igraph_vector_ptr_t *attrs=context->vertex_attributes;
-  igraph_integer_t n=context->vcount, n1=context->vcount2;
-  igraph_integer_t attrid, attrsize = igraph_trie_size(names);
-  igraph_attribute_record_t *rec;
+  igraph_attribute_record_list_t *attrs=context->vertex_attributes;
+  igraph_int_t n=context->vcount, n1=context->vcount2;
+  igraph_int_t attrid, attrsize = igraph_trie_size(names);
+  igraph_attribute_record_t* rec;
   igraph_vector_bool_t *na;
 
   if (n1 > n) {
@@ -752,29 +753,13 @@ static igraph_error_t add_bipartite_type(igraph_i_pajek_parsedata_t *context) {
   IGRAPH_ASSERT(attrid == attrsize);
 
   /* add a new attribute */
-  rec = IGRAPH_CALLOC(1, igraph_attribute_record_t);
-  CHECK_OOM_RP(rec);
-  IGRAPH_FINALLY(igraph_free, rec);
+  IGRAPH_CHECK(igraph_attribute_record_list_push_back_new(attrs, &rec));
+  IGRAPH_CHECK(igraph_attribute_record_set_name(rec, attrname));
+  IGRAPH_CHECK(igraph_attribute_record_set_type(rec, IGRAPH_ATTRIBUTE_BOOLEAN));
+  IGRAPH_CHECK(igraph_attribute_record_resize(rec, n));
 
-  na = IGRAPH_CALLOC(1, igraph_vector_bool_t);
-  CHECK_OOM_RP(na);
-  IGRAPH_FINALLY(igraph_free, na);
-  IGRAPH_VECTOR_BOOL_INIT_FINALLY(na, n);
-
-  rec->name = strdup(attrname);
-  CHECK_OOM_RP(rec->name);
-  IGRAPH_FINALLY(igraph_free, (char *) rec->name);
-
-  rec->type = IGRAPH_ATTRIBUTE_BOOLEAN;
-  rec->value = na;
-
-  IGRAPH_CHECK(igraph_vector_ptr_push_back(attrs, rec));
-  IGRAPH_FINALLY_CLEAN(4); /* ownership of 'rec' transferred to 'attrs' */
-
-  for (igraph_integer_t i=0; i<n1; i++) {
-    VECTOR(*na)[i] = false;
-  }
-  for (igraph_integer_t i=n1; i<n; i++) {
+  na = rec->value.as_vector_bool;
+  for (igraph_int_t i = n1; i < n; i++) {
     VECTOR(*na)[i] = true;
   }
 
@@ -783,13 +768,13 @@ static igraph_error_t add_bipartite_type(igraph_i_pajek_parsedata_t *context) {
 
 static igraph_error_t check_bipartite(igraph_i_pajek_parsedata_t *context) {
   const igraph_vector_int_t *edges=context->vector;
-  igraph_integer_t n1=context->vcount2;
-  igraph_integer_t ne=igraph_vector_int_size(edges);
+  igraph_int_t n1=context->vcount2;
+  igraph_int_t ne=igraph_vector_int_size(edges);
 
-  for (igraph_integer_t i=0; i<ne; i+=2) {
-    igraph_integer_t v1 = VECTOR(*edges)[i];
-    igraph_integer_t v2 = VECTOR(*edges)[i+1];
-    if ( (v1 < n1 && v2 < n1) || (v1 > n1 && v2 > n1) ) {
+  for (igraph_int_t i=0; i<ne; i+=2) {
+    igraph_int_t v1 = VECTOR(*edges)[i];
+    igraph_int_t v2 = VECTOR(*edges)[i+1];
+    if ( (v1 < n1 && v2 < n1) || (v1 >= n1 && v2 >= n1) ) {
       IGRAPH_WARNING("Invalid edge in bipartite graph.");
     }
   }
@@ -814,7 +799,7 @@ static igraph_bool_t is_standard_vattr(const char *attrname) {
     "font", "url", "color", "framecolor",
     "labelcolor"
   };
-  for (size_t i=0; i < sizeof(names) / sizeof(names[0]); i++) {
+  for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
     if (strcmp(attrname, names[i]) == 0) {
       return true;
     }
@@ -855,4 +840,109 @@ static igraph_error_t deconflict_attrname(char **attrname) {
   tmp[len+1] = '\0';
   *attrname = tmp;
   return IGRAPH_SUCCESS;
+}
+
+typedef struct {
+  const char* name;
+  igraph_real_t default_value;
+} attribute_numeric_defaults_t;
+
+typedef struct {
+  const char* name;
+  const char* default_value;
+} attribute_string_defaults_t;
+
+/* The defaults listed below are Pajek's built-in defaults unless the user
+ * overrides them.
+ *
+ * See: https://nascol.discourse.group/t/pajek-file-format-default-values-for-attributes/38/2
+ */
+
+const attribute_numeric_defaults_t vattr_numeric_defaults[] = {
+  { "xfact", 1 },
+  { "yfact", 1 },
+  { "labeldist", 20 },
+  { "labeldegree2", 285 },
+  { "framewidth", 1 },
+  { "fontsize", 15 },
+  { "rotation", 0 },
+  { "radius", 0 },
+  { "diamondratio", 0.01 },
+  { "labeldegree", 0 },
+  { 0 }
+};
+
+const attribute_string_defaults_t vattr_string_defaults[] = {
+  { "color", "LightOrange" },
+  { "framecolor", "Brown" },
+  { "labelcolor", "Maroon" },
+  { 0 }
+};
+
+const attribute_numeric_defaults_t eattr_numeric_defaults[] = {
+  { "arrowsize", 1 },
+  { "edgewidth", 2 },
+  { "hook1", 0 },
+  { "hook2", 0 },
+  { "angle1", 0 },
+  { "angle2", 0 },
+  { "velocity1", 1 },
+  { "velocity2", 1 },
+  { "arrowpos", 0 },
+  { "labelpos", 0.5 },
+  { "labelangle", 10 },
+  { "labelangle2", 90 },
+  { "labeldegree", 0 },
+  { "fontsize", 15 },
+  { 0 }
+};
+
+const attribute_string_defaults_t eattr_string_defaults[] = {
+  { "color", "MidnightBlue" },
+  { "labelcolor", "Black" },
+  { 0 }
+};
+
+static igraph_real_t get_default_value_for_numeric_attr(
+  const char *attrname, const attribute_numeric_defaults_t* table
+) {
+  const attribute_numeric_defaults_t* ptr;
+
+  for (ptr = table; ptr->name != 0; ptr++) {
+    if (!strcmp(attrname, ptr->name)) {
+      return ptr->default_value;
+    }
+  }
+
+  return IGRAPH_NAN;
+}
+
+static const char* get_default_value_for_string_attr(
+  const char *attrname, const attribute_string_defaults_t* table
+) {
+  const attribute_string_defaults_t* ptr;
+
+  for (ptr = table; ptr->name != 0; ptr++) {
+    if (!strcmp(attrname, ptr->name)) {
+      return ptr->default_value;
+    }
+  }
+
+  return "";
+}
+
+static igraph_real_t get_default_value_for_numeric_vattr(const char *attrname) {
+  return get_default_value_for_numeric_attr(attrname, vattr_numeric_defaults);
+}
+
+static igraph_real_t get_default_value_for_numeric_eattr(const char *attrname) {
+  return get_default_value_for_numeric_attr(attrname, eattr_numeric_defaults);
+}
+
+static const char* get_default_value_for_string_vattr(const char *attrname) {
+  return get_default_value_for_string_attr(attrname, vattr_string_defaults);
+}
+
+static const char* get_default_value_for_string_eattr(const char *attrname) {
+  return get_default_value_for_string_attr(attrname, eattr_string_defaults);
 }

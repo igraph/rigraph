@@ -1,9 +1,6 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
-   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2005-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -16,10 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
-
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "igraph_transitivity.h"
@@ -40,7 +34,7 @@
  * The transitivity measures the probability that two neighbors of a
  * vertex are connected. In case of the average local transitivity,
  * this probability is calculated for each vertex and then the average
- * is taken. Vertices with less than two neighbors require special treatment,
+ * is taken. Vertices with fewer than two neighbors require special treatment,
  * they will either be left out from the calculation or they will be considered
  * as having zero transitivity, depending on the \c mode argument.
  * Edge directions and edge multiplicities are ignored.
@@ -59,8 +53,9 @@
  * </para><para>
  * D. J. Watts and S. Strogatz: Collective dynamics of small-world networks.
  * Nature 393(6684):440-442 (1998).
+ * https://doi.org/10.1038/30918
  *
- * \param graph The input graph. Edge directions and multiplicites are ignored.
+ * \param graph The input graph. Edge directions and multiplicities are ignored.
  * \param res Pointer to a real variable, the result will be stored here.
  * \param mode Defines how to treat vertices with degree less than two.
  *    \c IGRAPH_TRANSITIVITY_NAN leaves them out from averaging,
@@ -81,7 +76,7 @@ igraph_error_t igraph_transitivity_avglocal_undirected(const igraph_t *graph,
         igraph_real_t *res,
         igraph_transitivity_mode_t mode) {
 
-    igraph_integer_t i, no_of_nodes = igraph_vcount(graph), nans = 0;
+    igraph_int_t i, no_of_nodes = igraph_vcount(graph), nans = 0;
     igraph_real_t sum = 0.0;
     igraph_vector_t vec;
 
@@ -130,16 +125,16 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
         const igraph_vs_t vids,
         igraph_transitivity_mode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vit_t vit;
-    igraph_integer_t nodes_to_calc, affected_nodes;
-    igraph_integer_t maxdegree = 0;
-    igraph_integer_t i, j, k, nn;
+    igraph_int_t nodes_to_calc, affected_nodes;
+    igraph_int_t maxdegree = 0;
+    igraph_int_t i, j, k, nn;
     igraph_lazy_adjlist_t adjlist;
     igraph_vector_int_t degree;
     igraph_vector_t indexv, avids, rank, triangles;
     igraph_vector_int_t order;
-    igraph_integer_t *neis;
+    igraph_int_t *neis;
 
     IGRAPH_CHECK(igraph_vit_create(graph, vids, &vit));
     IGRAPH_FINALLY(igraph_vit_destroy, &vit);
@@ -153,9 +148,9 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
     IGRAPH_CHECK(igraph_vector_reserve(&avids, nodes_to_calc));
     k = 0;
     for (i = 0; i < nodes_to_calc; IGRAPH_VIT_NEXT(vit), i++) {
-        igraph_integer_t v = IGRAPH_VIT_GET(vit);
+        igraph_int_t v = IGRAPH_VIT_GET(vit);
         igraph_vector_int_t *neis2;
-        igraph_integer_t neilen;
+        igraph_int_t neilen;
         if (VECTOR(indexv)[v] == 0) {
             VECTOR(indexv)[v] = k + 1; k++;
             IGRAPH_CHECK(igraph_vector_push_back(&avids, v));
@@ -166,7 +161,7 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
 
         neilen = igraph_vector_int_size(neis2);
         for (j = 0; j < neilen; j++) {
-            igraph_integer_t nei = VECTOR(*neis2)[j];
+            igraph_int_t nei = VECTOR(*neis2)[j];
             if (VECTOR(indexv)[nei] == 0) {
                 VECTOR(indexv)[nei] = k + 1; k++;
                 IGRAPH_CHECK(igraph_vector_push_back(&avids, nei));
@@ -179,9 +174,9 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
     IGRAPH_VECTOR_INT_INIT_FINALLY(&order, 0);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&degree, affected_nodes);
     for (i = 0; i < affected_nodes; i++) {
-        igraph_integer_t v = VECTOR(avids)[i];
+        igraph_int_t v = VECTOR(avids)[i];
         igraph_vector_int_t *neis2;
-        igraph_integer_t deg;
+        igraph_int_t deg;
         neis2 = igraph_lazy_adjlist_get(&adjlist, v);
         IGRAPH_CHECK_OOM(neis2, "Failed to query neighbors.");
         VECTOR(degree)[i] = deg = igraph_vector_int_size(neis2);
@@ -189,7 +184,7 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
             maxdegree = deg;
         }
     }
-    IGRAPH_CHECK(igraph_vector_int_order1(&degree, &order, maxdegree + 1));
+    IGRAPH_CHECK(igraph_i_vector_int_order(&degree, &order, maxdegree + 1));
     igraph_vector_int_destroy(&degree);
     IGRAPH_FINALLY_CLEAN(1);
     IGRAPH_VECTOR_INIT_FINALLY(&rank, affected_nodes);
@@ -197,7 +192,7 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
         VECTOR(rank)[ VECTOR(order)[i] ] = affected_nodes - i - 1;
     }
 
-    neis = IGRAPH_CALLOC(no_of_nodes, igraph_integer_t);
+    neis = IGRAPH_CALLOC(no_of_nodes, igraph_int_t);
     if (neis == 0) {
         IGRAPH_ERROR("Insufficient memory for local transitivity calculation.", IGRAPH_ENOMEM); /* LCOV_EXCL_LINE */
     }
@@ -205,11 +200,11 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
 
     IGRAPH_VECTOR_INIT_FINALLY(&triangles, affected_nodes);
     for (nn = affected_nodes - 1; nn >= 0; nn--) {
-        igraph_integer_t node = VECTOR(avids) [ VECTOR(order)[nn] ];
+        igraph_int_t node = VECTOR(avids) [ VECTOR(order)[nn] ];
         igraph_vector_int_t *neis1, *neis2;
-        igraph_integer_t neilen1, neilen2;
-        igraph_integer_t nodeindex = VECTOR(indexv)[node];
-        igraph_integer_t noderank = VECTOR(rank) [nodeindex - 1];
+        igraph_int_t neilen1, neilen2;
+        igraph_int_t nodeindex = VECTOR(indexv)[node];
+        igraph_int_t noderank = VECTOR(rank) [nodeindex - 1];
 
         IGRAPH_ALLOW_INTERRUPTION();
 
@@ -218,13 +213,13 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
 
         neilen1 = igraph_vector_int_size(neis1);
         for (i = 0; i < neilen1; i++) {
-            igraph_integer_t nei = VECTOR(*neis1)[i];
+            igraph_int_t nei = VECTOR(*neis1)[i];
             neis[nei] = node + 1;
         }
         for (i = 0; i < neilen1; i++) {
-            igraph_integer_t nei = VECTOR(*neis1)[i];
-            igraph_integer_t neiindex = VECTOR(indexv)[nei];
-            igraph_integer_t neirank = VECTOR(rank)[neiindex - 1];
+            igraph_int_t nei = VECTOR(*neis1)[i];
+            igraph_int_t neiindex = VECTOR(indexv)[nei];
+            igraph_int_t neirank = VECTOR(rank)[neiindex - 1];
 
             /*       fprintf(stderr, "  nei %li (indexv %li, rank %li)\n", nei, */
             /*        neiindex, neirank); */
@@ -233,9 +228,9 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
                 IGRAPH_CHECK_OOM(neis2, "Failed to query neighbors.");
                 neilen2 = igraph_vector_int_size(neis2);
                 for (j = 0; j < neilen2; j++) {
-                    igraph_integer_t nei2 = VECTOR(*neis2)[j];
-                    igraph_integer_t nei2index = VECTOR(indexv)[nei2];
-                    igraph_integer_t nei2rank = VECTOR(rank)[nei2index - 1];
+                    igraph_int_t nei2 = VECTOR(*neis2)[j];
+                    igraph_int_t nei2index = VECTOR(indexv)[nei2];
+                    igraph_int_t nei2rank = VECTOR(rank)[nei2index - 1];
                     /*    fprintf(stderr, "    triple %li %li %li\n", node, nei, nei2); */
                     if (nei2rank < neirank) {
                         continue;
@@ -256,10 +251,10 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
     IGRAPH_CHECK(igraph_vector_resize(res, nodes_to_calc));
     IGRAPH_VIT_RESET(vit);
     for (i = 0; i < nodes_to_calc; i++, IGRAPH_VIT_NEXT(vit)) {
-        igraph_integer_t node = IGRAPH_VIT_GET(vit);
-        igraph_integer_t idx = VECTOR(indexv)[node] - 1;
+        igraph_int_t node = IGRAPH_VIT_GET(vit);
+        igraph_int_t idx = VECTOR(indexv)[node] - 1;
         igraph_vector_int_t *neis2 = igraph_lazy_adjlist_get(&adjlist, node);
-        igraph_integer_t deg;
+        igraph_int_t deg;
 
         IGRAPH_CHECK_OOM(neis2, "Failed to query neighbors.");
 
@@ -290,8 +285,8 @@ static igraph_error_t transitivity_local_undirected2(const igraph_t *graph,
 /* Note: Also used in scan.c */
 igraph_error_t igraph_i_trans4_al_simplify(igraph_adjlist_t *al,
                                 const igraph_vector_int_t *rank) {
-    igraph_integer_t i;
-    igraph_integer_t n = al->length;
+    igraph_int_t i;
+    igraph_int_t n = al->length;
     igraph_vector_int_t mark;
 
     IGRAPH_CHECK(igraph_vector_int_init(&mark, n));
@@ -299,11 +294,11 @@ igraph_error_t igraph_i_trans4_al_simplify(igraph_adjlist_t *al,
 
     for (i = 0; i < n; i++) {
         igraph_vector_int_t *v = &al->adjs[i];
-        igraph_integer_t j, l = igraph_vector_int_size(v);
-        igraph_integer_t irank = VECTOR(*rank)[i];
+        igraph_int_t j, l = igraph_vector_int_size(v);
+        igraph_int_t irank = VECTOR(*rank)[i];
         VECTOR(mark)[i] = i + 1;
         for (j = 0; j < l; /* nothing */) {
-            igraph_integer_t e = VECTOR(*v)[j];
+            igraph_int_t e = VECTOR(*v)[j];
             if (VECTOR(*rank)[e] > irank && VECTOR(mark)[e] != i + 1) {
                 VECTOR(mark)[e] = i + 1;
                 j++;
@@ -354,6 +349,7 @@ static igraph_error_t transitivity_local_undirected4(const igraph_t *graph,
  * </para><para>
  * D. J. Watts and S. Strogatz: Collective dynamics of small-world networks.
  * Nature 393(6684):440-442 (1998).
+ * https://doi.org/10.1038/30918
  *
  * \param graph The input graph. Edge directions and multiplicities are ignored.
  * \param res Pointer to an initialized vector, the result will be
@@ -381,7 +377,7 @@ igraph_error_t igraph_transitivity_local_undirected(const igraph_t *graph,
         return transitivity_local_undirected4(graph, res, mode);
     } else {
         igraph_vit_t vit;
-        igraph_integer_t size;
+        igraph_int_t size;
         IGRAPH_CHECK(igraph_vit_create(graph, vids, &vit));
         IGRAPH_FINALLY(igraph_vit_destroy, &vit);
         size = IGRAPH_VIT_SIZE(vit);
@@ -411,7 +407,7 @@ static igraph_error_t adjacent_triangles4(const igraph_t *graph,
 static igraph_error_t count_triangles_and_triples(
         const igraph_t *graph, igraph_real_t *triangles, igraph_real_t *connected_triples)
 {
-    const igraph_integer_t vcount = igraph_vcount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
     igraph_vector_int_t mark;
     igraph_adjlist_t al;
 
@@ -441,28 +437,28 @@ static igraph_error_t count_triangles_and_triples(
      *
      * Some other functions achieve the same via igraph_i_trans4_al_simplify().
      */
-    for (igraph_integer_t v1 = 0; v1 < vcount; v1++) {
+    for (igraph_int_t v1 = 0; v1 < vcount; v1++) {
         const igraph_vector_int_t *nei1 = igraph_adjlist_get(&al, v1);
-        const igraph_integer_t d1 = igraph_vector_int_size(nei1);
+        const igraph_int_t d1 = igraph_vector_int_size(nei1);
         if (d1 > 1) {
             if (connected_triples) {
                 *connected_triples += (igraph_real_t) d1 * (d1 - 1.0) / 2.0;
             }
 
-            for (igraph_integer_t i=0; i < d1; i++) {
-                const igraph_integer_t v2 = VECTOR(*nei1)[i];
+            for (igraph_int_t i=0; i < d1; i++) {
+                const igraph_int_t v2 = VECTOR(*nei1)[i];
                 if (v2 >= v1) break;
 
                 VECTOR(mark)[v2] = v1+1;
             }
-            for (igraph_integer_t i=0; i < d1; i++) {
-                const igraph_integer_t v2 = VECTOR(*nei1)[i];
+            for (igraph_int_t i=0; i < d1; i++) {
+                const igraph_int_t v2 = VECTOR(*nei1)[i];
                 if (v2 >= v1) break;
 
                 const igraph_vector_int_t *nei2 = igraph_adjlist_get(&al, v2);
-                const igraph_integer_t d2 = igraph_vector_int_size(nei2);
-                for (igraph_integer_t j=0; j < d2; j++) {
-                    const igraph_integer_t v3 = VECTOR(*nei2)[j];
+                const igraph_int_t d2 = igraph_vector_int_size(nei2);
+                for (igraph_int_t j=0; j < d2; j++) {
+                    const igraph_int_t v3 = VECTOR(*nei2)[j];
                     if (v3 >= v2) break;
 
                     if (VECTOR(mark)[v3] == v1+1) {
@@ -490,14 +486,15 @@ static igraph_error_t count_triangles_and_triples(
  * vertex triples, in a graph. Edge directions, edge multiplicities, and self-loops
  * are ignored.
  *
- * \param graph The graph object. Edge directions and multiplicites are ignored.
+ * \param graph The graph object. Edge directions and multiplicities are ignored.
  * \param res Pointer to a real variable, the result will be stored here.
  * \return Error code:
  *         \c IGRAPH_ENOMEM: not enough memory for
  *         temporary data.
  *
  * \sa \ref igraph_list_triangles(), \ref igraph_count_adjacent_triangles(),
- * \ref igraph_transitivity_undirected().
+ * \ref igraph_transitivity_undirected(); Use \ref igraph_is_triangle_free()
+ * to efficiently check for the presence of triangles.
  *
  * Time complexity: O(|V|*d^2), |V| is the number of vertices in
  * the graph, d is the average node degree.
@@ -510,12 +507,12 @@ igraph_error_t igraph_count_triangles(const igraph_t *graph, igraph_real_t *res)
 
 /**
  * \function igraph_count_adjacent_triangles
- * \brief Count the number of triangles a vertex is part of.
+ * \brief Counts the number of triangles a vertex is part of.
  *
  * \param graph The input graph. Edge directions and multiplicities are ignored.
- * \param res Initiliazed vector, the results are stored here.
+ * \param res Initialized vector, the results are stored here.
  * \param vids The vertices to perform the calculation for.
- * \return Error mode.
+ * \return Error code.
  *
  * \sa \ref igraph_list_triangles() to list triangles,
  * \ref igraph_count_triangles() to count all triangles at once.
@@ -534,32 +531,10 @@ igraph_error_t igraph_count_adjacent_triangles(const igraph_t *graph,
     }
 }
 
-/**
- * \function igraph_adjacent_triangles
- * \brief Count the number of triangles a vertex is part of (deprecated alias).
- *
- * \deprecated-by igraph_count_adjacent_triangles 0.10.15
- *
- * \param graph The input graph. Edge directions and multiplicities are ignored.
- * \param res Initiliazed vector, the results are stored here.
- * \param vids The vertices to perform the calculation for.
- * \return Error mode.
- *
- * \sa \ref igraph_list_triangles() to list them.
- *
- * Time complexity: O(d^2 n), d is the average vertex degree of the
- * queried vertices, n is their number.
- */
-
-igraph_error_t igraph_adjacent_triangles(const igraph_t *graph,
-                                         igraph_vector_t *res,
-                                         const igraph_vs_t vids) {
-    return igraph_count_adjacent_triangles(graph, res, vids);
-}
 
 /**
  * \function igraph_list_triangles
- * \brief Find all triangles in a graph.
+ * \brief Finds all triangles in a graph.
  *
  * </para><para>
  * The triangles are reported as a long list of vertex ID triplets. Use
@@ -576,7 +551,7 @@ igraph_error_t igraph_adjacent_triangles(const igraph_t *graph,
  * \return Error code.
  *
  * \sa \ref igraph_count_triangles() to count the triangles,
- * \ref igraph_adjacent_triangles() to count the triangles a vertex
+ * \ref igraph_count_adjacent_triangles() to count the triangles a vertex
  * participates in, \ref igraph_transitivity_undirected() to compute
  * the global clustering coefficient.
  *
@@ -621,7 +596,7 @@ igraph_error_t igraph_list_triangles(const igraph_t *graph,
  * S. Wasserman and K. Faust: Social Network Analysis: Methods and
  * Applications. Cambridge: Cambridge University Press, 1994.
  *
- * \param graph The graph object. Edge directions and multiplicites are ignored.
+ * \param graph The graph object. Edge directions and multiplicities are ignored.
  * \param res Pointer to a real variable, the result will be stored here.
  * \param mode Defines how to treat graphs with no connected triples.
  *   \c IGRAPH_TRANSITIVITY_NAN returns \c NaN in this case,
@@ -636,7 +611,7 @@ igraph_error_t igraph_list_triangles(const igraph_t *graph,
  * Time complexity: O(|V|*d^2), |V| is the number of vertices in
  * the graph, d is the average node degree.
  *
- * \example examples/simple/igraph_transitivity.c
+ * \example examples/simple/igraph_transitivity_undirected.c
  */
 
 igraph_error_t igraph_transitivity_undirected(const igraph_t *graph,
@@ -663,14 +638,14 @@ static igraph_error_t transitivity_barrat1(
         const igraph_vector_t *weights,
         igraph_transitivity_mode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vit_t vit;
-    igraph_integer_t nodes_to_calc;
+    igraph_int_t nodes_to_calc;
     igraph_vector_int_t *adj1, *adj2;
     igraph_vector_int_t neis;
     igraph_vector_t actw;
     igraph_lazy_inclist_t incident;
-    igraph_integer_t i;
+    igraph_int_t i;
     igraph_vector_t strength;
 
     /* Precondition: weight vector is not null, its length equals the number of
@@ -697,8 +672,8 @@ static igraph_error_t transitivity_barrat1(
     IGRAPH_CHECK(igraph_vector_resize(res, nodes_to_calc));
 
     for (i = 0; !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit), i++) {
-        igraph_integer_t node = IGRAPH_VIT_GET(vit);
-        igraph_integer_t adjlen1, adjlen2, j, k;
+        igraph_int_t node = IGRAPH_VIT_GET(vit);
+        igraph_int_t adjlen1, adjlen2, j, k;
         igraph_real_t triples, triangles;
 
         IGRAPH_ALLOW_INTERRUPTION();
@@ -708,8 +683,8 @@ static igraph_error_t transitivity_barrat1(
         adjlen1 = igraph_vector_int_size(adj1);
         /* Mark the neighbors of the node */
         for (j = 0; j < adjlen1; j++) {
-            igraph_integer_t edge = VECTOR(*adj1)[j];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, edge, node);
+            igraph_int_t edge = VECTOR(*adj1)[j];
+            igraph_int_t nei = IGRAPH_OTHER(graph, edge, node);
             VECTOR(neis)[nei] = i + 1;
             VECTOR(actw)[nei] = VECTOR(*weights)[edge];
         }
@@ -717,15 +692,15 @@ static igraph_error_t transitivity_barrat1(
         triangles = 0.0;
 
         for (j = 0; j < adjlen1; j++) {
-            igraph_integer_t edge1 = VECTOR(*adj1)[j];
+            igraph_int_t edge1 = VECTOR(*adj1)[j];
             igraph_real_t weight1 = VECTOR(*weights)[edge1];
-            igraph_integer_t v = IGRAPH_OTHER(graph, edge1, node);
+            igraph_int_t v = IGRAPH_OTHER(graph, edge1, node);
             adj2 = igraph_lazy_inclist_get(&incident, v);
             IGRAPH_CHECK_OOM(adj2, "Failed to query incident edges.");
             adjlen2 = igraph_vector_int_size(adj2);
             for (k = 0; k < adjlen2; k++) {
-                igraph_integer_t edge2 = VECTOR(*adj2)[k];
-                igraph_integer_t v2 = IGRAPH_OTHER(graph, edge2, v);
+                igraph_int_t edge2 = VECTOR(*adj2)[k];
+                igraph_int_t v2 = IGRAPH_OTHER(graph, edge2, v);
                 if (VECTOR(neis)[v2] == i + 1) {
                     triangles += (VECTOR(actw)[v2] + weight1) / 2.0;
                 }
@@ -754,17 +729,17 @@ static igraph_error_t transitivity_barrat4(
         const igraph_vector_t *weights,
         igraph_transitivity_mode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_vector_int_t order;
     igraph_vector_int_t degree;
     igraph_vector_t strength;
     igraph_vector_t rank;
-    igraph_integer_t maxdegree;
+    igraph_int_t maxdegree;
     igraph_inclist_t incident;
     igraph_vector_int_t neis;
     igraph_vector_int_t *adj1, *adj2;
     igraph_vector_t actw;
-    igraph_integer_t i, nn;
+    igraph_int_t i, nn;
 
     /* Precondition: weight vector is not null, its length equals the number of
      * edges, and the graph has at least one vertex. The graph must not have
@@ -778,7 +753,7 @@ static igraph_error_t transitivity_barrat4(
     IGRAPH_CHECK(igraph_degree(graph, &degree, igraph_vss_all(), IGRAPH_ALL,
                                IGRAPH_LOOPS));
     maxdegree = igraph_vector_int_max(&degree) + 1;
-    IGRAPH_CHECK(igraph_vector_int_order1(&degree, &order, maxdegree));
+    IGRAPH_CHECK(igraph_i_vector_int_order(&degree, &order, maxdegree));
 
     IGRAPH_CHECK(igraph_strength(graph, &strength, igraph_vss_all(), IGRAPH_ALL,
                                  IGRAPH_LOOPS, weights));
@@ -800,9 +775,9 @@ static igraph_error_t transitivity_barrat4(
     igraph_vector_null(res);
 
     for (nn = no_of_nodes - 1; nn >= 0; nn--) {
-        igraph_integer_t adjlen1, adjlen2;
+        igraph_int_t adjlen1, adjlen2;
         igraph_real_t triples;
-        igraph_integer_t node = VECTOR(order)[nn];
+        igraph_int_t node = VECTOR(order)[nn];
 
         IGRAPH_ALLOW_INTERRUPTION();
 
@@ -811,24 +786,24 @@ static igraph_error_t transitivity_barrat4(
         triples = VECTOR(strength)[node] * (adjlen1 - 1) / 2.0;
         /* Mark the neighbors of the node */
         for (i = 0; i < adjlen1; i++) {
-            igraph_integer_t edge = VECTOR(*adj1)[i];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, edge, node);
+            igraph_int_t edge = VECTOR(*adj1)[i];
+            igraph_int_t nei = IGRAPH_OTHER(graph, edge, node);
             VECTOR(neis)[nei] = node + 1;
             VECTOR(actw)[nei] = VECTOR(*weights)[edge];
         }
 
         for (i = 0; i < adjlen1; i++) {
-            igraph_integer_t edge1 = VECTOR(*adj1)[i];
+            igraph_int_t edge1 = VECTOR(*adj1)[i];
             igraph_real_t weight1 = VECTOR(*weights)[edge1];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, edge1, node);
-            igraph_integer_t j;
+            igraph_int_t nei = IGRAPH_OTHER(graph, edge1, node);
+            igraph_int_t j;
             if (VECTOR(rank)[nei] > VECTOR(rank)[node]) {
                 adj2 = igraph_inclist_get(&incident, nei);
                 adjlen2 = igraph_vector_int_size(adj2);
                 for (j = 0; j < adjlen2; j++) {
-                    igraph_integer_t edge2 = VECTOR(*adj2)[j];
+                    igraph_int_t edge2 = VECTOR(*adj2)[j];
                     igraph_real_t weight2 = VECTOR(*weights)[edge2];
-                    igraph_integer_t nei2 = IGRAPH_OTHER(graph, edge2, nei);
+                    igraph_int_t nei2 = IGRAPH_OTHER(graph, edge2, nei);
                     if (VECTOR(rank)[nei2] < VECTOR(rank)[nei]) {
                         continue;
                     }
@@ -903,8 +878,8 @@ igraph_error_t igraph_transitivity_barrat(const igraph_t *graph,
                                const igraph_vs_t vids,
                                const igraph_vector_t *weights,
                                igraph_transitivity_mode_t mode) {
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_bool_t has_multiple;
 
     /* Handle fallback to unweighted version and common cases */
@@ -944,4 +919,178 @@ igraph_error_t igraph_transitivity_barrat(const igraph_t *graph,
     } else {
         return transitivity_barrat1(graph, res, vids, weights, mode);
     }
+}
+
+
+/**
+ * \function igraph_is_triangle_free
+ * \brief Is the graph triangle-free?
+ *
+ * \experimental
+ *
+ * Checks if the graph lacks any triangles, i.e. 3-cycles. Triangle-free graphs
+ * are relevant in multiple areas of graph theory.
+ *
+ * \param graph The graph to check. Edge directions, multi-edges and self-loops
+ *    are ignored.
+ * \param res Pointer to a Boolean that will be set to \c true if the graph has
+ *    no triangles and \c false otherwise.
+ * \return Error code.
+ *
+ * Time complexity: O(sum_i d_i^2) where d_i are the vertex degrees.
+ *
+ * \sa \ref igraph_count_triangles() to count triangles;
+ * \ref igraph_count_adjacent_triangles() to count triangles per vertex;
+ * \ref igraph_girth() to find the length of the smallest cycle.
+ */
+igraph_error_t igraph_is_triangle_free(const igraph_t *graph, igraph_bool_t *res) {
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
+
+    /* Can't have triangles without at least 3 vertices and at least 3 edges. */
+    if (vcount < 3 || ecount < 3) {
+        *res = true;
+        return IGRAPH_SUCCESS;
+    }
+
+    /* Attempt using Mantel's theorem:
+     *
+     * If ecount > floor(vcount^2 / 4), the graph has a triangle.
+     * The bound equals floor(vcount / 2) * ceil(vcount / 2), which we compute
+     * using integer arithmetic. If the product would overflow, ecount cannot
+     * exceed it, so we skip this shortcut.
+     *
+     * However, Mantel's condition is valid only for simple graphs. If it holds,
+     * we will check if the graph is already known to be simple from the property
+     * cache.
+     *
+     * If the graph is not known to be simple from the cache, it is not worth
+     * calling igraph_is_simple(). When Mantel's condition holds, the graph is
+     * so dense that starting to look for triangles directly is likely to
+     * short-circuit quickly.
+     */
+    const igraph_int_t half_lo = vcount / 2;
+    const igraph_int_t half_hi = vcount - half_lo;
+    if (IGRAPH_INTEGER_MAX / half_hi >= half_lo && /* avoid overflow */
+        ecount > half_lo * half_hi /* Mantel */) {
+        igraph_bool_t known_simple = true;
+
+        if (! igraph_i_property_cache_has(graph, IGRAPH_PROP_HAS_LOOP)) {
+            known_simple = false;
+        }
+
+        if (known_simple && igraph_i_property_cache_get_bool(graph, IGRAPH_PROP_HAS_LOOP)) {
+            known_simple = false;
+        }
+
+        if (known_simple && ! igraph_i_property_cache_has(graph, IGRAPH_PROP_HAS_MULTI)) {
+            known_simple = false;
+        }
+
+        if (known_simple && igraph_i_property_cache_get_bool(graph, IGRAPH_PROP_HAS_MULTI)) {
+            known_simple = false;
+        }
+
+        /* Edge directions are ignored, thus for directed graphs we must also check that
+         * there are no mutual edges. */
+        if (igraph_is_directed(graph)) {
+            if (known_simple && ! igraph_i_property_cache_has(graph, IGRAPH_PROP_HAS_MUTUAL)) {
+                known_simple = false;
+            }
+
+            if (known_simple && igraph_i_property_cache_get_bool(graph, IGRAPH_PROP_HAS_MUTUAL)) {
+                known_simple = false;
+            }
+        }
+
+        if (known_simple) {
+            *res = false;
+            return IGRAPH_SUCCESS;
+        }
+    }
+
+    /* Acyclic graphs are triangle-free. Check if the graph is known to be acyclic. */
+    if (igraph_i_property_cache_has(graph, IGRAPH_PROP_IS_FOREST) &&
+        igraph_i_property_cache_get_bool(graph, IGRAPH_PROP_IS_FOREST))
+    {
+        *res = true;
+        return IGRAPH_SUCCESS;
+    }
+
+    /* Look for triangles directly, working with the adjacency list of the
+     * underlying simple graph. */
+
+    igraph_lazy_adjlist_t al;
+
+    IGRAPH_CHECK(igraph_lazy_adjlist_init(graph, &al, IGRAPH_ALL, IGRAPH_NO_LOOPS, IGRAPH_NO_MULTIPLE));
+    IGRAPH_FINALLY(igraph_lazy_adjlist_destroy, &al);
+
+    for (igraph_int_t u=0; u < vcount; u++) {
+        igraph_vector_int_t *uneis;
+        igraph_int_t du;
+
+        uneis = igraph_lazy_adjlist_get(&al, u);
+        IGRAPH_CHECK_OOM(uneis, "Insufficient memory for checking for triangles.");
+
+        du = igraph_vector_int_size(uneis);
+
+        if (du < 2) continue;
+
+        for (igraph_int_t i = 0; i < du; i++) {
+            igraph_vector_int_t *vneis;
+            igraph_int_t dv;
+            igraph_int_t v = VECTOR(*uneis)[i];
+
+            /* Avoid duplicate checks for the u-v edge. */
+            if (v < u) continue;
+
+            vneis = igraph_lazy_adjlist_get(&al, v);
+            IGRAPH_CHECK_OOM(vneis, "Insufficient memory for checking for triangles.");
+
+            dv = igraph_vector_int_size(vneis);
+
+            if (dv < 2) continue;
+
+            /* In a simple triangle-free graph, the degree sum of an edge's
+             * endpoints is no greater than the vertex count. If it is, their
+             * neighbor sets must intersect. */
+            if (du + dv > vcount) {
+                *res = false;
+                goto cleanup;
+            }
+
+            /* Exploit that the neighbor lists are sorted and check for an
+             * intersection. */
+            {
+                igraph_int_t ju = 0, jv = 0;
+                while (ju < du && jv < dv) {
+                    igraph_int_t wu = VECTOR(*uneis)[ju];
+                    igraph_int_t wv = VECTOR(*vneis)[jv];
+
+                    if (wu == wv) {
+                        *res = false;
+                        goto cleanup;
+                    } else if (wu < wv) {
+                        ju++;
+                    } else /* wv < wu */ {
+                        jv++;
+                    }
+                }
+            }
+        }
+    }
+
+    *res = true;
+
+cleanup:
+
+    igraph_lazy_adjlist_destroy(&al);
+    IGRAPH_FINALLY_CLEAN(1);
+
+    /* Opportunity to set cache: If triangles exist, the graph is not acyclic. */
+    if (! *res) {
+        igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_IS_FOREST, false);
+    }
+
+    return IGRAPH_SUCCESS;
 }

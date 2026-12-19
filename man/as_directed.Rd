@@ -88,7 +88,7 @@ than one mutual edge pairs between the same pair of vertices.
 }
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_to_directed}{\code{to_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_to_undirected}{\code{to_undirected()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_directed}{\code{to_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected}{\code{to_undirected()}}
 }
 
 \examples{
