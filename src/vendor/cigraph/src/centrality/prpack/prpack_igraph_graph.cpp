@@ -14,8 +14,8 @@ igraph_error_t prpack_igraph_graph::convert_from_igraph(
         const igraph_t *g, const igraph_vector_t *weights, bool directed) {
 
     const bool treat_as_directed = igraph_is_directed(g) && directed;
-    const igraph_integer_t vcount = igraph_vcount(g);
-    const igraph_integer_t ecount = igraph_ecount(g);
+    const igraph_int_t vcount = igraph_vcount(g);
+    const igraph_int_t ecount = igraph_ecount(g);
     double *p_weight;
     int *p_head;
 
@@ -28,6 +28,20 @@ igraph_error_t prpack_igraph_graph::convert_from_igraph(
 
     if (weights && igraph_vector_size(weights) != ecount) {
         IGRAPH_ERROR("Weight vector length must agree with number of edges.", IGRAPH_EINVAL);
+    }
+
+    if (weights && ecount > 0) {
+        igraph_real_t min, max;
+        igraph_vector_minmax(weights, &min, &max);
+        if (min < 0) {
+            IGRAPH_ERROR("Edge weights must not be negative.", IGRAPH_EINVAL);
+        }
+        if (isnan(min)) {
+            IGRAPH_ERROR("Edge weights must not be NaN.", IGRAPH_EINVAL);
+        }
+        if (!isfinite(max)) {
+            IGRAPH_ERROR("Edge weights must not be infinite.", IGRAPH_EINVAL);
+        }
     }
 
     // Get the number of vertices and edges. For undirected graphs, we add
@@ -49,7 +63,7 @@ igraph_error_t prpack_igraph_graph::convert_from_igraph(
         p_weight = vals = new double[num_es];
     }
 
-    // Count the number of ignored edges (those with negative or zero weight)
+    // Count the number of ignored edges (those with zero weight)
     int num_ignored_es = 0;
 
     if (treat_as_directed) {
@@ -62,18 +76,12 @@ igraph_error_t prpack_igraph_graph::convert_from_igraph(
         IGRAPH_CHECK(igraph_eit_create(g, igraph_ess_all(IGRAPH_EDGEORDER_TO), &eit));
         IGRAPH_FINALLY(igraph_eit_destroy, &eit);
         while (!IGRAPH_EIT_END(eit)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(eit);
+            igraph_int_t eid = IGRAPH_EIT_GET(eit);
             IGRAPH_EIT_NEXT(eit);
 
             // Handle the weight
             if (weights != NULL) {
-                // Does this edge have zero or negative weight?
-                if (VECTOR(*weights)[eid] < 0) {
-                    // Negative weights are disallowed.
-                    IGRAPH_ERROR("Edge weights must not be negative.", IGRAPH_EINVAL);
-                } else if (isnan(VECTOR(*weights)[eid])) {
-                    IGRAPH_ERROR("Edge weights must not be NaN.", IGRAPH_EINVAL);
-                } else if (VECTOR(*weights)[eid] == 0) {
+                if (VECTOR(*weights)[eid] == 0) {
                     // Edges with zero weight are ignored.
                     num_ignored_es++;
                     continue;
@@ -103,16 +111,15 @@ igraph_error_t prpack_igraph_graph::convert_from_igraph(
         IGRAPH_FINALLY(igraph_vector_int_destroy, &neis);
 
         for (int i = 0; i < num_vs; i++) {
-            IGRAPH_CHECK(igraph_incident(g, &neis, i, IGRAPH_ALL));
+            IGRAPH_CHECK(igraph_incident(g, &neis, i, IGRAPH_ALL, IGRAPH_LOOPS));
 
             int temp = igraph_vector_int_size(&neis);
 
-            // TODO: should loop edges be added in both directions?
             int *p_head_copy = p_head;
             for (int j = 0; j < temp; j++) {
                 if (weights != NULL) {
-                    if (VECTOR(*weights)[VECTOR(neis)[j]] <= 0) {
-                        // Ignore
+                    if (VECTOR(*weights)[VECTOR(neis)[j]] == 0) {
+                        // Edges with zero weight are ignored.
                         num_ignored_es++;
                         continue;
                     }

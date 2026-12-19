@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -39,24 +38,6 @@
 #define IGRAPH_DIMACS_MAX_EDGE_COUNT   INT32_MAX
 #endif
 
-/**
- * \function igraph_read_graph_dimacs
- * \brief Read a graph in DIMACS format (deprecated alias).
- *
- * \deprecated-by igraph_read_graph_dimacs_flow 0.10.0
- */
-igraph_error_t igraph_read_graph_dimacs(igraph_t *graph, FILE *instream,
-                             igraph_strvector_t *problem,
-                             igraph_vector_int_t *label,
-                             igraph_integer_t *source,
-                             igraph_integer_t *target,
-                             igraph_vector_t *capacity,
-                             igraph_bool_t directed) {
-    return igraph_read_graph_dimacs_flow(
-        graph, instream, problem, label, source, target, capacity, directed
-    );
-}
-
 #define EXPECT(actual, expected) \
     do { \
         if ((actual) != (expected)) { \
@@ -77,7 +58,7 @@ igraph_error_t igraph_read_graph_dimacs(igraph_t *graph, FILE *instream,
  *
  * This function reads the DIMACS file format, more specifically the
  * version for network flow problems, see the files at
- * http://archive.dimacs.rutgers.edu/pub/netflow/general-info/
+ * https://archive.dimacs.rutgers.edu/pub/netflow/general-info/
  *
  * </para><para>
  * This is a line-oriented text file (ASCII) format. The first
@@ -113,7 +94,7 @@ igraph_error_t igraph_read_graph_dimacs(igraph_t *graph, FILE *instream,
  * \param target Pointer to an integer, the (igraph) ID of the target
  *    node will be stored here. It is ignored if \c NULL.
  * \param capacity Pointer to an initialized vector, the capacity of
- *    the edges will be stored here if not \ NULL.
+ *    the edges will be stored here if not \c NULL.
  * \param directed Boolean, whether to create a directed graph.
  * \return Error code.
  *
@@ -126,16 +107,16 @@ igraph_error_t igraph_read_graph_dimacs_flow(
         igraph_t *graph, FILE *instream,
         igraph_strvector_t *problem,
         igraph_vector_int_t *label,
-        igraph_integer_t *source,
-        igraph_integer_t *target,
+        igraph_int_t *source,
+        igraph_int_t *target,
         igraph_vector_t *capacity,
         igraph_bool_t directed) {
 
     igraph_vector_int_t edges;
-    igraph_integer_t no_of_nodes = -1;
-    igraph_integer_t no_of_edges = -1;
-    igraph_integer_t tsource = -1;
-    igraph_integer_t ttarget = -1;
+    igraph_int_t no_of_nodes = -1;
+    igraph_int_t no_of_edges = -1;
+    igraph_int_t tsource = -1;
+    igraph_int_t ttarget = -1;
     char prob[21];
     enum {
         PROBLEM_NONE,
@@ -160,8 +141,8 @@ igraph_error_t igraph_read_graph_dimacs_flow(
         }
         EXPECT(read, 1);
         switch (str[0]) {
-            igraph_integer_t tmp, tmp2;
-            igraph_integer_t from, to;
+            igraph_int_t tmp, tmp2;
+            igraph_int_t from, to;
             igraph_real_t cap;
 
         case 'c':
@@ -220,14 +201,14 @@ igraph_error_t igraph_read_graph_dimacs_flow(
                 EXPECT(read, 2);
                 if (str[0] == 's') {
                     if (tsource != -1) {
-                        IGRAPH_ERROR("Reading DIMACS file: multiple source vertex line.",
+                        IGRAPH_ERROR("Reading DIMACS file: multiple source vertex lines.",
                                      IGRAPH_PARSEERROR);
                     } else {
                         tsource = tmp;
                     }
                 } else if (str[0] == 't') {
                     if (ttarget != -1) {
-                        IGRAPH_ERROR("Reading DIMACS file: multiple target vertex line.",
+                        IGRAPH_ERROR("Reading DIMACS file: multiple target vertex lines.",
                                      IGRAPH_PARSEERROR);
                     } else {
                         ttarget = tmp;
@@ -306,18 +287,6 @@ igraph_error_t igraph_read_graph_dimacs_flow(
 }
 
 /**
- * \function igraph_write_graph_dimacs
- * \brief Write a graph in DIMACS format (deprecated alias).
- *
- * \deprecated-by igraph_write_graph_dimacs_flow 0.10.0
- */
-igraph_error_t igraph_write_graph_dimacs(const igraph_t *graph, FILE *outstream,
-                              igraph_integer_t source, igraph_integer_t target,
-                              const igraph_vector_t *capacity) {
-    return igraph_write_graph_dimacs_flow(graph, outstream, source, target, capacity);
-}
-
-/**
  * \function igraph_write_graph_dimacs_flow
  * \brief Write a graph in DIMACS format.
  *
@@ -331,9 +300,9 @@ igraph_error_t igraph_write_graph_dimacs(const igraph_t *graph, FILE *outstream,
  *
  * \param graph The graph to write to the stream.
  * \param outstream The stream.
- * \param source Integer, the id of the source vertex for the maximum
+ * \param source Integer, the ID of the source vertex for the maximum
  *     flow.
- * \param target Integer, the id of the target vertex.
+ * \param target Integer, the ID of the target vertex.
  * \param capacity Pointer to an initialized vector containing the
  *     edge capacity values.
  * \return Error code.
@@ -343,13 +312,13 @@ igraph_error_t igraph_write_graph_dimacs(const igraph_t *graph, FILE *outstream,
  * \sa \ref igraph_read_graph_dimacs_flow()
  */
 igraph_error_t igraph_write_graph_dimacs_flow(const igraph_t *graph, FILE *outstream,
-                              igraph_integer_t source, igraph_integer_t target,
+                              igraph_int_t source, igraph_int_t target,
                               const igraph_vector_t *capacity) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_eit_t it;
-    igraph_integer_t i = 0;
+    igraph_int_t i = 0;
     int ret, ret1, ret2, ret3;
 
     if (igraph_vector_size(capacity) != no_of_edges) {
@@ -373,9 +342,10 @@ igraph_error_t igraph_write_graph_dimacs_flow(const igraph_t *graph, FILE *outst
     }
 
     while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t from, to;
+        igraph_int_t from, to;
         igraph_real_t cap;
-        igraph_edge(graph, IGRAPH_EIT_GET(it), &from, &to);
+
+        IGRAPH_CHECK(igraph_edge(graph, IGRAPH_EIT_GET(it), &from, &to));
         cap = VECTOR(*capacity)[i++];
         ret1 = fprintf(outstream, "a %" IGRAPH_PRId " %" IGRAPH_PRId " ",
                        from + 1, to + 1);

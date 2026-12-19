@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -35,12 +34,12 @@
 typedef struct igraph_i_forest_fire_data_t {
     igraph_vector_int_t *inneis;
     igraph_vector_int_t *outneis;
-    igraph_integer_t no_of_nodes;
+    igraph_int_t no_of_nodes;
 } igraph_i_forest_fire_data_t;
 
 
 static void igraph_i_forest_fire_free(igraph_i_forest_fire_data_t *data) {
-    for (igraph_integer_t i = 0; i < data->no_of_nodes; i++) {
+    for (igraph_int_t i = 0; i < data->no_of_nodes; i++) {
         igraph_vector_int_destroy(data->inneis + i);
         igraph_vector_int_destroy(data->outneis + i);
     }
@@ -63,16 +62,19 @@ static void igraph_i_forest_fire_free(igraph_i_forest_fire_data_t *data) {
  *
  * </para><para>
  * The network is generated in the following way. One vertex is added at
- * a time. This vertex connects to (cites) <code>ambs</code> vertices already
- * present in the network, chosen uniformly random. Now, for each cited
+ * a time. This vertex connects to (cites) one or more vertices already
+ * present in the network, called ambassadors. These are chosen by drawing
+ * \p ambs vertices uniformly at random, with replacement. Vertices that are
+ * drawn more than once are cited only once, therefore the number of distinct
+ * ambassadors may be smaller than \p ambs. Now, for each cited
  * vertex <code>v</code> we do the following procedure:
  * \olist
  * \oli We generate two random numbers, <code>x</code> and <code>y</code>, that are
  *   geometrically distributed with means <code>p/(1-p)</code> and
- *   <code>rp(1-rp)</code>. (<code>p</code> is \p fw_prob, <code>r</code> is
+ *   <code>rp/(1-rp)</code>. (<code>p</code> is \p fw_prob, <code>r</code> is
  *   \p bw_factor.) The new vertex cites <code>x</code> outgoing neighbors
  *   and <code>y</code> incoming neighbors of <code>v</code>, from those which are
- *   not yet cited by the new vertex. If there are less than <code>x</code> or
+ *   not yet cited by the new vertex. If there are fewer than <code>x</code> or
  *   <code>y</code> such vertices available then we cite all of them.
  * \oli The same procedure is applied to all the newly cited
  *   vertices.
@@ -80,13 +82,15 @@ static void igraph_i_forest_fire_free(igraph_i_forest_fire_data_t *data) {
  *
  * </para><para>
  * See also:
+ *
+ * </para><para>
  * Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graphs over time:
  * densification laws, shrinking diameters and possible explanations.
  * \emb KDD '05: Proceeding of the eleventh ACM SIGKDD international
  * conference on Knowledge discovery in data mining \eme, 177--187, 2005.
  *
  * </para><para>
- * Note however, that the version of the model in the published paper is incorrect
+ * Note, however, that the version of the model in the published paper is incorrect
  * in the sense that it cannot generate the kind of graphs the authors
  * claim. A corrected version is available from
  * https://www.cs.cmu.edu/~jure/pubs/powergrowth-tkdd.pdf, our
@@ -97,32 +101,34 @@ static void igraph_i_forest_fire_free(igraph_i_forest_fire_data_t *data) {
  * \param fw_prob The forward burning probability.
  * \param bw_factor The backward burning ratio. The backward burning
       probability is calculated as <code>bw_factor * fw_prob</code>.
- * \param pambs The number of ambassador vertices.
+ * \param ambs The number of random draws used to select the ambassador
+ *        vertices of each new vertex. Since draws are made with replacement,
+ *        the number of distinct ambassadors may be smaller. If zero, the
+ *        result is a graph with no edges.
  * \param directed Whether to create a directed graph.
  * \return Error code.
  *
  * Time complexity: TODO.
  */
 
-igraph_error_t igraph_forest_fire_game(igraph_t *graph, igraph_integer_t nodes,
+igraph_error_t igraph_forest_fire_game(igraph_t *graph, igraph_int_t nodes,
                             igraph_real_t fw_prob, igraph_real_t bw_factor,
-                            igraph_integer_t pambs, igraph_bool_t directed) {
+                            igraph_int_t ambs, igraph_bool_t directed) {
 
     igraph_vector_int_t visited;
-    igraph_integer_t no_of_nodes = nodes, actnode, i;
+    igraph_int_t no_of_nodes = nodes, actnode, i;
     igraph_vector_int_t edges;
     igraph_vector_int_t *inneis, *outneis;
     igraph_i_forest_fire_data_t data;
     igraph_dqueue_int_t neiq;
-    igraph_integer_t ambs = pambs;
     igraph_real_t param_geom_out = 1 - fw_prob;
     igraph_real_t param_geom_in = 1 - fw_prob * bw_factor;
 
-    if (fw_prob < 0 || fw_prob >= 1) {
+    if (!(fw_prob >= 0 && fw_prob < 1)) {
         IGRAPH_ERROR("Forest fire model: 'fw_prob' must satisfy 0 <= fw_prob < 1.",
                      IGRAPH_EINVAL);
     }
-    if (bw_factor * fw_prob < 0 || bw_factor * fw_prob >= 1) {
+    if (!(bw_factor * fw_prob >= 0 && bw_factor * fw_prob < 1)) {
         IGRAPH_ERROR("Forest fire model: 'bw_factor' must satisfy 0 <= bw_factor * fw_prob < 1.",
                      IGRAPH_EINVAL);
     }
@@ -159,8 +165,6 @@ igraph_error_t igraph_forest_fire_game(igraph_t *graph, igraph_integer_t nodes,
     IGRAPH_FINALLY(igraph_vector_int_destroy, &visited);
     IGRAPH_DQUEUE_INT_INIT_FINALLY(&neiq, 10);
 
-    RNG_BEGIN();
-
 #define ADD_EDGE_TO(nei) \
     if (VECTOR(visited)[(nei)] != actnode+1) { \
         VECTOR(visited)[(nei)] = actnode+1; \
@@ -184,29 +188,29 @@ igraph_error_t igraph_forest_fire_game(igraph_t *graph, igraph_integer_t nodes,
 
         /* Choose ambassador(s) */
         for (i = 0; i < ambs; i++) {
-            igraph_integer_t a = RNG_INTEGER(0, actnode - 1);
+            igraph_int_t a = RNG_INTEGER(0, actnode - 1);
             ADD_EDGE_TO(a);
         }
 
         while (!igraph_dqueue_int_empty(&neiq)) {
-            igraph_integer_t actamb = igraph_dqueue_int_pop(&neiq);
+            igraph_int_t actamb = igraph_dqueue_int_pop(&neiq);
             igraph_vector_int_t *outv = outneis + actamb;
             igraph_vector_int_t *inv = inneis + actamb;
-            igraph_integer_t no_in = igraph_vector_int_size(inv);
-            igraph_integer_t no_out = igraph_vector_int_size(outv);
-            igraph_integer_t neis_out = RNG_GEOM(param_geom_out);
-            igraph_integer_t neis_in = RNG_GEOM(param_geom_in);
+            igraph_int_t no_in = igraph_vector_int_size(inv);
+            igraph_int_t no_out = igraph_vector_int_size(outv);
+            igraph_int_t neis_out = RNG_GEOM(param_geom_out);
+            igraph_int_t neis_in = RNG_GEOM(param_geom_in);
             /* outgoing neighbors */
             if (neis_out >= no_out) {
                 for (i = 0; i < no_out; i++) {
-                    igraph_integer_t nei = VECTOR(*outv)[i];
+                    igraph_int_t nei = VECTOR(*outv)[i];
                     ADD_EDGE_TO(nei);
                 }
             } else {
-                igraph_integer_t oleft = no_out;
+                igraph_int_t oleft = no_out;
                 for (i = 0; i < neis_out && oleft > 0; ) {
-                    igraph_integer_t which = RNG_INTEGER(0, oleft - 1);
-                    igraph_integer_t nei = VECTOR(*outv)[which];
+                    igraph_int_t which = RNG_INTEGER(0, oleft - 1);
+                    igraph_int_t nei = VECTOR(*outv)[which];
                     VECTOR(*outv)[which] = VECTOR(*outv)[oleft - 1];
                     VECTOR(*outv)[oleft - 1] = nei;
                     if (VECTOR(visited)[nei] != actnode + 1) {
@@ -219,14 +223,14 @@ igraph_error_t igraph_forest_fire_game(igraph_t *graph, igraph_integer_t nodes,
             /* incoming neighbors */
             if (neis_in >= no_in) {
                 for (i = 0; i < no_in; i++) {
-                    igraph_integer_t nei = VECTOR(*inv)[i];
+                    igraph_int_t nei = VECTOR(*inv)[i];
                     ADD_EDGE_TO(nei);
                 }
             } else {
-                igraph_integer_t ileft = no_in;
+                igraph_int_t ileft = no_in;
                 for (i = 0; i < neis_in && ileft > 0; ) {
-                    igraph_integer_t which = RNG_INTEGER(0, ileft - 1);
-                    igraph_integer_t nei = VECTOR(*inv)[which];
+                    igraph_int_t which = RNG_INTEGER(0, ileft - 1);
+                    igraph_int_t nei = VECTOR(*inv)[which];
                     VECTOR(*inv)[which] = VECTOR(*inv)[ileft - 1];
                     VECTOR(*inv)[ileft - 1] = nei;
                     if (VECTOR(visited)[nei] != actnode + 1) {
@@ -242,8 +246,6 @@ igraph_error_t igraph_forest_fire_game(igraph_t *graph, igraph_integer_t nodes,
     } /* actnode < no_of_nodes */
 
 #undef ADD_EDGE_TO
-
-    RNG_END();
 
     IGRAPH_PROGRESS("Forest fire: ", 100.0, NULL);
 

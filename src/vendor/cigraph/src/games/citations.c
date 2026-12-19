@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -32,7 +30,7 @@
 #include "math/safe_intop.h"
 
 typedef struct {
-    igraph_integer_t no;
+    igraph_int_t no;
     igraph_psumtree_t *sumtrees;
 } igraph_i_citing_cited_type_game_struct_t;
 
@@ -46,7 +44,7 @@ static void igraph_i_citing_cited_type_game_free (
  * This is a quite special stochastic graph generator, it models an
  * evolving graph. In each time step a single vertex is added to the
  * network and it cites a number of other vertices (as specified by
- * the \p edges_per_step argument). The cited vertices are selected
+ * the \p edges_per_node argument). The cited vertices are selected
  * based on the last time they were cited. Time is measured by the
  * addition of vertices and it is binned into \p agebins bins.
  * So if the current time step is \c t and the last citation to a
@@ -55,18 +53,18 @@ static void igraph_i_citing_cited_type_game_free (
  * is calculated where binwidth is
  * <code>nodes/agebins + 1</code>,
  * in the last expression '/' denotes integer division, so the
- * fraction part is omitted.
+ * fractional part is omitted.
  *
  * </para><para>
  * The \p preference argument specifies the preferences for the
- * citation lags, i.e. its first elements contains the attractivity
+ * citation lags, i.e. its first element contains the attractivity
  * of the very recently cited vertices, etc. The last element is
  * special, it contains the attractivity of the vertices which were
  * never cited. This element should be bigger than zero.
  *
  * </para><para>
  * Note that this function generates networks with multiple edges if
- * \p edges_per_step is bigger than one, call \ref igraph_simplify()
+ * \p edges_per_node is bigger than one, call \ref igraph_simplify()
  * on the result to get rid of these edges.
  *
  * \param graph Pointer to an uninitialized graph object, the result
@@ -91,21 +89,21 @@ static void igraph_i_citing_cited_type_game_free (
  * |E| is the total number of edges, a is the \p agebins parameter.
  */
 igraph_error_t igraph_lastcit_game(igraph_t *graph,
-                        igraph_integer_t nodes, igraph_integer_t edges_per_node,
-                        igraph_integer_t agebins,
+                        igraph_int_t nodes, igraph_int_t edges_per_node,
+                        igraph_int_t agebins,
                         const igraph_vector_t *preference,
                         igraph_bool_t directed) {
 
-    igraph_integer_t no_of_nodes = nodes;
+    igraph_int_t no_of_nodes = nodes;
     igraph_psumtree_t sumtree;
     igraph_vector_int_t edges;
-    igraph_integer_t *lastcit;
-    igraph_integer_t *index;
-    igraph_integer_t binwidth;
+    igraph_int_t *lastcit;
+    igraph_int_t *index;
+    igraph_int_t binwidth;
 
     if (agebins != igraph_vector_size(preference) - 1) {
         IGRAPH_ERRORF("The `preference' vector should be of length `agebins' plus one."
-                     "Number of agebins is %" IGRAPH_PRId ", preference vector is of length %" IGRAPH_PRId ".",
+                     " Number of agebins is %" IGRAPH_PRId "; preference vector is of length %" IGRAPH_PRId ".",
                      IGRAPH_EINVAL,
                      agebins, igraph_vector_size(preference));
     }
@@ -143,11 +141,11 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
     binwidth = no_of_nodes / agebins + 1;
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
 
-    lastcit = IGRAPH_CALLOC(no_of_nodes, igraph_integer_t);
+    lastcit = IGRAPH_CALLOC(no_of_nodes, igraph_int_t);
     IGRAPH_CHECK_OOM(lastcit, "Insufficient memory for lastcit game.");
     IGRAPH_FINALLY(igraph_free, lastcit);
 
-    index = IGRAPH_CALLOC(no_of_nodes + 1, igraph_integer_t);
+    index = IGRAPH_CALLOC(no_of_nodes + 1, igraph_int_t);
     IGRAPH_CHECK_OOM(index, "Insufficient memory for lastcit game.");
     IGRAPH_FINALLY(igraph_free, index);
 
@@ -160,20 +158,18 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
     index[0] = 0;
     index[1] = 0;
 
-    RNG_BEGIN();
-
-    for (igraph_integer_t i = 1; i < no_of_nodes; i++) {
+    for (igraph_int_t i = 1; i < no_of_nodes; i++) {
 
         /* Add new edges */
-        for (igraph_integer_t j = 0; j < edges_per_node; j++) {
-            igraph_integer_t to;
+        for (igraph_int_t j = 0; j < edges_per_node; j++) {
+            igraph_int_t to;
             const igraph_real_t sum = igraph_psumtree_sum(&sumtree);
             if (sum == 0) {
                 /* If none of the so-far added nodes have positive weight,
                  * we choose one uniformly to connect to. */
                 to = RNG_INTEGER(0, i-1);
             } else {
-                igraph_psumtree_search(&sumtree, &to, RNG_UNIF(0, sum));
+                IGRAPH_CHECK(igraph_psumtree_search(&sumtree, &to, RNG_UNIF(0, sum)));
             }
             igraph_vector_int_push_back(&edges, i);  /* reserved */
             igraph_vector_int_push_back(&edges, to); /* reserved */
@@ -187,11 +183,11 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
 
         /* Update the preference of some vertices if they got to another bin.
            We need to know the citations of some older vertices, this is in the index. */
-        for (igraph_integer_t k = 1; i - binwidth * k >= 1; k++) {
-            const igraph_integer_t shnode = i - binwidth * k;
-            const igraph_integer_t m = index[shnode], n = index[shnode + 1];
-            for (igraph_integer_t j = 2 * m; j < 2 * n; j += 2) {
-                const igraph_integer_t cnode = VECTOR(edges)[j + 1];
+        for (igraph_int_t k = 1; i - binwidth * k >= 1; k++) {
+            const igraph_int_t shnode = i - binwidth * k;
+            const igraph_int_t m = index[shnode], n = index[shnode + 1];
+            for (igraph_int_t j = 2 * m; j < 2 * n; j += 2) {
+                const igraph_int_t cnode = VECTOR(edges)[j + 1];
                 if (lastcit[cnode] == shnode + 1) {
                     IGRAPH_CHECK(igraph_psumtree_update(&sumtree, cnode, VECTOR(*preference)[k]));
                 }
@@ -199,8 +195,6 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
         }
 
     }
-
-    RNG_END();
 
     igraph_psumtree_destroy(&sumtree);
     IGRAPH_FREE(index);
@@ -249,17 +243,17 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
  * vertices and edges, respectively.
  */
 
-igraph_error_t igraph_cited_type_game(igraph_t *graph, igraph_integer_t nodes,
+igraph_error_t igraph_cited_type_game(igraph_t *graph, igraph_int_t nodes,
                            const igraph_vector_int_t *types,
                            const igraph_vector_t *pref,
-                           igraph_integer_t edges_per_step,
+                           igraph_int_t edges_per_step,
                            igraph_bool_t directed) {
 
     igraph_vector_int_t edges;
     igraph_vector_t cumsum;
     igraph_real_t sum, nnval;
-    igraph_integer_t i, j, type;
-    igraph_integer_t pref_len = igraph_vector_size(pref);
+    igraph_int_t i, j, type;
+    igraph_int_t pref_len = igraph_vector_size(pref);
 
     if (igraph_vector_int_size(types) != nodes) {
         IGRAPH_ERRORF("Length of types vector (%" IGRAPH_PRId ") must match number of nodes (%" IGRAPH_PRId ").",
@@ -300,11 +294,9 @@ igraph_error_t igraph_cited_type_game(igraph_t *graph, igraph_integer_t nodes,
     }
     sum = VECTOR(cumsum)[1] = nnval;
 
-    RNG_BEGIN();
-
     for (i = 1; i < nodes; i++) {
         for (j = 0; j < edges_per_step; j++) {
-            igraph_integer_t to;
+            igraph_int_t to;
             if (sum > 0) {
                 igraph_vector_binsearch(&cumsum, RNG_UNIF(0, sum), &to);
             } else {
@@ -324,8 +316,6 @@ igraph_error_t igraph_cited_type_game(igraph_t *graph, igraph_integer_t nodes,
         sum += nnval;
         igraph_vector_push_back(&cumsum, sum); /* reserved */
     }
-
-    RNG_END();
 
     igraph_vector_destroy(&cumsum);
     IGRAPH_FINALLY_CLEAN(1);
@@ -348,7 +338,7 @@ static void igraph_i_citing_cited_type_game_free(igraph_i_citing_cited_type_game
     if (!s->sumtrees) {
         return;
     }
-    for (igraph_integer_t i = 0; i < s->no; i++) {
+    for (igraph_int_t i = 0; i < s->no; i++) {
         igraph_psumtree_destroy(&s->sumtrees[i]);
     }
     IGRAPH_FREE(s->sumtrees);
@@ -363,8 +353,8 @@ static void igraph_i_citing_cited_type_game_free(igraph_i_citing_cited_type_game
  *
  * </para><para>
  * An evolving citation network is modeled here, a single vertex and
- * its \p edges_per_step citation are added in each time step. The
- * odds the a given vertex is cited by the new vertex depends on the
+ * its \p edges_per_step citations are added in each time step. The
+ * probability that a given vertex is cited by the new vertex depends on the
  * category of both the citing and the cited vertex and is given in
  * the \p pref matrix. The categories of the citing vertex correspond
  * to the rows, the categories of the cited vertex to the columns of
@@ -394,18 +384,18 @@ static void igraph_i_citing_cited_type_game_free(igraph_i_citing_cited_type_game
  * vertices and edges, respectively.
  */
 
-igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_integer_t nodes,
+igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_int_t nodes,
                                   const igraph_vector_int_t *types,
                                   const igraph_matrix_t *pref,
-                                  igraph_integer_t edges_per_step,
+                                  igraph_int_t edges_per_step,
                                   igraph_bool_t directed) {
 
     igraph_vector_int_t edges;
     igraph_i_citing_cited_type_game_struct_t str = { 0, NULL };
     igraph_psumtree_t *sumtrees;
     igraph_vector_t sums;
-    igraph_integer_t no_of_types;
-    igraph_integer_t i, j, no_of_edges, no_of_edge_endpoints;
+    igraph_int_t no_of_types;
+    igraph_int_t i, j, no_of_edges, no_of_edge_endpoints;
 
     if (igraph_vector_int_size(types) != nodes) {
         IGRAPH_ERRORF("Length of types vector (%" IGRAPH_PRId ") not equal to number"
@@ -461,7 +451,7 @@ igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_integer_t n
 
     /* First node */
     for (i = 0; i < no_of_types; i++) {
-        igraph_integer_t type = VECTOR(*types)[0];
+        igraph_int_t type = VECTOR(*types)[0];
         if ( MATRIX(*pref, i, type) < 0) {
             IGRAPH_ERRORF("Preference matrix contains negative entry: %g.", IGRAPH_EINVAL, MATRIX(*pref, i, type));
         }
@@ -469,19 +459,17 @@ igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_integer_t n
         VECTOR(sums)[i] = MATRIX(*pref, i, type);
     }
 
-    RNG_BEGIN();
-
     for (i = 1; i < nodes; i++) {
-        igraph_integer_t type = VECTOR(*types)[i];
+        igraph_int_t type = VECTOR(*types)[i];
         igraph_real_t sum = VECTOR(sums)[type];
         for (j = 0; j < edges_per_step; j++) {
-            igraph_integer_t to;
+            igraph_int_t to;
             if (sum == 0) {
                 /* If none of the so-far added nodes have positive weight,
                  * we choose one uniformly to connect to. */
                 to = RNG_INTEGER(0, i-1);
             } else {
-                igraph_psumtree_search(&sumtrees[type], &to, RNG_UNIF(0, sum));
+                IGRAPH_CHECK(igraph_psumtree_search(&sumtrees[type], &to, RNG_UNIF(0, sum)));
             }
             igraph_vector_int_push_back(&edges, i);  /* reserved */
             igraph_vector_int_push_back(&edges, to); /* reserved */
@@ -496,8 +484,6 @@ igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_integer_t n
             VECTOR(sums)[j] += MATRIX(*pref, j, type);
         }
     }
-
-    RNG_END();
 
     igraph_i_citing_cited_type_game_free(&str);
     IGRAPH_FINALLY_CLEAN(1);

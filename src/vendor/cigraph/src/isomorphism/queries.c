@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2020 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -20,7 +19,7 @@
 
 */
 
-#include "igraph_topology.h"
+#include "igraph_isomorphism.h"
 
 #include "igraph_interface.h"
 #include "igraph_structural.h"
@@ -28,11 +27,11 @@
 /**
  * \section about_graph_isomorphism
  *
- * <para>igraph provides four set of functions to deal with graph
+ * <para>igraph provides four sets of functions to deal with graph
  * isomorphism problems.</para>
  *
  * <para>The \ref igraph_isomorphic() and \ref igraph_subisomorphic()
- * functions make up the first set (in addition with the \ref
+ * functions make up the first set (together with the \ref
  * igraph_permute_vertices() function). These functions choose the
  * algorithm which is best for the supplied input graph. (The choice is
  * not very sophisticated though, see their documentation for
@@ -63,7 +62,7 @@ static igraph_error_t igraph_i_isomorphic_small(
  *
  * In simple terms, two graphs are isomorphic if they become indistinguishable
  * from each other once their vertex labels are removed (rendering the vertices
- * within each graph indistiguishable). More precisely, two graphs are isomorphic
+ * within each graph indistinguishable). More precisely, two graphs are isomorphic
  * if there is a one-to-one mapping from the vertices of the first one
  * to the vertices of the second such that it transforms the edge set of the
  * first graph into the edge set of the second. This mapping is called
@@ -76,7 +75,7 @@ static igraph_error_t igraph_i_isomorphic_small(
  *    error is triggered.
  * \oli If one of the graphs has multi-edges then both graphs are
  *    simplified and colorized using \ref igraph_simplify_and_colorize() and sent to VF2.
- * \oli If the two graphs does not have the same number of vertices
+ * \oli If the two graphs do not have the same number of vertices
  *    and edges it returns with \c false.
  * \oli Otherwise, if the \ref igraph_isoclass() function supports both
  *    graphs (which is true for directed graphs with 3 and 4 vertices, and
@@ -101,8 +100,8 @@ static igraph_error_t igraph_i_isomorphic_small(
 igraph_error_t igraph_isomorphic(const igraph_t *graph1, const igraph_t *graph2,
                       igraph_bool_t *iso) {
 
-    igraph_integer_t nodes1 = igraph_vcount(graph1), nodes2 = igraph_vcount(graph2);
-    igraph_integer_t edges1 = igraph_ecount(graph1), edges2 = igraph_ecount(graph2);
+    igraph_int_t nodes1 = igraph_vcount(graph1), nodes2 = igraph_vcount(graph2);
+    igraph_int_t edges1 = igraph_ecount(graph1), edges2 = igraph_ecount(graph2);
     igraph_bool_t dir1 = igraph_is_directed(graph1), dir2 = igraph_is_directed(graph2);
     igraph_bool_t loop1, loop2, multi1, multi2;
 
@@ -162,33 +161,6 @@ igraph_error_t igraph_isomorphic(const igraph_t *graph1, const igraph_t *graph2,
 }
 
 /**
- * \function igraph_isomorphic_34
- * \brief Graph isomorphism for 3-4 vertices (deprecated).
- *
- * \deprecated-by igraph_isomorphic 0.10.0
- *
- * If you really care about performance and you \em know for sure that your
- * input graphs are simple and have either 3 or 4 vertices for directed graphs,
- * or 3-6 vertices for undirected graphs, you can compare their isomorphism
- * classes obtained from \ref igraph_isoclass() directly instead of calling
- * \ref igraph_isomorphic(); this saves the cost of checking whether the graphs
- * do not contain multiple edges or self-loops.
- *
- * \param graph1 The first input graph.
- * \param graph2 The second input graph. Must have the same
- *   directedness as \p graph1.
- * \param iso Pointer to a boolean, the result is stored here.
- * \return Error code.
- *
- * Time complexity: O(1).
- */
-igraph_error_t igraph_isomorphic_34(
-    const igraph_t *graph1, const igraph_t *graph2, igraph_bool_t *iso
-) {
-    return igraph_i_isomorphic_small(graph1, graph2, iso);
-}
-
-/**
  * \function igraph_i_isomorphic_small
  * \brief Graph isomorphism for small graphs.
  *
@@ -208,7 +180,7 @@ igraph_error_t igraph_isomorphic_34(
 igraph_error_t igraph_i_isomorphic_small(
     const igraph_t *graph1, const igraph_t *graph2, igraph_bool_t *iso
 ) {
-    igraph_integer_t class1, class2;
+    igraph_int_t class1, class2;
     IGRAPH_CHECK(igraph_isoclass(graph1, &class1));
     IGRAPH_CHECK(igraph_isoclass(graph2, &class2));
     *iso = (class1 == class2);
@@ -217,7 +189,7 @@ igraph_error_t igraph_i_isomorphic_small(
 
 /**
  * \function igraph_subisomorphic
- * \brief Decide subgraph isomorphism.
+ * \brief Decides subgraph isomorphism.
  *
  * Check whether \p graph2 is isomorphic to a subgraph of \p graph1.
  * Currently this function just calls \ref igraph_subisomorphic_vf2()

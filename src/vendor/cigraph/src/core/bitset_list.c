@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2024  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -19,7 +19,6 @@
 #include "igraph_bitset_list.h"
 
 #include "igraph_error.h"
-#include "igraph_interface.h"
 #include "igraph_types.h"
 
 #define BITSET_LIST

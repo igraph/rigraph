@@ -44,12 +44,15 @@ well.}
 
 \item{sparse}{Logical, whether to return sparse matrices.}
 
-\item{edges}{Logical, whether to return edge IDs.}
+\item{edges}{Logical, whether to return edge IDs, zero where there is
+no edge.}
 
 \item{drop}{Logical, whether to drop the dimensions of extent one.}
 
-\item{attr}{Name of an edge attribute. This attribute is queried and returned.
-Default: \code{NULL}.}
+\item{attr}{Name of a numeric or logical edge attribute. This attribute
+is queried and returned, summed over parallel edges.
+Default: \code{"weight"} for weighted graphs, \code{NULL} otherwise,
+which counts the edges.}
 }
 \value{
 A scalar or matrix. See details below.
@@ -79,8 +82,9 @@ also in undirected graphs.
 the existence of many edges. In this case, both \code{from} and
 \code{to} must be present and they must have the same length. They
 must contain vertex IDs or names. A numeric vector is returned, of
-the same length as \code{from} and \code{to}, it contains ones
-for existing edges edges and zeros for non-existing ones.
+the same length as \code{from} and \code{to}, with the same cells as
+\code{graph[v, w]}: the number of edges, or the summed weights.
+With \code{edges = TRUE} it contains edge IDs, zero for no edge.
 Example: \preformatted{  graph[from=1:3, to=c(2,3,5)]}.
 \item For weighted graphs, the \code{[} operator returns the edge
 weights, summed over parallel edges.
@@ -115,7 +119,7 @@ removes the edge from vertex \eqn{v} to vertex \eqn{w}.
 As this can be used to delete edges between two sets of vertices,
 either pairwise: \preformatted{  graph[from=v, to=w] <- FALSE}
 or not: \preformatted{  graph[v, w] <- FALSE }
-if \eqn{v} and \eqn{w} are vectors of edge IDs or names.
+if \eqn{v} and \eqn{w} are vectors of vertex IDs or names.
 }
 
 \sQuote{\code{[}} allows logical indices and negative indices as well,

@@ -268,7 +268,9 @@ test_that("fundamental_cycles_impl basic", {
     graph = g,
     start = 1
   ))
-  expect_snapshot(fundamental_cycles_impl(
+  # upstream igraph@81e4064d0: weights are rejected until weighted cycle
+  # bases are implemented.
+  expect_snapshot_igraph_error(fundamental_cycles_impl(
     graph = g,
     start = 1,
     bfs_cutoff = 2,
@@ -302,7 +304,9 @@ test_that("minimum_cycle_basis_impl basic", {
   expect_snapshot(minimum_cycle_basis_impl(
     graph = g
   ))
-  expect_snapshot(minimum_cycle_basis_impl(
+  # upstream igraph@81e4064d0: weights are rejected until weighted cycle
+  # bases are implemented.
+  expect_snapshot_igraph_error(minimum_cycle_basis_impl(
     graph = g,
     bfs_cutoff = 2,
     complete = FALSE,

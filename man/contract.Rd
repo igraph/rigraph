@@ -32,7 +32,7 @@ unchanged, vertex attributes are combined, according to the
 \code{vertex_attr_combine} parameter.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_contract_vertices}{\code{contract_vertices()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_contract_vertices}{\code{contract_vertices()}}
 }
 
 \examples{

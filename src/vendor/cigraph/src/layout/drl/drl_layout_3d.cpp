@@ -51,7 +51,6 @@
 
 using namespace drl3d;
 #include "igraph_layout.h"
-#include "igraph_random.h"
 #include "igraph_interface.h"
 
 #include "core/exceptions.h"
@@ -61,17 +60,20 @@ using namespace drl3d;
  * The DrL layout generator, 3d version.
  *
  * This function implements the force-directed DrL layout generator.
- * Please see more in the technical report: Martin, S., Brown, W.M.,
+ * Please see more in the technical report:
+ *
+ * </para><para>
+ * Martin, S., Brown, W.M.,
  * Klavans, R., Boyack, K.W., DrL: Distributed Recursive (Graph)
  * Layout. SAND Reports, 2008. 2936: p. 1-10.
  *
  * </para><para> This function uses a modified DrL generator that does
  * the layout in three dimensions.
  * \param graph The input graph.
- * \param use_seed Boolean, if true, then the coordinates
- *    supplied in the \p res argument are used as starting points.
  * \param res Pointer to a matrix, the result layout is stored
  *    here. It will be resized as needed.
+ * \param use_seed Boolean, if true, then the coordinates
+ *    supplied in the \p res argument are used as starting points.
  * \param options The parameters to pass to the layout generator.
  * \param weights Edge weights, pointer to a vector. If this is a null
  *    pointer then every edge will have the same weight.
@@ -109,18 +111,16 @@ igraph_error_t igraph_layout_drl_3d(const igraph_t *graph, igraph_matrix_t *res,
     }
 
     if (weights) {
-        igraph_integer_t no_of_edges = igraph_ecount(graph);
+        igraph_int_t no_of_edges = igraph_ecount(graph);
         if (igraph_vector_size(weights) != no_of_edges) {
             IGRAPH_ERROR("Length of weight vector does not match number of edges.", IGRAPH_EINVAL);
         }
-        if (no_of_edges > 0 && igraph_vector_min(weights) <= 0) {
+        if (no_of_edges > 0 && !(igraph_vector_min(weights) > 0)) {
             IGRAPH_ERROR("Weights must be positive for DrL layout.", IGRAPH_EINVAL);
         }
     }
 
     IGRAPH_HANDLE_EXCEPTIONS(
-        RNG_BEGIN();
-
         drl3d::graph neighbors(graph, options, weights);
         neighbors.init_parms(options);
         if (use_seed) {
@@ -128,8 +128,6 @@ igraph_error_t igraph_layout_drl_3d(const igraph_t *graph, igraph_matrix_t *res,
             neighbors.read_real(res);
         }
         IGRAPH_CHECK(neighbors.draw_graph(res));
-
-        RNG_END();
     );
 
     return IGRAPH_SUCCESS;

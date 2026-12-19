@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -29,21 +28,21 @@
 
 /**
  * \function igraph_de_bruijn
- * \brief Generate a de Bruijn graph.
+ * \brief Generates a de Bruijn graph.
  *
  * A de Bruijn graph represents relationships between strings. An alphabet
- * of \c m letters are used and strings of length \c n are considered.
+ * of \p m letters is used and strings of length \c n are considered.
  * A vertex corresponds to every possible string and there is a directed edge
  * from vertex \c v to vertex \c w if the string of \c v can be transformed into
  * the string of \c w by removing its first letter and appending a letter to it.
  *
  * </para><para>
  * Please note that the graph will have \c m to the power \c n vertices and
- * even more edges, so probably you don't want to supply too big numbers for
+ * even more edges, so probably you don't want to supply overly large values for
  * \c m and \c n.
  *
  * </para><para>
- * De Bruijn graphs have some interesting properties, please see another source,
+ * De Bruijn graphs have some interesting properties; please see another source,
  * e.g. Wikipedia for details.
  *
  * \param graph Pointer to an uninitialized graph object, the result will be
@@ -56,18 +55,18 @@
  *
  * Time complexity: O(|V|+|E|), the number of vertices plus the number of edges.
  */
-igraph_error_t igraph_de_bruijn(igraph_t *graph, igraph_integer_t m, igraph_integer_t n) {
+igraph_error_t igraph_de_bruijn(igraph_t *graph, igraph_int_t m, igraph_int_t n) {
 
     /* m - number of symbols */
     /* n - length of strings */
 
-    igraph_integer_t no_of_nodes, no_of_edges;
+    igraph_int_t no_of_nodes, no_of_edges;
     igraph_vector_int_t edges;
-    igraph_integer_t i, j;
+    igraph_int_t i, j;
     int iter = 0;
 
     if (m < 0 || n < 0) {
-        IGRAPH_ERROR("`m' and `n' should be non-negative in a de Bruijn graph",
+        IGRAPH_ERROR("`m' and `n' should be non-negative in a de Bruijn graph.",
                      IGRAPH_EINVAL);
     }
 
@@ -82,7 +81,7 @@ igraph_error_t igraph_de_bruijn(igraph_t *graph, igraph_integer_t m, igraph_inte
         igraph_real_t no_of_nodes_real = pow(m, n);
         no_of_nodes = no_of_nodes_real;
         if (no_of_nodes != no_of_nodes_real) {
-            IGRAPH_ERRORF("Parameters (%" IGRAPH_PRId ", %" IGRAPH_PRId ") too large for De Bruijn graph.", IGRAPH_EINVAL,
+            IGRAPH_ERRORF("Parameters (%" IGRAPH_PRId ", %" IGRAPH_PRId ") too large for De Bruijn graph.", IGRAPH_EOVERFLOW,
                           m, n);
         }
     }
@@ -90,17 +89,17 @@ igraph_error_t igraph_de_bruijn(igraph_t *graph, igraph_integer_t m, igraph_inte
     IGRAPH_SAFE_MULT(no_of_nodes, m, &no_of_edges);
 
     {
-        igraph_integer_t no_of_edges2;
+        igraph_int_t no_of_edges2;
         IGRAPH_SAFE_MULT(no_of_edges, 2, &no_of_edges2);
         IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
         IGRAPH_CHECK(igraph_vector_int_reserve(&edges, no_of_edges2));
     }
 
     for (i = 0; i < no_of_nodes; i++) {
-        igraph_integer_t basis = (i * m) % no_of_nodes;
+        igraph_int_t basis = (i * m) % no_of_nodes;
         for (j = 0; j < m; j++) {
-            igraph_vector_int_push_back(&edges, i);
-            igraph_vector_int_push_back(&edges, basis + j);
+            igraph_vector_int_push_back(&edges, i); /* reserved */
+            igraph_vector_int_push_back(&edges, basis + j); /* reserved */
         }
         IGRAPH_ALLOW_INTERRUPTION_LIMITED(iter, 1 << 10);
     }

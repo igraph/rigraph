@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -28,7 +26,7 @@
 #include "igraph_structural.h"
 
 #include "core/interruption.h"
-#include "core/math.h"
+#include "core/math.h" /* M_PI */
 
 /**
  * \ingroup layout
@@ -38,13 +36,14 @@
  * The GEM layout algorithm, as described in Arne Frick, Andreas Ludwig,
  * Heiko Mehldau: A Fast Adaptive Layout Algorithm for Undirected Graphs,
  * Proc. Graph Drawing 1994, LNCS 894, pp. 388-403, 1995.
+ * https://doi.org/10.1007/3-540-58950-3_393
  * \param graph The input graph. Edge directions are ignored in
  *        directed graphs.
  * \param res The result is stored here. If the \p use_seed argument
  *        is true, then this matrix is also used as the
  *        starting point of the algorithm.
  * \param use_seed Boolean, whether to use the supplied coordinates in
- *        \p res as the starting point. If false (zero), then a
+ *        \p res as the starting point. If \c false, then a
  *        uniform random starting point is used.
  * \param maxiter The maximum number of iterations to
  *        perform. Updating a single vertex counts as an iteration.
@@ -67,16 +66,16 @@
  */
 
 igraph_error_t igraph_layout_gem(const igraph_t *graph, igraph_matrix_t *res,
-                      igraph_bool_t use_seed, igraph_integer_t maxiter,
+                      igraph_bool_t use_seed, igraph_int_t maxiter,
                       igraph_real_t temp_max, igraph_real_t temp_min,
                       igraph_real_t temp_init) {
 
-    igraph_integer_t no_nodes = igraph_vcount(graph);
+    igraph_int_t no_nodes = igraph_vcount(graph);
     igraph_vector_int_t perm;
     igraph_vector_t impulse_x, impulse_y, temp, skew_gauge;
-    igraph_integer_t i;
+    igraph_int_t i;
     igraph_real_t temp_global;
-    igraph_integer_t perm_pointer = 0;
+    igraph_int_t perm_pointer = 0;
     igraph_real_t barycenter_x = 0, barycenter_y = 0;
     igraph_vector_t phi;
     igraph_vector_int_t neis;
@@ -100,15 +99,15 @@ igraph_error_t igraph_layout_gem(const igraph_t *graph, igraph_matrix_t *res,
         IGRAPH_ERRORF("In GEM layout, seed matrix number of columns should be 2, got %" IGRAPH_PRId ".",
                 IGRAPH_EINVAL, igraph_matrix_ncol(res));
     }
-    if (temp_max <= 0) {
+    if (!(temp_max > 0)) {
         IGRAPH_ERRORF("Maximum temperature should be positive in GEM layout, got %g.",
                 IGRAPH_EINVAL, temp_max);
     }
-    if (temp_min <= 0) {
+    if (!(temp_min > 0)) {
         IGRAPH_ERRORF("Minimum temperature should be positive in GEM layout, got %g.",
                 IGRAPH_EINVAL, temp_min);
     }
-    if (temp_init <= 0) {
+    if (!(temp_init > 0)) {
         IGRAPH_ERRORF("Initial temperature should be positive in GEM layout, got %g.",
                 IGRAPH_EINVAL, temp_init);
     }
@@ -130,8 +129,6 @@ igraph_error_t igraph_layout_gem(const igraph_t *graph, igraph_matrix_t *res,
     IGRAPH_FINALLY(igraph_vector_int_destroy, &perm);
     IGRAPH_VECTOR_INIT_FINALLY(&phi, no_nodes);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&neis, 10);
-
-    RNG_BEGIN();
 
     /* Initialization */
     IGRAPH_CHECK(igraph_strength(graph, &phi, igraph_vss_all(), IGRAPH_ALL, IGRAPH_LOOPS, /* weights = */ 0));
@@ -157,7 +154,7 @@ igraph_error_t igraph_layout_gem(const igraph_t *graph, igraph_matrix_t *res,
     temp_global = temp_init * no_nodes;
 
     while (temp_global > temp_min * no_nodes && maxiter > 0) {
-        igraph_integer_t u, v, nlen, j;
+        igraph_int_t u, v, nlen, j;
         igraph_real_t px, py, pvx, pvy;
 
         IGRAPH_ALLOW_INTERRUPTION();
@@ -189,10 +186,12 @@ igraph_error_t igraph_layout_gem(const igraph_t *graph, igraph_matrix_t *res,
             }
         }
 
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, v, IGRAPH_ALL));
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, v, IGRAPH_ALL, IGRAPH_NO_LOOPS, IGRAPH_MULTIPLE
+        ));
         nlen = igraph_vector_int_size(&neis);
         for (j = 0; j < nlen; j++) {
-            igraph_integer_t u = VECTOR(neis)[j];
+            igraph_int_t u = VECTOR(neis)[j];
             igraph_real_t dx = MATRIX(*res, v, 0) - MATRIX(*res, u, 0);
             igraph_real_t dy = MATRIX(*res, v, 1) - MATRIX(*res, u, 1);
             igraph_real_t dist2 = dx * dx + dy * dy;
@@ -237,9 +236,6 @@ igraph_error_t igraph_layout_gem(const igraph_t *graph, igraph_matrix_t *res,
         maxiter--;
 
     } /* while temp && iter */
-
-
-    RNG_END();
 
     igraph_vector_int_destroy(&neis);
     igraph_vector_destroy(&phi);

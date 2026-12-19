@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -24,16 +23,6 @@
 
 #include "igraph_interface.h"
 
-/**
- * \section about_generators
- *
- * <para>Graph generators create graphs.</para>
- *
- * <para>Almost all functions which create graph objects are documented
- * here. The exceptions are \ref igraph_induced_subgraph() and alike, these
- * create graphs based on another graph.</para>
- */
-
 
 /**
  * \ingroup generators
@@ -41,20 +30,18 @@
  * \brief Creates a graph with the specified edges.
  *
  * \param graph An uninitialized graph object.
- * \param edges The edges to add, the first two elements are the first
+ * \param edges The edges to add. The first two elements specify the first
  *        edge, etc.
- * \param n The number of vertices in the graph, if smaller or equal
- *        to the highest vertex ID in the \p edges vector it
+ * \param n The number of vertices in the graph. If less than or equal
+ *        to the highest vertex ID in the \p edges vector, it
  *        will be increased automatically. So it is safe to give 0
  *        here.
  * \param directed Boolean, whether to create a directed graph or
  *        not. If yes, then the first edge points from the first
  *        vertex ID in \p edges to the second, etc.
  * \return Error code:
- *         \c IGRAPH_EINVEVECTOR: invalid edges
- *         vector (odd number of vertices).
- *         \c IGRAPH_EINVVID: invalid (negative)
- *         vertex ID.
+ *         \c IGRAPH_EINVAL: invalid edges vector (odd number of vertices).
+ *         \c IGRAPH_EINVVID: invalid (negative) vertex ID.
  *
  * Time complexity: O(|V|+|E|),
  * |V| is the number of vertices,
@@ -64,14 +51,14 @@
  * \example examples/simple/igraph_create.c
  */
 igraph_error_t igraph_create(igraph_t *graph, const igraph_vector_int_t *edges,
-                  igraph_integer_t n, igraph_bool_t directed) {
+                             igraph_int_t n, igraph_bool_t directed) {
     igraph_bool_t has_edges = igraph_vector_int_size(edges) > 0;
-    igraph_integer_t max;
+    igraph_int_t max;
 
     if (igraph_vector_int_size(edges) % 2 != 0) {
-        IGRAPH_ERROR("Invalid (odd) edges vector.", IGRAPH_EINVEVECTOR);
+        IGRAPH_ERROR("Invalid (odd) edges vector.", IGRAPH_EINVAL);
     }
-    if (has_edges && !igraph_vector_int_isininterval(edges, 0, IGRAPH_VCOUNT_MAX-1)) {
+    if (!igraph_vector_int_isininterval(edges, 0, IGRAPH_VCOUNT_MAX-1)) {
         IGRAPH_ERROR("Invalid (negative or too large) vertex ID.", IGRAPH_EINVVID);
     }
 
@@ -107,7 +94,7 @@ igraph_error_t igraph_create(igraph_t *graph, const igraph_vector_int_t *edges,
  * literal integers. If you use a variable instead of a literal, make sure
  * that it is of type <type>int</type>, as this is the type that this function
  * assumes for all variadic arguments. Using a different integer type is
- * undefined behaviour and likely to cause platform-specific issues.
+ * undefined behavior and likely to cause platform-specific issues.
  *
  * \param graph Pointer to an uninitialized graph object. The result
  *        will be stored here.
@@ -133,7 +120,7 @@ igraph_error_t igraph_create(igraph_t *graph, const igraph_vector_int_t *edges,
  * \example examples/simple/igraph_small.c
  */
 
-igraph_error_t igraph_small(igraph_t *graph, igraph_integer_t n, igraph_bool_t directed,
+igraph_error_t igraph_small(igraph_t *graph, igraph_int_t n, igraph_bool_t directed,
                             int first, ...) {
     igraph_vector_int_t edges;
     va_list ap;
@@ -143,7 +130,13 @@ igraph_error_t igraph_small(igraph_t *graph, igraph_integer_t n, igraph_bool_t d
     va_start(ap, first);
     int num = first;
     while (num != -1) {
-        igraph_vector_int_push_back(&edges, num);
+        igraph_error_t err;
+
+        err = igraph_vector_int_push_back(&edges, num);
+        if (err != IGRAPH_SUCCESS) {
+            va_end(ap);
+            IGRAPH_ERROR("", err);
+        }
         num = va_arg(ap, int);
     }
     va_end(ap);

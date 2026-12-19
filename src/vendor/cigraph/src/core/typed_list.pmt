@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2022  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -65,6 +64,8 @@
     * _item_ in the vector */
     #if defined(BASE_GRAPH)
         #define ITEM_FUNCTION(f) CONCAT2x(igraph,f)
+    #elif defined(BASE_ATTRIBUTE_RECORD)
+        #define ITEM_FUNCTION(f) CONCAT2x(igraph_attribute_record,f)
     #endif
     #if defined(BASE_BITSET)
         #define ITEM_FUNCTION(f) CONCAT2x(igraph_bitset,f)
@@ -105,8 +106,8 @@ static int INTERNAL_FUNCTION(sort_ind_cmp)(void *thunk, const void *p1, const vo
  * n is the number of elements.
  */
 
-igraph_error_t FUNCTION(init)(TYPE *v, igraph_integer_t size) {
-    igraph_integer_t alloc_size = size > 0 ? size : 1;
+igraph_error_t FUNCTION(init)(TYPE *v, igraph_int_t size) {
+    igraph_int_t alloc_size = size > 0 ? size : 1;
     IGRAPH_ASSERT(size >= 0);
     v->stor_begin = IGRAPH_CALLOC(alloc_size, ITEM_TYPE);
     if (v->stor_begin == 0) {
@@ -122,8 +123,40 @@ igraph_error_t FUNCTION(init)(TYPE *v, igraph_integer_t size) {
 
 /**
  * \ingroup vector_list
+ * \function igraph_vector_list_init_copy
+ * \brief Initializes a list of vectors from another list of vectors (constructor).
+ *
+ * </para><para>
+ * The contents of the existing list will be copied to the new one.
+ * \param to Pointer to a not yet initialized list of vectors.
+ * \param from The original list of vectors to copy.
+ * \return Error code:
+ *         \c IGRAPH_ENOMEM if there is not enough memory.
+ *
+ * Time complexity: operating system dependent, usually O(nm), n is the size of
+ * the list, m is the size of each element in the list, assuming that copying a
+ * single item takes O(m) time.
+ */
+
+igraph_error_t FUNCTION(init_copy)(TYPE* to, const TYPE* from) {
+    igraph_int_t i, size = FUNCTION(size)(from);
+
+    IGRAPH_CHECK(FUNCTION(init)(to, 0));
+    IGRAPH_FINALLY(FUNCTION(destroy), to);
+
+    for (i = 0; i < size; i++) {
+        IGRAPH_CHECK(FUNCTION(push_back_copy)(to, FUNCTION(get_ptr)(from, i)));
+    }
+
+    IGRAPH_FINALLY_CLEAN(1);
+
+    return IGRAPH_SUCCESS;
+}
+
+/**
+ * \ingroup vector_list
  * \function igraph_vector_list_destroy
- * \brief Destroys a list of vectors object.
+ * \brief Destroys a list of vectors.
  *
  * </para><para>
  * All lists initialized by \ref igraph_vector_list_init() should be properly
@@ -167,7 +200,7 @@ void FUNCTION(destroy)(TYPE *v) {
  * Time complexity: O(1).
  */
 
-igraph_integer_t FUNCTION(capacity)(const TYPE *v) {
+igraph_int_t FUNCTION(capacity)(const TYPE *v) {
     return v->stor_end - v->stor_begin;
 }
 
@@ -186,7 +219,7 @@ igraph_integer_t FUNCTION(capacity)(const TYPE *v) {
  * Note that this function does \em not change the size of the list, neither
  * does it initialize any new vectors. Let us see a small example to clarify
  * things: if you reserve space for 100 elements and the size of your
- * list was (and still is) 60, then you can surely add additional 40
+ * list was (and still is) 60, then you can surely add an additional 40
  * new vectors to your list before it will be copied.
  * \param v The list object.
  * \param capacity The new \em allocated size of the list.
@@ -197,8 +230,8 @@ igraph_integer_t FUNCTION(capacity)(const TYPE *v) {
  * O(n), n is the new allocated size of the list.
  */
 
-igraph_error_t FUNCTION(reserve)(TYPE *v, igraph_integer_t capacity) {
-    igraph_integer_t current_capacity;
+igraph_error_t FUNCTION(reserve)(TYPE *v, igraph_int_t capacity) {
+    igraph_int_t current_capacity;
     ITEM_TYPE *tmp;
 
     IGRAPH_ASSERT(v != NULL);
@@ -245,13 +278,13 @@ igraph_bool_t FUNCTION(empty)(const TYPE *v) {
  *
  * Returns the number of vectors stored in the list.
  *
- * \param v The list object
+ * \param v The list object.
  * \return The size of the list.
  *
  * Time complexity: O(1).
  */
 
-igraph_integer_t FUNCTION(size)(const TYPE *v) {
+igraph_int_t FUNCTION(size)(const TYPE *v) {
     IGRAPH_ASSERT(v != NULL);
     IGRAPH_ASSERT(v->stor_begin != NULL);
     return v->end - v->stor_begin;
@@ -274,7 +307,7 @@ igraph_integer_t FUNCTION(size)(const TYPE *v) {
  * size is smaller than the current size, the vectors that were removed
  * from the end of the list are destroyed automatically.
  *
- * \param v The list object
+ * \param v The list object.
  * \param new_size The new size of the list.
  * \return Error code,
  *         \c IGRAPH_ENOMEM if there is not enough
@@ -288,8 +321,8 @@ igraph_integer_t FUNCTION(size)(const TYPE *v) {
  * size is larger. In the latter case it is usually around O(n), where n is the
  * new size of the vector.
  */
-igraph_error_t FUNCTION(resize)(TYPE *v, igraph_integer_t new_size) {
-    igraph_integer_t old_size;
+igraph_error_t FUNCTION(resize)(TYPE *v, igraph_int_t new_size) {
+    igraph_int_t old_size;
 
     IGRAPH_ASSERT(v != NULL);
     IGRAPH_ASSERT(v->stor_begin != NULL);
@@ -341,7 +374,7 @@ void FUNCTION(clear)(TYPE *v) {
  *
  * Time complexity: O(1).
  */
-ITEM_TYPE *FUNCTION(get_ptr)(const TYPE *v, igraph_integer_t pos) {
+ITEM_TYPE *FUNCTION(get_ptr)(const TYPE *v, igraph_int_t pos) {
     IGRAPH_ASSERT(v != NULL);
     IGRAPH_ASSERT(v->stor_begin != NULL);
     return v->stor_begin + pos;
@@ -366,7 +399,7 @@ ITEM_TYPE *FUNCTION(get_ptr)(const TYPE *v, igraph_integer_t pos) {
  *
  * Time complexity: O(1).
  */
-void FUNCTION(set)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
+void FUNCTION(set)(TYPE *v, igraph_int_t pos, ITEM_TYPE *e) {
     INTERNAL_FUNCTION(destroy_item)(v->stor_begin + pos);
     v->stor_begin[pos] = *e;
 }
@@ -391,7 +424,7 @@ void FUNCTION(set)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
  *
  * Time complexity: O(1).
  */
-void FUNCTION(replace)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
+void FUNCTION(replace)(TYPE *v, igraph_int_t pos, ITEM_TYPE *e) {
     ITEM_TYPE old_value = *(FUNCTION(get_ptr)(v, pos));
     v->stor_begin[pos] = *e;
     *e = old_value;
@@ -403,41 +436,36 @@ void FUNCTION(replace)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
  *
  * \param v1 The first list.
  * \param v2 The second list.
- * \return Error code.
  *
  * Time complexity: O(1).
  */
 
-igraph_error_t FUNCTION(swap)(TYPE *v1, TYPE *v2) {
+void FUNCTION(swap)(TYPE *v1, TYPE *v2) {
     TYPE tmp;
 
     tmp = *v1;
     *v1 = *v2;
     *v2 = tmp;
-
-    return IGRAPH_SUCCESS;
 }
 
 /**
  * \function igraph_vector_list_swap_elements
- * \brief Swap two elements in a vector list.
+ * \brief Swaps two elements in a vector list.
  *
  * Note that currently no range checking is performed.
  *
- * \param v The input list.
+ * \param v1 The input list.
  * \param i Index of the first element.
  * \param j Index of the second element (may be the same as the
  * first one).
- * \return Error code, currently always \c IGRAPH_SUCCESS.
  *
  * Time complexity: O(1).
  */
 
-igraph_error_t FUNCTION(swap_elements)(TYPE *v1, igraph_integer_t i, igraph_integer_t j) {
+void FUNCTION(swap_elements)(TYPE *v1, igraph_int_t i, igraph_int_t j) {
     ITEM_TYPE tmp = v1->stor_begin[i];
     v1->stor_begin[i] = v1->stor_begin[j];
     v1->stor_begin[j] = tmp;
-    return IGRAPH_SUCCESS;
 }
 
 /**
@@ -452,7 +480,7 @@ igraph_error_t FUNCTION(swap_elements)(TYPE *v1, igraph_integer_t i, igraph_inte
  * Time complexity: O(1).
  */
 ITEM_TYPE *FUNCTION(tail_ptr)(const TYPE *v) {
-    igraph_integer_t size = FUNCTION(size)(v);
+    igraph_int_t size = FUNCTION(size)(v);
     return size > 0 ? FUNCTION(get_ptr)(v, size - 1) : 0;
 }
 
@@ -473,8 +501,8 @@ ITEM_TYPE *FUNCTION(tail_ptr)(const TYPE *v) {
  *
  * Time complexity: O(n), where n is the number of items in the list.
  */
-void FUNCTION(discard)(TYPE *v, igraph_integer_t index) {
-    igraph_integer_t size = FUNCTION(size)(v);
+void FUNCTION(discard)(TYPE *v, igraph_int_t index) {
+    igraph_int_t size = FUNCTION(size)(v);
 
     if (size > 0) {
         INTERNAL_FUNCTION(destroy_item)(v->stor_begin + index);
@@ -495,7 +523,7 @@ void FUNCTION(discard)(TYPE *v, igraph_integer_t index) {
  * Time complexity: O(1).
  */
 void FUNCTION(discard_back)(TYPE *v) {
-    igraph_integer_t size = FUNCTION(size)(v);
+    igraph_int_t size = FUNCTION(size)(v);
     if (size > 0) {
         INTERNAL_FUNCTION(destroy_item)(v->end - 1);
         v->end -= 1;
@@ -519,8 +547,8 @@ void FUNCTION(discard_back)(TYPE *v) {
  *
  * Time complexity: O(1).
  */
-void FUNCTION(discard_fast)(TYPE *v, igraph_integer_t index) {
-    igraph_integer_t size = FUNCTION(size)(v);
+void FUNCTION(discard_fast)(TYPE *v, igraph_int_t index) {
+    igraph_int_t size = FUNCTION(size)(v);
 
     if (size > 0) {
         INTERNAL_FUNCTION(destroy_item)(v->stor_begin + index);
@@ -569,7 +597,7 @@ igraph_error_t FUNCTION(push_back)(TYPE *v, ITEM_TYPE *e) {
  * This function resizes the list to be one element longer, and copies the
  * specified vector given as an argument to the last element. The newly added
  * element is owned by the list, but the ownership of the original vector is
- * retained at the caller.
+ * retained by the caller.
  *
  * \param v The list object.
  * \param e Pointer to the vector to copy to the end of the list.
@@ -599,7 +627,7 @@ igraph_error_t FUNCTION(push_back_copy)(TYPE *v, const ITEM_TYPE *e) {
  * \c NULL .
  *
  * \param v The list object.
- * \param result Pointer to a vector pointer; this will be updated to point to
+ * \param e Pointer to a vector pointer; this will be updated to point to
  *        the newly added vector. May be \c NULL if you do not need a pointer
  *        to the newly added vector.
  * \return Error code:
@@ -636,8 +664,8 @@ igraph_error_t FUNCTION(push_back_new)(TYPE *v, ITEM_TYPE** e) {
  *
  * Time complexity: O(n).
  */
-igraph_error_t FUNCTION(insert)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
-    igraph_integer_t size = FUNCTION(size)(v);
+igraph_error_t FUNCTION(insert)(TYPE *v, igraph_int_t pos, ITEM_TYPE *e) {
+    igraph_int_t size = FUNCTION(size)(v);
     IGRAPH_ASSERT(0 <= pos && pos <= size);
     IGRAPH_CHECK(INTERNAL_FUNCTION(expand_if_full)(v));
     if (pos < size) {
@@ -651,12 +679,12 @@ igraph_error_t FUNCTION(insert)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
 /**
  * \ingroup vector_list
  * \function igraph_vector_list_insert_copy
- * \brief Inserts the copy of a vector to the list.
+ * \brief Inserts a copy of a vector into the list.
  *
  * This function inserts a copy of \p e into the list at the given index, moving
  * other items towards the end of the list as needed. The newly added
  * element is owned by the list, but the ownership of the original vector is
- * retained at the caller.
+ * retained by the caller.
  *
  * \param v The list object.
  * \param pos The position where the new element is to be inserted.
@@ -667,7 +695,7 @@ igraph_error_t FUNCTION(insert)(TYPE *v, igraph_integer_t pos, ITEM_TYPE *e) {
  * Time complexity: same as \ref igraph_vector_list_insert() plus the time
  * needed to copy the vector (which is O(n) for n elements in the vector).
  */
-igraph_error_t FUNCTION(insert_copy)(TYPE *v, igraph_integer_t pos, const ITEM_TYPE *e) {
+igraph_error_t FUNCTION(insert_copy)(TYPE *v, igraph_int_t pos, const ITEM_TYPE *e) {
     ITEM_TYPE copy;
     IGRAPH_CHECK(INTERNAL_FUNCTION(copy_item)(&copy, e));
     IGRAPH_FINALLY(INTERNAL_FUNCTION(destroy_item), &copy);
@@ -688,7 +716,7 @@ igraph_error_t FUNCTION(insert_copy)(TYPE *v, igraph_integer_t pos, const ITEM_T
  *
  * \param v The list object.
  * \param pos The position where the new element is to be inserted.
- * \param result Pointer to a vector pointer; this will be updated to point to
+ * \param e Pointer to a vector pointer; this will be updated to point to
  *        the newly added vector. May be \c NULL if you do not need a pointer
  *        to the newly added vector.
  * \return Error code:
@@ -696,7 +724,7 @@ igraph_error_t FUNCTION(insert_copy)(TYPE *v, igraph_integer_t pos, const ITEM_T
  *
  * Time complexity: same as \ref igraph_vector_list_push_back().
  */
-igraph_error_t FUNCTION(insert_new)(TYPE *v, igraph_integer_t pos, ITEM_TYPE** e) {
+igraph_error_t FUNCTION(insert_new)(TYPE *v, igraph_int_t pos, ITEM_TYPE** e) {
     ITEM_TYPE copy;
     IGRAPH_CHECK(INTERNAL_FUNCTION(init_item)(v, &copy));
     IGRAPH_FINALLY(INTERNAL_FUNCTION(destroy_item), &copy);
@@ -711,13 +739,14 @@ igraph_error_t FUNCTION(insert_new)(TYPE *v, igraph_integer_t pos, ITEM_TYPE** e
 /**
  * \ingroup vector_list
  * \function igraph_vector_list_remove
- * \brief Removes the item at the given index from the vector list and transfer ownership to the caller.
+ * \brief Removes the item at the given index from the vector list and transfers ownership to the caller.
  *
  * This function removes the vector at the given index from the list, and
  * moves all subsequent items in the list by one slot to the left to fill
- * the gap. The vector that was removed from the list is returned in \p e
- * and its ownership is passed back to the caller; in other words, the caller
- * becomes responsible for destroying the vector when it is not needed any more.
+ * the gap. The vector that was removed from the list is returned in
+ * \p result and its ownership is passed back to the caller; in other
+ * words, the caller becomes responsible for destroying the vector when it
+ * is not needed any more.
  *
  * \param v The list object.
  * \param index Index of the item to be removed.
@@ -730,13 +759,13 @@ igraph_error_t FUNCTION(insert_new)(TYPE *v, igraph_integer_t pos, ITEM_TYPE** e
  *
  * Time complexity: O(n), where n is the number of items in the list.
  */
-igraph_error_t FUNCTION(remove)(TYPE *v, igraph_integer_t index, ITEM_TYPE *result) {
-    igraph_integer_t size = FUNCTION(size)(v);
+igraph_error_t FUNCTION(remove)(TYPE *v, igraph_int_t index, ITEM_TYPE *result) {
+    igraph_int_t size = FUNCTION(size)(v);
 
     IGRAPH_ASSERT(result != 0);
 
     if (index < 0 || index >= size) {
-        IGRAPH_ERROR("invalid index when removing item", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid index when removing item.", IGRAPH_EINVAL);
     }
 
     *result = *(FUNCTION(get_ptr)(v, index));
@@ -750,7 +779,7 @@ igraph_error_t FUNCTION(remove)(TYPE *v, igraph_integer_t index, ITEM_TYPE *resu
 /**
  * \ingroup vector_list
  * \function igraph_vector_list_pop_back
- * \brief Removes the last item from the vector list and transfer ownership to the caller.
+ * \brief Removes the last item from the vector list and transfers ownership to the caller.
  *
  * This function removes the last vector from the list. The vector that was
  * removed from the list is returned and its ownership is passed back to the
@@ -758,11 +787,10 @@ igraph_error_t FUNCTION(remove)(TYPE *v, igraph_integer_t index, ITEM_TYPE *resu
  * the vector when it is not needed any more.
  *
  * </para><para>
- * It is an error to call this function with an empty vector.
+ * It is an error to call this function with an empty list.
  *
  * \param v The list object.
- * \param result Pointer to an \ref igraph_vector_t object; it will be updated to the
- *        item that was removed from the list. Ownership of this vector is
+ * \return The item that was removed from the list. Ownership of this vector is
  *        passed on to the caller.
  *
  * Time complexity: O(1).
@@ -776,7 +804,7 @@ ITEM_TYPE FUNCTION(pop_back)(TYPE *v) {
 /**
  * \ingroup vector_list
  * \function igraph_vector_list_remove_fast
- * \brief Removes the item at the given index in the vector list, move the last item to its place and transfer ownership to the caller.
+ * \brief Removes the item at the given index in the vector list, moves the last item to its place and transfers ownership to the caller.
  *
  * This function removes the vector at the given index from the list,
  * moves the last item in the list to \p index to fill the gap, and then
@@ -795,13 +823,13 @@ ITEM_TYPE FUNCTION(pop_back)(TYPE *v) {
  *
  * Time complexity: O(1).
  */
-igraph_error_t FUNCTION(remove_fast)(TYPE *v, igraph_integer_t index, ITEM_TYPE *result) {
-    igraph_integer_t size = FUNCTION(size)(v);
+igraph_error_t FUNCTION(remove_fast)(TYPE *v, igraph_int_t index, ITEM_TYPE *result) {
+    igraph_int_t size = FUNCTION(size)(v);
 
     IGRAPH_ASSERT(result != 0);
 
     if (index < 0 || index >= size) {
-        IGRAPH_ERROR("invalid index when removing item", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid index when removing item.", IGRAPH_EINVAL);
     }
 
     *result = *(FUNCTION(get_ptr)(v, index));
@@ -842,7 +870,7 @@ igraph_error_t FUNCTION(remove_fast)(TYPE *v, igraph_integer_t index, ITEM_TYPE 
  */
 igraph_error_t FUNCTION(permute)(TYPE *v, const igraph_vector_int_t* index) {
     ITEM_TYPE *work;
-    igraph_integer_t i, size;
+    igraph_int_t i, size;
 
     IGRAPH_ASSERT(v != NULL);
     IGRAPH_ASSERT(v->stor_begin != NULL);
@@ -878,7 +906,6 @@ igraph_error_t FUNCTION(permute)(TYPE *v, const igraph_vector_int_t* index) {
  *        returns zero if the two vectors are considered equal, any negative
  *        number if the first vector is smaller and any positive number if the
  *        second vector is smaller.
- * \return Error code.
  *
  * Time complexity: O(n log n) for n elements.
  */
@@ -916,7 +943,7 @@ igraph_error_t FUNCTION(sort_ind)(
     TYPE *v, igraph_vector_int_t *inds,
     int (*cmp)(const ITEM_TYPE*, const ITEM_TYPE*)
 ) {
-    igraph_integer_t i, n = FUNCTION(size)(v);
+    igraph_int_t i, n = FUNCTION(size)(v);
     ITEM_TYPE **vind, *first;
 
     IGRAPH_CHECK(igraph_vector_int_resize(inds, n));
@@ -926,14 +953,14 @@ igraph_error_t FUNCTION(sort_ind)(
 
     vind = IGRAPH_CALLOC(n, ITEM_TYPE*);
     if (vind == 0) {
-        IGRAPH_ERROR("igraph_vector_list_sort_ind failed", IGRAPH_ENOMEM); /* LCOV_EXCL_LINE */
+        IGRAPH_ERROR("Insufficient memory for igraph_vector_list_sort_ind.", IGRAPH_ENOMEM); /* LCOV_EXCL_LINE */
     }
     for (i = 0; i < n; i++) {
         vind[i] = v->stor_begin + i;
     }
     first = vind[0];
     igraph_qsort_r(
-        vind, n, sizeof(ITEM_TYPE*), (void*) cmp,
+        vind, n, sizeof(ITEM_TYPE*), (void*) &cmp,
         (int(*)(void*, const void*, const void*)) INTERNAL_FUNCTION(sort_ind_cmp)
     );
     for (i = 0; i < n; i++) {
@@ -962,17 +989,17 @@ igraph_error_t FUNCTION(sort_ind)(
  * \param eq A comparison function that takes pointers to two vectors and
  *    returns true if they are equivalent. It is assumed that it implements
  *    a transitive, but not necessarily symmetric relation.
- *    Use \ref igraph_vector_all_e() to consider vector equivalent only
+ *    Use \ref igraph_vector_all_e() to consider vectors equivalent only
  *    when their contents are identical.
  *
- * \sa \ref igraph_vector_list_sort()
+ * \sa \ref igraph_vector_list_sort().
  *
  * Time complexity: O(n), the number of items in the list.
  */
 void FUNCTION(remove_consecutive_duplicates)(
         TYPE *v, igraph_bool_t (*eq)(const ITEM_TYPE*, const ITEM_TYPE*)
 ) {
-    igraph_integer_t i, j, n = FUNCTION(size)(v);
+    igraph_int_t i, j, n = FUNCTION(size)(v);
     ITEM_TYPE *p = v->stor_begin;
 
     if (n < 2) {
@@ -1003,8 +1030,8 @@ void FUNCTION(remove_consecutive_duplicates)(
  * Time complexity: O(n), the number of elements.
  */
 igraph_error_t FUNCTION(reverse)(TYPE *v) {
-    igraph_integer_t n = FUNCTION(size)(v), n2 = n / 2;
-    igraph_integer_t i, j;
+    igraph_int_t n = FUNCTION(size)(v), n2 = n / 2;
+    igraph_int_t i, j;
     for (i = 0, j = n - 1; i < n2; i++, j--) {
         ITEM_TYPE tmp;
         tmp = VECTOR(*v)[i];
@@ -1066,8 +1093,8 @@ static igraph_error_t INTERNAL_FUNCTION(expand_if_full)(TYPE *v) {
     IGRAPH_ASSERT(v->stor_begin != NULL);
 
     if (v->stor_end == v->end) {
-        igraph_integer_t old_size = FUNCTION(size)(v);
-        igraph_integer_t new_size = old_size < IGRAPH_INTEGER_MAX/2 ? old_size * 2 : IGRAPH_INTEGER_MAX;
+        igraph_int_t old_size = FUNCTION(size)(v);
+        igraph_int_t new_size = old_size < IGRAPH_INTEGER_MAX/2 ? old_size * 2 : IGRAPH_INTEGER_MAX;
         if (old_size == IGRAPH_INTEGER_MAX) {
             IGRAPH_ERROR("Cannot add new item to list, already at maximum size.", IGRAPH_EOVERFLOW);
         }
@@ -1084,7 +1111,9 @@ static igraph_error_t INTERNAL_FUNCTION(expand_if_full)(TYPE *v) {
  * Helper function passed to qsort from  igraph_vector_list_sort_ind
  */
 static int INTERNAL_FUNCTION(sort_ind_cmp)(void *thunk, const void *p1, const void *p2) {
-    int (*cmp)(const ITEM_TYPE*, const ITEM_TYPE*) = (int (*)(const ITEM_TYPE*, const ITEM_TYPE*)) thunk;
+    /* thunk points to the function pointer because ISO C does not allow converting
+     * a function pointer to void*. */
+    int (*cmp)(const ITEM_TYPE*, const ITEM_TYPE*) = *(int (**)(const ITEM_TYPE*, const ITEM_TYPE*)) thunk;
     ITEM_TYPE **pa = (ITEM_TYPE **) p1;
     ITEM_TYPE **pb = (ITEM_TYPE **) p2;
     return cmp(*pa, *pb);

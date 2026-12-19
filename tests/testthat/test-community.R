@@ -287,6 +287,19 @@ test_that("cluster_leading_eigen works", {
   cluster_leading_eigen(karate, callback = mod_mat_caller)
 })
 
+test_that("cluster_leading_eigen() callbacks continue the random stream", {
+  igraph_local_seed(3)
+  draws <- NULL
+  cluster_leading_eigen(make_graph("Zachary"), callback = function(...) {
+    draws <<- c(draws, runif(1))
+    FALSE
+  })
+  # The engine draws ARPACK's start vector before the first callback, so the
+  # callback continues past those draws, as in igraph 2.3.4, instead of
+  # repeating them.
+  expect_equal(draws[[1]], 0.766, tolerance = 1e-3)
+})
+
 test_that("cluster_leading_eigen is deterministic", {
   ## Stress-test. We skip this on R 3.4 and 3.5 because it seems like
   ## the results are not entirely deterministic there.
@@ -530,6 +543,25 @@ test_that("cluster_leiden() resolution controls the number of communities", {
   igraph_local_seed(42)
   high <- cluster_leiden(triangles, "modularity", resolution = 50)
   expect_length(high, vcount(triangles))
+})
+
+test_that("community_leiden_simple_impl() takes the objective by name", {
+  igraph_local_seed(42)
+
+  karate <- make_graph("Zachary")
+  for (objective in c("modularity", "cpm", "er")) {
+    res <- community_leiden_simple_impl(
+      karate,
+      objective = objective,
+      resolution = 0.06
+    )
+    expect_length(res$membership, vcount(karate))
+  }
+  expect_error(community_leiden_simple_impl(
+    karate,
+    objective = "unknown",
+    resolution = 0.06
+  ))
 })
 
 test_that("modularity_matrix works", {
@@ -1140,9 +1172,10 @@ test_that("cluster_spinglass(implementation = ) and compare(method = ) are renam
 })
 
 test_that("cluster_infomap() code length on the karate graph", {
-  # Pins the vendored Infomap implementation.
+  # Pins the vendored Infomap implementation: Infomap 2.8.0 since
+  # upstream igraph@d28b4d39f, which gives a shorter code length.
   igraph_local_seed(42)
   karate <- make_graph("Zachary")
   res <- cluster_infomap(karate, n_trials = 1)
-  expect_equal(code_len(res), 4.606059, tolerance = 1e-6)
+  expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
 })
