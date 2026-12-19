@@ -522,17 +522,22 @@ from_adjacency <- function(
   )
 }
 
+# The loop mode of the C constructors for the `diag` argument
+adjacency_diag_to_loops <- function(diag = c("once", "twice", "ignore")) {
+  if (is.logical(diag)) {
+    diag <- ifelse(diag, "once", "ignore")
+  }
+  diag <- igraph_match_arg(diag)
+  switch(diag, "ignore" = "none", "twice" = "twice", "once" = "once")
+}
+
 graph.adjacency.dense <- function(
   adjmatrix,
   mode,
   weighted = NULL,
   diag = c("once", "twice", "ignore")
 ) {
-  if (is.logical(diag)) {
-    diag <- ifelse(diag, "once", "ignore")
-  }
-  diag <- igraph_match_arg(diag)
-  loops <- switch(diag, "ignore" = "none", "twice" = "twice", "once" = "once")
+  loops <- adjacency_diag_to_loops(diag)
 
   if (nrow(adjmatrix) != ncol(adjmatrix)) {
     cli::cli_abort("Adjacency matrices must be square.")
@@ -571,18 +576,6 @@ mysummary <- function(x) {
   result
 }
 
-pmax_AB <- function(A, B) {
-  change <- A < B
-  A[change] <- B[change]
-  A
-}
-
-pmin_AB <- function(A, B) {
-  change <- A > B
-  A[change] <- B[change]
-  A
-}
-
 graph.adjacency.sparse <- function(
   adjmatrix,
   mode,
@@ -606,68 +599,16 @@ graph.adjacency.sparse <- function(
     cli::cli_abort("Not a square matrix", call = call)
   }
 
-  vc <- nrow(adjmatrix)
-  # Exit early for empty graphs. Use na.counted = TRUE so that NA entries
-  # (which are stored explicitly) do not cause nnzero() to return NA.
-  if (vc == 1 || Matrix::nnzero(adjmatrix, na.counted = TRUE) == 0) {
-    return(make_empty_graph(n = vc, directed = (mode == "directed")))
-  }
+  loops <- adjacency_diag_to_loops(diag)
 
-  if (inherits(adjmatrix, "dgTMatrix")) {
-    adjmatrix <- as(adjmatrix, "CsparseMatrix")
-  } else if (inherits(adjmatrix, "ddiMatrix")) {
-    adjmatrix <- as(adjmatrix, "CsparseMatrix")
-  }
-
-  if (mode == "undirected") {
-    if (!is.null(weighted) && !Matrix::isSymmetric(adjmatrix)) {
-      cli::cli_abort(
-        "Please supply a symmetric matrix if you want to create a weighted graph with mode=UNDIRECTED.",
-        call = call
-      )
-    }
-    adjmatrix <- Matrix::tril(adjmatrix)
-  } else if (mode == "lower") {
-    adjmatrix <- Matrix::tril(adjmatrix)
-  } else if (mode == "upper") {
-    adjmatrix <- Matrix::triu(adjmatrix)
-  } else if (mode == "plus") {
-    adjmatrix <- adjmatrix + Matrix::t(adjmatrix)
-    adjmatrix <- Matrix::tril(adjmatrix)
-  } else if (mode == "max") {
-    adjmatrix <- pmax_AB(
-      Matrix::tril(adjmatrix),
-      Matrix::t(Matrix::triu(adjmatrix))
-    )
-  } else if (mode == "min") {
-    adjmatrix <- pmin_AB(
-      Matrix::tril(adjmatrix),
-      Matrix::t(Matrix::triu(adjmatrix))
-    )
-    adjmatrix <- Matrix::drop0(adjmatrix)
-  }
-  el <- mysummary(adjmatrix)
-  if (!diag) {
-    el <- el[el[, 1] != el[, 2], ]
-  }
-
-  if (!is.null(weighted)) {
-    res <- make_empty_graph(n = vc, directed = (mode == "directed"))
-    weight <- list(el[, 3])
-    names(weight) <- weighted
-    res <- add_edges(
-      res,
-      edges = edgelist_to_vertex_pairs(as.matrix(el[, 1:2])),
-      attr = weight
-    )
+  if (is.null(weighted)) {
+    sparse_adjacency_impl(adjmatrix = adjmatrix, mode = mode, loops = loops)
   } else {
-    if (all(el[, 3] == 1)) {
-      edges <- as.vector(t(el[, 1:2]))
-    } else {
-      row_repeats <- rep(seq_len(nrow(el)), times = el[, 3])
-      edges <- as.vector(t(el[row_repeats, 1:2]))
-    }
-    res <- make_graph(n = vc, edges, directed = (mode == "directed"))
+    res <- sparse_weighted_adjacency_impl(
+      adjmatrix = adjmatrix,
+      mode = mode,
+      loops = loops
+    )
+    set_edge_attr(res$graph, weighted, value = res$weights)
   }
-  res
 }
