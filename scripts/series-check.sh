@@ -493,17 +493,26 @@ for S in "${series[@]}"; do
         echo "$S: green is an ancestor of $base's — cutover litter, ignoring"; continue
       fi
       # Ready to cut over once the forward green vendors the upstream commit the
-      # base green vendors: coverage may never regress. Tested by subject, like
-      # every other equivalence here, and bounded by the mainline the forward
-      # seed was built on — `main`'s own vendor commits sit below that seed and
-      # must not answer for the forward chain. A base green that vendors nothing
-      # asks for no coverage, exactly as in series-cutover.sh.
+      # base green vendors, or a later one: coverage may never regress. With an
+      # upstream clone this is the ancestry test series-cutover.sh gates on.
+      # Without one it is tested by subject, like every other equivalence here,
+      # over the forward green's whole history: after a landing, `main` itself
+      # vendors what the base green vendors, below the forward's seed, and that
+      # counts as covered. A base green that vendors nothing asks for no
+      # coverage, exactly as in series-cutover.sh.
       base_up=$(series_vendored_sha "$remote/$base-green")
-      # Collected, not piped into grep: `grep -q` leaves early, and under
-      # `pipefail` the SIGPIPE it hands `git log` would read as a failed test.
-      fwd_vendored=$(git log --format=%s "$remote/main..$green" -- "$series_scan_dir" || true)
-      if [ -z "$base_up" ] || grep -qF "@$base_up" <<<"$fwd_vendored"; then
+      fwd_up=$(series_vendored_sha "$green")
+      if [ -z "$base_up" ] || [ "$fwd_up" = "$base_up" ]; then
         cutover=$base
+      elif [ -n "$fwd_up" ] && [ -n "$upstream" ] &&
+        git -C "$upstream" cat-file -e "$base_up^{commit}" 2>/dev/null &&
+        git -C "$upstream" cat-file -e "$fwd_up^{commit}" 2>/dev/null; then
+        if git -C "$upstream" merge-base --is-ancestor "$base_up" "$fwd_up"; then cutover=$base; fi
+      else
+        # Collected, not piped into grep: `grep -q` leaves early, and under
+        # `pipefail` the SIGPIPE it hands `git log` would read as a failed test.
+        fwd_vendored=$(git log --format=%s "$green" -- "$series_scan_dir" || true)
+        if grep -qF "@$base_up" <<<"$fwd_vendored"; then cutover=$base; fi
       fi
     fi ;;
   esac
