@@ -36,6 +36,10 @@ graph_from_lcf(shifts, ..., n = NULL, repeats = 1L)
 
 A graph object.
 
+## Related documentation in the C library
+
+[`lcf()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_lcf)
+
 ## See also
 
 [`make_graph()`](https://r.igraph.org/reference/make_graph.md) can
