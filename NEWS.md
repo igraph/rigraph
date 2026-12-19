@@ -1,5 +1,18 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9056
+
+## Bug fixes
+
+### series
+
+- Unflavor what the flavor reached after the seed, and land with the series' current version prefix (#3080).
+
+## Chore
+
+- Make David Schoch the maintainer (#3076).
+
+
 # igraph 2.99.99.9055
 
 ## Bug fixes
