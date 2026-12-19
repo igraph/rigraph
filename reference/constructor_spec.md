@@ -65,7 +65,7 @@ constructor specification.
 # Pass a constructor specification to make_() or sample_()
 el <- cbind(1:5, c(2:5, 1))
 make_(el, from_edgelist(directed = FALSE))
-#> ── <igraph> ───────────────────────────────────────────────────────── 771e4b6 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 4c826ef ──
 #> ℹ undirected
 #> ℹ 5 vertices · 5 edges
 #> 
@@ -73,7 +73,7 @@ make_(el, from_edgelist(directed = FALSE))
 #> [1] 1 ─ 2  2 ─ 3  3 ─ 4  4 ─ 5  1 ─ 5 
 
 make_(tree(7))
-#> ── <igraph> Tree ──────────────────────────────────────────────────── eb2b2e1 ──
+#> ── <igraph> Tree ──────────────────────────────────────────────────── 43547d6 ──
 #> ℹ directed
 #> ℹ 7 vertices · 6 edges
 #> 
@@ -85,7 +85,7 @@ make_(tree(7))
 
 # Specifications can be combined with constructor modifiers
 make_(tree(7), with_vertex_(color = "red"))
-#> ── <igraph> Tree ──────────────────────────────────────────────────── 0a3874b ──
+#> ── <igraph> Tree ──────────────────────────────────────────────────── 2b0850c ──
 #> ℹ directed
 #> ℹ 7 vertices · 6 edges
 #> 
