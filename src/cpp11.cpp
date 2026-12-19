@@ -521,7 +521,7 @@ extern SEXP Rx_igraph_arpack(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_arpack_unpack_complex(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_bfs(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_bipartite_projection(SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_community_edge_betweenness(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP Rx_igraph_community_edge_betweenness(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_community_fastgreedy(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_community_to_membership2(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_compose(SEXP, SEXP, SEXP);
@@ -1100,7 +1100,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_arpack_unpack_complex",                         (DL_FUNC) &Rx_igraph_arpack_unpack_complex,                          3},
     {"Rx_igraph_bfs",                                           (DL_FUNC) &Rx_igraph_bfs,                                           15},
     {"Rx_igraph_bipartite_projection",                          (DL_FUNC) &Rx_igraph_bipartite_projection,                           4},
-    {"Rx_igraph_community_edge_betweenness",                    (DL_FUNC) &Rx_igraph_community_edge_betweenness,                     8},
+    {"Rx_igraph_community_edge_betweenness",                    (DL_FUNC) &Rx_igraph_community_edge_betweenness,                     9},
     {"Rx_igraph_community_fastgreedy",                          (DL_FUNC) &Rx_igraph_community_fastgreedy,                           5},
     {"Rx_igraph_community_to_membership2",                      (DL_FUNC) &Rx_igraph_community_to_membership2,                       3},
     {"Rx_igraph_compose",                                       (DL_FUNC) &Rx_igraph_compose,                                        3},
