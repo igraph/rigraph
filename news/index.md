@@ -1,5 +1,60 @@
 # Changelog
 
+## igraph 2.99.99.9056
+
+### Breaking changes
+
+- The bundled C library is now igraph 1.0 (1.0.1-396-gd97545e77),
+  replacing igraph 0.10. Exported functions keep their arguments and,
+  apart from the changes below, their results:
+
+  - Some randomized functions, such as
+    [`sample_islands()`](https://r.igraph.org/reference/sample_islands.md),
+    [`layout_with_gem()`](https://r.igraph.org/reference/layout_with_gem.md)
+    and
+    [`layout_with_dh()`](https://r.igraph.org/reference/layout_with_dh.md),
+    give different results than with igraph 0.10, even with the same
+    seed.
+
+  - [`graph_from_adjacency_matrix()`](https://r.igraph.org/reference/graph_from_adjacency_matrix.md)
+    and
+    [`graph_from_biadjacency_matrix()`](https://r.igraph.org/reference/graph_from_biadjacency_matrix.md)
+    create the edges of a dense matrix column by column instead of row
+    by row.
+
+  - [`cluster_infomap()`](https://r.igraph.org/reference/cluster_infomap.md)
+    uses the Infomap 2.8 implementation and can return different
+    partitions and code lengths.
+
+  - [`eigen_centrality()`](https://r.igraph.org/reference/eigen_centrality.md),
+    [`centr_eigen()`](https://r.igraph.org/reference/centr_eigen.md),
+    [`hits_scores()`](https://r.igraph.org/reference/hits_scores.md),
+    [`hub_score()`](https://r.igraph.org/reference/hub_score.md) and
+    [`authority_score()`](https://r.igraph.org/reference/hub_score.md)
+    warn when the scores are not meaningful: for graphs without edges or
+    with all-zero weights, for graphs that are not (strongly) connected,
+    and for undirected graphs passed to
+    [`hits_scores()`](https://r.igraph.org/reference/hits_scores.md).
+
+  - [`hits_scores()`](https://r.igraph.org/reference/hits_scores.md) on
+    a graph without edges returns an eigenvalue of 0 instead of `NaN`;
+    the scores remain 1.
+
+### Lifecycle
+
+- `hits_scores(normalized = FALSE)` is superseded: the C core always
+  scales the largest score to one, and the unit-length scaling is now
+  done in R, with unchanged results.
+
+### Chore
+
+- Make David Schoch the maintainer
+  ([\#3076](https://github.com/igraph/rigraph/issues/3076)).
+
+- Unflavor what the flavor reached after the seed, and land with the
+  series’ current version prefix
+  ([\#3080](https://github.com/igraph/rigraph/issues/3080)).
+
 ## igraph 2.99.99.9055
 
 ### Bug fixes

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9055.488</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9056</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,30 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9056" id="igraph-299999056">igraph 2.99.99.9056<a class="anchor" aria-label="anchor" href="#igraph-299999056"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-2-99-99-9056">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-2-99-99-9056"></a></h3>
+<ul><li>
+<p>The bundled C library is now igraph 1.0 (1.0.1-396-gd97545e77), replacing igraph 0.10. Exported functions keep their arguments and, apart from the changes below, their results:</p>
+<ul><li><p>Some randomized functions, such as <code><a href="../reference/sample_islands.html">sample_islands()</a></code>, <code><a href="../reference/layout_with_gem.html">layout_with_gem()</a></code> and <code><a href="../reference/layout_with_dh.html">layout_with_dh()</a></code>, give different results than with igraph 0.10, even with the same seed.</p></li>
+<li><p><code><a href="../reference/graph_from_adjacency_matrix.html">graph_from_adjacency_matrix()</a></code> and <code><a href="../reference/graph_from_biadjacency_matrix.html">graph_from_biadjacency_matrix()</a></code> create the edges of a dense matrix column by column instead of row by row.</p></li>
+<li><p><code><a href="../reference/cluster_infomap.html">cluster_infomap()</a></code> uses the Infomap 2.8 implementation and can return different partitions and code lengths.</p></li>
+<li><p><code><a href="../reference/eigen_centrality.html">eigen_centrality()</a></code>, <code><a href="../reference/centr_eigen.html">centr_eigen()</a></code>, <code><a href="../reference/hits_scores.html">hits_scores()</a></code>, <code><a href="../reference/hub_score.html">hub_score()</a></code> and <code><a href="../reference/hub_score.html">authority_score()</a></code> warn when the scores are not meaningful: for graphs without edges or with all-zero weights, for graphs that are not (strongly) connected, and for undirected graphs passed to <code><a href="../reference/hits_scores.html">hits_scores()</a></code>.</p></li>
+<li><p><code><a href="../reference/hits_scores.html">hits_scores()</a></code> on a graph without edges returns an eigenvalue of 0 instead of <code>NaN</code>; the scores remain 1.</p></li>
+</ul></li>
+</ul></div>
+<div class="section level3">
+<h3 id="lifecycle-2-99-99-9056">Lifecycle<a class="anchor" aria-label="anchor" href="#lifecycle-2-99-99-9056"></a></h3>
+<ul><li>
+<code>hits_scores(normalized = FALSE)</code> is superseded: the C core always scales the largest score to one, and the unit-length scaling is now done in R, with unchanged results.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="chore-2-99-99-9056">Chore<a class="anchor" aria-label="anchor" href="#chore-2-99-99-9056"></a></h3>
+<ul><li><p>Make David Schoch the maintainer (<a href="https://github.com/igraph/rigraph/issues/3076" class="external-link">#3076</a>).</p></li>
+<li><p>Unflavor what the flavor reached after the seed, and land with the series’ current version prefix (<a href="https://github.com/igraph/rigraph/issues/3080" class="external-link">#3080</a>).</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9055" id="igraph-299999055">igraph 2.99.99.9055<a class="anchor" aria-label="anchor" href="#igraph-299999055"></a></h2>
 <div class="section level3">
