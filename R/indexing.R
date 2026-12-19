@@ -722,7 +722,7 @@ same_values <- function(a, b) {
   if (is.null(attr)) {
     # The value is the number of edges the cell gets
     count <- as.numeric(value)
-    if (any(set & (is.na(count) | count < 0 | count != round(count)))) {
+    if (any(set & (!is.finite(count) | count < 0 | count != round(count)))) {
       cli::cli_abort(c(
         "{.arg value} must be a number of edges: a whole number, zero or more.",
         i = "To set an edge attribute, give its name in {.arg attr}."

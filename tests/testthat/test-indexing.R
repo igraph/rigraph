@@ -707,6 +707,7 @@ test_that("[ manipulation handles errors properly", {
   expect_snapshot(error = TRUE, {
     g1[1:5, ] <- 1.5
     g1[1, 2] <- -1
+    g1[1, 2] <- Inf
   })
   expect_equal(ecount(g1), 0)
 })

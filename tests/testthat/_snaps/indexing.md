@@ -30,6 +30,12 @@
       Error in `[<-`:
       ! `value` must be a number of edges: a whole number, zero or more.
       i To set an edge attribute, give its name in `attr`.
+    Code
+      g1[1, 2] <- Inf
+    Condition
+      Error in `[<-`:
+      ! `value` must be a number of edges: a whole number, zero or more.
+      i To set an edge attribute, give its name in `attr`.
 
 # [<- refuses to set the attribute of parallel edges
 
