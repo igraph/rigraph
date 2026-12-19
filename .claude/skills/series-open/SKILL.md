@@ -84,8 +84,8 @@ igraph cuts no release branches the package serves.
    tip=$(git rev-parse HEAD)
    base=$(git rev-parse upstream/main)
    git push --atomic origin \
-     "$tip:refs/heads/main-vendor" "$tip:refs/heads/main-build" "$tip:refs/heads/main-build-base" \
-     "$tip:refs/heads/main-dev" "$base:refs/heads/main-green"
+     "${tip}:refs/heads/main-vendor" "${tip}:refs/heads/main-build" "${tip}:refs/heads/main-build-base" \
+     "${tip}:refs/heads/main-dev" "${base}:refs/heads/main-green"
    ```
 
    A series opened before the strand existed has no `main-vendor`;

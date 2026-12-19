@@ -75,6 +75,15 @@ gh api repos/$R/rulesets --jq '.[] | [.id, .name, .enforcement] | @tsv'
 gh api repos/$R/commits/main --jq .sha
 ```
 
+Stop the nightly fledge workflow first.
+While `main` is frozen it cannot push its version bump, so it opens a pull request with auto-merge,
+and that pull request merges the moment the freeze is lifted for the landing's push, ahead of it.
+It stays off until the version bump in step 7 is tagged.
+
+```sh
+gh workflow disable fledge.yaml -R igraph/rigraph
+```
+
 Freeze it:
 
 ```sh
@@ -259,13 +268,15 @@ A red is repaired as the loop's stage 2 repairs one ([`series-loop`](/.claude/sk
 When `--status` prints `READY`, every commit has passed and `main` is still the commit the landing stands on.
 Push the SHA that line names, not whatever the branch holds by then,
 so a repair pushed in between cannot reach `main` unjudged.
-Lift the freeze, push, and put it back until the step below is done:
+Lift the freeze, push, and put it back until the step below is done.
+Run it in a checkout whose `upstream` remote is igraph/rigraph,
+and keep the braces and quotes: in zsh, `$sha:refs` reads `:r` as a modifier and mangles the refspec.
 
 ```sh
 sha=<the SHA the READY line names>
 id=$(gh api repos/igraph/rigraph/rulesets --jq '.[] | select(.name == "freeze main") | .id')
 gh api -X PUT repos/igraph/rigraph/rulesets/$id -f enforcement=disabled
-git push upstream $sha:refs/heads/main
+git push upstream "${sha}:refs/heads/main"
 gh api -X PUT repos/igraph/rigraph/rulesets/$id -f enforcement=active
 git ls-remote upstream refs/heads/main
 ```
@@ -282,14 +293,36 @@ id=$(gh api repos/igraph/rigraph/rulesets --jq '.[] | select(.name == "freeze ma
 gh api -X DELETE repos/igraph/rigraph/rulesets/$id
 ```
 
-The fledge workflow may open its version pull request first, against a version it does not expect;
-close it in favour of the one below.
+If a fledge pull request was opened before the workflow was disabled, close it in favour of the one below.
 
 **`main`'s version.**
 The landing ends on the series' version, the seed's four components and a vendor counter, `<a.b.c.d>.<n>`.
-`main`'s own counter is the fourth component, so the first bump sets it explicitly,
-`fledge::bump_version("<a.b.c.(d+1)>")`, which also drops the vendor counter;
-pick a fourth component above any `main` carried before the landing.
+fledge takes only a level, not an explicit version,
+and `fledge::bump_version("dev")` on that version gives `<a.b.c.(d+1)>`, dropping the vendor counter.
+Its generated NEWS section lists every vendor commit of the landing, thousands of lines after the first one,
+so replace that section with one written for users before opening the pull request,
+and delete the tag fledge creates locally, because the merge commit is what gets tagged:
+
+```sh
+git switch -c chore/bump-after-landing upstream/main
+Rscript -e 'fledge::bump_version("dev", check_default_branch = FALSE)'
+git tag -d v<a.b.c.(d+1)>
+# rewrite the new top section of NEWS.md, then
+git commit --amend --no-edit -- NEWS.md
+git push upstream HEAD:chore/bump-after-landing
+```
+
+Open the pull request, squash-merge it with the subject `fledge: Bump version to <a.b.c.(d+1)>`,
+then tag the merge commit and turn fledge back on;
+from then on it counts from that tag and never lists the landing's commits:
+
+```sh
+sha=$(gh pr view <number> -R igraph/rigraph --json mergeCommit -q .mergeCommit.oid)
+git fetch upstream main
+git tag -a v<a.b.c.(d+1)> -m "igraph <a.b.c.(d+1)>" "${sha}"
+git push upstream v<a.b.c.(d+1)>
+gh workflow enable fledge.yaml -R igraph/rigraph
+```
 
 **Then the series.**
 `main` now carries the series' vendor commits under other SHAs, so every port lists them as VENDOR and never picks them,
