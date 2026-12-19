@@ -145,6 +145,8 @@ The `mode` argument says how to read the matrix:
   For each pair of vertices, they use the larger of the two entries, the smaller one, or their sum.
 
 With `weighted = TRUE`, the values of the matrix become edge weights; otherwise they are read as the number of edges between two vertices.
+A loop of an undirected graph counts twice on the diagonal, so that the row sums are the degrees;
+both functions take `loops = "once"` for a matrix that has the number of loops on its diagonal.
 
 ```{r adjacency}
 graph_from_adjacency_matrix(m, mode = "directed")

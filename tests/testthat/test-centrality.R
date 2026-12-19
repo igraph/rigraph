@@ -1215,7 +1215,11 @@ test_that("subgraph_centrality() covers migrated tail args and positional recove
   res <- subgraph_centrality(looped, diag = TRUE)
   expect_equal(
     res,
-    Matrix::diag(Matrix::expm(as_adjacency_matrix(looped, sparse = FALSE))),
+    Matrix::diag(Matrix::expm(as_adjacency_matrix(
+      looped,
+      sparse = FALSE,
+      loops = "once"
+    ))),
     tolerance = 1e-10
   )
   expect_false(isTRUE(all.equal(res, subgraph_centrality(looped))))

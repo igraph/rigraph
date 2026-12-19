@@ -1332,7 +1332,8 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  A <- as_adjacency_matrix(graph)
+  # A loop counts once on the diagonal, as before igraph 3.0.0
+  A <- as_adjacency_matrix(graph, loops = "once")
   if (!diag) {
     diag(A) <- 0
   }
@@ -2383,7 +2384,13 @@ bonpow.dense <- function(
 ) {
   ensure_igraph(graph)
 
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = FALSE)
+  # A loop counts once on the diagonal, as before igraph 3.0.0
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "once"
+  )
   if (!loops) {
     diag(d) <- 0
   }
@@ -2418,7 +2425,12 @@ bonpow.sparse <- function(
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = TRUE)
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "once"
+  )
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2711,7 +2723,13 @@ alpha.centrality.dense <- function(
   exo <- rep(exo, length.out = vcount(graph))
   exo <- matrix(exo, ncol = 1)
 
-  d <- t(as_adjacency_matrix(graph, weights = weights, sparse = FALSE))
+  # A loop counts once on the diagonal, as before igraph 3.0.0
+  d <- t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "once"
+  ))
   if (!loops) {
     diag(d) <- 0
   }
@@ -2740,7 +2758,12 @@ alpha.centrality.sparse <- function(
     graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
   }
 
-  M <- Matrix::t(as_adjacency_matrix(graph, weights = weights, sparse = TRUE))
+  M <- Matrix::t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "once"
+  ))
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(

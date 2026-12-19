@@ -69,7 +69,8 @@ test_that("Graphlet projection works", {
   g <- graph_from_adjacency_matrix(
     D1 + D2 + D3,
     mode = "undirected",
-    weighted = TRUE
+    weighted = TRUE,
+    loops = "none"
   )
   g <- simplify(g)
 
@@ -94,7 +95,8 @@ make_graphlet_graph <- function() {
   simplify(graph_from_adjacency_matrix(
     D1 + D2 + D3,
     mode = "undirected",
-    weighted = TRUE
+    weighted = TRUE,
+    loops = "none"
   ))
 }
 

@@ -759,14 +759,15 @@ test_that("contract works", {
 
   expect_equal(g2$name, g$name)
   expect_equal(V(g2)$name, c("a, b", "c, d", "e, f", "g, h", "i, j"))
+  # A loop counts twice on the diagonal
   expect_equal(
     as_unnamed_dense_matrix(g2[]),
     cbind(
-      c(10, 9, 0, 0, 7),
-      c(9, 3, 6, 0, 0),
-      c(0, 6, 4, 8, 0),
-      c(0, 0, 8, 5, 1),
-      c(7, 0, 0, 1, 2)
+      c(20, 9, 0, 0, 7),
+      c(9, 6, 6, 0, 0),
+      c(0, 6, 8, 8, 0),
+      c(0, 0, 8, 10, 1),
+      c(7, 0, 0, 1, 4)
     )
   )
 })
