@@ -1,5 +1,22 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9057
+
+## Bug fixes
+
+- The bundled C library is now igraph 1.0.1-414-gcec76114e, with these fixes:
+
+  - `graph_from_adjacency_matrix()` with a dense matrix, `mode = "plus"` and `diag = "twice"` creates as many self-loops as the diagonal entry says. Previously, it created half as many and rejected odd entries (igraph/igraph#3118).
+
+  - `as_adjacency_matrix(sparse = FALSE)` with `type = "upper"` or `type = "lower"` counts each self-loop once on the diagonal, also with `loops = "twice"`, so that the triangle plus its transpose is the full matrix (igraph/igraph#3118).
+
+  - `spectrum()`, `embed_adjacency_matrix()` and `embed_laplacian_matrix()` count each self-loop of an undirected graph twice on the diagonal of the adjacency matrix. Their results change for such graphs; `embed_laplacian_matrix()` previously did not decompose the Laplacian.
+
+  - `write_graph(format = "dot")` quotes string attribute values such as `"192.168.0.1"` or `"-abc"`, and `-Inf`, so that Graphviz can read the file, and omits `NA` and `NaN` numeric attribute values.
+
+  - `make_graph()` with a named graph and `write_graph(format = "dot")` compare names and keywords independently of the locale, for example in a Turkish locale.
+
+
 # igraph 2.99.99.9056
 
 ## Breaking changes
