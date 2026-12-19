@@ -814,21 +814,61 @@ test_that("modularity() handles NA weights correctly", {
   expect_equal(mod_with_empty, mod_without_weights)
 })
 
+test_that("cluster_edge_betweenness() treats weights as strengths", {
+  karate <- make_graph("Zachary")
+  w <- rep(1:3, length.out = ecount(karate))
+
+  res <- cluster_edge_betweenness(karate, weights = w)
+  # The first edge removed has the highest betweenness-to-weight ratio,
+  # and its betweenness is reported undivided.
+  eb <- edge_betweenness(karate)
+  expect_equal(res$removed.edges[[1]], which.max(eb / w))
+  expect_equal(res$edge.betweenness[[1]], eb[[which.max(eb / w)]])
+  # Modularity is weighted.
+  expect_equal(
+    max(res$modularity),
+    modularity(karate, res$membership, weights = w)
+  )
+
+  # The weight attribute is used by default, and NA ignores it.
+  E(karate)$weight <- w
+  expect_identical(cluster_edge_betweenness(karate), res)
+  expect_identical(
+    membership(cluster_edge_betweenness(karate, weights = NA)),
+    membership(cluster_edge_betweenness(make_graph("Zachary")))
+  )
+})
+
+test_that("cluster_edge_betweenness() uses lengths for shortest paths", {
+  karate <- make_graph("Zachary")
+  l <- rep(1:3, length.out = ecount(karate))
+
+  res <- cluster_edge_betweenness(karate, lengths = l)
+  eb <- edge_betweenness(karate, weights = l)
+  expect_equal(res$removed.edges[[1]], which.max(eb))
+  expect_equal(res$edge.betweenness[[1]], max(eb))
+  # Without weights, modularity is unweighted.
+  expect_equal(max(res$modularity), modularity(karate, res$membership))
+
+  # lengths does not pick up an edge attribute.
+  g <- karate
+  E(g)$length <- l
+  expect_identical(
+    cluster_edge_betweenness(g),
+    cluster_edge_betweenness(karate)
+  )
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("cluster_edge_betweenness() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   karate <- make_graph("Zachary")
 
-  # Weighted runs that return a membership warn
-  # that the split is picked at the maximal modularity.
-  expect_warning(
-    res <- cluster_edge_betweenness(
-      karate,
-      weights = rep(1, ecount(karate)),
-      directed = FALSE
-    ),
-    "highest modularity score"
+  res <- cluster_edge_betweenness(
+    karate,
+    weights = rep(1, ecount(karate)),
+    directed = FALSE
   )
   # Unit weights reproduce the unweighted clustering.
   expect_identical(
@@ -855,15 +895,9 @@ test_that("cluster_edge_betweenness() covers migrated tail args and positional r
 
   w <- rep(1:2, length.out = ecount(karate))
   lifecycle::expect_deprecated(
-    expect_warning(
-      res_legacy <- cluster_edge_betweenness(karate, w),
-      "highest modularity score"
-    )
+    res_legacy <- cluster_edge_betweenness(karate, w)
   )
-  expect_warning(
-    res_named <- cluster_edge_betweenness(karate, weights = w),
-    "highest modularity score"
-  )
+  res_named <- cluster_edge_betweenness(karate, weights = w)
   expect_identical(res_legacy, res_named)
 })
 
