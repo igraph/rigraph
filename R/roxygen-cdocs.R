@@ -106,6 +106,7 @@ closure_map <- c(
 # through a `NAME-R` override in `tools/stimulus/functions-R.yaml`:
 # the `_impl` wrapper still carries the old name, the C manual only the new one.
 renamed_c_functions <- c(
+  "igraph_delete_vertices_idx" = "igraph_delete_vertices_map",
   "igraph_lcf_vector" = "igraph_lcf",
   "igraph_sample_dirichlet" = "igraph_rng_sample_dirichlet",
   "igraph_sample_sphere_surface" = "igraph_rng_sample_sphere_surface",
