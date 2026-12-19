@@ -27,6 +27,10 @@ cycle backbone and another integer giving how many times the shifts should
 be performed.
 See \url{https://mathworld.wolfram.com/LCFNotation.html} for details.
 }
+\section{Related documentation in the C library}{
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_lcf}{\code{lcf()}}
+}
+
 \examples{
 
 # This is the Franklin graph:
