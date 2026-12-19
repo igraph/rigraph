@@ -77,6 +77,8 @@
 ^\.handbook-ignore$
 ^\.handbook-source$
 ^CLAUDE\.md$
+^\.clang-format$
+^\.clang-format-ignore$
 ^man/dot-igraph.progress\.Rd$
 ^man/dot-igraph.status\.Rd$
 ^man/dot-extract_constructor_and_modifiers\.Rd$

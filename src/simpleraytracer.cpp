@@ -36,25 +36,30 @@ using namespace igraph;
 
 [[cpp11::register]]
 SEXP getsphere(
-    cpp11::doubles spos, double sradius, cpp11::doubles scolor,
-		cpp11::list lightpos, cpp11::list lightcolor, int swidth, int sheight) {
-
+  cpp11::doubles spos,
+  double sradius,
+  cpp11::doubles scolor,
+  cpp11::list lightpos,
+  cpp11::list lightcolor,
+  int swidth,
+  int sheight
+) {
   /* All error checking is done at the R level */
 
-  R_xlen_t no_lights=lightpos.size();
+  R_xlen_t no_lights = lightpos.size();
   RayTracer* p_ray_tracer;
   Sphere* sphere;
-  int nopixels=swidth * sheight;
+  int nopixels = swidth * sheight;
   SEXP result, dim;
   Image image;
 
   p_ray_tracer = new RayTracer();
-  p_ray_tracer->EyePoint(Point(0,0,0));
+  p_ray_tracer->EyePoint(Point(0, 0, 0));
 
-  for (R_xlen_t i=0; i<no_lights; i++) {
-    double *lpos=REAL(VECTOR_ELT(lightpos, i));
-    double *lcol=REAL(VECTOR_ELT(lightcolor, i));
-    Light *light = new Light(Point(lpos[0], lpos[1], lpos[2]));
+  for (R_xlen_t i = 0; i < no_lights; i++) {
+    double* lpos = REAL(VECTOR_ELT(lightpos, i));
+    double* lcol = REAL(VECTOR_ELT(lightcolor, i));
+    Light* light = new Light(Point(lpos[0], lpos[1], lpos[2]));
     light->Intensity(1);
     light->LightColor(Color(lcol[0], lcol[1], lcol[2]));
     p_ray_tracer->AddLight(light);
@@ -64,19 +69,19 @@ SEXP getsphere(
   sphere->ShapeColor(Color(scolor[0], scolor[1], scolor[2]));
   p_ray_tracer->AddShape(sphere);
 
-  PROTECT(result=NEW_NUMERIC(nopixels * 4));
-  PROTECT(dim=NEW_INTEGER(3));
-  INTEGER(dim)[0]=swidth;
-  INTEGER(dim)[1]=sheight;
-  INTEGER(dim)[2]=4;
+  PROTECT(result = NEW_NUMERIC(nopixels * 4));
+  PROTECT(dim = NEW_INTEGER(3));
+  INTEGER(dim)[0] = swidth;
+  INTEGER(dim)[1] = sheight;
+  INTEGER(dim)[2] = 4;
   SET_DIM(result, dim);
 
-  image.width=swidth;
-  image.height=sheight;
-  image.red=REAL(result);
-  image.green=image.red + nopixels;
-  image.blue=image.green + nopixels;
-  image.trans=image.blue + nopixels;
+  image.width = swidth;
+  image.height = sheight;
+  image.red = REAL(result);
+  image.green = image.red + nopixels;
+  image.blue = image.green + nopixels;
+  image.trans = image.blue + nopixels;
 
   p_ray_tracer->RayTrace(image);
   delete p_ray_tracer;
