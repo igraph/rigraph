@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9056.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9057</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,7 +147,7 @@ become edge attributes:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graph_from_data_frame.html">graph_from_data_frame</a></span><span class="op">(</span><span class="va">ties</span>, directed <span class="op">=</span> <span class="cn">FALSE</span>, vertices <span class="op">=</span> <span class="va">people</span><span class="op">)</span></span>
 <span><span class="va">g</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── e7fd657 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 3e68cb1 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 8 vertices · 12 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -182,10 +182,10 @@ and thicker lines for more frequent collaboration:</p>
 edges of a graph.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann  Ben  Cleo Dora Ezra Fay  Gus  Hal</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 12/12 · vertex names · from e7fd657 ─────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 12/12 · vertex names · from 3e68cb1 ─────────────────────────</span></span>
 <span><span class="co">#&gt;  [1] Ann ─ Ben    Ann ─ Cleo   Ann ─ Dora   Ben ─ Cleo   Cleo ─ Dora </span></span>
 <span><span class="co">#&gt;  [6] Cleo ─ Ezra  Dora ─ Ezra  Ezra ─ Fay   Ezra ─ Gus   Fay ─ Gus   </span></span>
 <span><span class="co">#&gt; [11] Fay ─ Hal    Gus ─ Hal</span></span></code></pre></div>
@@ -193,22 +193,22 @@ edges of a graph.</p>
 logical vector:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann  Ben  Cleo</span></span>
 <span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ann"</span>, <span class="st">"Hal"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann Hal</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 3/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 3/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ben ─ Cleo   Cleo ─ Ezra  Fay ─ Hal</span></span></code></pre></div>
 <p>Edges can also be selected by the vertices they connect, using
 <code>|</code> between the two endpoints:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="st">"Ann|Ben"</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 1/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 1/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann ─ Ben</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ann|Ben"</span>, <span class="st">"Gus|Hal"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann ─ Ben  Gus ─ Hal</span></span></code></pre></div>
 <p>Unlike plain integer vectors, vertex and edge sequences remember
 which graph they belong to. This is why they print the names of the
@@ -249,13 +249,13 @@ when you need to refer to the same vertex across modifications.</p>
 the <code>V(g)$</code> prefix:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">team</span> <span class="op">==</span> <span class="st">"blue"</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ezra Fay  Gus  Hal</span></span>
 <span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">age</span> <span class="op">&gt;</span> <span class="fl">30</span> <span class="op">&amp;</span> <span class="va">team</span> <span class="op">==</span> <span class="st">"red"</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann  Cleo</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">weight</span> <span class="op">&gt;</span> <span class="fl">2</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 5/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 5/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann ─ Ben    Ben ─ Cleo   Cleo ─ Ezra  Ezra ─ Gus   Fay ─ Hal</span></span></code></pre></div>
 <p>This is convenient, but it raises the question of what happens when
 an attribute and a variable in your workspace have the same name.
@@ -265,7 +265,7 @@ an attribute explicitly:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">weight</span> <span class="op">&lt;-</span> <span class="fl">4</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">.data</span><span class="op">$</span><span class="va">weight</span> <span class="op">&gt;=</span> <span class="va">.env</span><span class="op">$</span><span class="va">weight</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 3/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 3/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ben ─ Cleo   Cleo ─ Ezra  Fay ─ Hal</span></span></code></pre></div>
 <blockquote>
 <p>💡 <strong>Use <code>.data</code> and <code>.env</code> in reusable
@@ -336,10 +336,10 @@ reverse</td>
 </table>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.nei</a></span><span class="op">(</span><span class="st">"Ezra"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo Dora Fay  Gus</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.inc</a></span><span class="op">(</span><span class="st">"Ann"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 3/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 3/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann ─ Ben   Ann ─ Cleo  Ann ─ Dora</span></span></code></pre></div>
 <p>The <code>%--%</code> operator is useful to find the edges that run
 between two groups. Here we select the edges that connect the red and
@@ -348,13 +348,13 @@ the blue team:</p>
 <code class="sourceCode R"><span><span class="va">red</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">team</span> <span class="op">==</span> <span class="st">"red"</span><span class="op">]</span></span>
 <span><span class="va">blue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">team</span> <span class="op">==</span> <span class="st">"blue"</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">red</span> <span class="op"><a href="../reference/igraph-es-indexing.html">%--%</a></span> <span class="va">blue</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo ─ Ezra  Dora ─ Ezra</span></span></code></pre></div>
 <p>The helpers can be combined with attribute conditions. The following
 selects the neighbors of Ezra who are older than 30:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.nei</a></span><span class="op">(</span><span class="st">"Ezra"</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&gt;</span> <span class="fl">30</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo Fay  Gus</span></span></code></pre></div>
 <p>Outside of brackets, use <code><a href="../reference/neighbors.html">neighbors()</a></code>,
 <code><a href="../reference/incident.html">incident()</a></code> and <code><a href="../reference/ends.html">ends()</a></code>.
@@ -362,10 +362,10 @@ selects the neighbors of Ezra who are older than 30:</p>
 the same for several vertices at once and return a list:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/neighbors.html">neighbors</a></span><span class="op">(</span><span class="va">g</span>, <span class="st">"Ezra"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo Dora Fay  Gus</span></span>
 <span><span class="fu"><a href="../reference/incident.html">incident</a></span><span class="op">(</span><span class="va">g</span>, <span class="st">"Ezra"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 4/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 4/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo ─ Ezra  Dora ─ Ezra  Ezra ─ Fay   Ezra ─ Gus</span></span>
 <span><span class="fu"><a href="../reference/ends.html">ends</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      [,1]  [,2]  </span></span>
@@ -374,11 +374,11 @@ the same for several vertices at once and return a list:</p>
 <span><span class="co">#&gt; [3,] "Ann" "Dora"</span></span>
 <span><span class="fu"><a href="../reference/adjacent_vertices.html">adjacent_vertices</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ann"</span>, <span class="st">"Hal"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $Ann</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ben  Cleo Dora</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $Hal</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Fay Gus</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -463,17 +463,17 @@ edge:</p>
 <code class="sourceCode R"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="va">g</span></span>
 <span><span class="va">g2</span><span class="op">[</span><span class="st">"Ann"</span>, <span class="st">"Hal"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">2</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.inc</a></span><span class="op">(</span><span class="st">"Ann"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 4/13 · vertex names · from 19a6204 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 4/13 · vertex names · from 240ce86 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann ─ Ben   Ann ─ Cleo  Ann ─ Dora  Ann ─ Hal</span></span></code></pre></div>
 <p>Double brackets return adjacency lists instead of a matrix:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span><span class="op">[[</span><span class="st">"Ezra"</span>, <span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $Ezra</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from e7fd657 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from 3e68cb1 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo Dora Fay  Gus</span></span>
 <span><span class="va">g</span><span class="op">[[</span><span class="st">"Ezra"</span>, , edges <span class="op">=</span> <span class="cn">TRUE</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $Ezra</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 4/12 · vertex names · from e7fd657 ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 4/12 · vertex names · from 3e68cb1 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Cleo ─ Ezra  Dora ─ Ezra  Ezra ─ Fay   Ezra ─ Gus</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -490,10 +490,10 @@ edges can be given directly:</p>
 <span>  <span class="fu"><a href="../reference/add_vertices.html">add_vertices</a></span><span class="op">(</span><span class="fl">1</span>, name <span class="op">=</span> <span class="st">"Ivy"</span>, team <span class="op">=</span> <span class="st">"blue"</span>, age <span class="op">=</span> <span class="fl">23</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/add_edges.html">add_edges</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Ivy"</span>, <span class="st">"Fay"</span>, <span class="st">"Ivy"</span>, <span class="st">"Hal"</span><span class="op">)</span>, weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/9 · named · from 1a46caf ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/9 · named · from 2d1cefc ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Hal Ivy</span></span>
 <span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/inside-square-error.html">.inc</a></span><span class="op">(</span><span class="st">"Ivy"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/14 · vertex names · from 1a46caf ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/14 · vertex names · from 2d1cefc ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Fay ─ Ivy  Hal ─ Ivy</span></span></code></pre></div>
 <p>Because selectors return sequences, deletions can use the same
 conditions as indexing. Suppose we are only interested in people who
@@ -503,7 +503,7 @@ and then remove the people who are left without any collaborator:</p>
 <code class="sourceCode R"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delete_edges.html">delete_edges</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">weight</span> <span class="op">&lt;</span> <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delete_vertices.html">delete_vertices</a></span><span class="op">(</span><span class="va">g2</span>, <span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">g2</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── d5f5043 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── e530a03 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 7 vertices · 5 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -518,7 +518,7 @@ and then remove the people who are left without any collaborator:</p>
 <code><a href="../reference/subgraph.html">subgraph_from_edges()</a></code> for a set of edges:</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/subgraph.html">induced_subgraph</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">team</span> <span class="op">==</span> <span class="st">"red"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── e167d68 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 5f7bc04 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 4 vertices · 5 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -529,7 +529,7 @@ and then remove the people who are left without any collaborator:</p>
 <span><span class="co">#&gt; ── Edges (vertex names) ────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ann ─ Ben    Ann ─ Cleo   Ben ─ Cleo   Ann ─ Dora   Cleo ─ Dora</span></span>
 <span><span class="fu"><a href="../reference/subgraph.html">subgraph_from_edges</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">weight</span> <span class="op">&gt;=</span> <span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 7b84be6 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── f475ab3 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 7 vertices · 5 edges</span></span>
 <span><span class="co">#&gt; </span></span>

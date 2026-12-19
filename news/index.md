@@ -1,5 +1,40 @@
 # Changelog
 
+## igraph 2.99.99.9057
+
+### Bug fixes
+
+- The bundled C library is now igraph 1.0.1-414-gcec76114e, with these
+  fixes:
+
+  - [`graph_from_adjacency_matrix()`](https://r.igraph.org/reference/graph_from_adjacency_matrix.md)
+    with a dense matrix, `mode = "plus"` and `diag = "twice"` creates as
+    many self-loops as the diagonal entry says, and with `weighted`
+    gives them the diagonal entry as weight. Previously, it created half
+    as many and rejected odd entries, or gave half the weight
+    (igraph/igraph#3118).
+
+  - [`spectrum()`](https://r.igraph.org/reference/spectrum.md),
+    [`embed_adjacency_matrix()`](https://r.igraph.org/reference/embed_adjacency_matrix.md)
+    and
+    [`embed_laplacian_matrix()`](https://r.igraph.org/reference/embed_laplacian_matrix.md)
+    count each self-loop of an undirected graph twice on the diagonal of
+    the adjacency matrix. Their results change for such graphs;
+    [`embed_laplacian_matrix()`](https://r.igraph.org/reference/embed_laplacian_matrix.md)
+    previously did not decompose the Laplacian.
+
+  - `write_graph(format = "dot")` quotes string attribute values such as
+    `"192.168.0.1"` or `"-abc"`, and `-Inf`, so that Graphviz can read
+    the file, and omits `NA` and `NaN` numeric attribute values. It
+    warns once per attribute, naming it, instead of once per vertex or
+    edge, when it converts a logical attribute to numbers or skips an
+    attribute of an unsupported type.
+
+  - [`make_graph()`](https://r.igraph.org/reference/make_graph.md) with
+    a named graph and `write_graph(format = "dot")` compare names and
+    keywords independently of the locale, for example in a Turkish
+    locale.
+
 ## igraph 2.99.99.9056
 
 ### Breaking changes

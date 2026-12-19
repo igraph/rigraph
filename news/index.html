@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9056.15</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9057</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,19 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9057" id="igraph-299999057">igraph 2.99.99.9057<a class="anchor" aria-label="anchor" href="#igraph-299999057"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9057">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9057"></a></h3>
+<ul><li>
+<p>The bundled C library is now igraph 1.0.1-414-gcec76114e, with these fixes:</p>
+<ul><li><p><code><a href="../reference/graph_from_adjacency_matrix.html">graph_from_adjacency_matrix()</a></code> with a dense matrix, <code>mode = "plus"</code> and <code>diag = "twice"</code> creates as many self-loops as the diagonal entry says, and with <code>weighted</code> gives them the diagonal entry as weight. Previously, it created half as many and rejected odd entries, or gave half the weight (igraph/igraph#3118).</p></li>
+<li><p><code><a href="../reference/spectrum.html">spectrum()</a></code>, <code><a href="../reference/embed_adjacency_matrix.html">embed_adjacency_matrix()</a></code> and <code><a href="../reference/embed_laplacian_matrix.html">embed_laplacian_matrix()</a></code> count each self-loop of an undirected graph twice on the diagonal of the adjacency matrix. Their results change for such graphs; <code><a href="../reference/embed_laplacian_matrix.html">embed_laplacian_matrix()</a></code> previously did not decompose the Laplacian.</p></li>
+<li><p><code>write_graph(format = "dot")</code> quotes string attribute values such as <code>"192.168.0.1"</code> or <code>"-abc"</code>, and <code>-Inf</code>, so that Graphviz can read the file, and omits <code>NA</code> and <code>NaN</code> numeric attribute values. It warns once per attribute, naming it, instead of once per vertex or edge, when it converts a logical attribute to numbers or skips an attribute of an unsupported type.</p></li>
+<li><p><code><a href="../reference/make_graph.html">make_graph()</a></code> with a named graph and <code>write_graph(format = "dot")</code> compare names and keywords independently of the locale, for example in a Turkish locale.</p></li>
+</ul></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9056" id="igraph-299999056">igraph 2.99.99.9056<a class="anchor" aria-label="anchor" href="#igraph-299999056"></a></h2>
 <div class="section level3">

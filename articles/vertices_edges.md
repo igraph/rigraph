@@ -62,7 +62,7 @@ ones become edge attributes:
 
 g <- graph_from_data_frame(ties, directed = FALSE, vertices = people)
 g
-#> ── <igraph> ───────────────────────────────────────────────────────── e7fd657 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 3e68cb1 ──
 #> ℹ undirected · named · weighted
 #> ℹ 8 vertices · 12 edges
 #> 
@@ -107,10 +107,10 @@ edges of a graph.
 ``` r
 
 V(g)
-#> ── <vertex sequence> 8/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 8/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Ann  Ben  Cleo Dora Ezra Fay  Gus  Hal
 E(g)
-#> ── <edge sequence> 12/12 · vertex names · from e7fd657 ─────────────────────────
+#> ── <edge sequence> 12/12 · vertex names · from 3e68cb1 ─────────────────────────
 #>  [1] Ann ─ Ben    Ann ─ Cleo   Ann ─ Dora   Ben ─ Cleo   Cleo ─ Dora 
 #>  [6] Cleo ─ Ezra  Dora ─ Ezra  Ezra ─ Fay   Ezra ─ Gus   Fay ─ Gus   
 #> [11] Fay ─ Hal    Gus ─ Hal
@@ -122,13 +122,13 @@ vector:
 ``` r
 
 V(g)[1:3]
-#> ── <vertex sequence> 3/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 3/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Ann  Ben  Cleo
 V(g)[c("Ann", "Hal")]
-#> ── <vertex sequence> 2/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 2/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Ann Hal
 E(g)[E(g)$weight >= 4]
-#> ── <edge sequence> 3/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 3/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Ben ─ Cleo   Cleo ─ Ezra  Fay ─ Hal
 ```
 
@@ -138,10 +138,10 @@ between the two endpoints:
 ``` r
 
 E(g)["Ann|Ben"]
-#> ── <edge sequence> 1/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 1/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Ann ─ Ben
 E(g)[c("Ann|Ben", "Gus|Hal")]
-#> ── <edge sequence> 2/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 2/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Ann ─ Ben  Gus ─ Hal
 ```
 
@@ -195,13 +195,13 @@ be used directly, without the `V(g)$` prefix:
 ``` r
 
 V(g)[team == "blue"]
-#> ── <vertex sequence> 4/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 4/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Ezra Fay  Gus  Hal
 V(g)[age > 30 & team == "red"]
-#> ── <vertex sequence> 2/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 2/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Ann  Cleo
 E(g)[weight > 2]
-#> ── <edge sequence> 5/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 5/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Ann ─ Ben    Ben ─ Cleo   Cleo ─ Ezra  Ezra ─ Gus   Fay ─ Hal
 ```
 
@@ -215,7 +215,7 @@ explicitly:
 
 weight <- 4
 E(g)[.data$weight >= .env$weight]
-#> ── <edge sequence> 3/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 3/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Ben ─ Cleo   Cleo ─ Ezra  Fay ─ Hal
 ```
 
@@ -243,10 +243,10 @@ how they relate to other vertices. They only work inside the brackets of
 ``` r
 
 V(g)[.nei("Ezra")]
-#> ── <vertex sequence> 4/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 4/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Cleo Dora Fay  Gus
 E(g)[.inc("Ann")]
-#> ── <edge sequence> 3/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 3/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Ann ─ Ben   Ann ─ Cleo  Ann ─ Dora
 ```
 
@@ -258,7 +258,7 @@ groups. Here we select the edges that connect the red and the blue team:
 red <- V(g)[team == "red"]
 blue <- V(g)[team == "blue"]
 E(g)[red %--% blue]
-#> ── <edge sequence> 2/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 2/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Cleo ─ Ezra  Dora ─ Ezra
 ```
 
@@ -268,7 +268,7 @@ selects the neighbors of Ezra who are older than 30:
 ``` r
 
 V(g)[.nei("Ezra") & age > 30]
-#> ── <vertex sequence> 3/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 3/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Cleo Fay  Gus
 ```
 
@@ -284,10 +284,10 @@ do the same for several vertices at once and return a list:
 ``` r
 
 neighbors(g, "Ezra")
-#> ── <vertex sequence> 4/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 4/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Cleo Dora Fay  Gus
 incident(g, "Ezra")
-#> ── <edge sequence> 4/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 4/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Cleo ─ Ezra  Dora ─ Ezra  Ezra ─ Fay   Ezra ─ Gus
 ends(g, E(g)[1:3])
 #>      [,1]  [,2]  
@@ -296,11 +296,11 @@ ends(g, E(g)[1:3])
 #> [3,] "Ann" "Dora"
 adjacent_vertices(g, c("Ann", "Hal"))
 #> $Ann
-#> ── <vertex sequence> 3/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 3/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Ben  Cleo Dora
 #> 
 #> $Hal
-#> ── <vertex sequence> 2/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 2/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Fay Gus
 ```
 
@@ -414,7 +414,7 @@ edge:
 g2 <- g
 g2["Ann", "Hal"] <- 2
 E(g2)[.inc("Ann")]
-#> ── <edge sequence> 4/13 · vertex names · from 19a6204 ──────────────────────────
+#> ── <edge sequence> 4/13 · vertex names · from 240ce86 ──────────────────────────
 #> [1] Ann ─ Ben   Ann ─ Cleo  Ann ─ Dora  Ann ─ Hal
 ```
 
@@ -424,11 +424,11 @@ Double brackets return adjacency lists instead of a matrix:
 
 g[["Ezra", ]]
 #> $Ezra
-#> ── <vertex sequence> 4/8 · named · from e7fd657 ────────────────────────────────
+#> ── <vertex sequence> 4/8 · named · from 3e68cb1 ────────────────────────────────
 #> [1] Cleo Dora Fay  Gus
 g[["Ezra", , edges = TRUE]]
 #> $Ezra
-#> ── <edge sequence> 4/12 · vertex names · from e7fd657 ──────────────────────────
+#> ── <edge sequence> 4/12 · vertex names · from 3e68cb1 ──────────────────────────
 #> [1] Cleo ─ Ezra  Dora ─ Ezra  Ezra ─ Fay   Ezra ─ Gus
 ```
 
@@ -450,10 +450,10 @@ g2 <- g |>
   add_vertices(1, name = "Ivy", team = "blue", age = 23) |>
   add_edges(c("Ivy", "Fay", "Ivy", "Hal"), weight = c(2, 1))
 tail(V(g2), 2)
-#> ── <vertex sequence> 2/9 · named · from 1a46caf ────────────────────────────────
+#> ── <vertex sequence> 2/9 · named · from 2d1cefc ────────────────────────────────
 #> [1] Hal Ivy
 E(g2)[.inc("Ivy")]
-#> ── <edge sequence> 2/14 · vertex names · from 1a46caf ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 2d1cefc ──────────────────────────
 #> [1] Fay ─ Ivy  Hal ─ Ivy
 ```
 
@@ -467,7 +467,7 @@ and then remove the people who are left without any collaborator:
 g2 <- delete_edges(g, E(g)[weight < 3])
 g2 <- delete_vertices(g2, V(g2)[degree(g2) == 0])
 g2
-#> ── <igraph> ───────────────────────────────────────────────────────── d5f5043 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e530a03 ──
 #> ℹ undirected · named · weighted
 #> ℹ 7 vertices · 5 edges
 #> 
@@ -488,7 +488,7 @@ for a set of edges:
 ``` r
 
 induced_subgraph(g, V(g)[team == "red"])
-#> ── <igraph> ───────────────────────────────────────────────────────── e167d68 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 5f7bc04 ──
 #> ℹ undirected · named · weighted
 #> ℹ 4 vertices · 5 edges
 #> 
@@ -499,7 +499,7 @@ induced_subgraph(g, V(g)[team == "red"])
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #> [1] Ann ─ Ben    Ann ─ Cleo   Ben ─ Cleo   Ann ─ Dora   Cleo ─ Dora
 subgraph_from_edges(g, E(g)[weight >= 3])
-#> ── <igraph> ───────────────────────────────────────────────────────── 7b84be6 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── f475ab3 ──
 #> ℹ undirected · named · weighted
 #> ℹ 7 vertices · 5 edges
 #> 
