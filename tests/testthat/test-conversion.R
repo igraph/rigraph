@@ -1145,6 +1145,43 @@ test_that("as_adj_edge_list() covers tail args by name and recovers positional c
   )
 })
 
+test_that("as_adj_list() and as_adj_edge_list() count a directed loop like degree()", {
+  # A loop at vertex 1 and an edge 1 -> 2
+  g <- make_graph(c(1, 1, 1, 2), directed = TRUE)
+
+  for (mode in c("all", "out", "in")) {
+    for (loops in c("twice", "once", "none")) {
+      deg <- degree(g, mode = mode, loops = loops)
+      al <- as_adj_list(g, mode = mode, loops = loops)
+      ael <- as_adj_edge_list(g, mode = mode, loops = loops)
+      expect_equal(lengths(al), deg, ignore_attr = TRUE)
+      expect_equal(lengths(ael), deg, ignore_attr = TRUE)
+    }
+  }
+
+  # With mode = "all" the loop is listed twice by default, once per end,
+  # as neighbors() lists it
+  expect_equal(as.numeric(as_adj_list(g, mode = "all")[[1]]), c(1, 1, 2))
+  expect_equal(
+    as.numeric(as_adj_list(g, mode = "all")[[1]]),
+    as.numeric(neighbors(g, 1, mode = "all"))
+  )
+  expect_equal(as.numeric(as_adj_edge_list(g, mode = "all")[[1]]), c(1, 1, 2))
+  expect_equal(as.numeric(as_adj_list(g, mode = "out")[[1]]), c(1, 2))
+})
+
+test_that("as_adj_list() and as_adj_edge_list() accept `ignore` as a synonym of `none`", {
+  g <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  expect_identical(
+    as_adj_list(g, loops = "ignore"),
+    as_adj_list(g, loops = "none")
+  )
+  expect_identical(
+    as_adj_edge_list(g, loops = "ignore"),
+    as_adj_edge_list(g, loops = "none")
+  )
+})
+
 test_that("as_directed() recovers positional mode with a deprecation", {
   g <- make_ring(4)
 
