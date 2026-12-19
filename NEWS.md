@@ -1,5 +1,35 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9056
+
+## Breaking changes
+
+- The bundled C library is now igraph 1.0 (1.0.1-396-gd97545e77), replacing igraph 0.10.
+  The R interface is unchanged, but some results differ:
+
+  - Results of randomized functions differ from those of igraph 0.10, even with the same seed.
+
+  - `graph_from_adjacency_matrix()` and `graph_from_biadjacency_matrix()` create the edges of a dense matrix in a different order.
+
+  - `cluster_infomap()` uses the Infomap 2.8 algorithm and can return different partitions.
+
+  - `hits_scores()` and `eigen_centrality()` warn when the scores are not meaningful, for example for graphs without edges, disconnected graphs, or undirected graphs passed to `hits_scores()`.
+
+- `hits_scores(normalized = FALSE)` is superseded: the C core always scales the largest score to one, and the unit-length scaling is now done in R.
+
+## Bug fixes
+
+- `layout_with_sugiyama()` no longer misroutes a reversed first edge, an issue in the C core that is fixed by a patch until upstream takes it.
+
+### series
+
+- Unflavor what the flavor reached after the seed, and land with the series' current version prefix (#3080).
+
+## Chore
+
+- Make David Schoch the maintainer (#3076).
+
+
 # igraph 2.99.99.9055
 
 ## Bug fixes
