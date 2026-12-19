@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup, message = FALSE}
-library(igraph)
+library(igraph.dev)
 ```
 
 Many networks consist of groups of vertices that are densely connected among themselves and only loosely connected to the rest of the network.
