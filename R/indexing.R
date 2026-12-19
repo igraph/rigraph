@@ -189,6 +189,32 @@ get_adjacency_cells <- function(x, from, to, values = NULL) {
   res
 }
 
+
+# All edge IDs of each cell `from[k]`, `to[k]`, for vertex IDs: a list.
+# `get_edge_ids()` finds only one of several parallel edges.
+get_cell_edge_ids <- function(x, from, to) {
+  eid <- get_edge_ids(x, c(rbind(from, to)), error = FALSE)
+  res <- as.list(eid)
+  res[eid == 0] <- list(numeric())
+  hit <- eid != 0
+  if (!any_multiple(x) || !any(hit)) {
+    return(res)
+  }
+
+  # Collect the parallel edges, scanning only the cells that have an edge
+  from_h <- from[hit]
+  to_h <- to[hit]
+  from_u <- unique(from_h)
+  to_u <- unique(to_h)
+  cells <- adjacency_cells(x, from_u, to_u)
+  key <- (cells$row - 1) * length(to_u) + cells$col
+  by_key <- split(cells$eid, key)
+  res[hit] <- unname(by_key[as.character(
+    (match(from_h, from_u) - 1) * length(to_u) + match(to_h, to_u)
+  )])
+  res
+}
+
 #' Query and manipulate a graph as it were an adjacency matrix
 #'
 #' @details
@@ -240,13 +266,27 @@ get_adjacency_cells <- function(x, from, to, values = NULL) {
 #'     have to be \sQuote{weight}: \preformatted{  graph[1, 2, attr="weight"]<- 5
 #' graph[from=1:3, to=c(2,3,5)] <- c(1,-1,4)}
 #'     If an edge is already present in the network, then only its
-#'     weights or other attribute are updated. If the graph is already
+#'     weights or other attribute are updated. A cell with parallel
+#'     edges is an error, as it is unclear which edge to update; use
+#'     `E(graph)[...]$weight <- value` for those.
+#'     A vector of values is recycled over the cells in column-major
+#'     order, as for a matrix. In an undirected graph, the cells
+#'     `[v, w]` and `[w, v]` are the same edges and must get the same
+#'     value. If the graph is already
 #'     weighted, then the `attr="weight"` setting is implicit, and
 #'     one does not need to give it explicitly.
 #'   \item Deleting edges. The replacement syntax allow the deletion of
 #'     edges, by specifying `FALSE` or `NULL` as the
 #'     replacement value: \preformatted{  graph[v, w] <- FALSE}
-#'     removes the edge from vertex \eqn{v} to vertex \eqn{w}.
+#'     removes the edges from vertex \eqn{v} to vertex \eqn{w},
+#'     all of them if there are parallel edges.
+#'     With an edge attribute, `0` is a value of the attribute, not a
+#'     deletion: it keeps or adds the edge with value zero.
+#'   \item With `graph[i, j] <- value`, the default `loops = FALSE` skips
+#'     the diagonal cells when adding edges or setting an attribute, so
+#'     that filling a block adds no loops; `loops = TRUE` includes them.
+#'     Deleting removes loops in the block either way.
+#'     The `from`/`to` form changes the cells it names, loops included.
 #'     As this can be used to delete edges between two sets of vertices,
 #'     either pairwise: \preformatted{  graph[from=v, to=w] <- FALSE}
 #'     or not: \preformatted{  graph[v, w] <- FALSE }
@@ -516,18 +556,24 @@ length.igraph <- function(x) {
   vcount(x)
 }
 
-expand.grid.unordered <- function(i, j, loops = FALSE, directed = FALSE) {
-  grid <- vctrs::vec_expand_grid(i = i, j = j)
-  if (!directed) {
-    grid <- vctrs::vec_unique(data.frame(
-      i = pmin(grid$i, grid$j),
-      j = pmax(grid$i, grid$j)
-    ))
+# `FALSE` deletes, and so does `0` unless it is the value of an attribute
+is_deleting_value <- function(value, attr) {
+  res <- if (is.logical(value)) {
+    !value
+  } else if (is.null(attr) && is.numeric(value)) {
+    value == 0
+  } else {
+    rep(FALSE, length(value))
   }
-  if (!loops) {
-    grid <- grid[grid[, 1] != grid[, 2], ]
-  }
-  grid
+  res & !is.na(res)
+}
+
+# Whether `a` and `b` are equal element by element, `NA` only equal to `NA`
+same_values <- function(a, b) {
+  res <- a == b
+  na <- is.na(a) | is.na(b)
+  res[na] <- is.na(a[na]) & is.na(b[na])
+  res
 }
 
 #' @method [<- igraph
@@ -560,6 +606,10 @@ expand.grid.unordered <- function(i, j, loops = FALSE, directed = FALSE) {
   ) {
     cli::cli_abort("Cannot use {.arg from}/{.arg to} without the other")
   }
+  if (inherits(value, "Matrix")) {
+    # What `graph[i, j]` returns
+    value <- as.matrix(value)
+  }
   if (
     is.null(attr) &&
       (!is.null(value) && !is.numeric(value) && !is.logical(value))
@@ -587,75 +637,120 @@ expand.grid.unordered <- function(i, j, loops = FALSE, directed = FALSE) {
 
   ##################################################################
 
-  if (!missing(from)) {
-    if (
-      is.null(value) ||
-        (is.logical(value) && !value) ||
-        (is.null(attr) && is.numeric(value) && value == 0)
-    ) {
-      ## Delete edges
-      todel <- get_edge_ids(x, to_vertex_pairs(from, to))
-      x <- delete_edges(x, todel)
-    } else {
-      ## Addition or update of an attribute (or both)
-      ids <- get_edge_ids(x, to_vertex_pairs(from, to))
-      if (any(ids == 0)) {
-        x <- add_edges(x, to_vertex_pairs(from[ids == 0], to[ids == 0]))
-      }
-      if (!is.null(attr)) {
-        ids <- get_edge_ids(x, to_vertex_pairs(from, to))
-        x <- set_edge_attr(x, attr, ids, value = value)
-      }
-    }
-  } else if (
-    is.null(value) ||
-      (is.logical(value) && !value) ||
-      (is.null(attr) && is.numeric(value) && value == 0)
-  ) {
-    ## Delete edges
-    if (missing(i) && missing(j)) {
-      todel <- seq_len(ecount(x))
-    } else if (missing(j)) {
-      todel <- unlist(incident_edges(x, vertices = i, mode = "out"))
-    } else if (missing(i)) {
-      todel <- unlist(incident_edges(x, vertices = j, mode = "in"))
-    } else {
-      edge_pairs <- expand.grid(i, j)
-      edge_ids <- get_edge_ids(x, c(rbind(edge_pairs[, 1], edge_pairs[, 2])))
-      todel <- edge_ids[edge_ids != 0]
-    }
-    x <- delete_edges(x, todel)
+  # The cells to change, in column-major order for `i` x `j`
+  by_pairs <- !missing(from)
+  if (by_pairs) {
+    from <- as_igraph_vs(x, from)
+    to <- as_igraph_vs(x, to)
   } else {
-    ## Addition or update of an attribute (or both)
     i <- if (missing(i)) as.numeric(V(x)) else as_igraph_vs(x, i)
     j <- if (missing(j)) as.numeric(V(x)) else as_igraph_vs(x, j)
-    if (length(i) != 0 && length(j) != 0) {
-      edge_pairs <- expand.grid.unordered(
-        i,
-        j,
-        loops = loops,
-        directed = is_directed(x)
+    if (
+      is.null(value) ||
+        (length(value) == 1 && is_deleting_value(value, attr))
+    ) {
+      # Every cell goes: take the edges incident to `i`,
+      # without listing the cells of the block
+      todel <- adjacency_cells(x, unique(i), unique(j))$eid
+      return(delete_edges(x, unique(todel)))
+    }
+    cells <- vctrs::vec_expand_grid(j = j, i = i)
+    from <- cells$i
+    to <- cells$j
+  }
+  n_cells <- length(from)
+  if (n_cells == 0) {
+    return(x)
+  }
+
+  delete <- is.null(value)
+  if (!delete) {
+    if (length(value) != 1 && length(value) != n_cells) {
+      cli::cli_abort(
+        "{.arg value} must have length 1 or one element per cell ({n_cells}), not {length(value)}."
       )
+    }
+    value <- rep_len(value, n_cells)
+    delete <- is_deleting_value(value, attr)
+  } else {
+    delete <- rep(TRUE, n_cells)
+  }
 
-      edge_ids <- get_edge_ids(x, c(rbind(edge_pairs[, 1], edge_pairs[, 2])))
-      toadd <- c(rbind(
-        edge_pairs[edge_ids == 0, 1],
-        edge_pairs[edge_ids == 0, 2]
-      ))
+  if (!by_pairs && !loops) {
+    # `loops = FALSE` skips the diagonal when adding or updating
+    keep <- delete | from != to
+    from <- from[keep]
+    to <- to[keep]
+    value <- value[keep]
+    delete <- delete[keep]
+  }
 
-      if (is.null(attr)) {
-        if (value > 1) {
-          cli::cli_abort(
-            "{.arg value} greater than one but graph is not weighted and {.arg attr} was not specified."
-          )
-        }
-        x <- add_edges(x, toadd)
-      } else {
-        x <- add_edges(x, toadd, attr = structure(list(value), names = attr))
-        toupdate <- edge_ids[edge_ids != 0]
-        x <- set_edge_attr(x, attr, toupdate, value)
+  # A cell may be given more than once, and in an undirected graph the cells
+  # `v, w` and `w, v` are the same edges: change each cell once
+  if (!is_directed(x)) {
+    lo <- pmin(from, to)
+    to <- pmax(from, to)
+    from <- lo
+  }
+  cell_id <- vctrs::vec_group_id(data.frame(from, to))
+  first <- !duplicated(cell_id)
+  if (!all(first)) {
+    if (!is.null(value)) {
+      same <- same_values(value, value[first][cell_id]) &
+        delete == delete[first][cell_id]
+      if (!all(same)) {
+        cli::cli_abort(c(
+          "Cannot assign different values to the same cell.",
+          i = if (!is_directed(x)) {
+            "In an undirected graph, {.code [v, w]} and {.code [w, v]} are the same cell."
+          }
+        ))
       }
     }
+    from <- from[first]
+    to <- to[first]
+    value <- value[first]
+    delete <- delete[first]
+  }
+
+  eids <- get_cell_edge_ids(x, from, to)
+  n_edges <- lengths(eids)
+  todel <- unlist(eids[delete])
+  set <- !delete
+
+  if (is.null(attr)) {
+    if (any(value[set] > 1)) {
+      cli::cli_abort(
+        "{.arg value} greater than one but graph is not weighted and {.arg attr} was not specified."
+      )
+    }
+    toadd <- set & n_edges == 0
+    x <- add_edges(x, c(rbind(from[toadd], to[toadd])))
+  } else {
+    multi <- set & n_edges > 1
+    if (any(multi)) {
+      cli::cli_abort(c(
+        "Cannot set edge attribute {.val {attr}} of a cell with parallel edges.",
+        i = "Set the attribute of the edges with {.code E(graph)[...]${attr} <- value} instead."
+      ))
+    }
+    toset <- set & n_edges == 1
+    if (any(toset)) {
+      x <- set_edge_attr(x, attr, unlist(eids[toset]), value[toset])
+    }
+    toadd <- set & n_edges == 0
+    if (any(toadd)) {
+      x <- add_edges(
+        x,
+        c(rbind(from[toadd], to[toadd])),
+        attr = structure(list(value[toadd]), names = attr)
+      )
+    }
+  }
+
+  # Last, so that the edge IDs looked up above stay valid
+  if (length(todel) > 0) {
+    x <- delete_edges(x, todel)
   }
   x
 }
