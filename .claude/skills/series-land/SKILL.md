@@ -299,16 +299,21 @@ If a fledge pull request was opened before the workflow was disabled, close it i
 The landing ends on the series' version, the seed's four components and a vendor counter, `<a.b.c.d>.<n>`.
 fledge takes only a level, not an explicit version,
 and `fledge::bump_version("dev")` on that version gives `<a.b.c.(d+1)>`, dropping the vendor counter.
+That is only new if `main` carried nothing above `<a.b.c.d>` before the landing,
+which holds when the series was forwarded onto that `main`, because ports never take version bumps.
+Check it first: if `git tag -l 'v<a.b.c>.*'` lists `v<a.b.c.(d+1)>` or higher,
+set `Version:` in `DESCRIPTION` and the top NEWS heading by hand to one above the highest tag, in the amend below, and name the tag after it.
 Its generated NEWS section lists every vendor commit of the landing, thousands of lines after the first one,
 so replace that section with one written for users before opening the pull request,
 and delete the tag fledge creates locally, because the merge commit is what gets tagged:
 
 ```sh
+git fetch upstream main --tags
 git switch -c chore/bump-after-landing upstream/main
 Rscript -e 'fledge::bump_version("dev", check_default_branch = FALSE)'
 git tag -d v<a.b.c.(d+1)>
 # rewrite the new top section of NEWS.md, then
-git commit --amend --no-edit -- NEWS.md
+git commit --amend --no-edit -- NEWS.md DESCRIPTION
 git push upstream HEAD:chore/bump-after-landing
 ```
 

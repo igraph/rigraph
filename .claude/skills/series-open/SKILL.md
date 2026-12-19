@@ -100,7 +100,7 @@ igraph cuts no release branches the package serves.
 6. **Mirror `main-green` into `igraph/rigraph`.**
 
    ```sh
-   git push upstream "$base:refs/heads/main-green"
+   git push upstream "${base}:refs/heads/main-green"
    ```
 
    r-universe builds `igraph.dev` from the canonical repository.
