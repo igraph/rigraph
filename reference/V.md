@@ -82,13 +82,13 @@ Other vertex and edge sequences:
 # Vertex ids of an unnamed graph
 g <- make_ring(10)
 V(g)
-#> ── <vertex sequence> 10/10 · from c0d9403 ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from bd86b39 ──────────────────────────────────────
 #>  [1]  1  2  3  4  5  6  7  8  9 10
 
 # Vertex ids of a named graph
 g2 <- make_ring(10) %>%
   set_vertex_attr("name", value = letters[1:10])
 V(g2)
-#> ── <vertex sequence> 10/10 · named · from 66e4a8b ──────────────────────────────
+#> ── <vertex sequence> 10/10 · named · from 46d819f ──────────────────────────────
 #>  [1] a b c d e f g h i j
 ```

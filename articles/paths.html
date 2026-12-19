@@ -181,7 +181,7 @@ one shortest path from a vertex to one or more other vertices.</p>
 <code class="sourceCode R"><span><span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/distances.html">shortest_paths</a></span><span class="op">(</span><span class="va">roads</span>, from <span class="op">=</span> <span class="st">"Alder"</span>, to <span class="op">=</span> <span class="st">"Hollow"</span><span class="op">)</span></span>
 <span><span class="va">sp</span><span class="op">$</span><span class="va">vpath</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     </span></span>
 <span><span class="co">#&gt; [7] Hollow</span></span></code></pre></div>
 <p>igraph uses the <code>weight</code> edge attribute automatically, so
@@ -190,7 +190,7 @@ this is the fastest route, not the one with the fewest edges. Set
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/distances.html">shortest_paths</a></span><span class="op">(</span><span class="va">roads</span>, from <span class="op">=</span> <span class="st">"Alder"</span>, to <span class="op">=</span> <span class="st">"Hollow"</span>, weights <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">$</span><span class="va">vpath</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Dunmore     Foxley      Hollow</span></span></code></pre></div>
 <p>With <code>output = "epath"</code> you get the edges of the path
 instead of the vertices, which is useful for highlighting a path in a
@@ -206,26 +206,26 @@ paths, including longer ones, ordered by length:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/distances.html">all_shortest_paths</a></span><span class="op">(</span><span class="va">roads</span>, from <span class="op">=</span> <span class="st">"Alder"</span>, to <span class="op">=</span> <span class="st">"Hollow"</span>, weights <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">$</span><span class="va">vpaths</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder     Cove      Elm       Glenhaven Hollow   </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Dunmore     Foxley      Hollow</span></span>
 <span><span class="va">k_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/k_shortest_paths.html">k_shortest_paths</a></span><span class="op">(</span><span class="va">roads</span>, from <span class="op">=</span> <span class="st">"Alder"</span>, to <span class="op">=</span> <span class="st">"Hollow"</span>, k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">k_paths</span><span class="op">$</span><span class="va">vpaths</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     </span></span>
 <span><span class="co">#&gt; [7] Hollow     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Elm         Glenhaven   Foxley     </span></span>
 <span><span class="co">#&gt; [7] Hollow     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[3]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder   Cove    Elm     Dunmore Foxley  Hollow</span></span></code></pre></div>
 <p>Drawing the three fastest routes next to each other shows how they
 differ. The first two take 80 minutes each, so both are fastest routes;
@@ -335,7 +335,7 @@ all pairs of vertices.</li>
 <span><span class="fu"><a href="../reference/diameter.html">diameter</a></span><span class="op">(</span><span class="va">roads</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 80</span></span>
 <span><span class="fu"><a href="../reference/diameter.html">get_diameter</a></span><span class="op">(</span><span class="va">roads</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 7/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     </span></span>
 <span><span class="co">#&gt; [7] Hollow</span></span>
 <span><span class="fu"><a href="../reference/distances.html">mean_distance</a></span><span class="op">(</span><span class="va">roads</span><span class="op">)</span></span>
@@ -370,15 +370,15 @@ limit the path length on anything but small graphs.</p>
 <span><span class="co">#&gt; [1] 8</span></span>
 <span><span class="va">paths</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Elm         Glenhaven   Hollow     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Dunmore     Elm         Glenhaven   Hollow     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[3]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 6/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Dunmore     Foxley      Glenhaven   Hollow</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -398,7 +398,7 @@ the parent of each vertex in the search tree.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bfs.html">bfs</a></span><span class="op">(</span><span class="va">roads</span>, root <span class="op">=</span> <span class="st">"Alder"</span>, dist <span class="op">=</span> <span class="cn">TRUE</span>, parent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">order</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Dunmore     Elm         Foxley     </span></span>
 <span><span class="co">#&gt; [7] Glenhaven   Hollow</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">dist</span></span>
@@ -407,14 +407,14 @@ the parent of each vertex in the search tree.</p>
 <span><span class="co">#&gt;   Glenhaven      Hollow </span></span>
 <span><span class="co">#&gt;           3           4</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">parent</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt;       Alder Brightwater        Cove     Dunmore         Elm      Foxley </span></span>
 <span><span class="co">#&gt;        &lt;NA&gt;       Alder       Alder Brightwater        Cove     Dunmore </span></span>
 <span><span class="co">#&gt;   Glenhaven      Hollow </span></span>
 <span><span class="co">#&gt;         Elm      Foxley</span></span></code></pre></div>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dfs.html">dfs</a></span><span class="op">(</span><span class="va">roads</span>, root <span class="op">=</span> <span class="st">"Alder"</span><span class="op">)</span><span class="op">$</span><span class="va">order</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 8/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     </span></span>
 <span><span class="co">#&gt; [7] Glenhaven   Hollow</span></span></code></pre></div>
 <p>To get only the set of reachable vertices, use
@@ -422,10 +422,10 @@ the parent of each vertex in the search tree.</p>
 chooses the direction:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/subcomponent.html">subcomponent</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"B"</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/4 · named · from 0ad5664 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/4 · named · from e729e78 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] B C</span></span>
 <span><span class="fu"><a href="../reference/subcomponent.html">subcomponent</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"B"</span>, mode <span class="op">=</span> <span class="st">"in"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/4 · named · from 0ad5664 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/4 · named · from e729e78 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] B A</span></span></code></pre></div>
 <p><code><a href="../reference/ego.html">ego()</a></code> and <code><a href="../reference/ego.html">make_ego_graph()</a></code> return the
 vertices, or the subgraph, within a given number of steps
@@ -434,10 +434,10 @@ they count steps and ignore the weights.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ego.html">ego</a></span><span class="op">(</span><span class="va">roads</span>, order <span class="op">=</span> <span class="fl">1</span>, vertices <span class="op">=</span> <span class="st">"Elm"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 4/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Elm       Cove      Dunmore   Glenhaven</span></span>
 <span><span class="fu"><a href="../reference/ego.html">make_ego_graph</a></span><span class="op">(</span><span class="va">roads</span>, order <span class="op">=</span> <span class="fl">2</span>, vertices <span class="op">=</span> <span class="st">"Alder"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── aca12bb ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 7eff59c ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 6 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -509,10 +509,10 @@ sides of the partition:</p>
 <span><span class="va">cut</span><span class="op">$</span><span class="va">value</span></span>
 <span><span class="co">#&gt; [1] 2</span></span>
 <span><span class="va">cut</span><span class="op">$</span><span class="va">cut</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/11 · vertex names · from b5dcb0b ──────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 2/11 · vertex names · from ae1ad71 ──────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Dunmore ─ Foxley  Elm ─ Glenhaven</span></span>
 <span><span class="va">cut</span><span class="op">$</span><span class="va">partition1</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from b5dcb0b ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/8 · named · from ae1ad71 ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Alder       Brightwater Cove        Dunmore     Elm</span></span></code></pre></div>
 <p>In the plot below, the line width shows the capacity of each road.
 The roads of the cut are dashed, and the two sides of the partition are
@@ -550,10 +550,10 @@ vertices) and <strong>bridges</strong>.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_graph.html">make_graph</a></span><span class="op">(</span><span class="st">"Zachary"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/articulation_points.html">articulation_points</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 1/34 · from de31557 ───────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 1/34 · from 72b3b71 ───────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] 1</span></span>
 <span><span class="fu"><a href="../reference/articulation_points.html">bridges</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;edge sequence&gt; 1/78 · from de31557 ─────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;edge sequence&gt; 1/78 · from 72b3b71 ─────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] 1 ─ 12</span></span></code></pre></div>
 <p><code><a href="../reference/biconnected_components.html">biconnected_components()</a></code> splits a graph into the parts
 that cannot be disconnected by removing a single vertex. For more on

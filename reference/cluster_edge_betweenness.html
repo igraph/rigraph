@@ -76,6 +76,7 @@ algorithm.</p>
 <span>  <span class="va">graph</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  lengths <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  directed <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  edge_betweenness <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  merges <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -103,9 +104,19 @@ algorithm.</p>
 ‘weight’ edge attribute, then that attribute will be used. If
 <code>NULL</code> and no such attribute is present, then the edges will have equal
 weights. Set this to <code>NA</code> if the graph was a ‘weight’ edge
-attribute, but you don't want to use it for community detection. Edge weights
-are used to calculate weighted edge betweenness. This means that edges are
-interpreted as distances, not as connection strengths.</p></dd>
+attribute, but you don't want to use it for community detection. Weights
+are connection strengths: the algorithm removes the edge with the highest
+ratio of betweenness to weight first, so that a heavy edge is removed later
+than a light one of similar betweenness, and the modularity is weighted by
+them. Before igraph 3.0.0, weights were path lengths; pass them as
+<code>lengths</code> for that.</p></dd>
+
+
+<dt id="arg-lengths">lengths<a class="anchor" aria-label="anchor" href="#arg-lengths"></a></dt>
+<dd><p>The lengths of the edges, a positive numeric vector, <code>NULL</code>
+or <code>NA</code>. If given, the betweenness is calculated from shortest paths
+whose lengths are the sums of these edge lengths. <code>NULL</code> and <code>NA</code> mean
+unit lengths. Unlike <code>weights</code>, no edge attribute is used by default.</p></dd>
 
 
 <dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>
@@ -179,6 +190,8 @@ the betweenness of each of these at the time of their removal; and
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>M Newman and M Girvan: Finding and evaluating community
 structure in networks, <em>Physical Review E</em> 69, 026113 (2004)</p>
+<p>M E J Newman: Analysis of weighted networks, <em>Physical Review E</em> 70,
+056131 (2004)</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
