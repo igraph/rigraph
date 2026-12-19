@@ -18,6 +18,7 @@ migrations <- list(
       graph,
       ...,
       weights = NULL,
+      lengths = NULL,
       directed = TRUE,
       edge_betweenness = TRUE,
       merges = TRUE,

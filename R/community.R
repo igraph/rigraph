@@ -2128,9 +2128,16 @@ cluster_walktrap <- function(
 #'   \sQuote{weight} edge attribute, then that attribute will be used. If
 #'   `NULL` and no such attribute is present, then the edges will have equal
 #'   weights. Set this to `NA` if the graph was a \sQuote{weight} edge
-#'   attribute, but you don't want to use it for community detection. Edge weights
-#'   are used to calculate weighted edge betweenness. This means that edges are
-#'   interpreted as distances, not as connection strengths.
+#'   attribute, but you don't want to use it for community detection. Weights
+#'   are connection strengths: the algorithm removes the edge with the highest
+#'   ratio of betweenness to weight first, so that a heavy edge is removed later
+#'   than a light one of similar betweenness, and the modularity is weighted by
+#'   them. Before igraph 3.0.0, weights were path lengths; pass them as
+#'   `lengths` for that.
+#' @param lengths The lengths of the edges, a positive numeric vector, `NULL`
+#'   or `NA`. If given, the betweenness is calculated from shortest paths
+#'   whose lengths are the sums of these edge lengths. `NULL` and `NA` mean
+#'   unit lengths. Unlike `weights`, no edge attribute is used by default.
 #' @param directed Logical, whether to calculate directed edge
 #'   betweenness for directed graphs. It is ignored for undirected graphs.
 #' @param edge_betweenness Logical, whether to return the edge
@@ -2168,6 +2175,9 @@ cluster_walktrap <- function(
 #' detection.
 #' @references M Newman and M Girvan: Finding and evaluating community
 #' structure in networks, *Physical Review E* 69, 026113 (2004)
+#'
+#' M E J Newman: Analysis of weighted networks, *Physical Review E* 70,
+#' 056131 (2004)
 #' @family community
 #' @export
 #' @keywords graphs
@@ -2185,6 +2195,7 @@ cluster_edge_betweenness <- function(
   graph,
   ...,
   weights = NULL,
+  lengths = NULL,
   directed = TRUE,
   edge_betweenness = TRUE,
   merges = TRUE,
@@ -2259,12 +2270,18 @@ cluster_edge_betweenness <- function(
   } else {
     weights <- NULL
   }
+  if (!is.null(lengths) && !all(is.na(lengths))) {
+    lengths <- as.numeric(lengths)
+  } else {
+    lengths <- NULL
+  }
 
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(
     Rx_igraph_community_edge_betweenness,
     graph,
     weights,
+    lengths,
     as.logical(directed),
     as.logical(edge_betweenness),
     as.logical(merges),
@@ -2272,20 +2289,6 @@ cluster_edge_betweenness <- function(
     as.logical(modularity),
     as.logical(membership)
   )
-  # igraph 0.10 warned about weighted runs in the C core, which no longer does;
-  # only the first of its two warnings reached R.
-  if (!is.null(weights)) {
-    if (isTRUE(as.logical(membership))) {
-      cli::cli_warn(
-        "Membership vector will be selected based on the highest modularity score."
-      )
-    } else if (isTRUE(as.logical(modularity))) {
-      cli::cli_warn(paste(
-        "Modularity calculation with weighted edge betweenness community detection might not make sense --",
-        "modularity treats edge weights as similarities while edge betweenness treats them as distances."
-      ))
-    }
-  }
   if (igraph_opt("add.vertex.names") && is_named(graph)) {
     res$names <- vertex_attr(graph, "name")
   }

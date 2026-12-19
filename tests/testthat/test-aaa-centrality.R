@@ -368,10 +368,10 @@ test_that("eigenvector_centrality_impl errors", {
 test_that("hub_and_authority_scores_impl basic", {
   igraph_local_seed(20250909)
   g <- make_full_graph(5)
-  expect_snapshot(hub_and_authority_scores_impl(
+  expect_snapshot_igraph(hub_and_authority_scores_impl(
     graph = g
   ))
-  expect_snapshot(hub_and_authority_scores_impl(
+  expect_snapshot_igraph(hub_and_authority_scores_impl(
     graph = g,
     scale = FALSE
   ))
