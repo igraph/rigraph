@@ -26,6 +26,10 @@ random dot product graphs
 with given \eqn{\alpha}{alpha} parameter. The sample is drawn from
 \code{length(alpha)-1}-simplex.
 }
+\section{Related documentation in the C library}{
+\href{https://igraph.org/c/html/1.0.1/igraph-Nongraph.html#igraph_rng_sample_dirichlet}{\code{rng_sample_dirichlet()}}
+}
+
 \examples{
 lpvs.dir <- sample_dirichlet(n = 20, alpha = rep(1, 10))
 RDP.graph.2 <- sample_dot_product(lpvs.dir)

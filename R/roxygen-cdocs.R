@@ -102,6 +102,16 @@ closure_map <- c(
   "igraph_community_leading_eigenvector_callback_closure" = "igraph_community_leading_eigenvector"
 )
 
+# C functions that upstream renamed while the R side kept the old name,
+# through a `NAME-R` override in `tools/stimulus/functions-R.yaml`:
+# the `_impl` wrapper still carries the old name, the C manual only the new one.
+renamed_c_functions <- c(
+  "igraph_lcf_vector" = "igraph_lcf",
+  "igraph_sample_dirichlet" = "igraph_rng_sample_dirichlet",
+  "igraph_sample_sphere_surface" = "igraph_rng_sample_sphere_surface",
+  "igraph_sample_sphere_volume" = "igraph_rng_sample_sphere_volume"
+)
+
 # C functions that a public header exports but the C manual does not document,
 # so the index can never carry an entry for them.
 # Reported with a message rather than a warning:
@@ -124,6 +134,9 @@ undocumented_c_functions <- c(
 format_cdocs_single_link <- function(x, clinks) {
   if (x %in% names(closure_map)) {
     x <- closure_map[[x]]
+  }
+  if (x %in% names(renamed_c_functions)) {
+    x <- renamed_c_functions[[x]]
   }
 
   # we can use igraph_ or not
