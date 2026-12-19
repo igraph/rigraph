@@ -205,7 +205,7 @@ igraph_version <- function() {
     c_version = c_version()
   )
 
-  invisible(version)
+  version
 }
 
 #' @export
