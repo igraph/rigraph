@@ -5,31 +5,27 @@
 ## Breaking changes
 
 - The bundled C library is now igraph 1.0 (1.0.1-396-gd97545e77), replacing igraph 0.10.
-  The R interface is unchanged, but some results differ:
+  Exported functions keep their arguments and, apart from the changes below, their results:
 
-  - Results of randomized functions differ from those of igraph 0.10, even with the same seed.
+  - Some randomized functions, such as `sample_islands()`, `layout_with_gem()` and `layout_with_dh()`, give different results than with igraph 0.10, even with the same seed.
 
-  - `graph_from_adjacency_matrix()` and `graph_from_biadjacency_matrix()` create the edges of a dense matrix in a different order.
+  - `graph_from_adjacency_matrix()` and `graph_from_biadjacency_matrix()` create the edges of a dense matrix column by column instead of row by row.
 
-  - Infomap community detection (`cluster_infomap()`) can return different, equally valid partitions.
+  - `cluster_infomap()` uses the Infomap 2.8 implementation and can return different partitions and code lengths.
 
-  - `hits_scores()` and `eigen_centrality()` emit new warnings from the C core, for example for graphs where the scores are not unique.
+  - `eigen_centrality()`, `centr_eigen()`, `hits_scores()`, `hub_score()` and `authority_score()` warn when the scores are not meaningful: for graphs without edges or with all-zero weights, for graphs that are not (strongly) connected, and for undirected graphs passed to `hits_scores()`.
 
-- `hits_scores(normalized = FALSE)` is superseded: the C core always scales the largest score to one, and the unit-length scaling is now done in R.
+  - `hits_scores()` on a graph without edges returns an eigenvalue of 0 instead of `NaN`; the scores remain 1.
 
-## Bug fixes
+## Lifecycle
 
-- Error messages that referred to renamed or undefined arguments (#3075).
-
-- `layout_with_sugiyama()` no longer misroutes a reversed first edge, an issue in the C core that is fixed by a patch until upstream takes it.
-
-### series
-
-- Unflavor what the flavor reached after the seed, and land with the series' current version prefix (#3080).
+- `hits_scores(normalized = FALSE)` is superseded: the C core always scales the largest score to one, and the unit-length scaling is now done in R, with unchanged results.
 
 ## Chore
 
 - Make David Schoch the maintainer (#3076).
+
+- Unflavor what the flavor reached after the seed, and land with the series' current version prefix (#3080).
 
 
 # igraph 2.99.99.9055
