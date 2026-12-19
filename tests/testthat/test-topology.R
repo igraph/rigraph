@@ -216,14 +216,14 @@ test_that("LAD stress test", {
 
 test_that("LAD time.limit stops a long search", {
   skip_on_cran()
-  withr::local_seed(42)
+  igraph_local_seed(42)
   pattern <- make_full_graph(11)
   target <- sample_gnp(100, 0.5)
 
   # Without a limit, this search takes about half a minute.
   time <- system.time(
     expect_error(
-      subgraph_isomorphic(pattern, target, method = "lad", time.limit = 1),
+      subgraph_isomorphic(pattern, target, algorithm = "lad", time.limit = 1),
       "LAD CPU time exceeded"
     )
   )
@@ -234,32 +234,32 @@ test_that("LAD time.limit stops a long search", {
     count_subgraph_isomorphisms(
       pattern,
       target,
-      method = "lad",
+      algorithm = "lad",
       time.limit = 1
     ),
     "LAD CPU time exceeded"
   )
   expect_error(
-    subgraph_isomorphisms(pattern, target, method = "lad", time.limit = 1),
+    subgraph_isomorphisms(pattern, target, algorithm = "lad", time.limit = 1),
     "LAD CPU time exceeded"
   )
 
   # The deadline does not outlive the call.
   expect_true(
-    subgraph_isomorphic(make_ring(3), target, method = "lad")
+    subgraph_isomorphic(make_ring(3), target, algorithm = "lad")
   )
 })
 
 test_that("LAD time.limit does not stop searches within the limit", {
   skip_on_cran()
-  withr::local_seed(42)
+  igraph_local_seed(42)
   target <- sample_gnp(70, 0.5)
 
   expect_true(
     subgraph_isomorphic(
       make_full_graph(4),
       target,
-      method = "lad",
+      algorithm = "lad",
       time.limit = 1
     )
   )
@@ -267,7 +267,7 @@ test_that("LAD time.limit does not stop searches within the limit", {
     count_subgraph_isomorphisms(
       make_ring(3),
       make_full_graph(5),
-      method = "lad",
+      algorithm = "lad",
       time.limit = 1
     ),
     60
@@ -278,7 +278,7 @@ test_that("LAD time.limit does not stop searches within the limit", {
     subgraph_isomorphic(
       make_full_graph(10),
       target,
-      method = "lad",
+      algorithm = "lad",
       time.limit = Inf
     )
   )
