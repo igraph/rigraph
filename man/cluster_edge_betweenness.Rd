@@ -8,6 +8,7 @@ cluster_edge_betweenness(
   graph,
   ...,
   weights = NULL,
+  lengths = NULL,
   directed = TRUE,
   edge_betweenness = TRUE,
   merges = TRUE,
@@ -26,9 +27,17 @@ cluster_edge_betweenness(
 \sQuote{weight} edge attribute, then that attribute will be used. If
 \code{NULL} and no such attribute is present, then the edges will have equal
 weights. Set this to \code{NA} if the graph was a \sQuote{weight} edge
-attribute, but you don't want to use it for community detection. Edge weights
-are used to calculate weighted edge betweenness. This means that edges are
-interpreted as distances, not as connection strengths.}
+attribute, but you don't want to use it for community detection. Weights
+are connection strengths: the algorithm removes the edge with the highest
+ratio of betweenness to weight first, so that a heavy edge is removed later
+than a light one of similar betweenness, and the modularity is weighted by
+them. Before igraph 3.0.0, weights were path lengths; pass them as
+\code{lengths} for that.}
+
+\item{lengths}{The lengths of the edges, a positive numeric vector, \code{NULL}
+or \code{NA}. If given, the betweenness is calculated from shortest paths
+whose lengths are the sums of these edge lengths. \code{NULL} and \code{NA} mean
+unit lengths. Unlike \code{weights}, no edge attribute is used by default.}
 
 \item{directed}{Logical, whether to calculate directed edge
 betweenness for directed graphs. It is ignored for undirected graphs.}
@@ -103,6 +112,9 @@ eb
 \references{
 M Newman and M Girvan: Finding and evaluating community
 structure in networks, \emph{Physical Review E} 69, 026113 (2004)
+
+M E J Newman: Analysis of weighted networks, \emph{Physical Review E} 70,
+056131 (2004)
 }
 \seealso{
 \code{\link[=edge_betweenness]{edge_betweenness()}} for the definition and calculation
