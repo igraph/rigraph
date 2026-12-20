@@ -138,3 +138,7 @@ test_that("igraph_version returns a version string", {
 
   expect_match(attr(version, "c_version"), c_regex)
 })
+
+test_that("igraph_version returns its result visibly", {
+  expect_visible(igraph_version())
+})
