@@ -1,5 +1,54 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9059
+
+## Bug fixes
+
+- The C library is now igraph 1.0.1-424-g33e045c61.
+
+- `sample_pref()` with `fixed_sizes = TRUE` now fails when the group sizes in `type_dist` are not whole numbers. Before, it truncated them, so with sizes such as `0.29 * 100` some vertices got no type and no edges.
+
+- `write_graph(format = "gml")` prints non-integer `id` values with full precision in its warning, so a value like `1.0000000000000002` no longer appears as `1`.
+
+## Performance
+
+- `layout_with_kk()` is faster, by up to about 30% depending on the compiler and optimization level.
+
+- Creating graphs, adding and deleting edges, and deleting vertices are faster on large graphs.
+
+# igraph 2.99.99.9058
+
+## Bug fixes
+
+- `mst()` no longer triggers the `subgraph_from_edges()` argument-rename deprecation (#3117).
+
+- `igraph_version()` returns its result visibly again (#3033, #3104).
+
+### series
+
+- Report a forward ready to cut over after a landing (#3096).
+
+## Features
+
+- Breaking change: `cluster_edge_betweenness()` treats `weights` as strengths and gains `lengths` (#3083, #3103).
+
+## Documentation
+
+### series
+
+- Bump the version after a landing as fledge allows, and keep fledge off meanwhile (#3097).
+
+## Testing
+
+- Scrub the source location in the hub_and_authority_scores_impl() snapshots (#3110).
+
+- Seed the LAD time.limit tests with igraph_local_seed() and use algorithm (#3098).
+
+## Breaking changes
+
+- Breaking change: `cluster_edge_betweenness()` treats `weights` as strengths and gains `lengths` (#3083, #3103).
+
+
 # igraph 2.99.99.9057
 
 ## Bug fixes

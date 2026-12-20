@@ -115,5 +115,5 @@ mst <- function(graph, weights = NULL, algorithm = NULL, ...) {
   } else {
     cli::cli_abort("Invalid {.arg algorithm}.")
   }
-  subgraph_from_edges(graph, edges, delete.vertices = FALSE)
+  subgraph_from_edges(graph, edges, delete_vertices = FALSE)
 }
