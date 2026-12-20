@@ -12,7 +12,7 @@
 
 ## Performance
 
-- `layout_with_kk()` is about 25-30% faster.
+- `layout_with_kk()` is faster, by up to about 30% depending on the compiler and optimization level.
 
 - Creating graphs, adding and deleting edges, and deleting vertices are faster on large graphs.
 
