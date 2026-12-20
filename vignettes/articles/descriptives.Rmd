@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup, message = FALSE}
-library(igraph)
+library(igraph.dev)
 ```
 
 Before analyzing a network in depth, it helps to describe it with a few summary statistics: how many vertices and edges it has, how dense it is, how far apart its vertices are, and how clustered it is.

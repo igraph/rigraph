@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup, message = FALSE}
-library(igraph)
+library(igraph.dev)
 ```
 
 A **cohesive subgroup** is a set of vertices that are more tightly connected to each other than to the rest of the network.
