@@ -45,16 +45,18 @@ used by default. Weights are used to calculate weighted shortest paths,
 so they are interpreted as distances.}
 
 \item{normalized}{Logical, whether to normalize the betweenness
-scores. If \code{TRUE}, then the results are normalized by the number of ordered
-or unordered vertex pairs in directed and undirected graphs, respectively.
-In an undirected graph,
+scores. If \code{TRUE}, then the score of each vertex is divided by the number
+of ordered or unordered pairs of other vertices in directed and undirected
+graphs, respectively. In an undirected graph,
 \deqn{B^n=\frac{2B}{(n-1)(n-2)},}{Bnorm=2 B / ((n-1)(n-2)),}
 where
 \eqn{B^n}{Bnorm} is the normalized, \eqn{B} the raw betweenness, and
 \eqn{n} is the number of vertices in the graph. Note that the same
 normalization factor is used even when setting a \code{cutoff} on the considered
 shortest path lengths, even though the number of vertex pairs reachable
-from each other may be less than \eqn{(n-1)(n-2)/2}.}
+from each other may be less than \eqn{(n-1)(n-2)/2}. In graphs with fewer
+than three vertices, there are no such pairs and all normalized scores
+are zero.}
 
 \item{cutoff}{The maximum shortest path length to consider when calculating
 betweenness. If negative, then there is no such limit.}
@@ -109,7 +111,7 @@ Brandes (see References) is used.
 multiple edges.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_cutoff}{\code{betweenness_cutoff()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff}{\code{edge_betweenness_cutoff()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_cutoff}{\code{betweenness_cutoff()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff}{\code{edge_betweenness_cutoff()}}
 }
 
 \examples{
