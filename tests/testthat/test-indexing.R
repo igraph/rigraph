@@ -758,6 +758,121 @@ test_that("[ deletion works as intended", {
   expect_equal(as_unnamed_dense_matrix(g8[]), A8)
 })
 
+test_that("[<- deletes all parallel edges of a cell", {
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  g[1, 2] <- FALSE
+  expect_equal(as_edgelist(g), matrix(c(2, 3), 1))
+
+  g <- make_graph(c(1, 2, 2, 1, 1, 2, 2, 3), n = 3)
+  g[from = 1, to = 2] <- NULL
+  expect_equal(as_edgelist(g), matrix(c(2, 2, 1, 3), 2))
+
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  E(g)$weight <- c(1, 10, 5)
+  g[1, ] <- NULL
+  expect_equal(E(g)$weight, 5)
+})
+
+test_that("[<- refuses to set the attribute of parallel edges", {
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), n = 3, directed = FALSE)
+  E(g)$weight <- c(1, 10, 5)
+  expect_snapshot(error = TRUE, {
+    g[1, 2] <- 7
+  })
+  expect_equal(E(g)$weight, c(1, 10, 5))
+
+  g[2, 3] <- 7
+  expect_equal(E(g)$weight, c(1, 10, 7))
+})
+
+test_that("[<- deletes with negative and logical indices", {
+  g <- make_full_graph(4)
+  g[1, -1] <- FALSE
+  expect_equal(degree(g), c(0, 2, 2, 2))
+
+  g <- make_full_graph(4)
+  g[1, c(FALSE, TRUE, TRUE, FALSE)] <- FALSE
+  expect_equal(g[1, ], c(0, 0, 0, 1))
+})
+
+test_that("[<- recycles values over the cells in column-major order", {
+  g <- make_empty_graph(3)
+  A <- matrix(0, 3, 3)
+  A[1:2, 2:3] <- g[1:2, 2:3, attr = "weight", loops = TRUE] <- 1:4
+  expect_equal(as_unnamed_dense_matrix(g[]), A)
+
+  g <- make_ring(3)
+  E(g)$weight <- 1:3
+  g[1, 2:3] <- c(100, 200)
+  expect_equal(g[1, ], c(0, 100, 200))
+  expect_equal(g[2, 3], 2)
+
+  g <- make_empty_graph(3, directed = FALSE)
+  g[1:2, 1:2, attr = "weight", loops = TRUE] <- c(1, 2, 2, 4)
+  expect_equal(as_unnamed_dense_matrix(g[1:2, 1:2]), matrix(c(1, 2, 2, 4), 2))
+})
+
+test_that("[<- refuses values that do not fit the cells", {
+  g <- make_empty_graph(3, directed = FALSE)
+  expect_snapshot(error = TRUE, {
+    g[1:2, 1:2, attr = "weight", loops = TRUE] <- 1:4
+    g[1:2, 3, attr = "weight"] <- 1:3
+  })
+})
+
+test_that("[<- assigns a character attribute", {
+  g <- make_ring(3)
+  g[1, 2, attr = "label"] <- "x"
+  g[from = 1, to = 3, attr = "label"] <- "y"
+  expect_equal(E(g)$label, c("x", NA, "y"))
+})
+
+test_that("[<- changes a cell given more than once only once", {
+  g <- make_empty_graph(3)
+  g[from = c(1, 1), to = c(2, 2)] <- TRUE
+  expect_equal(ecount(g), 1)
+
+  g <- make_empty_graph(3)
+  g[c(1, 1), 2, attr = "weight"] <- 5
+  expect_equal(E(g)$weight, 5)
+
+  g <- make_empty_graph(3)
+  expect_snapshot(error = TRUE, {
+    g[c(1, 1), 2, attr = "weight"] <- c(5, 7)
+  })
+  g <- make_empty_graph(3, directed = FALSE)
+  expect_error(
+    g[from = c(1, 1), to = c(2, 2), attr = "weight"] <- c(5, 7),
+    "different values"
+  )
+})
+
+test_that("[<- treats a missing value as different from any other", {
+  g <- make_empty_graph(2, directed = FALSE)
+  expect_error(
+    g[1:2, 1:2, attr = "weight"] <- c(0, NA, 5, 0),
+    "different values"
+  )
+  g[1:2, 1:2, attr = "weight"] <- c(0, NA, NA, 0)
+  expect_equal(E(g)$weight, NA_real_)
+})
+
+test_that("[<- accepts the sparse matrix that [ returns", {
+  g <- make_ring(4)
+  E(g)$weight <- 1:4
+  h <- make_empty_graph(4, directed = FALSE)
+  h[1:4, 1:4, attr = "weight"] <- g[1:4, 1:4]
+  expect_equal(as.matrix(h[]), as.matrix(g[]))
+})
+
+test_that("[<- with no cells does nothing", {
+  g <- make_ring(3)
+  E(g)$weight <- 1
+  g2 <- g
+  g2[integer(0), 1] <- 1:2
+  expect_identical(as_edgelist(g2), as_edgelist(g))
+})
+
 test_that("Indexing multi-graphs as adjacency list", {
   g <- make_graph(~ A -+ B:C, A -+ B:C:D, simplify = FALSE)
   e <- g[["A", "B", edges = TRUE]]
