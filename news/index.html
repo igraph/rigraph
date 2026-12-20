@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9057</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9058.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,38 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9058" id="igraph-299999058">igraph 2.99.99.9058<a class="anchor" aria-label="anchor" href="#igraph-299999058"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9058">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9058"></a></h3>
+<ul><li><p><code><a href="../reference/mst.html">mst()</a></code> no longer triggers the <code><a href="../reference/subgraph.html">subgraph_from_edges()</a></code> argument-rename deprecation (<a href="https://github.com/igraph/rigraph/issues/3117" class="external-link">#3117</a>).</p></li>
+<li><p><code><a href="../reference/igraph_version.html">igraph_version()</a></code> returns its result visibly again (<a href="https://github.com/igraph/rigraph/issues/3033" class="external-link">#3033</a>, <a href="https://github.com/igraph/rigraph/issues/3104" class="external-link">#3104</a>).</p></li>
+</ul><div class="section level4">
+<h4 id="series-2-99-99-9058">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9058"></a></h4>
+<ul><li>Report a forward ready to cut over after a landing (<a href="https://github.com/igraph/rigraph/issues/3096" class="external-link">#3096</a>).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="features-2-99-99-9058">Features<a class="anchor" aria-label="anchor" href="#features-2-99-99-9058"></a></h3>
+<ul><li>Breaking change: <code><a href="../reference/cluster_edge_betweenness.html">cluster_edge_betweenness()</a></code> treats <code>weights</code> as strengths and gains <code>lengths</code> (<a href="https://github.com/igraph/rigraph/issues/3083" class="external-link">#3083</a>, <a href="https://github.com/igraph/rigraph/issues/3103" class="external-link">#3103</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-2-99-99-9058">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-99-99-9058"></a></h3>
+<div class="section level4">
+<h4 id="series-2-99-99-9058-1">series<a class="anchor" aria-label="anchor" href="#series-2-99-99-9058-1"></a></h4>
+<ul><li>Bump the version after a landing as fledge allows, and keep fledge off meanwhile (<a href="https://github.com/igraph/rigraph/issues/3097" class="external-link">#3097</a>).</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="testing-2-99-99-9058">Testing<a class="anchor" aria-label="anchor" href="#testing-2-99-99-9058"></a></h3>
+<ul><li><p>Scrub the source location in the hub_and_authority_scores_impl() snapshots (<a href="https://github.com/igraph/rigraph/issues/3110" class="external-link">#3110</a>).</p></li>
+<li><p>Seed the LAD time.limit tests with igraph_local_seed() and use algorithm (<a href="https://github.com/igraph/rigraph/issues/3098" class="external-link">#3098</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-2-99-99-9058">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-2-99-99-9058"></a></h3>
+<ul><li>Breaking change: <code><a href="../reference/cluster_edge_betweenness.html">cluster_edge_betweenness()</a></code> treats <code>weights</code> as strengths and gains <code>lengths</code> (<a href="https://github.com/igraph/rigraph/issues/3083" class="external-link">#3083</a>, <a href="https://github.com/igraph/rigraph/issues/3103" class="external-link">#3103</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9057" id="igraph-299999057">igraph 2.99.99.9057<a class="anchor" aria-label="anchor" href="#igraph-299999057"></a></h2>
 <div class="section level3">

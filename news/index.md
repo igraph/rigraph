@@ -1,5 +1,56 @@
 # Changelog
 
+## igraph 2.99.99.9058
+
+### Bug fixes
+
+- [`mst()`](https://r.igraph.org/reference/mst.md) no longer triggers
+  the
+  [`subgraph_from_edges()`](https://r.igraph.org/reference/subgraph.md)
+  argument-rename deprecation
+  ([\#3117](https://github.com/igraph/rigraph/issues/3117)).
+
+- [`igraph_version()`](https://r.igraph.org/reference/igraph_version.md)
+  returns its result visibly again
+  ([\#3033](https://github.com/igraph/rigraph/issues/3033),
+  [\#3104](https://github.com/igraph/rigraph/issues/3104)).
+
+#### series
+
+- Report a forward ready to cut over after a landing
+  ([\#3096](https://github.com/igraph/rigraph/issues/3096)).
+
+### Features
+
+- Breaking change:
+  [`cluster_edge_betweenness()`](https://r.igraph.org/reference/cluster_edge_betweenness.md)
+  treats `weights` as strengths and gains `lengths`
+  ([\#3083](https://github.com/igraph/rigraph/issues/3083),
+  [\#3103](https://github.com/igraph/rigraph/issues/3103)).
+
+### Documentation
+
+#### series
+
+- Bump the version after a landing as fledge allows, and keep fledge off
+  meanwhile ([\#3097](https://github.com/igraph/rigraph/issues/3097)).
+
+### Testing
+
+- Scrub the source location in the hub_and_authority_scores_impl()
+  snapshots ([\#3110](https://github.com/igraph/rigraph/issues/3110)).
+
+- Seed the LAD time.limit tests with igraph_local_seed() and use
+  algorithm ([\#3098](https://github.com/igraph/rigraph/issues/3098)).
+
+### Breaking changes
+
+- Breaking change:
+  [`cluster_edge_betweenness()`](https://r.igraph.org/reference/cluster_edge_betweenness.md)
+  treats `weights` as strengths and gains `lengths`
+  ([\#3083](https://github.com/igraph/rigraph/issues/3083),
+  [\#3103](https://github.com/igraph/rigraph/issues/3103)).
+
 ## igraph 2.99.99.9057
 
 ### Bug fixes

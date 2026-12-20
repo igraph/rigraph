@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9057</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9058.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,7 @@ and <code>people</code> describes the colleagues:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graph_from_data_frame.html">graph_from_data_frame</a></span><span class="op">(</span><span class="va">contacts</span>, directed <span class="op">=</span> <span class="cn">TRUE</span>, vertices <span class="op">=</span> <span class="va">people</span><span class="op">)</span></span>
 <span><span class="va">g</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 49a4363 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 5a4912c ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed · named</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 6 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -216,7 +216,7 @@ attribute that flags the senior colleagues:</p>
 <span><span class="va">dfs</span><span class="op">$</span><span class="va">vertices</span><span class="op">$</span><span class="va">senior</span> <span class="op">&lt;-</span> <span class="va">dfs</span><span class="op">$</span><span class="va">vertices</span><span class="op">$</span><span class="va">age</span> <span class="op">&gt;=</span> <span class="fl">40</span></span>
 <span><span class="va">g_strong</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graph_from_data_frame.html">graph_from_data_frame</a></span><span class="op">(</span><span class="va">dfs</span><span class="op">$</span><span class="va">edges</span>, vertices <span class="op">=</span> <span class="va">dfs</span><span class="op">$</span><span class="va">vertices</span><span class="op">)</span></span>
 <span><span class="va">g_strong</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── befa0ca ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 35d1c3b ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 2 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -246,7 +246,7 @@ edge. <code><a href="../reference/as_edgelist.html">as_edgelist()</a></code> ret
 <span><span class="co">#&gt; [5,] "Dee" "Eli"</span></span>
 <span><span class="co">#&gt; [6,] "Eli" "Dee"</span></span>
 <span><span class="fu"><a href="../reference/graph_from_edgelist.html">graph_from_edgelist</a></span><span class="op">(</span><span class="va">el</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 410330f ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 68412f7 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed · named</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 6 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -308,7 +308,7 @@ edge weights; otherwise they are read as the number of edges between two
 vertices.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/graph_from_adjacency_matrix.html">graph_from_adjacency_matrix</a></span><span class="op">(</span><span class="va">m</span>, mode <span class="op">=</span> <span class="st">"directed"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── c0d0c40 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 1060743 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed · named</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 6 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -318,7 +318,7 @@ vertices.</p>
 <span><span class="co">#&gt; ── Edges (vertex names) ────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ben → Ana  Cai → Ana  Ben → Cai  Dee → Cai  Eli → Dee  Dee → Eli</span></span>
 <span><span class="fu"><a href="../reference/graph_from_adjacency_matrix.html">graph_from_adjacency_matrix</a></span><span class="op">(</span><span class="va">m</span>, mode <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 74db366 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 16bd533 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 5 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -343,10 +343,10 @@ vertices it is connected to. <code><a href="../reference/as_adj_list.html">as_ad
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">al</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_adj_list.html">as_adj_list</a></span><span class="op">(</span><span class="va">g</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span></span>
 <span><span class="va">al</span><span class="op">$</span><span class="va">Ben</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/5 · named · from 49a4363 ────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 2/5 · named · from 5a4912c ────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ana Cai</span></span>
 <span><span class="fu"><a href="../reference/graph_from_adj_list.html">graph_from_adj_list</a></span><span class="op">(</span><span class="va">al</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 0ea2955 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 03982c1 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 6 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -388,7 +388,7 @@ and <code>A - C</code>.</li>
 </ul>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/graph_from_literal.html">graph_from_literal</a></span><span class="op">(</span><span class="va">Ana</span> <span class="op">-</span> <span class="va">Ben</span><span class="op">:</span><span class="va">Cai</span>, <span class="va">Cai</span> <span class="op">-</span> <span class="va">Dee</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 53315ce ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 45204ec ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 4 vertices · 3 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -398,7 +398,7 @@ and <code>A - C</code>.</li>
 <span><span class="co">#&gt; ── Edges (vertex names) ────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] Ana ─ Ben  Ana ─ Cai  Cai ─ Dee</span></span>
 <span><span class="fu"><a href="../reference/graph_from_literal.html">graph_from_literal</a></span><span class="op">(</span><span class="va">Ana</span> <span class="op">-</span><span class="op">+</span> <span class="va">Ben</span>, <span class="va">Ben</span> <span class="op">-</span><span class="op">+</span> <span class="va">Cai</span><span class="op">:</span><span class="va">Dee</span>, <span class="va">Dee</span> <span class="op">+</span><span class="op">-</span><span class="op">+</span> <span class="va">Ana</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 6ef5d22 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── eaa4d96 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed · named</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 4 vertices · 5 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -522,7 +522,7 @@ temporary files that are deleted automatically, using
 <span><span class="fu"><a href="../reference/write_graph.html">write_graph</a></span><span class="op">(</span><span class="va">g</span>, <span class="va">file</span>, format <span class="op">=</span> <span class="st">"graphml"</span><span class="op">)</span></span>
 <span><span class="va">g_read</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_graph.html">read_graph</a></span><span class="op">(</span><span class="va">file</span>, format <span class="op">=</span> <span class="st">"graphml"</span><span class="op">)</span></span>
 <span><span class="va">g_read</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 602e9e0 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── b02d2bb ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> directed · named · weighted</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 6 edges</span></span>
 <span><span class="co">#&gt; </span></span>
