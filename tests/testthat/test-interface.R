@@ -561,3 +561,23 @@ test_that("graph_from_data_frame() and graph_from_edgelist() work with two edges
   expect_equal(as_edgelist(g1), el)
   expect_equal(as_edgelist(g2), el)
 })
+
+test_that("scalar logical arguments reject NA", {
+  g <- make_star(5)
+  expect_error(
+    betweenness_cutoff_impl(g, normalized = NA, cutoff = -1),
+    "received NA"
+  )
+  expect_error(
+    betweenness_cutoff_impl(g, normalized = "yes", cutoff = -1),
+    "received NA"
+  )
+})
+
+test_that("scalar integer arguments reject NA and out-of-range values", {
+  expect_error(tree_game_impl(n = NA), "received NA")
+  expect_error(tree_game_impl(n = NaN), "received NA")
+  expect_error(tree_game_impl(n = 1e300), "not representable as an integer")
+  expect_error(tree_game_impl(n = Inf), "not representable as an integer")
+  expect_error(tree_game_impl(n = 1.5), "not representable as an integer")
+})

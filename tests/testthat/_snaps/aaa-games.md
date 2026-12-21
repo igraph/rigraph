@@ -626,7 +626,7 @@
       Warning in `tree_game_impl()`:
       NAs introduced by coercion
       Error in `tree_game_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # barabasi_game_impl basic
