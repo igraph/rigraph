@@ -468,8 +468,7 @@
 
 ### Chore
 
-- Tidy DESCRIPTION with
-  [`usethis::use_tidy_description()`](https://usethis.r-lib.org/reference/tidyverse.html)
+- Tidy DESCRIPTION with `usethis::use_tidy_description()`
   ([\#3024](https://github.com/igraph/rigraph/issues/3024)).
 
 ### Continuous integration

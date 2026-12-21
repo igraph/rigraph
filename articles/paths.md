@@ -29,9 +29,10 @@ E(roads)$weight <- c(10, 25, 10, 40, 10, 15, 25, 35, 5, 10, 20)
 ```
 
 To draw the network, we place the towns by hand and color each road by
-its travel time, from green for fast roads to red for slow ones. We wrap
-this in a small function, because we will draw the network several
-times, highlighting different parts of it:
+its travel time, from yellow for fast roads to dark purple for slow
+ones, using the colorblind-friendly viridis palette. We wrap this in a
+small function, because we will draw the network several times,
+highlighting different parts of it:
 
 ``` r
 
@@ -41,7 +42,7 @@ xy <- cbind(
 )
 # Labels to the left, above, below or to the right of each town
 label_side <- c(pi, -pi / 2, pi / 2, -pi / 2, pi / 2, -pi / 2, pi / 2, 0)
-time_palette <- colorRampPalette(c("forestgreen", "gold", "firebrick"))(40)
+time_palette <- hcl.colors(40, "viridis", rev = TRUE)
 
 plot_roads <- function(
   graph,
@@ -100,7 +101,7 @@ returns one shortest path from a vertex to one or more other vertices.
 sp <- shortest_paths(roads, from = "Alder", to = "Hollow")
 sp$vpath
 #> [[1]]
-#> ── <vertex sequence> 7/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 7/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     
 #> [7] Hollow
 ```
@@ -113,7 +114,7 @@ ignore the weights:
 
 shortest_paths(roads, from = "Alder", to = "Hollow", weights = NA)$vpath
 #> [[1]]
-#> ── <vertex sequence> 5/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 5/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Dunmore     Foxley      Hollow
 ```
 
@@ -140,26 +141,26 @@ length:
 
 all_shortest_paths(roads, from = "Alder", to = "Hollow", weights = NA)$vpaths
 #> [[1]]
-#> ── <vertex sequence> 5/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 5/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder     Cove      Elm       Glenhaven Hollow   
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 5/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Dunmore     Foxley      Hollow
 k_paths <- k_shortest_paths(roads, from = "Alder", to = "Hollow", k = 3)
 k_paths$vpaths
 #> [[1]]
-#> ── <vertex sequence> 7/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 7/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     
 #> [7] Hollow     
 #> 
 #> [[2]]
-#> ── <vertex sequence> 7/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 7/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Elm         Glenhaven   Foxley     
 #> [7] Hollow     
 #> 
 #> [[3]]
-#> ── <vertex sequence> 6/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 6/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder   Cove    Elm     Dunmore Foxley  Hollow
 ```
 
@@ -284,7 +285,7 @@ radius(roads)
 diameter(roads)
 #> [1] 80
 get_diameter(roads)
-#> ── <vertex sequence> 7/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 7/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     
 #> [7] Hollow
 mean_distance(roads)
@@ -330,15 +331,15 @@ length(paths)
 #> [1] 8
 paths[1:3]
 #> [[1]]
-#> ── <vertex sequence> 6/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 6/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Elm         Glenhaven   Hollow     
 #> 
 #> [[2]]
-#> ── <vertex sequence> 6/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 6/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Dunmore     Elm         Glenhaven   Hollow     
 #> 
 #> [[3]]
-#> ── <vertex sequence> 6/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 6/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Dunmore     Foxley      Glenhaven   Hollow
 ```
 
@@ -363,7 +364,7 @@ parent of each vertex in the search tree.
 
 res <- bfs(roads, root = "Alder", dist = TRUE, parent = TRUE)
 res$order
-#> ── <vertex sequence> 8/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 8/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Dunmore     Elm         Foxley     
 #> [7] Glenhaven   Hollow
 res$dist
@@ -372,7 +373,7 @@ res$dist
 #>   Glenhaven      Hollow 
 #>           3           4
 res$parent
-#> ── <vertex sequence> 8/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 8/8 · named · from 970d65e ────────────────────────────────
 #>       Alder Brightwater        Cove     Dunmore         Elm      Foxley 
 #>        <NA>       Alder       Alder Brightwater        Cove     Dunmore 
 #>   Glenhaven      Hollow 
@@ -382,7 +383,7 @@ res$parent
 ``` r
 
 dfs(roads, root = "Alder")$order
-#> ── <vertex sequence> 8/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 8/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Elm         Dunmore     Foxley     
 #> [7] Glenhaven   Hollow
 ```
@@ -394,10 +395,10 @@ directed graphs, `mode` again chooses the direction:
 ``` r
 
 subcomponent(d, "B", mode = "out")
-#> ── <vertex sequence> 2/4 · named · from c680d38 ────────────────────────────────
+#> ── <vertex sequence> 2/4 · named · from feb8ab9 ────────────────────────────────
 #> [1] B C
 subcomponent(d, "B", mode = "in")
-#> ── <vertex sequence> 2/4 · named · from c680d38 ────────────────────────────────
+#> ── <vertex sequence> 2/4 · named · from feb8ab9 ────────────────────────────────
 #> [1] B A
 ```
 
@@ -412,10 +413,10 @@ count steps and ignore the weights.
 
 ego(roads, order = 1, vertices = "Elm")
 #> [[1]]
-#> ── <vertex sequence> 4/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 4/8 · named · from 970d65e ────────────────────────────────
 #> [1] Elm       Cove      Dunmore   Glenhaven
 make_ego_graph(roads, order = 2, vertices = "Alder")[[1]]
-#> ── <igraph> ───────────────────────────────────────────────────────── fd94812 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── d7dfad9 ──
 #> ℹ undirected · named · weighted
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -502,10 +503,10 @@ cut <- min_cut(roads, source = "Alder", target = "Hollow", value_only = FALSE)
 cut$value
 #> [1] 2
 cut$cut
-#> ── <edge sequence> 2/11 · vertex names · from 13426af ──────────────────────────
+#> ── <edge sequence> 2/11 · vertex names · from 970d65e ──────────────────────────
 #> [1] Dunmore ─ Foxley  Elm ─ Glenhaven
 cut$partition1
-#> ── <vertex sequence> 5/8 · named · from 13426af ────────────────────────────────
+#> ── <vertex sequence> 5/8 · named · from 970d65e ────────────────────────────────
 #> [1] Alder       Brightwater Cove        Dunmore     Elm
 ```
 
@@ -555,10 +556,10 @@ graph: **articulation points** (also called cut vertices) and
 
 g <- make_graph("Zachary")
 articulation_points(g)
-#> ── <vertex sequence> 1/34 · from d4bdf18 ───────────────────────────────────────
+#> ── <vertex sequence> 1/34 · from 02b5dd7 ───────────────────────────────────────
 #> [1] 1
 bridges(g)
-#> ── <edge sequence> 1/78 · from d4bdf18 ─────────────────────────────────────────
+#> ── <edge sequence> 1/78 · from 02b5dd7 ─────────────────────────────────────────
 #> [1] 1 ─ 12
 ```
 
