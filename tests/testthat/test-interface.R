@@ -569,11 +569,7 @@ test_that("scalar logical arguments reject NA", {
     "received NA"
   )
   expect_error(
-    suppressWarnings(betweenness_cutoff_impl(
-      g,
-      normalized = "yes",
-      cutoff = -1
-    )),
+    betweenness_cutoff_impl(g, normalized = "yes", cutoff = -1),
     "received NA"
   )
 })

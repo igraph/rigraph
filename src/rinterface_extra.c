@@ -139,7 +139,7 @@ void R_check_bool_scalar(SEXP value)
   }
   /* NA_LOGICAL is nonzero and would reach the C core as true. */
   if (LOGICAL(value)[0] == NA_LOGICAL) {
-    igraph_errorf("Expecting TRUE or FALSE but received NA.",
+    igraph_errorf("Expecting a scalar logical but received NA.",
                     __FILE__, __LINE__, IGRAPH_EINVAL);
   }
 }
