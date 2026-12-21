@@ -106,9 +106,18 @@ void R_check_int_scalar(SEXP value)
     igraph_errorf("Expecting a scalar integer but received a vector of length %" PRIuPTR ".",
                     __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
   }
-  if (((igraph_integer_t) REAL(value)[0]) != REAL(value)[0]) {
+  double x = REAL(value)[0];
+  if (ISNAN(x)) {
+    igraph_errorf("Expecting a scalar integer but received NA.",
+                    __FILE__, __LINE__, IGRAPH_EINVAL);
+  }
+  /* Casting a value outside the range of igraph_integer_t is undefined
+   * behaviour, so check the range first. IGRAPH_INTEGER_MIN is a power of
+   * two and exact as a double; its negation is one past IGRAPH_INTEGER_MAX. */
+  if (x < (double) IGRAPH_INTEGER_MIN || x >= -(double) IGRAPH_INTEGER_MIN ||
+      ((igraph_integer_t) x) != x) {
     igraph_errorf("The value %.17g is not representable as an integer.",
-                    __FILE__, __LINE__, IGRAPH_EINVAL, REAL(value)[0]);
+                    __FILE__, __LINE__, IGRAPH_EINVAL, x);
   }
 }
 
@@ -127,6 +136,11 @@ void R_check_bool_scalar(SEXP value)
   if (Rf_xlength(value) != 1) {
     igraph_errorf("Expecting a scalar logical but received a vector of length %" PRIuPTR ".",
                     __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
+  }
+  /* NA_LOGICAL is nonzero and would reach the C core as true. */
+  if (LOGICAL(value)[0] == NA_LOGICAL) {
+    igraph_errorf("Expecting TRUE or FALSE but received NA.",
+                    __FILE__, __LINE__, IGRAPH_EINVAL);
   }
 }
 
