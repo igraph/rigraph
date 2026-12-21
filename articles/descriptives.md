@@ -95,7 +95,7 @@ the two vertices.
 
 shortest_paths(karate, from = 1, to = 34)$vpath
 #> [[1]]
-#> ── <vertex sequence> 3/34 · from e2b30ea ───────────────────────────────────────
+#> ── <vertex sequence> 3/34 · from 5edf538 ───────────────────────────────────────
 #> [1]  1  9 34
 distances(karate, vertices = 1, to = 34)
 #>      [,1]

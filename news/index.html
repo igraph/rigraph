@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9058.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9059</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,20 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9059" id="igraph-299999059">igraph 2.99.99.9059<a class="anchor" aria-label="anchor" href="#igraph-299999059"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9059">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9059"></a></h3>
+<ul><li><p>The C library is now igraph 1.0.1-424-g33e045c61.</p></li>
+<li><p><code><a href="../reference/sample_pref.html">sample_pref()</a></code> with <code>fixed_sizes = TRUE</code> now fails when the group sizes in <code>type_dist</code> are not whole numbers. Before, it truncated them, so with sizes such as <code>0.29 * 100</code> some vertices got no type and no edges.</p></li>
+<li><p><code>write_graph(format = "gml")</code> prints non-integer <code>id</code> values with full precision in its warning, so a value like <code>1.0000000000000002</code> no longer appears as <code>1</code>.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-2-99-99-9059">Performance<a class="anchor" aria-label="anchor" href="#performance-2-99-99-9059"></a></h3>
+<ul><li><p><code><a href="../reference/layout_with_kk.html">layout_with_kk()</a></code> is faster, by up to about 30% depending on the compiler and optimization level.</p></li>
+<li><p>Creating graphs, adding and deleting edges, and deleting vertices are faster on large graphs.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9058" id="igraph-299999058">igraph 2.99.99.9058<a class="anchor" aria-label="anchor" href="#igraph-299999058"></a></h2>
 <div class="section level3">

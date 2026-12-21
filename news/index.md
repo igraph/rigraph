@@ -1,5 +1,29 @@
 # Changelog
 
+## igraph 2.99.99.9059
+
+### Bug fixes
+
+- The C library is now igraph 1.0.1-424-g33e045c61.
+
+- [`sample_pref()`](https://r.igraph.org/reference/sample_pref.md) with
+  `fixed_sizes = TRUE` now fails when the group sizes in `type_dist` are
+  not whole numbers. Before, it truncated them, so with sizes such as
+  `0.29 * 100` some vertices got no type and no edges.
+
+- `write_graph(format = "gml")` prints non-integer `id` values with full
+  precision in its warning, so a value like `1.0000000000000002` no
+  longer appears as `1`.
+
+### Performance
+
+- [`layout_with_kk()`](https://r.igraph.org/reference/layout_with_kk.md)
+  is faster, by up to about 30% depending on the compiler and
+  optimization level.
+
+- Creating graphs, adding and deleting edges, and deleting vertices are
+  faster on large graphs.
+
 ## igraph 2.99.99.9058
 
 ### Bug fixes
