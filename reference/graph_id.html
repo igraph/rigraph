@@ -62,7 +62,7 @@ Changing the attributes will not change the ID."><meta property="og:image" conte
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Get the ID of a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-paths-viridis/R/iterators.R" class="external-link"><code>R/iterators.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/iterators.R" class="external-link"><code>R/iterators.R</code></a></small>
       <div class="d-none name"><code>graph_id.Rd</code></div>
     </div>
 
@@ -100,15 +100,15 @@ vertex and edge sequences the ID of the graph they were created from.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_ring.html">make_ring</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "3db0abf2-20c0-49a8-aa74-09ce6c368638"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "f8dfc2a2-6768-49f3-b6e0-1d56a62a42ab"</span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="fu"><a href="V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "3db0abf2-20c0-49a8-aa74-09ce6c368638"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "f8dfc2a2-6768-49f3-b6e0-1d56a62a42ab"</span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "3db0abf2-20c0-49a8-aa74-09ce6c368638"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "f8dfc2a2-6768-49f3-b6e0-1d56a62a42ab"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="va">g</span> <span class="op">+</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="fu">graph_id</span><span class="op">(</span><span class="va">g2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1a734409-ac07-4d6e-9a58-ac310ba39dab"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "64925c5e-788a-452b-899a-0ed16addbe22"</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
