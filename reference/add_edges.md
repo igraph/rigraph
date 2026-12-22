@@ -91,7 +91,7 @@ g <- make_empty_graph(n = 5) %>%
   set_edge_attr("color", value = "red") %>%
   add_edges(c(5, 1), color = "green")
 E(g)[[]]
-#> ── <edge sequence> 5/5 · from e1d8a4d ──────────────────────────────────────────
+#> ── <edge sequence> 5/5 · from 3d8429e ──────────────────────────────────────────
 #>   tail head tid hid color
 #> 1    1    2   1   2   red
 #> 2    2    3   2   3   red
