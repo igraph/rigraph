@@ -1517,7 +1517,8 @@ distances <- function(
       weights <- as.numeric(edge_attr(graph, "weight"))
     }
   } else {
-    if (length(weights) == 1 && is.na(weights)) {
+    # All-NA means unweighted, as in the generated wrappers.
+    if (all(is.na(weights))) {
       weights <- NULL
     } else {
       weights <- as.numeric(weights)
@@ -1658,7 +1659,8 @@ shortest_paths <- function(
       weights <- as.numeric(edge_attr(graph, "weight"))
     }
   } else {
-    if (length(weights) == 1 && is.na(weights)) {
+    # All-NA means unweighted, as in the generated wrappers.
+    if (all(is.na(weights))) {
       weights <- NULL
     } else {
       weights <- as.numeric(weights)
