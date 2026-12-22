@@ -69,7 +69,7 @@ Other functions for manipulating graph structure:
 g <- make_(ring(10), with_vertex_(name = LETTERS[1:10])) +
   vertices("X", "Y")
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── cae94fa ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 03669c7 ──
 #> ℹ undirected · named
 #> ℹ 12 vertices · 10 edges
 #> 

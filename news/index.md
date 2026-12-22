@@ -1,5 +1,18 @@
 # Changelog
 
+## igraph 2.99.99.9060
+
+### Bug fixes
+
+- Scalar logical and integer arguments reject `NA`
+  ([\#3123](https://github.com/igraph/rigraph/issues/3123)).
+
+### Documentation
+
+- Use a colorblind-friendly palette for travel times in the paths
+  article ([\#3079](https://github.com/igraph/rigraph/issues/3079),
+  [\#3125](https://github.com/igraph/rigraph/issues/3125)).
+
 ## igraph 2.99.99.9059
 
 ### Bug fixes
@@ -468,8 +481,7 @@
 
 ### Chore
 
-- Tidy DESCRIPTION with
-  [`usethis::use_tidy_description()`](https://usethis.r-lib.org/reference/tidyverse.html)
+- Tidy DESCRIPTION with `usethis::use_tidy_description()`
   ([\#3024](https://github.com/igraph/rigraph/issues/3024)).
 
 ### Continuous integration
