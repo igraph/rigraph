@@ -52,6 +52,15 @@ first, and then samples starting from the optimum.
 \href{https://igraph.org/c/html/1.0.1/igraph-HRG.html#igraph_hrg_consensus}{\code{hrg_consensus()}}
 }
 
+\examples{
+# A graph with two dense groups
+g <- sample_gnp(10, p = 1 / 2) + sample_gnp(10, p = 1 / 2)
+hrg <- fit_hrg(g)
+hrg
+
+# The consensus tree for it
+consensus_tree(g, hrg = hrg, start = TRUE, n_samples = 100)
+}
 \seealso{
 Other hierarchical random graph functions:
 \code{\link[=fit_hrg]{fit_hrg()}},
