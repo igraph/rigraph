@@ -1,5 +1,16 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9060
+
+## Bug fixes
+
+- Scalar logical and integer arguments reject `NA` (#3123).
+
+## Documentation
+
+- Use a colorblind-friendly palette for travel times in the paths article (#3079, #3125).
+
+
 # igraph 2.99.99.9059
 
 ## Bug fixes
