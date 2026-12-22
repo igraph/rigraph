@@ -48,6 +48,6 @@ V(g)$name <- letters[1:10]
 is_named(g)
 #> [1] TRUE
 neighbors(g, "a")
-#> ── <vertex sequence> 2/10 · named · from a2b83bd ───────────────────────────────
+#> ── <vertex sequence> 2/10 · named · from c18c67d ───────────────────────────────
 #> [1] b j
 ```

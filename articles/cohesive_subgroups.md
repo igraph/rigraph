@@ -46,11 +46,11 @@ clique_num(karate)
 #> [1] 5
 largest_cliques(karate)
 #> [[1]]
-#> ── <vertex sequence> 5/34 · from 5e7717b ───────────────────────────────────────
+#> ── <vertex sequence> 5/34 · from 68c9a6f ───────────────────────────────────────
 #> [1] 2 1 4 3 8
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/34 · from 5e7717b ───────────────────────────────────────
+#> ── <vertex sequence> 5/34 · from 68c9a6f ───────────────────────────────────────
 #> [1]  2  1  4  3 14
 ```
 
@@ -133,7 +133,7 @@ at least `k`:
 
 core4 <- induced_subgraph(karate, V(karate)[core >= 4])
 core4
-#> ── <igraph> Zachary ───────────────────────────────────────────────── 49a1037 ──
+#> ── <igraph> Zachary ───────────────────────────────────────────────── 27dea5f ──
 #> ℹ undirected
 #> ℹ 10 vertices · 25 edges
 #> 
@@ -238,14 +238,14 @@ Patterns that are not connected are reported as `NA`.
 motifs(karate, size = 3)
 #> [1]  NA  NA 393  45
 graph_from_isomorphism_class(size = 3, number = 2, directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 080b5c7 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 191deb8 ──
 #> ℹ undirected
 #> ℹ 3 vertices · 2 edges
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 ─ 3  1 ─ 2
 graph_from_isomorphism_class(size = 3, number = 3, directed = FALSE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 94fa8c4 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── fcde7ab ──
 #> ℹ undirected
 #> ℹ 3 vertices · 3 edges
 #> 
