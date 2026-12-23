@@ -424,7 +424,7 @@ test_that("[ agrees with the adjacency matrix for loops and multi-edges", {
     j <- c(8, 1, 2, 3, 2)
     for (weights in list(NA, "weight")) {
       attr <- if (is.na(weights)) NULL else weights
-      A <- as.matrix(as_adjacency_matrix(g, weights = weights))
+      A <- as.matrix(as_adjacency_matrix(g, weights = weights, loops = "twice"))
       expect_equal(as.matrix(g[attr = attr]), A)
       expect_equal(as.matrix(g[i, j, attr = attr]), A[i, j])
       expect_equal(as.matrix(g[i, , attr = attr]), A[i, ])
@@ -440,13 +440,44 @@ test_that("[ agrees with the adjacency matrix for loops and multi-edges", {
   }
 })
 
-test_that("[ counts an undirected loop once, like as_adjacency_matrix()", {
+test_that("[ counts an undirected loop twice, like as_adjacency_matrix()", {
   g <- make_graph(c(1, 1, 1, 2), n = 2, directed = FALSE)
-  expect_equal(g[1, 1], 1)
-  expect_equal(as_unnamed_dense_matrix(g[1:2, 1:2]), matrix(c(1, 1, 1, 0), 2))
+  expect_equal(g[1, 1], 2)
+  expect_equal(g[from = 1, to = 1], 2)
+  expect_equal(as_unnamed_dense_matrix(g[1:2, 1:2]), matrix(c(2, 1, 1, 0), 2))
+  expect_equal(as_unnamed_dense_matrix(g[]), matrix(c(2, 1, 1, 0), 2))
   E(g)$weight <- c(5, 3)
-  expect_equal(g[1, 1], 5)
-  expect_equal(g[from = 1, to = 1], 5)
+  expect_equal(g[1, 1], 10)
+  expect_equal(g[from = 1, to = 1], 10)
+  expect_equal(as_unnamed_dense_matrix(g[]), matrix(c(10, 3, 3, 0), 2))
+
+  dg <- make_graph(c(1, 1, 1, 2), n = 2, directed = TRUE)
+  expect_equal(dg[1, 1], 1)
+  expect_equal(dg[from = 1, to = 1], 1)
+})
+
+test_that("[<- counts an undirected loop twice, like [", {
+  g <- make_empty_graph(2, directed = FALSE)
+  g[1, 1, loops = TRUE] <- 2
+  expect_equal(count_loops(g), 1)
+  expect_equal(g[1, 1], 2)
+  g[1, 1, loops = TRUE] <- 4
+  expect_equal(count_loops(g), 2)
+  g[1, 1, loops = TRUE] <- TRUE
+  expect_equal(count_loops(g), 1)
+  g[from = 2, to = 2] <- 2
+  expect_equal(count_loops(g), 2)
+  expect_snapshot_error(g[1, 1, loops = TRUE] <- 1)
+
+  E(g)$weight <- 1
+  g[1, 1, loops = TRUE] <- 10
+  expect_equal(E(g)$weight[which_loop(g)], c(5, 1))
+  expect_equal(g[1, 1], 10)
+
+  dg <- make_empty_graph(2, directed = TRUE)
+  dg[1, 1, loops = TRUE] <- 1
+  expect_equal(count_loops(dg), 1)
+  expect_equal(dg[1, 1], 1)
 })
 
 test_that("[ sums the weights of parallel edges", {
@@ -764,12 +795,14 @@ test_that("[<- keeps a graph when assigning what [ returns", {
     h[c(2, 2, 5), c(5, 1, 5), loops = TRUE] <- g[c(2, 2, 5), c(5, 1, 5)]
     expect_equal(as.matrix(h[]), A)
 
+    # `TRUE` makes one edge per cell, which an undirected loop counts twice
     h <- g
-    h[1:4, 2:6, loops = TRUE] <- 1
+    h[1:4, 2:6, loops = TRUE] <- TRUE
     B <- A
     B[1:4, 2:6] <- 1
     if (!directed) {
       B[2:6, 1:4] <- t(B[1:4, 2:6])
+      diag(B)[2:4] <- 2
     }
     expect_equal(as.matrix(h[]), B)
   }

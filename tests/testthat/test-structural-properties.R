@@ -849,7 +849,8 @@ test_that("laplacian_matrix() works", {
   Ai <- graph_from_adjacency_matrix(
     as(mat, "dgCMatrix"),
     weighted = TRUE,
-    mode = "undirected"
+    mode = "undirected",
+    loops = "once"
   )
 
   expect_snapshot(laplacian_matrix(Ai, normalization = "unnormalized"))

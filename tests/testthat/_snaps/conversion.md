@@ -37,6 +37,16 @@
       ! The "bla" edge attribute must be numeric or logical.
       i Pass `weights = NA` to ignore it.
 
+# as_adjacency_matrix() warns about the new default only when it matters
+
+    Code
+      res <- as_adjacency_matrix(g, sparse = FALSE)
+    Condition
+      Warning in `as_adjacency_matrix()`:
+      `as_adjacency_matrix()` counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.
+      i Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops = "once"` the earlier one.
+      This warning is displayed once per session.
+
 # as_adjacency_matrix() errors well -- dense
 
     Code

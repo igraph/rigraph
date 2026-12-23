@@ -1271,7 +1271,8 @@ arpack.unpack.complex <- function(vectors, values, nev) {
 #' @inheritParams rlang::args_dots_empty
 #' @param diag Logical, whether to include the diagonal of the adjacency
 #'   matrix in the analysis. Giving `FALSE` here effectively eliminates the
-#'   loops edges from the graph before the calculation.
+#'   loops edges from the graph before the calculation. With `TRUE`, a loop
+#'   counts twice on the diagonal, as in [as_adjacency_matrix()].
 #' @return A numeric vector, the subgraph centrality scores of the vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com} based on the Matlab
 #' code by Ernesto Estrada
@@ -1332,7 +1333,8 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  A <- as_adjacency_matrix(graph)
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  A <- as_adjacency_matrix(graph, loops = "twice")
   if (!diag) {
     diag(A) <- 0
   }
@@ -2383,7 +2385,13 @@ bonpow.dense <- function(
 ) {
   ensure_igraph(graph)
 
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = FALSE)
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "twice"
+  )
   if (!loops) {
     diag(d) <- 0
   }
@@ -2418,7 +2426,12 @@ bonpow.sparse <- function(
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = TRUE)
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "twice"
+  )
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2496,7 +2509,9 @@ bonpow.sparse <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param loops Logical indicating whether or not the diagonal should be
 #'   treated as valid data.  Set this true if and only if the data can contain
-#'   loops.  `loops` is `FALSE` by default.
+#'   loops.  `loops` is `FALSE` by default. With `TRUE`, a loop of an
+#'   undirected graph counts twice on the diagonal, as in
+#'   [as_adjacency_matrix()].
 #' @param exponent exponent (decay rate) for the Bonacich power centrality
 #'   score; can be negative
 #' @param normalized if true, centrality scores are rescaled such that they sum to
@@ -2711,7 +2726,13 @@ alpha.centrality.dense <- function(
   exo <- rep(exo, length.out = vcount(graph))
   exo <- matrix(exo, ncol = 1)
 
-  d <- t(as_adjacency_matrix(graph, weights = weights, sparse = FALSE))
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  d <- t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "twice"
+  ))
   if (!loops) {
     diag(d) <- 0
   }
@@ -2740,7 +2761,12 @@ alpha.centrality.sparse <- function(
     graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
   }
 
-  M <- Matrix::t(as_adjacency_matrix(graph, weights = weights, sparse = TRUE))
+  M <- Matrix::t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "twice"
+  ))
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(
@@ -2787,8 +2813,9 @@ alpha.centrality.sparse <- function(
 #' @param alpha Parameter specifying the relative importance of endogenous
 #'   versus exogenous factors in the determination of centrality. See details
 #'   below.
-#' @param loops Whether to eliminate loop edges from the graph before the
-#'   calculation.
+#' @param loops Whether to keep loop edges in the calculation; `FALSE`
+#'   eliminates them first. A loop of an undirected graph counts twice on the
+#'   diagonal, as in [as_adjacency_matrix()].
 #' @param exo The exogenous factors, in most cases this is either a constant --
 #'   the same factor for every node, or a vector giving the factor for every
 #'   vertex. Note that too long vectors will be truncated and too short vectors

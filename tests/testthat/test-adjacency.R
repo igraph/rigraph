@@ -309,7 +309,7 @@ test_that("graph_from_adjacency_matrix() works", {
   M15 <- rbind(
     c(1)
   )
-  g15 <- graph_from_adjacency_matrix(M15, mode = "undirected", diag = FALSE)
+  g15 <- graph_from_adjacency_matrix(M15, mode = "undirected", loops = "none")
   el15 <- cbind(as_edgelist(g15), E(g15)$weight)
   expect_equal(
     el15[order(el15[, 1], el15[, 2]), ],
@@ -319,7 +319,7 @@ test_that("graph_from_adjacency_matrix() works", {
   M16 <- rbind(
     c(1)
   )
-  g16 <- graph_from_adjacency_matrix(M16, mode = "lower", diag = FALSE)
+  g16 <- graph_from_adjacency_matrix(M16, mode = "lower", loops = "none")
   el16 <- cbind(as_edgelist(g16), E(g16)$weight)
   expect_equal(
     el16[order(el16[, 1], el16[, 2]), ],
@@ -329,7 +329,7 @@ test_that("graph_from_adjacency_matrix() works", {
   M17 <- rbind(
     c(1)
   )
-  g17 <- graph_from_adjacency_matrix(M17, mode = "plus", diag = FALSE)
+  g17 <- graph_from_adjacency_matrix(M17, mode = "plus", loops = "none")
   el17 <- cbind(as_edgelist(g17), E(g17)$weight)
   expect_equal(
     el17[order(el17[, 1], el17[, 2]), ],
@@ -606,7 +606,7 @@ test_that("graph_from_adjacency_matrix() works -- dgCMatrix", {
   g15 <- graph_from_adjacency_matrix(
     as(M15, "dgCMatrix"),
     mode = "undirected",
-    diag = FALSE
+    loops = "none"
   )
   el15 <- cbind(as_edgelist(g15), E(g15)$weight)
   expect_equal(
@@ -620,7 +620,7 @@ test_that("graph_from_adjacency_matrix() works -- dgCMatrix", {
   g16 <- graph_from_adjacency_matrix(
     as(M16, "dgCMatrix"),
     mode = "lower",
-    diag = FALSE
+    loops = "none"
   )
   el16 <- cbind(as_edgelist(g16), E(g16)$weight)
   expect_equal(
@@ -634,7 +634,7 @@ test_that("graph_from_adjacency_matrix() works -- dgCMatrix", {
   g17 <- graph_from_adjacency_matrix(
     as(M17, "dgCMatrix"),
     mode = "plus",
-    diag = FALSE
+    loops = "none"
   )
   el17 <- cbind(as_edgelist(g17), E(g17)$weight)
   expect_equal(
@@ -741,12 +741,12 @@ test_that("sparse/dense matrices no loops works", {
   skip_if_not_installed("Matrix", minimum_version = "1.6.0")
   A <- diag(1, 5)
   A[1, 2] <- 1
-  g <- graph_from_adjacency_matrix(A, diag = FALSE)
+  g <- graph_from_adjacency_matrix(A, loops = "none")
   expect_ecount(g, 1)
   expect_equal(get_edge_ids(g, c(1, 2)), 1)
 
   A <- as(A, "dgCMatrix")
-  g <- graph_from_adjacency_matrix(A, diag = FALSE)
+  g <- graph_from_adjacency_matrix(A, loops = "none")
   expect_ecount(g, 1)
   expect_equal(get_edge_ids(g, c(1, 2)), 1)
 })
@@ -755,12 +755,12 @@ test_that("sparse/dense matrices multiple works", {
   skip_if_not_installed("Matrix", minimum_version = "1.6.0")
   A <- matrix(0, 5, 5)
   A[1, 2] <- 3
-  g <- graph_from_adjacency_matrix(A, diag = FALSE, weighted = FALSE)
+  g <- graph_from_adjacency_matrix(A, loops = "none", weighted = FALSE)
   expect_ecount(g, 3)
   expect_equal(as_edgelist(g), matrix(c(1, 2), 3, 2, byrow = TRUE))
 
   A <- as(A, "dgCMatrix")
-  g <- graph_from_adjacency_matrix(A, diag = FALSE)
+  g <- graph_from_adjacency_matrix(A, loops = "none")
   expect_ecount(g, 3)
   expect_equal(as_edgelist(g), matrix(c(1, 2), 3, 2, byrow = TRUE))
 })
@@ -772,7 +772,7 @@ test_that("sparse/dense matrices min/max/plus", {
   A[2, 1] <- 2
   g <- graph_from_adjacency_matrix(
     A,
-    diag = FALSE,
+    loops = "none",
     mode = "max",
     weighted = TRUE
   )
@@ -780,7 +780,7 @@ test_that("sparse/dense matrices min/max/plus", {
 
   g <- graph_from_adjacency_matrix(
     A,
-    diag = FALSE,
+    loops = "none",
     mode = "min",
     weighted = TRUE
   )
@@ -788,7 +788,7 @@ test_that("sparse/dense matrices min/max/plus", {
 
   g <- graph_from_adjacency_matrix(
     A,
-    diag = FALSE,
+    loops = "none",
     mode = "plus",
     weighted = TRUE
   )
@@ -797,7 +797,7 @@ test_that("sparse/dense matrices min/max/plus", {
   A <- as(A, "dgCMatrix")
   g <- graph_from_adjacency_matrix(
     A,
-    diag = FALSE,
+    loops = "none",
     mode = "max",
     weighted = TRUE
   )
@@ -805,7 +805,7 @@ test_that("sparse/dense matrices min/max/plus", {
 
   g <- graph_from_adjacency_matrix(
     A,
-    diag = FALSE,
+    loops = "none",
     mode = "min",
     weighted = TRUE
   )
@@ -813,7 +813,7 @@ test_that("sparse/dense matrices min/max/plus", {
 
   g <- graph_from_adjacency_matrix(
     A,
-    diag = FALSE,
+    loops = "none",
     mode = "plus",
     weighted = TRUE
   )
@@ -900,7 +900,7 @@ test_that("graph_from_adjacency Na check for upper/lower", {
       x,
       mode = "upper",
       weighted = TRUE,
-      diag = FALSE
+      loops = "none"
     )
   )
 
@@ -911,7 +911,7 @@ test_that("graph_from_adjacency Na check for upper/lower", {
       x,
       mode = "lower",
       weighted = TRUE,
-      diag = FALSE
+      loops = "none"
     )
   )
 })
@@ -955,20 +955,20 @@ test_that("graph_from_adjacency NA check for upper/lower with sparse matrices", 
 test_that("graph_from_adjacency_matrix() recovers positional mode with a deprecation", {
   # All tail arguments are already exercised by name elsewhere in this file,
   # so only the legacy positional path is covered here.
-  M <- rbind(c(0, 1, 2), c(1, 3, 0), c(2, 0, 0))
+  M <- rbind(c(0, 1, 2), c(1, 2, 0), c(2, 0, 0))
 
   lifecycle::expect_deprecated(
-    res <- graph_from_adjacency_matrix(M, "undirected")
+    res <- graph_from_adjacency_matrix(M, "undirected", loops = "twice")
   )
   expect_identical_graphs(
     res,
-    graph_from_adjacency_matrix(M, mode = "undirected")
+    graph_from_adjacency_matrix(M, mode = "undirected", loops = "twice")
   )
   expect_false(is_directed(res))
 })
 
 test_that("from_adjacency() covers tail args by name and recovers positional calls", {
-  M <- rbind(c(0, 1, 2), c(1, 3, 0), c(2, 0, 0))
+  M <- rbind(c(0, 1, 2), c(1, 2, 0), c(2, 0, 0))
   rownames(M) <- c("r1", "r2", "r3")
   colnames(M) <- c("c1", "c2", "c3")
 
@@ -976,7 +976,7 @@ test_that("from_adjacency() covers tail args by name and recovers positional cal
     M,
     mode = "undirected",
     weighted = TRUE,
-    diag = FALSE,
+    loops = "none",
     add_colnames = "col_code",
     add_rownames = "row_code"
   ))
@@ -984,23 +984,23 @@ test_that("from_adjacency() covers tail args by name and recovers positional cal
     M,
     mode = "undirected",
     weighted = TRUE,
-    diag = FALSE,
+    loops = "none",
     add_colnames = "col_code",
     add_rownames = "row_code"
   )
   expect_identical_graphs(g_spec, g_direct)
-  # diag = FALSE drops the loop on vertex 2.
+  # loops = "none" drops the loop on vertex 2.
   expect_ecount(g_spec, 2)
   expect_identical(sort(E(g_spec)$weight), c(1, 2))
   expect_identical(V(g_spec)$col_code, c("c1", "c2", "c3"))
   expect_identical(V(g_spec)$row_code, c("r1", "r2", "r3"))
 
   lifecycle::expect_deprecated(
-    spec_legacy <- from_adjacency(M, "undirected")
+    spec_legacy <- from_adjacency(M, "undirected", loops = "twice")
   )
   expect_identical_graphs(
     make_(spec_legacy),
-    make_(from_adjacency(M, mode = "undirected"))
+    make_(from_adjacency(M, mode = "undirected", loops = "twice"))
   )
 })
 
@@ -1048,9 +1048,167 @@ test_that("unweighted sparse adjacency ignores explicitly stored zeros", {
     dims = c(3, 3)
   )
 
-  g <- graph_from_adjacency_matrix(A, mode = "undirected", diag = FALSE)
+  g <- graph_from_adjacency_matrix(A, mode = "undirected", loops = "none")
 
   expect_equal(vcount(g), 3)
   expect_equal(ecount(g), 1)
   expect_true(are_adjacent(g, 1, 2))
+})
+
+test_that("graph_from_adjacency_matrix() gives the same graph for sparse and dense input", {
+  skip_if_not_installed("Matrix")
+  # Loops, parallel edges and an asymmetric part; symmetric input as well,
+  # which `Matrix::Matrix()` stores as one triangle in a `dsCMatrix`
+  mats <- list(
+    matrix(c(2, 1, 0, 1, 0, 1, 0, 1, 0), 3),
+    matrix(c(1, 2, 0, 0, 0, 3, 1, 0, 1), 3),
+    matrix(3, 1, 1)
+  )
+  modes <- c("directed", "undirected", "max", "min", "upper", "lower", "plus")
+  canonical <- function(g) {
+    el <- as_edgelist(g)
+    if (!is_directed(g)) {
+      el <- cbind(pmin(el[, 1], el[, 2]), pmax(el[, 1], el[, 2]))
+    }
+    w <- if (is_weighted(g)) E(g)$weight else rep(1, ecount(g))
+    o <- order(el[, 1], el[, 2], w)
+    list(directed = is_directed(g), el = el[o, , drop = FALSE], w = w[o])
+  }
+  for (A in mats) {
+    for (mode in modes) {
+      if (mode == "undirected" && !isSymmetric(A)) {
+        next
+      }
+      for (weighted in list(NULL, TRUE)) {
+        for (loops in c("once", "none")) {
+          dense <- graph_from_adjacency_matrix(
+            A,
+            mode = mode,
+            weighted = weighted,
+            loops = loops
+          )
+          sparse <- graph_from_adjacency_matrix(
+            Matrix::Matrix(A, sparse = TRUE),
+            mode = mode,
+            weighted = weighted,
+            loops = loops
+          )
+          expect_equal(canonical(sparse), canonical(dense))
+        }
+      }
+    }
+  }
+})
+
+test_that("graph_from_adjacency_matrix() reads the diagonal as twice the loops by default", {
+  A <- matrix(c(2, 1, 0, 1, 0, 1, 0, 1, 4), 3)
+  for (adjmatrix in list(A, Matrix::Matrix(A, sparse = TRUE))) {
+    for (mode in c("undirected", "max", "min")) {
+      g <- graph_from_adjacency_matrix(adjmatrix, mode = mode, loops = "twice")
+      expect_equal(count_loops(g), 3)
+      expect_equal(degree(g), rowSums(A))
+      expect_equal(
+        count_loops(graph_from_adjacency_matrix(
+          adjmatrix,
+          mode = mode,
+          loops = "once"
+        )),
+        6
+      )
+      expect_equal(
+        count_loops(graph_from_adjacency_matrix(
+          adjmatrix,
+          mode = mode,
+          loops = "none"
+        )),
+        0
+      )
+    }
+    # The triangle modes and "directed" read the diagonal as the loops
+    for (mode in c("upper", "lower", "directed")) {
+      g <- graph_from_adjacency_matrix(adjmatrix, mode = mode, loops = "twice")
+      expect_equal(count_loops(g), 6)
+    }
+    # "plus" reads the diagonal of A + t(A), which counts each loop twice
+    g <- graph_from_adjacency_matrix(adjmatrix, mode = "plus", loops = "twice")
+    expect_equal(count_loops(g), 6)
+
+    w <- graph_from_adjacency_matrix(
+      adjmatrix,
+      mode = "undirected",
+      weighted = TRUE,
+      loops = "twice"
+    )
+    expect_equal(E(w)$weight[which_loop(w)], c(1, 2))
+    expect_equal(strength(w), rowSums(A))
+  }
+
+  expect_snapshot_error(
+    graph_from_adjacency_matrix(
+      matrix(c(1, 1, 1, 0), 2),
+      mode = "undirected",
+      loops = "twice"
+    )
+  )
+  # A weighted loop gets half the diagonal entry
+  expect_no_error(
+    graph_from_adjacency_matrix(
+      matrix(c(1, 1, 1, 0), 2),
+      mode = "undirected",
+      weighted = TRUE,
+      loops = "twice"
+    )
+  )
+})
+
+test_that("graph_from_adjacency_matrix() warns about the new default only when it matters", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  A <- matrix(c(2, 1, 1, 0), 2)
+  expect_snapshot(g <- graph_from_adjacency_matrix(A, mode = "undirected"))
+  expect_equal(count_loops(g), 1)
+
+  expect_no_warning(graph_from_adjacency_matrix(A, mode = "upper"))
+  expect_no_warning(graph_from_adjacency_matrix(A, mode = "directed"))
+  expect_no_warning(graph_from_adjacency_matrix(
+    A,
+    mode = "undirected",
+    loops = "twice"
+  ))
+  expect_no_warning(graph_from_adjacency_matrix(
+    matrix(c(0, 1, 1, 0), 2),
+    mode = "undirected"
+  ))
+
+  # from_adjacency() passes `loops` on only when it is given
+  expect_warning(
+    g <- make_(from_adjacency(A, mode = "undirected")),
+    "counts a loop of an undirected graph twice"
+  )
+  expect_equal(count_loops(g), 1)
+  expect_no_warning(make_(from_adjacency(
+    A,
+    mode = "undirected",
+    loops = "once"
+  )))
+})
+
+test_that("graph_from_adjacency_matrix(diag = ) is deprecated and keeps its meaning", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  A <- matrix(c(2, 1, 1, 0), 2)
+  lifecycle::expect_deprecated(
+    g <- graph_from_adjacency_matrix(A, mode = "undirected", diag = TRUE)
+  )
+  expect_equal(count_loops(g), 2)
+  lifecycle::expect_deprecated(
+    g <- graph_from_adjacency_matrix(A, mode = "undirected", diag = FALSE)
+  )
+  expect_equal(count_loops(g), 0)
+  lifecycle::expect_deprecated(
+    g <- make_(from_adjacency(A, mode = "undirected", diag = TRUE))
+  )
+  expect_equal(count_loops(g), 2)
+
+  expect_snapshot_error(
+    graph_from_adjacency_matrix(A, diag = TRUE, loops = "once")
+  )
 })

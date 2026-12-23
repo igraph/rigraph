@@ -137,3 +137,22 @@
       Error in `graph_from_adjacency_matrix()`:
       ! Cannot create a graph object because the adjacency matrix contains NAs.
 
+# graph_from_adjacency_matrix() reads the diagonal as twice the loops by default
+
+    The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+    i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+
+# graph_from_adjacency_matrix() warns about the new default only when it matters
+
+    Code
+      g <- graph_from_adjacency_matrix(A, mode = "undirected")
+    Condition
+      Warning in `graph_from_adjacency_matrix()`:
+      `graph_from_adjacency_matrix()` counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.
+      i Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops = "once"` the earlier one.
+      This warning is displayed once per session.
+
+# graph_from_adjacency_matrix(diag = ) is deprecated and keeps its meaning
+
+    Give `loops` only, not `diag`.
+
