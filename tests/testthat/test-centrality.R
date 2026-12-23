@@ -1207,6 +1207,35 @@ test_that("diversity() covers migrated tail args and positional recovery", {
   expect_identical(res_legacy, diversity(ring, weights = 1:10))
 })
 
+test_that("subgraph_centrality(), power_centrality() and alpha_centrality() count an undirected loop twice", {
+  # A square with a loop at vertex 1
+  edges <- c(1, 2, 2, 3, 3, 4, 4, 1, 1, 1)
+  ug <- make_graph(edges, directed = FALSE)
+  dg <- make_graph(edges, directed = TRUE)
+
+  # The same as for the directed graph, whose A + t(A) has 2 for the loop
+  expect_equal(
+    subgraph_centrality(ug, diag = TRUE),
+    subgraph_centrality(dg, diag = TRUE)
+  )
+
+  # As the exponent goes to zero, power centrality becomes degree centrality
+  expect_equal(
+    power_centrality(ug, loops = TRUE, exponent = 1e-9, normalized = TRUE),
+    degree(ug) / sum(degree(ug)),
+    tolerance = 1e-6
+  )
+
+  A <- as_adjacency_matrix(ug, sparse = FALSE, loops = "twice")
+  for (sparse in c(TRUE, FALSE)) {
+    expect_equal(
+      alpha_centrality(ug, alpha = 0.1, loops = TRUE, sparse = sparse),
+      as.vector(solve(diag(4) - 0.1 * t(A), rep(1, 4))),
+      ignore_attr = TRUE
+    )
+  }
+})
+
 test_that("subgraph_centrality() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   # A square with a loop on vertex 1, so that `diag` has a visible effect.
@@ -1218,7 +1247,7 @@ test_that("subgraph_centrality() covers migrated tail args and positional recove
     Matrix::diag(Matrix::expm(as_adjacency_matrix(
       looped,
       sparse = FALSE,
-      loops = "once"
+      loops = "twice"
     ))),
     tolerance = 1e-10
   )
