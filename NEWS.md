@@ -1,5 +1,16 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9061
+
+## Bug fixes
+
+- `distances()` and `shortest_paths()` treat any all-NA `weights` as unweighted (#3127).
+
+## Documentation
+
+- Add an example to `consensus_tree()` (#3129).
+
+
 # igraph 2.99.99.9060
 
 ## Bug fixes
