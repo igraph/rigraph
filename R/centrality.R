@@ -247,44 +247,6 @@ alpha.centrality <- function(
 #
 ###################################################################
 
-#' Deprecated version of `betweenness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [betweenness()] with the `cutoff` argument instead.
-#' @param vids The vertices for which the vertex betweenness estimation will be
-#'   calculated.
-#' @inheritParams betweenness
-#' @keywords internal
-#' @export
-estimate_betweenness <- function(
-  graph,
-  vids = V(graph),
-  directed = TRUE,
-  cutoff,
-  weights = NULL
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_betweenness()",
-    "betweenness()",
-    details = "with the cutoff argument."
-  )
-
-  betweenness(
-    graph,
-    vertices = vids,
-    directed = directed,
-    cutoff = cutoff,
-    weights = weights
-  )
-}
-
-#' @export
-betweenness.estimate <- estimate_betweenness
-
-
 #' Vertex and edge betweenness centrality
 #'
 #' The vertex and edge betweenness are (roughly) defined by the number of
@@ -316,8 +278,6 @@ betweenness.estimate <- estimate_betweenness
 #' For calculating the betweenness a similar algorithm to the one proposed by
 #' Brandes (see References) is used.
 #'
-#' @aliases betweenness.estimate
-#' @aliases edge.betweenness.estimate
 #' @param graph The graph to analyze.
 #' @param vertices The vertices for which the vertex betweenness will be
 #'   calculated. The default `NULL` selects all vertices.
@@ -602,40 +562,6 @@ edge_betweenness <- function(
   res[as.numeric(edges)]
 }
 
-#' Deprecated version of `edge_betweenness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [edge_betweenness()] with the `cutoff` argument instead.
-#' @inheritParams edge_betweenness
-#' @keywords internal
-#' @export
-estimate_edge_betweenness <- function(
-  graph,
-  e = E(graph),
-  directed = TRUE,
-  cutoff,
-  weights = NULL
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_edge_betweenness()",
-    "edge_betweenness()",
-    details = "with the cutoff argument."
-  )
-  edge_betweenness(
-    graph,
-    e,
-    directed = directed,
-    cutoff = cutoff,
-    weights = weights
-  )
-}
-
-#' @export
-edge.betweenness.estimate <- estimate_edge_betweenness
-
 #' Closeness centrality of vertices
 #'
 #' Closeness centrality measures how many steps are required to access every other
@@ -661,7 +587,6 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #' graphs, consider using the harmonic centrality with
 #' [harmonic_centrality()]
 #'
-#' @aliases closeness.estimate
 #' @param graph The graph to analyze.
 #' @param vertices The vertices for which closeness will be calculated.
 #'   The default `NULL` selects all vertices.
@@ -813,42 +738,6 @@ closeness <- function(
   )$res
 }
 
-#' Deprecated version of `closeness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [closeness()] with the `cutoff` argument instead.
-#' @inheritParams closeness
-#' @keywords internal
-#' @export
-estimate_closeness <- function(
-  graph,
-  vids = V(graph),
-  mode = c("out", "in", "all", "total"),
-  cutoff,
-  weights = NULL,
-  normalized = FALSE
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_closeness()",
-    "closeness()",
-    details = "with the cutoff argument."
-  )
-
-  closeness(
-    graph,
-    vids,
-    mode = mode,
-    weights = weights,
-    normalized = normalized,
-    cutoff = cutoff
-  )
-}
-
-#' @export
-closeness.estimate <- estimate_closeness
 #' @rdname arpack
 #' @family arpack
 #' @export

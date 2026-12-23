@@ -32,14 +32,12 @@ A name removed from `R/`, such as `get.edge()`, leaves the table with it, and `N
 | `autocurve.edges()` | `curve_multiple()` | deprecated | 2.0.0 |
 | `average.path.length()` | `mean_distance()` | deprecated | 2.0.0 |
 | `barabasi.game()` | `sample_pa()` | deprecated | 2.0.0 |
-| `betweenness.estimate()` | `betweenness()` with the cutoff argument | deprecated | 1.6.0 |
 | `bipartite.mapping()` | `bipartite_mapping()` | deprecated | 2.0.0 |
 | `bipartite.projection()` | `bipartite_projection()` | deprecated | 2.0.0 |
 | `centralization.betweenness()` | `centr_betw()` | deprecated | 2.0.0 |
 | `centralization.closeness()` | `centr_clo()` | deprecated | 2.0.0 |
 | `centralization.degree()` | `centr_degree()` | deprecated | 2.0.0 |
 | `centralization.evcent()` | `centr_eigen()` | deprecated | 2.0.0 |
-| `closeness.estimate()` | `closeness()` with the cutoff argument | deprecated | 1.6.0 |
 | `cluster.distribution()` | `component_distribution()` | deprecated | 2.0.0 |
 | `contract.vertices()` | `contract()` | deprecated | 2.0.0 |
 | `decompose.graph()` | `decompose()` | deprecated | 2.0.0 |
@@ -50,7 +48,6 @@ A name removed from `R/`, such as `get.edge()`, leaves the table with it, and `N
 | `dyad.census()` | `dyad_census()` | deprecated | 2.0.0 |
 | `edge.betweenness()` | `edge_betweenness()` | deprecated | 2.0.0 |
 | `edge.betweenness.community()` | `cluster_edge_betweenness()` | deprecated | 2.0.0 |
-| `edge.betweenness.estimate()` | `edge_betweenness()` with the cutoff argument | deprecated | 1.6.0 |
 | `edge.connectivity()` | `edge_connectivity()` | deprecated | 2.0.0 |
 | `erdos.renyi.game()` | `sample_gnp()` or `sample_gnm()` | deprecated | 0.8.0 |
 | `farthest.nodes()` | `farthest_vertices()` | deprecated | 2.0.0 |
