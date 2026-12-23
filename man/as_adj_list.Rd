@@ -9,7 +9,7 @@ as_adj_list(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
+  loops = c("twice", "once", "none", "ignore"),
   multiple = TRUE
 )
 
@@ -17,7 +17,7 @@ as_adj_edge_list(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
+  loops = c("twice", "once", "none", "ignore")
 )
 }
 \arguments{
@@ -30,9 +30,11 @@ to include in the lists. \sQuote{\code{out}} is for outgoing edges/vertices,
 \sQuote{\verb{in}} is for incoming edges/vertices, \sQuote{\code{all}} is
 for both. This argument is ignored for undirected graphs.}
 
-\item{loops}{Character scalar, one of \code{"ignore"} (to omit loops), \code{"twice"}
-(to include loop edges twice) and \code{"once"} (to include them once). \code{"twice"}
-is not allowed for directed graphs and will be replaced with \code{"once"}.}
+\item{loops}{Character scalar, how to list a loop edge: \code{"twice"} (the
+default), \code{"once"}, or \code{"none"} to omit loops. \code{"ignore"} is a synonym of
+\code{"none"}. In a directed graph a loop is listed once with \code{mode = "out"} or
+\code{"in"}, and twice with \code{mode = "all"} unless \code{loops = "once"}, the same as
+in \code{\link[=neighbors]{neighbors()}} and \code{\link[=degree]{degree()}}.}
 
 \item{multiple}{Logical, set to \code{FALSE} to use only one representative
 of each set of parallel edges.}
@@ -60,7 +62,7 @@ vectors of the adjacency lists are coerced to \code{igraph.vs}, this can be
 a very expensive operation on large graphs.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
