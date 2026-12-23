@@ -330,16 +330,18 @@ betweenness.estimate <- estimate_betweenness
 #'   used by default. Weights are used to calculate weighted shortest paths,
 #'   so they are interpreted as distances.
 #' @param normalized Logical, whether to normalize the betweenness
-#'   scores. If `TRUE`, then the results are normalized by the number of ordered
-#'   or unordered vertex pairs in directed and undirected graphs, respectively.
-#'   In an undirected graph,
+#'   scores. If `TRUE`, then the score of each vertex is divided by the number
+#'   of ordered or unordered pairs of other vertices in directed and undirected
+#'   graphs, respectively. In an undirected graph,
 #'   \deqn{B^n=\frac{2B}{(n-1)(n-2)},}{Bnorm=2 B / ((n-1)(n-2)),}
 #'   where
 #'   \eqn{B^n}{Bnorm} is the normalized, \eqn{B} the raw betweenness, and
 #'   \eqn{n} is the number of vertices in the graph. Note that the same
 #'   normalization factor is used even when setting a `cutoff` on the considered
 #'   shortest path lengths, even though the number of vertex pairs reachable
-#'   from each other may be less than \eqn{(n-1)(n-2)/2}.
+#'   from each other may be less than \eqn{(n-1)(n-2)/2}. In graphs with fewer
+#'   than three vertices, there are no such pairs and all normalized scores
+#'   are zero.
 #' @param cutoff The maximum shortest path length to consider when calculating
 #'   betweenness. If negative, then there is no such limit.
 #' @return A numeric vector with the betweenness score for each vertex in
@@ -470,22 +472,14 @@ betweenness <- function(
     vertices <- V(graph)
   }
 
-  res <- betweenness_cutoff_impl(
+  betweenness_cutoff_impl(
     graph = graph,
     vids = vertices,
     directed = directed,
     weights = weights,
+    normalized = normalized,
     cutoff = cutoff
   )
-  if (normalized) {
-    vc <- as.numeric(vcount(graph))
-    if (is_directed(graph) && directed) {
-      res <- res / (vc * vc - 3 * vc + 2)
-    } else {
-      res <- 2 * res / (vc * vc - 3 * vc + 2)
-    }
-  }
-  res
 }
 
 #' @rdname betweenness
