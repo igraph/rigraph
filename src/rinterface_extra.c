@@ -4493,37 +4493,6 @@ SEXP Rx_igraph_subcomponent(SEXP graph, SEXP pvertex, SEXP pmode) {
   return result;
 }
 
-/* igraph_shortest_paths_johnson() does not have a 'mode' argument in C/igraph 0.9 and 0.10.
- * This function fills in this functionality. It should be removed when C/igraph is updated,
- * to version 0.11 where igraph_distances_johnson() does support 'mode'. */
-/* HELPER: internal C; must use IGRAPH_CHECK */
-static igraph_error_t distances_johnson(const igraph_t *graph,
-                             igraph_matrix_t *res,
-                             igraph_vs_t from, igraph_vs_t to,
-                             const igraph_vector_t *weights,
-                             igraph_neimode_t mode,
-                             igraph_bool_t negw /* should be set to true if there are negative weights */) {
-  if (! igraph_is_directed(graph)) {
-    mode = IGRAPH_ALL;
-  }
-  if (mode == IGRAPH_ALL && negw) {
-    /* Reject undirected grahs with negative weights, just like igraph_shortest_paths_johnson() would. */
-    IGRAPH_ERROR("Undirected graph with negative weight.", IGRAPH_ENEGCYCLE);
-  }
-  if (! negw) {
-    /* Fall back to Dijstra when there are no negative weights, just like igraph_shortest_paths_johnson() would. */
-    return igraph_distances_dijkstra(graph, res, from, to, weights, mode);
-  }
-  /* We simulate mode=IN by swapping to/from and transposing the result matrix. */
-  if (mode == IGRAPH_IN) {
-    IGRAPH_CHECK(igraph_distances_johnson(graph, res, to, from, weights, IGRAPH_OUT));
-    IGRAPH_CHECK(igraph_matrix_transpose(res));
-  } else {
-    IGRAPH_CHECK(igraph_distances_johnson(graph, res, from, to, weights, IGRAPH_OUT));
-  }
-  return IGRAPH_SUCCESS;
-}
-
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
                              SEXP pmode, SEXP weights,
@@ -4552,7 +4521,7 @@ SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
   switch (algo) {
   case 0:                       /* automatic */
     if (negw && mode != IGRAPH_ALL && Rf_xlength(pvids)>100) {
-      IGRAPH_R_CHECK(distances_johnson(&g, &res, vs, to, pw, mode, negw));
+      IGRAPH_R_CHECK(igraph_distances_johnson(&g, &res, vs, to, pw, mode));
     } else if (negw) {
       IGRAPH_R_CHECK(igraph_distances_bellman_ford(&g, &res, vs, to, pw, mode));
     } else {
@@ -4570,7 +4539,7 @@ SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
     IGRAPH_R_CHECK(igraph_distances_bellman_ford(&g, &res, vs, to, pw, mode));
     break;
   case 4:                       /* johnson */
-    IGRAPH_R_CHECK(distances_johnson(&g, &res, vs, to, pw, mode, negw));
+    IGRAPH_R_CHECK(igraph_distances_johnson(&g, &res, vs, to, pw, mode));
     break;
   case 5:                       /* floyd-warshall */
     IGRAPH_R_CHECK(igraph_distances_floyd_warshall(&g, &res, vs, to, pw, mode, IGRAPH_FLOYD_WARSHALL_AUTOMATIC));
