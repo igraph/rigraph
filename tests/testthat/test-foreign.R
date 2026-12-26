@@ -26,6 +26,59 @@ test_that("writing GML files works without explicit vertex IDs", {
   expect_isomorphic(read_graph(gml_path, format = "gml"), graph)
 })
 
+test_that("write_graph() treats integer and logical NA as missing", {
+  g <- make_empty_graph(3, directed = FALSE)
+  g <- add_edges(g, c(1, 2, 2, 3))
+  g$int <- NA_integer_
+  g$lgl <- NA
+  V(g)$int <- c(1L, NA, 3L)
+  V(g)$lgl <- c(TRUE, NA, FALSE)
+  E(g)$int <- c(NA, 2L)
+  E(g)$lgl <- c(NA, TRUE)
+
+  file <- withr::local_tempfile()
+  for (format in c("graphml", "gml")) {
+    write_graph(g, file, format)
+    g2 <- read_graph(file, format)
+    expect_equal(V(g2)$int, c(1, NaN, 3))
+    expect_equal(V(g2)$lgl, c(1, NaN, 0))
+    expect_equal(E(g2)$int, c(NaN, 2))
+    expect_equal(E(g2)$lgl, c(NaN, 1))
+  }
+
+  write_graph(g, file, "graphml")
+  g2 <- read_graph(file, "graphml")
+  expect_equal(g2$int, NaN)
+  expect_equal(g2$lgl, NaN)
+})
+
+test_that("write_graph() keeps logical attributes without NA logical", {
+  g <- make_ring(3)
+  V(g)$lgl <- c(TRUE, FALSE, TRUE)
+
+  file <- withr::local_tempfile()
+  write_graph(g, file, "graphml")
+  g2 <- read_graph(file, "graphml")
+  expect_identical(V(g2)$lgl, c(TRUE, FALSE, TRUE))
+  expect_identical(g2$mutual, FALSE)
+})
+
+test_that("write_graph() skips graph attributes that are not single values", {
+  g <- make_empty_graph(2)
+  g$single <- 1
+  g$num0 <- numeric()
+  g$chr0 <- character()
+  g$lgl0 <- logical()
+  g <- add_layout_(g, in_circle())
+
+  file <- withr::local_tempfile()
+  write_graph(g, file, "graphml")
+  expect_identical(
+    graph_attr_names(read_graph(file, "graphml")),
+    "single"
+  )
+})
+
 test_that("reading GraphML file works", {
   skip_if_no_graphml()
 

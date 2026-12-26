@@ -380,6 +380,14 @@ read_graph <- function(
 #'     or NULL to use the "capacity" attribute if it exists.}
 #' }
 #'
+#' @section Attributes in GraphML, GML and DOT files:
+#' Missing values (`NA` and `NaN`) in numeric and logical attributes are omitted
+#' from the file. A logical attribute that contains `NA` is written as numeric,
+#' with 1 for `TRUE` and 0 for `FALSE`.
+#'
+#' Graph attributes whose length is not one, such as a layout matrix stored by
+#' [add_layout_()], are not written.
+#'
 #' @section GML format:
 #' GML is a quite general textual format.
 #' \describe{
@@ -389,7 +397,6 @@ read_graph <- function(
 #'
 #' @section GraphML format:
 #' GraphML is an XML-based file format for representing various types of graphs.
-#' When a numerical attribute value is NaN, it will be omitted from the file.
 #' This function assumes that non-ASCII characters in attribute names and string
 #' attribute values are UTF-8 encoded. If this is not the case, the resulting XML file will be invalid. Control characters, i.e. character codes up to and including 31 (with the exception of tab, cr and lf), are not allowed.
 #' \describe{

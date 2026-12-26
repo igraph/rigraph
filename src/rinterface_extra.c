@@ -1238,6 +1238,35 @@ igraph_error_t Rx_igraph_attribute_permute_edges(const igraph_t *graph,
   }
 }
 
+/* C booleans cannot represent NA. Logical vectors that contain NA are therefore
+ * presented to C/igraph as numeric, with NA translated to NaN. */
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static igraph_attribute_type_t Rx_igraph_attribute_logical_type(SEXP attr) {
+  const R_xlen_t n = Rf_xlength(attr);
+  const int *values = LOGICAL_RO(attr);
+
+  for (R_xlen_t i = 0; i < n; i++) {
+    if (values[i] == NA_LOGICAL) {
+      return IGRAPH_ATTRIBUTE_NUMERIC;
+    }
+  }
+
+  return IGRAPH_ATTRIBUTE_BOOLEAN;
+}
+
+/* Extracts one element of a numeric, integer or logical vector as a real number.
+ * The integer code used for NA in integer and logical vectors must not be
+ * passed to C/igraph as a number, so it is translated to a real NA, which is a NaN. */
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static igraph_real_t Rx_igraph_attribute_real_elt(SEXP attr, R_xlen_t i) {
+  if (TYPEOF(attr) == REALSXP) {
+    return REAL_RO(attr)[i];
+  }
+
+  const int value = TYPEOF(attr) == LGLSXP ? LOGICAL_RO(attr)[i] : INTEGER_RO(attr)[i];
+  return value == NA_INTEGER ? NA_REAL : value;
+}
+
 /* HELPER: internal C; must use IGRAPH_CHECK */
 igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
                                 igraph_strvector_t *gnames,
@@ -1266,10 +1295,13 @@ igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
       igraph_vector_int_resize(t, Rf_xlength(al));
       for (igraph_integer_t j=0; j < Rf_xlength(al); j++) {
         SEXP a=VECTOR_ELT(al, j);
-        if (TYPEOF(a)==REALSXP || TYPEOF(a)==INTSXP) {
+        if (i == 0 && Rf_xlength(a) != 1) {
+          /* C/igraph supports only single values as graph attributes. */
+          igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_OBJECT);
+        } else if (TYPEOF(a)==REALSXP || TYPEOF(a)==INTSXP) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_NUMERIC);
         } else if (IS_LOGICAL(a)) {
-          igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_BOOLEAN);
+          igraph_vector_int_set(t, j, Rx_igraph_attribute_logical_type(a));
         } else if (IS_CHARACTER(a)) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_STRING);
         } else {
@@ -1332,10 +1364,13 @@ igraph_error_t Rx_igraph_attribute_gettype(const igraph_t *graph,
   }
 
   res=Rx_igraph_getListElement(VECTOR_ELT(graph->attr, attrnum), name);
-  if (IS_NUMERIC(res) || IS_INTEGER(res)) {
+  if (elemtype == IGRAPH_ATTRIBUTE_GRAPH && Rf_xlength(res) != 1) {
+    /* C/igraph supports only single values as graph attributes. */
+    *type=IGRAPH_ATTRIBUTE_OBJECT;
+  } else if (IS_NUMERIC(res) || IS_INTEGER(res)) {
     *type=IGRAPH_ATTRIBUTE_NUMERIC;
   } else if (IS_LOGICAL(res)) {
-    *type=IGRAPH_ATTRIBUTE_BOOLEAN;
+    *type=Rx_igraph_attribute_logical_type(res);
   } else if (IS_CHARACTER(res)) {
     *type=IGRAPH_ATTRIBUTE_STRING;
   } else {
@@ -1354,16 +1389,12 @@ igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(const igraph_t *graph,
   if (ga == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
-  if (!IS_NUMERIC(ga) && !IS_INTEGER(ga)) {
+  if (!IS_NUMERIC(ga) && !IS_INTEGER(ga) && !IS_LOGICAL(ga)) {
     IGRAPH_ERROR("Attribute not numeric", IGRAPH_EINVAL);
   }
 
   IGRAPH_CHECK(igraph_vector_resize(value, 1));
-  if (IS_NUMERIC(ga)) {
-    VECTOR(*value)[0]=REAL(ga)[0];
-  } else { /* INTEGER */
-    VECTOR(*value)[0]=INTEGER(ga)[0];
-  }
+  VECTOR(*value)[0]=Rx_igraph_attribute_real_elt(ga, 0);
 
   return 0;
 }
@@ -1420,7 +1451,7 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
   if (va == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
-  if (!IS_NUMERIC(va) && !IS_INTEGER(va)) {
+  if (!IS_NUMERIC(va) && !IS_INTEGER(va) && !IS_LOGICAL(va)) {
     IGRAPH_ERROR("Attribute not numeric", IGRAPH_EINVAL);
   }
 
@@ -1434,20 +1465,11 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
     IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
     IGRAPH_FINALLY(igraph_vit_destroy, &it);
     IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_VIT_SIZE(it)));
-    if (IS_NUMERIC(va)) {
-      while (!IGRAPH_VIT_END(it)) {
-        igraph_integer_t v=IGRAPH_VIT_GET(it);
-        VECTOR(*value)[i]=REAL(va)[v];
-        IGRAPH_VIT_NEXT(it);
-        i++;
-      }
-    } else if (IS_INTEGER(va)) {
-      while (!IGRAPH_VIT_END(it)) {
-        igraph_integer_t v=IGRAPH_VIT_GET(it);
-        VECTOR(*value)[i]=INTEGER(va)[v];
-        IGRAPH_VIT_NEXT(it);
-        i++;
-      }
+    while (!IGRAPH_VIT_END(it)) {
+      igraph_integer_t v=IGRAPH_VIT_GET(it);
+      VECTOR(*value)[i]=Rx_igraph_attribute_real_elt(va, v);
+      IGRAPH_VIT_NEXT(it);
+      i++;
     }
     igraph_vit_destroy(&it);
     IGRAPH_FINALLY_CLEAN(1);
@@ -1545,7 +1567,7 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
   if (ea == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
-  if (!IS_NUMERIC(ea) && !IS_INTEGER(ea)) {
+  if (!IS_NUMERIC(ea) && !IS_INTEGER(ea) && !IS_LOGICAL(ea)) {
     IGRAPH_ERROR("Attribute is not numeric", IGRAPH_EINVAL);
   }
 
@@ -1559,20 +1581,11 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
     IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
     IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_EIT_SIZE(it)));
-    if (IS_NUMERIC(ea)) {
-      while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t e=IGRAPH_EIT_GET(it);
-        VECTOR(*value)[i]=REAL(ea)[e];
-        IGRAPH_EIT_NEXT(it);
-        i++;
-      }
-    } else { /* INTEGER */
-      while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t e=IGRAPH_EIT_GET(it);
-        VECTOR(*value)[i]=INTEGER(ea)[e];
-        IGRAPH_EIT_NEXT(it);
-        i++;
-      }
+    while (!IGRAPH_EIT_END(it)) {
+      igraph_integer_t e=IGRAPH_EIT_GET(it);
+      VECTOR(*value)[i]=Rx_igraph_attribute_real_elt(ea, e);
+      IGRAPH_EIT_NEXT(it);
+      i++;
     }
     igraph_eit_destroy(&it);
     IGRAPH_FINALLY_CLEAN(1);
