@@ -342,8 +342,7 @@ subisomorphic_lad_impl <- function(
   pattern,
   target,
   domains = NULL,
-  induced,
-  time_limit
+  induced
 ) {
   # Argument checks
   ensure_igraph(pattern)
@@ -352,7 +351,6 @@ subisomorphic_lad_impl <- function(
     domains <- as_igraph_vs_list(target, domains, call = rlang::caller_env())
   }
   induced <- as.logical(induced)
-  if (!missing(time_limit)) { warning("Argument `time_limit' is deprecated and has no effect") }
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call

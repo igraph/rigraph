@@ -795,7 +795,7 @@ test_that("subisomorphic_lad_impl basic", {
   expect_true(is.function(subisomorphic_lad_impl))
   expect_named(
     formals(subisomorphic_lad_impl),
-    c("pattern", "target", "domains", "induced", "time_limit")
+    c("pattern", "target", "domains", "induced")
   )
 })
 
@@ -807,8 +807,7 @@ test_that("subisomorphic_lad_impl errors", {
     pattern = NULL,
     target = g,
     domains = list(),
-    induced = FALSE,
-    time_limit = 0
+    induced = FALSE
   ))
 
   # Test that domains must be a list
@@ -816,8 +815,7 @@ test_that("subisomorphic_lad_impl errors", {
     pattern = g,
     target = g,
     domains = "not a list",
-    induced = FALSE,
-    time_limit = 0
+    induced = FALSE
   ))
 
   # domains holds vertices of the target graph, which are range-checked (#3198)

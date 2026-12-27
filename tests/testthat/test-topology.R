@@ -214,73 +214,64 @@ test_that("LAD stress test", {
   }
 })
 
-test_that("LAD time.limit stops a long search", {
+test_that("LAD rejects removed time.limit argument", {
+  path <- make_ring(3, circular = FALSE)
+  ring <- make_ring(4)
+  domains <- list(c(1, 3), 2, c(1, 3))
+
+  expect_error(
+    graph.subisomorphic.lad(path, ring, time.limit = Inf),
+    "`time\\.limit` was removed in igraph 3\\.0\\.0\\."
+  )
+  expect_error(
+    subgraph_isomorphic(path, ring, time.limit = 1),
+    "`time\\.limit` was removed in igraph 3\\.0\\.0\\."
+  )
+  expect_error(
+    subgraph_isomorphic(path, ring, algorithm = "lad", time.limit = 1),
+    "`time\\.limit` was removed in igraph 3\\.0\\.0\\."
+  )
+  expect_error(
+    count_subgraph_isomorphisms(
+      path,
+      ring,
+      algorithm = "lad",
+      time.limit = Inf
+    ),
+    "`time\\.limit` was removed in igraph 3\\.0\\.0\\."
+  )
+  expect_error(
+    subgraph_isomorphisms(path, ring, algorithm = "lad", time.limit = Inf),
+    "`time\\.limit` was removed in igraph 3\\.0\\.0\\."
+  )
+  expect_error(
+    graph.subisomorphic.lad(path, ring, domains, FALSE, TRUE, FALSE, 60),
+    "Too many arguments passed to `graph\\.subisomorphic\\.lad\\(\\)`\\."
+  )
+})
+
+test_that("setTimeLimit() interrupts a long LAD search", {
   skip_on_cran()
   igraph_local_seed(42)
   pattern <- make_full_graph(11)
   target <- sample_gnp(100, 0.5)
 
   # Without a limit, this search takes about half a minute.
+  on.exit(setTimeLimit(cpu = Inf, elapsed = Inf, transient = FALSE), add = TRUE)
   time <- system.time(
     expect_error(
-      subgraph_isomorphic(pattern, target, algorithm = "lad", time.limit = 1),
-      "LAD CPU time exceeded"
+      {
+        setTimeLimit(cpu = 1, elapsed = 10, transient = TRUE)
+        subgraph_isomorphic(pattern, target, algorithm = "lad")
+      },
+      "Interrupted"
     )
   )
-  expect_gte(time[["user.self"]] + time[["sys.self"]], 0.9)
-  expect_lt(time[["elapsed"]], 10)
+  expect_lt(time[["elapsed"]], 20)
 
-  expect_error(
-    count_subgraph_isomorphisms(
-      pattern,
-      target,
-      algorithm = "lad",
-      time.limit = 1
-    ),
-    "LAD CPU time exceeded"
-  )
-  expect_error(
-    subgraph_isomorphisms(pattern, target, algorithm = "lad", time.limit = 1),
-    "LAD CPU time exceeded"
-  )
-
-  # The deadline does not outlive the call.
+  # igraph remains usable after the interruption.
   expect_true(
     subgraph_isomorphic(make_ring(3), target, algorithm = "lad")
-  )
-})
-
-test_that("LAD time.limit does not stop searches within the limit", {
-  skip_on_cran()
-  igraph_local_seed(42)
-  target <- sample_gnp(70, 0.5)
-
-  expect_true(
-    subgraph_isomorphic(
-      make_full_graph(4),
-      target,
-      algorithm = "lad",
-      time.limit = 1
-    )
-  )
-  expect_equal(
-    count_subgraph_isomorphisms(
-      make_ring(3),
-      make_full_graph(5),
-      algorithm = "lad",
-      time.limit = 1
-    ),
-    60
-  )
-
-  # This search takes more than a second, Inf means no limit.
-  expect_false(
-    subgraph_isomorphic(
-      make_full_graph(10),
-      target,
-      algorithm = "lad",
-      time.limit = Inf
-    )
   )
 })
 
@@ -953,8 +944,7 @@ test_that("graph.subisomorphic.lad() tail arguments and legacy positional recove
     domains = domains,
     induced = TRUE,
     map = FALSE,
-    all.maps = TRUE,
-    time.limit = 60
+    all.maps = TRUE
   )
   expect_true(res$iso)
   # Both maps must route the middle path vertex through ring vertex 2.
@@ -967,6 +957,11 @@ test_that("graph.subisomorphic.lad() tail arguments and legacy positional recove
     res2 <- graph.subisomorphic.lad(path, ring, domains)
   )
   expect_identical(res2, graph.subisomorphic.lad(path, ring, domains = domains))
+
+  lifecycle::expect_deprecated(
+    res3 <- graph.subisomorphic.lad(path, ring, domains, TRUE, FALSE, TRUE)
+  )
+  expect_identical(res3, res)
 })
 
 test_that("graph.isomorphic.bliss() tail arguments and legacy positional recovery", {
