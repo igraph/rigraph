@@ -582,6 +582,10 @@ incident <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "incident")
+  }
+
   # For undirected graphs, mode doesn't matter, use "all"
   if (!is_directed(graph)) {
     mode <- "all"

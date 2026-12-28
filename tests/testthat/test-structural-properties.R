@@ -64,14 +64,17 @@ test_that("degree() works", {
 
 test_that("max_degree() works", {
   g <- make_graph(c(1, 2, 2, 2, 2, 3), directed = TRUE)
-  expect_equal(max_degree(g), 4)
+  expect_equal(max_degree(g, mode = "all"), 4)
   expect_equal(max_degree(g, mode = "out"), 2)
-  expect_equal(max_degree(g, loops = FALSE), 2)
+  expect_equal(max_degree(g, loops = FALSE, mode = "all"), 2)
   expect_equal(max_degree(g, mode = "out", loops = FALSE), 1)
   expect_equal(max_degree(g, mode = "in", loops = FALSE), 1)
-  expect_equal(max_degree(g, vertices = integer()), 0)
-  expect_equal(max_degree(g, vertices = NULL), max_degree(g))
-  expect_equal(max_degree(make_empty_graph()), 0)
+  expect_equal(max_degree(g, vertices = integer(), mode = "all"), 0)
+  expect_equal(
+    max_degree(g, vertices = NULL, mode = "all"),
+    max_degree(g, mode = "all")
+  )
+  expect_equal(max_degree(make_empty_graph(), mode = "all"), 0)
 })
 
 test_that("mean_degree() works", {
@@ -785,7 +788,7 @@ test_that("max_bipartite_match() handles missing types gracefully", {
 test_that("unfold_tree() works", {
   g <- make_tree(7, 2)
   g <- add_edges(g, c(2, 7, 1, 4))
-  g2 <- unfold_tree(g, roots = 1)
+  g2 <- unfold_tree(g, roots = 1, mode = "all")
   expect_isomorphic(
     g2$tree,
     make_graph(c(
@@ -1086,13 +1089,13 @@ test_that("knn works", {
 
   g2 <- make_star(10)
   expect_equal(
-    knn(g2),
+    knn(g2, mode = "all"),
     list(knn = c(1, rep(9, 9)), knnk = c(9, rep(NaN, 7), 1))
   )
 
   ## A scale-free one, try to plot 'knnk'
   g3 <- simplify(sample_pa(1000, m = 5))
-  r3 <- knn(g3)
+  r3 <- knn(g3, mode = "all")
   expect_equal(r3$knn[43], 46)
   expect_equal(r3$knn[1000], 192.4)
   expect_equal(r3$knnk[100], 18.78)
@@ -1108,7 +1111,7 @@ test_that("knn works", {
   ## A weighted graph
   g5 <- make_star(10)
   E(g5)$weight <- seq(ecount(g5))
-  r5 <- knn(g5)
+  r5 <- knn(g5, mode = "all")
   expect_equal(
     r5,
     structure(
@@ -1737,7 +1740,7 @@ test_that("snake_case renames in the structural properties recover the legacy do
   expect_legacy_arg(reciprocity, list(g), "ignore.loops", "ignore_loops", FALSE)
   expect_legacy_arg(
     knn,
-    list(g),
+    list(g, mode = "all"),
     "neighbor.degree.mode",
     "neighbor_degree_mode",
     "in"
@@ -1778,4 +1781,24 @@ test_that("constraint(), ego_size(), make_ego_graph() and knn() accept their leg
 
   lifecycle::expect_deprecated(res_knn <- knn(g, vids = 1:5))
   expect_identical(res_knn, knn(g, vertices = 1:5))
+})
+
+test_that("a defaulted `mode` on a directed graph warns about the coming change (#622)", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(5, directed = TRUE)
+  ug <- make_ring(5)
+
+  expect_snapshot(degree(g))
+  lifecycle::expect_deprecated(distances(g))
+  lifecycle::expect_deprecated(ego(g))
+  lifecycle::expect_deprecated(degree_distribution(g))
+
+  expect_no_warning(degree(ug))
+  expect_no_warning(degree(g, mode = "all"))
+  expect_no_warning(degree_distribution(g, mode = "all"))
+  # Positional `mode` recovered from the pre-3.0.0 signature counts as given.
+  expect_identical(
+    suppressWarnings(degree(g, V(g), "all")),
+    degree(g, mode = "all")
+  )
 })

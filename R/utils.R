@@ -114,3 +114,28 @@ modify_list <- function(x, y) {
 test_error_with_source <- function() {
   .Call(Rx_igraph_test_error_with_source)
 }
+
+# The default `mode = "all"` of the analysis functions will change to
+# `mode = "out"` in a later 3.x release (#622, #2789).
+# Called as `if (missing(mode)) warn_mode_default(graph, "fn")`;
+# only a directed graph is affected by the change.
+warn_mode_default <- function(graph, fn) {
+  if (!is_igraph(graph) || !is_directed(graph)) {
+    return(invisible())
+  }
+  lifecycle::deprecate_soft(
+    "3.0.0",
+    I(paste0(
+      "Relying on the default `mode = \"all\"` of `",
+      fn,
+      "()` for a directed graph"
+    )),
+    details = c(
+      i = "The default will change to `mode = \"out\"` in a future version.",
+      i = "Pass `mode = \"all\"` to keep the current behavior."
+    ),
+    id = paste0("igraph_mode_default_", fn),
+    env = caller_env(),
+    user_env = caller_env(2)
+  )
+}

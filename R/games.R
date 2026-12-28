@@ -3185,6 +3185,10 @@ connect <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "connect")
+  }
+
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
