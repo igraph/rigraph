@@ -2135,3 +2135,22 @@ test_that("sample_islands() random stream for a fixed seed", {
 test_that("sample_pa() rejects a start_graph that is not a graph", {
   expect_snapshot(sample_pa(10, start_graph = 1), error = TRUE)
 })
+
+test_that("sample_last_cit() resolves `agebins` and `pref` defaults (#1676)", {
+  igraph_local_seed(42)
+
+  # Defaults work for small graphs: one age bin.
+  g_small <- sample_last_cit(100)
+  expect_vcount(g_small, 100)
+  expect_equal(g_small$agebins, 1)
+
+  # `agebins` follows the length of `pref`.
+  g_pref <- sample_last_cit(100, pref = (1:4)^-3)
+  expect_equal(g_pref$agebins, 3)
+
+  # Results are unchanged where the old default `n / 7100` was valid.
+  expect_equal(sample_last_cit(14200)$agebins, 2)
+
+  # The spec twin resolves the same way.
+  expect_vcount(sample_(last_cit(100)), 100)
+})
