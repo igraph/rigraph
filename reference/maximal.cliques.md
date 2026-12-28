@@ -42,7 +42,7 @@ maximal.cliques(graph, min = NULL, max = NULL, subset = NULL, file = NULL)
   The output of the algorithm is written to this file. (If it exists,
   then it will be overwritten.) Each clique will be a separate line in
   the file, given with the numeric IDs of its vertices, separated by
-  whitespace.
+  whitespace. Vertex IDs in the file start from zero, not one.
 
 ## Related documentation in the C library
 
