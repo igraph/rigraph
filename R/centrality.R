@@ -116,7 +116,6 @@ graph.strength <- function(
 evcent <- function(
   graph,
   directed = FALSE,
-  scale = TRUE,
   weights = NULL,
   options = arpack_defaults()
 ) {
@@ -125,7 +124,6 @@ evcent <- function(
   eigen_centrality(
     graph = graph,
     directed = directed,
-    scale = scale,
     weights = weights,
     options = options
   )
@@ -1512,8 +1510,6 @@ eigen_defaults <- function() {
 #' @param graph Graph to be analyzed.
 #' @param directed Logical, whether to consider direction of the edges
 #'   in directed graphs. It is ignored for undirected graphs.
-#' @param scale `r lifecycle::badge("deprecated")` Normalization will always take
-#' place.
 #' @param weights A numerical vector or `NULL`. This argument can be used
 #'   to give edge weights for calculating the weighted eigenvector centrality of
 #'   vertices. If this is `NULL` and the graph has a `weight` edge
@@ -1556,7 +1552,6 @@ eigen_defaults <- function() {
 eigen_centrality <- function(
   graph,
   directed = FALSE,
-  scale = deprecated(),
   weights = NULL,
   options = arpack_defaults()
 ) {
@@ -1568,22 +1563,6 @@ eigen_centrality <- function(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-  }
-
-  if (lifecycle::is_present(scale)) {
-    if (isTRUE(scale)) {
-      lifecycle::deprecate_stop(
-        "2.1.1",
-        "eigen_centrality(scale)",
-        details = "eigen_centrality() will always behave as if scale=TRUE were used."
-      )
-    } else {
-      lifecycle::deprecate_stop(
-        "2.1.1",
-        "eigen_centrality(scale = 'always as if TRUE')",
-        details = "Normalization is always performed"
-      )
-    }
   }
 
   eigenvector_centrality_impl(

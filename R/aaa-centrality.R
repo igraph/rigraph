@@ -167,14 +167,12 @@ edge_betweenness_impl <- function(
 eigenvector_centrality_impl <- function(
   graph,
   directed = FALSE,
-  scale = NULL,
   weights = NULL,
   options = arpack_defaults()
 ) {
   # Argument checks
   ensure_igraph(graph)
   directed <- as.logical(directed)
-  if (!missing(scale)) { warning("Argument `scale' is deprecated and has no effect") }
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
   }
@@ -705,14 +703,12 @@ centralization_degree_tmax_impl <- function(
 centralization_eigenvector_centrality_impl <- function(
   graph,
   directed = FALSE,
-  scale = NULL,
   options = arpack_defaults(),
   normalized = TRUE
 ) {
   # Argument checks
   ensure_igraph(graph)
   directed <- as.logical(directed)
-  if (!missing(scale)) { warning("Argument `scale' is deprecated and has no effect") }
   options <- modify_list(arpack_defaults(), options)
   normalized <- as.logical(normalized)
 
@@ -732,8 +728,7 @@ centralization_eigenvector_centrality_impl <- function(
 centralization_eigenvector_centrality_tmax_impl <- function(
   graph = NULL,
   nodes = 0,
-  directed = FALSE,
-  scale = NULL
+  directed = FALSE
 ) {
   # Argument checks
   if (!is.null(graph)) {
@@ -741,7 +736,6 @@ centralization_eigenvector_centrality_tmax_impl <- function(
   }
   nodes <- as.numeric(nodes)
   directed <- as.logical(directed)
-  if (!missing(scale)) { warning("Argument `scale' is deprecated and has no effect") }
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call

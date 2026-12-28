@@ -937,15 +937,10 @@ test_that("arpack works for non-symmetric matrices", {
 
 # TODO: further tests for typically hard cases
 
-test_that("eigen_centrality() defunct scale argument", {
-  g <- make_ring(10, directed = FALSE)
-  expect_snapshot_igraph_error({
-    invisible(eigen_centrality(g, scale = TRUE))
-  })
-  # For some reason, this produces different outputs on Windows and macOS
-  expect_snapshot_igraph_error({
-    invisible(eigen_centrality(g, scale = FALSE))
-  })
+test_that("evcent() still works", {
+  g <- make_star(5, mode = "undirected")
+  lifecycle::expect_deprecated(res <- evcent(g), "evcent()", fixed = TRUE)
+  expect_equal(res$vector, c(1, rep(0.5, 4)))
 })
 
 test_that("arpack() errors well", {

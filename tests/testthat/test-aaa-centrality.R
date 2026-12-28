@@ -345,8 +345,7 @@ test_that("eigenvector_centrality_impl basic", {
   ))
   expect_snapshot(eigenvector_centrality_impl(
     graph = g,
-    directed = TRUE,
-    scale = FALSE
+    directed = TRUE
   ))
 
   # Structured tests

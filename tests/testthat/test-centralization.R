@@ -30,6 +30,20 @@ test_that("centr_eigen works", {
   expect_equal(g_centr$centralization, g_centr_tmax)
 })
 
+test_that("centralization.evcent() still works", {
+  g <- make_star(5, mode = "undirected")
+  # The only deprecation is that of the function itself.
+  lifecycle::expect_deprecated(
+    res <- expect_no_warning(
+      centralization.evcent(g),
+      message = "argument"
+    ),
+    "centralization.evcent()",
+    fixed = TRUE
+  )
+  expect_equal(res$centralization, centr_eigen(g)$centralization)
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("centr_degree() covers migrated tail args and positional recovery", {

@@ -11,7 +11,6 @@
 centralization.evcent <- function(
   graph,
   directed = FALSE,
-  scale = TRUE,
   options = arpack_defaults(),
   normalized = TRUE
 ) {
@@ -20,7 +19,6 @@ centralization.evcent <- function(
   centr_eigen(
     graph = graph,
     directed = directed,
-    scale = scale,
     options = options,
     normalized = normalized
   )
@@ -921,8 +919,6 @@ centr_clo_tmax <- function(
 #' @param graph The input graph.
 #' @param directed Logical, whether to use directed shortest paths for
 #'   calculating eigenvector centrality.
-#' @param scale `r lifecycle::badge("deprecated")` Ignored. Computing
-#' eigenvector centralization requires normalized eigenvector centrality scores.
 #' @param options This is passed to [eigen_centrality()], the options
 #'   for the ARPACK eigensolver.
 #' @inheritParams centr_degree
@@ -966,19 +962,9 @@ centr_clo_tmax <- function(
 centr_eigen <- function(
   graph,
   directed = FALSE,
-  scale = deprecated(),
   options = arpack_defaults(),
   normalized = TRUE
 ) {
-  if (lifecycle::is_present(scale)) {
-    lifecycle::deprecate_warn(
-      "2.2.0",
-      "centr_eigen(scale = )",
-      details = "The function always behaves as if `scale = TRUE`.
-      The argument will be removed in the future."
-    )
-  }
-
   centralization_eigenvector_centrality_impl(
     graph = graph,
     directed = directed,
@@ -999,8 +985,6 @@ centr_eigen <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param directed Logical, whether to consider edge directions
 #'   during the calculation. Ignored in undirected graphs.
-#' @param scale `r lifecycle::badge("deprecated")` Ignored. Computing
-#' eigenvector centralization requires normalized eigenvector centrality scores.
 #' @return Real scalar, the theoretical maximum (unnormalized) graph
 #'   eigenvector centrality score for graphs with given vertex count and
 #'   other parameters.
@@ -1020,19 +1004,17 @@ centr_eigen_tmax <- function(
   n = 0,
   ...,
   directed = FALSE,
-  scale = deprecated(),
   nodes = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: centr_eigen_tmax, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (!base::missing(nodes)) {
-    # Pre-3.0.0 signature: centr_eigen_tmax(graph, nodes, directed, scale)
-    .legacy_signature <- function(graph, nodes, directed, scale, ...) {
+    # Pre-3.0.0 signature: centr_eigen_tmax(graph, nodes, directed)
+    .legacy_signature <- function(graph, nodes, directed, ...) {
       base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
         if (!base::missing(graph)) base::c(graph = "graph"),
         if (!base::missing(nodes)) base::c(n = "nodes"),
-        if (!base::missing(directed)) base::c(directed = "directed"),
-        if (!base::missing(scale)) base::c(scale = "scale")
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
     }
     .arg_call <- base::sys.call()
@@ -1040,7 +1022,7 @@ centr_eigen_tmax <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn centr_eigen_tmax}.")
-    .arg_explicit <- base::c("graph", "n", "directed", "scale", "nodes")[base::pmatch(.arg_extra, base::c("graph", "n", "directed", "scale", "nodes"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "n", "directed", "nodes")[base::pmatch(.arg_extra, base::c("graph", "n", "directed", "nodes"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn centr_eigen_tmax}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -1052,7 +1034,7 @@ centr_eigen_tmax <- function(
     }
     for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
     if (!base::missing(nodes)) lifecycle::deprecate_soft("3.0.0", "centr_eigen_tmax(nodes = )", "centr_eigen_tmax(n = )")
-    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed", "scale"))]
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("directed"))]
     .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
     if (base::length(.arg_tail) > 0L) {
       .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
@@ -1066,8 +1048,8 @@ centr_eigen_tmax <- function(
       )
     }
   } else if (...length() > 0L) {
-    # Pre-3.0.0 signature: centr_eigen_tmax(graph, nodes, directed, scale)
-    .old_signature <- function(directed, scale, ...) {
+    # Pre-3.0.0 signature: centr_eigen_tmax(graph, nodes, directed)
+    .old_signature <- function(directed, ...) {
       if (...length() > 0L) {
         .arg_extra <- base::names(base::substitute(...()))
         .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
@@ -1075,13 +1057,11 @@ centr_eigen_tmax <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn centr_eigen_tmax}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(directed)) base::c(directed = "directed"),
-        if (!base::missing(scale)) base::c(scale = "scale")
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(directed)) "directed",
-      if (!base::missing(scale)) "scale"
+      if (!base::missing(directed)) "directed"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
@@ -1091,7 +1071,7 @@ centr_eigen_tmax <- function(
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
       .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
-      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "scale")[base::pmatch(.arg_tags, base::c("directed", "scale"), duplicates.ok = TRUE)])]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
@@ -1104,15 +1084,6 @@ centr_eigen_tmax <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (lifecycle::is_present(scale)) {
-    lifecycle::deprecate_warn(
-      "2.2.0",
-      "centr_eigen_tmax(scale = )",
-      details = "The function always behaves as if `scale = TRUE`.
-      The argument will be removed in the future."
-    )
-  }
 
   centralization_eigenvector_centrality_tmax_impl(
     graph = graph,

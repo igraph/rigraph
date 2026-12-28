@@ -4,22 +4,13 @@
 \alias{evcent}
 \title{Find Eigenvector Centrality Scores of Network Positions}
 \usage{
-evcent(
-  graph,
-  directed = FALSE,
-  scale = TRUE,
-  weights = NULL,
-  options = arpack_defaults()
-)
+evcent(graph, directed = FALSE, weights = NULL, options = arpack_defaults())
 }
 \arguments{
 \item{graph}{Graph to be analyzed.}
 
 \item{directed}{Logical, whether to consider direction of the edges
 in directed graphs. It is ignored for undirected graphs.}
-
-\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Normalization will always take
-place.}
 
 \item{weights}{A numerical vector or \code{NULL}. This argument can be used
 to give edge weights for calculating the weighted eigenvector centrality of

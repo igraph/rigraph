@@ -6596,7 +6596,6 @@ SEXP R_igraph_eigenvector_centrality(SEXP graph, SEXP directed, SEXP weights, SE
   igraph_vector_t c_vector;
   igraph_real_t c_value;
   igraph_neimode_t c_directed;
-
   igraph_vector_t c_weights;
   igraph_arpack_options_t c_options;
   SEXP vector;
@@ -7371,7 +7370,6 @@ SEXP R_igraph_centralization_eigenvector_centrality(SEXP graph, SEXP directed, S
   igraph_vector_t c_vector;
   igraph_real_t c_value;
   igraph_neimode_t c_directed;
-
   igraph_arpack_options_t c_options;
   igraph_real_t c_centralization;
   igraph_real_t c_theoretical_max;
@@ -7432,7 +7430,6 @@ SEXP R_igraph_centralization_eigenvector_centrality_tmax(SEXP graph, SEXP nodes,
   igraph_t c_graph;
   igraph_integer_t c_nodes;
   igraph_neimode_t c_directed;
-
   igraph_real_t c_res;
   SEXP res;
 
