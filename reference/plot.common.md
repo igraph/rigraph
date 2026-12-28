@@ -557,11 +557,12 @@ Other parameters:
   The amount of empty space below, over, at the left and right of the
   plot, it is a numeric vector of length four. Usually values between 0
   and 0.5 are meaningful, but negative values are also possible, that
-  will make the plot zoom in to a part of the graph. If it is shorter
-  than four then it is recycled.
-  [`rglplot()`](https://r.igraph.org/reference/rglplot.md) does not
-  support this parameter, as it can zoom in and out the graph in a more
-  flexible way. Its default value is 0.
+  will make the plot zoom in to a part of the graph. With a non-negative
+  margin, the plot is extended further where a self-loop would not fit,
+  unless `xlim` or `ylim` is given. If it is shorter than four then it
+  is recycled. [`rglplot()`](https://r.igraph.org/reference/rglplot.md)
+  does not support this parameter, as it can zoom in and out the graph
+  in a more flexible way. Its default value is 0.
 
 - palette:
 

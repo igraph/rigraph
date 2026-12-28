@@ -96,7 +96,7 @@ We can print the graph to get a summary of its nodes and edges:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── fe1b4a9 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── dac280b ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -123,7 +123,7 @@ edges:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── fe1b4a9 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── dac280b ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -252,7 +252,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── e08de84 ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── d3ea00d ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -393,7 +393,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(graph1)
 ```
 
-    ## ── <igraph> Tree ──────────────────────────────────────────────────── 76c1839 ──
+    ## ── <igraph> Tree ──────────────────────────────────────────────────── bf93546 ──
     ## ℹ undirected
     ## ℹ 127 vertices · 126 edges
     ## 
@@ -427,7 +427,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── 753a34d ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── 47bdf0c ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -504,7 +504,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 6db97a6 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── cf24e32 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -585,7 +585,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from 6db97a6 ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from cf24e32 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 To delete attributes:
@@ -760,7 +760,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from 654a445 ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from 6dd31af ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -769,7 +769,7 @@ seq <- seq[1, 3] # filtering an existing vertex set
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from 654a445 ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from 6dd31af ───────────────────────────────────────
     ## [1] 2 7
 
 Selecting a vertex that does not exist results in an error:
@@ -853,7 +853,7 @@ Carmina (who has vertex index 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from 6db97a6 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from cf24e32 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -864,7 +864,7 @@ Of course it also works with vertex names:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from 6db97a6 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from cf24e32 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -887,7 +887,7 @@ index 3), Nang (vertex index 5) and Samira (vertex index 6):
 E(g)[3:5 %--% 5:6]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from 6db97a6 ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from cf24e32 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 To make the `%--%` operator work with names, you can build string
@@ -922,7 +922,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from 6db97a6 ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from cf24e32 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 
@@ -1207,13 +1207,13 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] igraph_2.99.99.9060
+    ## [1] igraph_2.99.99.9061
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] vctrs_0.7.4        cli_3.6.6          knitr_1.52         rlang_1.3.0       
-    ##  [5] xfun_0.64          otel_0.3.0         textshaping_1.1.0  jsonlite_2.0.0    
+    ##  [1] vctrs_0.7.4        cli_3.6.6          knitr_1.53         rlang_1.3.0       
+    ##  [5] xfun_0.64          otel_0.3.0         textshaping_1.1.0  jsonlite_2.1.0    
     ##  [9] glue_1.8.1         htmltools_0.5.9    ragg_1.6.0         sass_0.5.0        
-    ## [13] rmarkdown_2.32     grid_4.6.2         evaluate_1.0.5     jquerylib_0.1.4   
+    ## [13] rmarkdown_2.33     grid_4.6.2         evaluate_1.0.5     jquerylib_0.1.4   
     ## [17] fastmap_1.2.0      yaml_2.3.12        lifecycle_1.0.5    compiler_4.6.2    
     ## [21] fs_2.1.0           htmlwidgets_1.6.4  pkgconfig_2.0.3    lattice_0.23-1    
     ## [25] systemfonts_1.3.6  digest_0.6.39      R6_2.6.1           pillar_1.11.1     

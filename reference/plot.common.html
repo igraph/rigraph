@@ -15,7 +15,7 @@ tkplot and rglplot are discussed in this manual page."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9060</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9061</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -461,6 +461,8 @@ The default value is <code>layout_nicely</code>, a smart function that chooses a
 it is a numeric vector of length four.
 Usually values between 0 and 0.5 are meaningful, but negative values are also possible,
 that will make the plot zoom in to a part of the graph.
+With a non-negative margin, the plot is extended further where a self-loop would not fit,
+unless <code>xlim</code> or <code>ylim</code> is given.
 If it is shorter than four then it is recycled.
 <code><a href="rglplot.html">rglplot()</a></code> does not support this parameter, as it can zoom in and out the graph in a more flexible way.
 Its default value is 0.</p></dd>

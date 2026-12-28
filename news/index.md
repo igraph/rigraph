@@ -1,5 +1,20 @@
 # Changelog
 
+## igraph 2.99.99.9061
+
+### Bug fixes
+
+- [`distances()`](https://r.igraph.org/reference/distances.md) and
+  [`shortest_paths()`](https://r.igraph.org/reference/distances.md)
+  treat any all-NA `weights` as unweighted
+  ([\#3127](https://github.com/igraph/rigraph/issues/3127)).
+
+### Documentation
+
+- Add an example to
+  [`consensus_tree()`](https://r.igraph.org/reference/consensus_tree.md)
+  ([\#3129](https://github.com/igraph/rigraph/issues/3129)).
+
 ## igraph 2.99.99.9060
 
 ### Bug fixes
