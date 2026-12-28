@@ -1203,26 +1203,42 @@ make_graph <- function(
         cli::cli_warn("{.arg isolates} ignored for numeric edge list.")
       }
 
-      old_graph <- function(edges, n = max(edges), directed = TRUE) {
-        if (missing(n) && (is.null(edges) || length(edges) == 0)) {
-          n <- 0
+      # Pre-3.0.0 calls could pass `n` and `directed` by position.
+      extra <- list(...)
+      if (length(extra) > 0) {
+        if (any(nzchar(names2(extra)))) {
+          cli::cli_abort(
+            "Unexpected argument passed to {.fn make_graph}: {.arg {names2(extra)[nzchar(names2(extra))]}}."
+          )
         }
-        create_impl(
-          edges - 1,
-          n,
-          directed
+        if (length(extra) > 2) {
+          cli::cli_abort("Too many arguments passed to {.fn make_graph}.")
+        }
+        if (!is.null(n)) {
+          cli::cli_abort(
+            "{.arg n} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        if (length(extra) == 2 && !missing(directed)) {
+          cli::cli_abort(
+            "{.arg directed} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        lifecycle::deprecate_soft(
+          "3.0.0",
+          I("Passing `n` and `directed` to `make_graph()` by position"),
+          details = "Use `n = ` and `directed = ` instead."
         )
+        n <- extra[[1]]
+        if (length(extra) == 2) {
+          directed <- extra[[2]]
+        }
       }
 
-      args <- list(edges, ...)
-      if (!is.null(n)) {
-        args <- c(args, list(n = n))
+      if (is.null(n)) {
+        n <- if (length(edges) == 0) 0 else max(edges)
       }
-      if (!missing(directed)) {
-        args <- c(args, list(directed = directed))
-      }
-
-      do.call(old_graph, args)
+      create_impl(edges - 1, n, directed)
     } else if (is.character(edges)) {
       if (!is.null(n)) {
         cli::cli_warn("{.arg n} is ignored for edge list with vertex names.")

@@ -180,6 +180,17 @@ test_that("sample_degseq works() -- old method names", {
   )
 })
 
+test_that("chung_lu() and sample_chung_lu() reject unknown arguments (#2790)", {
+  expect_error(
+    sample_chung_lu(c(2, 2, 2), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    chung_lu(c(2, 2, 2), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
 test_that("sample_chung_lu works", {
   igraph_local_seed(42)
   chung_lu_small <- sample_chung_lu(c(3, 3, 2, 2, 1, 1))
