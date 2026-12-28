@@ -1304,6 +1304,7 @@ igraph_error_t igraph_is_biconnected(const igraph_t *graph, igraph_bool_t *res) 
         igraph_int_t actnext = VECTOR(nextptr)[act];
 
         const igraph_vector_int_t *neis = igraph_lazy_adjlist_get(&inclist, act);
+        IGRAPH_CHECK_OOM(neis, "Insufficient memory for checking biconnectedness.");
         const igraph_int_t n = igraph_vector_int_size(neis);
         if (actnext < n) {
             /* Step down (maybe) */

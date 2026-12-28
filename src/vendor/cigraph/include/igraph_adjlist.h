@@ -145,6 +145,8 @@ IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE igraph_int_t igraph_lazy_adjlist_size(const i
  * \param no The vertex ID to query.
  * \return Pointer to a vector, or \c NULL upon error. Errors can only
  *   occur the first time this function is called for a given vertex.
+ *   A \c NULL result must not be ignored: the caller must raise an
+ *   error, typically using \c IGRAPH_CHECK_OOM() directly after the query.
  *   It is safe to modify this vector;
  *   modification does not affect the original graph.
  *
@@ -201,6 +203,8 @@ IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE igraph_int_t igraph_lazy_inclist_size(const i
  * \param no The vertex ID to query.
  * \return Pointer to a vector, or \c NULL upon error. Errors can only
  *   occur the first time this function is called for a given vertex.
+ *   A \c NULL result must not be ignored: the caller must raise an
+ *   error, typically using \c IGRAPH_CHECK_OOM() directly after the query.
  *   It is safe to modify this vector;
  *   modification does not affect the original graph.
  *

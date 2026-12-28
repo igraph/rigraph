@@ -440,12 +440,12 @@ igraph_error_t igraph_get_isomorphisms_vf2_callback(
             igraph_bool_t end = false;
 
             inneis_1 = igraph_lazy_adjlist_get(&inadj1, cand1);
-            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
-            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
-            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_1, "Failed to query neighbors.");
+            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
             IGRAPH_CHECK_OOM(outneis_1, "Failed to query neighbors.");
+            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_2, "Failed to query neighbors.");
+            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(outneis_2, "Failed to query neighbors.");
 
             if (VECTOR(indeg1)[cand1] != VECTOR(indeg2)[cand2] ||
@@ -1307,12 +1307,12 @@ igraph_error_t igraph_get_subisomorphisms_vf2_callback(
             igraph_bool_t end = false;
 
             inneis_1 = igraph_lazy_adjlist_get(&inadj1, cand1);
-            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
-            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
-            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_1, "Failed to query neighbors.");
+            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
             IGRAPH_CHECK_OOM(outneis_1, "Failed to query neighbors.");
+            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_2, "Failed to query neighbors.");
+            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(outneis_2, "Failed to query neighbors.");
 
             if (VECTOR(indeg1)[cand1] < VECTOR(indeg2)[cand2] ||
