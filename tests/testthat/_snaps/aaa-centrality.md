@@ -472,7 +472,7 @@
 ---
 
     Code
-      eigenvector_centrality_impl(graph = g, directed = TRUE, scale = FALSE)
+      eigenvector_centrality_impl(graph = g, mode = "out", scale = FALSE)
     Condition
       Warning in `eigenvector_centrality_impl()`:
       Argument `scale' is deprecated and has no effect
@@ -1036,8 +1036,7 @@
 ---
 
     Code
-      centralization_eigenvector_centrality_impl(graph = g, directed = TRUE,
-        normalized = FALSE)
+      centralization_eigenvector_centrality_impl(graph = g, mode = "out", normalized = FALSE)
     Output
       $vector
       [1] 0.7071068 1.0000000 0.7071068
@@ -1132,7 +1131,7 @@
 ---
 
     Code
-      centralization_eigenvector_centrality_tmax_impl(nodes = 3, directed = TRUE)
+      centralization_eigenvector_centrality_tmax_impl(nodes = 3, mode = "out")
     Output
       [1] 2
 

@@ -1488,9 +1488,10 @@ eigen_defaults <- function() {
 #' each loop edge has *two* endpoints that are both connected to the same vertex,
 #' and you could traverse the loop edge via either endpoint.
 #'
-#' In the directed case, the left eigenvector of the adjacency matrix is
-#' calculated. In other words, the centrality of a vertex is proportional to
-#' the sum of centralities of vertices pointing to it.
+#' For directed graphs with `mode = "out"`, the left eigenvector of the
+#' adjacency matrix is calculated. In other words, the centrality of a vertex
+#' is proportional to the sum of centralities of vertices pointing to it.
+#' `mode = "in"` uses the right eigenvector instead.
 #'
 #' Eigenvector centrality is meaningful only for (strongly) connected graphs.
 #' Undirected graphs that are not connected should be decomposed into connected
@@ -1510,8 +1511,16 @@ eigen_defaults <- function() {
 #' computation, see [arpack()] for more about ARPACK in igraph.
 #'
 #' @param graph Graph to be analyzed.
-#' @param directed Logical, whether to consider direction of the edges
-#'   in directed graphs. It is ignored for undirected graphs.
+#' @inheritParams rlang::args_dots_empty
+#' @param mode Character string, how to treat edge directions in directed
+#'   graphs. `"out"` follows them: the centrality of a vertex is proportional
+#'   to the sum of centralities of vertices pointing to it. `"all"` ignores
+#'   them. `"in"` reverses them. It is ignored for undirected graphs.
+#'   The default `"all"` is the behavior of the earlier default
+#'   `directed = FALSE`; for directed graphs it will change to `"out"` in a
+#'   later release, and relying on it gives a soft deprecation warning.
+#' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
+#'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
 #' @param scale `r lifecycle::badge("deprecated")` Normalization will always take
 #' place.
 #' @param weights A numerical vector or `NULL`. This argument can be used
@@ -1526,7 +1535,7 @@ eigen_defaults <- function() {
 #'   This function interprets weights as connection strength. Higher
 #'   weights spread the centrality better.
 #' @param options A named list, to override some ARPACK options. See
-#'   [arpack()] for details.
+#'   [arpack()] for details. `NULL` means [arpack_defaults()].
 #' @return A named list with components:
 #'   \describe{
 #'     \item{vector}{
@@ -1555,11 +1564,62 @@ eigen_defaults <- function() {
 #' @export
 eigen_centrality <- function(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
+  ...,
+  mode = c("all", "out", "in", "total"),
   weights = NULL,
-  options = arpack_defaults()
+  options = NULL,
+  directed = deprecated(),
+  scale = deprecated()
 ) {
+  # BEGIN GENERATED ARG_HANDLE: eigen_centrality, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: eigen_centrality(graph, directed, scale, weights, options)
+    .old_signature <- function(directed, scale, weights, options, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn eigen_centrality}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn eigen_centrality}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(scale)) base::c(scale = "scale"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(options)) base::c(options = "options")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(scale)) "scale",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(options)) "options"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "scale", "weights", "options")[base::pmatch(.arg_tags, base::c("directed", "scale", "weights", "options"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `eigen_centrality()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  eigen_centrality(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    eigen_centrality(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(options)) {
+    options <- arpack_defaults()
+  }
   if (is.function(options)) {
     lifecycle::deprecate_stop(
       "1.6.0",
@@ -1586,9 +1646,15 @@ eigen_centrality <- function(
     }
   }
 
+  if (lifecycle::is_present(directed)) {
+    mode <- directed_to_mode("eigen_centrality", directed, missing(mode))
+  } else if (missing(mode)) {
+    warn_mode_default(graph, "eigen_centrality")
+  }
+
   eigenvector_centrality_impl(
     graph = graph,
-    directed = directed,
+    mode = mode,
     weights = weights,
     options = options
   )

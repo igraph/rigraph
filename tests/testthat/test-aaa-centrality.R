@@ -345,7 +345,7 @@ test_that("eigenvector_centrality_impl basic", {
   ))
   expect_snapshot(eigenvector_centrality_impl(
     graph = g,
-    directed = TRUE,
+    mode = "out",
     scale = FALSE
   ))
 
@@ -644,7 +644,7 @@ test_that("centralization_eigenvector_centrality_impl basic", {
   ))
   expect_snapshot(centralization_eigenvector_centrality_impl(
     graph = g,
-    directed = TRUE,
+    mode = "out",
     normalized = FALSE
   ))
 
@@ -673,7 +673,7 @@ test_that("centralization_eigenvector_centrality_tmax_impl basic", {
   ))
   expect_snapshot(centralization_eigenvector_centrality_tmax_impl(
     nodes = 3,
-    directed = TRUE
+    mode = "out"
   ))
 
   # Structured tests

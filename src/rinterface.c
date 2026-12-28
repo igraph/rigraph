@@ -6590,12 +6590,12 @@ SEXP R_igraph_add_edge(SEXP graph, SEXP from, SEXP to) {
 /*-------------------------------------------/
 / igraph_eigenvector_centrality              /
 /-------------------------------------------*/
-SEXP R_igraph_eigenvector_centrality(SEXP graph, SEXP directed, SEXP weights, SEXP options) {
+SEXP R_igraph_eigenvector_centrality(SEXP graph, SEXP mode, SEXP weights, SEXP options) {
                                         /* Declarations */
   igraph_t c_graph;
   igraph_vector_t c_vector;
   igraph_real_t c_value;
-  igraph_neimode_t c_directed;
+  igraph_neimode_t c_mode;
 
   igraph_vector_t c_weights;
   igraph_arpack_options_t c_options;
@@ -6607,14 +6607,13 @@ SEXP R_igraph_eigenvector_centrality(SEXP graph, SEXP directed, SEXP weights, SE
   Rz_SEXP_to_igraph(graph, &c_graph);
   IGRAPH_R_CHECK(igraph_vector_init(&c_vector, 0));
   IGRAPH_FINALLY(igraph_vector_destroy, &c_vector);
-  IGRAPH_R_CHECK_BOOL(directed);
-  c_directed = LOGICAL(directed)[0] ? IGRAPH_OUT : IGRAPH_ALL;
+  c_mode = (igraph_neimode_t) Rf_asInteger(mode);
   if (!Rf_isNull(weights)) {
     Rz_SEXP_to_vector(weights, &c_weights);
   }
   Rz_SEXP_to_igraph_arpack_options(options, &c_options);
                                         /* Call igraph */
-  IGRAPH_R_CHECK(igraph_eigenvector_centrality(&c_graph, &c_vector, &c_value, c_directed, (Rf_isNull(weights) ? 0 : &c_weights), &c_options));
+  IGRAPH_R_CHECK(igraph_eigenvector_centrality(&c_graph, &c_vector, &c_value, c_mode, (Rf_isNull(weights) ? 0 : &c_weights), &c_options));
 
                                         /* Convert output */
   PROTECT(r_result=NEW_LIST(3));
@@ -7365,12 +7364,12 @@ SEXP R_igraph_centralization_closeness_tmax(SEXP graph, SEXP nodes, SEXP mode) {
 /*-------------------------------------------/
 / igraph_centralization_eigenvector_centrality /
 /-------------------------------------------*/
-SEXP R_igraph_centralization_eigenvector_centrality(SEXP graph, SEXP directed, SEXP options, SEXP normalized) {
+SEXP R_igraph_centralization_eigenvector_centrality(SEXP graph, SEXP mode, SEXP options, SEXP normalized) {
                                         /* Declarations */
   igraph_t c_graph;
   igraph_vector_t c_vector;
   igraph_real_t c_value;
-  igraph_neimode_t c_directed;
+  igraph_neimode_t c_mode;
 
   igraph_arpack_options_t c_options;
   igraph_real_t c_centralization;
@@ -7386,13 +7385,12 @@ SEXP R_igraph_centralization_eigenvector_centrality(SEXP graph, SEXP directed, S
   Rz_SEXP_to_igraph(graph, &c_graph);
   IGRAPH_R_CHECK(igraph_vector_init(&c_vector, 0));
   IGRAPH_FINALLY(igraph_vector_destroy, &c_vector);
-  IGRAPH_R_CHECK_BOOL(directed);
-  c_directed = LOGICAL(directed)[0] ? IGRAPH_OUT : IGRAPH_ALL;
+  c_mode = (igraph_neimode_t) Rf_asInteger(mode);
   Rz_SEXP_to_igraph_arpack_options(options, &c_options);
   IGRAPH_R_CHECK_BOOL(normalized);
   c_normalized = LOGICAL(normalized)[0];
                                         /* Call igraph */
-  IGRAPH_R_CHECK(igraph_centralization_eigenvector_centrality(&c_graph, &c_vector, &c_value, c_directed, &c_options, &c_centralization, &c_theoretical_max, c_normalized));
+  IGRAPH_R_CHECK(igraph_centralization_eigenvector_centrality(&c_graph, &c_vector, &c_value, c_mode, &c_options, &c_centralization, &c_theoretical_max, c_normalized));
 
                                         /* Convert output */
   PROTECT(r_result=NEW_LIST(5));
@@ -7427,11 +7425,11 @@ SEXP R_igraph_centralization_eigenvector_centrality(SEXP graph, SEXP directed, S
 /*-------------------------------------------/
 / igraph_centralization_eigenvector_centrality_tmax /
 /-------------------------------------------*/
-SEXP R_igraph_centralization_eigenvector_centrality_tmax(SEXP graph, SEXP nodes, SEXP directed) {
+SEXP R_igraph_centralization_eigenvector_centrality_tmax(SEXP graph, SEXP nodes, SEXP mode) {
                                         /* Declarations */
   igraph_t c_graph;
   igraph_integer_t c_nodes;
-  igraph_neimode_t c_directed;
+  igraph_neimode_t c_mode;
 
   igraph_real_t c_res;
   SEXP res;
@@ -7443,10 +7441,9 @@ SEXP R_igraph_centralization_eigenvector_centrality_tmax(SEXP graph, SEXP nodes,
   }
   IGRAPH_R_CHECK_INT(nodes);
   c_nodes = (igraph_integer_t) REAL(nodes)[0];
-  IGRAPH_R_CHECK_BOOL(directed);
-  c_directed = LOGICAL(directed)[0] ? IGRAPH_OUT : IGRAPH_ALL;
+  c_mode = (igraph_neimode_t) Rf_asInteger(mode);
                                         /* Call igraph */
-  IGRAPH_R_CHECK(igraph_centralization_eigenvector_centrality_tmax((Rf_isNull(graph) ? 0 : &c_graph), c_nodes, c_directed, &c_res));
+  IGRAPH_R_CHECK(igraph_centralization_eigenvector_centrality_tmax((Rf_isNull(graph) ? 0 : &c_graph), c_nodes, c_mode, &c_res));
 
                                         /* Convert output */
   PROTECT(res=NEW_NUMERIC(1));
