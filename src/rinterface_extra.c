@@ -5877,15 +5877,17 @@ SEXP Rx_igraph_maximal_cliques(SEXP graph, SEXP psubset,
     IGRAPH_R_CHECK(igraph_vector_int_init(&subset, 0));
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &subset);
-  igraph_vector_int_list_init(&list, 0);
-  igraph_maximal_cliques_subset(&g, Rf_isNull(psubset) ? 0 : &subset,
-                                &list, /*no=*/ 0, /*file=*/ 0,
-                                minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED);
-  igraph_vector_int_destroy(&subset);
-  IGRAPH_FINALLY_CLEAN(1);
+  IGRAPH_R_CHECK(igraph_vector_int_list_init(&list, 0));
+  IGRAPH_FINALLY_PV(igraph_vector_int_list_destroy, &list);
+  IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
+    &g, Rf_isNull(psubset) ? NULL : &subset,
+    &list, /*no=*/ NULL, /*file=*/ NULL,
+    minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED));
 
   PROTECT(result=Ry_igraph_vector_int_list_to_SEXP(&list));
   igraph_vector_int_list_destroy(&list);
+  igraph_vector_int_destroy(&subset);
+  IGRAPH_FINALLY_CLEAN(2);
 
   UNPROTECT(1);
   return result;
@@ -5919,12 +5921,14 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
 #endif
   if (stream==0) { igraph_error("Cannot write cliques", __FILE__,
                                 __LINE__, IGRAPH_EFILE); }
-  igraph_maximal_cliques_subset(&g, Rf_isNull(psubset) ? 0 : &subset,
-                                /*ptr=*/ 0, /*no=*/ 0, /*file=*/ stream,
-                                minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED);
+  IGRAPH_FINALLY(fclose, stream);
+  IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
+    &g, Rf_isNull(psubset) ? NULL : &subset,
+    /*res=*/ NULL, /*no=*/ NULL, /*file=*/ stream,
+    minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED));
   fclose(stream);
   igraph_vector_int_destroy(&subset);
-  IGRAPH_FINALLY_CLEAN(1);
+  IGRAPH_FINALLY_CLEAN(2);
 #if HAVE_OPEN_MEMSTREAM == 1
   PROTECT(result=Rf_allocVector(RAWSXP, size));
   memcpy(RAW(result), bp, sizeof(char)*size);
@@ -5960,9 +5964,10 @@ SEXP Rx_igraph_maximal_cliques_count(SEXP graph, SEXP psubset,
   c_min_size=REAL(min_size)[0];
   c_max_size=REAL(max_size)[0];
                                         /* Call igraph */
-  igraph_maximal_cliques_subset(&c_graph, Rf_isNull(psubset) ? 0 : &subset,
-                                /*ptr=*/ 0, &c_no, /*file=*/ 0,
-                                c_min_size, c_max_size, /*max_results=*/ IGRAPH_UNLIMITED);
+  IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
+    &c_graph, Rf_isNull(psubset) ? NULL : &subset,
+    /*res=*/ NULL, &c_no, /*file=*/ NULL,
+    c_min_size, c_max_size, /*max_results=*/ IGRAPH_UNLIMITED));
 
   igraph_vector_int_destroy(&subset);
   IGRAPH_FINALLY_CLEAN(1);

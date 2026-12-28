@@ -217,6 +217,29 @@ test_that("max_cliques() work for subsets", {
   expect_identical(cl1, cl2)
 })
 
+test_that("max_cliques() uses the correct subset when writing to a file", {
+  g <- make_ring(5, circular = FALSE)
+  V(g)$name <- letters[1:5]
+
+  file <- withr::local_tempfile()
+  # Vertex IDs in the file are zero-based.
+  max_cliques(g, subset = 1, file = file)
+  expect_setequal(scan(file, quiet = TRUE), c(0, 1))
+  max_cliques(g, subset = "b", file = file)
+  expect_setequal(scan(file, quiet = TRUE), c(1, 2))
+  # Used to be out of range
+  expect_no_error(max_cliques(g, subset = 5, file = file))
+})
+
+test_that("max_cliques() and count_max_cliques() signal C warnings themselves", {
+  g <- make_ring(5, directed = TRUE)
+  file <- withr::local_tempfile()
+
+  expect_warning(max_cliques(g), "Edge directions are ignored")
+  expect_warning(max_cliques(g, file = file), "Edge directions are ignored")
+  expect_warning(count_max_cliques(g), "Edge directions are ignored")
+})
+
 test_that("count_max_cliques works", {
   igraph_local_seed(42)
   gnp <- sample_gnp(100, 0.5)
