@@ -635,3 +635,28 @@ test_that("weighted_clique_num() covers vertex_weights", {
   )
   expect_identical(res, weighted_clique_num(g, vertex_weights = w))
 })
+
+test_that("clique bounds default to 0 and Inf, meaning no limit (#2789)", {
+  g <- make_full_graph(5) + make_ring(4)
+
+  expect_equal(lengths(cliques(g)), lengths(cliques(g, min = 0, max = Inf)))
+  expect_equal(lengths(cliques(g, max = Inf)), lengths(cliques(g, max = NULL)))
+  expect_equal(max(lengths(cliques(g, min = 3, max = Inf))), 5)
+
+  expect_equal(
+    lengths(max_cliques(g, max = Inf)),
+    lengths(max_cliques(g, max = NULL))
+  )
+  expect_equal(count_max_cliques(g, max = Inf), count_max_cliques(g))
+  expect_equal(
+    clique_size_counts(g, max = Inf),
+    clique_size_counts(g, min = 0, max = 0)
+  )
+  expect_equal(lengths(ivs(g, max = Inf)), lengths(ivs(g, max = NULL)))
+
+  wg <- set_vertex_attr(g, "weight", value = 1)
+  expect_equal(
+    lengths(weighted_cliques(wg, max_weight = Inf)),
+    lengths(weighted_cliques(wg, max_weight = 0))
+  )
+})
