@@ -510,7 +510,9 @@ VERTEX:
         OUT: '&%C%'
     CTYPE: igraph_integer_t
     INCONV:
-        IN: '%C% = (igraph_integer_t) REAL(%I%)[0];'
+        # An optional vertex given as NULL arrives as numeric(0) (NULL - 1);
+        # a negative index is how the C core spells "no vertex".
+        IN: '%C% = Rf_xlength(%I%) == 0 ? -1 : (igraph_integer_t) REAL(%I%)[0];'
         INOUT: '%C% = (igraph_integer_t) REAL(%I%)[0];'
         OUT: '%C% = -1;'
     OUTCONV:

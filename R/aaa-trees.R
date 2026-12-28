@@ -105,7 +105,7 @@ minimum_spanning_tree_impl <- function(
 
 random_spanning_tree_impl <- function(
   graph,
-  vid = 0
+  vid = NULL
 ) {
   # Argument checks
   ensure_igraph(graph)
