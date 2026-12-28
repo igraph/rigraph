@@ -855,17 +855,17 @@ test_that("count_reachable() works for empty and single-vertex graphs", {
 })
 
 test_that("girth() works", {
-  ## No circle in a tree
+  ## No cycle in a tree
   g <- make_tree(1000, 3)
   gi <- girth(g)
   expect_equal(gi$girth, Inf)
-  expect_equal(as.vector(gi$circle), numeric())
+  expect_equal(as.vector(gi$cycle), numeric())
 
   ## The worst case running time is for a ring
   g <- make_ring(100)
   gi <- girth(g)
   expect_equal(gi$girth, 100)
-  expect_equal(sort(diff(as.vector(gi$circle))), c(-99, rep(1, 98)))
+  expect_equal(sort(diff(as.vector(gi$cycle))), c(-99, rep(1, 98)))
 })
 
 test_that("coreness() works", {
@@ -1518,12 +1518,25 @@ test_that("feedback_vertex_set() tail arguments and legacy positional recovery",
 test_that("girth() tail arguments and legacy positional recovery", {
   g <- make_ring(5)
 
-  gi <- girth(g, circle = FALSE)
+  gi <- girth(g, cycle = FALSE)
   expect_equal(gi$girth, 5)
-  expect_length(gi$circle, 0)
+  expect_null(gi$cycle)
 
   lifecycle::expect_deprecated(res <- girth(g, FALSE))
-  expect_equal(res, girth(g, circle = FALSE))
+  expect_equal(res, gi)
+})
+
+test_that("girth() keeps the old name `circle` working", {
+  g <- make_ring(5)
+
+  lifecycle::expect_deprecated(res <- girth(g, circle = FALSE))
+  expect_identical(res, girth(g, cycle = FALSE))
+
+  gi <- girth(g)
+  expect_named(gi, c("girth", "cycle", "circle"))
+  expect_length(gi$cycle, 5)
+  expect_identical(gi$circle, gi$cycle)
+  expect_named(girth(g, cycle = FALSE), c("girth", "cycle", "circle"))
 })
 
 test_that("components() legacy positional recovery", {
