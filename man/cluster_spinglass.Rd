@@ -90,7 +90,11 @@ is ignored if the \sQuote{orig} implementation is chosen.}
 \value{
 If the \code{vertex} argument is not given, i.e. the first form is
 used then a \code{\link[=cluster_spinglass]{cluster_spinglass()}} returns a
-\code{\link[=communities]{communities()}} object.
+\code{\link[=communities]{communities()}} object. Its \code{quality} component is the value of the
+objective function for the returned partition. The \code{modularity} component,
+which \code{\link[=modularity]{modularity()}} returns, has the same value. It is not the modularity
+in general, for example when \code{gamma} is not 1 or when there are negative
+weights.
 
 If the \code{vertex} argument is present, i.e. the second form is used then a
 named list is returned with the following components:

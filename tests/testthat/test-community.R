@@ -1059,6 +1059,18 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
   expect_identical(res_legacy, cluster_spinglass(karate, weights = w))
 })
 
+test_that("cluster_spinglass() returns the optimized value as `quality`", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+
+  res <- cluster_spinglass(karate, gamma = 2)
+  expect_equal(
+    res$quality,
+    modularity(karate, membership(res), resolution = 2)
+  )
+  expect_identical(modularity(res), res$quality)
+})
+
 test_that("cluster_walktrap() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   karate <- make_graph("Zachary")

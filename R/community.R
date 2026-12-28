@@ -1412,7 +1412,11 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   is ignored if the \sQuote{orig} implementation is chosen.
 #' @return If the `vertex` argument is not given, i.e. the first form is
 #'   used then a [cluster_spinglass()] returns a
-#'   [communities()] object.
+#'   [communities()] object. Its `quality` component is the value of the
+#'   objective function for the returned partition. The `modularity` component,
+#'   which [modularity()] returns, has the same value. It is not the modularity
+#'   in general, for example when `gamma` is not 1 or when there are negative
+#'   weights.
 #'
 #'   If the `vertex` argument is present, i.e. the second form is used then a
 #'   named list is returned with the following components:
@@ -1576,6 +1580,8 @@ cluster_spinglass <- function(
       as.numeric(algorithm),
       as.numeric(gamma_minus)
     )
+    # Kept next to `quality` for code that reads the modularity from the result.
+    res$modularity <- res$quality
     res$algorithm <- "spinglass"
     res$vcount <- vcount(graph)
     res$membership <- res$membership + 1
