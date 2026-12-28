@@ -4145,7 +4145,8 @@ sample_bipartite_gnp <- function(
 #' The order of the vertices in the generated graph corresponds to the
 #' `block_sizes` argument.
 #'
-#' @param n Number of vertices in the graph.
+#' @param n Number of vertices in the graph. `NULL`, the default, means the
+#'   sum of `block_sizes`; otherwise it must equal that sum.
 #' @param pref_matrix The matrix giving the Bernoulli rates.  This is a
 #'   \eqn{K\times K}{KxK} matrix, where \eqn{K} is the number of groups. The
 #'   probability of creating an edge between vertices from groups \eqn{i} and
@@ -4153,7 +4154,7 @@ sample_bipartite_gnp <- function(
 #'   must be symmetric.
 #' @param pref.matrix `r lifecycle::badge("deprecated")` Use `pref_matrix` instead.
 #' @param block_sizes Numeric vector giving the number of vertices in each
-#'   group. The sum of the vector must match the number of vertices.
+#'   group. Its sum is the number of vertices.
 #' @param block.sizes `r lifecycle::badge("deprecated")` Use `block_sizes` instead.
 #' @inheritParams sample_pref
 #' @inheritParams rlang::args_dots_empty
@@ -4166,12 +4167,12 @@ sample_bipartite_gnp <- function(
 #'
 #' ## Two groups with not only few connection between groups
 #' pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
-#' g <- sample_sbm(1000, pref_matrix = pm, block_sizes = c(300, 700))
+#' g <- sample_sbm(pref_matrix = pm, block_sizes = c(300, 700))
 #' g
 #' @family games
 #' @export
 sample_sbm <- function(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -4266,8 +4267,13 @@ sample_sbm <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (!is.null(n) && n != sum(block_sizes)) {
+    cli::cli_abort(
+      "Sum of the block sizes ({sum(block_sizes)}) must equal the number of vertices ({n})."
+    )
+  }
+
   sbm_game_impl(
-    n = n,
     pref_matrix = pref_matrix,
     block_sizes = block_sizes,
     directed = directed,
@@ -4279,7 +4285,7 @@ sample_sbm <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @export
 sbm <- function(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,

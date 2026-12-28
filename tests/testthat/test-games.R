@@ -306,6 +306,25 @@ test_that("Generating stochastic block models works", {
   expect_equal(sbm_small_all[sparse = FALSE], full_graph_all[sparse = FALSE])
 })
 
+test_that("sample_sbm() takes the number of vertices from the block sizes", {
+  pm <- matrix(1, nrow = 2, ncol = 2)
+  bs <- c(4, 6)
+  g <- sample_sbm(pref_matrix = pm, block_sizes = bs)
+  expect_vcount(g, 10)
+  expect_identical_graphs(g, sample_sbm(10, pref_matrix = pm, block_sizes = bs))
+  expect_identical_graphs(
+    sample_(sbm(pref_matrix = pm, block_sizes = bs)),
+    g
+  )
+})
+
+test_that("sample_sbm() rejects a number of vertices that differs from the block sizes", {
+  pm <- matrix(1, nrow = 2, ncol = 2)
+  expect_snapshot(error = TRUE, {
+    sample_sbm(9, pref_matrix = pm, block_sizes = c(4, 6))
+  })
+})
+
 test_that("sample_smallworld works", {
   igraph_local_seed(42)
   for (i in 1:50) {
