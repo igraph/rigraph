@@ -343,6 +343,10 @@ sample_pa <- function(
     "bag" = "bag"
   )
 
+  if (missing(directed)) {
+    warn_directed_default("sample_pa")
+  }
+
   res <- barabasi_game_impl(
     n = n,
     power = power,
@@ -438,6 +442,10 @@ pa <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("pa")
+  }
 
   constructor_spec(
     sample_pa,
@@ -1213,6 +1221,10 @@ degseq <- function(..., deterministic = FALSE) {
 #' g2 <- sample_growing(500, citation = TRUE)
 #'
 sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("sample_growing")
+  }
+
   check_dots_empty()
   growing_random_game_impl(
     n = n,
@@ -1225,6 +1237,10 @@ sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @rdname sample_growing
 #' @export
 growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("growing")
+  }
+
   check_dots_empty()
   constructor_spec(
     sample_growing,
@@ -1537,6 +1553,10 @@ sample_pa_age <- function(
     out_seq <- NULL
   }
 
+  if (missing(directed)) {
+    warn_directed_default("sample_pa_age")
+  }
+
   res <- if (is.null(time_window)) {
     barabasi_aging_game_impl(
       nodes = n,
@@ -1719,6 +1739,10 @@ pa_age <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("pa_age")
+  }
 
   constructor_spec(
     sample_pa_age,

@@ -212,43 +212,45 @@ test_that("t() is aliased to edge reversal for graphs", {
 })
 
 test_that("vertices() works", {
-  g_all_unnamed <- make_empty_graph(1) + vertices("a", "b")
+  g_all_unnamed <- make_empty_graph(1, directed = TRUE) + vertices("a", "b")
   expect_s3_class(V(g_all_unnamed), "igraph.vs")
   expect_identical(V(g_all_unnamed)$name, c(NA, "a", "b"))
 
-  g_mix_named_unnamed <- make_empty_graph(1) + vertices("a", "b", foo = 5)
+  g_mix_named_unnamed <- make_empty_graph(1, directed = TRUE) +
+    vertices("a", "b", foo = 5)
   expect_s3_class(V(g_mix_named_unnamed), "igraph.vs")
   expect_true(is.na(V(g_mix_named_unnamed)$name[1]))
   expect_identical(V(g_mix_named_unnamed)$name[-1], c("a", "b"))
   expect_equal(V(g_mix_named_unnamed)$foo, c(NA, 5, 5))
 
-  g_mix_bigger_attribute <- make_empty_graph(1) +
+  g_mix_bigger_attribute <- make_empty_graph(1, directed = TRUE) +
     vertices("a", "b", "c", foo = 5:7, bar = 8)
   expect_s3_class(V(g_mix_bigger_attribute), "igraph.vs")
   expect_identical(V(g_mix_bigger_attribute)$name, c(NA, "a", "b", "c"))
   expect_equal(V(g_mix_bigger_attribute)$foo, c(NA, 5, 6, 7))
   expect_equal(V(g_mix_bigger_attribute)$bar, c(NA, 8, 8, 8))
 
-  g_one_unnamed <- make_empty_graph(1) + vertices(letters)
+  g_one_unnamed <- make_empty_graph(1, directed = TRUE) + vertices(letters)
   expect_s3_class(V(g_one_unnamed), "igraph.vs")
   expect_identical(V(g_one_unnamed)$name, c(NA, letters))
 
-  g_all_named <- make_empty_graph(1) + vertices(foo = 5:7)
+  g_all_named <- make_empty_graph(1, directed = TRUE) + vertices(foo = 5:7)
   expect_s3_class(V(g_all_named), "igraph.vs")
   expect_null(V(g_all_named)$name)
   expect_identical(V(g_all_named)$foo, c(NA, 5:7))
 
-  g_all_named_empty <- make_empty_graph(1) + vertices(foo = numeric())
+  g_all_named_empty <- make_empty_graph(1, directed = TRUE) +
+    vertices(foo = numeric())
   expect_s3_class(V(g_all_named_empty), "igraph.vs")
   expect_null(V(g_all_named_empty)$name)
   expect_identical(V(g_all_named_empty)$foo, NA_real_)
 
-  g_none <- make_empty_graph(1) + vertices()
+  g_none <- make_empty_graph(1, directed = TRUE) + vertices()
   expect_s3_class(V(g_none), "igraph.vs")
   expect_null(V(g_none)$name)
 
   expect_snapshot(error = TRUE, {
-    make_empty_graph(1) + vertices("a", "b", foo = 5:7)
+    make_empty_graph(1, directed = TRUE) + vertices("a", "b", foo = 5:7)
   })
 })
 
@@ -268,7 +270,8 @@ test_that("vertices() errors on duplicate attribute names", {
   # Test with graph addition
   expect_snapshot(error = TRUE, {
     # jarl-ignore duplicated_arguments: this is the test's point
-    make_empty_graph(1) + vertices("a", "b", name = "c", name = "d")
+    make_empty_graph(1, directed = TRUE) +
+      vertices("a", "b", name = "c", name = "d")
   })
 
   # Test multiple duplicates
@@ -280,12 +283,12 @@ test_that("vertices() errors on duplicate attribute names", {
 
 test_that("edge()/edges() accept a two-column matrix or data frame (#1827)", {
   mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
-  g <- make_empty_graph(5) + edges(mat)
+  g <- make_empty_graph(5, directed = TRUE) + edges(mat)
   expect_ecount(g, 3)
   expect_equal(as_edgelist(g), mat)
 
   df <- data.frame(from = c(1, 2, 3), to = c(2, 3, 4))
-  g <- make_empty_graph(5) + edges(df)
+  g <- make_empty_graph(5, directed = TRUE) + edges(df)
   expect_equal(as_edgelist(g), mat)
 
   g <- make_ring(5) - edges(mat)
@@ -1502,7 +1505,7 @@ test_that("graph_from_literal() keeps the formula's edge order", {
 })
 
 test_that("simplify() rejects 'rename' combiner", {
-  g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4))
+  g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4), directed = TRUE)
   E(g)$weight <- 1:5
   expect_error(
     simplify(g, edge_attr_combine = "rename"),

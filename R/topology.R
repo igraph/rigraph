@@ -1411,6 +1411,10 @@ graph_from_isomorphism_class <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(directed)) {
+    warn_directed_default("graph_from_isomorphism_class")
+  }
+
   isoclass_create_impl(
     size = size,
     number = number,

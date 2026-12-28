@@ -90,7 +90,7 @@ test_that("empty-sequence defaults are spelled as typed empty vectors", {
   expect_gt(max_degree(g, vertices = NULL, mode = "all"), 0)
 
   # layout_as_tree(): the typed empty stays the documented default
-  tree <- make_tree(5)
+  tree <- make_tree(5, mode = "out")
   expect_identical(
     layout_as_tree(tree, root = numeric()),
     layout_as_tree(tree)

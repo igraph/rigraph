@@ -1,7 +1,7 @@
 # make_graph() warning for legacy matrices
 
     Code
-      . <- make_graph(t(cbind(1, 2:4)))
+      . <- make_graph(t(cbind(1, 2:4)), directed = TRUE)
     Condition
       Warning:
       The `edges` argument of `make_graph()` should be an n times 2 matrix with one edge per row as of igraph 3.0.0.
@@ -184,4 +184,21 @@
     Condition
       Error in `make_empty_graph()`:
       ! `directed` must be a logical, not a string.
+
+# a defaulted directedness in constructors warns about the coming change (#519)
+
+    Code
+      . <- make_tree(7)
+    Condition
+      Warning:
+      Relying on the default `mode = "out"` of `make_tree()` was deprecated in igraph 3.0.0.
+      i The default will change to `mode = "undirected"` in a future version.
+      i Pass `mode = "out"` to keep the current behavior.
+    Code
+      . <- make_graph(c(1, 2))
+    Condition
+      Warning:
+      Relying on the default `directed = TRUE` of `make_graph()` was deprecated in igraph 3.0.0.
+      i The default will change to `directed = FALSE` in a future version.
+      i Pass `directed = TRUE` to keep the current behavior.
 

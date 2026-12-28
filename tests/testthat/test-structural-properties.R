@@ -4,7 +4,7 @@ test_that("dfs() uses 1-based root vertex index", {
 })
 
 test_that("dfs() does not pad order", {
-  g <- make_star(3)
+  g <- make_star(3, mode = "in")
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 
   local_igraph_options(return.vs.es = FALSE)
@@ -18,7 +18,7 @@ test_that("dfs() does not pad order", {
 })
 
 test_that("dfs() deprecated arguments", {
-  g <- make_star(3)
+  g <- make_star(3, mode = "in")
 
   expect_snapshot_igraph_error({
     d <- dfs(
@@ -74,7 +74,7 @@ test_that("max_degree() works", {
     max_degree(g, vertices = NULL, mode = "all"),
     max_degree(g, mode = "all")
   )
-  expect_equal(max_degree(make_empty_graph(), mode = "all"), 0)
+  expect_equal(max_degree(make_empty_graph(directed = TRUE), mode = "all"), 0)
 })
 
 test_that("mean_degree() works", {
@@ -93,7 +93,7 @@ test_that("mean_degree() works", {
   expect_equal(mean_degree(g_directed, loops = FALSE), 2 / 3)
 
   # Empty graph
-  expect_true(is.nan(mean_degree(make_empty_graph())))
+  expect_true(is.nan(mean_degree(make_empty_graph(directed = TRUE))))
 
   # Compare with manual calculation for undirected graph
   g_random <- sample_gnp(100, 0.05)
@@ -265,7 +265,7 @@ test_that("bfs() deprecated arguments", {
 })
 
 test_that("bfs() does not pad order", {
-  g <- make_star(3)
+  g <- make_star(3, mode = "in")
   expect_equal(as.numeric(bfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 
   local_igraph_options(return.vs.es = FALSE)
@@ -503,7 +503,7 @@ test_that("distances() and shortest_paths() treat any all-NA `weights` as unweig
 })
 
 test_that("shortest_paths() can handle negative weights", {
-  g <- make_tree(7)
+  g <- make_tree(7, mode = "out")
   E(g)$weight <- -1
   sps <- shortest_paths(g, 2)$vpath
 
@@ -529,7 +529,7 @@ test_that("k_shortest_paths() works", {
 })
 
 test_that("k_shortest_paths() works with weights", {
-  g <- make_graph(c(1, 2, 1, 3, 3, 2))
+  g <- make_graph(c(1, 2, 1, 3, 3, 2), directed = TRUE)
   E(g)$weight <- c(5, 2, 1)
   res <- k_shortest_paths(g, 1, 2, k = 3)
   expect_length(res$vpaths, 2)
@@ -786,14 +786,14 @@ test_that("max_bipartite_match() handles missing types gracefully", {
 })
 
 test_that("unfold_tree() works", {
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
   g <- add_edges(g, c(2, 7, 1, 4))
   g2 <- unfold_tree(g, roots = 1, mode = "all")
   expect_isomorphic(
     g2$tree,
     make_graph(c(
       1, 2, 1, 3, 2, 8, 2, 5, 3, 6, 3, 9, 2, 7, 1, 4
-    ))
+    ), directed = TRUE)
   )
   expect_equal(g2$vertex_index, c(1, 2, 3, 4, 5, 6, 7, 4, 7))
 })
@@ -808,7 +808,7 @@ test_that("count_components() counts correctly", {
 })
 
 test_that("a null graph has zero components", {
-  g <- make_empty_graph(0)
+  g <- make_empty_graph(0, directed = TRUE)
 
   expect_equal(count_components(g), 0L)
 })
@@ -849,17 +849,17 @@ test_that("count_reachable() works for graphs with multiple components", {
 
 test_that("count_reachable() works for empty and single-vertex graphs", {
   # Empty graph
-  g0 <- make_empty_graph(0)
+  g0 <- make_empty_graph(0, directed = TRUE)
   expect_equal(count_reachable(g0, mode = "out"), integer(0))
 
   # Single vertex
-  g1 <- make_empty_graph(1)
+  g1 <- make_empty_graph(1, directed = TRUE)
   expect_equal(count_reachable(g1, mode = "out"), 1L)
 })
 
 test_that("girth() works", {
   ## No circle in a tree
-  g <- make_tree(1000, 3)
+  g <- make_tree(1000, 3, mode = "out")
   gi <- girth(g)
   expect_equal(gi$girth, Inf)
   expect_equal(as.vector(gi$circle), numeric())
@@ -1006,8 +1006,11 @@ test_that("any_multiple(), count_multiple(), which_multiple() works", {
   )
 
   ## Direction of the edge is important
-  expect_false(any_multiple(make_graph(c(1, 2, 2, 1))))
-  expect_equal(which_multiple(make_graph(c(1, 2, 2, 1))), c(FALSE, FALSE))
+  expect_false(any_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE)))
+  expect_equal(
+    which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE)),
+    c(FALSE, FALSE)
+  )
   expect_equal(
     which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE)),
     c(FALSE, TRUE)
@@ -1031,24 +1034,24 @@ test_that("any_multiple(), count_multiple(), which_multiple() works", {
 
 test_that("any_loop(), which_loop(), count_loops() works", {
   # Graph with loops
-  g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+  g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
   expect_true(any_loop(g))
   expect_equal(which_loop(g), c(TRUE, TRUE, TRUE, FALSE))
   expect_equal(count_loops(g), 3)
 
   # Graph without loops
-  g2 <- make_graph(c(1, 2, 2, 3, 3, 4))
+  g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
   expect_false(any_loop(g2))
   expect_equal(which_loop(g2), c(FALSE, FALSE, FALSE))
   expect_equal(count_loops(g2), 0)
 
   # Empty graph
-  g3 <- make_empty_graph(n = 5)
+  g3 <- make_empty_graph(n = 5, directed = TRUE)
   expect_false(any_loop(g3))
   expect_equal(count_loops(g3), 0)
 
   # Graph with only loops
-  g4 <- make_graph(c(1, 1, 2, 2, 3, 3))
+  g4 <- make_graph(c(1, 1, 2, 2, 3, 3), directed = TRUE)
   expect_true(any_loop(g4))
   expect_equal(which_loop(g4), c(TRUE, TRUE, TRUE))
   expect_equal(count_loops(g4), 3)
@@ -1087,14 +1090,14 @@ test_that("knn works", {
   g <- make_ring(10)
   expect_equal(knn(g), list(knn = rep(2, 10), knnk = c(NaN, 2)))
 
-  g2 <- make_star(10)
+  g2 <- make_star(10, mode = "in")
   expect_equal(
     knn(g2, mode = "all"),
     list(knn = c(1, rep(9, 9)), knnk = c(9, rep(NaN, 7), 1))
   )
 
   ## A scale-free one, try to plot 'knnk'
-  g3 <- simplify(sample_pa(1000, m = 5))
+  g3 <- simplify(sample_pa(1000, m = 5, directed = TRUE))
   r3 <- knn(g3, mode = "all")
   expect_equal(r3$knn[43], 46)
   expect_equal(r3$knn[1000], 192.4)
@@ -1109,7 +1112,7 @@ test_that("knn works", {
   expect_equal(r4$knnk[12], 19 / 3)
 
   ## A weighted graph
-  g5 <- make_star(10)
+  g5 <- make_star(10, mode = "in")
   E(g5)$weight <- seq(ecount(g5))
   r5 <- knn(g5, mode = "all")
   expect_equal(
@@ -1565,7 +1568,7 @@ test_that("count_reachable() legacy positional recovery", {
 })
 
 test_that("unfold_tree() tail arguments and legacy positional recovery", {
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
   g <- add_edges(g, c(2, 7, 1, 4))
 
   res <- unfold_tree(g, mode = "out", roots = 1)

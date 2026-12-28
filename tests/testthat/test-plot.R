@@ -123,7 +123,7 @@ test_that("Edges stop at outside of rectangle node", {
   skip_if_not_installed("vdiffr")
 
   rectangle_edges <- function() {
-    g <- make_graph(c(1, 2, 1, 4, 2, 1, 2, 5, 2, 3, 4, 1, 5, 2, 3, 2))
+    g <- make_graph(c(1, 2, 1, 4, 2, 1, 2, 5, 2, 3, 4, 1, 5, 2, 3, 2), directed = TRUE)
     layout <- cbind(
       c(-2.01, -1.16, -1.24, -2.74, -0.13),
       c(1.27, 2.1, 3.14, 0.56, 2.01)
@@ -515,7 +515,7 @@ test_that("vertex.label.repel separates clustered labels", {
   skip_if_not_installed("vdiffr")
 
   vdiffr::expect_doppelganger("label-repel", function() {
-    g <- make_empty_graph(8)
+    g <- make_empty_graph(8, directed = TRUE)
     layout <- cbind(
       c(0, 0.05, 0.1, -0.05, 1, 1.05, 0.95, 1.1),
       c(0, 0.05, -0.05, 0.02, 1, 0.95, 1.05, 1.02)
@@ -621,7 +621,7 @@ test_that("edge.style routes edges (elbow / diagonal / mixed / arc)", {
   skip_if_not_installed("vdiffr")
 
   tree <- function() {
-    g <- make_tree(15, children = 2)
+    g <- make_tree(15, children = 2, mode = "out")
     g$layout <- layout_as_tree(g)
     g
   }

@@ -1238,6 +1238,9 @@ make_graph <- function(
       if (is.null(n)) {
         n <- if (length(edges) == 0) 0 else max(edges)
       }
+      if (missing(directed) && is.null(dir) && length(extra) < 2) {
+        warn_directed_default("make_graph")
+      }
       create_impl(edges - 1, n, directed)
     } else if (is.character(edges)) {
       if (!is.null(n)) {
@@ -1247,6 +1250,9 @@ make_graph <- function(
         cli::cli_abort("Extra arguments in make_graph")
       }
 
+      if (missing(directed) && is.null(dir)) {
+        warn_directed_default("make_graph")
+      }
       el <- matrix(edges, ncol = 2, byrow = TRUE)
       res <- graph_from_edgelist(el, directed = directed)
       if (!is.null(isolates)) {
@@ -1371,6 +1377,9 @@ make_empty_graph <- function(
       "{.arg directed} must be a logical, not {.obj_type_friendly {directed}}."
     )
   }
+  if (missing(directed)) {
+    warn_directed_default("make_empty_graph")
+  }
   empty_impl(
     n = n,
     directed = directed
@@ -1424,6 +1433,10 @@ empty_graph <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("empty_graph")
+  }
 
   constructor_spec(make_empty_graph, n = n, directed = directed)
 }
@@ -1739,6 +1752,10 @@ make_star <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_directed_default("make_star", "mode", '"in"', '"undirected"')
+  }
+
   mode <- igraph_match_arg(mode)
 
   res <- star_impl(
@@ -1804,6 +1821,10 @@ star <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("star", "mode", '"in"', '"undirected"')
+  }
 
   constructor_spec(make_star, n = n, mode = mode, center = center)
 }
@@ -2233,6 +2254,10 @@ make_wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("make_wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
   res <- wheel_impl(
     n = n,
@@ -2260,6 +2285,10 @@ wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
   constructor_spec(make_wheel, n, mode = mode, center = center)
 }
@@ -2335,6 +2364,10 @@ make_tree <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("make_tree", "mode", '"out"', '"undirected"')
+  }
 
   mode <- igraph_match_arg(mode)
 
