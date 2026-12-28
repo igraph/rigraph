@@ -395,6 +395,26 @@ test_that("distances() works", {
   expect_equal(ma, mfw)
 })
 
+test_that("distances() with Johnson's algorithm supports all modes", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 3), directed = TRUE)
+  E(g)$weight <- c(-1, 2, 3, 4, 5)
+
+  for (mode in c("out", "in")) {
+    expect_equal(
+      distances(g, mode = mode, algorithm = "johnson"),
+      distances(g, mode = mode, algorithm = "bellman-ford")
+    )
+    # Repeated source vertices are allowed.
+    expect_equal(
+      distances(g, c(1, 1, 3), mode = mode, algorithm = "johnson"),
+      distances(g, c(1, 1, 3), mode = mode, algorithm = "bellman-ford")
+    )
+  }
+
+  expect_snapshot_igraph_error(
+    distances(g, mode = "all", algorithm = "johnson")
+  )
+})
 
 test_that("all_shortest_paths() works", {
   edges <- matrix(
