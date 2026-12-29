@@ -35,7 +35,8 @@ roads <- graph_from_literal(
 E(roads)$weight <- c(10, 25, 10, 40, 10, 15, 25, 35, 5, 10, 20)
 ```
 
-To draw the network, we place the towns by hand and color each road by its travel time, from green for fast roads to red for slow ones.
+To draw the network, we place the towns by hand and color each road by its travel time, from yellow for fast roads to dark purple for slow ones,
+using the colorblind-friendly viridis palette.
 We wrap this in a small function, because we will draw the network several times, highlighting different parts of it:
 
 ```{r plot_roads, fig.width = 7, fig.height = 4.5}
@@ -45,7 +46,7 @@ xy <- cbind(
 )
 # Labels to the left, above, below or to the right of each town
 label_side <- c(pi, -pi / 2, pi / 2, -pi / 2, pi / 2, -pi / 2, pi / 2, 0)
-time_palette <- colorRampPalette(c("forestgreen", "gold", "firebrick"))(40)
+time_palette <- hcl.colors(40, "viridis", rev = TRUE)
 
 plot_roads <- function(
   graph,

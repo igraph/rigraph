@@ -36,9 +36,12 @@
 #include "drl_Node_3d.h"
 #include "DensityGrid_3d.h"
 
+#include "igraph_error.h"
+
 #include <cmath>
-#include <deque>
+#include <limits>
 #include <stdexcept>
+#include <vector>
 
 using namespace std;
 
@@ -46,9 +49,16 @@ using namespace std;
 
 namespace drl3d {
 
+// Convert a coordinate to a grid index.
+// Returns -1 if the coordinate is outside of the grid or if it is NaN.
+static int to_grid(float coord) {
+    const double pos = (coord + HALF_VIEW + .5) * VIEW_TO_GRID;
+    return (pos >= 0 && pos < GRID_SIZE) ? (int) pos : -1;
+}
+
 //*******************************************************
 // Density Grid Destructor -- deallocates memory used
-// for Density matrix, fall_off matrix, and node deque.
+// for Density matrix, fall_off matrix, and node vector.
 
 DensityGrid::~DensityGrid () {
     delete[] Density;
@@ -67,7 +77,7 @@ void DensityGrid::Init() {
 
     Density = new float[GRID_SIZE][GRID_SIZE][GRID_SIZE];
     fall_off = new float[RADIUS * 2 + 1][RADIUS * 2 + 1][RADIUS * 2 + 1];
-    Bins = new deque<Node>[GRID_SIZE * GRID_SIZE * GRID_SIZE];
+    Bins = new vector<Node>[GRID_SIZE * GRID_SIZE * GRID_SIZE];
 
     // Clear Grid
     int i;
@@ -96,27 +106,21 @@ void DensityGrid::Init() {
  * Description: Get_Density from density grid      *
  **************************************************/
 float DensityGrid::GetDensity(float Nx, float Ny, float Nz, bool fineDensity) {
-    deque<Node>::iterator BI;
+    vector<Node>::iterator BI;
     int x_grid, y_grid, z_grid;
     float x_dist, y_dist, z_dist, distance, density = 0;
-    int boundary = 10;  // boundary around plane
 
+    // Infinite density keeps vertices within the allowed area.
+    if (!(fabs(Nx) <= MAX_COORD &&
+          fabs(Ny) <= MAX_COORD &&
+          fabs(Nz) <= MAX_COORD)) {
+        return numeric_limits<float>::infinity();
+    }
 
     /* Where to look */
-    x_grid = (int)((Nx + HALF_VIEW + .5) * VIEW_TO_GRID);
-    y_grid = (int)((Ny + HALF_VIEW + .5) * VIEW_TO_GRID);
-    z_grid = (int)((Nz + HALF_VIEW + .5) * VIEW_TO_GRID);
-
-    // Check for edges of density grid (10000 is arbitrary high density)
-    if (x_grid > GRID_SIZE - boundary || x_grid < boundary) {
-        return 10000;
-    }
-    if (y_grid > GRID_SIZE - boundary || y_grid < boundary) {
-        return 10000;
-    }
-    if (z_grid > GRID_SIZE - boundary || z_grid < boundary) {
-        return 10000;
-    }
+    x_grid = to_grid(Nx);
+    y_grid = to_grid(Ny);
+    z_grid = to_grid(Nz);
 
     // Fine density?
     if (fineDensity) {
@@ -174,33 +178,30 @@ void DensityGrid::Subtract( Node &n, bool first_add,
  **************************************************/
 void DensityGrid::Subtract(Node &N) {
     int x_grid, y_grid, z_grid, diam;
-    float *den_ptr, *fall_ptr;
 
     /* Where to subtract */
-    x_grid = (int)((N.sub_x + HALF_VIEW + .5) * VIEW_TO_GRID);
-    y_grid = (int)((N.sub_y + HALF_VIEW + .5) * VIEW_TO_GRID);
-    z_grid = (int)((N.sub_z + HALF_VIEW + .5) * VIEW_TO_GRID);
+    x_grid = to_grid(N.sub_x);
+    y_grid = to_grid(N.sub_y);
+    z_grid = to_grid(N.sub_z);
     x_grid -= RADIUS;
     y_grid -= RADIUS;
     z_grid -= RADIUS;
     diam = 2 * RADIUS;
 
     // check to see that we are inside grid
-    if ( (x_grid >= GRID_SIZE) || (x_grid < 0) ||
-         (y_grid >= GRID_SIZE) || (y_grid < 0) ||
-         (z_grid >= GRID_SIZE) || (z_grid < 0) ) {
+    if ( (x_grid + diam >= GRID_SIZE) || (x_grid < 0) ||
+         (y_grid + diam >= GRID_SIZE) || (y_grid < 0) ||
+         (z_grid + diam >= GRID_SIZE) || (z_grid < 0) ) {
         throw runtime_error("Exceeded density grid in DrL.");
     }
 
     /* Subtract density values */
-    den_ptr = &Density[z_grid][y_grid][x_grid];
-    fall_ptr = &fall_off[0][0][0];
     for (int i = 0; i <= diam; i++) {
-        for (int j = 0; j <= diam; j++)
+        for (int j = 0; j <= diam; j++) {
             for (int k = 0; k <= diam; k++) {
-                *den_ptr++ -= *fall_ptr++;
+                Density[z_grid + i][y_grid + j][x_grid + k] -= fall_off[i][j][k];
             }
-        den_ptr += GRID_SIZE - (diam + 1);
+        }
     }
 }
 
@@ -211,13 +212,12 @@ void DensityGrid::Subtract(Node &N) {
 void DensityGrid::Add(Node &N) {
 
     int x_grid, y_grid, z_grid, diam;
-    float *den_ptr, *fall_ptr;
 
 
     /* Where to add */
-    x_grid = (int)((N.x + HALF_VIEW + .5) * VIEW_TO_GRID);
-    y_grid = (int)((N.y + HALF_VIEW + .5) * VIEW_TO_GRID);
-    z_grid = (int)((N.z + HALF_VIEW + .5) * VIEW_TO_GRID);
+    x_grid = to_grid(N.x);
+    y_grid = to_grid(N.y);
+    z_grid = to_grid(N.z);
 
     N.sub_x = N.x;
     N.sub_y = N.y;
@@ -229,21 +229,19 @@ void DensityGrid::Add(Node &N) {
     diam = 2 * RADIUS;
 
     // check to see that we are inside grid
-    if ( (x_grid >= GRID_SIZE) || (x_grid < 0) ||
-         (y_grid >= GRID_SIZE) || (y_grid < 0) ||
-         (z_grid >= GRID_SIZE) || (z_grid < 0) ) {
+    if ( (x_grid + diam >= GRID_SIZE) || (x_grid < 0) ||
+         (y_grid + diam >= GRID_SIZE) || (y_grid < 0) ||
+         (z_grid + diam >= GRID_SIZE) || (z_grid < 0) ) {
         throw runtime_error("Exceeded density grid in DrL.");
     }
 
     /* Add density values */
-    den_ptr = &Density[z_grid][y_grid][x_grid];
-    fall_ptr = &fall_off[0][0][0];
     for (int i = 0; i <= diam; i++) {
-        for (int j = 0; j <= diam; j++)
+        for (int j = 0; j <= diam; j++) {
             for (int k = 0; k <= diam; k++) {
-                *den_ptr++ += *fall_ptr++;
+                Density[z_grid + i][y_grid + j][x_grid + k] += fall_off[i][j][k];
             }
-        den_ptr += GRID_SIZE - (diam + 1);
+        }
     }
 
 }
@@ -256,10 +254,19 @@ void DensityGrid::fineSubtract(Node &N) {
     int x_grid, y_grid, z_grid;
 
     /* Where to subtract */
-    x_grid = (int)((N.sub_x + HALF_VIEW + .5) * VIEW_TO_GRID);
-    y_grid = (int)((N.sub_y + HALF_VIEW + .5) * VIEW_TO_GRID);
-    z_grid = (int)((N.sub_z + HALF_VIEW + .5) * VIEW_TO_GRID);
-    GET_BIN(z_grid, y_grid, x_grid).pop_front();
+    x_grid = to_grid(N.sub_x);
+    y_grid = to_grid(N.sub_y);
+    z_grid = to_grid(N.sub_z);
+
+    // Find by ID, as the vertex is not necessarily the first one in the bin
+    vector<Node> &bin = GET_BIN(z_grid, y_grid, x_grid);
+    for (vector<Node>::iterator BI = bin.begin(); BI != bin.end(); ++BI) {
+        if (BI->id == N.id) {
+            bin.erase(BI);
+            return;
+        }
+    }
+    IGRAPH_FATAL("Vertex not found in density grid.");
 }
 
 /***************************************************
@@ -270,9 +277,15 @@ void DensityGrid::fineAdd(Node &N) {
     int x_grid, y_grid, z_grid;
 
     /* Where to add */
-    x_grid = (int)((N.x + HALF_VIEW + .5) * VIEW_TO_GRID);
-    y_grid = (int)((N.y + HALF_VIEW + .5) * VIEW_TO_GRID);
-    z_grid = (int)((N.z + HALF_VIEW + .5) * VIEW_TO_GRID);
+    x_grid = to_grid(N.x);
+    y_grid = to_grid(N.y);
+    z_grid = to_grid(N.z);
+
+    // check to see that we are inside grid
+    if (x_grid < 0 || y_grid < 0 || z_grid < 0) {
+        throw runtime_error("Exceeded density grid in DrL.");
+    }
+
     N.sub_x = N.x;
     N.sub_y = N.y;
     N.sub_z = N.z;

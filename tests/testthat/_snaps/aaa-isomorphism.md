@@ -69,7 +69,7 @@
       Warning in `isoclass_create_impl()`:
       NAs introduced by coercion
       Error in `isoclass_create_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # isomorphic_vf2_impl basic
@@ -623,7 +623,7 @@
       Warning in `graph_count_impl()`:
       NAs introduced by coercion
       Error in `graph_count_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # get_isomorphisms_vf2_callback_closure_impl basic

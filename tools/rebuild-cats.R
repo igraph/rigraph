@@ -183,6 +183,7 @@ placements <- rbind(
 
   c("structural", "mutual-edges", "igraph_has_mutual"),
   c("structural", "mutual-edges", "igraph_is_mutual"),
+  c("structural", "mutual-edges", "igraph_is_reciprocal"),
   c("structural", "mutual-edges", "igraph_reciprocity"),
 
   c("structural", "summary-statistics", "igraph_density"),

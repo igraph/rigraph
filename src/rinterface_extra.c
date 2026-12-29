@@ -106,9 +106,18 @@ void R_check_int_scalar(SEXP value)
     igraph_errorf("Expecting a scalar integer but received a vector of length %" PRIuPTR ".",
                     __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
   }
-  if (((igraph_integer_t) REAL(value)[0]) != REAL(value)[0]) {
+  double x = REAL(value)[0];
+  if (ISNAN(x)) {
+    igraph_errorf("Expecting a scalar integer but received NA.",
+                    __FILE__, __LINE__, IGRAPH_EINVAL);
+  }
+  /* Casting a value outside the range of igraph_integer_t is undefined
+   * behaviour, so check the range first. IGRAPH_INTEGER_MIN is a power of
+   * two and exact as a double; its negation is one past IGRAPH_INTEGER_MAX. */
+  if (x < (double) IGRAPH_INTEGER_MIN || x >= -(double) IGRAPH_INTEGER_MIN ||
+      ((igraph_integer_t) x) != x) {
     igraph_errorf("The value %.17g is not representable as an integer.",
-                    __FILE__, __LINE__, IGRAPH_EINVAL, REAL(value)[0]);
+                    __FILE__, __LINE__, IGRAPH_EINVAL, x);
   }
 }
 
@@ -127,6 +136,11 @@ void R_check_bool_scalar(SEXP value)
   if (Rf_xlength(value) != 1) {
     igraph_errorf("Expecting a scalar logical but received a vector of length %" PRIuPTR ".",
                     __FILE__, __LINE__, IGRAPH_EINVAL, (uintptr_t) Rf_xlength(value));
+  }
+  /* NA_LOGICAL is nonzero and would reach the C core as true. */
+  if (LOGICAL(value)[0] == NA_LOGICAL) {
+    igraph_errorf("Expecting a scalar logical but received NA.",
+                    __FILE__, __LINE__, IGRAPH_EINVAL);
   }
 }
 
@@ -4479,37 +4493,6 @@ SEXP Rx_igraph_subcomponent(SEXP graph, SEXP pvertex, SEXP pmode) {
   return result;
 }
 
-/* igraph_shortest_paths_johnson() does not have a 'mode' argument in C/igraph 0.9 and 0.10.
- * This function fills in this functionality. It should be removed when C/igraph is updated,
- * to version 0.11 where igraph_distances_johnson() does support 'mode'. */
-/* HELPER: internal C; must use IGRAPH_CHECK */
-static igraph_error_t distances_johnson(const igraph_t *graph,
-                             igraph_matrix_t *res,
-                             igraph_vs_t from, igraph_vs_t to,
-                             const igraph_vector_t *weights,
-                             igraph_neimode_t mode,
-                             igraph_bool_t negw /* should be set to true if there are negative weights */) {
-  if (! igraph_is_directed(graph)) {
-    mode = IGRAPH_ALL;
-  }
-  if (mode == IGRAPH_ALL && negw) {
-    /* Reject undirected grahs with negative weights, just like igraph_shortest_paths_johnson() would. */
-    IGRAPH_ERROR("Undirected graph with negative weight.", IGRAPH_ENEGCYCLE);
-  }
-  if (! negw) {
-    /* Fall back to Dijstra when there are no negative weights, just like igraph_shortest_paths_johnson() would. */
-    return igraph_distances_dijkstra(graph, res, from, to, weights, mode);
-  }
-  /* We simulate mode=IN by swapping to/from and transposing the result matrix. */
-  if (mode == IGRAPH_IN) {
-    IGRAPH_CHECK(igraph_distances_johnson(graph, res, to, from, weights, IGRAPH_OUT));
-    IGRAPH_CHECK(igraph_matrix_transpose(res));
-  } else {
-    IGRAPH_CHECK(igraph_distances_johnson(graph, res, from, to, weights, IGRAPH_OUT));
-  }
-  return IGRAPH_SUCCESS;
-}
-
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
                              SEXP pmode, SEXP weights,
@@ -4538,7 +4521,7 @@ SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
   switch (algo) {
   case 0:                       /* automatic */
     if (negw && mode != IGRAPH_ALL && Rf_xlength(pvids)>100) {
-      IGRAPH_R_CHECK(distances_johnson(&g, &res, vs, to, pw, mode, negw));
+      IGRAPH_R_CHECK(igraph_distances_johnson(&g, &res, vs, to, pw, mode));
     } else if (negw) {
       IGRAPH_R_CHECK(igraph_distances_bellman_ford(&g, &res, vs, to, pw, mode));
     } else {
@@ -4556,7 +4539,7 @@ SEXP Rx_igraph_shortest_paths(SEXP graph, SEXP pvids, SEXP pto,
     IGRAPH_R_CHECK(igraph_distances_bellman_ford(&g, &res, vs, to, pw, mode));
     break;
   case 4:                       /* johnson */
-    IGRAPH_R_CHECK(distances_johnson(&g, &res, vs, to, pw, mode, negw));
+    IGRAPH_R_CHECK(igraph_distances_johnson(&g, &res, vs, to, pw, mode));
     break;
   case 5:                       /* floyd-warshall */
     IGRAPH_R_CHECK(igraph_distances_floyd_warshall(&g, &res, vs, to, pw, mode, IGRAPH_FLOYD_WARSHALL_AUTOMATIC));
@@ -5863,15 +5846,17 @@ SEXP Rx_igraph_maximal_cliques(SEXP graph, SEXP psubset,
     IGRAPH_R_CHECK(igraph_vector_int_init(&subset, 0));
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &subset);
-  igraph_vector_int_list_init(&list, 0);
-  igraph_maximal_cliques_subset(&g, Rf_isNull(psubset) ? 0 : &subset,
-                                &list, /*no=*/ 0, /*file=*/ 0,
-                                minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED);
-  igraph_vector_int_destroy(&subset);
-  IGRAPH_FINALLY_CLEAN(1);
+  IGRAPH_R_CHECK(igraph_vector_int_list_init(&list, 0));
+  IGRAPH_FINALLY_PV(igraph_vector_int_list_destroy, &list);
+  IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
+    &g, Rf_isNull(psubset) ? NULL : &subset,
+    &list, /*no=*/ NULL, /*file=*/ NULL,
+    minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED));
 
   PROTECT(result=Ry_igraph_vector_int_list_to_SEXP(&list));
   igraph_vector_int_list_destroy(&list);
+  igraph_vector_int_destroy(&subset);
+  IGRAPH_FINALLY_CLEAN(2);
 
   UNPROTECT(1);
   return result;
@@ -5905,12 +5890,14 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
 #endif
   if (stream==0) { igraph_error("Cannot write cliques", __FILE__,
                                 __LINE__, IGRAPH_EFILE); }
-  igraph_maximal_cliques_subset(&g, Rf_isNull(psubset) ? 0 : &subset,
-                                /*ptr=*/ 0, /*no=*/ 0, /*file=*/ stream,
-                                minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED);
+  IGRAPH_FINALLY(fclose, stream);
+  IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
+    &g, Rf_isNull(psubset) ? NULL : &subset,
+    /*res=*/ NULL, /*no=*/ NULL, /*file=*/ stream,
+    minsize, maxsize, /*max_results=*/ IGRAPH_UNLIMITED));
   fclose(stream);
   igraph_vector_int_destroy(&subset);
-  IGRAPH_FINALLY_CLEAN(1);
+  IGRAPH_FINALLY_CLEAN(2);
 #if HAVE_OPEN_MEMSTREAM == 1
   PROTECT(result=Rf_allocVector(RAWSXP, size));
   memcpy(RAW(result), bp, sizeof(char)*size);
@@ -5946,9 +5933,10 @@ SEXP Rx_igraph_maximal_cliques_count(SEXP graph, SEXP psubset,
   c_min_size=REAL(min_size)[0];
   c_max_size=REAL(max_size)[0];
                                         /* Call igraph */
-  igraph_maximal_cliques_subset(&c_graph, Rf_isNull(psubset) ? 0 : &subset,
-                                /*ptr=*/ 0, &c_no, /*file=*/ 0,
-                                c_min_size, c_max_size, /*max_results=*/ IGRAPH_UNLIMITED);
+  IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
+    &c_graph, Rf_isNull(psubset) ? NULL : &subset,
+    /*res=*/ NULL, &c_no, /*file=*/ NULL,
+    c_min_size, c_max_size, /*max_results=*/ IGRAPH_UNLIMITED));
 
   igraph_vector_int_destroy(&subset);
   IGRAPH_FINALLY_CLEAN(1);
