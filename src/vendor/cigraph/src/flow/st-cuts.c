@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2010-2021  The igraph development team
+   Copyright (C) 2010-2026  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -20,12 +20,12 @@
 */
 
 #include "igraph_flow.h"
+#include "igraph_reachability.h"
 
 #include "igraph_adjlist.h"
 #include "igraph_bitset.h"
-#include "igraph_constants.h"
-#include "igraph_constructors.h"
 #include "igraph_components.h"
+#include "igraph_constants.h"
 #include "igraph_cycles.h"
 #include "igraph_error.h"
 #include "igraph_interface.h"
@@ -37,6 +37,7 @@
 #include "core/marked_queue.h"
 #include "flow/flow_internal.h"
 #include "graph/attributes.h"
+#include "graph/internal.h"
 #include "math/safe_intop.h"
 
 typedef igraph_error_t igraph_provan_shier_pivot_t(const igraph_t *graph,
@@ -365,16 +366,18 @@ static igraph_error_t igraph_i_dominator_COMPRESS(igraph_int_t v,
     return IGRAPH_SUCCESS;
 }
 
-static igraph_int_t igraph_i_dominator_EVAL(igraph_int_t v,
+static igraph_error_t igraph_i_dominator_EVAL(igraph_int_t v,
         igraph_vector_int_t *ancestor,
         igraph_vector_int_t *label,
-        igraph_vector_int_t *semi) {
+        igraph_vector_int_t *semi,
+        igraph_int_t *res) {
     if (VECTOR(*ancestor)[v] == 0) {
-        return v;
+        *res = v;
     } else {
-        igraph_i_dominator_COMPRESS(v, ancestor, label, semi);
-        return VECTOR(*label)[v];
+        IGRAPH_CHECK(igraph_i_dominator_COMPRESS(v, ancestor, label, semi));
+        *res = VECTOR(*label)[v];
     }
+    return IGRAPH_SUCCESS;
 }
 
 /* TODO: implement the faster version. */
@@ -443,7 +446,7 @@ igraph_error_t igraph_dominator_tree(const igraph_t *graph,
 
     igraph_int_t no_of_nodes = igraph_vcount(graph);
 
-    igraph_adjlist_t succ, pred;
+    igraph_adjlist_t pred;
     igraph_vector_int_t parent;
     igraph_vector_int_t semi;    /* +1 always */
     igraph_vector_int_t vertex;   /* +1 always */
@@ -486,8 +489,6 @@ igraph_error_t igraph_dominator_tree(const igraph_t *graph,
     IGRAPH_VECTOR_INT_INIT_FINALLY(&ancestor, no_of_nodes);
     IGRAPH_CHECK(igraph_vector_int_init_range(&label, 0, no_of_nodes));
     IGRAPH_FINALLY(igraph_vector_int_destroy, &label);
-    IGRAPH_CHECK(igraph_adjlist_init(graph, &succ, mode, IGRAPH_LOOPS_ONCE, IGRAPH_MULTIPLE));
-    IGRAPH_FINALLY(igraph_adjlist_destroy, &succ);
     IGRAPH_CHECK(igraph_adjlist_init(graph, &pred, invmode, IGRAPH_LOOPS_ONCE, IGRAPH_MULTIPLE));
     IGRAPH_FINALLY(igraph_adjlist_destroy, &pred);
     IGRAPH_CHECK(igraph_i_dbucket_init(&bucket, no_of_nodes));
@@ -545,7 +546,8 @@ igraph_error_t igraph_dominator_tree(const igraph_t *graph,
         igraph_int_t j, n = igraph_vector_int_size(predw);
         for (j = 0; j < n; j++) {
             igraph_int_t v = VECTOR(*predw)[j];
-            igraph_int_t u = igraph_i_dominator_EVAL(v, &ancestor, &label, &semi);
+            igraph_int_t u;
+            IGRAPH_CHECK(igraph_i_dominator_EVAL(v, &ancestor, &label, &semi, &u));
             if (VECTOR(semi)[u] < VECTOR(semi)[w]) {
                 VECTOR(semi)[w] = VECTOR(semi)[u];
             }
@@ -554,7 +556,8 @@ igraph_error_t igraph_dominator_tree(const igraph_t *graph,
         igraph_i_dominator_LINK(VECTOR(parent)[w], w, &ancestor);
         while (!igraph_i_dbucket_empty(&bucket, VECTOR(parent)[w])) {
             igraph_int_t v = igraph_i_dbucket_delete(&bucket, VECTOR(parent)[w]);
-            igraph_int_t u = igraph_i_dominator_EVAL(v, &ancestor, &label, &semi);
+            igraph_int_t u;
+            IGRAPH_CHECK(igraph_i_dominator_EVAL(v, &ancestor, &label, &semi, &u));
             VECTOR(*mydom)[v] = VECTOR(semi)[u] < VECTOR(semi)[v] ? u :
                                 VECTOR(parent)[w];
         }
@@ -572,13 +575,12 @@ igraph_error_t igraph_dominator_tree(const igraph_t *graph,
 
     igraph_i_dbucket_destroy(&bucket);
     igraph_adjlist_destroy(&pred);
-    igraph_adjlist_destroy(&succ);
     igraph_vector_int_destroy(&label);
     igraph_vector_int_destroy(&ancestor);
     igraph_vector_int_destroy(&vertex);
     igraph_vector_int_destroy(&semi);
     igraph_vector_int_destroy(&parent);
-    IGRAPH_FINALLY_CLEAN(8);
+    IGRAPH_FINALLY_CLEAN(7);
 
     if (domtree) {
         igraph_vector_int_t edges;
@@ -600,7 +602,9 @@ igraph_error_t igraph_dominator_tree(const igraph_t *graph,
         igraph_vector_int_destroy(&edges);
         IGRAPH_FINALLY_CLEAN(1);
 
+        IGRAPH_FINALLY(igraph_destroy, domtree);
         IGRAPH_CHECK(igraph_i_attribute_copy(domtree, graph, true, true, /*edges=*/ false));
+        IGRAPH_FINALLY_CLEAN(1);
     }
 
     if (!dom) {
@@ -903,7 +907,7 @@ igraph_error_t igraph_i_all_st_cuts_pivot(
                 }
             }
             igraph_vector_int_resize(&Isv_min, isvlen);
-            igraph_vector_int_update(Isv, &Isv_min);
+            IGRAPH_CHECK(igraph_vector_int_update(Isv, &Isv_min));
 
             break;
         }
@@ -939,7 +943,7 @@ static igraph_error_t igraph_i_provan_shier_list_recursive(
     igraph_int_t v = 0;
     igraph_int_t i, n;
 
-    pivot(graph, S, T, source, target, &v, Isv, pivot_arg);
+    IGRAPH_CHECK(pivot(graph, S, T, source, target, &v, Isv, pivot_arg));
 
     if (igraph_vector_int_empty(Isv)) {
         if (igraph_marked_queue_int_size(S) != 0 && igraph_marked_queue_int_size(S) != no_of_nodes) {
@@ -1071,11 +1075,20 @@ igraph_error_t igraph_all_st_cuts(const igraph_t *graph,
     IGRAPH_FINALLY(igraph_estack_destroy, &T);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&cut, 0);
 
+    /* The pivot function creates a subgraph in each step. Avoid processing
+     * attributes each time. */
+    igraph_t graph_copy;
+    IGRAPH_CHECK(igraph_i_copy_no_attributes(&graph_copy, graph));
+    IGRAPH_FINALLY(igraph_destroy, &graph_copy);
+
     /* We call it with S={}, T={} */
-    IGRAPH_CHECK(igraph_provan_shier_list(graph, &S, &T,
+    IGRAPH_CHECK(igraph_provan_shier_list(&graph_copy, &S, &T,
                                           source, target, mypartition1s,
                                           igraph_i_all_st_cuts_pivot,
                                           /*pivot_arg=*/ 0));
+
+    igraph_destroy(&graph_copy);
+    IGRAPH_FINALLY_CLEAN(1);
 
     nocuts = igraph_vector_int_list_size(mypartition1s);
 
