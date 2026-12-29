@@ -154,15 +154,17 @@ static igraph_error_t igraph_i_tree_game_loop_erased_random_walk(igraph_t *graph
  *
  * \param graph Pointer to an uninitialized graph object.
  * \param n The number of nodes in the tree.
- * \param directed Whether to create a directed tree. The edges are oriented away from the root.
+ * \param directed Whether to create a directed tree. The edges are oriented
+ *        away from the root.
  * \param method The algorithm to use to generate the tree. Possible values:
  *        \clist
  *        \cli IGRAPH_RANDOM_TREE_PRUFER
- *          This algorithm samples Pr&uuml;fer sequences uniformly, then converts them to trees.
- *          Directed trees are not currently supported.
+ *          This algorithm samples Pr&uuml;fer sequences uniformly, then
+ *          converts them to trees. Directed trees are not currently supported.
  *        \cli IGRAPH_RANDOM_LERW
- *          This algorithm effectively performs a loop-erased random walk on the complete graph
- *          to uniformly sample its spanning trees (Wilson's algorithm).
+ *          This algorithm effectively performs a loop-erased random walk on the
+ *          complete graph to uniformly sample its spanning trees
+ *          (Wilson's algorithm).
  *        \endclist
  * \return Error code:
  *          \c IGRAPH_ENOMEM: there is not enough
@@ -173,7 +175,10 @@ static igraph_error_t igraph_i_tree_game_loop_erased_random_walk(igraph_t *graph
  *
  */
 
-igraph_error_t igraph_tree_game(igraph_t *graph, igraph_int_t n, igraph_bool_t directed, igraph_random_tree_t method) {
+igraph_error_t igraph_tree_game(igraph_t *graph,
+                                igraph_int_t n, igraph_bool_t directed,
+                                igraph_random_tree_t method) {
+
     if (n < 2) {
         IGRAPH_CHECK(igraph_empty(graph, n, directed));
         return IGRAPH_SUCCESS;

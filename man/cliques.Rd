@@ -71,7 +71,7 @@ parallelize the finding of maximal cliques.}
 character scalar. The output of the algorithm is written to this file. (If
 it exists, then it will be overwritten.) Each clique will be a separate line
 in the file, given with the numeric IDs of its vertices, separated by
-whitespace.}
+whitespace. Vertex IDs in the file start from zero, not one.}
 
 \item{vertex_weights}{Vertex weight vector. If the graph has a \code{weight}
 vertex attribute, then this is used by default. If the graph does not have a

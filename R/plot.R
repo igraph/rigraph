@@ -99,6 +99,44 @@ i.plot.bezier <- function(
   }
 }
 
+# Control points of the Bezier curve that draws a self-loop, one row per point.
+# The loop starts and ends at (x0, y0) and is rotated by `angle` (clockwise)
+# around (cx, cy).
+i.loop_control_points <- function(
+  x0,
+  y0,
+  cx = x0,
+  cy = y0,
+  angle = 0,
+  loopSize = 1,
+  narrowing = 1
+) {
+  rad <- angle
+  center <- c(cx, cy)
+  cp <- matrix(
+    c(
+      x0,
+      y0,
+      x0 + 0.4 * loopSize,
+      y0 + narrowing * 0.2 * loopSize,
+      x0 + 0.4 * loopSize,
+      y0 - narrowing * 0.2 * loopSize,
+      x0,
+      y0
+    ),
+    ncol = 2,
+    byrow = TRUE
+  )
+  cp_centered <- cp -
+    matrix(rep(center, each = nrow(cp)), ncol = 2, byrow = FALSE)
+
+  rotation_matrix <- matrix(c(cos(rad), -sin(rad), sin(rad), cos(rad)), ncol = 2)
+  cp_rotated <- t(rotation_matrix %*% t(cp_centered))
+
+  cp_rotated +
+    matrix(rep(center, each = nrow(cp_rotated)), ncol = 2, byrow = FALSE)
+}
+
 # Draw one self-loop as a rotated Bézier curve, plus its optional label.
 # arrow.size/arr.w/loopSize defaults are placeholders only: every call site
 # (the mapply() in plot.igraph) supplies them explicitly.
@@ -126,30 +164,7 @@ i.draw.loop <- function(
   loopSize = 1,
   narrowing = 1
 ) {
-  rad <- angle
-  center <- c(cx, cy)
-  cp <- matrix(
-    c(
-      x0,
-      y0,
-      x0 + 0.4 * loopSize,
-      y0 + narrowing * 0.2 * loopSize,
-      x0 + 0.4 * loopSize,
-      y0 - narrowing * 0.2 * loopSize,
-      x0,
-      y0
-    ),
-    ncol = 2,
-    byrow = TRUE
-  )
-  cp_centered <- cp -
-    matrix(rep(center, each = nrow(cp)), ncol = 2, byrow = FALSE)
-
-  rotation_matrix <- matrix(c(cos(rad), -sin(rad), sin(rad), cos(rad)), ncol = 2)
-  cp_rotated <- t(rotation_matrix %*% t(cp_centered))
-
-  cp <- cp_rotated +
-    matrix(rep(center, each = nrow(cp_rotated)), ncol = 2, byrow = FALSE)
+  cp <- i.loop_control_points(x0, y0, cx, cy, angle, loopSize, narrowing)
 
   if (is.na(width)) {
     width <- 1
@@ -290,6 +305,62 @@ i.loop_angles <- function(graph, layout, loops.v) {
   }
 
   list(angles = la_dyn, narrowing = narrowing)
+}
+
+# Widen the plot limits so that self-loops are not cut off. `x` and `y` are the
+# points where the loops are attached, `angles` their directions.
+# Sides on which the loops already fit are unchanged. So are sides with a
+# negative margin, which is a request to zoom in, and limits set by the user.
+# `margin` is in the order bottom, left, top, right.
+i.widen_limits_for_loops <- function(
+  xlim,
+  ylim,
+  x,
+  y,
+  angles,
+  narrowing,
+  loop.size,
+  margin,
+  fixed.x = FALSE,
+  fixed.y = FALSE
+) {
+  curves <- mapply(
+    function(x, y, angle, size, narrowing) {
+      cp <- i.loop_control_points(
+        x,
+        y,
+        angle = -angle,
+        loopSize = size,
+        narrowing = narrowing
+      )
+      i.compute.bezier(cp, 50)
+    },
+    x,
+    y,
+    angles,
+    loop.size,
+    narrowing,
+    SIMPLIFY = FALSE
+  )
+  curves <- do.call(cbind, curves)
+
+  widen <- function(lim, coords, margin) {
+    coords <- coords[is.finite(coords)]
+    if (margin[1] >= 0) {
+      lim[1] <- min(lim[1], coords)
+    }
+    if (margin[2] >= 0) {
+      lim[2] <- max(lim[2], coords)
+    }
+    lim
+  }
+  if (!fixed.x) {
+    xlim <- widen(xlim, curves[1, ], margin[c(2, 4)])
+  }
+  if (!fixed.y) {
+    ylim <- widen(ylim, curves[2, ], margin[c(1, 3)])
+  }
+  list(xlim = xlim, ylim = ylim)
 }
 
 # Iteratively nudge overlapping text labels apart (ggrepel / Gephi "label
@@ -754,6 +825,8 @@ plot.igraph <- function(
 
   ################################################################
   ## create the plot
+  fixed.x <- !is.null(xlim)
+  fixed.y <- !is.null(ylim)
   if (rescale) {
     if (is.null(xlim)) {
       xlim <- c(-1, 1)
@@ -781,6 +854,54 @@ plot.igraph <- function(
       ylim <- range(layout[, 2]) + c(-margin[1], margin[3])
     }
   }
+
+  el <- as_edgelist(graph, names = FALSE)
+  loops.e <- which(el[, 1] == el[, 2])
+  nonloops.e <- which(el[, 1] != el[, 2])
+  loops.v <- el[, 1][loops.e]
+  if (length(loops.e) > 0) {
+    # Place loops in the largest angular gap at each vertex (flower-petal style),
+    # unless loop.angle is given.
+    loop_geo <- i.loop_angles(graph, layout, loops.v)
+    la <- loop.angle
+    if (length(loop.angle) > 1) {
+      la <- la[loops.e]
+    }
+    if (is.null(la)) {
+      la <- rep(NA, length(loops.v))
+    }
+    la[is.na(la)] <- loop_geo$angles[is.na(la)]
+
+    if (!add) {
+      # With vertex.size.scaling, the final vertex sizes depend on the limits,
+      # so this uses the sizes that belong to the limits without loops.
+      loop_offset <- if (vertex.size.scaling) {
+        i.rescale.vertex(
+          vertex.size,
+          xlim,
+          minmax.relative.size = params("vertex", "relative.size")
+        )
+      } else {
+        VERTEX_SIZE_SCALE * vertex.size
+      }
+      loop_offset <- rep(loop_offset, length.out = vc)[loops.v]
+      lims <- i.widen_limits_for_loops(
+        xlim,
+        ylim,
+        x = layout[loops.v, 1] + cos(la) * loop_offset,
+        y = layout[loops.v, 2] + sin(la) * loop_offset,
+        angles = la,
+        narrowing = loop_geo$narrowing,
+        loop.size = loop.size,
+        margin = margin,
+        fixed.x = fixed.x,
+        fixed.y = fixed.y
+      )
+      xlim <- lims$xlim
+      ylim <- lims$ylim
+    }
+  }
+
   # When a scale legend is drawn, split the plot region of the current figure
   # into a part for the graph and a part for the guides, which are drawn at the
   # end. Splitting `plt` rather than `fig` keeps `par(mfrow)` and `layout()`
@@ -907,10 +1028,6 @@ plot.igraph <- function(
 
   ################################################################
   ## calculate position of arrow-heads
-  el <- as_edgelist(graph, names = FALSE)
-  loops.e <- which(el[, 1] == el[, 2])
-  nonloops.e <- which(el[, 1] != el[, 2])
-  loops.v <- el[, 1][loops.e]
   # Length-1 label settings apply to every edge.
   ec <- ecount(graph)
   if (length(edge.labels) == 1) {
@@ -1004,17 +1121,6 @@ plot.igraph <- function(
   ################################################################
   ## add the loop edges
   if (length(loops.e) > 0) {
-    # vertex.size is vertex-scoped (indexed by the loop's vertex) and loop.angle
-    # is nullable, so both are handled outside the edge aesthetic table.
-    vs <- vertex.size
-    if (length(vertex.size) > 1) {
-      vs <- vs[loops.v]
-    }
-    la <- loop.angle
-    if (length(loop.angle) > 1) {
-      la <- la[loops.e]
-    }
-
     loop_aes <- vctrs::vec_slice(edge_aes, loops.e)
     ec <- loop_aes$color
     ew <- loop_aes$width
@@ -1028,16 +1134,6 @@ plot.igraph <- function(
     lcex <- loop_aes$label.cex
     lhalo <- loop_aes$label.halo
     lhalo.w <- loop_aes$label.halo.width
-
-    # Place loops in the largest angular gap at each vertex (flower-petal style).
-    loop_geo <- i.loop_angles(graph, layout, loops.v)
-    la_dyn <- loop_geo$angles
-    narrowing <- loop_geo$narrowing
-    if (is.null(la)) {
-      la <- rep(NA, length(loops.v))
-    }
-
-    la[is.na(la)] <- la_dyn[is.na(la)]
 
     adjusted_loop_size <- rep(loop.size, length(loops.v))
 
@@ -1070,7 +1166,7 @@ plot.igraph <- function(
       lab.x = loop.labx,
       lab.y = loop.laby,
       loopSize = adjusted_loop_size,
-      narrowing = narrowing
+      narrowing = loop_geo$narrowing
     )
   }
 

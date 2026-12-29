@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2025  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2025-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -18,7 +18,6 @@
 
 #include "igraph_spatial.h"
 
-#include "igraph_constructors.h"
 #include "igraph_conversion.h"
 #include "igraph_error.h"
 #include "igraph_interface.h"
@@ -83,11 +82,13 @@ static igraph_error_t neighbor_helper(
 
     const igraph_vector_int_t edge_view = igraph_vector_int_view(edges.data(), edges.size());
     IGRAPH_CHECK(igraph_create(graph, &edge_view, point_count, true));
+    IGRAPH_FINALLY(igraph_destroy, graph);
 
     if (! directed) {
         IGRAPH_CHECK(igraph_to_undirected(graph, IGRAPH_TO_UNDIRECTED_COLLAPSE, NULL));
     }
 
+    IGRAPH_FINALLY_CLEAN(1);
     return IGRAPH_SUCCESS;
 }
 

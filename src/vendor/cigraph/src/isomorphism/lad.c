@@ -592,13 +592,13 @@ static igraph_error_t igraph_i_lad_initDomains(bool initialDomains,
         if (VECTOR(D->nbVal)[u] == 0) {
             *empty = true;  /* empty domain */
 
-            igraph_free(val);
-            igraph_bitset_destroy(&dom);
-
             /* On this branch, 'val' and 'matching' are unused.
              * We init them anyway so that we can have a consistent destructor. */
             IGRAPH_VECTOR_INT_INIT_FINALLY(&D->val, 0);
             IGRAPH_VECTOR_INT_INIT_FINALLY(&D->matching, 0);
+
+            igraph_free(val);
+            igraph_bitset_destroy(&dom);
             IGRAPH_FINALLY_CLEAN(12);
 
             return IGRAPH_SUCCESS;
@@ -1520,6 +1520,8 @@ igraph_error_t igraph_subisomorphic_lad(const igraph_t *pattern, const igraph_t 
                              igraph_vector_int_list_t *maps,
                              igraph_bool_t induced) {
 
+    const igraph_int_t pattern_vcount = igraph_vcount(pattern);
+    const igraph_int_t target_vcount = igraph_vcount(target);
     bool firstSol = maps == NULL;
     bool initialDomains = domains != NULL;
     Tgraph Gp, Gt;
@@ -1550,8 +1552,24 @@ igraph_error_t igraph_subisomorphic_lad(const igraph_t *pattern, const igraph_t 
                      "or vice versa", IGRAPH_EINVAL);
     }
 
+    if (domains) {
+        if (igraph_vector_int_list_size(domains) != pattern_vcount) {
+            IGRAPH_ERRORF("The length of the domains list (%" IGRAPH_PRId
+                          ") must match the number of vertices in the pattern graph (%" IGRAPH_PRId ").",
+                          IGRAPH_EINVAL,
+                          igraph_vector_int_list_size(domains), pattern_vcount);
+        }
+        for (igraph_int_t u = 0; u < pattern_vcount; u++) {
+            const igraph_vector_int_t *domain = igraph_vector_int_list_get_ptr(domains, u);
+            if (! igraph_vector_int_isininterval(domain, 0, target_vcount - 1)) {
+                IGRAPH_ERRORF("Invalid target vertex ID in the domain of pattern vertex %" IGRAPH_PRId ".",
+                              IGRAPH_EINVVID, u);
+            }
+        }
+    }
+
     if (iso)  {
-        *iso = (igraph_vcount(pattern) == 0);
+        *iso = (pattern_vcount == 0);
     }
     if (map)  {
         igraph_vector_int_clear(map);
@@ -1560,7 +1578,7 @@ igraph_error_t igraph_subisomorphic_lad(const igraph_t *pattern, const igraph_t 
         igraph_vector_int_list_clear(maps);
     }
 
-    if (igraph_vcount(pattern) == 0) {
+    if (pattern_vcount == 0) {
         /* Special case for null patterns */
         if (maps) {
             IGRAPH_CHECK(igraph_vector_int_list_push_back_new(maps, NULL));

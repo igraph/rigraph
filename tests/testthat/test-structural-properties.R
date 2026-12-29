@@ -395,6 +395,26 @@ test_that("distances() works", {
   expect_equal(ma, mfw)
 })
 
+test_that("distances() with Johnson's algorithm supports all modes", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 3), directed = TRUE)
+  E(g)$weight <- c(-1, 2, 3, 4, 5)
+
+  for (mode in c("out", "in")) {
+    expect_equal(
+      distances(g, mode = mode, algorithm = "johnson"),
+      distances(g, mode = mode, algorithm = "bellman-ford")
+    )
+    # Repeated source vertices are allowed.
+    expect_equal(
+      distances(g, c(1, 1, 3), mode = mode, algorithm = "johnson"),
+      distances(g, c(1, 1, 3), mode = mode, algorithm = "bellman-ford")
+    )
+  }
+
+  expect_snapshot_igraph_error(
+    distances(g, mode = "all", algorithm = "johnson")
+  )
+})
 
 test_that("all_shortest_paths() works", {
   edges <- matrix(
@@ -460,6 +480,23 @@ test_that("shortest_paths() works", {
   s1 <- shortest_paths(g, "s", "t", weights = NA)
 
   expect_true(s1$vpath %in% all1)
+})
+
+test_that("distances() and shortest_paths() treat any all-NA `weights` as unweighted", {
+  g <- make_ring(4)
+  E(g)$weight <- c(0.5, 0.7, 0.2, 0.9)
+
+  expect_equal(distances(g)[1, 3], 1.1)
+  for (w in list(NA, rep(NA, 4), rep(NA_real_, 4), NaN, numeric())) {
+    expect_equal(distances(g, weights = w)[1, 3], 2)
+    expect_equal(
+      as.integer(shortest_paths(g, 1, 3, weights = w)$vpath[[1]]),
+      c(1L, 2L, 3L)
+    )
+  }
+
+  expect_error(distances(g, weights = c(1, NA, 1, 1)), "NaN")
+  expect_error(distances(g, weights = c(1, 2)), "length")
 })
 
 test_that("shortest_paths() can handle negative weights", {
