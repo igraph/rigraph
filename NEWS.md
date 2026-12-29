@@ -1,5 +1,27 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9064
+
+## Bug fixes
+
+- C library is now 1.0.1-556-gfee4c9b78.
+
+- `cluster_spinglass()` received a series of upstream fixes (igraph/igraph#3075):
+  - Disconnected graphs are supported.
+  - Parallel edges, and reciprocal edges in directed graphs, are no longer dropped.
+  - The reported `modularity` is the value of the optimized objective function.
+  - The starting temperature is raised when needed, `parupdate = TRUE` uses correct community strengths, and the negative-weight model no longer depends on the scale of the weights.
+  - With `vertex`, the given vertex is always part of the returned community.
+  - Graphs with self-loops and invalid parameters are rejected with an error.
+  - Results for a given seed differ from earlier versions.
+
+- `layout_as_tree()` no longer takes exponential time on some graphs, handles `mode = "in"` with several roots, validates `root` and `rootlevel`, and selects roots automatically as documented.
+
+- `layout_with_sugiyama()` assigns layers of directed graphs so that edge spans are minimized, as intended.
+
+- `cluster_leiden()` raises an error for `n_iterations = 0` instead of returning without optimizing.
+
+
 # igraph 2.99.99.9063
 
 ## Bug fixes
