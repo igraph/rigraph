@@ -2,7 +2,7 @@
 #'
 #' `random_walk()` performs a random walk on the graph and returns the
 #' vertices that the random walk passed through. `random_edge_walk()`
-#' is the same but returns the edges that that random walk passed through.
+#' is the same but returns the edges that the random walk passed through.
 #'
 #' Do a random walk. From the given start vertex, take the given number of
 #' steps, choosing an edge from the actual vertex uniformly randomly. Edge
