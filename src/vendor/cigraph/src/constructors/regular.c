@@ -132,7 +132,7 @@ igraph_error_t igraph_star(igraph_t *graph, igraph_int_t n, igraph_star_mode_t m
         }
     }
 
-    IGRAPH_CHECK(igraph_create(graph, &edges, 0,
+    IGRAPH_CHECK(igraph_create(graph, &edges, n,
                                (mode != IGRAPH_STAR_UNDIRECTED)));
     igraph_vector_int_destroy(&edges);
     IGRAPH_FINALLY_CLEAN(1);
@@ -459,6 +459,7 @@ igraph_error_t igraph_square_lattice(
     } /* for i<no_of_nodes */
 
     IGRAPH_CHECK(igraph_create(graph, &edges, no_of_nodes, directed));
+    IGRAPH_FINALLY(igraph_destroy, graph);
     if (nei >= 2) {
         IGRAPH_CHECK(igraph_connect_neighborhood(graph, nei, IGRAPH_ALL));
     }
@@ -467,7 +468,7 @@ igraph_error_t igraph_square_lattice(
     IGRAPH_FREE(coords);
     IGRAPH_FREE(weights);
     igraph_vector_int_destroy(&edges);
-    IGRAPH_FINALLY_CLEAN(3);
+    IGRAPH_FINALLY_CLEAN(4); /* +1 for graph */
 
     return IGRAPH_SUCCESS;
 }
@@ -664,8 +665,9 @@ igraph_error_t igraph_cycle_graph(
  *
  * \example examples/simple/igraph_kary_tree.c
  */
-igraph_error_t igraph_kary_tree(igraph_t *graph, igraph_int_t n, igraph_int_t children,
-                igraph_tree_mode_t type) {
+igraph_error_t igraph_kary_tree(igraph_t *graph,
+                                igraph_int_t n, igraph_int_t children,
+                                igraph_tree_mode_t type) {
 
     igraph_vector_int_t edges = IGRAPH_VECTOR_NULL;
     igraph_int_t i, j;
@@ -854,7 +856,10 @@ igraph_error_t igraph_symmetric_tree(igraph_t *graph, const igraph_vector_int_t 
  * \example examples/simple/igraph_regular_tree.c
  */
 
-igraph_error_t igraph_regular_tree(igraph_t *graph, igraph_int_t h, igraph_int_t k, igraph_tree_mode_t type) {
+igraph_error_t igraph_regular_tree(igraph_t *graph,
+                                   igraph_int_t h, igraph_int_t k,
+                                   igraph_tree_mode_t type) {
+
     igraph_vector_int_t branching_counts;
 
     if (h < 1) {

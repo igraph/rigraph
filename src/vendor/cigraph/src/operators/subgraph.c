@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2006-2024  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2006-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -19,7 +19,6 @@
 #include "igraph_operators.h"
 
 #include "igraph_bitset.h"
-#include "igraph_constructors.h"
 #include "igraph_interface.h"
 
 #include "core/interruption.h"
@@ -600,8 +599,10 @@ igraph_error_t igraph_subgraph_from_edges(
         }
     }
 
+    /* 'vremain' is below 'res' on the finally stack: pop both, then put 'res' back. */
     igraph_bitset_destroy(&vremain);
-    IGRAPH_FINALLY_CLEAN(1);
+    IGRAPH_FINALLY_CLEAN(2);
+    IGRAPH_FINALLY(igraph_destroy, res);
 
     /* Delete the unnecessary vertices */
     if (delete_vertices) {

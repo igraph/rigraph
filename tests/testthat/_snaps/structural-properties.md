@@ -66,6 +66,15 @@
       ! The `neimode` argument of `bfs()` was deprecated in igraph 1.3.0 and is now defunct.
       i Please use the `mode` argument instead.
 
+# distances() with Johnson's algorithm supports all modes
+
+    Code
+      distances(g, mode = "all", algorithm = "johnson")
+    Condition
+      Error in `distances()`:
+      ! Undirected graph with negative weight. Negative cycle detected while calculating shortest paths
+      Source: <file>:<line>
+
 # laplacian_matrix() works
 
     Code

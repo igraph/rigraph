@@ -945,6 +945,9 @@ igraph_is_mutual:
 igraph_has_mutual:
     PARAMS: GRAPH graph, OUT BOOLEAN res, BOOLEAN loops=True
 
+igraph_is_reciprocal:
+    PARAMS: GRAPH graph, OUT BOOLEAN res
+
 igraph_maximum_cardinality_search:
     PARAMS: GRAPH graph, OPTIONAL OUT INDEX_VECTOR alpha, OPTIONAL OUT VERTEX_INDICES alpham1
     DEPS: alpham1 ON graph
@@ -1505,8 +1508,8 @@ igraph_layout_kamada_kawai:
 
 igraph_layout_lgl:
     PARAMS: |-
-        GRAPH graph, OUT MATRIX res, INTEGER maxiter=150, REAL maxdelta=VCOUNT(graph),
-        REAL area=VCOUNT(graph)^2, REAL coolexp=1.5, REAL repulserad=VCOUNT(graph)^3, REAL cellsize=VCOUNT(graph),
+        GRAPH graph, OUT MATRIX res, INTEGER maxiter=150, REAL maxdelta=LGL_MAXDELTA,
+        REAL area=LGL_AREA, REAL coolexp=1.5, REAL repulserad=LGL_REPULSERAD, REAL cellsize=LGL_CELLSIZE,
         INTEGER root=-1
 
 igraph_layout_reingold_tilford:
@@ -1694,18 +1697,20 @@ igraph_compare_communities:
 
 igraph_community_spinglass:
     PARAMS: |-
-        GRAPH graph, OPTIONAL EDGE_WEIGHTS weights, OUT REAL modularity,
-        OUT REAL temperature, OUT VECTOR_INT membership, OUT VECTOR_INT csize,
-        INTEGER spins=25, BOOLEAN parupdate=False, REAL starttemp=1, REAL stoptemp=0.01,
+        GRAPH graph, OPTIONAL EDGE_WEIGHTS weights, OPTIONAL OUT REAL quality,
+        OPTIONAL OUT REAL temperature, OPTIONAL OUT VECTOR_INT membership,
+        OPTIONAL OUT VECTOR_INT csize,
+        INTEGER spins=25, BOOLEAN parupdate=False, REAL starttemp=1.0, REAL stoptemp=0.01,
         REAL coolfact=0.99, SPINCOMMUPDATE update_rule=CONFIG, REAL gamma=1.0,
-        SPINGLASS_IMPLEMENTATION implementation=ORIG, REAL lambda=1.0
+        SPINGLASS_IMPLEMENTATION implementation=ORIG, REAL gamma_minus=1.0
     DEPS: weights ON graph
 
 igraph_community_spinglass_single:
     PARAMS: |-
         GRAPH graph, OPTIONAL EDGE_WEIGHTS weights, INTEGER vertex,
-        OUT VECTOR_INT community, OUT REAL cohesion, OUT REAL adhesion,
-        OUT REAL inner_links, OUT REAL outer_links,
+        OUT VECTOR_INT community, OPTIONAL OUT REAL cohesion,
+        OPTIONAL OUT REAL adhesion, OPTIONAL OUT REAL inner_links,
+        OPTIONAL OUT REAL outer_links,
         INTEGER spins=25, SPINCOMMUPDATE update_rule=CONFIG, REAL gamma=1.0
     DEPS: weights ON graph
 
@@ -2201,8 +2206,9 @@ igraph_maxflow_value:
 
 igraph_mincut:
     PARAMS: |-
-        GRAPH graph, OUT REAL value, OUT VERTEX_INDICES partition1,
-        OUT VERTEX_INDICES partition2, OUT EDGE_INDICES cut,
+        GRAPH graph, OPTIONAL OUT REAL value,
+        OPTIONAL OUT VERTEX_INDICES partition1,
+        OPTIONAL OUT VERTEX_INDICES partition2, OPTIONAL OUT EDGE_INDICES cut,
         OPTIONAL EDGE_CAPACITIES capacity
     DEPS: capacity ON graph, partition1 ON graph, partition2 ON graph, cut ON graph
 
