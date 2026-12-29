@@ -47,18 +47,24 @@
     Code
       betweenness(g, sources = c(1, 1, 2))
     Condition
-      Error in `betweenness_subset_impl()`:
-      ! The sources must not contain duplicate vertices, found vertex 0 more than once. Invalid value
-      Source: centrality/betweenness.c:997
+      Error in `betweenness()`:
+      ! `sources` must not contain duplicate vertices, found 1 more than once.
 
 ---
 
     Code
       edge_betweenness(g, targets = c(3, 3))
     Condition
-      Error in `edge_betweenness_subset_impl()`:
-      ! The targets must not contain duplicate vertices, found vertex 2 more than once. Invalid value
-      Source: centrality/betweenness.c:997
+      Error in `edge_betweenness()`:
+      ! `targets` must not contain duplicate vertices, found 3 more than once.
+
+---
+
+    Code
+      betweenness(g, targets = c("a", "c", "c"))
+    Condition
+      Error in `betweenness()`:
+      ! `targets` must not contain duplicate vertices, found "c" more than once.
 
 # subset betweenness cannot be combined with `cutoff`
 
@@ -77,6 +83,22 @@
       Error in `edge_betweenness()`:
       ! `cutoff` cannot be combined with `sources` or `targets`.
       i Subset betweenness considers shortest paths of any length.
+
+---
+
+    Code
+      betweenness(g, sources = 1:2, cutoff = NA)
+    Condition
+      Error in `betweenness()`:
+      ! `cutoff` must be a single number, not `NA`.
+
+---
+
+    Code
+      edge_betweenness(g, sources = 1:2, cutoff = c(-1, -1))
+    Condition
+      Error in `edge_betweenness()`:
+      ! `cutoff` must be a single number, not a double vector.
 
 # eigen_centrality() defunct scale argument
 

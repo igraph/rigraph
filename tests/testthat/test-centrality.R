@@ -577,6 +577,11 @@ test_that("subset betweenness rejects duplicate sources and targets", {
   expect_snapshot(error = TRUE, {
     edge_betweenness(g, targets = c(3, 3))
   })
+
+  V(g)$name <- letters[1:5]
+  expect_snapshot(error = TRUE, {
+    betweenness(g, targets = c("a", "c", "c"))
+  })
 })
 
 test_that("subset betweenness cannot be combined with `cutoff`", {
@@ -587,10 +592,40 @@ test_that("subset betweenness cannot be combined with `cutoff`", {
   expect_snapshot(error = TRUE, {
     edge_betweenness(g, targets = 1:2, cutoff = 0)
   })
-  # A negative cutoff means no limit and is accepted.
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = 1:2, cutoff = NA)
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, sources = 1:2, cutoff = c(-1, -1))
+  })
+  # A negative or infinite cutoff means no limit and is accepted.
   expect_equal(
     betweenness(g, sources = 1:2, cutoff = -1),
     betweenness(g, sources = 1:2)
+  )
+  expect_equal(
+    edge_betweenness(g, sources = 1:2, cutoff = Inf),
+    edge_betweenness(g, sources = 1:2)
+  )
+})
+
+test_that("normalized subset betweenness halves the pair count for undirected paths", {
+  g <- make_ring(5)
+  # Six ordered pairs between {1, 2} and {3, 4}, halved to three.
+  raw <- edge_betweenness(g, sources = 1:2, targets = 3:4)
+  norm <- edge_betweenness(g, sources = 1:2, targets = 3:4, normalized = TRUE)
+  expect_equal(norm, raw / 2)
+
+  dg <- make_ring(5, directed = TRUE)
+  expect_equal(
+    edge_betweenness(
+      dg,
+      sources = 1:2,
+      targets = 3:4,
+      normalized = TRUE,
+      directed = FALSE
+    ),
+    norm
   )
 })
 

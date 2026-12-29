@@ -321,18 +321,21 @@ betweenness.estimate <- estimate_betweenness
 #' vertex in `sources` and end at a vertex in `targets` are counted. Omitting
 #' one of them is the same as passing all vertices, so supplying all vertices
 #' as both sources and targets gives the ordinary betweenness. Paths from
-#' targets back to sources are not counted in directed graphs. In undirected
-#' graphs, the result is half of that for the directed graph in which each edge
-#' is replaced by a mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+#' targets back to sources are not counted in directed graphs. When paths are
+#' treated as undirected (undirected graphs or `directed = FALSE`), the result
+#' is half of that for the directed graph in which each edge is replaced by a
+#' mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
 #' vertices in both sets counts once, and any other pair counts half.
-#' Subset betweenness has no `cutoff`; combining a non-negative `cutoff` with
-#' `sources` or `targets` is an error.
+#' Subset betweenness has no `cutoff`; combining a finite non-negative `cutoff`
+#' with `sources` or `targets` is an error.
 #'
 #' With `normalized = TRUE`, the subset betweenness of a vertex \eqn{v} is
 #' divided by the number of ordered pairs \eqn{(s, t)} with \eqn{s} in
 #' `sources`, \eqn{t} in `targets`, and \eqn{s}, \eqn{t} and \eqn{v} all
-#' distinct, halved in undirected graphs. For edges, the pairs are those with
-#' \eqn{s \neq t}{s != t}. Normalized scores lie between 0 and 1. Vertices or
+#' distinct. For edges, the pairs are those with \eqn{s \neq t}{s != t}. In
+#' both cases, the pair count is halved when paths are treated as undirected
+#' (undirected graphs or `directed = FALSE`). Normalized scores lie between 0
+#' and 1. Vertices or
 #' edges for which there are no such pairs get a score of 0.
 #'
 #' @aliases betweenness.estimate
@@ -363,9 +366,10 @@ betweenness.estimate <- estimate_betweenness
 #'   are zero.
 #'
 #'   For `edge_betweenness()`, the score of each edge is divided by the number
-#'   of ordered or unordered vertex pairs, \eqn{n(n-1)} or \eqn{n(n-1)/2}, in
-#'   directed and undirected graphs, respectively. In graphs with a single
-#'   vertex, all normalized scores are zero.
+#'   of ordered vertex pairs, \eqn{n(n-1)}, or, when paths are treated as
+#'   undirected (undirected graphs or `directed = FALSE`), by the number of
+#'   unordered vertex pairs, \eqn{n(n-1)/2}. In graphs with a single vertex,
+#'   all normalized scores are zero.
 #'
 #'   See the "Subset betweenness" section for the normalization used with
 #'   `sources` or `targets`.
@@ -511,11 +515,13 @@ betweenness <- function(
 
   if (!is.null(sources) || !is.null(targets)) {
     check_subset_cutoff(cutoff)
+    sources <- subset_betweenness_vs(graph, sources, "sources")
+    targets <- subset_betweenness_vs(graph, targets, "targets")
     return(betweenness_subset_impl(
       graph = graph,
       weights = weights,
-      sources = sources %||% V(graph),
-      targets = targets %||% V(graph),
+      sources = sources,
+      targets = targets,
       vids = vertices,
       directed = directed,
       normalized = normalized
@@ -643,11 +649,13 @@ edge_betweenness <- function(
 
   if (!is.null(sources) || !is.null(targets)) {
     check_subset_cutoff(cutoff)
+    sources <- subset_betweenness_vs(graph, sources, "sources")
+    targets <- subset_betweenness_vs(graph, targets, "targets")
     return(edge_betweenness_subset_impl(
       graph = graph,
       weights = weights,
-      sources = sources %||% V(graph),
-      targets = targets %||% V(graph),
+      sources = sources,
+      targets = targets,
       eids = edges,
       directed = directed,
       normalized = normalized
@@ -665,7 +673,13 @@ edge_betweenness <- function(
 }
 
 check_subset_cutoff <- function(cutoff, call = rlang::caller_env()) {
-  if (!is.null(cutoff) && !is.na(cutoff) && cutoff >= 0) {
+  if (!is.numeric(cutoff) || length(cutoff) != 1 || is.na(cutoff)) {
+    cli::cli_abort(
+      "{.arg cutoff} must be a single number, not {.obj_type_friendly {cutoff}}.",
+      call = call
+    )
+  }
+  if (is.finite(cutoff) && cutoff >= 0) {
     cli::cli_abort(
       c(
         "{.arg cutoff} cannot be combined with {.arg sources} or {.arg targets}.",
@@ -674,6 +688,34 @@ check_subset_cutoff <- function(cutoff, call = rlang::caller_env()) {
       call = call
     )
   }
+}
+
+# Resolves `sources` or `targets` of subset betweenness, `NULL` meaning all
+# vertices, and rejects duplicates, which the C core would report by
+# zero-based vertex ID.
+subset_betweenness_vs <- function(
+  graph,
+  vs,
+  arg,
+  call = rlang::caller_env()
+) {
+  if (is.null(vs)) {
+    return(V(graph))
+  }
+  vs <- as_igraph_vs(graph, vs)
+  dup <- anyDuplicated(vs)
+  if (dup > 0) {
+    vertex <- if (is_named(graph)) {
+      V(graph)$name[vs[dup]]
+    } else {
+      as.numeric(vs[dup])
+    }
+    cli::cli_abort(
+      "{.arg {arg}} must not contain duplicate vertices, found {.val {vertex}} more than once.",
+      call = call
+    )
+  }
+  vs
 }
 
 #' Deprecated version of `edge_betweenness()`
