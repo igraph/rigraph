@@ -1,5 +1,46 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9063
+
+## Bug fixes
+
+- C library is now 1.0.1-520-g039bd820d.
+
+- `make_star(1)` and `make_wheel(1)` return the singleton graph instead of the null graph.
+
+- `cohesive_blocks()` finds all cohesive blocks, and only maximal ones.
+
+- `cluster_fast_greedy()` considers the last merge when choosing the membership, and returns `NaN` modularity when all weights are zero.
+
+- `sample_growing()` can choose vertex 1 as an edge target.
+
+- `layout_with_drl()` no longer reads out of bounds or moves vertices outside the allowed area, validates starting coordinates, and computes vertex density correctly in 3D.
+
+- `layout_with_lgl()` fixes vertex placement and no longer adds duplicate edges.
+
+- `layout_with_fr()` fixes the grid neighbourhood and the forces on disconnected graphs in 3D.
+
+- `layout_with_sugiyama()` routes long edges correctly and fixes barycenters of vertices without neighbours.
+
+- `write_graph(format = "leda")` writes boolean attributes and reversal edges correctly.
+
+- `read_graph(format = "ncol")` keeps trailing predefined vertices.
+
+- `min_cut()` handles zero-capacity cuts in undirected graphs; flow and cut functions validate capacities.
+
+- `max_bipartite_match()` and `is_matching()` check the length of `types`.
+
+- `page_rank()` with `personalized` no longer fails on the null graph.
+
+## Performance
+
+- `vertex_connectivity()`, `is_mutual()`, `is_simple()`, `any_multiple()` and `count_multiple()` are faster.
+
+- `layout_with_drl()` uses less memory; `layout_with_sugiyama()` is faster on graphs with many components.
+
+- Graph creation builds the edge index in fewer passes.
+
+
 # igraph 2.99.99.9062
 
 ## Bug fixes
