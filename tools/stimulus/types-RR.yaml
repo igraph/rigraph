@@ -22,6 +22,11 @@ REAL:
     DEFAULT:
         ECROSSW: 1.0 - sqrt(edge_density(graph))
         ELENW: edge_density(graph) / 10
+        # Defaults of igraph_layout_lgl(). All but LGL_AREA follow its `area` argument.
+        LGL_AREA: vcount(graph)^2
+        LGL_CELLSIZE: 1.5 * sqrt(area / vcount(graph))
+        LGL_MAXDELTA: 2 * sqrt(area / vcount(graph))
+        LGL_REPULSERAD: area * vcount(graph)
         NEDISTW: 0.2 * (1 - edge_density(graph))
         VCOUNT: vcount
         # IGRAPH_UNLIMITED: a negative bound means no bound.

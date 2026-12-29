@@ -2563,33 +2563,89 @@ layout.kamada.kawai <- function(..., params = list()) {
 #'
 #' A layout generator for larger graphs.
 #'
-#' `layout_with_lgl()` is for large connected graphs, it is similar to the layout
+#' `layout_with_lgl()` is a force-directed layout, similar to the layout
 #' generator of the Large Graph Layout software
 #' (<https://lgl.sourceforge.net/>).
+#' It works best for large sparse graphs with a tree-like or spatial structure,
+#' such as trees, meshes, road networks and power grids.
+#' For dense graphs, and for graphs with many high-degree vertices,
+#' [layout_with_fr()] or [layout_with_drl()] may give better results.
 #'
-#' @param graph The input graph
+#' The graph must be connected.
+#' Use [layout_components()] to lay out the components of a disconnected graph
+#' separately.
+#'
+#' The layout is built in steps, starting from the `root` vertex.
+#' Its neighbors are added in the first step, its second neighbors in the second
+#' step, and so on.
+#' In each step, the positions of all vertices placed so far are refined.
+#'
+#' The order in which vertices are added is determined by a spanning tree of the
+#' graph.
+#' The original LGL algorithm uses a minimum spanning tree, computed from edge
+#' weights.
+#' This function does not use weights, and uses a breadth-first search tree
+#' starting from the `root` vertex instead.
+#'
+#' The scale of the layout is set by the equilibrium edge length
+#' \eqn{k = \sqrt{A / n}}{k = sqrt(A / n)}, where \eqn{A} is the `area` and
+#' \eqn{n} is the number of vertices.
+#' This is the distance of two connected vertices when no other forces act on them.
+#' The defaults of `maxdelta`, `repulserad` and `cellsize` are calculated from
+#' the `area`, so changing only the `area` rescales the layout.
+#'
+#' @param graph The input graph.
 #' @inheritParams rlang::args_dots_empty
-#' @param max_iter The maximum number of iterations to perform (150).
-#' @param maxdelta The maximum change for a vertex during an iteration. The
-#'   default `NULL` uses the number of vertices.
-#' @param area The area of the surface on which the vertices are placed. The
-#'   default `NULL` uses the square of the number of vertices.
-#' @param coolexp The cooling exponent of the simulated annealing (1.5).
-#' @param repulserad Cancellation radius for the repulsion. The default
-#'   `NULL` uses the `area` times the number of vertices.
-#' @param cellsize The size of the cells for the grid. When calculating the
-#'   repulsion forces between vertices only vertices in the same or neighboring
-#'   grid cells are taken into account. The default `NULL` uses the square
-#'   root of the square root of the `area`.
-#' @param root The ID of the vertex to place at the middle of the layout. The
-#'   default value is -1 which means that a random vertex is selected.
+#' @param max_iter The maximum number of iterations in each step (150).
+#'   The running time is roughly proportional to this value.
+#' @param maxdelta The maximum distance a vertex may move in the first iteration
+#'   of each step.
+#'   The limit then decreases towards zero, at a rate set by `coolexp`.
+#'   The default `NULL` uses `2 * sqrt(area / vcount(graph))`, twice the
+#'   equilibrium edge length.
+#'   Much larger values tend to produce tangled layouts.
+#' @param area The nominal area of the layout, which sets its scale.
+#'   Vertices may be placed outside of this area.
+#'   The default `NULL` uses the square of the number of vertices.
+#' @param coolexp The cooling exponent (1.5).
+#'   Must be positive.
+#' @param repulserad The repulsion between two vertices drops to zero at a
+#'   distance equal to the cube root of this value.
+#'   The default `NULL` uses the `area` times the number of vertices.
+#'   This parameter usually has little effect, as `cellsize` limits the
+#'   repulsion to much shorter distances.
+#' @param cellsize The side length of the cells of the grid that is used to speed
+#'   up the calculation of the repulsion.
+#'   Vertices repel each other only if they are closer than this.
+#'   The default `NULL` uses `1.5 * sqrt(area / vcount(graph))`, 1.5 times the
+#'   equilibrium edge length.
+#'   Values up to about twice as large can improve the layout of trees, but
+#'   increase the running time.
+#' @param root The ID of the vertex from which the layout is built up.
+#'   The default `NULL` selects a random vertex.
 #' @return A numeric matrix with two columns and as many rows as vertices.
+#' @references A. T. Adai, S. V. Date, S. Wieland, and E. M. Marcotte:
+#' LGL: Creating a Map of Protein Function with an Algorithm for Visualizing
+#' Very Large Biological Networks.
+#' *Journal of Molecular Biology* 340(1), 179--190 (2004).
+#' \doi{10.1016/j.jmb.2004.04.047}
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [with_lgl()] to build a lazy layout specification for
 #'   [add_layout_()].
 #' @keywords graphs
 #' @export
 #' @family graph layouts
+#' @examples
+#' # A road-like network: a square grid with a quarter of its edges removed
+#' set.seed(42)
+#' g <- make_lattice(c(30, 30))
+#' g <- delete_edges(g, sample(ecount(g), ecount(g) / 4))
+#' g <- largest_component(g)
+#' plot(g, layout = layout_with_lgl(g), vertex.size = 1, vertex.label = NA)
+#'
+#' # A large random tree
+#' g <- sample_tree(1000)
+#' plot(g, layout = layout_with_lgl(g), vertex.size = 1, vertex.label = NA)
 layout_with_lgl <- function(
   graph,
   ...,
@@ -2659,17 +2715,18 @@ layout_with_lgl <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
-  if (is.null(maxdelta)) {
-    maxdelta <- vcount(graph)
-  }
+  # Keep these in sync with the LGL_* constants in tools/stimulus/types-RR.yaml.
   if (is.null(area)) {
     area <- vcount(graph)^2
+  }
+  if (is.null(maxdelta)) {
+    maxdelta <- 2 * sqrt(area / vcount(graph))
   }
   if (is.null(repulserad)) {
     repulserad <- area * vcount(graph)
   }
   if (is.null(cellsize)) {
-    cellsize <- sqrt(sqrt(area))
+    cellsize <- 1.5 * sqrt(area / vcount(graph))
   }
 
   if (is.null(root)) {
