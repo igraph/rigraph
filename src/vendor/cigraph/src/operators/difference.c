@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2006-2020 The igraph development team
+   Copyright (C) 2006-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,7 +22,6 @@
 #include "igraph_operators.h"
 
 #include "igraph_adjlist.h"
-#include "igraph_constructors.h"
 #include "igraph_interface.h"
 
 #include "graph/attributes.h"
@@ -167,6 +166,7 @@ igraph_error_t igraph_difference(igraph_t *res,
 
     igraph_vector_int_destroy(&edges);
     IGRAPH_FINALLY_CLEAN(1);
+    IGRAPH_FINALLY(igraph_destroy, res);
 
     /* Attributes */
     if (orig->attr) {
@@ -175,7 +175,7 @@ igraph_error_t igraph_difference(igraph_t *res,
     }
 
     igraph_vector_int_destroy(&edge_ids);
-    IGRAPH_FINALLY_CLEAN(1);
+    IGRAPH_FINALLY_CLEAN(2); /* +1 for res */
 
     return IGRAPH_SUCCESS;
 }
