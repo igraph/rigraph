@@ -11461,11 +11461,11 @@ SEXP R_igraph_compare_communities(SEXP comm1, SEXP comm2, SEXP method) {
 /*-------------------------------------------/
 / igraph_community_spinglass                 /
 /-------------------------------------------*/
-SEXP R_igraph_community_spinglass(SEXP graph, SEXP weights, SEXP spins, SEXP parupdate, SEXP starttemp, SEXP stoptemp, SEXP coolfact, SEXP update_rule, SEXP gamma, SEXP implementation, SEXP lambda) {
+SEXP R_igraph_community_spinglass(SEXP graph, SEXP weights, SEXP spins, SEXP parupdate, SEXP starttemp, SEXP stoptemp, SEXP coolfact, SEXP update_rule, SEXP gamma, SEXP implementation, SEXP gamma_minus) {
                                         /* Declarations */
   igraph_t c_graph;
   igraph_vector_t c_weights;
-  igraph_real_t c_modularity;
+  igraph_real_t c_quality;
   igraph_real_t c_temperature;
   igraph_vector_int_t c_membership;
   igraph_vector_int_t c_csize;
@@ -11477,8 +11477,8 @@ SEXP R_igraph_community_spinglass(SEXP graph, SEXP weights, SEXP spins, SEXP par
   igraph_spincomm_update_t c_update_rule;
   igraph_real_t c_gamma;
   igraph_spinglass_implementation_t c_implementation;
-  igraph_real_t c_lambda;
-  SEXP modularity;
+  igraph_real_t c_gamma_minus;
+  SEXP quality;
   SEXP temperature;
   SEXP membership;
   SEXP csize;
@@ -11507,16 +11507,16 @@ SEXP R_igraph_community_spinglass(SEXP graph, SEXP weights, SEXP spins, SEXP par
   IGRAPH_R_CHECK_REAL(gamma);
   c_gamma = REAL(gamma)[0];
   c_implementation = (igraph_spinglass_implementation_t) Rf_asInteger(implementation);
-  IGRAPH_R_CHECK_REAL(lambda);
-  c_lambda = REAL(lambda)[0];
+  IGRAPH_R_CHECK_REAL(gamma_minus);
+  c_gamma_minus = REAL(gamma_minus)[0];
                                         /* Call igraph */
-  IGRAPH_R_CHECK(igraph_community_spinglass(&c_graph, (Rf_isNull(weights) ? 0 : &c_weights), &c_modularity, &c_temperature, &c_membership, &c_csize, c_spins, c_parupdate, c_starttemp, c_stoptemp, c_coolfact, c_update_rule, c_gamma, c_implementation, c_lambda));
+  IGRAPH_R_CHECK(igraph_community_spinglass(&c_graph, (Rf_isNull(weights) ? 0 : &c_weights), &c_quality, &c_temperature, &c_membership, &c_csize, c_spins, c_parupdate, c_starttemp, c_stoptemp, c_coolfact, c_update_rule, c_gamma, c_implementation, c_gamma_minus));
 
                                         /* Convert output */
   PROTECT(r_result=NEW_LIST(4));
   PROTECT(r_names=NEW_CHARACTER(4));
-  PROTECT(modularity=NEW_NUMERIC(1));
-  REAL(modularity)[0]=c_modularity;
+  PROTECT(quality=NEW_NUMERIC(1));
+  REAL(quality)[0]=c_quality;
   PROTECT(temperature=NEW_NUMERIC(1));
   REAL(temperature)[0]=c_temperature;
   PROTECT(membership=Ry_igraph_vector_int_to_SEXP(&c_membership));
@@ -11525,11 +11525,11 @@ SEXP R_igraph_community_spinglass(SEXP graph, SEXP weights, SEXP spins, SEXP par
   PROTECT(csize=Ry_igraph_vector_int_to_SEXP(&c_csize));
   igraph_vector_int_destroy(&c_csize);
   IGRAPH_FINALLY_CLEAN(1);
-  SET_VECTOR_ELT(r_result, 0, modularity);
+  SET_VECTOR_ELT(r_result, 0, quality);
   SET_VECTOR_ELT(r_result, 1, temperature);
   SET_VECTOR_ELT(r_result, 2, membership);
   SET_VECTOR_ELT(r_result, 3, csize);
-  SET_STRING_ELT(r_names, 0, Rf_mkChar("modularity"));
+  SET_STRING_ELT(r_names, 0, Rf_mkChar("quality"));
   SET_STRING_ELT(r_names, 1, Rf_mkChar("temperature"));
   SET_STRING_ELT(r_names, 2, Rf_mkChar("membership"));
   SET_STRING_ELT(r_names, 3, Rf_mkChar("csize"));
