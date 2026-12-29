@@ -16,9 +16,9 @@ st_min_cuts(graph, source, target, ..., capacity = NULL)
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{capacity}{Numeric vector giving the edge capacities. If this is
-\code{NULL} and the graph has a \code{weight} edge attribute, then this
+\code{NULL} and the graph has a \code{capacity} edge attribute, then this
 attribute defines the edge capacities. For forcing unit edge capacities,
-even for graphs that have a \code{weight} edge attribute, supply \code{NA}
+even for graphs that have a \code{capacity} edge attribute, supply \code{NA}
 here.
 Capacities must be strictly positive.}
 }

@@ -713,9 +713,9 @@ st_cuts <- function(graph, source, target) {
 #' @param target The ID of the target vertex.
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Numeric vector giving the edge capacities. If this is
-#'   `NULL` and the graph has a `weight` edge attribute, then this
+#'   `NULL` and the graph has a `capacity` edge attribute, then this
 #'   attribute defines the edge capacities. For forcing unit edge capacities,
-#'   even for graphs that have a `weight` edge attribute, supply `NA`
+#'   even for graphs that have a `capacity` edge attribute, supply `NA`
 #'   here.
 #'   Capacities must be strictly positive.
 #' @return A list with entries:
@@ -1017,7 +1017,8 @@ min_st_separators <- function(graph) {
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
 #'   Note that the `weight` edge attribute is not used by this function.
-#'   Capacities must not be negative, `NA` or `NaN`.
+#'   Capacities must not be negative or `NaN`; a vector of only `NA` values
+#'   means unit capacities.
 #' @return A named list with components:
 #'   \describe{
 #'     \item{value}{

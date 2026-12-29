@@ -24,10 +24,14 @@ non-empty vector then the supplied vertex IDs are used as the roots of the
 trees (or a single tree if the graph is connected).
 The roots should be chosen so that every vertex is reachable from one of
 them; in an undirected graph, give one root per component.
-If it is an empty vector, then one root is selected automatically from each
-component: a vertex with the lowest eccentricity in graphs with fewer
-than 500 vertices, and a vertex with the highest degree (according to
-\code{mode}) in larger graphs.
+If it is an empty vector, then the roots are selected automatically.
+With \code{mode = "all"} or an undirected graph, one root is chosen from each
+component.
+Otherwise one root is chosen from each strongly connected component that
+has no incoming edges (no outgoing edges for \code{mode = "in"}).
+Among the candidates, a vertex with the lowest eccentricity is preferred in
+graphs with fewer than 500 vertices, and a vertex with the highest degree
+in larger graphs, both computed according to \code{mode}.
 This heuristic may change in future versions; give \code{root} explicitly for a
 stable layout.}
 
@@ -38,12 +42,11 @@ fashion. Defaults to \code{FALSE}, so the tree branches are going bottom-up
 \item{rootlevel}{This argument can be useful when drawing forests which are
 not trees (i.e. they are unconnected and have tree components). It specifies
 the level of the root vertices for every tree in the forest.
-A root with level \code{k} is placed \code{k} levels further from the top than a
-root with level zero.
-If given, it must have the same length as \code{root} and must not contain
-negative values.
-It is ignored if it is empty, and also when \code{root} has fewer than two
-elements.}
+A root with level \code{k} is placed \code{k} levels further from the root side of
+the layout than a root with level zero.
+It is ignored if it is empty or if \code{root} has fewer than two elements;
+otherwise it must have the same length as \code{root} and must not contain
+negative values.}
 
 \item{mode}{Specifies which edges to consider when building the tree.  If it
 is \sQuote{out}, then only the outgoing, if it is \sQuote{in}, then only the

@@ -846,10 +846,14 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #'   trees (or a single tree if the graph is connected).
 #'   The roots should be chosen so that every vertex is reachable from one of
 #'   them; in an undirected graph, give one root per component.
-#'   If it is an empty vector, then one root is selected automatically from each
-#'   component: a vertex with the lowest eccentricity in graphs with fewer
-#'   than 500 vertices, and a vertex with the highest degree (according to
-#'   `mode`) in larger graphs.
+#'   If it is an empty vector, then the roots are selected automatically.
+#'   With `mode = "all"` or an undirected graph, one root is chosen from each
+#'   component.
+#'   Otherwise one root is chosen from each strongly connected component that
+#'   has no incoming edges (no outgoing edges for `mode = "in"`).
+#'   Among the candidates, a vertex with the lowest eccentricity is preferred in
+#'   graphs with fewer than 500 vertices, and a vertex with the highest degree
+#'   in larger graphs, both computed according to `mode`.
 #'   This heuristic may change in future versions; give `root` explicitly for a
 #'   stable layout.
 #' @param circular Logical, whether to plot the tree in a circular
@@ -858,12 +862,11 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' @param rootlevel This argument can be useful when drawing forests which are
 #'   not trees (i.e. they are unconnected and have tree components). It specifies
 #'   the level of the root vertices for every tree in the forest.
-#'   A root with level `k` is placed `k` levels further from the top than a
-#'   root with level zero.
-#'   If given, it must have the same length as `root` and must not contain
+#'   A root with level `k` is placed `k` levels further from the root side of
+#'   the layout than a root with level zero.
+#'   It is ignored if it is empty or if `root` has fewer than two elements;
+#'   otherwise it must have the same length as `root` and must not contain
 #'   negative values.
-#'   It is ignored if it is empty, and also when `root` has fewer than two
-#'   elements.
 #' @param mode Specifies which edges to consider when building the tree.  If it
 #'   is \sQuote{out}, then only the outgoing, if it is \sQuote{in}, then only the
 #'   incoming edges of a parent are considered. If it is \sQuote{all} then all
