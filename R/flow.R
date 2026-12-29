@@ -114,6 +114,7 @@ edge.connectivity <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
+#'   Capacities must not be negative, `NA` or `NaN`.
 #' @param value_only Logical, if `TRUE` only the minimum cut value
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.
@@ -300,13 +301,19 @@ min_cut <- function(
 #' @param \dots For `vertex_connectivity()`, these dots must be empty. For
 #'   `cohesion()`, unused, present for S3 method consistency but may be used
 #'   by other methods that implement it.
-#' @param checks Logical. Whether to check that the graph is connected
-#'   and also the degree of the vertices. If the graph is not (strongly)
-#'   connected then the connectivity is obviously zero. Otherwise if the minimum
-#'   degree is one then the vertex connectivity is also one. It is a good idea to
-#'   perform these checks, as they can be done quickly compared to the
-#'   connectivity calculation itself.  They were suggested by Peter McMahan,
-#'   thanks Peter.
+#' @param checks Logical. Whether to check if the graph is connected or
+#'   complete and also the degree of the vertices.
+#'   If the graph is not (strongly) connected then the connectivity is
+#'   obviously zero.
+#'   Otherwise if the minimum degree is one then the vertex connectivity is also
+#'   one.
+#'   If the graph is complete, the connectivity is the number of vertices minus
+#'   one.
+#'   If a (strongly) connected graph can be disconnected by removing a single
+#'   vertex, the connectivity is one.
+#'   It is a good idea to perform these checks, as they can be done quickly
+#'   compared to the connectivity calculation itself.
+#'   They were suggested by Peter McMahan, thanks Peter.
 #' @return A scalar real value.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @references White, Douglas R and Frank Harary 2001. The Cohesiveness of
@@ -710,6 +717,7 @@ st_cuts <- function(graph, source, target) {
 #'   attribute defines the edge capacities. For forcing unit edge capacities,
 #'   even for graphs that have a `weight` edge attribute, supply `NA`
 #'   here.
+#'   Capacities must be strictly positive.
 #' @return A list with entries:
 #'   \describe{
 #'     \item{value}{
@@ -1009,6 +1017,7 @@ min_st_separators <- function(graph) {
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
 #'   Note that the `weight` edge attribute is not used by this function.
+#'   Capacities must not be negative, `NA` or `NaN`.
 #' @return A named list with components:
 #'   \describe{
 #'     \item{value}{

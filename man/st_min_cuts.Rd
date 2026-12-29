@@ -19,7 +19,8 @@ st_min_cuts(graph, source, target, ..., capacity = NULL)
 \code{NULL} and the graph has a \code{weight} edge attribute, then this
 attribute defines the edge capacities. For forcing unit edge capacities,
 even for graphs that have a \code{weight} edge attribute, supply \code{NA}
-here.}
+here.
+Capacities must be strictly positive.}
 }
 \value{
 A list with entries:

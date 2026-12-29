@@ -65,7 +65,8 @@ distribution.}
 
 \item{fixed_sizes}{Fix the number of vertices with a given vertex type
 label. The \code{type_dist} argument gives the group sizes (i.e. number of
-vertices with the different labels) in this case.}
+vertices with the different labels) in this case.
+These must then be whole numbers that sum to \code{n}.}
 
 \item{pref_matrix}{A square matrix giving the preferences of the vertex
 types. The matrix has \sQuote{types} rows and columns. When generating
