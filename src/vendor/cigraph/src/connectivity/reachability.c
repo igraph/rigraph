@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2024  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2024-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 #include "igraph_adjlist.h"
 #include "igraph_bitset_list.h"
 #include "igraph_components.h"
-#include "igraph_constructors.h"
 #include "igraph_interface.h"
 
 #include "graph/attributes.h"
@@ -245,12 +244,14 @@ igraph_error_t igraph_transitive_closure(const igraph_t *graph, igraph_t *closur
     igraph_vector_int_t membership, edges;
     igraph_bitset_list_t reach;
 
+    /* 'edges' must be on the finally stack below 'membership' and 'reach',
+     * as these two are destroyed first. */
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&membership, 0);
     IGRAPH_BITSET_LIST_INIT_FINALLY(&reach, 0);
 
     IGRAPH_CHECK(igraph_reachability(graph, &membership, NULL, NULL, &reach, IGRAPH_OUT));
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
     for (igraph_int_t u = 0; u < no_of_nodes; u++) {
         const igraph_bitset_t *row = igraph_bitset_list_get_ptr(&reach, VECTOR(membership)[u]);
         for (igraph_int_t v = directed ? 0 : u + 1; v < no_of_nodes; v++) {

@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2011-2024  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2011-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -16,13 +16,14 @@
    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+#include "igraph_trees.h"
+
 #include "igraph_adjlist.h"
 #include "igraph_bitset.h"
 #include "igraph_components.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
 #include "igraph_random.h"
-#include "igraph_structural.h"
 
 #include "core/indheap.h"
 #include "core/interruption.h"
@@ -558,7 +559,11 @@ static igraph_error_t igraph_i_lerw(const igraph_t *graph, igraph_vector_int_t *
  * \sa \ref igraph_minimum_spanning_tree(), \ref igraph_random_walk()
  *
  */
-igraph_error_t igraph_random_spanning_tree(const igraph_t *graph, igraph_vector_int_t *res, igraph_int_t vid) {
+igraph_error_t igraph_random_spanning_tree(
+        const igraph_t *graph,
+        igraph_vector_int_t *res,
+        igraph_int_t vid) {
+
     igraph_inclist_t il;
     igraph_vector_bool_t visited;
     igraph_int_t vcount = igraph_vcount(graph);

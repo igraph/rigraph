@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2007-2021  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2007-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -21,8 +21,8 @@
 #include "igraph_adjlist.h"
 #include "igraph_cycles.h"
 #include "igraph_interface.h"
+#include "igraph_properties.h"
 #include "igraph_random.h"
-#include "igraph_structural.h"
 
 #include "centrality/centrality_internal.h"
 
@@ -535,7 +535,7 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
  * </para><para>
  * In the weighted case, the eigenvector centrality of a vertex is proportional
  * to the weighted sum of centralities of its neighbors, i.e.
- * <code>c_j = sum_i w_ij c_i</code>, where <code>w_ij</code> is the weight
+ * <code>c_j ~ sum_i w_ij c_i</code>, where <code>w_ij</code> is the weight
  * of the edge connecting vertex \c i to \c j. The weights of parallel edges
  * are added up.
  *
@@ -591,7 +591,7 @@ static igraph_error_t igraph_i_eigenvector_centrality_directed(const igraph_t *g
  *          i.e. the centrality of a vertex is proportional to the sum
  *          of centralities of vertices it points to.
  *        \cli IGRAPH_ALL
- *          edge directions are ignored, and the unweighted eigenvector
+ *          edge directions are ignored, and the undirected eigenvector
  *          centrality is calculated.
  *        \endclist
  * \param weights A null pointer (indicating no edge weights), or a vector
