@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2012  Tamas Nepusz <ntamas@gmail.com>
+   Copyright (C) 2012-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,11 +22,8 @@
 #include "igraph_matching.h"
 
 #include "igraph_adjlist.h"
-#include "igraph_constructors.h"
-#include "igraph_conversion.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
-#include "igraph_structural.h"
 
 #include <math.h>
 
@@ -73,6 +70,11 @@ igraph_error_t igraph_is_matching(const igraph_t *graph,
                        igraph_bool_t *result) {
     igraph_int_t i, j, no_of_nodes = igraph_vcount(graph);
     igraph_bool_t conn;
+
+    if (types && igraph_vector_bool_size(types) != no_of_nodes) {
+        IGRAPH_ERRORF("Vertex type vector length (%" IGRAPH_PRId ") does not match number of vertices (%" IGRAPH_PRId ").",
+                      IGRAPH_EINVAL, igraph_vector_bool_size(types), no_of_nodes);
+    }
 
     /* Checking match vector length */
     if (igraph_vector_int_size(matching) != no_of_nodes) {
@@ -278,12 +280,17 @@ igraph_error_t igraph_maximum_bipartite_matching(const igraph_t *graph,
                                       igraph_real_t *matching_weight, igraph_vector_int_t *matching,
                                       const igraph_vector_t *weights, igraph_real_t eps) {
 
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
+
     /* Sanity checks */
-    if (igraph_vector_bool_size(types) < igraph_vcount(graph)) {
-        IGRAPH_ERROR("types vector too short", IGRAPH_EINVAL);
+    if (igraph_vector_bool_size(types) != vcount) {
+        IGRAPH_ERRORF("Vertex type vector length (%" IGRAPH_PRId ") does not match number of vertices (%" IGRAPH_PRId ").",
+                      IGRAPH_EINVAL, igraph_vector_bool_size(types), vcount);
     }
-    if (weights && igraph_vector_size(weights) < igraph_ecount(graph)) {
-        IGRAPH_ERROR("weights vector too short", IGRAPH_EINVAL);
+    if (weights && igraph_vector_size(weights) != ecount) {
+        IGRAPH_ERRORF("Weight vector length (%" IGRAPH_PRId ") does not match number of edges (%" IGRAPH_PRId ").",
+                      IGRAPH_EINVAL, igraph_vector_size(weights), ecount);
     }
 
     if (weights == 0) {

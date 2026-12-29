@@ -49,6 +49,7 @@ igraph_error_t igraph_2dgrid_init(igraph_2dgrid_t *grid, igraph_matrix_t *coords
                        igraph_real_t minx, igraph_real_t maxx, igraph_real_t deltax,
                        igraph_real_t miny, igraph_real_t maxy, igraph_real_t deltay);
 void igraph_2dgrid_destroy(igraph_2dgrid_t *grid);
+void igraph_2dgrid_clear(igraph_2dgrid_t *grid);
 void igraph_2dgrid_add(igraph_2dgrid_t *grid, igraph_int_t elem,
                        igraph_real_t xc, igraph_real_t yc);
 void igraph_2dgrid_add2(igraph_2dgrid_t *grid, igraph_int_t elem);
@@ -56,14 +57,13 @@ void igraph_2dgrid_move(igraph_2dgrid_t *grid, igraph_int_t elem,
                         igraph_real_t xc, igraph_real_t yc);
 void igraph_2dgrid_getcenter(const igraph_2dgrid_t *grid,
                              igraph_real_t *massx, igraph_real_t *massy);
-IGRAPH_FUNCATTR_PURE igraph_bool_t igraph_2dgrid_in(const igraph_2dgrid_t *grid, igraph_int_t elem);
 IGRAPH_FUNCATTR_PURE igraph_real_t igraph_2dgrid_sq_dist(const igraph_2dgrid_t *grid,
                                                          igraph_int_t e1, igraph_int_t e2);
 
 typedef struct igraph_2dgrid_iterator_t {
     igraph_int_t vid, x, y;
     igraph_int_t nei;
-    igraph_int_t nx[4], ny[4], ncells;
+    igraph_int_t nx[5], ny[5], ncells;
 } igraph_2dgrid_iterator_t;
 
 void igraph_2dgrid_reset(igraph_2dgrid_t *grid, igraph_2dgrid_iterator_t *it);
