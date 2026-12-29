@@ -1,5 +1,18 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9062
+
+## Bug fixes
+
+- `distances()` with `mode = "in"` no longer rejects repeated `vertices` when Johnson's algorithm is used (@szhorvat, #3132).
+
+- `max_cliques()` no longer uses the wrong vertices when `subset` and `file` are given together (@szhorvat, #3136).
+
+- Printing cohesive blocks no longer shows `NA`s for graphs with fewer than 10 vertices (@szhorvat, #3135).
+
+- Self-loops are no longer cut off at the border of `plot()` (@szhorvat, #3138).
+
+
 # igraph 2.99.99.9061
 
 ## Bug fixes
