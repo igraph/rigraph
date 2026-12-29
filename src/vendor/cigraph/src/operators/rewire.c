@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2005-2021 The igraph development team
+   Copyright (C) 2005-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,12 +22,10 @@
 #include "igraph_operators.h"
 
 #include "igraph_adjlist.h"
-#include "igraph_conversion.h"
 #include "igraph_interface.h"
 #include "igraph_iterators.h"
 #include "igraph_progress.h"
 #include "igraph_random.h"
-#include "igraph_structural.h"
 
 #include "core/interruption.h"
 #include "misc/graphicality.h"
@@ -255,7 +253,12 @@ igraph_error_t igraph_i_rewire(igraph_t *graph, igraph_int_t n, igraph_bool_t lo
  *
  * Time complexity: TODO.
  */
-igraph_error_t igraph_rewire(igraph_t *graph, igraph_int_t n, igraph_edge_type_sw_t allowed_edge_types, igraph_rewiring_stats_t *stats) {
+igraph_error_t igraph_rewire(
+        igraph_t *graph,
+        igraph_int_t n,
+        igraph_edge_type_sw_t allowed_edge_types,
+        igraph_rewiring_stats_t *stats) {
+
     igraph_bool_t use_adjlist = n >= REWIRE_ADJLIST_THRESHOLD;
 
     if ((allowed_edge_types & IGRAPH_I_MULTI_EDGES_SW) ||

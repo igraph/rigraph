@@ -61,3 +61,22 @@ test_that("export_pajek(project.file = ) is renamed to `project_file`", {
   export_pajek(blocks, g, f2, project_file = TRUE)
   expect_identical(readLines(f1), readLines(f2))
 })
+
+test_that("cohesive blocks are printed correctly for any number of vertices", {
+  # A triangle with a path attached: the triangle is the only deeper block.
+  triangle_with_path <- function(n) {
+    graph_from_edgelist(
+      rbind(c(1, 3), cbind(1:(n - 1), 2:n)),
+      directed = FALSE
+    )
+  }
+
+  expect_snapshot({
+    # Fewer than ten vertices
+    cohesive_blocks(triangle_with_path(4))
+    # Exactly one group of ten
+    cohesive_blocks(triangle_with_path(10))
+    # An incomplete second group
+    cohesive_blocks(triangle_with_path(12))
+  })
+})
