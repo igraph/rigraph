@@ -11568,7 +11568,6 @@ SEXP R_igraph_community_spinglass_single(SEXP graph, SEXP weights, SEXP vertex, 
   if (!Rf_isNull(weights)) {
     Rz_SEXP_to_vector(weights, &c_weights);
   }
-  IGRAPH_R_CHECK_INT(vertex);
   c_vertex = (igraph_integer_t) REAL(vertex)[0];
   IGRAPH_R_CHECK(igraph_vector_int_init(&c_community, 0));
   IGRAPH_FINALLY(igraph_vector_int_destroy, &c_community);
