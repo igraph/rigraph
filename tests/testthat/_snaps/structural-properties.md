@@ -66,6 +66,15 @@
       ! The `neimode` argument of `bfs()` was deprecated in igraph 1.3.0 and is now defunct.
       i Please use the `mode` argument instead.
 
+# distances() with Johnson's algorithm supports all modes
+
+    Code
+      distances(g, mode = "all", algorithm = "johnson")
+    Condition
+      Error in `distances()`:
+      ! Undirected graph with negative weight. Negative cycle detected while calculating shortest paths
+      Source: <file>:<line>
+
 # laplacian_matrix() works
 
     Code
@@ -76,4 +85,47 @@
       [1,]  410 -210 -200
       [2,] -210  590 -380
       [3,] -200 -380  580
+
+# shortest_paths() returns inbound edges as an edge sequence
+
+    Code
+      print(res$inbound_edges)
+    Output
+      + 5/5 edges:
+      [1] NA->NA  1-> 2  2-> 3 NA->NA NA->NA
+
+---
+
+    Code
+      print(res$inbound_edges)
+    Output
+      -- <edge sequence> 5/5 ---------------------------------------------------------
+      [1] NA      1 -> 2  2 -> 3  NA      NA     
+
+# degree(v = ) is deprecated but still works
+
+    Code
+      res_legacy <- degree(g, v = 1:3)
+    Condition
+      Warning:
+      The `v` argument of `degree()` is deprecated as of igraph 3.0.0.
+      i Please use the `vertices` argument instead.
+
+# degree() rejects `vertices` supplied both directly and as `v`
+
+    Code
+      degree(g, vertices = 1:3, v = 1:3)
+    Condition
+      Error in `degree()`:
+      ! Argument `vertices` of `degree()` was supplied more than once.
+      i It was also supplied via its legacy name `v`.
+
+# edge queries with `eids = ` are deprecated but still work
+
+    Code
+      res <- which_multiple(g, eids = 4:5)
+    Condition
+      Warning:
+      The `eids` argument of `which_multiple()` is deprecated as of igraph 3.0.0.
+      i Please use the `edges` argument instead.
 

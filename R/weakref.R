@@ -22,13 +22,13 @@
 ## -----------------------------------------------------------------------
 
 make_weak_ref <- function(key, value, finalizer = NULL) {
-  .Call(Rx_igraph_make_weak_ref, key, value, finalizer) # R_MakeWeakRef(); internal R API, no igraph API, no _impl
+  .Call(Rx_igraph_make_weak_ref, key, value, finalizer)
 }
 
 weak_ref_key <- function(ref) {
-  .Call(Rx_igraph_weak_ref_key, ref) # R_WeakRefKey(); internal R API, no igraph API, no _impl
+  .Call(Rx_igraph_weak_ref_key, ref)
 }
 
 weak_ref_value <- function(ref) {
-  .Call(Rx_igraph_weak_ref_value, ref) # R_WeakRefValue(); internal R API, no igraph API, no _impl
+  .Call(Rx_igraph_weak_ref_value, ref)
 }

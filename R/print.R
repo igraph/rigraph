@@ -33,7 +33,7 @@
       sep = "",
       gal,
       " (g/",
-      .Call(Rx_igraph_get_attr_mode, object, 2L), # internal, no _impl
+      .Call(Rx_igraph_get_attr_mode, object, 2L),
       ")"
     )
   }
@@ -43,7 +43,7 @@
       sep = "",
       val,
       " (v/",
-      .Call(Rx_igraph_get_attr_mode, object, 3L), # internal, no _impl
+      .Call(Rx_igraph_get_attr_mode, object, 3L),
       ")"
     )
   }
@@ -53,7 +53,7 @@
       sep = "",
       edge_attr_names(object),
       " (e/",
-      .Call(Rx_igraph_get_attr_mode, object, 4L), # internal, no _impl
+      .Call(Rx_igraph_get_attr_mode, object, 4L),
       ")"
     )
   }
@@ -296,14 +296,13 @@ print_edge_detail <- function(graph, edges) {
     etail <- tail_of(graph, edges)
     ehead <- head_of(graph, edges)
     df <- data.frame(
-      stringsAsFactors = FALSE,
       tail = as_ids(etail),
       head = as_ids(ehead),
       tid = as.vector(etail),
       hid = as.vector(ehead)
     )
     if (length(ea)) {
-      ea <- do_call(data.frame, .args = ea, stringsAsFactors = FALSE)
+      ea <- do_call(data.frame, .args = ea)
       df <- cbind(df, ea[as.vector(edges), , drop = FALSE])
     }
     print(df)
@@ -373,7 +372,6 @@ print_edge_detail <- function(graph, edges) {
   if (!is.null(x)) {
     arrow <- c("--", "->")[is_directed(x) + 1]
 
-    # jarl-ignore unused_object: then assigned to with <<-
     can_max <- NA
     el <- NA
 
@@ -383,7 +381,17 @@ print_edge_detail <- function(graph, edges) {
       } else if (q == "min_width") {
         5
       } else if (q == "width") {
-        el <<- ends(x, edges[seq_len(no)], names = names)
+        # NA entries (e.g. "no inbound edge" from shortest_paths()) have no ends.
+        ids <- as.vector(edges)[seq_len(no)]
+        ok <- !is.na(ids)
+        e <- ends(x, ids[ok], names = names)
+        # Keep the type of `e` so numeric ids stay right-aligned.
+        el <<- matrix(
+          if (is.character(e)) "NA" else NA_real_,
+          nrow = length(ids),
+          ncol = 2
+        )
+        el[ok, ] <<- e
         cummax(nchar(el[, 1])) + nchar(arrow) + cummax(nchar(el[, 2])) + 1
       } else if (q == "print") {
         el <<- el[seq_len(no), , drop = FALSE]
@@ -562,20 +570,29 @@ print_all <- function(object, ...) {
 #' listings and Unicode arrows for edges. Set
 #' `igraph_options(print.style = "classic")` for the historical
 #' `IGRAPH ... DNW-` header relied on by parsers and tutorials.
+#' The cli style prints ASCII instead of Unicode where cli finds the output
+#' cannot take it, and while [utils::Sweave()] runs, whose LaTeX output
+#' pdflatex cannot typeset otherwise; setting the `cli.unicode` option
+#' overrides both.
 #'
 #' @aliases print.igraph print_all summary.igraph str.igraph
 #' @param x The graph to print.
 #' @param full Logical, whether to print the graph structure itself as
-#'   well.
-#' @param graph.attributes Logical, whether to print graph attributes.
+#'   well. The default `NULL` uses the `print.full` igraph option.
+#' @param graph.attributes Logical, whether to print graph attributes. The
+#'   default `NULL` uses the `print.graph.attributes` igraph option.
 #' @param vertex.attributes Logical, whether to print vertex
-#'   attributes.
-#' @param edge.attributes Logical, whether to print edge attributes.
+#'   attributes. The default `NULL` uses the `print.vertex.attributes` igraph
+#'   option.
+#' @param edge.attributes Logical, whether to print edge attributes. The
+#'   default `NULL` uses the `print.edge.attributes` igraph option.
 #' @param names Logical, whether to print symbolic vertex names (i.e.
 #'   the `name` vertex attribute) or vertex IDs.
 #' @param max.lines The maximum number of lines to use. The rest of the
-#'   output will be truncated.
-#' @param id Whether to print the graph ID.
+#'   output will be truncated. If not given, the `auto.print.lines` igraph
+#'   option applies; `NULL` prints all lines.
+#' @param id Whether to print the graph ID. The default `NULL` uses the
+#'   `print.id` igraph option.
 #' @param object The graph of which the summary will be printed.
 #' @param \dots Additional agruments.
 #' @return All these functions return the graph invisibly.
@@ -593,16 +610,37 @@ print_all <- function(object, ...) {
 #'
 print.igraph <- function(
   x,
-  full = igraph_opt("print.full"),
-  graph.attributes = igraph_opt("print.graph.attributes"),
-  vertex.attributes = igraph_opt("print.vertex.attributes"),
-  edge.attributes = igraph_opt("print.edge.attributes"),
+  full = NULL,
+  graph.attributes = NULL,
+  vertex.attributes = NULL,
+  edge.attributes = NULL,
   names = TRUE,
-  max.lines = igraph_opt("auto.print.lines"),
-  id = igraph_opt("print.id"),
+  max.lines = NULL,
+  id = NULL,
   ...
 ) {
   ensure_igraph(x)
+
+  if (is.null(full)) {
+    full <- igraph_opt("print.full")
+  }
+  if (is.null(graph.attributes)) {
+    graph.attributes <- igraph_opt("print.graph.attributes")
+  }
+  if (is.null(vertex.attributes)) {
+    vertex.attributes <- igraph_opt("print.vertex.attributes")
+  }
+  if (is.null(edge.attributes)) {
+    edge.attributes <- igraph_opt("print.edge.attributes")
+  }
+  if (missing(max.lines)) {
+    # NULL is a legal value here (print all lines), so the option fallback
+    # applies only when the argument is not supplied at all.
+    max.lines <- igraph_opt("auto.print.lines")
+  }
+  if (is.null(id)) {
+    id <- igraph_opt("print.id")
+  }
 
   if (!is_cli_style()) {
     return(print_igraph_legacy(
@@ -618,6 +656,7 @@ print.igraph <- function(
     ))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_cli(
     x,
     full = full,
@@ -681,6 +720,7 @@ summary.igraph <- function(object, ...) {
   if (!is_cli_style()) {
     return(summary_igraph_legacy(object))
   }
+  local_cli_ascii_under_sweave()
   summary_igraph_cli(object)
 }
 
@@ -694,6 +734,31 @@ summary_igraph_legacy <- function(object, ...) {
 # igraph_opt() may return NULL; NULL == "cli" breaks if(), so use identical()
 is_cli_style <- function() {
   identical(igraph_opt("print.style"), "cli")
+}
+
+# cli falls back to ASCII where the output cannot take Unicode -- a non-UTF-8
+# session, LaTeX output under knitr -- but it cannot tell when Sweave is
+# running. Sweave writes the box-drawing rules, arrows and symbols into LaTeX,
+# where pdflatex stops on them (the vignettes of PPInfer and STRINGdb). So
+# while Sweave runs, the cli style prints ASCII for the caller's frame, unless
+# the user has set `cli.unicode` themselves.
+local_cli_ascii_under_sweave <- function(.local_envir = parent.frame()) {
+  if (is.null(getOption("cli.unicode")) && in_sweave()) {
+    rlang::local_options(cli.unicode = FALSE, .frame = .local_envir)
+  }
+  invisible()
+}
+
+# Whether `utils::Sweave()` is on the call stack, which it is while a chunk's
+# code runs (also when R CMD build or tools::buildVignettes() weaves an .Rnw).
+in_sweave <- function() {
+  sweave <- utils::Sweave
+  for (n in seq_len(sys.nframe())) {
+    if (identical(sys.function(n), sweave)) {
+      return(TRUE)
+    }
+  }
+  FALSE
 }
 
 # Emit a cli section rule. The leading blank line separates this section from

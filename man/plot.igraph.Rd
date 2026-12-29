@@ -12,12 +12,13 @@
   xlim = NULL,
   ylim = NULL,
   mark.groups = list(),
-  mark.shape = 1/2,
-  mark.col = rainbow(length(mark.groups), alpha = 0.3),
-  mark.border = rainbow(length(mark.groups), alpha = 1),
+  mark.shape = 0.5,
+  mark.col = NULL,
+  mark.border = NULL,
   mark.expand = 15,
   mark.lwd = 1,
   loop.size = 1,
+  legend = TRUE,
   ...
 )
 }
@@ -48,11 +49,12 @@ used for the different vertex groups.}
 
 \item{mark.col}{A scalar or vector giving the colors of marking the
 polygons, in any format accepted by \code{\link[graphics:xspline]{graphics::xspline()}}; e.g.
-numeric color IDs, symbolic color names, or colors in RGB.}
+numeric color IDs, symbolic color names, or colors in RGB. The default
+\code{NULL} uses semi-transparent rainbow colors.}
 
 \item{mark.border}{A scalar or vector giving the colors of the borders of
 the vertex group marking polygons. If it is \code{NA}, then no border is
-drawn.}
+drawn. The default \code{NULL} uses rainbow colors.}
 
 \item{mark.expand}{A numeric scalar or vector, the size of the border around
 the marked vertex groups. It is in the same units as the vertex sizes. If a
@@ -67,6 +69,14 @@ groups.}
 \item{loop.size}{A numeric scalar that allows the user to scale the loop edges
 of the network. The default loop size is 1. Larger values will produce larger
 loops.}
+
+\item{legend}{Controls drawing of legends/colorbars for any aesthetics
+supplied via \code{\link[=scale_vertex_color]{scale_vertex_color()}} and friends. The guide is drawn in the
+reserved outer margin on one side of the plot: \code{TRUE} (default) or
+\code{"right"} places it to the right, \code{"left"}/\code{"top"}/\code{"bottom"} on the
+corresponding side (\code{"top"}/\code{"bottom"} arrange entries horizontally);
+\code{FALSE} suppresses it. Has no effect when no scale is used, and with
+\code{add = TRUE}, where no region can be reserved for the guide.}
 
 \item{\dots}{Additional plotting parameters. See \link{igraph.plotting} for
 the complete list.}
@@ -85,7 +95,7 @@ first, handtune the placement of the vertices, query the coordinates by the
 plot the graph to any R device.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_incident}{\code{incident()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_loop}{\code{is_loop()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_convex_hull_2d}{\code{convex_hull_2d()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_incident}{\code{incident()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_loop}{\code{is_loop()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Spatial.html#igraph_convex_hull_2d}{\code{convex_hull_2d()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

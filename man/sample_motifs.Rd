@@ -8,8 +8,8 @@ sample_motifs(
   graph,
   size = 3,
   ...,
-  cut.prob = rep(0, size),
-  sample.size = NULL,
+  cut_prob = NULL,
+  sample_size = NULL,
   sample = NULL
 )
 }
@@ -21,12 +21,12 @@ in directed graphs and sizes 3-6 in undirected graphs.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{cut.prob}{Numeric vector giving the probabilities that the search
+\item{cut_prob}{Numeric vector giving the probabilities that the search
 graph is cut at a certain level. Its length should be the same as the size
 of the motif (the \code{size} argument).
 If \code{NULL}, the default, no cuts are made.}
 
-\item{sample.size}{The number of vertices to use as a starting point for
+\item{sample_size}{The number of vertices to use as a starting point for
 finding motifs. Only used if the \code{sample} argument is \code{NULL}.
 The default is \code{ceiling(vcount(graph) / 10)} .}
 
@@ -46,7 +46,7 @@ structure.  These functions search a graph for various motifs.
 size in a graph based on a sample.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_estimate}{\code{motifs_randesu_estimate()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_estimate}{\code{motifs_randesu_estimate()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

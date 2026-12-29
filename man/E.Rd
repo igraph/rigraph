@@ -13,7 +13,9 @@ E(graph, ..., P = NULL, path = NULL, directed = TRUE)
 
 \item{P}{A list of vertices to select edges via pairs of vertices.
 The first and second vertices select the first edge, the third
-and fourth the second, etc.}
+and fourth the second, etc. Alternatively, a two-column matrix or
+data frame can be given, each row defining the two endpoints of an
+edge to select.}
 
 \item{path}{A list of vertices, to select edges along a path.
 Note that this only works reliable for simple graphs. If the graph
@@ -61,7 +63,7 @@ edges in the sequence. See \code{\link[=$.igraph.es]{$.igraph.es()}} for details
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

@@ -5,14 +5,14 @@
 \alias{centralization}
 \title{Centralization of a graph}
 \usage{
-centralize(scores, ..., theoretical.max = 0, normalized = TRUE)
+centralize(scores, ..., theoretical_max = 0, normalized = TRUE)
 }
 \arguments{
 \item{scores}{The vertex level centrality scores.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{theoretical.max}{Real scalar. The graph-level centralization measure of
+\item{theoretical_max}{Real scalar. The graph-level centralization measure of
 the most centralized graph with the same number of vertices as the graph
 under study. This is only used if the \code{normalized} argument is set
 to \code{TRUE}.}
@@ -50,7 +50,7 @@ with a single edge (and potentially many isolates).
 a graph-level score from vertex-level scores.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization}{\code{centralization()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization}{\code{centralization()}}
 }
 
 \examples{

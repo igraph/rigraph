@@ -6,13 +6,15 @@
 \alias{graph.isoclass.subgraph}
 \title{Isomorphism class of a graph}
 \usage{
-isomorphism_class(graph, v)
+isomorphism_class(graph, vertices, v = deprecated())
 }
 \arguments{
 \item{graph}{The input graph.}
 
-\item{v}{Optionally a vertex sequence. If not missing, then an induced
-subgraph of the input graph, consisting of this vertices, is used.}
+\item{vertices}{Optionally a vertex sequence. If not missing, then an
+induced subgraph of the input graph, consisting of this vertices, is used.}
+
+\item{v}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }
 \value{
 An integer number.
@@ -25,7 +27,7 @@ isomorphism class. Currently it can handle directed graphs with 3 or 4
 vertices and undirected graphs with 3 to 6 vertices.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isoclass_subgraph}{\code{isoclass_subgraph()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isoclass}{\code{isoclass()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isoclass_subgraph}{\code{isoclass_subgraph()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isoclass}{\code{isoclass()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

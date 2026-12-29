@@ -6,25 +6,28 @@
 
 community_optimal_modularity_impl <- function(
   graph,
-  weights = NULL
+  weights = NULL,
+  resolution = 1.0
 ) {
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
   } else {
     weights <- NULL
   }
+  resolution <- as.numeric(resolution)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
   res <- .Call(
     R_igraph_community_optimal_modularity,
     graph,
-    weights
+    weights,
+    resolution
   )
 
   res
@@ -91,7 +94,7 @@ modularity_impl <- function(
   ensure_igraph(graph)
   membership <- as.numeric(membership)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -124,7 +127,7 @@ modularity_matrix_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -189,18 +192,18 @@ community_spinglass_impl <- function(
   weights = NULL,
   spins = 25,
   parupdate = FALSE,
-  starttemp = 1,
+  starttemp = 1.0,
   stoptemp = 0.01,
   coolfact = 0.99,
   update_rule = c("config", "simple"),
   gamma = 1.0,
   implementation = c("orig", "neg"),
-  lambda = 1.0
+  gamma_minus = 1.0
 ) {
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -215,7 +218,7 @@ community_spinglass_impl <- function(
   update_rule <- switch_igraph_arg(update_rule, "simple" = 0L, "config" = 1L)
   gamma <- as.numeric(gamma)
   implementation <- switch_igraph_arg(implementation, "orig" = 0L, "neg" = 1L)
-  lambda <- as.numeric(lambda)
+  gamma_minus <- as.numeric(gamma_minus)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -231,7 +234,7 @@ community_spinglass_impl <- function(
     update_rule,
     gamma,
     implementation,
-    lambda
+    gamma_minus
   )
 
   res
@@ -248,7 +251,7 @@ community_spinglass_single_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -292,7 +295,7 @@ community_leading_eigenvector_callback_closure_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -319,8 +322,8 @@ community_leading_eigenvector_callback_closure_impl <- function(
             rlang::error_cnd(message = "Callback returned a value different from TRUE or FALSE")
           }
         },
-        error = function(e) e,
-        interrupt = function(e) e
+        error = identity,
+        interrupt = identity
       )
     }
   } else {
@@ -378,7 +381,7 @@ community_fastgreedy_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -403,14 +406,14 @@ community_leiden_impl <- function(
   vertex_weights = NULL,
   resolution,
   beta = 0.01,
-  start,
+  start = FALSE,
   n_iterations = 2,
   membership = NULL
 ) {
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -418,7 +421,7 @@ community_leiden_impl <- function(
     weights <- NULL
   }
   if (is.null(vertex_weights) && "weight" %in% vertex_attr_names(graph)) {
-    vertex_weights <- V(graph)$weight
+    vertex_weights <- vertex_attr(graph, "weight")
   }
   if (!is.null(vertex_weights) && !all(is.na(vertex_weights))) {
     vertex_weights <- as.numeric(vertex_weights)
@@ -450,6 +453,52 @@ community_leiden_impl <- function(
   res
 }
 
+community_leiden_simple_impl <- function(
+  graph,
+  weights = NULL,
+  objective,
+  resolution,
+  beta = 0.01,
+  start = FALSE,
+  n_iterations = 2,
+  membership = NULL
+) {
+  # Argument checks
+  ensure_igraph(graph)
+  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
+    weights <- edge_attr(graph, "weight")
+  }
+  if (!is.null(weights) && !all(is.na(weights))) {
+    weights <- as.numeric(weights)
+  } else {
+    weights <- NULL
+  }
+  objective <- switch_igraph_arg(objective, "modularity" = 0L, "cpm" = 1L, "er" = 2L)
+  resolution <- as.numeric(resolution)
+  beta <- as.numeric(beta)
+  start <- as.logical(start)
+  n_iterations <- as.numeric(n_iterations)
+  if (!is.null(membership)) {
+    membership <- as.numeric(membership)
+  }
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_community_leiden_simple,
+    graph,
+    weights,
+    objective,
+    resolution,
+    beta,
+    start,
+    n_iterations,
+    membership
+  )
+
+  res
+}
+
 community_multilevel_impl <- function(
   graph,
   weights = NULL,
@@ -458,7 +507,7 @@ community_multilevel_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -492,7 +541,7 @@ community_eb_get_merges_impl <- function(
   directed <- as.logical(directed)
   edges <- as_igraph_es(graph, edges)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -516,18 +565,24 @@ community_eb_get_merges_impl <- function(
 community_edge_betweenness_impl <- function(
   graph,
   directed = TRUE,
-  weights = NULL
+  weights = NULL,
+  lengths = NULL
 ) {
   # Argument checks
   ensure_igraph(graph)
   directed <- as.logical(directed)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
   } else {
     weights <- NULL
+  }
+  if (!is.null(lengths) && !all(is.na(lengths))) {
+    lengths <- as.numeric(lengths)
+  } else {
+    lengths <- NULL
   }
 
   on.exit(.Call(R_igraph_finalizer))
@@ -536,7 +591,8 @@ community_edge_betweenness_impl <- function(
     R_igraph_community_edge_betweenness,
     graph,
     directed,
-    weights
+    weights,
+    lengths
   )
 
   res
@@ -569,12 +625,14 @@ community_infomap_impl <- function(
   graph,
   e_weights = NULL,
   v_weights = NULL,
-  nb_trials = 10
+  nb_trials = 10,
+  is_regularized = FALSE,
+  regularization_strength = 1
 ) {
   # Argument checks
   ensure_igraph(graph)
   if (is.null(e_weights) && "weight" %in% edge_attr_names(graph)) {
-    e_weights <- E(graph)$weight
+    e_weights <- edge_attr(graph, "weight")
   }
   if (!is.null(e_weights) && !all(is.na(e_weights))) {
     e_weights <- as.numeric(e_weights)
@@ -582,7 +640,7 @@ community_infomap_impl <- function(
     e_weights <- NULL
   }
   if (is.null(v_weights) && "weight" %in% vertex_attr_names(graph)) {
-    v_weights <- V(graph)$weight
+    v_weights <- vertex_attr(graph, "weight")
   }
   if (!is.null(v_weights) && !all(is.na(v_weights))) {
     v_weights <- as.numeric(v_weights)
@@ -590,6 +648,8 @@ community_infomap_impl <- function(
     v_weights <- NULL
   }
   nb_trials <- as.numeric(nb_trials)
+  is_regularized <- as.logical(is_regularized)
+  regularization_strength <- as.numeric(regularization_strength)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -598,7 +658,9 @@ community_infomap_impl <- function(
     graph,
     e_weights,
     v_weights,
-    nb_trials
+    nb_trials,
+    is_regularized,
+    regularization_strength
   )
 
   res
@@ -611,7 +673,8 @@ community_label_propagation_impl <- function(
   mode = c("all", "out", "in", "total"),
   weights = NULL,
   initial = NULL,
-  fixed = NULL
+  fixed = NULL,
+  lpa_variant = c("dominance", "retention", "fast")
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -623,7 +686,7 @@ community_label_propagation_impl <- function(
     "total" = 3L
   )
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -636,6 +699,12 @@ community_label_propagation_impl <- function(
   if (!is.null(fixed)) {
     fixed <- as.logical(fixed)
   }
+  lpa_variant <- switch_igraph_arg(
+    lpa_variant,
+    "dominance" = 0L,
+    "retention" = 1L,
+    "fast" = 2L
+  )
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -645,7 +714,8 @@ community_label_propagation_impl <- function(
     mode,
     weights,
     initial,
-    fixed
+    fixed,
+    lpa_variant
   )
 
   res
@@ -668,7 +738,7 @@ community_voronoi_impl <- function(
     lengths <- NULL
   }
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -710,7 +780,7 @@ community_walktrap_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)

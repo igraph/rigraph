@@ -134,13 +134,13 @@ test_that("sample_tree works", {
   expect_vcount(g, 50)
   expect_true(is_tree(g))
 
-  g <- sample_tree(200, method = "prufer")
+  g <- sample_tree(200, algorithm = "prufer")
   expect_false(is_directed(g))
   expect_ecount(g, 199)
   expect_vcount(g, 200)
   expect_true(is_tree(g))
 
-  g <- sample_tree(200, method = "lerw")
+  g <- sample_tree(200, algorithm = "lerw")
   expect_false(is_directed(g))
   expect_ecount(g, 199)
   expect_vcount(g, 200)
@@ -149,13 +149,13 @@ test_that("sample_tree works", {
 
 test_that("sample_(tree(...)) works", {
   igraph_local_seed(42)
-  g <- sample_(tree(200, method = "prufer"))
+  g <- sample_(tree(200, algorithm = "prufer"))
   expect_false(is_directed(g))
   expect_ecount(g, 199)
   expect_vcount(g, 200)
   expect_true(is_tree(g))
 
-  g2 <- sample_(tree(200, method = "prufer"))
+  g2 <- sample_(tree(200, algorithm = "prufer"))
   expect_false(is_directed(g2))
   expect_ecount(g2, 199)
   expect_vcount(g2, 200)
@@ -180,7 +180,10 @@ test_that("sample_tree yields a null graph for n=0", {
 })
 
 test_that("sample_tree throws an error for the Prufer method with directed graphs", {
-  expect_error(sample_tree(10, method = "prufer", directed = T), "nvalid value")
+  expect_error(
+    sample_tree(10, algorithm = "prufer", directed = T),
+    "nvalid value"
+  )
 })
 
 test_that("sample_spanning_tree works for connected graphs", {
@@ -200,20 +203,20 @@ test_that("sample_spanning_tree works for disconnected graphs", {
   igraph_local_seed(42)
   g <- make_full_graph(8) %du% make_full_graph(5)
 
-  edges <- sample_spanning_tree(g, vid = 8)
-  sg <- subgraph_from_edges(g, edges, delete.vertices = TRUE)
+  edges <- sample_spanning_tree(g, vertex = 8)
+  sg <- subgraph_from_edges(g, edges, delete_vertices = TRUE)
   expect_vcount(sg, 8)
   expect_ecount(sg, 7)
   expect_true(is_tree(sg))
 
-  edges <- sample_spanning_tree(g, vid = 9)
-  sg <- subgraph_from_edges(g, edges, delete.vertices = TRUE)
+  edges <- sample_spanning_tree(g, vertex = 9)
+  sg <- subgraph_from_edges(g, edges, delete_vertices = TRUE)
   expect_vcount(sg, 5)
   expect_ecount(sg, 4)
   expect_true(is_tree(sg))
 
   edges <- sample_spanning_tree(g)
-  sg <- subgraph_from_edges(g, edges, delete.vertices = FALSE)
+  sg <- subgraph_from_edges(g, edges, delete_vertices = FALSE)
   expect_vcount(sg, 13)
   expect_ecount(sg, 11)
   expect_true(is_tree(induced_subgraph(sg, 1:8)))
@@ -226,7 +229,7 @@ test_that("subgraph.edges deprecation", {
 
   g <- make_full_graph(8) %du% make_full_graph(5)
   edges <- sample_spanning_tree(g)
-  expect_snapshot(subgraph.edges(g, edges, delete.vertices = FALSE))
+  expect_snapshot_igraph(subgraph.edges(g, edges, delete.vertices = FALSE))
 })
 
 # ---- ellipsis migration: argument coverage ----------------------------
@@ -268,7 +271,16 @@ test_that("sample_spanning_tree recovers legacy positional arguments", {
   lifecycle::expect_deprecated(
     res <- igraph_with_seed(42, sample_spanning_tree(g, 9))
   )
-  # vid = 9 selects the 5-vertex component, so its spanning tree has 4 edges.
+  # vertex = 9 selects the 5-vertex component, so its spanning tree has 4 edges.
   expect_length(res, 4)
-  expect_equal(res, igraph_with_seed(42, sample_spanning_tree(g, vid = 9)))
+  expect_equal(res, igraph_with_seed(42, sample_spanning_tree(g, vertex = 9)))
+})
+
+test_that("sample_spanning_tree(vid = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_full_graph(8) %du% make_full_graph(5)
+  lifecycle::expect_deprecated(
+    res <- igraph_with_seed(42, sample_spanning_tree(g, vid = 9))
+  )
+  expect_equal(res, igraph_with_seed(42, sample_spanning_tree(g, vertex = 9)))
 })

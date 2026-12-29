@@ -1,3 +1,12 @@
+# make_graph() warning for legacy matrices
+
+    Code
+      . <- make_graph(t(cbind(1, 2:4)))
+    Condition
+      Warning:
+      The `edges` argument of `make_graph()` should be an n times 2 matrix with one edge per row as of igraph 3.0.0.
+      i It is read column by column for now. Transpose the matrix with t(), or pass a data frame with two columns.
+
 # error messages are proper
 
     Code
@@ -10,21 +19,6 @@
     Condition
       Error in `.extract_constructor_and_modifiers()`:
       ! Don't know how to make_, nothing given
-    Code
-      graph_()
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, nothing given
-    Code
-      graph_(1:10)
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, nothing given
-    Code
-      graph_(directed_graph(), directed_graph())
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, multiple constructors given
     Code
       sample_()
     Condition

@@ -9,8 +9,10 @@ add.edges(graph, edges, ..., attr = list())
 \arguments{
 \item{graph}{The input graph}
 
-\item{edges}{The edges to add, a vertex sequence with even number
-of vertices.}
+\item{edges}{The edges to add. Either a two-column matrix or data frame, each
+row giving the two endpoints of an edge, or a vertex sequence with an even
+number of vertices, interpreted pairwise (the first and second vertices
+form the first edge, the third and fourth the second edge, etc.).}
 
 \item{...}{Additional arguments, they must be named,
 and they will be added as edge attributes, for the newly added
@@ -27,7 +29,7 @@ below.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_add_edges}{\code{add_edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \keyword{internal}

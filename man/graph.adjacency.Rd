@@ -35,18 +35,6 @@ then a weighted graph is created and the name of the edge attribute will be
 \item{diag}{Logical, whether to include the diagonal of the matrix in
 the calculation. If this is \code{FALSE} then the diagonal is zerod out
 first.}
-
-\item{add.colnames}{Character scalar, whether to add the column names as
-vertex attributes. If it is \code{NULL} (the default) then, if
-present, column names are added as vertex attribute \sQuote{name}. If
-\code{NA} or \code{FALSE} then they will not be added.  If a character constant,
-then it gives the name of the vertex attribute to add.}
-
-\item{add.rownames}{Character scalar, whether to add the row names as vertex
-attributes. Possible values the same as the previous argument. By default
-row names are not added. If \sQuote{\code{add.rownames}} and
-\sQuote{\code{add.colnames}} specify the same vertex attribute, then the
-former is ignored.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
@@ -55,7 +43,7 @@ former is ignored.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_adjacency}{\code{adjacency()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_weighted_adjacency}{\code{weighted_adjacency()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_add_edges}{\code{add_edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency}{\code{adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency}{\code{weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \keyword{internal}

@@ -59,41 +59,6 @@ read.graph <- function(
   read_graph(file = file, format = format, ...)
 } # nocov end
 
-#' Load a graph from the graph database for testing graph isomorphism.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.graphdb()` was renamed to [graph_from_graphdb()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_graphdb
-#' @keywords internal
-#' @export
-graph.graphdb <- function(
-  url = NULL,
-  prefix = "iso",
-  type = "r001",
-  nodes = NULL,
-  pair = "A",
-  which = 0,
-  base = "http://cneurocvs.rmki.kfki.hu/graphdb/gzip",
-  compressed = TRUE,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.graphdb()", "graph_from_graphdb()")
-  graph_from_graphdb(
-    url = url,
-    prefix = prefix,
-    type = type,
-    nodes = nodes,
-    pair = pair,
-    which = which,
-    base = base,
-    compressed = compressed,
-    directed = directed
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -128,15 +93,18 @@ read.graph.toraw <- function(filename) {
   }
 
   tmpbufsize <- 20000
-  buffer <- tmpbuffer <- readBin(filename, what = raw(0), n = tmpbufsize)
-  while (length(tmpbuffer) == tmpbufsize) {
+  # Concatenate once at the end: growing a vector with `c()` is quadratic.
+  chunks <- list()
+  repeat {
     tmpbuffer <- readBin(filename, what = raw(0), n = tmpbufsize)
-    buffer <- c(buffer, tmpbuffer)
+    chunks[[length(chunks) + 1L]] <- tmpbuffer
+    if (length(tmpbuffer) < tmpbufsize) {
+      break
+    }
   }
   close(filename)
-  rm(tmpbuffer)
 
-  buffer
+  unlist(chunks, use.names = FALSE)
 }
 
 write.graph.fromraw <- function(buffer, file) {
@@ -518,10 +486,12 @@ write_graph <- function(
 ################################################################
 
 read.graph.edgelist <- function(file, n = 0, directed = TRUE) {
-  read_graph_edgelist_impl(
-    instream = file,
-    n = n,
-    directed = directed
+  on.exit(.Call(Rx_igraph_finalizer))
+  .Call(
+    Rx_igraph_read_graph_edgelist,
+    file,
+    as.numeric(n),
+    as.logical(directed)
   )
 }
 
@@ -551,7 +521,6 @@ read.graph.ncol <- function(
   )
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
-    # igraph_read_graph_ncol(); read_graph_ncol_impl has bug with predefnames
     Rx_igraph_read_graph_ncol,
     file,
     as.character(predef),
@@ -578,7 +547,6 @@ write.graph.ncol <- function(
 
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
-    # igraph_write_graph_ncol(); write_graph_ncol_impl can't handle NULL names/weights
     Rx_igraph_write_graph_ncol,
     graph,
     file,
@@ -593,12 +561,19 @@ read.graph.lgl <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- igraph_match_arg(weights)
-  read_graph_lgl_impl(
-    instream = file,
-    names = names,
-    weights = weights,
-    directed = directed
+  weights <- switch(
+    igraph_match_arg(weights),
+    "no" = 0L,
+    "yes" = 1L,
+    "auto" = 2L
+  )
+  on.exit(.Call(Rx_igraph_finalizer))
+  .Call(
+    Rx_igraph_read_graph_lgl,
+    file,
+    as.logical(names),
+    weights,
+    as.logical(directed)
   )
 }
 
@@ -620,7 +595,6 @@ write.graph.lgl <- function(
 
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
-    # igraph_write_graph_lgl(); write_graph_lgl_impl can't handle NULL names/weights
     Rx_igraph_write_graph_lgl,
     graph,
     file,
@@ -650,13 +624,7 @@ write.graph.pajek <- function(graph, file) {
 }
 
 read.graph.dimacs <- function(file, directed = TRUE) {
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    # igraph_read_graph_dimacs_flow(); _impl returns different structure
-    Rx_igraph_read_graph_dimacs,
-    file,
-    as.logical(directed)
-  )
+  res <- .Call(Rx_igraph_read_graph_dimacs, file, as.logical(directed))
   if (res[[1]][1] == "max") {
     graph <- res[[2]]
     graph <- set_graph_attr(graph, "problem", res[[1]])
@@ -686,15 +654,17 @@ write.graph.dimacs <- function(
     target <- graph_attr(graph, "target")
   }
   if (is.null(capacity)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
 
-  write_graph_dimacs_flow_impl(
-    graph = graph,
-    outstream = file,
-    source = source,
-    target = target,
-    capacity = capacity
+  on.exit(.Call(Rx_igraph_finalizer))
+  .Call(
+    Rx_igraph_write_graph_dimacs,
+    graph,
+    file,
+    as.numeric(source),
+    as.numeric(target),
+    as.numeric(capacity)
   )
 }
 
@@ -783,7 +753,7 @@ write.graph.dot <- function(graph, file) {
 #' [read_graph()] with the proper arguments to read the file.
 #'
 #' If `url` is `NULL`, and this is the default, then the filename is
-#' assembled from the `base`, `prefix`, `type`, `nodes`,
+#' assembled from the `base`, `prefix`, `type`, `n`,
 #' `pair` and `which` arguments.
 #'
 #' Unfortunately the original graph database homepage is now defunct, but see
@@ -802,7 +772,7 @@ write.graph.dot <- function(graph, file) {
 #'   `m3Dr4`, `m3Dr6`, `m4D`, `m4Dr2`, `m4Dr4`,
 #'   `m4Dr6`, `b03`, `b03m`, `b06`, `b06m`, `b09`,
 #'   `b09m`.
-#' @param nodes The number of vertices in the graph.
+#' @param n The number of vertices in the graph.
 #' @param pair Specifies which graph of the pair to read. Possible values:
 #'   `A` and `B`.
 #' @param which Gives the number of the graph to read. For every graph type
@@ -827,7 +797,7 @@ graph_from_graphdb <- function(
   ...,
   prefix = "iso",
   type = "r001",
-  nodes = NULL,
+  n = NULL,
   pair = "A",
   which = 0,
   base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
@@ -835,83 +805,66 @@ graph_from_graphdb <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: graph_from_graphdb, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(
-        prefix = prefix,
-        type = type,
-        nodes = nodes,
-        pair = pair,
-        which = which,
-        base = base,
-        compressed = compressed,
-        directed = directed
-      ),
-      recover_new = c(
-        "prefix",
-        "type",
-        "nodes",
-        "pair",
-        "which",
-        "base",
-        "compressed",
-        "directed"
-      ),
-      recover_old = c(
-        "prefix",
-        "type",
-        "nodes",
-        "pair",
-        "which",
-        "base",
-        "compressed",
-        "directed"
-      ),
-      match_names = c(
-        "prefix",
-        "type",
-        "nodes",
-        "pair",
-        "which",
-        "base",
-        "compressed",
-        "directed"
-      ),
-      match_to = c(
-        "prefix",
-        "type",
-        "nodes",
-        "pair",
-        "which",
-        "base",
-        "compressed",
-        "directed"
-      ),
-      defaults = list(
-        prefix = "iso",
-        type = "r001",
-        nodes = NULL,
-        pair = "A",
-        which = 0,
-        base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
-        compressed = TRUE,
-        directed = TRUE
-      ),
-      head_args = c("url"),
-      fn_name = "graph_from_graphdb"
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("p"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn graph_from_graphdb}.")
+    # Pre-3.0.0 signature: graph_from_graphdb(url, prefix, type, nodes, pair, which, base, compressed, directed)
+    .old_signature <- function(prefix, type, nodes, pair, which, base, compressed, directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_graphdb}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_graphdb}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(prefix)) base::c(prefix = "prefix"),
+        if (!base::missing(type)) base::c(type = "type"),
+        if (!base::missing(nodes)) base::c(n = "nodes"),
+        if (!base::missing(pair)) base::c(pair = "pair"),
+        if (!base::missing(which)) base::c(which = "which"),
+        if (!base::missing(base)) base::c(base = "base"),
+        if (!base::missing(compressed)) base::c(compressed = "compressed"),
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(prefix)) "prefix",
+      if (!base::missing(type)) "type",
+      if (!base::missing(pair)) "pair",
+      if (!base::missing(which)) "which",
+      if (!base::missing(base)) "base",
+      if (!base::missing(compressed)) "compressed",
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n)) "n"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_graphdb} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("prefix", "type", "nodes", "pair", "which", "base", "compressed", "directed")[base::pmatch(.arg_tags, base::c("prefix", "type", "nodes", "pair", "which", "base", "compressed", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `graph_from_graphdb()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  graph_from_graphdb(", base::paste(base::c("url", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    graph_from_graphdb(", base::paste(base::c("url", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(nodes) && is.null(url)) {
-    cli::cli_abort("Either {.arg nodes}' or `{.arg url}' must be non-null.")
+  if (is.null(n) && is.null(url)) {
+    cli::cli_abort("Either {.arg n}' or `{.arg url}' must be non-null.")
   }
 
   if (is.null(url)) {
@@ -940,9 +893,9 @@ graph_from_graphdb <- function(
       "b09",
       "b09m"
     )
-    sizecode <- if (nodes <= 100) {
+    sizecode <- if (n <= 100) {
       "s"
-    } else if (nodes < 2000) {
+    } else if (n < 2000) {
       "m"
     } else {
       "l"
@@ -981,7 +934,7 @@ graph_from_graphdb <- function(
       type,
       "_",
       sizecode,
-      nodes,
+      n,
       ".",
       pair,
       formatC(which, width = 2, flag = "0"),

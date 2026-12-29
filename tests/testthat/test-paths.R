@@ -15,12 +15,9 @@ test_that("radius() works -- weights", {
   expect_equal(radius(g), 24)
 })
 
-test_that("radius() works -- lifecycle", {
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_local_seed(42)
+test_that("radius() rejects an unnamed mode", {
   g <- make_tree(10, 2)
-
-  expect_snapshot(radius(g, "out"))
+  expect_error(radius(g, "out"), class = "defunctError")
 })
 
 test_that("eccentricity() works", {
@@ -40,12 +37,12 @@ test_that("eccentricity() works -- weights", {
   expect_equal(eccentricity(g), c(27, 27, 25, 25, 26, 25, 24, 27, 26, 25))
 })
 
-test_that("eccentricity() works -- lifecycle", {
-  rlang::local_options(lifecycle_verbosity = "warning")
-  igraph_local_seed(42)
+test_that("eccentricity() rejects an unnamed mode", {
   g <- make_tree(10, 2)
-
-  expect_snapshot(eccentricity(g, vids = V(g), "out"))
+  expect_error(
+    eccentricity(g, vertices = V(g), "out"),
+    class = "defunctError"
+  )
 })
 
 test_that("graph_center() works", {
@@ -97,4 +94,10 @@ test_that("distance_table() tail arguments and legacy positional recovery", {
 
   lifecycle::expect_deprecated(res2 <- distance_table(g, FALSE))
   expect_identical(res2, distance_table(g, directed = FALSE))
+})
+
+test_that("eccentricity(vids = ) is renamed to `vertices`", {
+  g <- make_tree(10, 2)
+  expect_legacy_arg(eccentricity, list(g), "vids", "vertices", 1:3)
+  expect_equal(eccentricity(g, vertices = NULL), eccentricity(g))
 })

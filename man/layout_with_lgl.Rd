@@ -2,45 +2,42 @@
 % Please edit documentation in R/layout.R
 \name{layout_with_lgl}
 \alias{layout_with_lgl}
-\alias{with_lgl}
 \title{Large Graph Layout}
 \usage{
 layout_with_lgl(
   graph,
   ...,
-  maxiter = 150,
-  maxdelta = vcount(graph),
-  area = vcount(graph)^2,
+  max_iter = 150,
+  maxdelta = NULL,
+  area = NULL,
   coolexp = 1.5,
-  repulserad = area * vcount(graph),
-  cellsize = sqrt(sqrt(area)),
+  repulserad = NULL,
+  cellsize = NULL,
   root = NULL
 )
-
-with_lgl(...)
 }
 \arguments{
 \item{graph}{The input graph}
 
-\item{...}{Passed to \code{layout_with_lgl()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
-\item{maxiter}{The maximum number of iterations to perform (150).}
+\item{max_iter}{The maximum number of iterations to perform (150).}
 
-\item{maxdelta}{The maximum change for a vertex during an iteration (the
-number of vertices).}
+\item{maxdelta}{The maximum change for a vertex during an iteration. The
+default \code{NULL} uses the number of vertices.}
 
-\item{area}{The area of the surface on which the vertices are placed (square
-of the number of vertices).}
+\item{area}{The area of the surface on which the vertices are placed. The
+default \code{NULL} uses the square of the number of vertices.}
 
 \item{coolexp}{The cooling exponent of the simulated annealing (1.5).}
 
-\item{repulserad}{Cancellation radius for the repulsion (the \code{area}
-times the number of vertices).}
+\item{repulserad}{Cancellation radius for the repulsion. The default
+\code{NULL} uses the \code{area} times the number of vertices.}
 
 \item{cellsize}{The size of the cells for the grid. When calculating the
 repulsion forces between vertices only vertices in the same or neighboring
-grid cells are taken into account (the fourth root of the number of
-\code{area}.}
+grid cells are taken into account. The default \code{NULL} uses the square
+root of the square root of the \code{area}.}
 
 \item{root}{The ID of the vertex to place at the middle of the layout. The
 default value is -1 which means that a random vertex is selected.}
@@ -57,10 +54,13 @@ generator of the Large Graph Layout software
 (\url{https://lgl.sourceforge.net/}).
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_lgl}{\code{layout_lgl()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \seealso{
+\code{\link[=with_lgl]{with_lgl()}} to build a lazy layout specification for
+\code{\link[=add_layout_]{add_layout_()}}.
+
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},
 \code{\link[=component_wise]{component_wise()}},

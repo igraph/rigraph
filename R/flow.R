@@ -1,110 +1,3 @@
-#' Vertex connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `vertex.disjoint.paths()` was renamed to [vertex_disjoint_paths()] to create a more
-#' consistent API.
-#' @inheritParams vertex_disjoint_paths
-#' @keywords internal
-#' @export
-vertex.disjoint.paths <- function(graph, source = NULL, target = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "vertex.disjoint.paths()",
-    "vertex_disjoint_paths()"
-  )
-  vertex_disjoint_paths(graph = graph, source = source, target = target)
-} # nocov end
-
-#' Vertex connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `vertex.connectivity()` was renamed to [vertex_connectivity()] to create a more
-#' consistent API.
-#' @inheritParams vertex_connectivity
-#' @keywords internal
-#' @export
-vertex.connectivity <- function(
-  graph,
-  source = NULL,
-  target = NULL,
-  checks = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "vertex.connectivity()",
-    "vertex_connectivity()"
-  )
-  vertex_connectivity(
-    graph = graph,
-    source = source,
-    target = target,
-    checks = checks
-  )
-} # nocov end
-
-#' List all minimum \((s,t)\)-cuts of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `stMincuts()` was renamed to [st_min_cuts()] to create a more
-#' consistent API.
-#' @inheritParams st_min_cuts
-#' @keywords internal
-#' @export
-stMincuts <- function(graph, source, target, capacity = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "stMincuts()", "st_min_cuts()")
-  st_min_cuts(
-    graph = graph,
-    source = source,
-    target = target,
-    capacity = capacity
-  )
-} # nocov end
-
-#' List all (s,t)-cuts of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `stCuts()` was renamed to [st_cuts()] to create a more
-#' consistent API.
-#' @inheritParams st_cuts
-#' @keywords internal
-#' @export
-stCuts <- function(graph, source, target) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "stCuts()", "st_cuts()")
-  st_cuts(graph = graph, source = source, target = target)
-} # nocov end
-
-#' Minimum size vertex separators
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `minimum.size.separators()` was renamed to [min_separators()] to create a more
-#' consistent API.
-#' @inheritParams min_separators
-#' @keywords internal
-#' @export
-minimum.size.separators <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "minimum.size.separators()",
-    "min_separators()"
-  )
-  min_separators(graph = graph)
-} # nocov end
-
 #' Minimum size vertex separators
 #'
 #' @description
@@ -125,70 +18,6 @@ minimal.st.separators <- function(graph) {
   min_st_separators(graph = graph)
 } # nocov end
 
-#' Vertex separators
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `is.separator()` was renamed to [is_separator()] to create a more
-#' consistent API.
-#' @inheritParams is_separator
-#' @keywords internal
-#' @export
-is.separator <- function(graph, candidate) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "is.separator()", "is_separator()")
-  is_separator(graph = graph, candidate = candidate)
-} # nocov end
-
-#' Minimal vertex separators
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `is.minimal.separator()` was renamed to [is_min_separator()] to create a more
-#' consistent API.
-#' @inheritParams is_min_separator
-#' @keywords internal
-#' @export
-is.minimal.separator <- function(graph, candidate) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "is.minimal.separator()",
-    "is_min_separator()"
-  )
-  is_min_separator(graph = graph, candidate = candidate)
-} # nocov end
-
-#' Minimum cut in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.mincut()` was renamed to [min_cut()] to create a more
-#' consistent API.
-#' @inheritParams min_cut
-#' @keywords internal
-#' @export
-graph.mincut <- function(
-  graph,
-  source = NULL,
-  target = NULL,
-  capacity = NULL,
-  value.only = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.mincut()", "min_cut()")
-  min_cut(
-    graph = graph,
-    source = source,
-    target = target,
-    capacity = capacity,
-    value.only = value.only
-  )
-} # nocov end
-
 #' Maximum flow in a graph
 #'
 #' @description
@@ -203,52 +32,6 @@ graph.maxflow <- function(graph, source, target, capacity = NULL) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "graph.maxflow()", "max_flow()")
   max_flow(graph = graph, source = source, target = target, capacity = capacity)
-} # nocov end
-
-#' Edge connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.adhesion()` was renamed to [adhesion()] to create a more
-#' consistent API.
-#' @inheritParams adhesion
-#' @keywords internal
-#' @export
-graph.adhesion <- function(graph, checks = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.adhesion()", "adhesion()")
-  adhesion(graph = graph, checks = checks)
-} # nocov end
-
-#' Edge connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `edge.disjoint.paths()` was renamed to [edge_connectivity()] to create a more
-#' consistent API.
-#' @inheritParams edge_connectivity
-#' @keywords internal
-#' @export
-edge.disjoint.paths <- function(
-  graph,
-  source = NULL,
-  target = NULL,
-  checks = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "edge.disjoint.paths()",
-    "edge_connectivity()"
-  )
-  edge_connectivity(
-    graph = graph,
-    source = source,
-    target = target,
-    checks = checks
-  )
 } # nocov end
 
 #' Edge connectivity
@@ -281,21 +64,6 @@ edge.connectivity <- function(
   )
 } # nocov end
 
-#' Dominator tree
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `dominator.tree()` was renamed to [dominator_tree()] to create a more
-#' consistent API.
-#' @inheritParams dominator_tree
-#' @keywords internal
-#' @export
-dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "dominator.tree()", "dominator_tree()")
-  dominator_tree(graph = graph, root = root, mode = mode)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -346,11 +114,11 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
-#' @param value.only Logical, if `TRUE` only the minimum cut value
+#' @param value_only Logical, if `TRUE` only the minimum cut value
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.
 #' @return For `min_cut()` a nuieric constant, the value of the minimum
-#'   cut, except if `value.only = FALSE`. In this case a named list with
+#'   cut, except if `value_only = FALSE`. In this case a named list with
 #'   components:
 #'   \describe{
 #'     \item{value}{
@@ -377,11 +145,11 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #' @examples
 #' g <- make_ring(100)
 #' min_cut(g, capacity = rep(1, vcount(g)))
-#' min_cut(g, value.only = FALSE, capacity = rep(1, vcount(g)))
+#' min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #'
 #' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
 #' E(g2)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-#' min_cut(g2, value.only = FALSE)
+#' min_cut(g2, value_only = FALSE)
 #' @family flow
 #' @export
 min_cut <- function(
@@ -390,33 +158,56 @@ min_cut <- function(
   target = NULL,
   ...,
   capacity = NULL,
-  value.only = TRUE
+  value_only = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: min_cut, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(capacity = capacity, value.only = value.only),
-      recover_new = c("capacity", "value.only"),
-      recover_old = c("capacity", "value.only"),
-      match_names = c("capacity", "value.only"),
-      match_to = c("capacity", "value.only"),
-      defaults = list(capacity = NULL, value.only = TRUE),
-      head_args = c("graph", "source", "target"),
-      fn_name = "min_cut"
+    # Pre-3.0.0 signature: min_cut(graph, source, target, capacity, value.only)
+    .old_signature <- function(capacity, value.only, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn min_cut}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn min_cut}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(capacity)) base::c(capacity = "capacity"),
+        if (!base::missing(value.only)) base::c(value_only = "value.only")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(capacity)) "capacity"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(value_only)) "value_only"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn min_cut} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("capacity", "value.only")[base::pmatch(.arg_tags, base::c("capacity", "value.only"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `min_cut()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  min_cut(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    min_cut(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
 
   if (xor(is.null(source), is.null(target))) {
@@ -430,17 +221,17 @@ min_cut <- function(
     capacity <- as.numeric(capacity)
   }
 
-  value.only <- as.logical(value.only)
+  value_only <- as.logical(value_only)
   on.exit(.Call(Rx_igraph_finalizer))
 
   if (is.null(target) && is.null(source)) {
-    if (value.only) {
+    if (value_only) {
       res <- mincut_value_impl(graph = graph, capacity = capacity)
     } else {
       res <- mincut_impl(graph = graph, capacity = capacity)
     }
   } else {
-    if (value.only) {
+    if (value_only) {
       res <- st_mincut_value_impl(
         graph = graph,
         source = source,
@@ -506,7 +297,9 @@ min_cut <- function(
 #'   can be `NULL`, see details below.
 #' @param target The ID of the target vertex, for `vertex_connectivity()` it
 #'   can be `NULL`, see details below.
-#' @inheritParams rlang::args_dots_empty
+#' @param \dots For `vertex_connectivity()`, these dots must be empty. For
+#'   `cohesion()`, unused, present for S3 method consistency but may be used
+#'   by other methods that implement it.
 #' @param checks Logical. Whether to check that the graph is connected
 #'   and also the degree of the vertices. If the graph is not (strongly)
 #'   connected then the connectivity is obviously zero. Otherwise if the minimum
@@ -514,8 +307,6 @@ min_cut <- function(
 #'   perform these checks, as they can be done quickly compared to the
 #'   connectivity calculation itself.  They were suggested by Peter McMahan,
 #'   thanks Peter.
-#' @param ... Additional arguments passed to methods. Not used by `vertex_connectivity()`
-#'   directly but may be used by other methods that implement `cohesion()`.
 #' @return A scalar real value.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @references White, Douglas R and Frank Harary 2001. The Cohesiveness of
@@ -547,24 +338,42 @@ vertex_connectivity <- function(
   checks = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: vertex_connectivity, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(checks = checks),
-      recover_new = c("checks"),
-      recover_old = c("checks"),
-      match_names = c("checks"),
-      match_to = c("checks"),
-      defaults = list(checks = TRUE),
-      head_args = c("graph", "source", "target"),
-      fn_name = "vertex_connectivity"
+    # Pre-3.0.0 signature: vertex_connectivity(graph, source, target, checks)
+    .old_signature <- function(checks, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn vertex_connectivity}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn vertex_connectivity}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(checks)) base::c(checks = "checks")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(checks)) "checks"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("checks")[base::pmatch(.arg_tags, base::c("checks"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `vertex_connectivity()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  vertex_connectivity(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    vertex_connectivity(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -674,24 +483,42 @@ edge_connectivity <- function(
   checks = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_connectivity, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(checks = checks),
-      recover_new = c("checks"),
-      recover_old = c("checks"),
-      match_names = c("checks"),
-      match_to = c("checks"),
-      defaults = list(checks = TRUE),
-      head_args = c("graph", "source", "target"),
-      fn_name = "edge_connectivity"
+    # Pre-3.0.0 signature: edge_connectivity(graph, source, target, checks)
+    .old_signature <- function(checks, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn edge_connectivity}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn edge_connectivity}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(checks)) base::c(checks = "checks")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(checks)) "checks"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("checks")[base::pmatch(.arg_tags, base::c("checks"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `edge_connectivity()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  edge_connectivity(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    edge_connectivity(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -751,24 +578,42 @@ adhesion <- function(
   checks = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: adhesion, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(checks = checks),
-      recover_new = c("checks"),
-      recover_old = c("checks"),
-      match_names = c("checks"),
-      match_to = c("checks"),
-      defaults = list(checks = TRUE),
-      head_args = c("graph"),
-      fn_name = "adhesion"
+    # Pre-3.0.0 signature: adhesion(graph, checks)
+    .old_signature <- function(checks, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn adhesion}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn adhesion}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(checks)) base::c(checks = "checks")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(checks)) "checks"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("checks")[base::pmatch(.arg_tags, base::c("checks"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `adhesion()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  adhesion(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    adhesion(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -903,24 +748,42 @@ st_min_cuts <- function(
   capacity = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: st_min_cuts, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(capacity = capacity),
-      recover_new = c("capacity"),
-      recover_old = c("capacity"),
-      match_names = c("capacity"),
-      match_to = c("capacity"),
-      defaults = list(capacity = NULL),
-      head_args = c("graph", "source", "target"),
-      fn_name = "st_min_cuts"
+    # Pre-3.0.0 signature: st_min_cuts(graph, source, target, capacity)
+    .old_signature <- function(capacity, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn st_min_cuts}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn st_min_cuts}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(capacity)) base::c(capacity = "capacity")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(capacity)) "capacity"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("capacity")[base::pmatch(.arg_tags, base::c("capacity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `st_min_cuts()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  st_min_cuts(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    st_min_cuts(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -1003,24 +866,42 @@ dominator_tree <- function(
   mode = c("out", "in", "all", "total")
 ) {
   # BEGIN GENERATED ARG_HANDLE: dominator_tree, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(mode = mode),
-      recover_new = c("mode"),
-      recover_old = c("mode"),
-      match_names = c("mode"),
-      match_to = c("mode"),
-      defaults = list(mode = c("out", "in", "all", "total")),
-      head_args = c("graph", "root"),
-      fn_name = "dominator_tree"
+    # Pre-3.0.0 signature: dominator_tree(graph, root, mode)
+    .old_signature <- function(mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn dominator_tree}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn dominator_tree}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode")[base::pmatch(.arg_tags, base::c("mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `dominator_tree()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  dominator_tree(", base::paste(base::c("graph", "root", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    dominator_tree(", base::paste(base::c("graph", "root", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -1179,24 +1060,42 @@ max_flow <- function(
   capacity = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: max_flow, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(capacity = capacity),
-      recover_new = c("capacity"),
-      recover_old = c("capacity"),
-      match_names = c("capacity"),
-      match_to = c("capacity"),
-      defaults = list(capacity = NULL),
-      head_args = c("graph", "source", "target"),
-      fn_name = "max_flow"
+    # Pre-3.0.0 signature: max_flow(graph, source, target, capacity)
+    .old_signature <- function(capacity, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn max_flow}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn max_flow}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(capacity)) base::c(capacity = "capacity")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(capacity)) "capacity"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("capacity")[base::pmatch(.arg_tags, base::c("capacity"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `max_flow()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  max_flow(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    max_flow(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 

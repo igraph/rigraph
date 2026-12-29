@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2021  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -19,6 +19,7 @@
 #include "igraph_centrality.h"
 
 #include "igraph_adjlist.h"
+#include "igraph_bitset.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
 #include "igraph_memory.h"
@@ -43,10 +44,10 @@
  */
 
 /**
- * Internal function to calculate the single source shortest paths for the
+ * Internal function to calculate the single-source shortest paths for the
  * vertex unweighted case.
  *
- * \param  graph   the graph to calculate the single source shortest paths on
+ * \param  graph   the graph to calculate the single-source shortest paths on
  * \param  source  the source node
  * \param  dist    distance of each node from the source node \em plus one;
  *                 must be filled with zeros initially
@@ -54,13 +55,13 @@
  *                 to each node; must be filled with zeros initially
  * \param  stack   stack in which the nodes are pushed in the order they are
  *                 discovered during the traversal
- * \param  parents adjacent list that starts empty and that stores the IDs
+ * \param  parents adjacency list that starts empty and that stores the IDs
  *                 of the vertices that lead to a given node during the traversal
  * \param  adjlist the adjacency list of the graph
  * \param  cutoff  cutoff length of shortest paths
  */
-static igraph_error_t igraph_i_sspf(
-        igraph_integer_t source,
+static igraph_error_t sspf(
+        igraph_int_t source,
         igraph_vector_t *dist,
         igraph_real_t *nrgeo,
         igraph_stack_int_t *stack,
@@ -71,7 +72,7 @@ static igraph_error_t igraph_i_sspf(
     igraph_dqueue_int_t queue;
     const igraph_vector_int_t *neis;
     igraph_vector_int_t *v;
-    igraph_integer_t nlen;
+    igraph_int_t nlen;
 
     IGRAPH_DQUEUE_INT_INIT_FINALLY(&queue, 100);
 
@@ -80,7 +81,7 @@ static igraph_error_t igraph_i_sspf(
     nrgeo[source] = 1;
 
     while (!igraph_dqueue_int_empty(&queue)) {
-        igraph_integer_t actnode = igraph_dqueue_int_pop(&queue);
+        igraph_int_t actnode = igraph_dqueue_int_pop(&queue);
 
         /* Ignore vertices that are more distant than the cutoff */
         if (cutoff >= 0 && VECTOR(*dist)[actnode] > cutoff + 1) {
@@ -97,8 +98,8 @@ static igraph_error_t igraph_i_sspf(
         /* Examine the neighbors of this node */
         neis = igraph_adjlist_get(adjlist, actnode);
         nlen = igraph_vector_int_size(neis);
-        for (igraph_integer_t j = 0; j < nlen; j++) {
-            igraph_integer_t neighbor = VECTOR(*neis)[j];
+        for (igraph_int_t j = 0; j < nlen; j++) {
+            igraph_int_t neighbor = VECTOR(*neis)[j];
 
             if (VECTOR(*dist)[neighbor] == 0) {
                 /* We have found 'neighbor' for the first time */
@@ -123,10 +124,10 @@ static igraph_error_t igraph_i_sspf(
 }
 
 /**
- * Internal function to calculate the single source shortest paths for the
+ * Internal function to calculate the single-source shortest paths for the
  * edge unweighted case.
  *
- * \param  graph   the graph to calculate the single source shortest paths on
+ * \param  graph   the graph to calculate the single-source shortest paths on
  * \param  source  the source node
  * \param  dist    distance of each node from the source node \em plus one;
  *                 must be filled with zeros initially
@@ -139,9 +140,9 @@ static igraph_error_t igraph_i_sspf(
  * \param  inclist the incidence list of the graph
  * \param  cutoff  cutoff length of shortest paths
  */
-static igraph_error_t igraph_i_sspf_edge(
+static igraph_error_t sspf_edge(
         const igraph_t *graph,
-        igraph_integer_t source,
+        igraph_int_t source,
         igraph_vector_t *dist,
         igraph_real_t *nrgeo,
         igraph_stack_int_t *stack,
@@ -152,7 +153,7 @@ static igraph_error_t igraph_i_sspf_edge(
     igraph_dqueue_int_t queue;
     const igraph_vector_int_t *neis;
     igraph_vector_int_t *v;
-    igraph_integer_t nlen;
+    igraph_int_t nlen;
 
     IGRAPH_DQUEUE_INT_INIT_FINALLY(&queue, 100);
 
@@ -161,7 +162,7 @@ static igraph_error_t igraph_i_sspf_edge(
     nrgeo[source] = 1;
 
     while (!igraph_dqueue_int_empty(&queue)) {
-        igraph_integer_t actnode = igraph_dqueue_int_pop(&queue);
+        igraph_int_t actnode = igraph_dqueue_int_pop(&queue);
 
         /* Ignore vertices that are more distant than the cutoff */
         if (cutoff >= 0 && VECTOR(*dist)[actnode] > cutoff + 1) {
@@ -178,9 +179,9 @@ static igraph_error_t igraph_i_sspf_edge(
         /* Examine the neighbors of this node */
         neis = igraph_inclist_get(inclist, actnode);
         nlen = igraph_vector_int_size(neis);
-        for (igraph_integer_t j = 0; j < nlen; j++) {
-            igraph_integer_t edge = VECTOR(*neis)[j];
-            igraph_integer_t neighbor = IGRAPH_OTHER(graph, edge, actnode);
+        for (igraph_int_t j = 0; j < nlen; j++) {
+            igraph_int_t edge = VECTOR(*neis)[j];
+            igraph_int_t neighbor = IGRAPH_OTHER(graph, edge, actnode);
 
             if (VECTOR(*dist)[neighbor] == 0) {
                 /* We have found 'neighbor' for the first time */
@@ -205,10 +206,10 @@ static igraph_error_t igraph_i_sspf_edge(
 }
 
 /**
- * Internal function to calculate the single source shortest paths for the vertex
+ * Internal function to calculate the single-source shortest paths for the vertex
  * weighted case.
  *
- * \param  graph   the graph to calculate the single source shortest paths on
+ * \param  graph   the graph to calculate the single-source shortest paths on
  * \param  weights the weights of the edges
  * \param  source  the source node
  * \param  dist    distance of each node from the source node \em plus one;
@@ -222,9 +223,9 @@ static igraph_error_t igraph_i_sspf_edge(
  * \param  inclist the incidence list of the graph
  * \param  cutoff  cutoff length of shortest paths
  */
-static igraph_error_t igraph_i_sspf_weighted(
+static igraph_error_t sspf_weighted(
         const igraph_t *graph,
-        igraph_integer_t source,
+        igraph_int_t source,
         igraph_vector_t *dist,
         igraph_real_t *nrgeo,
         const igraph_vector_t *weights,
@@ -239,19 +240,19 @@ static igraph_error_t igraph_i_sspf_weighted(
     igraph_2wheap_t queue;
     const igraph_vector_int_t *neis;
     igraph_vector_int_t *v;
-    igraph_integer_t nlen;
+    igraph_int_t nlen;
 
     /* TODO: this is an O|V| step here. We could save some time by pre-allocating
      * the two-way heap in the caller and re-using it here */
     IGRAPH_CHECK(igraph_2wheap_init(&queue, igraph_vcount(graph)));
     IGRAPH_FINALLY(igraph_2wheap_destroy, &queue);
 
-    igraph_2wheap_push_with_index(&queue, source, -1.0);
+    igraph_2wheap_push_with_index(&queue, source, -1.0); /* reserved */
     VECTOR(*dist)[source] = 1.0;
     nrgeo[source] = 1;
 
     while (!igraph_2wheap_empty(&queue)) {
-        igraph_integer_t minnei = igraph_2wheap_max_index(&queue);
+        igraph_int_t minnei = igraph_2wheap_max_index(&queue);
         igraph_real_t mindist = -igraph_2wheap_delete_max(&queue);
 
         /* Ignore vertices that are more distant than the cutoff */
@@ -269,9 +270,9 @@ static igraph_error_t igraph_i_sspf_weighted(
         /* Now check all neighbors of 'minnei' for a shorter path */
         neis = igraph_inclist_get(inclist, minnei);
         nlen = igraph_vector_int_size(neis);
-        for (igraph_integer_t j = 0; j < nlen; j++) {
-            igraph_integer_t edge = VECTOR(*neis)[j];
-            igraph_integer_t to = IGRAPH_OTHER(graph, edge, minnei);
+        for (igraph_int_t j = 0; j < nlen; j++) {
+            igraph_int_t edge = VECTOR(*neis)[j];
+            igraph_int_t to = IGRAPH_OTHER(graph, edge, minnei);
             igraph_real_t altdist = mindist + VECTOR(*weights)[edge];
             igraph_real_t curdist = VECTOR(*dist)[to];
 
@@ -314,10 +315,10 @@ static igraph_error_t igraph_i_sspf_weighted(
 }
 
 /**
- * Internal function to calculate the single source shortest paths for the edge
+ * Internal function to calculate the single-source shortest paths for the edge
  * weighted case.
  *
- * \param  graph   the graph to calculate the single source shortest paths on
+ * \param  graph   the graph to calculate the single-source shortest paths on
  * \param  weights the weights of the edges
  * \param  source  the source node
  * \param  dist    distance of each node from the source node \em plus one;
@@ -331,9 +332,9 @@ static igraph_error_t igraph_i_sspf_weighted(
  * \param  inclist the incidence list of the graph
  * \param  cutoff  cutoff length of shortest paths
  */
-static igraph_error_t igraph_i_sspf_weighted_edge(
+static igraph_error_t sspf_weighted_edge(
         const igraph_t *graph,
-        igraph_integer_t source,
+        igraph_int_t source,
         igraph_vector_t *dist,
         igraph_real_t *nrgeo,
         const igraph_vector_t *weights,
@@ -348,19 +349,19 @@ static igraph_error_t igraph_i_sspf_weighted_edge(
     igraph_2wheap_t queue;
     const igraph_vector_int_t *neis;
     igraph_vector_int_t *v;
-    igraph_integer_t nlen;
+    igraph_int_t nlen;
 
     /* TODO: this is an O|V| step here. We could save some time by pre-allocating
      * the two-way heap in the caller and re-using it here */
     IGRAPH_CHECK(igraph_2wheap_init(&queue, igraph_vcount(graph)));
     IGRAPH_FINALLY(igraph_2wheap_destroy, &queue);
 
-    igraph_2wheap_push_with_index(&queue, source, -1.0);
+    igraph_2wheap_push_with_index(&queue, source, -1.0); /* reserved */
     VECTOR(*dist)[source] = 1.0;
     nrgeo[source] = 1;
 
     while (!igraph_2wheap_empty(&queue)) {
-        igraph_integer_t minnei = igraph_2wheap_max_index(&queue);
+        igraph_int_t minnei = igraph_2wheap_max_index(&queue);
         igraph_real_t mindist = -igraph_2wheap_delete_max(&queue);
 
         /* Ignore vertices that are more distant than the cutoff */
@@ -378,9 +379,9 @@ static igraph_error_t igraph_i_sspf_weighted_edge(
         /* Now check all neighbors of 'minnei' for a shorter path */
         neis = igraph_inclist_get(inclist, minnei);
         nlen = igraph_vector_int_size(neis);
-        for (igraph_integer_t j = 0; j < nlen; j++) {
-            igraph_integer_t edge = VECTOR(*neis)[j];
-            igraph_integer_t to = IGRAPH_OTHER(graph, edge, minnei);
+        for (igraph_int_t j = 0; j < nlen; j++) {
+            igraph_int_t edge = VECTOR(*neis)[j];
+            igraph_int_t to = IGRAPH_OTHER(graph, edge, minnei);
             igraph_real_t altdist = mindist + VECTOR(*weights)[edge];
             igraph_real_t curdist = VECTOR(*dist)[to];
 
@@ -422,25 +423,26 @@ static igraph_error_t igraph_i_sspf_weighted_edge(
     return IGRAPH_SUCCESS;
 }
 
-static igraph_error_t igraph_i_betweenness_check_weights(
-    const igraph_vector_t* weights, igraph_integer_t no_of_edges
+static igraph_error_t betweenness_check_weights(
+    const igraph_vector_t *weights, igraph_int_t no_of_edges
 ) {
     igraph_real_t minweight;
 
     if (weights) {
         if (igraph_vector_size(weights) != no_of_edges) {
-            IGRAPH_ERROR("Weight vector length must match the number of edges.", IGRAPH_EINVAL);
+            IGRAPH_ERROR("Edge weight vector length must match the number of edges.", IGRAPH_EINVAL);
         }
         if (no_of_edges > 0) {
             minweight = igraph_vector_min(weights);
             if (minweight <= 0) {
-                IGRAPH_ERROR("Weight vector must be positive.", IGRAPH_EINVAL);
+                IGRAPH_ERROR("Edge weights must be positive for betweenness.", IGRAPH_EINVAL);
             } else if (isnan(minweight)) {
-                IGRAPH_ERROR("Weight vector must not contain NaN values.", IGRAPH_EINVAL);
+                IGRAPH_ERROR("Edge weights must not contain NaN values.", IGRAPH_EINVAL);
             } else if (minweight <= IGRAPH_SHORTEST_PATH_EPSILON) {
-                IGRAPH_WARNING(
-                    "Some weights are smaller than epsilon, calculations may "
-                    "suffer from numerical precision issues."
+                IGRAPH_WARNINGF(
+                    "Some weights are smaller than the path length comparison tolerance (%g); "
+                    "betweenness calculations may suffer from numerical precision issues.",
+                    IGRAPH_SHORTEST_PATH_EPSILON
                 );
             }
         }
@@ -456,10 +458,9 @@ static igraph_error_t igraph_i_betweenness_check_weights(
  * \function igraph_betweenness
  * \brief Betweenness centrality of some vertices.
  *
- * The betweenness centrality of a vertex is the number of geodesics
- * going through it. If there are more than one geodesic between two
- * vertices, the value of these geodesics are weighted by one over the
- * number of geodesics.
+ * The betweenness centrality of a vertex \c v is the number of shortest paths
+ * passing through it. If there is more than one shortest path between two
+ * vertices, the fraction of these passing through \c v is counted.
  *
  * </para><para>
  * Reference:
@@ -470,20 +471,24 @@ static igraph_error_t igraph_i_betweenness_check_weights(
  * https://doi.org/10.1080/0022250X.2001.9990249
  *
  * \param graph The graph object.
- * \param res The result of the computation, a vector containing the
- *        betweenness scores for the specified vertices.
- * \param vids The vertices of which the betweenness centrality scores
- *        will be calculated.
- * \param directed If true directed paths will be considered
- *        for directed graphs. It is ignored for undirected graphs.
  * \param weights An optional vector containing edge weights for
  *        calculating weighted betweenness. No edge weight may be NaN.
  *        Supply a null pointer here for unweighted betweenness.
+ * \param res The result of the computation, a vector containing the
+ *        betweenness scores for the specified vertices.
+ * \param vids The vertices for which the betweenness centrality
+ *        scores will be returned. This parameter is for convenience only and
+ *        does not affect performance. Internally, the betweenness of all
+ *        vertices is calculated.
+ * \param directed If true, directed paths will be considered
+ *        for directed graphs. It is ignored for undirected graphs.
+ * \param normalized Whether to normalize the betweenness score of each vertex
+ *        by the number of vertex pairs, excluding the vertex itself. In directed
+ *        graphs, the number of ordered vertex pairs is used; in undirected graphs,
+ *        the number of unordered vertex pairs is used.
  * \return Error code:
- *        \c IGRAPH_ENOMEM, not enough memory for
- *        temporary data.
- *        \c IGRAPH_EINVVID, invalid vertex ID passed in
- *        \p vids.
+ *        \c IGRAPH_ENOMEM, not enough memory for temporary data.
+ *        \c IGRAPH_EINVVID, invalid vertex ID passed in \p vids.
  *
  * Time complexity: O(|V||E|),
  * |V| and
@@ -492,15 +497,17 @@ static igraph_error_t igraph_i_betweenness_check_weights(
  * Note that the time complexity is independent of the number of
  * vertices for which the score is calculated.
  *
- * \sa Other centrality types: \ref igraph_degree(), \ref igraph_closeness().
- *     See \ref igraph_edge_betweenness() for calculating the betweenness score
- *     of the edges in a graph. See \ref igraph_betweenness_cutoff() to
- *     calculate the range-limited betweenness of the vertices in a graph.
+ * \sa \ref igraph_edge_betweenness() for calculating the betweenness score
+ * of the edges in a graph; \ref igraph_betweenness_cutoff() to
+ * calculate the range-limited betweenness of the vertices in a graph;
+ * \ref igraph_betweenness_subset() to consider shortest paths only between
+ * two vertex subsets for calculating betweenness.
  */
-igraph_error_t igraph_betweenness(const igraph_t *graph, igraph_vector_t *res,
-                       const igraph_vs_t vids, igraph_bool_t directed,
-                       const igraph_vector_t* weights) {
-    return igraph_betweenness_cutoff(graph, res, vids, directed, weights, -1);
+igraph_error_t igraph_betweenness(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *res, igraph_vs_t vids,
+        igraph_bool_t directed, igraph_bool_t normalized) {
+    return igraph_betweenness_cutoff(graph, weights, res, vids, directed, normalized, -1);
 }
 
 /**
@@ -510,26 +517,30 @@ igraph_error_t igraph_betweenness(const igraph_t *graph, igraph_vector_t *res,
  *
  * This function computes a range-limited version of betweenness centrality
  * by considering only those shortest paths whose length is no greater
- * then the given cutoff value.
+ * than the given cutoff value.
  *
  * \param graph The graph object.
- * \param res The result of the computation, a vector containing the
- *        range-limited betweenness scores for the specified vertices.
- * \param vids The vertices for which the range-limited betweenness centrality
- *        scores will be computed.
- * \param directed If true directed paths will be considered
- *        for directed graphs. It is ignored for undirected graphs.
  * \param weights An optional vector containing edge weights for
  *        calculating weighted betweenness. No edge weight may be NaN.
  *        Supply a null pointer here for unweighted betweenness.
+ * \param res The result of the computation, a vector containing the
+ *        range-limited betweenness scores for the specified vertices.
+ * \param vids The vertices for which the range-limited betweenness centrality
+ *        scores will be returned. This parameter is for convenience only and
+ *        does not affect performance. Internally, the betweenness of all
+ *        vertices is calculated.
+ * \param directed If true, directed paths will be considered
+ *        for directed graphs. It is ignored for undirected graphs.
+ * \param normalized Whether to normalize the betweenness score of each vertex
+ *        by the number of vertex pairs, excluding the vertex itself. In directed
+ *        graphs, the number of ordered vertex pairs is used; in undirected graphs,
+ *        the number of unordered vertex pairs is used.
  * \param cutoff The maximal length of paths that will be considered.
- *        If negative, the exact betweenness will be calculated, and
- *        there will be no upper limit on path lengths.
+ *        If negative or \ref IGRAPH_UNLIMITED, the exact betweenness will be
+ *        calculated, and there will be no upper limit on path lengths.
  * \return Error code:
- *        \c IGRAPH_ENOMEM, not enough memory for
- *        temporary data.
- *        \c IGRAPH_EINVVID, invalid vertex ID passed in
- *        \p vids.
+ *        \c IGRAPH_ENOMEM, not enough memory for temporary data.
+ *        \c IGRAPH_EINVVID, invalid vertex ID passed in \p vids.
  *
  * Time complexity: O(|V||E|),
  * |V| and
@@ -542,17 +553,20 @@ igraph_error_t igraph_betweenness(const igraph_t *graph, igraph_vector_t *res,
  * \ref igraph_edge_betweenness_cutoff() to calculate the range-limited
  * edge betweenness.
  */
-igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t *res,
-                              const igraph_vs_t vids, igraph_bool_t directed,
-                              const igraph_vector_t *weights, igraph_real_t cutoff) {
+igraph_error_t igraph_betweenness_cutoff(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *res,
+        igraph_vs_t vids,
+        igraph_bool_t directed, igraph_bool_t normalized,
+        igraph_real_t cutoff) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_adjlist_t adjlist, parents;
     igraph_inclist_t inclist;
-    igraph_integer_t source, j, neighbor;
+    igraph_int_t source, j, neighbor;
     igraph_stack_int_t S;
-    igraph_neimode_t mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
+    igraph_neimode_t mode;
     igraph_vector_t dist;
     /* Note: nrgeo holds the number of shortest paths, which may be very large in some cases,
      * e.g. in a grid graph. If using an integer type, this results in overflow.
@@ -566,8 +580,18 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
     igraph_real_t *tmpscore;
     igraph_vector_t v_tmpres, *tmpres = &v_tmpres;
     igraph_vit_t vit;
+    igraph_real_t normalization_factor;
 
-    IGRAPH_CHECK(igraph_i_betweenness_check_weights(weights, no_of_edges));
+    if (!igraph_is_directed(graph)) {
+        directed = false;
+    }
+    mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
+
+    IGRAPH_CHECK(betweenness_check_weights(weights, no_of_edges));
+
+    if (isnan(cutoff)) {
+        IGRAPH_ERROR("The cutoff must not be NaN.", IGRAPH_EINVAL);
+    }
 
     if (weights) {
         IGRAPH_CHECK(igraph_inclist_init(graph, &inclist, mode, IGRAPH_NO_LOOPS));
@@ -619,17 +643,17 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
 
         /* Conduct a single-source shortest path search from the source node */
         if (weights) {
-            IGRAPH_CHECK(igraph_i_sspf_weighted(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, cutoff));
+            IGRAPH_CHECK(sspf_weighted(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, cutoff));
         } else {
-            IGRAPH_CHECK(igraph_i_sspf(source, &dist, nrgeo, &S, &parents, &adjlist, cutoff));
+            IGRAPH_CHECK(sspf(source, &dist, nrgeo, &S, &parents, &adjlist, cutoff));
         }
 
         /* Aggregate betweenness scores for the nodes we have reached in this
          * traversal */
         while (!igraph_stack_int_empty(&S)) {
-            igraph_integer_t actnode = igraph_stack_int_pop(&S);
+            igraph_int_t actnode = igraph_stack_int_pop(&S);
             igraph_vector_int_t *neis = igraph_adjlist_get(&parents, actnode);
-            igraph_integer_t nneis = igraph_vector_int_size(neis);
+            igraph_int_t nneis = igraph_vector_int_size(neis);
             igraph_real_t coeff = (1 + tmpscore[actnode]) / nrgeo[actnode];
 
             for (j = 0; j < nneis; j++) {
@@ -660,7 +684,7 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
 
         for (j = 0, IGRAPH_VIT_RESET(vit); !IGRAPH_VIT_END(vit);
              IGRAPH_VIT_NEXT(vit), j++) {
-            igraph_integer_t node = IGRAPH_VIT_GET(vit);
+            igraph_int_t node = IGRAPH_VIT_GET(vit);
             VECTOR(*res)[j] = VECTOR(*tmpres)[node];
         }
 
@@ -669,9 +693,18 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
         IGRAPH_FINALLY_CLEAN(2);
     }
 
-    if (!directed || !igraph_is_directed(graph)) {
-        igraph_vector_scale(res, 0.5);
+    /* The betweenness calculation is always done for all _ordered_ vertex pairs.
+     * When normalizing, divide by the number of ordered pairs of vertices other
+     * than v, (n-1)(n-2). This gives the same result for undirected graphs as
+     * dividing the undirected scores by the number of unordered pairs. When
+     * there are no such pairs (n <= 2), all scores are zero and are left as is. */
+    if (normalized) {
+        normalization_factor = no_of_nodes > 2 ? 1.0 / ((no_of_nodes - 1.0) * (no_of_nodes - 2.0)) : 1.0;
+    } else {
+        normalization_factor = directed ? 1.0 : 0.5;
     }
+
+    igraph_vector_scale(res, normalization_factor);
 
     IGRAPH_PROGRESS("Betweenness centrality: ", 100.0, 0);
 
@@ -698,10 +731,9 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
  * \function igraph_edge_betweenness
  * \brief Betweenness centrality of the edges.
  *
- * The betweenness centrality of an edge is the number of geodesics
- * going through it. If there are more than one geodesics between two
- * vertices, the value of these geodesics are weighted by one over the
- * number of geodesics.
+ * The betweenness centrality of an edge \c e is the number of shortest paths
+ * passing through it. If there is more than one shortest path between two
+ * vertices, the fraction of these passing through \c e is counted.
  *
  * </para><para>
  * Reference:
@@ -712,13 +744,21 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
  * https://doi.org/10.1080/0022250X.2001.9990249
  *
  * \param graph The graph object.
- * \param result The result of the computation, vector containing the
- *        betweenness scores for the edges.
- * \param directed If true directed paths will be considered
- *        for directed graphs. It is ignored for undirected graphs.
  * \param weights An optional weight vector for weighted edge
  *        betweenness. No edge weight may be NaN. Supply a null
  *        pointer here for the unweighted version.
+ * \param res The result of the computation, a vector containing the
+ *        betweenness scores for the edges.
+ * \param eids The edges for which the betweenness centrality will be returned.
+ *        This parameter is for convenience only and does not affect
+ *        performance. Internally, the betweenness is calculated for all
+ *        edges.
+ * \param directed If true, directed paths will be considered
+ *        for directed graphs. It is ignored for undirected graphs.
+ * \param normalized Whether to normalize betweenness scores by the number of
+ *        vertex pairs. In directed graphs, the number of ordered vertex pairs
+ *        is used; in undirected graphs, the number of unordered vertex pairs
+ *        is used.
  * \return Error code:
  *        \c IGRAPH_ENOMEM, not enough memory for
  *        temporary data.
@@ -728,16 +768,21 @@ igraph_error_t igraph_betweenness_cutoff(const igraph_t *graph, igraph_vector_t 
  * |E| are the number of vertices and
  * edges in the graph.
  *
- * \sa Other centrality types: \ref igraph_degree(), \ref igraph_closeness().
- *     See \ref igraph_edge_betweenness() for calculating the betweenness score
- *     of the edges in a graph. See \ref igraph_edge_betweenness_cutoff() to
- *     compute the range-limited betweenness score of the edges in a graph.
+ * \sa \ref igraph_betweenness() for calculating the betweenness score of the
+ * vertices in a graph; \ref igraph_edge_betweenness_cutoff() to compute the
+ * range-limited betweenness score of the edges in a graph;
+ * \ref igraph_edge_betweenness_subset() to consider shortest paths only between
+ * two vertex subsets for calculating betweenness.
  */
-igraph_error_t igraph_edge_betweenness(const igraph_t *graph, igraph_vector_t *result,
-                            igraph_bool_t directed,
-                            const igraph_vector_t *weights) {
-    return igraph_edge_betweenness_cutoff(graph, result, directed,
-                                          weights, -1);
+igraph_error_t igraph_edge_betweenness(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *res, igraph_es_t eids,
+        igraph_bool_t directed, igraph_bool_t normalized) {
+
+    return igraph_edge_betweenness_cutoff(
+            graph, weights,
+            res, eids,
+            directed, normalized, -1);
 }
 
 /**
@@ -747,19 +792,27 @@ igraph_error_t igraph_edge_betweenness(const igraph_t *graph, igraph_vector_t *r
  *
  * This function computes a range-limited version of edge betweenness centrality
  * by considering only those shortest paths whose length is no greater
- * then the given cutoff value.
+ * than the given cutoff value.
  *
  * \param graph The graph object.
- * \param result The result of the computation, vector containing the
- *        betweenness scores for the edges.
- * \param directed If true directed paths will be considered
- *        for directed graphs. It is ignored for undirected graphs.
  * \param weights An optional weight vector for weighted
  *        betweenness. No edge weight may be NaN. Supply a null
  *        pointer here for unweighted betweenness.
+ * \param res The result of the computation, a vector containing the
+ *        betweenness scores for the edges.
+ * \param eids The edges for which the betweenness centrality will be returned.
+ *        This parameter is for convenience only and does not affect
+ *        performance. Internally, the betweenness is calculated for all
+ *        edges.
+ * \param directed If true, directed paths will be considered
+ *        for directed graphs. It is ignored for undirected graphs.
+ * \param normalized Whether to normalize betweenness scores by the number of
+ *        vertex pairs. In directed graphs, the number of ordered vertex pairs
+ *        is used; in undirected graphs, the number of unordered vertex pairs
+ *        is used.
  * \param cutoff The maximal length of paths that will be considered.
- *        If negative, the exact betweenness will be calculated (no
- *        upper limit on path lengths).
+ *        If negative or \ref IGRAPH_UNLIMITED, the exact betweenness will be
+ *        calculated (no upper limit on path lengths).
  * \return Error code:
  *        \c IGRAPH_ENOMEM, not enough memory for
  *        temporary data.
@@ -772,20 +825,35 @@ igraph_error_t igraph_edge_betweenness(const igraph_t *graph, igraph_vector_t *r
  * \sa \ref igraph_edge_betweenness() to compute the exact edge betweenness and
  * \ref igraph_betweenness_cutoff() to compute the range-limited vertex betweenness.
  */
-igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vector_t *result,
-                                   igraph_bool_t directed,
-                                   const igraph_vector_t *weights, igraph_real_t cutoff) {
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+igraph_error_t igraph_edge_betweenness_cutoff(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *res,
+        igraph_es_t eids,
+        igraph_bool_t directed, igraph_bool_t normalized,
+        igraph_real_t cutoff) {
+
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_inclist_t inclist, parents;
-    igraph_neimode_t mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
+    igraph_neimode_t mode;
     igraph_vector_t dist;
+    igraph_vector_t v_tmpres, *tmpres = &v_tmpres;
     igraph_real_t *nrgeo;
     igraph_real_t *tmpscore;
-    igraph_integer_t source, j;
+    igraph_int_t source, j;
     igraph_stack_int_t S;
+    igraph_real_t normalization_factor;
 
-    IGRAPH_CHECK(igraph_i_betweenness_check_weights(weights, no_of_edges));
+    if (!igraph_is_directed(graph)) {
+        directed = false;
+    }
+    mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
+
+    IGRAPH_CHECK(betweenness_check_weights(weights, no_of_edges));
+
+    if (isnan(cutoff)) {
+        IGRAPH_ERROR("The cutoff must not be NaN.", IGRAPH_EINVAL);
+    }
 
     IGRAPH_CHECK(igraph_inclist_init(graph, &inclist, mode, IGRAPH_NO_LOOPS));
     IGRAPH_FINALLY(igraph_inclist_destroy, &inclist);
@@ -808,8 +876,15 @@ igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vect
     IGRAPH_CHECK(igraph_stack_int_init(&S, no_of_nodes));
     IGRAPH_FINALLY(igraph_stack_int_destroy, &S);
 
-    IGRAPH_CHECK(igraph_vector_resize(result, no_of_edges));
-    igraph_vector_null(result);
+    if (!igraph_es_is_all(&eids)) {
+        /* result needed only for a subset of the vertices */
+        IGRAPH_VECTOR_INIT_FINALLY(tmpres, no_of_edges);
+    } else {
+        /* result covers all vertices */
+        IGRAPH_CHECK(igraph_vector_resize(res, no_of_edges));
+        igraph_vector_null(res);
+        tmpres = res;
+    }
 
     for (source = 0; source < no_of_nodes; source++) {
 
@@ -827,24 +902,24 @@ igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vect
 
         /* Conduct a single-source shortest path search from the source node */
         if (weights) {
-            IGRAPH_CHECK(igraph_i_sspf_weighted_edge(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, cutoff));
+            IGRAPH_CHECK(sspf_weighted_edge(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, cutoff));
         } else {
-            IGRAPH_CHECK(igraph_i_sspf_edge(graph, source, &dist, nrgeo, &S, &parents, &inclist, cutoff));
+            IGRAPH_CHECK(sspf_edge(graph, source, &dist, nrgeo, &S, &parents, &inclist, cutoff));
         }
 
         /* Aggregate betweenness scores for the edges we have reached in this
          * traversal */
         while (!igraph_stack_int_empty(&S)) {
-            igraph_integer_t actnode = igraph_stack_int_pop(&S);
-            igraph_vector_int_t *fatv = igraph_inclist_get(&parents, actnode);
-            igraph_integer_t fatv_len = igraph_vector_int_size(fatv);
+            igraph_int_t actnode = igraph_stack_int_pop(&S);
+            igraph_vector_int_t *parentv = igraph_inclist_get(&parents, actnode);
+            igraph_int_t parentv_len = igraph_vector_int_size(parentv);
             igraph_real_t coeff = (1 + tmpscore[actnode]) / nrgeo[actnode];
 
-            for (j = 0; j < fatv_len; j++) {
-                igraph_integer_t fedge = VECTOR(*fatv)[j];
-                igraph_integer_t neighbor = IGRAPH_OTHER(graph, fedge, actnode);
+            for (j = 0; j < parentv_len; j++) {
+                igraph_int_t fedge = VECTOR(*parentv)[j];
+                igraph_int_t neighbor = IGRAPH_OTHER(graph, fedge, actnode);
                 tmpscore[neighbor] += nrgeo[neighbor] * coeff;
-                VECTOR(*result)[fedge] += nrgeo[neighbor] * coeff;
+                VECTOR(*tmpres)[fedge] += nrgeo[neighbor] * coeff;
             }
 
             /* Reset variables to ensure that the 'for' loop invariant will
@@ -853,13 +928,41 @@ igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vect
             VECTOR(dist)[actnode] = 0;
             nrgeo[actnode] = 0;
             tmpscore[actnode] = 0;
-            igraph_vector_int_clear(fatv);
+            igraph_vector_int_clear(parentv);
         }
     } /* source < no_of_nodes */
 
-    if (!directed || !igraph_is_directed(graph)) {
-        igraph_vector_scale(result, 0.5);
+    /* Keep only the requested edges */
+    if (!igraph_es_is_all(&eids)) {
+        igraph_eit_t eit;
+
+        IGRAPH_CHECK(igraph_eit_create(graph, eids, &eit));
+        IGRAPH_FINALLY(igraph_eit_destroy, &eit);
+
+        IGRAPH_CHECK(igraph_vector_resize(res, IGRAPH_EIT_SIZE(eit)));
+
+        for (j = 0, IGRAPH_EIT_RESET(eit); !IGRAPH_EIT_END(eit);
+             IGRAPH_EIT_NEXT(eit), j++) {
+            igraph_int_t edge = IGRAPH_EIT_GET(eit);
+            VECTOR(*res)[j] = VECTOR(*tmpres)[edge];
+        }
+
+        igraph_eit_destroy(&eit);
+        igraph_vector_destroy(tmpres);
+        IGRAPH_FINALLY_CLEAN(2);
     }
+
+    /* The betweenness calculation is always done for all _ordered_ vertex pairs.
+     * We only need to correct for this in undirected graphs when normalized=false.
+     * When there are no vertex pairs (n <= 1), all scores are zero (a single
+     * vertex may still have self-loops) and are left as is. */
+    if (normalized) {
+        normalization_factor = no_of_nodes > 1 ? 1.0 / (no_of_nodes * (no_of_nodes - 1.0)) : 1.0;
+    } else {
+        normalization_factor = directed ? 1.0 : 0.5;
+    }
+
+    igraph_vector_scale(res, normalization_factor);
 
     IGRAPH_PROGRESS("Edge betweenness centrality: ", 100.0, 0);
 
@@ -874,6 +977,53 @@ igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vect
     return IGRAPH_SUCCESS;
 }
 
+/* Marks the vertices of 'vs' in 'set', which must be an all-zero bitset with one
+ * bit per vertex, and stores their count in 'size'. Duplicate vertices in 'vs'
+ * are rejected with an error; 'what' names the vertex set in the error message. */
+static igraph_error_t subset_to_bitset(
+        const igraph_t *graph, igraph_vs_t vs,
+        igraph_bitset_t *set, igraph_int_t *size, const char *what) {
+
+    igraph_vit_t vit;
+
+    IGRAPH_CHECK(igraph_vit_create(graph, vs, &vit));
+    IGRAPH_FINALLY(igraph_vit_destroy, &vit);
+
+    for (IGRAPH_VIT_RESET(vit); !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit)) {
+        const igraph_int_t vertex = IGRAPH_VIT_GET(vit);
+        if (IGRAPH_BIT_TEST(*set, vertex)) {
+            IGRAPH_ERRORF("The %s must not contain duplicate vertices, "
+                          "found vertex %" IGRAPH_PRId " more than once.",
+                          IGRAPH_EINVAL, what, vertex);
+        }
+        IGRAPH_BIT_SET(*set, vertex);
+    }
+    *size = IGRAPH_VIT_SIZE(vit);
+
+    igraph_vit_destroy(&vit);
+    IGRAPH_FINALLY_CLEAN(1);
+
+    return IGRAPH_SUCCESS;
+}
+
+/* Stores in 'size' the number of bits set in both 'set1' and 'set2', which
+ * must have the same size. */
+static igraph_error_t bitset_intersection_size(
+        const igraph_bitset_t *set1, const igraph_bitset_t *set2,
+        igraph_int_t *size) {
+
+    igraph_bitset_t intersection;
+
+    IGRAPH_BITSET_INIT_FINALLY(&intersection, igraph_bitset_size(set1));
+    igraph_bitset_and(&intersection, set1, set2);
+    *size = igraph_bitset_popcount(&intersection);
+
+    igraph_bitset_destroy(&intersection);
+    IGRAPH_FINALLY_CLEAN(1);
+
+    return IGRAPH_SUCCESS;
+}
+
 /**
  * \ingroup structural
  * \function igraph_betweenness_subset
@@ -881,26 +1031,56 @@ igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vect
  *
  * This function computes the subset-limited version of betweenness centrality
  * by considering only those shortest paths that lie between vertices in a given
- * source and target subset.
+ * source set \c S and target set \c T.
+ *
+ * </para><para>
+ * In directed graphs, the subset betweenness of a vertex \c v is the sum, over
+ * all source-target pairs <code>(s, t)</code> with \c s, \c t and \c v
+ * distinct, of the fraction of shortest paths from \c s to \c t that pass
+ * through \c v. Paths from targets to sources are not considered.
+ *
+ * </para><para>
+ * In undirected graphs, the result is half of that for the directed graph
+ * obtained by replacing each edge with a pair of mutual directed edges. Thus an
+ * unordered pair <code>{s, t}</code> with both \c s and \c t in both \c S and
+ * \c T counts once, any other such pair counts half. This convention makes
+ * unnormalized scores additive over disjoint source sets and over disjoint
+ * target sets. To count each unordered source-target pair exactly once
+ * instead, compute <code>2 B(S, T) - B(I, I)</code> from unnormalized scores,
+ * where \c B denotes this function and \c I is the intersection of \c S and
+ * \c T.
+ *
+ * </para><para>
+ * In both directed and undirected graphs, <code>S = T = V</code> gives the
+ * standard betweenness computed by \ref igraph_betweenness().
  *
  * \param graph The graph object.
- * \param res The result of the computation, a vector containing the
- *         betweenness score for the subset of vertices.
- * \param vids The vertices for which the subset-limited betweenness centrality
- *        scores will be computed.
- * \param directed If true directed paths will be considered
- *        for directed graphs. It is ignored for undirected graphs.
- * \param sources A vertex selector for the sources of the shortest paths taken
- *        into considuration in the betweenness calculation.
- * \param targets A vertex selector for the targets of the shortest paths taken
- *        into considuration in the betweenness calculation.
  * \param weights An optional vector containing edge weights for
  *        calculating weighted betweenness. No edge weight may be NaN.
  *        Supply a null pointer here for unweighted betweenness.
+ * \param res The result of the computation, a vector containing the
+ *         betweenness score for the subset of vertices.
+ * \param sources A vertex selector for the sources of the shortest paths taken
+ *        into consideration in the betweenness calculation. It must not
+ *        contain duplicate vertices.
+ * \param targets A vertex selector for the targets of the shortest paths taken
+ *        into consideration in the betweenness calculation. It must not
+ *        contain duplicate vertices.
+ * \param vids The vertices for which the subset-limited betweenness centrality
+ *        scores will be computed.
+ * \param directed If true, directed paths will be considered
+ *        for directed graphs. It is ignored for undirected graphs.
+ * \param normalized Whether to normalize the betweenness score of each vertex
+ *        \c v by the number of source-target pairs that do not contain \c v.
+ *        This is the number of ordered pairs <code>(s, t)</code> where \c s is
+ *        a source, \c t is a target, and \c s, \c t and \c v are distinct,
+ *        halved in undirected graphs. Normalized scores lie between 0 and 1.
+ *        Vertices for which there are no such pairs get a score of 0.
  * \return Error code:
  *        \c IGRAPH_ENOMEM, not enough memory for temporary data.
  *        \c IGRAPH_EINVVID, invalid vertex ID passed in \p vids,
- *        \p sources or \p targets
+ *        \p sources or \p targets.
+ *        \c IGRAPH_EINVAL, duplicate vertices in \p sources or \p targets.
  *
  * Time complexity: O(|S||E|), where
  * |S| is the number of vertices in the subset and
@@ -910,31 +1090,41 @@ igraph_error_t igraph_edge_betweenness_cutoff(const igraph_t *graph, igraph_vect
  * \ref igraph_betweenness_cutoff() to calculate the range-limited vertex
  * betweenness.
  */
-igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t *res,
-                              const igraph_vs_t vids, igraph_bool_t directed,
-                              const igraph_vs_t sources, const igraph_vs_t targets,
-                              const igraph_vector_t *weights) {
+igraph_error_t igraph_betweenness_subset(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *res,
+        igraph_vs_t sources, igraph_vs_t targets,
+        igraph_vs_t vids,
+        igraph_bool_t directed, igraph_bool_t normalized) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
-    igraph_integer_t no_of_sources;
-    igraph_integer_t no_of_processed_sources;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_sources, no_of_targets;
+    igraph_int_t no_of_processed_sources;
     igraph_adjlist_t adjlist, parents;
     igraph_inclist_t inclist;
-    igraph_integer_t source, j;
+    igraph_int_t source, j;
     igraph_stack_int_t S;
     igraph_vector_t v_tmpres, *tmpres = &v_tmpres;
-    igraph_neimode_t mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
-    igraph_integer_t father;
+    igraph_neimode_t mode;
+    igraph_int_t parent;
     igraph_vector_t dist;
     igraph_real_t *nrgeo;
     igraph_real_t *tmpscore;
     igraph_vit_t vit;
-    bool *is_target;
+    igraph_bitset_t source_set, target_set;
 
-    IGRAPH_CHECK(igraph_i_betweenness_check_weights(weights, no_of_edges));
+    if (!igraph_is_directed(graph)) {
+        directed = false;
+    }
+    mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
 
-    IGRAPH_CHECK(igraph_vs_size(graph, &sources, &no_of_sources));
+    IGRAPH_CHECK(betweenness_check_weights(weights, no_of_edges));
+
+    IGRAPH_BITSET_INIT_FINALLY(&source_set, no_of_nodes);
+    IGRAPH_CHECK(subset_to_bitset(graph, sources, &source_set, &no_of_sources, "sources"));
+    IGRAPH_BITSET_INIT_FINALLY(&target_set, no_of_nodes);
+    IGRAPH_CHECK(subset_to_bitset(graph, targets, &target_set, &no_of_targets, "targets"));
 
     if (weights) {
         IGRAPH_CHECK(igraph_inclist_init(graph, &inclist, mode, IGRAPH_NO_LOOPS));
@@ -959,18 +1149,6 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
     tmpscore = IGRAPH_CALLOC(no_of_nodes, igraph_real_t);
     IGRAPH_CHECK_OOM(tmpscore, "Insufficient memory for subset betweenness calculation.");
     IGRAPH_FINALLY(igraph_free, tmpscore);
-
-    is_target = IGRAPH_CALLOC(no_of_nodes, bool);
-    IGRAPH_CHECK_OOM(is_target, "Insufficient memory for subset betweenness calculation.");
-    IGRAPH_FINALLY(igraph_free, is_target);
-
-    IGRAPH_CHECK(igraph_vit_create(graph, targets, &vit));
-    IGRAPH_FINALLY(igraph_vit_destroy, &vit);
-    for (IGRAPH_VIT_RESET(vit); !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit)) {
-        is_target[IGRAPH_VIT_GET(vit)] = true;
-    }
-    igraph_vit_destroy(&vit);
-    IGRAPH_FINALLY_CLEAN(1);
 
     if (!igraph_vs_is_all(&vids)) {
         /* result needed only for a subset of the vertices */
@@ -1016,28 +1194,28 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
 
         /* Conduct a single-source shortest path search from the source node */
         if (weights) {
-            IGRAPH_CHECK(igraph_i_sspf_weighted(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, -1));
+            IGRAPH_CHECK(sspf_weighted(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, -1));
         } else {
-            IGRAPH_CHECK(igraph_i_sspf(source, &dist, nrgeo, &S, &parents, &adjlist, -1));
+            IGRAPH_CHECK(sspf(source, &dist, nrgeo, &S, &parents, &adjlist, -1));
         }
 
         /* Aggregate betweenness scores for the nodes we have reached in this
          * traversal */
         while (!igraph_stack_int_empty(&S)) {
-            igraph_integer_t actnode = igraph_stack_int_pop(&S);
-            igraph_vector_int_t *fatv = igraph_adjlist_get(&parents, actnode);
-            igraph_integer_t fatv_len = igraph_vector_int_size(fatv);
+            igraph_int_t actnode = igraph_stack_int_pop(&S);
+            igraph_vector_int_t *parentv = igraph_adjlist_get(&parents, actnode);
+            igraph_int_t parentv_len = igraph_vector_int_size(parentv);
             igraph_real_t coeff;
 
-            if (is_target[actnode]) {
+            if (IGRAPH_BIT_TEST(target_set, actnode)) {
                 coeff = (1 + tmpscore[actnode]) / nrgeo[actnode];
             } else {
                 coeff = tmpscore[actnode] / nrgeo[actnode];
             }
 
-            for (j = 0; j < fatv_len; j++) {
-                father = VECTOR(*fatv)[j];
-                tmpscore[father] += nrgeo[father] * coeff;
+            for (j = 0; j < parentv_len; j++) {
+                parent = VECTOR(*parentv)[j];
+                tmpscore[parent] += nrgeo[parent] * coeff;
             }
 
             if (actnode != source) {
@@ -1050,12 +1228,39 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
             VECTOR(dist)[actnode] = 0;
             nrgeo[actnode] = 0;
             tmpscore[actnode] = 0;
-            igraph_vector_int_clear(fatv);
+            igraph_vector_int_clear(parentv);
         }
     }
 
     igraph_vit_destroy(&vit);
     IGRAPH_FINALLY_CLEAN(1);
+
+    /* At this point, the score of each vertex v is the sum over all ordered
+     * (source, target) pairs, as in a directed graph. */
+    if (normalized) {
+        /* Divide the score of v by the number of ordered pairs (s, t) with
+         * s in S, t in T, s != t, and s, t != v. In undirected graphs, the
+         * score and the pair count would both be halved, so neither is. When
+         * there are no such pairs, the score is zero and is left as is. */
+        igraph_int_t common_count;
+        IGRAPH_CHECK(bitset_intersection_size(&source_set, &target_set, &common_count));
+        for (igraph_int_t v = 0; v < no_of_nodes; v++) {
+            /* Normalize to 0/1, as these are used in arithmetic below and
+             * igraph_bool_t may not be 'bool'. */
+            const igraph_bool_t in_sources = !!IGRAPH_BIT_TEST(source_set, v);
+            const igraph_bool_t in_targets = !!IGRAPH_BIT_TEST(target_set, v);
+            const igraph_real_t pair_count =
+                (igraph_real_t) (no_of_sources - in_sources) * (no_of_targets - in_targets)
+                - (common_count - (in_sources && in_targets));
+            if (pair_count > 0) {
+                VECTOR(*tmpres)[v] /= pair_count;
+            }
+        }
+    } else if (!directed) {
+        /* In undirected graphs, report half the sum over ordered pairs, which
+         * counts each unordered pair once when S = T. */
+        igraph_vector_scale(tmpres, 0.5);
+    }
 
     /* Keep only the requested vertices */
     if (!igraph_vs_is_all(&vids)) {
@@ -1065,7 +1270,7 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
         IGRAPH_CHECK(igraph_vector_resize(res, IGRAPH_VIT_SIZE(vit)));
         for (j = 0, IGRAPH_VIT_RESET(vit); !IGRAPH_VIT_END(vit);
              IGRAPH_VIT_NEXT(vit), j++) {
-            igraph_integer_t node = IGRAPH_VIT_GET(vit);
+            igraph_int_t node = IGRAPH_VIT_GET(vit);
             VECTOR(*res)[j] = VECTOR(*tmpres)[node];
         }
 
@@ -1074,11 +1279,6 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
         IGRAPH_FINALLY_CLEAN(2);
     }
 
-   if (!directed || !igraph_is_directed(graph)) {
-        igraph_vector_scale(res, 0.5);
-    }
-
-    IGRAPH_FREE(is_target);
     IGRAPH_FREE(tmpscore);
     IGRAPH_FREE(nrgeo);
     igraph_vector_destroy(&dist);
@@ -1089,7 +1289,9 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
     } else {
         igraph_adjlist_destroy(&adjlist);
     }
-    IGRAPH_FINALLY_CLEAN(7);
+    igraph_bitset_destroy(&target_set);
+    igraph_bitset_destroy(&source_set);
+    IGRAPH_FINALLY_CLEAN(8);
 
     return IGRAPH_SUCCESS;
 }
@@ -1101,25 +1303,44 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
  *
  * This function computes the subset-limited version of edge betweenness centrality
  * by considering only those shortest paths that lie between vertices in a given
- * source and target subset.
+ * source set \c S and target set \c T.
+ *
+ * </para><para>
+ * Source-target pairs are counted as in \ref igraph_betweenness_subset(),
+ * except that no pair is excluded because of its endpoints: an edge also lies
+ * on paths that start or end at its own endpoints. In undirected graphs, the
+ * score of an edge is half the sum of the scores of its two directed
+ * counterparts in the graph with each edge replaced by a pair of mutual
+ * directed edges. In both directed and undirected graphs,
+ * <code>S = T = V</code> gives the standard edge betweenness computed by
+ * \ref igraph_edge_betweenness().
  *
  * \param graph The graph object.
- * \param res The result of the computation, vector containing the
- *        betweenness scores for the edges.
- * \param eids The edges for which the subset-limited betweenness centrality
- *        scores will be computed.
- * \param directed If true directed paths will be considered
- *        for directed graphs. It is ignored for undirected graphs.
- * \param sources A vertex selector for the sources of the shortest paths taken
- *        into considuration in the betweenness calculation.
- * \param targets A vertex selector for the targets of the shortest paths taken
- *        into considuration in the betweenness calculation.
  * \param weights An optional weight vector for weighted
  *        betweenness. No edge weight may be NaN. Supply a null
  *        pointer here for unweighted betweenness.
+ * \param res The result of the computation, a vector containing the
+ *        betweenness scores for the edges.
+ * \param sources A vertex selector for the sources of the shortest paths taken
+ *        into consideration in the betweenness calculation. It must not
+ *        contain duplicate vertices.
+ * \param targets A vertex selector for the targets of the shortest paths taken
+ *        into consideration in the betweenness calculation. It must not
+ *        contain duplicate vertices.
+ * \param eids The edges for which the subset-limited betweenness centrality
+ *        scores will be returned. This parameter is for convenience only.
+ *        Internally, the betweenness will be calculated for all edges.
+ * \param directed If true, directed paths will be considered
+ *        for directed graphs. It is ignored for undirected graphs.
+ * \param normalized Whether to normalize betweenness scores by the number of
+ *        source-target pairs. This is the number of ordered pairs
+ *        <code>(s, t)</code> where \c s is a source, \c t is a target, and
+ *        <code>s != t</code>, halved in undirected graphs. When there are no
+ *        such pairs, all scores are 0.
  * \return Error code:
  *        \c IGRAPH_ENOMEM, not enough memory for temporary data.
- *        \c IGRAPH_EINVVID, invalid vertex ID passed in \p sources or \p targets
+ *        \c IGRAPH_EINVVID, invalid vertex ID passed in \p sources or \p targets.
+ *        \c IGRAPH_EINVAL, duplicate vertices in \p sources or \p targets.
  *
  * Time complexity: O(|S||E|), where
  * |S| is the number of vertices in the subset and
@@ -1128,41 +1349,40 @@ igraph_error_t igraph_betweenness_subset(const igraph_t *graph, igraph_vector_t 
  * \sa \ref igraph_edge_betweenness() to compute the exact edge betweenness and
  * \ref igraph_edge_betweenness_cutoff() to compute the range-limited edge betweenness.
  */
-igraph_error_t igraph_edge_betweenness_subset(const igraph_t *graph, igraph_vector_t *res,
-                                   const igraph_es_t eids, igraph_bool_t directed,
-                                   const igraph_vs_t sources, const igraph_vs_t targets,
-                                   const igraph_vector_t *weights) {
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
-    igraph_integer_t no_of_sources;
-    igraph_integer_t no_of_processed_sources;
+igraph_error_t igraph_edge_betweenness_subset(
+        const igraph_t *graph, const igraph_vector_t *weights,
+        igraph_vector_t *res,
+        igraph_vs_t sources, igraph_vs_t targets,
+        igraph_es_t eids,
+        igraph_bool_t directed, igraph_bool_t normalized) {
+
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_sources, no_of_targets;
+    igraph_int_t no_of_processed_sources;
     igraph_inclist_t inclist, parents;
     igraph_vit_t vit;
     igraph_eit_t eit;
-    igraph_neimode_t mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
+    igraph_neimode_t mode;
     igraph_vector_t dist;
     igraph_vector_t v_tmpres, *tmpres = &v_tmpres;
     igraph_real_t *nrgeo;
     igraph_real_t *tmpscore;
-    igraph_integer_t source, j;
-    bool *is_target;
+    igraph_int_t source, j;
+    igraph_bitset_t source_set, target_set;
     igraph_stack_int_t S;
 
-    IGRAPH_CHECK(igraph_i_betweenness_check_weights(weights, no_of_edges));
-
-    IGRAPH_CHECK(igraph_vs_size(graph, &sources, &no_of_sources));
-
-    is_target = IGRAPH_CALLOC(no_of_nodes, bool);
-    IGRAPH_CHECK_OOM(is_target, "Insufficient memory for subset edge betweenness calculation.");
-    IGRAPH_FINALLY(igraph_free, is_target);
-
-    IGRAPH_CHECK(igraph_vit_create(graph, targets, &vit));
-    IGRAPH_FINALLY(igraph_vit_destroy, &vit);
-    for (IGRAPH_VIT_RESET(vit); !IGRAPH_VIT_END(vit); IGRAPH_VIT_NEXT(vit)) {
-        is_target[IGRAPH_VIT_GET(vit)] = true;
+    if (!igraph_is_directed(graph)) {
+        directed = false;
     }
-    igraph_vit_destroy(&vit);
-    IGRAPH_FINALLY_CLEAN(1);
+    mode = directed ? IGRAPH_OUT : IGRAPH_ALL;
+
+    IGRAPH_CHECK(betweenness_check_weights(weights, no_of_edges));
+
+    IGRAPH_BITSET_INIT_FINALLY(&source_set, no_of_nodes);
+    IGRAPH_CHECK(subset_to_bitset(graph, sources, &source_set, &no_of_sources, "sources"));
+    IGRAPH_BITSET_INIT_FINALLY(&target_set, no_of_nodes);
+    IGRAPH_CHECK(subset_to_bitset(graph, targets, &target_set, &no_of_targets, "targets"));
 
     IGRAPH_CHECK(igraph_inclist_init(graph, &inclist, mode, IGRAPH_NO_LOOPS));
     IGRAPH_FINALLY(igraph_inclist_destroy, &inclist);
@@ -1226,30 +1446,30 @@ igraph_error_t igraph_edge_betweenness_subset(const igraph_t *graph, igraph_vect
 
         /* Conduct a single-source shortest path search from the source node */
         if (weights) {
-            IGRAPH_CHECK(igraph_i_sspf_weighted_edge(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, -1));
+            IGRAPH_CHECK(sspf_weighted_edge(graph, source, &dist, nrgeo, weights, &S, &parents, &inclist, -1));
         } else {
-            IGRAPH_CHECK(igraph_i_sspf_edge(graph, source, &dist, nrgeo, &S, &parents, &inclist, -1));
+            IGRAPH_CHECK(sspf_edge(graph, source, &dist, nrgeo, &S, &parents, &inclist, -1));
         }
 
         /* Aggregate betweenness scores for the nodes we have reached in this
          * traversal */
         while (!igraph_stack_int_empty(&S)) {
-            igraph_integer_t actnode = igraph_stack_int_pop(&S);
-            igraph_vector_int_t *fatv = igraph_inclist_get(&parents, actnode);
-            igraph_integer_t fatv_len = igraph_vector_int_size(fatv);
+            igraph_int_t actnode = igraph_stack_int_pop(&S);
+            igraph_vector_int_t *parentv = igraph_inclist_get(&parents, actnode);
+            igraph_int_t parentv_len = igraph_vector_int_size(parentv);
             igraph_real_t coeff;
 
-            if (is_target[actnode]) {
+            if (IGRAPH_BIT_TEST(target_set, actnode)) {
                 coeff = (1 + tmpscore[actnode]) / nrgeo[actnode];
             } else {
                 coeff = tmpscore[actnode] / nrgeo[actnode];
             }
 
-            for (j = 0; j < fatv_len; j++) {
-                igraph_integer_t father_edge = VECTOR(*fatv)[j];
-                igraph_integer_t neighbor = IGRAPH_OTHER(graph, father_edge, actnode);
+            for (j = 0; j < parentv_len; j++) {
+                igraph_int_t parent_edge = VECTOR(*parentv)[j];
+                igraph_int_t neighbor = IGRAPH_OTHER(graph, parent_edge, actnode);
                 tmpscore[neighbor] += nrgeo[neighbor] * coeff;
-                VECTOR(*tmpres)[father_edge] += nrgeo[neighbor] * coeff;
+                VECTOR(*tmpres)[parent_edge] += nrgeo[neighbor] * coeff;
             }
 
             /* Reset variables to ensure that the 'for' loop invariant will
@@ -1258,7 +1478,7 @@ igraph_error_t igraph_edge_betweenness_subset(const igraph_t *graph, igraph_vect
             VECTOR(dist)[actnode] = 0;
             nrgeo[actnode] = 0;
             tmpscore[actnode] = 0;
-            igraph_vector_int_clear(fatv);
+            igraph_vector_int_clear(parentv);
         }
     }
 
@@ -1274,7 +1494,7 @@ igraph_error_t igraph_edge_betweenness_subset(const igraph_t *graph, igraph_vect
 
         for (j = 0, IGRAPH_EIT_RESET(eit); !IGRAPH_EIT_END(eit);
              IGRAPH_EIT_NEXT(eit), j++) {
-            igraph_integer_t edge = IGRAPH_EIT_GET(eit);
+            igraph_int_t edge = IGRAPH_EIT_GET(eit);
             VECTOR(*res)[j] = VECTOR(*tmpres)[edge];
         }
 
@@ -1283,8 +1503,23 @@ igraph_error_t igraph_edge_betweenness_subset(const igraph_t *graph, igraph_vect
         IGRAPH_FINALLY_CLEAN(2);
     }
 
-
-    if (!directed || !igraph_is_directed(graph)) {
+    /* At this point, scores are sums over all ordered (source, target) pairs,
+     * as in a directed graph. */
+    if (normalized) {
+        /* Divide by the number of ordered pairs (s, t) with s in S, t in T,
+         * and s != t. In undirected graphs, the scores and the pair count
+         * would both be halved, so neither is. When there are no such pairs,
+         * all scores are zero and are left as is. */
+        igraph_int_t common_count;
+        IGRAPH_CHECK(bitset_intersection_size(&source_set, &target_set, &common_count));
+        const igraph_real_t pair_count =
+            (igraph_real_t) no_of_sources * no_of_targets - common_count;
+        if (pair_count > 0) {
+            igraph_vector_scale(res, 1.0 / pair_count);
+        }
+    } else if (!directed) {
+        /* In undirected graphs, report half the sum over ordered pairs, which
+         * counts each unordered pair once when S = T. */
         igraph_vector_scale(res, 0.5);
     }
 
@@ -1294,8 +1529,9 @@ igraph_error_t igraph_edge_betweenness_subset(const igraph_t *graph, igraph_vect
     igraph_vector_destroy(&dist);
     igraph_inclist_destroy(&parents);
     igraph_inclist_destroy(&inclist);
-    IGRAPH_FREE(is_target);
-    IGRAPH_FINALLY_CLEAN(7);
+    igraph_bitset_destroy(&target_set);
+    igraph_bitset_destroy(&source_set);
+    IGRAPH_FINALLY_CLEAN(8);
 
     return IGRAPH_SUCCESS;
 }

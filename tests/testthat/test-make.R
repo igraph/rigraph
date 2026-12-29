@@ -10,6 +10,35 @@ test_that("make_ works, order of arguments does not matter", {
   expect_identical_graphs(g0, g3)
 })
 
+test_that("make_graph() accepts a two-column matrix or data frame (#1827)", {
+  mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
+  g_mat <- make_graph(mat, directed = FALSE)
+  expect_equal(as_edgelist(g_mat), mat)
+
+  df <- data.frame(from = c(1, 2, 3), to = c(2, 3, 4))
+  g_df <- make_graph(df, directed = FALSE)
+  expect_equal(as_edgelist(g_df), mat)
+
+  # round-trips an edge list without manual transposition (#550)
+  g <- make_ring(6)
+  expect_isomorphic(make_graph(as_edgelist(g), directed = FALSE), g)
+})
+
+test_that("make_graph() warns for 2xn and 2x2 matrices and reads them by column (#1827)", {
+  el <- cbind(1, 2:4)
+  lifecycle::expect_deprecated(g <- make_graph(t(el), directed = FALSE))
+  expect_equal(as_edgelist(g), el)
+  lifecycle::expect_deprecated(
+    g <- make_graph(matrix(c(1, 2, 3, 4), nrow = 2), directed = FALSE)
+  )
+  expect_equal(as_edgelist(g), rbind(1:2, 3:4))
+})
+
+test_that("make_graph() warning for legacy matrices", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_snapshot_igraph(. <- make_graph(t(cbind(1, 2:4))))
+})
+
 test_that("make_ works with n parameter", {
   g0 <- make_undirected_graph(1:10, n = 15)
   expect_vcount(g0, 15)
@@ -18,8 +47,7 @@ test_that("make_ works with n parameter", {
   expect_vcount(g1, 15)
 })
 
-test_that("sample_, graph_ also work", {
-  rlang::local_options(lifecycle_verbosity = "quiet")
+test_that("sample_ also works", {
   g0 <- make_undirected_graph(1:10)
   g1 <- sample_(undirected_graph(1:10))
   expect_identical_graphs(g0, g1)
@@ -29,28 +57,14 @@ test_that("sample_, graph_ also work", {
 
   g3 <- sample_(1:10, undirected_graph())
   expect_identical_graphs(g0, g3)
-
-  g4 <- graph_(undirected_graph(1:10))
-  expect_identical_graphs(g0, g4)
-
-  g5 <- graph_(undirected_graph(), 1:10)
-  expect_identical_graphs(g0, g5)
-
-  g6 <- graph_(1:10, undirected_graph())
-  expect_identical_graphs(g0, g6)
 })
 
 test_that("error messages are proper", {
-  rlang::local_options(lifecycle_verbosity = "quiet")
   expect_snapshot_igraph_error(
     {
       make_()
       make_(1:10)
 
-      graph_()
-      graph_(1:10)
-
-      graph_(directed_graph(), directed_graph())
       sample_()
       sample_(1:10)
       sample_(directed_graph(), directed_graph())
@@ -59,9 +73,8 @@ test_that("error messages are proper", {
 })
 
 test_that("we pass arguments unevaluated", {
-  rlang::local_options(lifecycle_verbosity = "quiet")
   g0 <- graph_from_literal(A -+ B:C)
-  g1 <- graph_(from_literal(A - +B:C))
+  g1 <- make_(from_literal(A - +B:C))
   expect_identical_graphs(g0, g1)
 })
 
@@ -751,6 +764,43 @@ test_that("realize_degseq() recovers positional tail arguments", {
   lifecycle::expect_deprecated(res <- realize_degseq(c(4, 2), NULL, "all"))
   expect_identical_graphs(
     res,
-    realize_degseq(c(4, 2), allowed.edge.types = "all")
+    realize_degseq(c(4, 2), allowed_edge_types = "all")
+  )
+})
+
+test_that("snake_case renames in realize_*degseq() recover the legacy dotted names", {
+  expect_legacy_arg(realize_degseq, list(), "out.deg", "out_deg", c(2, 2, 2))
+  expect_legacy_arg(realize_degseq, list(c(1, 1)), "in.deg", "in_deg", c(1, 1))
+  expect_legacy_arg(
+    realize_degseq,
+    list(c(2, 2, 2)),
+    "allowed.edge.types",
+    "allowed_edge_types",
+    "all"
+  )
+  expect_legacy_arg(
+    realize_bipartite_degseq,
+    list(c(1, 1), c(2)),
+    "allowed.edge.types",
+    "allowed_edge_types",
+    "multiple"
+  )
+})
+
+test_that("tree and degree-sequence constructors rename `method` to `algorithm`", {
+  expect_legacy_arg(sample_tree, list(10), "method", "algorithm", "prufer")
+  expect_legacy_arg(
+    realize_degseq,
+    list(c(2, 2, 2)),
+    "method",
+    "algorithm",
+    "largest"
+  )
+  expect_legacy_arg(
+    realize_bipartite_degseq,
+    list(c(1, 1), 2),
+    "method",
+    "algorithm",
+    "largest"
   )
 })

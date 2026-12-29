@@ -1,6 +1,6 @@
 /*
-  IGraph library.
-  Copyright (C) 2024 The igraph development team <igraph@igraph.org>
+  igraph library.
+  Copyright (C) 2024-2026 The igraph development team <igraph@igraph.org>
 
   This program is free software; you can redistribute it and/or modify it under
   the terms of the GNU General Public License as published by the Free Software
@@ -16,21 +16,21 @@
 */
 
 
+#include "igraph_cliques.h"
+#include "igraph_properties.h"
+
 #include "igraph_interface.h"
-#include "igraph_structural.h"
 
 #include "core/interruption.h"
-#include "graph/internal.h"
 
 /**
  * \ingroup structural
  * \function igraph_is_complete
  * \brief Decides whether the graph is complete.
  *
- * \experimental
- *
  * A graph is considered complete if all pairs of different vertices are
- * adjacent.
+ * adjacent. In directed graphs, each pair must be connected in both directions.
+ * Multi-edges and self-loops are ignored.
  *
  * </para><para>
  * The null graph and the singleton graph are considered complete.
@@ -45,9 +45,9 @@
 
 igraph_error_t igraph_is_complete(const igraph_t *graph, igraph_bool_t *res) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
-    igraph_integer_t complete_ecount;
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
+    igraph_int_t complete_ecount;
     igraph_bool_t simple, directed = igraph_is_directed(graph);
     igraph_vector_int_t neighbours;
     int iter = 0;
@@ -120,7 +120,7 @@ igraph_error_t igraph_is_complete(const igraph_t *graph, igraph_bool_t *res) {
     }
 
     /* If the graph is simple, compare and conclude */
-    IGRAPH_CHECK(igraph_is_simple(graph, &simple));
+    IGRAPH_CHECK(igraph_is_simple(graph, &simple, IGRAPH_DIRECTED));
 
     if (simple) {
         *res = (ecount == complete_ecount);
@@ -130,11 +130,13 @@ igraph_error_t igraph_is_complete(const igraph_t *graph, igraph_bool_t *res) {
     /* Allocate memory for vector of size v */
     IGRAPH_VECTOR_INT_INIT_FINALLY(&neighbours, vcount);
 
-    for (igraph_integer_t i = 0; i < vcount; ++i) {
+    for (igraph_int_t i = 0; i < vcount; ++i) {
         IGRAPH_ALLOW_INTERRUPTION_LIMITED(iter, 1 << 8);
 
-        IGRAPH_CHECK(igraph_i_neighbors(graph, &neighbours, i, IGRAPH_OUT,
-                                        IGRAPH_NO_LOOPS, IGRAPH_NO_MULTIPLE));
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neighbours, i, IGRAPH_OUT, IGRAPH_NO_LOOPS,
+            IGRAPH_NO_MULTIPLE
+        ));
 
         if ((igraph_vector_int_size(&neighbours) < vcount - 1)) {
             *res = false;
@@ -161,7 +163,7 @@ static igraph_error_t is_clique(const igraph_t *graph, igraph_vs_t candidate,
                                 igraph_bool_t directed, igraph_bool_t *res,
                                 igraph_bool_t independent_set) {
     igraph_vector_int_t vids;
-    igraph_integer_t n; /* clique size */
+    igraph_int_t n; /* clique size */
     igraph_bool_t result = true; /* be optimistic */
     int iter = 0;
 
@@ -173,14 +175,14 @@ static igraph_error_t is_clique(const igraph_t *graph, igraph_vs_t candidate,
 
     n = igraph_vector_int_size(&vids);
 
-    for (igraph_integer_t i = 0; i < n; i++) {
-        igraph_integer_t u = VECTOR(vids)[i];
-        for (igraph_integer_t j = directed ? 0 : i+1; j < n; j++) {
-            igraph_integer_t v = VECTOR(vids)[j];
+    for (igraph_int_t i = 0; i < n; i++) {
+        igraph_int_t u = VECTOR(vids)[i];
+        for (igraph_int_t j = directed ? 0 : i+1; j < n; j++) {
+            igraph_int_t v = VECTOR(vids)[j];
             /* Compare u and v for equality instead of i and j in case
              * the vertex list contained duplicates. */
             if (u != v) {
-                igraph_integer_t eid;
+                igraph_int_t eid;
                 IGRAPH_CHECK(igraph_get_eid(graph, &eid, u, v, directed, false));
                 if (independent_set) {
                     if (eid != -1) {
@@ -213,14 +215,15 @@ done:
  * \function igraph_is_clique
  * \brief Does a set of vertices form a clique?
  *
- * \experimental
- *
  * Tests if all pairs within a set of vertices are adjacent, i.e. whether they
  * form a clique. An empty set and singleton set are considered to be a clique.
+ * Multi-edges and self-loops are ignored.
  *
  * \param graph The input graph.
  * \param candidate The vertex set to test for being a clique.
  * \param directed Whether to take edge directions into account in directed graphs.
+ *    If true, each pair of vertices must be connected in both directions. If false,
+ *    a connection in either direction is sufficient. Ignored in undirected graphs.
  * \param res The result will be stored here.
  * \return Error code.
  *
@@ -251,11 +254,10 @@ igraph_error_t igraph_is_clique(const igraph_t *graph, igraph_vs_t candidate,
  * \function igraph_is_independent_vertex_set
  * \brief Does a set of vertices form an independent set?
  *
- * \experimental
- *
- * Tests if no pairs within a set of vertices are adjacenct, i.e. whether they
+ * Tests if no pairs within a set of vertices are adjacent, i.e. whether they
  * form an independent set. An empty set and singleton set are both considered
- * to be an independent set.
+ * to be an independent set. Edge directions and self-loops are ignored. In
+ * particular, a vertex with a self-loop may be part of an independent set.
  *
  * \param graph The input graph.
  * \param candidate The vertex set to test for being an independent set.
@@ -274,8 +276,8 @@ igraph_error_t igraph_is_independent_vertex_set(const igraph_t *graph, igraph_vs
 
     /* Note: igraph_count_loops() already makes use of the cache. */
     if (igraph_vs_is_all(&candidate)) {
-        igraph_integer_t loop_count;
-        igraph_count_loops(graph, &loop_count);
+        igraph_int_t loop_count;
+        IGRAPH_CHECK(igraph_count_loops(graph, &loop_count));
         *res = (igraph_ecount(graph) - loop_count) == 0;
         return IGRAPH_SUCCESS;
     }

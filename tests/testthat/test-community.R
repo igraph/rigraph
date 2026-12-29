@@ -197,7 +197,7 @@ test_that("label.propagation.community works", {
   expect_equal(karate_lpc$modularity, modularity(karate, karate_lpc$membership))
 
   expect_in(length(karate_lpc), 1:5)
-  expect_in(membership(karate_lpc), seq_len(length(karate_lpc)))
+  expect_in(membership(karate_lpc), seq_along(karate_lpc))
   expect_s3_class(sizes(karate_lpc), "table")
   expect_equal(sum(sizes(karate_lpc)), vcount(karate))
   expect_identical(
@@ -285,6 +285,19 @@ test_that("cluster_leading_eigen works", {
   ec <- ecount(karate)
   deg <- degree(karate)
   cluster_leading_eigen(karate, callback = mod_mat_caller)
+})
+
+test_that("cluster_leading_eigen() callbacks continue the random stream", {
+  igraph_local_seed(3)
+  draws <- NULL
+  cluster_leading_eigen(make_graph("Zachary"), callback = function(...) {
+    draws <<- c(draws, runif(1))
+    FALSE
+  })
+  # The engine draws ARPACK's start vector before the first callback, so the
+  # callback continues past those draws, as in igraph 2.3.4, instead of
+  # repeating them.
+  expect_equal(draws[[1]], 0.766, tolerance = 1e-3)
 })
 
 test_that("cluster_leading_eigen is deterministic", {
@@ -455,6 +468,102 @@ test_that("cluster_leiden works", {
   )
 })
 
+test_that("cluster_leiden() rejects the defunct resolution_parameter argument", {
+  g <- make_graph("Zachary")
+  expect_snapshot_igraph_error(
+    cluster_leiden(g, "modularity", resolution_parameter = 1.5)
+  )
+})
+
+test_that("cluster_leiden() rejects a positional resolution_parameter", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g <- make_graph("Zachary")
+  expect_error(
+    cluster_leiden(g, "modularity", NULL, 1.5),
+    class = "defunctError"
+  )
+})
+
+test_that("cluster_leiden() rejects directed graphs", {
+  ring <- make_ring(6, directed = TRUE)
+  expect_error(
+    cluster_leiden(ring, objective_function = "modularity"),
+    "only implemented for undirected graphs"
+  )
+  expect_error(
+    cluster_leiden(ring, objective_function = "CPM"),
+    "only implemented for undirected graphs"
+  )
+
+  E(ring)$weight <- seq_len(ecount(ring))
+  expect_error(
+    cluster_leiden(ring, objective_function = "modularity"),
+    "only implemented for undirected graphs"
+  )
+})
+
+test_that("cluster_leiden() reports modularity as its quality", {
+  karate <- make_graph("Zachary")
+  for (resolution in c(0.5, 1, 2)) {
+    igraph_local_seed(42)
+    karate_leiden <- cluster_leiden(
+      karate,
+      "modularity",
+      resolution = resolution
+    )
+    expect_equal(
+      karate_leiden$quality,
+      modularity(karate, membership(karate_leiden), resolution = resolution)
+    )
+  }
+
+  triangles <- make_graph(~ 1-2-3-1, 4-5-6-4, 3-4)
+  E(triangles)$weight <- c(2, 2, 2, 3, 3, 3, 1)
+  igraph_local_seed(42)
+  triangles_leiden <- cluster_leiden(triangles, "modularity")
+  expect_equal(unname(membership(triangles_leiden)), c(1, 1, 1, 2, 2, 2))
+  expect_equal(
+    triangles_leiden$quality,
+    modularity(triangles, membership(triangles_leiden))
+  )
+})
+
+test_that("cluster_leiden() resolution controls the number of communities", {
+  triangles <- make_graph(~ 1-2-3-1, 4-5-6-4, 3-4)
+  E(triangles)$weight <- c(2, 2, 2, 3, 3, 3, 1)
+
+  igraph_local_seed(42)
+  low <- cluster_leiden(triangles, "modularity", resolution = 0.01)
+  expect_length(low, 1)
+  expect_equal(
+    low$quality,
+    modularity(triangles, membership(low), resolution = 0.01)
+  )
+
+  igraph_local_seed(42)
+  high <- cluster_leiden(triangles, "modularity", resolution = 50)
+  expect_length(high, vcount(triangles))
+})
+
+test_that("community_leiden_simple_impl() takes the objective by name", {
+  igraph_local_seed(42)
+
+  karate <- make_graph("Zachary")
+  for (objective in c("modularity", "cpm", "er")) {
+    res <- community_leiden_simple_impl(
+      karate,
+      objective = objective,
+      resolution = 0.06
+    )
+    expect_length(res$membership, vcount(karate))
+  }
+  expect_error(community_leiden_simple_impl(
+    karate,
+    objective = "unknown",
+    resolution = 0.06
+  ))
+})
+
 test_that("modularity_matrix works", {
   karate <- make_graph("zachary")
 
@@ -476,7 +585,7 @@ test_that("modularity_matrix works", {
 
 test_that("modularity_matrix no longer accepts a membership argument for compatibility", {
   karate <- make_graph("zachary")
-  expect_snapshot(error = TRUE, {
+  expect_snapshot_igraph_error({
     modularity_matrix(karate, membership = rep(1, vcount(karate)))
   })
 })
@@ -493,7 +602,7 @@ test_that("cluster_louvain works", {
     max(karate_mc$modularity)
   )
   expect_in(length(karate_mc), 3:4)
-  expect_in(membership(karate_mc), seq_len(length(karate_mc)))
+  expect_in(membership(karate_mc), seq_along(karate_mc))
   expect_s3_class(sizes(karate_mc), "table")
   expect_equal(sum(sizes(karate_mc)), vcount(karate))
   expect_identical(
@@ -646,7 +755,7 @@ test_that("contract works", {
   V(g)$name <- letters[1:vcount(g)]
   E(g)$weight <- sample(ecount(g))
 
-  g2 <- contract(g, rep(1:5, each = 2), vertex.attr.comb = toString)
+  g2 <- contract(g, rep(1:5, each = 2), vertex_attr_combine = toString)
 
   expect_equal(g2$name, g$name)
   expect_equal(V(g2)$name, c("a, b", "c, d", "e, f", "g, h", "i, j"))
@@ -705,21 +814,61 @@ test_that("modularity() handles NA weights correctly", {
   expect_equal(mod_with_empty, mod_without_weights)
 })
 
+test_that("cluster_edge_betweenness() treats weights as strengths", {
+  karate <- make_graph("Zachary")
+  w <- rep(1:3, length.out = ecount(karate))
+
+  res <- cluster_edge_betweenness(karate, weights = w)
+  # The first edge removed has the highest betweenness-to-weight ratio,
+  # and its betweenness is reported undivided.
+  eb <- edge_betweenness(karate)
+  expect_equal(res$removed.edges[[1]], which.max(eb / w))
+  expect_equal(res$edge.betweenness[[1]], eb[[which.max(eb / w)]])
+  # Modularity is weighted.
+  expect_equal(
+    max(res$modularity),
+    modularity(karate, res$membership, weights = w)
+  )
+
+  # The weight attribute is used by default, and NA ignores it.
+  E(karate)$weight <- w
+  expect_identical(cluster_edge_betweenness(karate), res)
+  expect_identical(
+    membership(cluster_edge_betweenness(karate, weights = NA)),
+    membership(cluster_edge_betweenness(make_graph("Zachary")))
+  )
+})
+
+test_that("cluster_edge_betweenness() uses lengths for shortest paths", {
+  karate <- make_graph("Zachary")
+  l <- rep(1:3, length.out = ecount(karate))
+
+  res <- cluster_edge_betweenness(karate, lengths = l)
+  eb <- edge_betweenness(karate, weights = l)
+  expect_equal(res$removed.edges[[1]], which.max(eb))
+  expect_equal(res$edge.betweenness[[1]], max(eb))
+  # Without weights, modularity is unweighted.
+  expect_equal(max(res$modularity), modularity(karate, res$membership))
+
+  # lengths does not pick up an edge attribute.
+  g <- karate
+  E(g)$length <- l
+  expect_identical(
+    cluster_edge_betweenness(g),
+    cluster_edge_betweenness(karate)
+  )
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("cluster_edge_betweenness() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   karate <- make_graph("Zachary")
 
-  # Weighted runs that return a membership warn
-  # that the split is picked at the maximal modularity.
-  expect_warning(
-    res <- cluster_edge_betweenness(
-      karate,
-      weights = rep(1, ecount(karate)),
-      directed = FALSE
-    ),
-    "highest modularity score"
+  res <- cluster_edge_betweenness(
+    karate,
+    weights = rep(1, ecount(karate)),
+    directed = FALSE
   )
   # Unit weights reproduce the unweighted clustering.
   expect_identical(
@@ -731,7 +880,7 @@ test_that("cluster_edge_betweenness() covers migrated tail args and positional r
   # All optional result components can be switched off.
   bare <- cluster_edge_betweenness(
     karate,
-    edge.betweenness = FALSE,
+    edge_betweenness = FALSE,
     merges = FALSE,
     bridges = FALSE,
     modularity = FALSE,
@@ -746,15 +895,9 @@ test_that("cluster_edge_betweenness() covers migrated tail args and positional r
 
   w <- rep(1:2, length.out = ecount(karate))
   lifecycle::expect_deprecated(
-    expect_warning(
-      res_legacy <- cluster_edge_betweenness(karate, w),
-      "highest modularity score"
-    )
+    res_legacy <- cluster_edge_betweenness(karate, w)
   )
-  expect_warning(
-    res_named <- cluster_edge_betweenness(karate, weights = w),
-    "highest modularity score"
-  )
+  res_named <- cluster_edge_betweenness(karate, weights = w)
   expect_identical(res_legacy, res_named)
 })
 
@@ -787,9 +930,9 @@ test_that("cluster_infomap() covers migrated tail args and positional recovery",
 
   res <- cluster_infomap(
     karate,
-    e.weights = rep(1, ecount(karate)),
-    v.weights = rep(1, vcount(karate)),
-    nb.trials = 3,
+    weights = rep(1, ecount(karate)),
+    vertex_weights = rep(1, vcount(karate)),
+    n_trials = 3,
     modularity = FALSE
   )
   # The stochastic result is still a valid partition of all vertices.
@@ -804,7 +947,23 @@ test_that("cluster_infomap() covers migrated tail args and positional recovery",
     res_legacy <- cluster_infomap(karate, ew)
   )
   set.seed(1)
-  expect_identical(res_legacy, cluster_infomap(karate, e.weights = ew))
+  expect_identical(res_legacy, cluster_infomap(karate, weights = ew))
+
+  # The legacy `e.weights` and `v.weights` names are recovered.
+  set.seed(1)
+  lifecycle::expect_deprecated(
+    res_enamed <- cluster_infomap(karate, e.weights = ew)
+  )
+  expect_identical(res_enamed, res_legacy)
+  set.seed(1)
+  lifecycle::expect_deprecated(
+    res_vnamed <- cluster_infomap(karate, v.weights = rep(1, vcount(karate)))
+  )
+  set.seed(1)
+  expect_identical(
+    res_vnamed,
+    cluster_infomap(karate, vertex_weights = rep(1, vcount(karate)))
+  )
 })
 
 test_that("cluster_louvain() covers migrated tail args and positional recovery", {
@@ -858,12 +1017,12 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
     weights = rep(1, ecount(karate)),
     spins = 10,
     parupdate = TRUE,
-    start.temp = 0.8,
-    stop.temp = 0.05,
-    cool.fact = 0.95,
-    update.rule = "random",
+    start_temp = 0.8,
+    stop_temp = 0.05,
+    cool_fact = 0.95,
+    update_rule = "random",
     gamma = 1.2,
-    implementation = "orig"
+    algorithm = "orig"
   )
   # The stochastic result is still a valid partition of all vertices.
   expect_s3_class(res, "communities")
@@ -874,8 +1033,8 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
   res_neg <- cluster_spinglass(
     karate,
     spins = 5,
-    implementation = "neg",
-    gamma.minus = 0.5
+    algorithm = "neg",
+    gamma_minus = 0.5
   )
   expect_s3_class(res_neg, "communities")
   expect_length(membership(res_neg), vcount(karate))
@@ -885,7 +1044,7 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
     karate,
     vertex = 1,
     spins = 10,
-    update.rule = "config",
+    update_rule = "config",
     gamma = 1
   )
   expect_true(1 %in% res_vertex$community)
@@ -977,7 +1136,80 @@ test_that("modularity_matrix() covers migrated tail args and positional recovery
   # The head argument `membership` is hard-deprecated,
   # so the legacy positional call first warns about recovering `weights`
   # and then fails on the supplied membership.
-  expect_snapshot(error = TRUE, {
+  expect_snapshot_igraph_error({
     modularity_matrix(karate, rep(1, vcount(karate)), rep(1, ecount(karate)))
   })
+})
+
+test_that("cluster_leiden(n_iterations = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("Zachary")
+  igraph_local_seed(42)
+  lifecycle::expect_deprecated(
+    res <- cluster_leiden(g, "modularity", n_iterations = 3)
+  )
+  igraph_local_seed(42)
+  expect_equal(
+    membership(res),
+    membership(cluster_leiden(g, "modularity", n_iter = 3))
+  )
+})
+
+test_that("snake_case renames in the community functions recover the legacy dotted names", {
+  g <- make_graph("Zachary")
+  cases <- list(
+    list(cluster_spinglass, list(g), "start.temp", "start_temp", 2),
+    list(cluster_spinglass, list(g), "stop.temp", "stop_temp", 0.05),
+    list(cluster_spinglass, list(g), "cool.fact", "cool_fact", 0.9),
+    list(cluster_spinglass, list(g), "update.rule", "update_rule", "simple"),
+    list(
+      cluster_spinglass,
+      list(g, algorithm = "neg"),
+      "gamma.minus",
+      "gamma_minus",
+      0.5
+    ),
+    list(
+      cluster_fluid_communities,
+      list(g),
+      "no.of.communities",
+      "n_communities",
+      2
+    ),
+    list(
+      cluster_edge_betweenness,
+      list(g),
+      "edge.betweenness",
+      "edge_betweenness",
+      FALSE
+    ),
+    list(cluster_infomap, list(g), "nb.trials", "n_trials", 2)
+  )
+  for (case in cases) {
+    expect_legacy_arg(case[[1]], case[[2]], case[[3]], case[[4]], case[[5]])
+  }
+})
+
+test_that("cluster_spinglass(implementation = ) and compare(method = ) are renamed", {
+  g <- make_graph("Zachary")
+  expect_legacy_arg(
+    cluster_spinglass,
+    list(g),
+    "implementation",
+    "algorithm",
+    "neg"
+  )
+  c1 <- cluster_louvain(g)
+  c2 <- cluster_walktrap(g)
+  expect_legacy_arg(compare, list(c1, c2), "method", "measure", "rand")
+  expect_equal(compare(c1, c2, "nmi"), compare(c1, c2, measure = "nmi"))
+})
+
+test_that("cluster_infomap() code length on the karate graph", {
+  # Pins the vendored Infomap implementation: Infomap 2.8.0 since
+  # upstream igraph@d28b4d39f, which gives a shorter code length.
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+  res <- cluster_infomap(karate, n_trials = 1)
+  expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
 })

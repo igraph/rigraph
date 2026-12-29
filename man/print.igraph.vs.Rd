@@ -12,7 +12,8 @@
 \item{full}{Whether to show the full sequence, or truncate the output
 to the screen size.}
 
-\item{id}{Whether to print the graph ID.}
+\item{id}{Whether to print the graph ID. The default \code{NULL} uses the
+\code{print.id} igraph option.}
 
 \item{...}{These arguments are currently ignored.}
 }
@@ -30,7 +31,7 @@ printed differently, together with all attributes of the vertices
 in the sequence, as a table.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

@@ -5,11 +5,11 @@
 \alias{plot_dendrogram.communities}
 \title{Community structure dendrogram plots}
 \usage{
-plot_dendrogram(x, mode = igraph_opt("dend.plot.type"), ...)
+plot_dendrogram(x, mode = NULL, ...)
 
 \method{plot_dendrogram}{communities}(
   x,
-  mode = igraph_opt("dend.plot.type"),
+  mode = NULL,
   ...,
   use.modularity = FALSE,
   palette = categorical_pal(8)
@@ -19,7 +19,8 @@ plot_dendrogram(x, mode = igraph_opt("dend.plot.type"), ...)
 \item{x}{An object containing the community structure of a graph. See
 \code{\link[=communities]{communities()}} for details.}
 
-\item{mode}{Which dendrogram plotting function to use. See details below.}
+\item{mode}{Which dendrogram plotting function to use. See details below.
+The default \code{NULL} uses the \code{dend.plot.type} igraph option.}
 
 \item{\dots}{Additional arguments to supply to the dendrogram plotting
 function.}
@@ -92,10 +93,6 @@ The syntax for \code{plot.dendrogram} (\code{mode="dendrogram"}):
     plot_dendrogram(x, \dots)
 } The extra arguments are simply passed to \code{\link[=as.dendrogram]{as.dendrogram()}}.
 }
-\section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_to_membership}{\code{community_to_membership()}}
-}
-
 \examples{
 
 karate <- make_graph("Zachary")

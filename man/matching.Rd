@@ -10,13 +10,7 @@ is_matching(graph, matching, types = NULL)
 
 is_max_matching(graph, matching, types = NULL)
 
-max_bipartite_match(
-  graph,
-  types = NULL,
-  ...,
-  weights = NULL,
-  eps = .Machine$double.eps
-)
+max_bipartite_match(graph, types = NULL, ..., weights = NULL, eps = NULL)
 }
 \arguments{
 \item{graph}{The input graph. It might be directed, but edge directions will
@@ -40,9 +34,9 @@ much as possible.}
 \item{eps}{A small real number used in equality tests in the weighted
 bipartite matching algorithm. Two real numbers are considered equal in
 the algorithm if their difference is smaller than \code{eps}. This is
-required to avoid the accumulation of numerical errors. By default it is
-set to the smallest \eqn{x}, such that \eqn{1+x \ne 1}{1+x != 1}
-holds. If you are running the algorithm with no weights, this argument
+required to avoid the accumulation of numerical errors. The default
+\code{NULL} stands for the smallest \eqn{x}, such that
+\eqn{1+x \ne 1}{1+x != 1} holds (\code{.Machine$double.eps}). If you are running the algorithm with no weights, this argument
 is ignored.}
 }
 \value{
@@ -98,7 +92,7 @@ algorithm with greedy initialization and a global relabeling after every
 \eqn{n/2} steps where \eqn{n} is the number of vertices in the graph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_matching}{\code{is_matching()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_maximum_bipartite_matching}{\code{maximum_bipartite_matching()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_maximal_matching}{\code{is_maximal_matching()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_matching}{\code{is_matching()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maximum_bipartite_matching}{\code{maximum_bipartite_matching()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_maximal_matching}{\code{is_maximal_matching()}}
 }
 
 \examples{

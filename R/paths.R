@@ -1,39 +1,3 @@
-#' Shortest (directed or undirected) paths between vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `path.length.hist()` was renamed to [distance_table()] to create a more
-#' consistent API.
-#' @inheritParams distance_table
-#' @keywords internal
-#' @export
-path.length.hist <- function(graph, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "path.length.hist()", "distance_table()")
-  distance_table(graph = graph, directed = directed)
-} # nocov end
-
-#' Maximum cardinality search
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximum.cardinality.search()` was renamed to [max_cardinality()] to create a more
-#' consistent API.
-#' @inheritParams max_cardinality
-#' @keywords internal
-#' @export
-maximum.cardinality.search <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximum.cardinality.search()",
-    "max_cardinality()"
-  )
-  max_cardinality(graph = graph)
-} # nocov end
-
 #' Directed acyclic graphs
 #'
 #' @description
@@ -85,7 +49,8 @@ is.dag <- function(graph) {
 #'
 #' @param graph The input graph.
 #' @param from The source vertex.
-#' @param to The target vertex of vertices. Defaults to all vertices.
+#' @param to The target vertex of vertices. The default `NULL` selects all
+#'   vertices.
 #' @inheritParams rlang::args_dots_empty
 #' @param mode Character constant, gives whether the shortest paths to or
 #'   from the given vertices should be calculated for directed graphs. If
@@ -110,51 +75,75 @@ is.dag <- function(graph) {
 all_simple_paths <- function(
   graph,
   from,
-  to = V(graph),
+  to = NULL,
   ...,
   mode = c("out", "in", "all", "total"),
   cutoff = -1
 ) {
   # BEGIN GENERATED ARG_HANDLE: all_simple_paths, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(mode = mode, cutoff = cutoff),
-      recover_new = c("mode", "cutoff"),
-      recover_old = c("mode", "cutoff"),
-      match_names = c("mode", "cutoff"),
-      match_to = c("mode", "cutoff"),
-      defaults = list(mode = c("out", "in", "all", "total"), cutoff = -1),
-      head_args = c("graph", "from", "to"),
-      fn_name = "all_simple_paths"
+    # Pre-3.0.0 signature: all_simple_paths(graph, from, to, mode, cutoff)
+    .old_signature <- function(mode, cutoff, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn all_simple_paths}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn all_simple_paths}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(cutoff)) base::c(cutoff = "cutoff")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(cutoff)) "cutoff"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "cutoff")[base::pmatch(.arg_tags, base::c("mode", "cutoff"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `all_simple_paths()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  all_simple_paths(", base::paste(base::c("graph", "from", "to", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    all_simple_paths(", base::paste(base::c("graph", "from", "to", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   ## Argument checks
   ensure_igraph(graph)
+  if (is.null(to)) {
+    to <- V(graph)
+  }
 
   ## Function call
+  # Upstream returns the paths as a list and takes the cutoff as their maximum
+  # length (krlmlr/igraph@f5ccd96).
   res <- with_igraph_opt(
     list(return.vs.es = FALSE),
     get_all_simple_paths_impl(
       graph = graph,
       from = from,
       to = to,
-      cutoff = cutoff,
-      mode = mode
+      mode = mode,
+      maxlen = cutoff
     )
   )
-  res <- get.all.simple.paths.pp(res)
 
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_vs, graph = graph, verts = V(graph))
+    res <- create_vs_list(graph, res)
   }
   res
 }
@@ -289,7 +278,9 @@ max_cardinality <- function(graph) {
 #' Isolate vertices have eccentricity zero.
 #'
 #' @param graph The input graph, it can be directed or undirected.
-#' @param vids The vertices for which the eccentricity is calculated.
+#' @param vertices The vertices for which the eccentricity is calculated.
+#'   The default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams distances
 #' @inheritParams rlang::args_dots_empty
 #' @return `eccentricity()` returns a numeric vector, containing the
@@ -305,30 +296,42 @@ max_cardinality <- function(graph) {
 #' @export
 eccentricity <- function(
   graph,
-  vids = V(graph),
+  vertices = NULL,
   ...,
   weights = NULL,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  vids = deprecated()
 ) {
+  if (lifecycle::is_present(vids)) {
+    if (!missing(vertices)) {
+      cli::cli_abort(c(
+        "Argument {.arg vertices} of {.fn eccentricity} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg vids}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "eccentricity(vids = )",
+      "eccentricity(vertices = )"
+    )
+    vertices <- vids
+  }
+
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "eccentricity(... =)",
       details = "The argument `mode` must be named."
     )
-
-    rlang::check_dots_unnamed()
-
-    dots <- list(...)
-
-    if (missing(mode) && length(dots) > 0) {
-      mode <- dots[[1]]
-    }
   }
 
-  eccentricity_dijkstra_impl(
+  if (is.null(vertices)) {
+    vertices <- V(graph)
+  }
+
+  eccentricity_impl(
     graph = graph,
-    vids = vids,
+    vids = vertices,
     weights = weights,
     mode = mode
   )
@@ -369,22 +372,14 @@ radius <- function(
   mode = c("all", "out", "in", "total")
 ) {
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "radius(... =)",
       details = "The argument `mode` must be named."
     )
-
-    rlang::check_dots_unnamed()
-
-    dots <- list(...)
-
-    if (missing(mode) && length(dots) > 0) {
-      mode <- dots[[1]]
-    }
   }
 
-  radius_dijkstra_impl(
+  radius_impl(
     graph = graph,
     weights = weights,
     mode = mode
@@ -423,12 +418,22 @@ graph_center <- function(
   weights = NULL,
   mode = c("all", "out", "in", "total")
 ) {
-  graph_center_dijkstra_impl(
+  graph_center_impl(
     graph = graph,
     weights = weights,
     mode = mode
   )
 }
+
+# Upstream merged the weighted `_dijkstra` variants into the base functions,
+# which take their weights argument (krlmlr/igraph@d8febb1): the
+# `_dijkstra_impl()` names stay, as aliases with the same arguments.
+average_path_length_dijkstra_impl <- average_path_length_impl
+diameter_dijkstra_impl <- diameter_impl
+eccentricity_dijkstra_impl <- eccentricity_impl
+graph_center_dijkstra_impl <- graph_center_impl
+pseudo_diameter_dijkstra_impl <- pseudo_diameter_impl
+radius_dijkstra_impl <- radius_impl
 
 #' @rdname distances
 #' @inheritParams rlang::args_dots_empty
@@ -441,24 +446,42 @@ distance_table <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: distance_table, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = TRUE),
-      head_args = c("graph"),
-      fn_name = "distance_table"
+    # Pre-3.0.0 signature: distance_table(graph, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn distance_table}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn distance_table}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `distance_table()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  distance_table(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    distance_table(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 

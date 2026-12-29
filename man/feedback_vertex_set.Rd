@@ -4,7 +4,7 @@
 \alias{feedback_vertex_set}
 \title{Finding a feedback vertex set in a graph}
 \usage{
-feedback_vertex_set(graph, ..., weights = NULL, algo = c("exact_ip"))
+feedback_vertex_set(graph, ..., weights = NULL, algorithm = c("exact_ip"))
 }
 \arguments{
 \item{graph}{The input graph}
@@ -17,7 +17,7 @@ attribute called \sQuote{\code{weight}}, and this argument is
 the feedback vertex set problem is to find a feedback vertex set with
 the smallest total weight.}
 
-\item{algo}{Specifies the algorithm to use. Currently, \dQuote{\code{exact_ip}},
+\item{algorithm}{Specifies the algorithm to use. Currently, \dQuote{\code{exact_ip}},
 which solves the feedback vertex set problem with an exact integer
 programming approach, is the only option.}
 }
@@ -33,7 +33,7 @@ all cycles in the graph. Finding a \emph{minimum} feedback vertex set is an
 NP-complete problem, both on directed and undirected graphs.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_feedback_vertex_set}{\code{feedback_vertex_set()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_feedback_vertex_set}{\code{feedback_vertex_set()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

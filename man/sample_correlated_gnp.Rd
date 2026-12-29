@@ -6,15 +6,16 @@
 adding/removing edges}
 \usage{
 sample_correlated_gnp(
-  old.graph,
+  old_graph,
   corr,
   ...,
-  p = edge_density(old.graph),
-  permutation = NULL
+  p = NULL,
+  permutation = NULL,
+  old.graph = deprecated()
 )
 }
 \arguments{
-\item{old.graph}{The original graph.}
+\item{old_graph}{The original graph.}
 
 \item{corr}{A scalar in the unit interval, the target Pearson
 correlation between the adjacency matrices of the original and the generated
@@ -23,17 +24,19 @@ graph (the adjacency matrix being used as a vector).}
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{p}{A numeric scalar, the probability of an edge between two
-vertices, it must in the open (0,1) interval. The default is the empirical
-edge density of the graph. If you are resampling an Erdős-Rényi graph and
+vertices, it must in the open (0,1) interval. The default \code{NULL} uses the
+empirical edge density of the graph. If you are resampling an Erdős-Rényi graph and
 you know the original edge probability of the Erdős-Rényi model, you should
 supply that explicitly.}
 
 \item{permutation}{A numeric vector, a permutation vector that is
 applied on the vertices of the first graph, to get the second graph.  If
 \code{NULL}, the vertices are not permuted.}
+
+\item{old.graph}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{old_graph} instead.}
 }
 \value{
-An unweighted graph of the same size as \code{old.graph} such
+An unweighted graph of the same size as \code{old_graph} such
 that the correlation coefficient between the entries of the two
 adjacency matrices is \code{corr}.  Note each pair of corresponding
 matrix entries is a pair of correlated Bernoulli random variables.
@@ -46,7 +49,7 @@ and shuffling its vertices.
 Please see the reference given below.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_correlated_game}{\code{correlated_game()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_density}{\code{density()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_correlated_game}{\code{correlated_game()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_density}{\code{density()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

@@ -24,7 +24,7 @@ be calculated. Note that right now this is not a vector of vertex IDs, but
 only a single vertex.}
 
 \item{to}{Numeric vector, the vertices to which the shortest paths will be
-calculated. By default it includes all vertices. Note that for
+calculated. The default \code{NULL} includes all vertices. Note that for
 \code{distances()} every vertex must be included here at most once. (This
 is not required for \code{shortest_paths()}.}
 
@@ -55,13 +55,6 @@ predecessor is zero, it means that the given vertex was not reached from the
 source during the search. Note that the search terminates if all the
 vertices in \code{to} are reached.}
 
-\item{inbound.edges}{Logical, whether to return the inbound edge for
-each vertex. The inbound edge of vertex \code{i} in the tree is the edge via
-which vertex \code{i} was reached. The start vertex and vertices that were
-not reached during the search will have zero in the corresponding entry of
-the vector. Note that the search terminates if all the vertices in \code{to}
-are reached.}
-
 \item{algorithm}{Which algorithm to use for the calculation. By default
 igraph tries to select the fastest suitable algorithm. If there are no
 weights, then an unweighted breadth-first search is used, otherwise if all
@@ -80,7 +73,7 @@ used, regardless of this argument.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}
 }
 
 \keyword{internal}

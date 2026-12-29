@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -59,8 +58,6 @@
 #include "igraph_pmt_off.h"
 #undef BASE_COMPLEX
 
-#include "core/indheap.h"
-
 /**
  * \ingroup vector
  * \function igraph_vector_floor
@@ -71,15 +68,15 @@
  * \param from The original real vector object.
  * \param to Pointer to an initialized integer vector. The result will be stored here.
  * \return Error code:
- *         \c IGRAPH_ENOMEM: out of memory
+ *         \c IGRAPH_ENOMEM: out of memory.
  *
  * Time complexity: O(n), where n is the number of elements in the vector.
  */
 igraph_error_t igraph_vector_floor(const igraph_vector_t *from, igraph_vector_int_t *to) {
-    const igraph_integer_t n = igraph_vector_size(from);
+    const igraph_int_t n = igraph_vector_size(from);
 
     IGRAPH_CHECK(igraph_vector_int_resize(to, n));
-    for (igraph_integer_t i = 0; i < n; i++) {
+    for (igraph_int_t i = 0; i < n; i++) {
         VECTOR(*to)[i] = floor(VECTOR(*from)[i]);
     }
 
@@ -87,30 +84,64 @@ igraph_error_t igraph_vector_floor(const igraph_vector_t *from, igraph_vector_in
 }
 
 igraph_error_t igraph_vector_round(const igraph_vector_t *from, igraph_vector_int_t *to) {
-    const igraph_integer_t n = igraph_vector_size(from);
+    const igraph_int_t n = igraph_vector_size(from);
 
     IGRAPH_CHECK(igraph_vector_int_resize(to, n));
-    for (igraph_integer_t i = 0; i < n; i++) {
+    for (igraph_int_t i = 0; i < n; i++) {
         VECTOR(*to)[i] = round(VECTOR(*from)[i]);
     }
 
     return IGRAPH_SUCCESS;
 }
 
-igraph_error_t igraph_vector_order2(igraph_vector_t *v) {
-    igraph_indheap_t heap;
+/* Counting sort of indices into 'keys' by key value, used by
+ * igraph_i_vector_int_order() and igraph_vector_int_pair_order().
+ * All keys must be in [0, maxval]. If 'perm' is not NULL, the indices
+ * stored in 'perm' are sorted stably, i.e. ties keep their order in 'perm'.
+ * If 'perm' is NULL, all indices of 'keys' are sorted, and ties are put
+ * in decreasing order of the index. 'res' must not alias 'perm'. */
+static igraph_error_t igraph_i_vector_int_counting_order(
+        const igraph_vector_int_t *keys,
+        const igraph_vector_int_t *perm,
+        igraph_vector_int_t *res,
+        igraph_int_t maxval) {
 
-    IGRAPH_CHECK(igraph_indheap_init_array(&heap, VECTOR(*v), igraph_vector_size(v)));
-    IGRAPH_FINALLY(igraph_indheap_destroy, &heap);
+    const igraph_int_t size = igraph_vector_int_size(keys);
+    igraph_int_t bucket_count;
+    igraph_vector_int_t pos;
 
-    igraph_vector_clear(v);
-    while (!igraph_indheap_empty(&heap)) {
-        IGRAPH_CHECK(igraph_vector_push_back(v, igraph_indheap_max_index(&heap) - 1));
-        igraph_indheap_delete_max(&heap);
+    IGRAPH_ASSERT(perm == NULL || igraph_vector_int_size(perm) == size);
+
+    IGRAPH_SAFE_ADD(maxval, 1, &bucket_count);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&pos, bucket_count);
+    IGRAPH_CHECK(igraph_vector_int_resize(res, size));
+
+    /* Count the keys equal to k in pos[k], then turn the counts into an
+     * exclusive prefix sum, so that pos[k] is the position where the next
+     * index with key k goes. */
+    for (igraph_int_t i = 0; i < size; i++) {
+        VECTOR(pos)[VECTOR(*keys)[i]]++;
+    }
+    for (igraph_int_t k = 0, offset = 0; k < bucket_count; k++) {
+        const igraph_int_t count = VECTOR(pos)[k];
+        VECTOR(pos)[k] = offset;
+        offset += count;
     }
 
-    igraph_indheap_destroy(&heap);
+    if (perm) {
+        for (igraph_int_t i = 0; i < size; i++) {
+            const igraph_int_t idx = VECTOR(*perm)[i];
+            VECTOR(*res)[ VECTOR(pos)[ VECTOR(*keys)[idx] ]++ ] = idx;
+        }
+    } else {
+        for (igraph_int_t i = size - 1; i >= 0; i--) {
+            VECTOR(*res)[ VECTOR(pos)[ VECTOR(*keys)[i] ]++ ] = i;
+        }
+    }
+
+    igraph_vector_int_destroy(&pos);
     IGRAPH_FINALLY_CLEAN(1);
+
     return IGRAPH_SUCCESS;
 }
 
@@ -119,149 +150,106 @@ igraph_error_t igraph_vector_order2(igraph_vector_t *v) {
  * \function igraph_vector_int_pair_order
  * \brief Calculates the order of the elements in a pair of integer vectors of equal length.
  *
- * The smallest element will have order zero, the second smallest
- * order one, etc.
+ * Computes the permutation that sorts the pairs <code>(v[i], v2[i])</code>
+ * lexicographically: \p res will contain the indices of the pairs, from
+ * the smallest pair to the largest. Equal pairs are put in decreasing order
+ * of their index.
  *
- * \param v The original \ref igraph_vector_int_t object.
- * \param v2 A secondary key, another \ref igraph_vector_int_t object.
+ * \param v The primary key, an \ref igraph_vector_int_t object.
+ * \param v2 The secondary key, another \ref igraph_vector_int_t object of
+ *    the same length.
  * \param res An initialized \ref igraph_vector_int_t object, it will be
  *    resized to match the size of \p v. The result of the computation will
  *    be stored here.
- * \param nodes Hint, the largest element in \p v.
+ * \param nodes An upper bound (inclusive) on the elements of \p v and \p v2.
+ *    All elements must be non-negative. The time and memory requirements
+ *    grow with this value.
  * \return Error code:
- *         \c IGRAPH_ENOMEM: out of memory
+ *         \c IGRAPH_ENOMEM: out of memory,
+ *         \c IGRAPH_EOVERFLOW: \p nodes is too large.
  *
- * Time complexity: O()
+ * Time complexity: O(n + nodes) where n is the length of \p v.
  */
 
 igraph_error_t igraph_vector_int_pair_order(const igraph_vector_int_t* v,
                                        const igraph_vector_int_t* v2,
-                                       igraph_vector_int_t* res, igraph_integer_t nodes) {
-    igraph_integer_t edges = igraph_vector_int_size(v);
-    igraph_vector_int_t ptr;
-    igraph_vector_int_t rad;
-    igraph_integer_t i, j;
+                                       igraph_vector_int_t* res, igraph_int_t nodes) {
+    const igraph_int_t size = igraph_vector_int_size(v);
+    igraph_vector_int_t tmp;
 
     IGRAPH_ASSERT(v != NULL);
     IGRAPH_ASSERT(v->stor_begin != NULL);
+    IGRAPH_ASSERT(igraph_vector_int_size(v2) == size);
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&ptr, nodes + 1);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&rad, edges);
-    IGRAPH_CHECK(igraph_vector_int_resize(res, edges));
-
-    for (i = 0; i < edges; i++) {
-        igraph_integer_t radix = VECTOR(*v2)[i];
-        if (VECTOR(ptr)[radix] != 0) {
-            VECTOR(rad)[i] = VECTOR(ptr)[radix];
-        }
-        VECTOR(ptr)[radix] = i + 1;
-    }
-
-    j = 0;
-    for (i = 0; i < nodes + 1; i++) {
-        if (VECTOR(ptr)[i] != 0) {
-            igraph_integer_t next = VECTOR(ptr)[i] - 1;
-            VECTOR(*res)[j++] = next;
-            while (VECTOR(rad)[next] != 0) {
-                next = VECTOR(rad)[next] - 1;
-                VECTOR(*res)[j++] = next;
-            }
-        }
-    }
-
-    igraph_vector_int_null(&ptr);
-    igraph_vector_int_null(&rad);
-
-    for (i = 0; i < edges; i++) {
-        igraph_integer_t edge = VECTOR(*res)[edges - i - 1];
-        igraph_integer_t radix = VECTOR(*v)[edge];
-        if (VECTOR(ptr)[radix] != 0) {
-            VECTOR(rad)[edge] = VECTOR(ptr)[radix];
-        }
-        VECTOR(ptr)[radix] = edge + 1;
-    }
-
-    j = 0;
-    for (i = 0; i < nodes + 1; i++) {
-        if (VECTOR(ptr)[i] != 0) {
-            igraph_integer_t next = VECTOR(ptr)[i] - 1;
-            VECTOR(*res)[j++] = next;
-            while (VECTOR(rad)[next] != 0) {
-                next = VECTOR(rad)[next] - 1;
-                VECTOR(*res)[j++] = next;
-            }
-        }
-    }
-
-    igraph_vector_int_destroy(&ptr);
-    igraph_vector_int_destroy(&rad);
-    IGRAPH_FINALLY_CLEAN(2);
+    /* Two-pass LSD radix sort: order by the secondary key first, then stably
+     * by the primary key. Elements with equal (v, v2) pairs end up in
+     * decreasing order of their index. */
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&tmp, size);
+    IGRAPH_CHECK(igraph_i_vector_int_counting_order(v2, NULL, &tmp, nodes));
+    IGRAPH_CHECK(igraph_i_vector_int_counting_order(v, &tmp, res, nodes));
+    igraph_vector_int_destroy(&tmp);
+    IGRAPH_FINALLY_CLEAN(1);
 
     return IGRAPH_SUCCESS;
 }
 
-igraph_error_t igraph_vector_int_order1(const igraph_vector_int_t* v,
-                             igraph_vector_int_t* res,
-                             igraph_integer_t nodes) {
-    igraph_integer_t edges = igraph_vector_int_size(v);
-    igraph_vector_int_t ptr;
-    igraph_vector_int_t rad;
-    igraph_integer_t i, j;
+/**
+ * \function igraph_i_vector_int_order
+ *
+ * Elements with equal values are put in decreasing order of their index.
+ *
+ * \param v Integer vector with non-negative entries.
+ * \param res The indices of the elements of \p v will be written here
+ *    in sorted order.
+ * \param maxval An upper bound (inclusive) on the values in \p v.
+ * \return Error code.
+ *
+ * Time complexity: O(n + maxval) where n is the length of \p v.
+ */
+igraph_error_t igraph_i_vector_int_order(
+        const igraph_vector_int_t *v,
+        igraph_vector_int_t *res,
+        igraph_int_t maxval) {
 
     IGRAPH_ASSERT(v != NULL);
     IGRAPH_ASSERT(v->stor_begin != NULL);
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&ptr, nodes + 1);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&rad, edges);
-    IGRAPH_CHECK(igraph_vector_int_resize(res, edges));
-
-    for (i = 0; i < edges; i++) {
-        igraph_integer_t radix = v->stor_begin[i];
-        if (VECTOR(ptr)[radix] != 0) {
-            VECTOR(rad)[i] = VECTOR(ptr)[radix];
-        }
-        VECTOR(ptr)[radix] = i + 1;
-    }
-
-    j = 0;
-    for (i = 0; i < nodes + 1; i++) {
-        if (VECTOR(ptr)[i] != 0) {
-            igraph_integer_t next = VECTOR(ptr)[i] - 1;
-            res->stor_begin[j++] = next;
-            while (VECTOR(rad)[next] != 0) {
-                next = VECTOR(rad)[next] - 1;
-                res->stor_begin[j++] = next;
-            }
-        }
-    }
-
-    igraph_vector_int_destroy(&ptr);
-    igraph_vector_int_destroy(&rad);
-    IGRAPH_FINALLY_CLEAN(2);
-
-    return IGRAPH_SUCCESS;
+    return igraph_i_vector_int_counting_order(v, NULL, res, maxval);
 }
 
-igraph_error_t igraph_vector_rank(
-        const igraph_vector_t *v, igraph_vector_int_t *res, igraph_integer_t nodes) {
+/**
+ * \function igraph_i_vector_int_rank
+ *
+ * \param v Integer vector with non-negative entries.
+ * \param res The zero-based rank of the elements of \p v will be written here
+ *    from smallest to largest.
+ * \param maxval The largest value in \p v must be provided here.
+ * \return Error code.
+ *
+ * Time complexity: O(maxval).
+ */
+igraph_error_t igraph_i_vector_int_rank(
+    const igraph_vector_int_t *v,
+    igraph_vector_int_t *res,
+    igraph_int_t maxval) {
 
+    const igraph_int_t size = igraph_vector_int_size(v);
     igraph_vector_int_t rad;
     igraph_vector_int_t ptr;
-    igraph_integer_t edges = igraph_vector_size(v);
-    igraph_integer_t i, c = 0;
+    igraph_int_t c = 0;
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&rad, nodes);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&ptr, edges);
-    IGRAPH_CHECK(igraph_vector_int_resize(res, edges));
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&rad, maxval);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&ptr, size);
+    IGRAPH_CHECK(igraph_vector_int_resize(res, size));
 
-    for (i = 0; i < edges; i++) {
-        igraph_integer_t elem = VECTOR(*v)[i];
+    for (igraph_int_t i = 0; i < size; i++) {
+        igraph_int_t elem = VECTOR(*v)[i];
         VECTOR(ptr)[i] = VECTOR(rad)[elem];
         VECTOR(rad)[elem] = i + 1;
     }
 
-    for (i = 0; i < nodes; i++) {
-        igraph_integer_t p = VECTOR(rad)[i];
+    for (igraph_int_t i = 0; i < maxval; i++) {
+        igraph_int_t p = VECTOR(rad)[i];
         while (p != 0) {
             VECTOR(*res)[p - 1] = c++;
             p = VECTOR(ptr)[p - 1];
@@ -271,38 +259,7 @@ igraph_error_t igraph_vector_rank(
     igraph_vector_int_destroy(&ptr);
     igraph_vector_int_destroy(&rad);
     IGRAPH_FINALLY_CLEAN(2);
-    return IGRAPH_SUCCESS;
-}
 
-igraph_error_t igraph_vector_int_rank(
-        const igraph_vector_int_t *v, igraph_vector_int_t *res, igraph_integer_t nodes) {
-
-    igraph_vector_int_t rad;
-    igraph_vector_int_t ptr;
-    igraph_integer_t edges = igraph_vector_int_size(v);
-    igraph_integer_t i, c = 0;
-
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&rad, nodes);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&ptr, edges);
-    IGRAPH_CHECK(igraph_vector_int_resize(res, edges));
-
-    for (i = 0; i < edges; i++) {
-        igraph_integer_t elem = VECTOR(*v)[i];
-        VECTOR(ptr)[i] = VECTOR(rad)[elem];
-        VECTOR(rad)[elem] = i + 1;
-    }
-
-    for (i = 0; i < nodes; i++) {
-        igraph_integer_t p = VECTOR(rad)[i];
-        while (p != 0) {
-            VECTOR(*res)[p - 1] = c++;
-            p = VECTOR(ptr)[p - 1];
-        }
-    }
-
-    igraph_vector_int_destroy(&ptr);
-    igraph_vector_int_destroy(&rad);
-    IGRAPH_FINALLY_CLEAN(2);
     return IGRAPH_SUCCESS;
 }
 
@@ -320,7 +277,7 @@ igraph_error_t igraph_vector_int_rank(
 
 igraph_error_t igraph_vector_complex_real(const igraph_vector_complex_t *v,
                                igraph_vector_t *real) {
-    igraph_integer_t i, n = igraph_vector_complex_size(v);
+    igraph_int_t i, n = igraph_vector_complex_size(v);
     IGRAPH_CHECK(igraph_vector_resize(real, n));
     for (i = 0; i < n; i++) {
         VECTOR(*real)[i] = IGRAPH_REAL(VECTOR(*v)[i]);
@@ -343,7 +300,7 @@ igraph_error_t igraph_vector_complex_real(const igraph_vector_complex_t *v,
 
 igraph_error_t igraph_vector_complex_imag(const igraph_vector_complex_t *v,
                                igraph_vector_t *imag) {
-    igraph_integer_t i, n = igraph_vector_complex_size(v);
+    igraph_int_t i, n = igraph_vector_complex_size(v);
     IGRAPH_CHECK(igraph_vector_resize(imag, n));
     for (i = 0; i < n; i++) {
         VECTOR(*imag)[i] = IGRAPH_IMAG(VECTOR(*v)[i]);
@@ -368,7 +325,7 @@ igraph_error_t igraph_vector_complex_imag(const igraph_vector_complex_t *v,
 igraph_error_t igraph_vector_complex_realimag(const igraph_vector_complex_t *v,
                                    igraph_vector_t *real,
                                    igraph_vector_t *imag) {
-    igraph_integer_t i, n = igraph_vector_complex_size(v);
+    igraph_int_t i, n = igraph_vector_complex_size(v);
     IGRAPH_CHECK(igraph_vector_resize(real, n));
     IGRAPH_CHECK(igraph_vector_resize(imag, n));
     for (i = 0; i < n; i++) {
@@ -396,9 +353,9 @@ igraph_error_t igraph_vector_complex_realimag(const igraph_vector_complex_t *v,
 igraph_error_t igraph_vector_complex_create(igraph_vector_complex_t *v,
                                  const igraph_vector_t *real,
                                  const igraph_vector_t *imag) {
-    igraph_integer_t i, n = igraph_vector_size(real);
+    igraph_int_t i, n = igraph_vector_size(real);
     if (n != igraph_vector_size(imag)) {
-        IGRAPH_ERROR("Real and imag vector sizes don't match", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Real and imaginary vector sizes don't match.", IGRAPH_EINVAL);
     }
 
     IGRAPH_CHECK(igraph_vector_complex_init(v, n));
@@ -427,9 +384,9 @@ igraph_error_t igraph_vector_complex_create(igraph_vector_complex_t *v,
 igraph_error_t igraph_vector_complex_create_polar(igraph_vector_complex_t *v,
                                        const igraph_vector_t *r,
                                        const igraph_vector_t *theta) {
-    igraph_integer_t i, n = igraph_vector_size(r);
+    igraph_int_t i, n = igraph_vector_size(r);
     if (n != igraph_vector_size(theta)) {
-        IGRAPH_ERROR("'r' and 'theta' vector sizes don't match", IGRAPH_EINVAL);
+        IGRAPH_ERROR("'r' and 'theta' vector sizes don't match.", IGRAPH_EINVAL);
     }
 
     IGRAPH_CHECK(igraph_vector_complex_init(v, n));
@@ -458,7 +415,7 @@ igraph_bool_t igraph_vector_complex_all_almost_e(const igraph_vector_complex_t *
                                                  const igraph_vector_complex_t *rhs,
                                                  igraph_real_t eps) {
 
-    igraph_integer_t n = igraph_vector_complex_size(lhs);
+    igraph_int_t n = igraph_vector_complex_size(lhs);
 
     if (lhs == rhs) {
         return true;
@@ -468,7 +425,7 @@ igraph_bool_t igraph_vector_complex_all_almost_e(const igraph_vector_complex_t *
         return false;
     }
 
-    for (igraph_integer_t i=0; i < n; i++) {
+    for (igraph_int_t i=0; i < n; i++) {
         if (! igraph_complex_almost_equals(VECTOR(*lhs)[i], VECTOR(*rhs)[i], eps))
             return false;
     }
@@ -476,38 +433,6 @@ igraph_bool_t igraph_vector_complex_all_almost_e(const igraph_vector_complex_t *
     return true;
 }
 
-/**
- * Deprecated in favour of \ref igraph_vector_all_almost_e() which uses
- * relative tolerances. Will be removed in 0.11.
- *
- * Checks if two vectors are equal within an absolute tolerance.
- */
-igraph_bool_t igraph_vector_e_tol(const igraph_vector_t *lhs,
-                                  const igraph_vector_t *rhs,
-                                  igraph_real_t tol) {
-    igraph_integer_t i, s;
-    IGRAPH_ASSERT(lhs != 0);
-    IGRAPH_ASSERT(rhs != 0);
-    IGRAPH_ASSERT(lhs->stor_begin != 0);
-    IGRAPH_ASSERT(rhs->stor_begin != 0);
-
-    s = igraph_vector_size(lhs);
-    if (s != igraph_vector_size(rhs)) {
-        return false;
-    } else {
-        if (tol == 0) {
-            tol = DBL_EPSILON;
-        }
-        for (i = 0; i < s; i++) {
-            igraph_real_t l = VECTOR(*lhs)[i];
-            igraph_real_t r = VECTOR(*rhs)[i];
-            if (l < r - tol || l > r + tol) {
-                return false;
-            }
-        }
-        return true;
-    }
-}
 
 /**
  * \function igraph_vector_all_almost_e
@@ -525,7 +450,7 @@ igraph_bool_t igraph_vector_all_almost_e(const igraph_vector_t *lhs,
                                          const igraph_vector_t *rhs,
                                          igraph_real_t eps) {
 
-    igraph_integer_t n = igraph_vector_size(lhs);
+    igraph_int_t n = igraph_vector_size(lhs);
 
     if (lhs == rhs) {
         return true;
@@ -535,7 +460,7 @@ igraph_bool_t igraph_vector_all_almost_e(const igraph_vector_t *lhs,
         return false;
     }
 
-    for (igraph_integer_t i=0; i < n; i++) {
+    for (igraph_int_t i=0; i < n; i++) {
         if (! igraph_almost_equals(VECTOR(*lhs)[i], VECTOR(*rhs)[i], eps))
             return false;
     }
@@ -562,7 +487,7 @@ igraph_bool_t igraph_vector_all_almost_e(const igraph_vector_t *lhs,
  * perform comparisons with relative tolerances.
  */
 igraph_error_t igraph_vector_zapsmall(igraph_vector_t *v, igraph_real_t tol) {
-    igraph_integer_t i, n = igraph_vector_size(v);
+    igraph_int_t i, n = igraph_vector_size(v);
     if (tol < 0.0) {
         IGRAPH_ERROR("Tolerance must be positive or zero.", IGRAPH_EINVAL);
     }
@@ -601,7 +526,7 @@ igraph_error_t igraph_vector_zapsmall(igraph_vector_t *v, igraph_real_t tol) {
  * tolerances.
  */
 igraph_error_t igraph_vector_complex_zapsmall(igraph_vector_complex_t *v, igraph_real_t tol) {
-    igraph_integer_t i, n = igraph_vector_complex_size(v);
+    igraph_int_t i, n = igraph_vector_complex_size(v);
     if (tol < 0.0) {
         IGRAPH_ERROR("Tolerance must be positive or zero.", IGRAPH_EINVAL);
     }
@@ -629,7 +554,7 @@ igraph_error_t igraph_vector_complex_zapsmall(igraph_vector_complex_t *v, igraph
 /**
  * \ingroup vector
  * \function igraph_vector_is_nan
- * \brief Check for each element if it is NaN.
+ * \brief Checks for each element if it is NaN.
  *
  * \param v The \type igraph_vector_t object to check.
  * \param is_nan The resulting boolean vector indicating for each element
@@ -659,7 +584,7 @@ igraph_error_t igraph_vector_is_nan(const igraph_vector_t *v, igraph_vector_bool
 /**
  * \ingroup vector
  * \function igraph_vector_is_any_nan
- * \brief Check if any element is NaN.
+ * \brief Checks if any element is NaN.
  *
  * \param v The \type igraph_vector_t object to check.
  * \return True if any element is NaN, false otherwise.
@@ -685,7 +610,7 @@ igraph_bool_t igraph_vector_is_any_nan(const igraph_vector_t *v)
 /**
  * \ingroup vector
  * \function igraph_vector_is_all_finite
- * \brief Check if all elements are finite.
+ * \brief Checks if all elements are finite.
  *
  * \param v The \type igraph_vector_t object to check.
  * \return True if none of the elements are infinite or NaN.

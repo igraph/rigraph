@@ -57,7 +57,7 @@ graph_version <- function(graph) {
   # Don't call is_igraph() here to avoid recursion
   stopifnot(inherits(graph, "igraph"))
 
-  .Call(Rx_igraph_graph_version, graph) # internal, no _impl
+  .Call(Rx_igraph_graph_version, graph)
 }
 
 #' igraph data structure versions
@@ -99,13 +99,13 @@ upgrade_graph <- function(graph) {
 
   # g_ver < p_ver
   if (g_ver == ver_0_4) {
-    .Call(Rx_igraph_add_env, graph) # internal, no _impl
+    .Call(Rx_igraph_add_env, graph)
   } else if (g_ver == ver_0_7_999) {
     # Not observed in the wild
-    .Call(Rx_igraph_add_myid_to_env, graph) # internal, no _impl
-    .Call(Rx_igraph_add_version_to_env, graph) # internal, no _impl
+    .Call(Rx_igraph_add_myid_to_env, graph)
+    .Call(Rx_igraph_add_version_to_env, graph)
   } else if (g_ver == ver_0_8) {
-    .Call(Rx_igraph_add_version_to_env, graph) # internal, no _impl
+    .Call(Rx_igraph_add_version_to_env, graph)
     graph <- unclass(graph)
     graph[igraph_t_idx_oi:igraph_t_idx_is] <- list(NULL)
     class(graph) <- "igraph"
@@ -126,11 +126,11 @@ upgrade_graph <- function(graph) {
 
 warn_version <- function(graph) {
   # Calling for side effect: error if Rz_SEXP_to_igraph() fails
-  # Don't use vcount_impl() to avoid infinite recursion
-  .Call(Rx_igraph_vcount, graph) # igraph_vcount(); avoids recursion via vcount_impl()
+  # Don't call vcount_impl() to avoid recursion
+  .Call(Rx_igraph_vcount, graph)
 
   # graph_version() calls is_igraph(), but that function must call warn_version() for safety
-  their_version <- .Call(Rx_igraph_graph_version, graph) # internal, no _impl
+  their_version <- .Call(Rx_igraph_graph_version, graph)
 
   if (pkg_graph_version == their_version) {
     return(FALSE)
@@ -139,7 +139,7 @@ warn_version <- function(graph) {
   if (pkg_graph_version > their_version) {
     cli::cli_inform(c(
       "This graph was created by an old(er) igraph version.",
-      i = "Call {.fun igraph::upgrade_graph} on it to use with the current igraph version.",
+      i = "Call {.fun upgrade_graph} on it to use with the current igraph version.",
       "For now we convert it on the fly..."
     ))
 
@@ -151,7 +151,7 @@ warn_version <- function(graph) {
     #   Users will have to call upgrade_graph(), but this is what the message
     #   is about.
     if (pkg_graph_version <= ver_1_5_0) {
-      .Call(Rx_igraph_add_version_to_env, graph) # internal, no _impl
+      .Call(Rx_igraph_add_version_to_env, graph)
     }
     return(TRUE)
   }
@@ -179,22 +179,6 @@ clear_native_ptr <- function(g) {
   g
 }
 
-#' Query igraph's version string
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `igraph.version()` was renamed to [igraph_version()] to create a more
-#' consistent API.
-#'
-#' @keywords internal
-#' @export
-igraph.version <- function() {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "igraph.version()", "igraph_version()")
-  igraph_version()
-} # nocov end
-
 
 # R_igraph_vers -----------------------------------------------------------------------
 
@@ -213,7 +197,7 @@ igraph.version <- function() {
 #' igraph_version()
 #'
 igraph_version <- function() {
-  r_version <- getNamespaceInfo("igraph", "spec")[["version"]]
+  r_version <- getNamespaceInfo(get_package_name(), "spec")[["version"]]
 
   version <- structure(
     r_version,
@@ -221,7 +205,7 @@ igraph_version <- function() {
     c_version = c_version()
   )
 
-  invisible(version)
+  version
 }
 
 #' @export

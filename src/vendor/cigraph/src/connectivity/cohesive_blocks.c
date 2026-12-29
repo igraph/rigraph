@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2010-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -23,29 +21,17 @@
 
 #include "igraph_cohesive_blocks.h"
 
-#include "igraph_constructors.h"
+#include "igraph_centrality.h"
+#include "igraph_components.h"
 #include "igraph_dqueue.h"
 #include "igraph_flow.h"
 #include "igraph_interface.h"
-#include "igraph_memory.h"
-#include "igraph_operators.h"
-#include "igraph_separators.h"
-#include "igraph_statusbar.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 
 #include "core/interruption.h"
-
-static void igraph_i_cohesive_blocks_free_graphs(igraph_vector_ptr_t *ptr) {
-    igraph_integer_t i, n = igraph_vector_ptr_size(ptr);
-
-    for (i = 0; i < n; i++) {
-        igraph_t *g = VECTOR(*ptr)[i];
-        if (g) {
-            igraph_destroy(g);
-            IGRAPH_FREE(VECTOR(*ptr)[i]); /* also sets it to NULL */
-        }
-    }
-}
+#include "flow/flow_internal.h"
+#include "graph/internal.h"
+#include "operators/subgraph.h"
 
 /* This is kind of a BFS to find the components of the graph, after
  * deleting the vertices marked in 'excluded'.
@@ -53,18 +39,18 @@ static void igraph_i_cohesive_blocks_free_graphs(igraph_vector_ptr_t *ptr) {
  * all neighboring components.
  */
 
-static igraph_error_t igraph_i_cb_components(igraph_t *graph,
+static igraph_error_t igraph_i_cb_components(const igraph_t *graph,
                                   const igraph_vector_bool_t *excluded,
                                   igraph_vector_int_t *components,
-                                  igraph_integer_t *no,
+                                  igraph_int_t *no,
                                   /* working area follows */
                                   igraph_vector_int_t *compid,
                                   igraph_dqueue_int_t *Q,
                                   igraph_vector_int_t *neis) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t i;
-    igraph_integer_t cno = 0;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t i;
+    igraph_int_t cno = 0;
 
     igraph_vector_int_clear(components);
     igraph_dqueue_int_clear(Q);
@@ -85,12 +71,14 @@ static igraph_error_t igraph_i_cb_components(igraph_t *graph,
         VECTOR(*compid)[i] = ++cno;
 
         while (!igraph_dqueue_int_empty(Q)) {
-            igraph_integer_t node = igraph_dqueue_int_pop(Q);
-            igraph_integer_t j, n;
-            IGRAPH_CHECK(igraph_neighbors(graph, neis, node, IGRAPH_ALL));
+            igraph_int_t node = igraph_dqueue_int_pop(Q);
+            igraph_int_t j, n;
+            IGRAPH_CHECK(igraph_neighbors(
+                graph, neis, node, IGRAPH_ALL, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+            ));
             n = igraph_vector_int_size(neis);
             for (j = 0; j < n; j++) {
-                igraph_integer_t v = VECTOR(*neis)[j];
+                igraph_int_t v = VECTOR(*neis)[j];
                 if (VECTOR(*excluded)[v]) {
                     if (VECTOR(*compid)[v] != cno) {
                         VECTOR(*compid)[v] = cno;
@@ -115,27 +103,188 @@ static igraph_error_t igraph_i_cb_components(igraph_t *graph,
     return IGRAPH_SUCCESS;
 }
 
-static igraph_bool_t igraph_i_cb_isin(const igraph_vector_int_t *needle,
-                                      const igraph_vector_int_t *haystack) {
-    igraph_integer_t nlen = igraph_vector_int_size(needle);
-    igraph_integer_t hlen = igraph_vector_int_size(haystack);
-    igraph_integer_t np = 0, hp = 0;
+/* Finds the maximal subsets of 'block' that induce a subgraph with a vertex
+ * connectivity greater than 'k'. These sets are appended to 'blocks', and their
+ * connectivities to 'cohesion'.
+ *
+ * 'block' must induce a subgraph with vertex connectivity 'k'.
+ *
+ * 'map' is a work area. It must have one element for each vertex of 'graph', all
+ * of them -1. The same holds when the function returns successfully.
+ *
+ * We break up 'block' into smaller and smaller pieces, until no piece can be
+ * separated by removing at most k vertices. When separating a piece by such a cut,
+ * the vertices of the cut are kept in the resulting smaller pieces.
+ *
+ *  - No set is missed: removing at most k vertices does not disconnect a
+ *    (k+1)-connected set, thus such a set is always fully contained in a piece.
+ *  - All sets that we find are maximal and distinct: pieces that were separated by
+ *    a cut have at most k vertices in common, but a (k+1)-connected set has at
+ *    least k+2 vertices.
+ *
+ * A single cut in each step is sufficient. We must not use several cuts at the same
+ * time: together, they may have more than k vertices, and may thus break up a
+ * (k+1)-connected set.
+ */
+static igraph_error_t igraph_i_cb_split(const igraph_t *graph,
+                                        const igraph_vector_int_t *block,
+                                        igraph_int_t k,
+                                        igraph_vector_int_list_t *blocks,
+                                        igraph_vector_int_t *cohesion,
+                                        igraph_vector_int_t *map) {
 
-    if (hlen < nlen) {
-        return false;
+    igraph_vector_int_list_t pieces; /* pieces to process, in terms of the vertices of 'graph' */
+    igraph_vector_int_list_t bicomponents;
+    igraph_vector_int_t piece;       /* the current piece */
+    igraph_vector_int_t invmap;      /* from the vertices of 'subgraph' to those of 'graph' */
+    igraph_vector_int_t coreness, cut, components;
+    igraph_vector_bool_t in_cut;
+    /* work areas for igraph_i_cb_components() */
+    igraph_vector_int_t compid, neis;
+    igraph_dqueue_int_t bfs_queue;
+
+    /* A (k+1)-connected set has at least k+2 vertices. */
+    if (igraph_vector_int_size(block) < k + 2) {
+        return IGRAPH_SUCCESS;
     }
 
-    while (np < nlen && hp < hlen) {
-        if (VECTOR(*needle)[np] == VECTOR(*haystack)[hp]) {
-            np++; hp++;
-        } else if (VECTOR(*needle)[np] < VECTOR(*haystack)[hp]) {
-            return false;
-        } else {
-            hp++;
+    IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&pieces, 0);
+    IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&bicomponents, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&piece, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&invmap, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&coreness, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&cut, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&components, 0);
+    IGRAPH_VECTOR_BOOL_INIT_FINALLY(&in_cut, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&compid, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&neis, 0);
+    IGRAPH_DQUEUE_INT_INIT_FINALLY(&bfs_queue, 0);
+
+    IGRAPH_CHECK(igraph_vector_int_list_push_back_copy(&pieces, block));
+
+    /* 'pieces' grows during the iteration */
+    for (igraph_int_t i = 0; i < igraph_vector_int_list_size(&pieces); i++) {
+        igraph_t subgraph;
+        igraph_int_t vcount, component_count;
+
+        IGRAPH_ALLOW_INTERRUPTION();
+
+        /* Take the piece out of the list, as it is not needed there anymore. Free the
+         * memory of the previous piece, as it would be kept in the list otherwise. */
+        igraph_vector_int_clear(&piece);
+        igraph_vector_int_resize_min(&piece);
+        igraph_vector_int_swap(&piece, igraph_vector_int_list_get_ptr(&pieces, i));
+
+        /* Reduce the piece to its (k+1)-core. All degrees are larger than k in the
+         * sets that we are looking for. This takes at most two iterations. */
+        while (true) {
+            IGRAPH_CHECK(igraph_i_induced_subgraph_map(
+                graph, &subgraph, igraph_vss_vector(&piece), IGRAPH_SUBGRAPH_AUTO,
+                map, &invmap, /* map_is_prepared= */ true));
+            IGRAPH_FINALLY(igraph_destroy, &subgraph);
+
+            vcount = igraph_vcount(&subgraph);
+            for (igraph_int_t j = 0; j < vcount; j++) {
+                VECTOR(*map)[ VECTOR(invmap)[j] ] = -1;
+            }
+
+            IGRAPH_CHECK(igraph_coreness(&subgraph, &coreness, IGRAPH_ALL));
+            igraph_vector_int_clear(&piece);
+            for (igraph_int_t j = 0; j < vcount; j++) {
+                if (VECTOR(coreness)[j] > k) {
+                    IGRAPH_CHECK(igraph_vector_int_push_back(&piece, VECTOR(invmap)[j]));
+                }
+            }
+            if (igraph_vector_int_size(&piece) == vcount) {
+                break;
+            }
+
+            igraph_destroy(&subgraph);
+            IGRAPH_FINALLY_CLEAN(1);
         }
+
+        if (vcount < k + 2) {
+            igraph_destroy(&subgraph);
+            IGRAPH_FINALLY_CLEAN(1);
+            continue;
+        }
+
+        /* First try to separate the piece without computing maximum flows, by
+         * looking for connected components or cut vertices. */
+        IGRAPH_CHECK(igraph_vector_bool_resize(&in_cut, vcount));
+        igraph_vector_bool_null(&in_cut);
+        igraph_vector_int_clear(&components);
+        if (k == 0) {
+            IGRAPH_CHECK(igraph_i_cb_components(&subgraph, &in_cut, &components, &component_count,
+                                                &compid, &bfs_queue, &neis));
+        } else {
+            IGRAPH_CHECK(igraph_biconnected_components(&subgraph, &component_count, NULL, NULL,
+                                                       &bicomponents, NULL));
+            for (igraph_int_t j = 0; j < component_count; j++) {
+                IGRAPH_CHECK(igraph_vector_int_append(
+                    &components, igraph_vector_int_list_get_ptr(&bicomponents, j)));
+                IGRAPH_CHECK(igraph_vector_int_push_back(&components, -1));
+            }
+        }
+
+        if (component_count == 1) {
+            igraph_int_t conn;
+
+            if (k == 0) {
+                IGRAPH_CHECK(igraph_vertex_connectivity(&subgraph, &conn, /* checks= */ true));
+            } else {
+                /* When k=1, the piece is biconnected, thus a cut of size 2 is certain to be
+                 * a minimum cut. Allowing this size avoids most maximum flow computations. */
+                IGRAPH_CHECK(igraph_i_small_vertex_cut(&subgraph, k == 1 ? 2 : k, &conn, &cut));
+            }
+
+            if (conn > k) {
+                /* The piece cannot be separated, we found a block. */
+                IGRAPH_CHECK(igraph_vector_int_list_push_back_copy(blocks, &piece));
+                IGRAPH_CHECK(igraph_vector_int_push_back(cohesion, conn));
+                igraph_vector_int_clear(&components);
+            } else {
+                for (igraph_int_t j = 0; j < conn; j++) {
+                    VECTOR(in_cut)[ VECTOR(cut)[j] ] = true;
+                }
+                IGRAPH_CHECK(igraph_i_cb_components(&subgraph, &in_cut, &components, &component_count,
+                                                    &compid, &bfs_queue, &neis));
+            }
+        }
+
+        /* Add the newly created pieces to the list, unless they are too small. */
+        const igraph_int_t components_size = igraph_vector_int_size(&components);
+        igraph_vector_int_clear(&piece);
+        for (igraph_int_t j = 0; j < components_size; j++) {
+            const igraph_int_t vertex = VECTOR(components)[j];
+            if (vertex >= 0) {
+                IGRAPH_CHECK(igraph_vector_int_push_back(&piece, VECTOR(invmap)[vertex]));
+            } else {
+                if (igraph_vector_int_size(&piece) >= k + 2) {
+                    IGRAPH_CHECK(igraph_vector_int_list_push_back_copy(&pieces, &piece));
+                }
+                igraph_vector_int_clear(&piece);
+            }
+        }
+
+        igraph_destroy(&subgraph);
+        IGRAPH_FINALLY_CLEAN(1);
     }
 
-    return np == nlen;
+    igraph_dqueue_int_destroy(&bfs_queue);
+    igraph_vector_int_destroy(&neis);
+    igraph_vector_int_destroy(&compid);
+    igraph_vector_bool_destroy(&in_cut);
+    igraph_vector_int_destroy(&components);
+    igraph_vector_int_destroy(&cut);
+    igraph_vector_int_destroy(&coreness);
+    igraph_vector_int_destroy(&invmap);
+    igraph_vector_int_destroy(&piece);
+    igraph_vector_int_list_destroy(&bicomponents);
+    igraph_vector_int_list_destroy(&pieces);
+    IGRAPH_FINALLY_CLEAN(11);
+
+    return IGRAPH_SUCCESS;
 }
 
 /**
@@ -144,13 +293,14 @@ static igraph_bool_t igraph_i_cb_isin(const igraph_vector_int_t *needle,
  *
  * Cohesive blocking is a method of determining hierarchical subsets of
  * graph vertices based on their structural cohesion (or vertex
- * connectivity). For a given graph G, a subset of its vertices
- * S is said to be maximally k-cohesive if there is
- * no superset of S with vertex connectivity greater than or equal to k.
+ * connectivity). For a given graph \c G, a subset of its vertices
+ * \c S is said to be maximally <code>k</code>-cohesive if the subgraph induced
+ * by \c S has vertex connectivity \c k, and there is no proper superset of \c S
+ * with vertex connectivity greater than or equal to \c k.
  * Cohesive blocking is a process through which, given a
- * k-cohesive set of vertices, maximally l-cohesive subsets are
- * recursively identified with l>k. Thus a hiearchy of vertex subsets
- * is found, with the entire graph G at its root.
+ * <code>k</code>-cohesive set of vertices, maximally <code>l</code>-cohesive subsets are
+ * recursively identified with \c l &gt; \c k. Thus a hierarchy of vertex subsets
+ * is found, with the entire graph \c G at its root.
  *
  * </para><para>
  * This function implements cohesive blocking and
@@ -162,15 +312,17 @@ static igraph_bool_t igraph_i_cb_isin(const igraph_vector_int_t *needle,
  * </para><para>
  * J. Moody and D. R. White. Structural
  * cohesion and embeddedness: A hierarchical concept of social
- * groups. American Sociological Review, 68(1):103--127, Feb 2003.
+ * groups. American Sociological Review, 68(1):103–127, Feb 2003.
  * https://doi.org/10.2307/3088904
  *
  * \param graph The input graph. It must be undirected and simple. See
  *    \ref igraph_is_simple().
  * \param blocks If not a null pointer, then it must be an initialized
- *    list of integers vectors; the cohesive blocks will be stored here.
+ *    list of integer vectors; the cohesive blocks will be stored here.
  *    Each block is encoded with a vector of type \ref igraph_vector_int_t that
- *    contains the vertex IDs of the block.
+ *    contains the vertex IDs of the block. The first block is always the
+ *    entire graph, and each block appears after its parent. Otherwise, the
+ *    order of blocks is not specified.
  * \param cohesion If not a null pointer, then it must be an initialized
  *    vector and the cohesion of the blocks is stored here, in the same
  *    order as the blocks in the \p blocks vector list.
@@ -185,7 +337,12 @@ static igraph_bool_t igraph_i_cb_isin(const igraph_vector_int_t *needle,
  *    of the blocks in the \p blocks vector.
  * \return Error code.
  *
- * Time complexity: TODO.
+ * Time complexity: at most O(d |V| (|V| + d^2) F), where |V| is the number of
+ * vertices, d is the degeneracy of the graph, i.e. its largest coreness, and F is
+ * the time needed for one maximum flow computation, see \ref igraph_maxflow_value().
+ *
+ * \sa \ref igraph_vertex_connectivity(), \ref igraph_biconnected_components(),
+ * \ref igraph_coreness().
  *
  * \example examples/simple/cohesive_blocks.c
  */
@@ -196,372 +353,91 @@ igraph_error_t igraph_cohesive_blocks(const igraph_t *graph,
                            igraph_vector_int_t *parent,
                            igraph_t *block_tree) {
 
-    /* Some implementation comments. Everything is relatively
-       straightforward, except, that we need to follow the vertex IDs
-       of the various subgraphs, without having to store two-way
-       mappings at each level. The subgraphs can overlap, this
-       complicates things a bit.
-
-       The 'Q' vector is used as a double ended queue and it contains
-       the subgraphs to work on in the future. Some other vectors are
-       associated with it. 'Qparent' gives the parent graph of a graph
-       in Q. Qmapping gives the mapping of the vertices from the graph
-       to the parent graph. Qcohesion is the vertex connectivity of the
-       graph.
-
-       Qptr is an integer and points to the next graph to work on.
-    */
-
-    /* In theory, Q could be an igraph_graph_list_t; however, in that case
-     * we would not be able to pop off graphs from the front of the list as
-     * all elements of an igraph_graph_list_t are expected to be initialized,
-     * valid graphs. That's why we use an igraph_vector_ptr_t instead. */
-
-    igraph_vector_ptr_t Q;
-    igraph_vector_int_list_t Qmapping;
-    igraph_vector_int_t Qparent;
-    igraph_vector_int_t Qcohesion;
-    igraph_vector_bool_t Qcheck;
-    igraph_integer_t Qptr = 0;
-    igraph_integer_t conn;
+    const igraph_int_t vcount = igraph_vcount(graph);
+    igraph_vector_int_list_t my_blocks;
+    igraph_vector_int_t my_cohesion, my_parent;
+    igraph_vector_int_t block, map;
+    igraph_t graph_copy;
+    igraph_int_t conn;
     igraph_bool_t is_simple;
-
-    igraph_t *graph_copy;
-
-    igraph_vector_int_list_t separators;
-    igraph_vector_int_t compvertices;
-    igraph_vector_int_t components;
-    igraph_vector_int_t newmapping;
-    igraph_vector_bool_t marked;
-
-    igraph_vector_int_t compid;
-    igraph_dqueue_int_t bfsQ;
-    igraph_vector_int_t neis;
 
     if (igraph_is_directed(graph)) {
         IGRAPH_ERROR("Cohesive blocking only works on undirected graphs.",
                      IGRAPH_EINVAL);
     }
 
-    IGRAPH_CHECK(igraph_is_simple(graph, &is_simple));
+    IGRAPH_CHECK(igraph_is_simple(graph, &is_simple, IGRAPH_DIRECTED));
     if (!is_simple) {
         IGRAPH_ERROR("Cohesive blocking only works on simple graphs.",
                      IGRAPH_EINVAL);
     }
 
-    if (blocks)   {
-        igraph_vector_int_list_clear(blocks);
+    IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&my_blocks, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&my_cohesion, 0);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&my_parent, 0);
+    IGRAPH_CHECK(igraph_vector_int_init_range(&block, 0, vcount));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &block);
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&map, vcount);
+    igraph_vector_int_fill(&map, -1);
+
+    /* The first block is the entire graph. */
+    IGRAPH_CHECK(igraph_vertex_connectivity(graph, &conn, /* checks= */ true));
+    IGRAPH_CHECK(igraph_vector_int_list_push_back_copy(&my_blocks, &block));
+    IGRAPH_CHECK(igraph_vector_int_push_back(&my_cohesion, conn));
+    IGRAPH_CHECK(igraph_vector_int_push_back(&my_parent, -1));
+
+    /* Many subgraphs will be created. Avoid processing attributes each time. */
+    IGRAPH_CHECK(igraph_i_copy_no_attributes(&graph_copy, graph));
+    IGRAPH_FINALLY(igraph_destroy, &graph_copy);
+
+    /* Find the children of each block. These are added to the end of 'my_blocks',
+     * thus parents always precede their children. */
+    for (igraph_int_t i = 0; i < igraph_vector_int_list_size(&my_blocks); i++) {
+        /* Work with a copy, as pointers into the list become invalid when it grows. */
+        IGRAPH_CHECK(igraph_vector_int_update(&block, igraph_vector_int_list_get_ptr(&my_blocks, i)));
+        IGRAPH_CHECK(igraph_i_cb_split(&graph_copy, &block, VECTOR(my_cohesion)[i],
+                                       &my_blocks, &my_cohesion, &map));
+
+        const igraph_int_t block_count = igraph_vector_int_list_size(&my_blocks);
+        while (igraph_vector_int_size(&my_parent) < block_count) {
+            IGRAPH_CHECK(igraph_vector_int_push_back(&my_parent, i));
+        }
     }
+
+    igraph_destroy(&graph_copy);
+    igraph_vector_int_destroy(&map);
+    igraph_vector_int_destroy(&block);
+    IGRAPH_FINALLY_CLEAN(3);
+
+    /* Return the results. The block tree comes last so that
+     * nothing can fail after it was created. */
     if (cohesion) {
-        igraph_vector_int_clear(cohesion);
+        IGRAPH_CHECK(igraph_vector_int_update(cohesion, &my_cohesion));
     }
-    if (parent)   {
-        igraph_vector_int_clear(parent);
+    if (parent) {
+        IGRAPH_CHECK(igraph_vector_int_update(parent, &my_parent));
     }
+    if (block_tree) {
+        const igraph_int_t block_count = igraph_vector_int_list_size(&my_blocks);
+        igraph_vector_int_t edges;
 
-    IGRAPH_CHECK(igraph_vector_ptr_init(&Q, 1));
-    IGRAPH_FINALLY(igraph_vector_ptr_destroy, &Q);
-    IGRAPH_FINALLY(igraph_i_cohesive_blocks_free_graphs, &Q);
-
-    IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&Qmapping, 1);
-
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&Qparent, 1);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&Qcohesion, 1);
-    IGRAPH_VECTOR_BOOL_INIT_FINALLY(&Qcheck, 1);
-
-    IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&separators, 0);
-
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&compvertices, 0);
-    IGRAPH_VECTOR_BOOL_INIT_FINALLY(&marked, 0);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&neis, 0);
-    IGRAPH_CHECK(igraph_dqueue_int_init(&bfsQ, 100));
-    IGRAPH_FINALLY(igraph_dqueue_int_destroy, &bfsQ);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&compid, 0);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&components, 0);
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&newmapping, 0);
-
-    /* Put the input graph in the queue */
-    graph_copy = IGRAPH_CALLOC(1, igraph_t);
-    IGRAPH_CHECK_OOM(graph_copy, "Insufficient memory for cohesive blocking.");
-
-    IGRAPH_CHECK(igraph_copy(graph_copy, graph));
-    VECTOR(Q)[0] = graph_copy;
-    VECTOR(Qparent)[0] = -1;  /* Has no parent */
-    IGRAPH_CHECK(igraph_vertex_connectivity(graph, &conn, /*checks=*/ true));
-    VECTOR(Qcohesion)[0] = conn;
-    VECTOR(Qcheck)[0] = false;
-
-    /* Then work until the queue is empty */
-    while (Qptr < igraph_vector_ptr_size(&Q)) {
-        igraph_t *mygraph = VECTOR(Q)[Qptr];
-        igraph_bool_t mycheck = VECTOR(Qcheck)[Qptr];
-        igraph_integer_t mynodes = igraph_vcount(mygraph);
-        igraph_integer_t i, nsep;
-        igraph_integer_t no, kept = 0;
-        igraph_integer_t cptr = 0;
-        igraph_integer_t nsepv = 0;
-        igraph_bool_t addedsep = false;
-
-        IGRAPH_ALLOW_INTERRUPTION();
-
-        /* Get the separators */
-        IGRAPH_CHECK(igraph_minimum_size_separators(mygraph, &separators));
-        nsep = igraph_vector_int_list_size(&separators);
-
-        /* Remove them from the graph, also mark them */
-        IGRAPH_CHECK(igraph_vector_bool_resize(&marked, mynodes));
-        igraph_vector_bool_null(&marked);
-        for (i = 0; i < nsep; i++) {
-            igraph_vector_int_t *v = igraph_vector_int_list_get_ptr(&separators, i);
-            igraph_integer_t j, n = igraph_vector_int_size(v);
-            for (j = 0; j < n; j++) {
-                igraph_integer_t vv = VECTOR(*v)[j];
-                if (!VECTOR(marked)[vv]) {
-                    nsepv++;
-                    VECTOR(marked)[vv] = true;
-                }
-            }
+        IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 2 * (block_count - 1));
+        for (igraph_int_t i = 1; i < block_count; i++) {
+            VECTOR(edges)[2 * i - 2] = VECTOR(my_parent)[i];
+            VECTOR(edges)[2 * i - 1] = i;
         }
-
-        /* Find the connected components, omitting the separator vertices,
-           but including the neighboring separator vertices
-         */
-        IGRAPH_CHECK(igraph_i_cb_components(mygraph, &marked,
-                                            &components, &no,
-                                            &compid, &bfsQ, &neis));
-
-        /* Add the separator vertices themselves, as another component,
-           but only if there is at least one vertex not included in any
-           separator. */
-        if (nsepv != mynodes) {
-            addedsep = true;
-            for (i = 0; i < mynodes; i++) {
-                if (VECTOR(marked)[i]) {
-                    IGRAPH_CHECK(igraph_vector_int_push_back(&components, i));
-                }
-            }
-            IGRAPH_CHECK(igraph_vector_int_push_back(&components, -1));
-            no++;
-        }
-
-        for (i = 0; i < no; i++) {
-            igraph_t *newgraph;
-            igraph_integer_t maxdeg;
-
-            igraph_vector_int_clear(&compvertices);
-
-            while (true) {
-                igraph_integer_t v = VECTOR(components)[cptr++];
-                if (v < 0) {
-                    break;
-                }
-                IGRAPH_CHECK(igraph_vector_int_push_back(&compvertices, v));
-            }
-
-            newgraph = IGRAPH_CALLOC(1, igraph_t);
-            IGRAPH_CHECK_OOM(newgraph, "Insufficient memory for cohesive blocking.");
-            IGRAPH_FINALLY(igraph_free, newgraph);
-
-            IGRAPH_CHECK(igraph_induced_subgraph_map(mygraph, newgraph,
-                                                     igraph_vss_vector(&compvertices),
-                                                     IGRAPH_SUBGRAPH_AUTO,
-                                                     /*map=*/ NULL,
-                                                     /*invmap=*/ &newmapping));
-            IGRAPH_FINALLY(igraph_destroy, newgraph);
-
-            IGRAPH_CHECK(igraph_maxdegree(newgraph, &maxdeg, igraph_vss_all(),
-                                          IGRAPH_ALL, IGRAPH_LOOPS));
-            if (maxdeg > VECTOR(Qcohesion)[Qptr]) {
-                igraph_integer_t newconn;
-                kept++;
-                IGRAPH_CHECK(igraph_vector_ptr_push_back(&Q, newgraph));
-                IGRAPH_FINALLY_CLEAN(2);
-                IGRAPH_CHECK(igraph_vector_int_list_push_back_copy(&Qmapping, &newmapping));
-                IGRAPH_CHECK(igraph_vertex_connectivity(newgraph, &newconn,
-                                                        /*checks=*/ 1));
-                IGRAPH_CHECK(igraph_vector_int_push_back(&Qcohesion, newconn));
-                IGRAPH_CHECK(igraph_vector_int_push_back(&Qparent, Qptr));
-                IGRAPH_CHECK(igraph_vector_bool_push_back(&Qcheck,
-                             mycheck || addedsep));
-            } else {
-                igraph_destroy(newgraph);
-                igraph_free(newgraph);
-                IGRAPH_FINALLY_CLEAN(2);
-            }
-        }
-
-        igraph_destroy(mygraph);
-        igraph_free(mygraph);
-        VECTOR(Q)[Qptr] = NULL;
-
-        Qptr++;
+        IGRAPH_CHECK(igraph_create(block_tree, &edges, block_count, IGRAPH_DIRECTED));
+        igraph_vector_int_destroy(&edges);
+        IGRAPH_FINALLY_CLEAN(1);
+    }
+    if (blocks) {
+        igraph_vector_int_list_swap(blocks, &my_blocks);
     }
 
-    igraph_vector_int_destroy(&newmapping);
-    igraph_vector_int_destroy(&components);
-    igraph_vector_int_destroy(&compid);
-    igraph_dqueue_int_destroy(&bfsQ);
-    igraph_vector_int_destroy(&neis);
-    igraph_vector_bool_destroy(&marked);
-    igraph_vector_int_destroy(&compvertices);
-    igraph_vector_int_list_destroy(&separators);
-    IGRAPH_FINALLY_CLEAN(8);
-
-    if (blocks || cohesion || parent || block_tree) {
-        igraph_integer_t noblocks = Qptr, badblocks = 0;
-        igraph_vector_bool_t removed;
-        igraph_integer_t i, resptr = 0;
-        igraph_vector_int_t rewritemap;
-
-        IGRAPH_CHECK(igraph_vector_bool_init(&removed, noblocks));
-        IGRAPH_FINALLY(igraph_vector_bool_destroy, &removed);
-        IGRAPH_CHECK(igraph_vector_int_init(&rewritemap, noblocks));
-        IGRAPH_FINALLY(igraph_vector_int_destroy, &rewritemap);
-
-        for (i = 1; i < noblocks; i++) {
-            igraph_integer_t p = VECTOR(Qparent)[i];
-            while (VECTOR(removed)[p]) {
-                p = VECTOR(Qparent)[p];
-            }
-            if (VECTOR(Qcohesion)[p] >= VECTOR(Qcohesion)[i]) {
-                VECTOR(removed)[i] = true;
-                badblocks++;
-            }
-        }
-
-        /* Rewrite the mappings */
-        for (i = 1; i < Qptr; i++) {
-            igraph_integer_t j, n, p = VECTOR(Qparent)[i];
-            igraph_vector_int_t *mapping, *pmapping;
-
-            if (p == 0) {
-                continue;
-            }
-
-            mapping = igraph_vector_int_list_get_ptr(&Qmapping, i);
-            pmapping = igraph_vector_int_list_get_ptr(&Qmapping, p);
-
-            n = igraph_vector_int_size(mapping);
-            for (j = 0; j < n; j++) {
-                igraph_integer_t v = VECTOR(*mapping)[j];
-                VECTOR(*mapping)[j] = VECTOR(*pmapping)[v];
-            }
-        }
-
-        /* Because we also put the separator vertices in the queue, it is
-           not ensured that the found blocks are not subsets of each other.
-           We check this now. */
-        for (i = 1; i < noblocks; i++) {
-            igraph_integer_t j, ic;
-            igraph_vector_int_t *ivec;
-            if (!VECTOR(Qcheck)[i] || VECTOR(removed)[i]) {
-                continue;
-            }
-            ivec = igraph_vector_int_list_get_ptr(&Qmapping, i);
-            ic = VECTOR(Qcohesion)[i];
-            for (j = 1; j < noblocks; j++) {
-                igraph_vector_int_t *jvec;
-                igraph_integer_t jc;
-                if (j == i || !VECTOR(Qcheck)[j] || VECTOR(removed)[j]) {
-                    continue;
-                }
-                jvec = igraph_vector_int_list_get_ptr(&Qmapping, j);
-                jc = VECTOR(Qcohesion)[j];
-                if (igraph_i_cb_isin(ivec, jvec) && jc >= ic) {
-                    badblocks++;
-                    VECTOR(removed)[i] = true;
-                    break;
-                }
-            }
-        }
-
-        noblocks -= badblocks;
-
-        if (blocks) {
-            IGRAPH_CHECK(igraph_vector_int_list_resize(blocks, noblocks));
-        }
-        if (cohesion) {
-            IGRAPH_CHECK(igraph_vector_int_resize(cohesion, noblocks));
-        }
-        if (parent) {
-            IGRAPH_CHECK(igraph_vector_int_resize(parent, noblocks));
-        }
-
-        for (i = 0; i < Qptr; i++) {
-            if (VECTOR(removed)[i]) {
-                continue;
-            }
-            VECTOR(rewritemap)[i] = resptr;
-            if (cohesion) {
-                VECTOR(*cohesion)[resptr] = VECTOR(Qcohesion)[i];
-            }
-            if (parent || block_tree) {
-                igraph_integer_t p = VECTOR(Qparent)[i];
-                while (p >= 0 && VECTOR(removed)[p]) {
-                    p = VECTOR(Qparent)[p];
-                }
-                if (p >= 0) {
-                    p = VECTOR(rewritemap)[p];
-                }
-                VECTOR(Qparent)[i] = p;
-                if (parent) {
-                    VECTOR(*parent)[resptr] = p;
-                }
-            }
-            if (blocks) {
-                IGRAPH_CHECK(
-                    igraph_vector_int_update(
-                        igraph_vector_int_list_get_ptr(blocks, resptr),
-                        igraph_vector_int_list_get_ptr(&Qmapping, i)
-                    )
-                );
-                igraph_vector_int_clear(igraph_vector_int_list_get_ptr(&Qmapping, i));
-            }
-            resptr++;
-        }
-
-        /* Plus the original graph */
-        if (blocks) {
-            igraph_integer_t num_vertices = igraph_vcount(graph);
-            igraph_vector_int_t *orig = igraph_vector_int_list_get_ptr(blocks, 0);
-            IGRAPH_CHECK(igraph_vector_int_resize(orig, num_vertices));
-            for (i = 0; i < num_vertices; i++) {
-                VECTOR(*orig)[i] = i;
-            }
-        }
-
-        if (block_tree) {
-            igraph_vector_int_t edges;
-            igraph_integer_t eptr = 0;
-            IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, noblocks * 2 - 2);
-            for (i = 1; i < Qptr; i++) {
-                if (VECTOR(removed)[i]) {
-                    continue;
-                }
-                VECTOR(edges)[eptr++] = VECTOR(Qparent)[i];
-                VECTOR(edges)[eptr++] = VECTOR(rewritemap)[i];
-            }
-
-            IGRAPH_CHECK(igraph_create(block_tree, &edges, noblocks,
-                                       IGRAPH_DIRECTED));
-            igraph_vector_int_destroy(&edges);
-            IGRAPH_FINALLY_CLEAN(1);
-        }
-
-        igraph_vector_int_destroy(&rewritemap);
-        igraph_vector_bool_destroy(&removed);
-        IGRAPH_FINALLY_CLEAN(2);
-
-    }
-
-    igraph_vector_bool_destroy(&Qcheck);
-    igraph_vector_int_destroy(&Qcohesion);
-    igraph_vector_int_destroy(&Qparent);
-    igraph_vector_int_list_destroy(&Qmapping);
-    IGRAPH_FINALLY_CLEAN(4);
-
-    igraph_vector_ptr_destroy(&Q);
-    IGRAPH_FINALLY_CLEAN(2); /* + the elements of Q, they were already destroyed */
+    igraph_vector_int_destroy(&my_parent);
+    igraph_vector_int_destroy(&my_cohesion);
+    igraph_vector_int_list_destroy(&my_blocks);
+    IGRAPH_FINALLY_CLEAN(3);
 
     return IGRAPH_SUCCESS;
 }

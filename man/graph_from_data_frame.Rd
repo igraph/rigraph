@@ -3,14 +3,11 @@
 \name{as_data_frame}
 \alias{as_data_frame}
 \alias{graph_from_data_frame}
-\alias{from_data_frame}
 \title{Creating igraph graphs from data frames or vice-versa}
 \usage{
 as_data_frame(x, what = c("edges", "vertices", "both"))
 
 graph_from_data_frame(d, directed = TRUE, ..., vertices = NULL)
-
-from_data_frame(...)
 }
 \arguments{
 \item{x}{An igraph object.}
@@ -25,7 +22,7 @@ version 0.7 this argument is coerced to a data frame with
 
 \item{directed}{Logical, whether or not to create a directed graph.}
 
-\item{...}{Passed to \code{graph_from_data_frame()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{vertices}{A data frame with vertex metadata, or \code{NULL}. See
 details below. Since version 0.7 this argument is coerced to a data frame
@@ -95,7 +92,7 @@ touched. In other words, vertex names (=the first column) cannot be
 \code{NA}, but other vertex attributes can.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_add_edges}{\code{add_edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_add_vertices}{\code{add_vertices()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_vertices}{\code{add_vertices()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
@@ -130,7 +127,8 @@ as_data_frame(g, what = "edges")
 \seealso{
 \code{\link[=graph_from_literal]{graph_from_literal()}}
 for another way to create graphs, \code{\link[=read.table]{read.table()}} to read in tables
-from files.
+from files. See \code{\link[=from_data_frame]{from_data_frame()}} to build a lazy constructor
+specification for \code{\link[=make_]{make_()}} or \code{\link[=sample_]{sample_()}}.
 
 Other conversion:
 \code{\link[=as.matrix.igraph]{as.matrix.igraph()}},

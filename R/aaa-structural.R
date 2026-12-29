@@ -38,40 +38,6 @@ are_adjacent_impl <- function(
   res
 }
 
-are_connected_impl <- function(
-  graph,
-  v1,
-  v2
-) {
-  # Argument checks
-  ensure_igraph(graph)
-  v1 <- as_igraph_vs(graph, v1)
-  if (length(v1) != 1) {
-    cli::cli_abort(
-      "{.arg v1} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  v2 <- as_igraph_vs(graph, v2)
-  if (length(v2) != 1) {
-    cli::cli_abort(
-      "{.arg v2} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-
-  on.exit(.Call(R_igraph_finalizer))
-  # Function call
-  res <- .Call(
-    R_igraph_are_connected,
-    graph,
-    v1 - 1,
-    v2 - 1
-  )
-
-  res
-}
-
 # ==== degree-sequences ====
 
 is_bigraphical_impl <- function(
@@ -136,6 +102,41 @@ is_graphical_impl <- function(
   res
 }
 
+is_potentially_connected_impl <- function(
+  out_deg,
+  in_deg = NULL,
+  allowed_edge_types = c("simple", "loops", "multi", "all"),
+  mode = c("weak", "strong")
+) {
+  # Argument checks
+  out_deg <- as.numeric(out_deg)
+  if (!is.null(in_deg)) {
+    in_deg <- as.numeric(in_deg)
+  }
+  allowed_edge_types <- switch_igraph_arg(
+    allowed_edge_types,
+    "simple" = 0L,
+    "loop" = 1L,
+    "loops" = 1L,
+    "multi" = 6L,
+    "multiple" = 6L,
+    "all" = 7L
+  )
+  mode <- switch_igraph_arg(mode, "weak" = 1L, "strong" = 2L)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_is_potentially_connected,
+    out_deg,
+    in_deg,
+    allowed_edge_types,
+    mode
+  )
+
+  res
+}
+
 # ==== directedness-conversion ====
 
 to_directed_impl <- function(
@@ -166,7 +167,7 @@ to_directed_impl <- function(
 to_undirected_impl <- function(
   graph,
   mode = c("collapse", "each", "mutual"),
-  edge_attr_comb = igraph_opt("edge.attr.comb")
+  edge_attr_comb = igraph_opt("edge_attr_combine")
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -196,7 +197,7 @@ average_local_efficiency_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -233,7 +234,7 @@ global_efficiency_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -256,22 +257,22 @@ global_efficiency_impl <- function(
 
 local_efficiency_impl <- function(
   graph,
-  vids = V(graph),
   weights = NULL,
+  vids = V(graph),
   directed = TRUE,
   mode = c("all", "out", "in", "total")
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vids <- as_igraph_vs(graph, vids)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
   } else {
     weights <- NULL
   }
+  vids <- as_igraph_vs(graph, vids)
   directed <- as.logical(directed)
   mode <- switch_igraph_arg(
     mode,
@@ -286,8 +287,8 @@ local_efficiency_impl <- function(
   res <- .Call(
     R_igraph_local_efficiency,
     graph,
-    vids - 1,
     weights,
+    vids - 1,
     directed,
     mode
   )
@@ -336,7 +337,7 @@ biconnected_components_impl <- function(
     res$component_edges <- lapply(res$component_edges, unsafe_create_es, graph = graph, es = E(graph))
   }
   if (igraph_opt("return.vs.es")) {
-    res$components <- lapply(res$components, unsafe_create_vs, graph = graph, verts = V(graph))
+    res$components <- create_vs_list(graph, res$components)
   }
   if (igraph_opt("return.vs.es")) {
     res$articulation_points <- create_vs(graph, res$articulation_points)
@@ -608,7 +609,7 @@ maximum_bipartite_matching_impl <- function(
   ensure_igraph(graph)
   types <- handle_vertex_type_arg(types, graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -636,18 +637,21 @@ get_adjacency_impl <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = NULL,
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   ensure_igraph(graph)
   type <- switch_igraph_arg(type, "upper" = 0L, "lower" = 1L, "both" = 2L)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
   } else {
     weights <- NULL
+  }
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
   }
   loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
@@ -668,18 +672,21 @@ get_adjacency_sparse_impl <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = NULL,
-  loops = c("once", "none", "twice")
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   ensure_igraph(graph)
   type <- switch_igraph_arg(type, "upper" = 0L, "lower" = 1L, "both" = 2L)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
   } else {
     weights <- NULL
+  }
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
   }
   loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
@@ -724,7 +731,7 @@ get_stochastic_impl <- function(
   ensure_igraph(graph)
   column_wise <- as.logical(column_wise)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -753,7 +760,7 @@ get_stochastic_sparse_impl <- function(
   ensure_igraph(graph)
   column_wise <- as.logical(column_wise)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -843,6 +850,7 @@ assortativity_degree_impl <- function(
 
 assortativity_impl <- function(
   graph,
+  weights = NULL,
   values,
   values_in = NULL,
   directed = TRUE,
@@ -850,6 +858,14 @@ assortativity_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
+  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
+    weights <- edge_attr(graph, "weight")
+  }
+  if (!is.null(weights) && !all(is.na(weights))) {
+    weights <- as.numeric(weights)
+  } else {
+    weights <- NULL
+  }
   values <- as.numeric(values)
   if (!is.null(values_in)) {
     values_in <- as.numeric(values_in)
@@ -862,6 +878,7 @@ assortativity_impl <- function(
   res <- .Call(
     R_igraph_assortativity,
     graph,
+    weights,
     values,
     values_in,
     directed,
@@ -873,12 +890,21 @@ assortativity_impl <- function(
 
 assortativity_nominal_impl <- function(
   graph,
+  weights = NULL,
   types,
   directed = TRUE,
   normalized = TRUE
 ) {
   # Argument checks
   ensure_igraph(graph)
+  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
+    weights <- edge_attr(graph, "weight")
+  }
+  if (!is.null(weights) && !all(is.na(weights))) {
+    weights <- as.numeric(weights)
+  } else {
+    weights <- NULL
+  }
   types <- as.numeric(types) - 1
   directed <- as.logical(directed)
   normalized <- as.logical(normalized)
@@ -888,6 +914,7 @@ assortativity_nominal_impl <- function(
   res <- .Call(
     R_igraph_assortativity_nominal,
     graph,
+    weights,
     types,
     directed,
     normalized
@@ -921,7 +948,7 @@ avg_nearest_neighbor_degree_impl <- function(
     "total" = 3L
   )
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -955,7 +982,7 @@ degree_correlation_vector_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1005,7 +1032,7 @@ joint_degree_distribution_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1057,7 +1084,7 @@ joint_degree_matrix_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1091,7 +1118,7 @@ joint_type_distribution_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1131,7 +1158,7 @@ rich_club_sequence_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1196,6 +1223,22 @@ is_mutual_impl <- function(
     graph,
     eids - 1,
     loops
+  )
+
+  res
+}
+
+is_reciprocal_impl <- function(
+  graph
+) {
+  # Argument checks
+  ensure_igraph(graph)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_is_reciprocal,
+    graph
   )
 
   res
@@ -1290,7 +1333,7 @@ neighborhood_impl <- function(
     mindist
   )
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_vs, graph = graph, verts = V(graph))
+    res <- create_vs_list(graph, res)
   }
   res
 }
@@ -1437,16 +1480,19 @@ is_multiple_impl <- function(
 }
 
 is_simple_impl <- function(
-  graph
+  graph,
+  directed = TRUE
 ) {
   # Argument checks
   ensure_igraph(graph)
+  directed <- as.logical(directed)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
   res <- .Call(
     R_igraph_is_simple,
-    graph
+    graph,
+    directed
   )
 
   res
@@ -1523,7 +1569,7 @@ local_scan_neighborhood_ecount_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1557,7 +1603,7 @@ local_scan_subset_ecount_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1848,7 +1894,7 @@ spanner_impl <- function(
   ensure_igraph(graph)
   stretch <- as.numeric(stretch)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1930,7 +1976,7 @@ get_laplacian_impl <- function(
     "right" = 3L
   )
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1974,7 +2020,7 @@ get_laplacian_sparse_impl <- function(
     "right" = 3L
   )
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -1999,10 +2045,19 @@ get_laplacian_sparse_impl <- function(
 
 density_impl <- function(
   graph,
+  weights = NULL,
   loops = FALSE
 ) {
   # Argument checks
   ensure_igraph(graph)
+  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
+    weights <- edge_attr(graph, "weight")
+  }
+  if (!is.null(weights) && !all(is.na(weights))) {
+    weights <- as.numeric(weights)
+  } else {
+    weights <- NULL
+  }
   loops <- as.logical(loops)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -2010,6 +2065,7 @@ density_impl <- function(
   res <- .Call(
     R_igraph_density,
     graph,
+    weights,
     loops
   )
 
@@ -2024,7 +2080,7 @@ diversity_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2078,7 +2134,7 @@ local_scan_0_them_impl <- function(
   ensure_igraph(us)
   ensure_igraph(them)
   if (is.null(weights_them) && "weight" %in% edge_attr_names(them)) {
-    weights_them <- E(them)$weight
+    weights_them <- edge_attr(them, "weight")
   }
   if (!is.null(weights_them) && !all(is.na(weights_them))) {
     weights_them <- as.numeric(weights_them)
@@ -2116,7 +2172,7 @@ local_scan_1_ecount_them_impl <- function(
   ensure_igraph(us)
   ensure_igraph(them)
   if (is.null(weights_them) && "weight" %in% edge_attr_names(them)) {
-    weights_them <- E(them)$weight
+    weights_them <- edge_attr(them, "weight")
   }
   if (!is.null(weights_them) && !all(is.na(weights_them))) {
     weights_them <- as.numeric(weights_them)
@@ -2156,7 +2212,7 @@ local_scan_k_ecount_them_impl <- function(
   ensure_igraph(them)
   k <- as.numeric(k)
   if (is.null(weights_them) && "weight" %in% edge_attr_names(them)) {
-    weights_them <- E(them)$weight
+    weights_them <- edge_attr(them, "weight")
   }
   if (!is.null(weights_them) && !all(is.na(weights_them))) {
     weights_them <- as.numeric(weights_them)
@@ -2244,7 +2300,7 @@ transitivity_barrat_impl <- function(
   ensure_igraph(graph)
   vids <- as_igraph_vs(graph, vids)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2317,7 +2373,7 @@ local_scan_0_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2352,7 +2408,7 @@ local_scan_1_ecount_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
@@ -2389,7 +2445,7 @@ local_scan_k_ecount_impl <- function(
   ensure_igraph(graph)
   k <- as.numeric(k)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)

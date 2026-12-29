@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
    Copyright (C) 2006 Elliot Paquette <Elliot.Paquette05@kzoo.edu>
@@ -40,7 +39,7 @@
  * samples from a discrete probability distribution with dynamic probabilities
  * that are updated frequently. This is achieved by creating a binary tree where
  * the leaves are the items. Each leaf contains the probability corresponding to
- * the items. Intermediate nodes of the tree always contain the sum of its two
+ * the items. Intermediate nodes of the tree always contain the sum of their two
  * children. When the value of a leaf node is updated, the values of its
  * ancestors are also updated accordingly.</para>
  *
@@ -87,8 +86,8 @@
  *
  * Time complexity: O(n) for a tree containing n elements
  */
-igraph_error_t igraph_psumtree_init(igraph_psumtree_t *t, igraph_integer_t size) {
-    igraph_integer_t vecsize;
+igraph_error_t igraph_psumtree_init(igraph_psumtree_t *t, igraph_int_t size) {
+    igraph_int_t vecsize;
 
     IGRAPH_ASSERT(size > 0);
 
@@ -144,9 +143,9 @@ void igraph_psumtree_destroy(igraph_psumtree_t *t) {
  * \param idx The index of the item whose value is to be retrieved.
  * \return The value corresponding to the item with the given index.
  *
- * Time complexity: O(1)
+ * Time complexity: O(1).
  */
-igraph_real_t igraph_psumtree_get(const igraph_psumtree_t *t, igraph_integer_t idx) {
+igraph_real_t igraph_psumtree_get(const igraph_psumtree_t *t, igraph_int_t idx) {
     const igraph_vector_t *tree = &t->v;
     return VECTOR(*tree)[t->offset + idx];
 }
@@ -177,11 +176,11 @@ igraph_real_t igraph_psumtree_get(const igraph_psumtree_t *t, igraph_integer_t i
  *
  * Time complexity: O(log n), where n is the number of items in the tree.
  */
-igraph_error_t igraph_psumtree_search(const igraph_psumtree_t *t, igraph_integer_t *idx,
+igraph_error_t igraph_psumtree_search(const igraph_psumtree_t *t, igraph_int_t *idx,
                            igraph_real_t search) {
     const igraph_vector_t *tree = &t->v;
-    igraph_integer_t i = 1;
-    igraph_integer_t size = igraph_vector_size(tree);
+    igraph_int_t i = 1;
+    igraph_int_t size = igraph_vector_size(tree);
 
     IGRAPH_ASSERT(search >= 0);
     IGRAPH_ASSERT(search < igraph_psumtree_sum(t));
@@ -216,7 +215,7 @@ igraph_error_t igraph_psumtree_search(const igraph_psumtree_t *t, igraph_integer
  *
  * Time complexity: O(log n), where n is the number of items in the tree.
  */
-igraph_error_t igraph_psumtree_update(igraph_psumtree_t *t, igraph_integer_t idx,
+igraph_error_t igraph_psumtree_update(igraph_psumtree_t *t, igraph_int_t idx,
                            igraph_real_t new_value) {
     const igraph_vector_t *tree = &t->v;
     igraph_real_t difference;
@@ -244,12 +243,12 @@ igraph_error_t igraph_psumtree_update(igraph_psumtree_t *t, igraph_integer_t idx
  * \function igraph_psumtree_size
  * \brief Returns the size of the tree.
  *
- * \param t The tree object
+ * \param t The tree object.
  * \return The number of discrete items in the tree.
  *
  * Time complexity: O(1).
  */
-igraph_integer_t igraph_psumtree_size(const igraph_psumtree_t *t) {
+igraph_int_t igraph_psumtree_size(const igraph_psumtree_t *t) {
     return t->size;
 }
 
@@ -258,7 +257,7 @@ igraph_integer_t igraph_psumtree_size(const igraph_psumtree_t *t) {
  * \function igraph_psumtree_sum
  * \brief Returns the sum of the values of the leaves in the tree.
  *
- * \param t The tree object
+ * \param t The tree object.
  * \return The sum of the values of the leaves in the tree.
  *
  * Time complexity: O(1).
