@@ -2975,18 +2975,6 @@ SEXP Rx_igraph_0orvector_int_to_SEXP_d(igraph_vector_int_t *v) {
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_0orvector_int_to_SEXPp1(const igraph_vector_int_t *v) {
-  SEXP result;
-  if (v) {
-    PROTECT(result=Ry_igraph_vector_int_to_SEXPp1(v));
-  } else {
-    PROTECT(result=R_NilValue);
-  }
-  UNPROTECT(1);
-  return result;
-}
-
-/* HELPER: internal C; must use IGRAPH_CHECK */
 SEXP Ry_igraph_vector_bool_to_SEXP(const igraph_vector_bool_t *v) {
   SEXP result;
   igraph_integer_t  n=igraph_vector_bool_size(v);

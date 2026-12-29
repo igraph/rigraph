@@ -1991,6 +1991,10 @@ subcomponent <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
+  vertex <- as_igraph_vs(graph, vertex)
+  if (length(vertex) != 1) {
+    cli::cli_abort("{.arg vertex} must specify exactly one vertex.")
+  }
   mode <- igraph_match_arg(mode)
 
   subcomponent_impl(
