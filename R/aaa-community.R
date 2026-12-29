@@ -404,6 +404,7 @@ community_leiden_impl <- function(
   graph,
   weights = NULL,
   vertex_weights = NULL,
+  vertex_in_weights = NULL,
   resolution,
   beta = 0.01,
   start = FALSE,
@@ -428,6 +429,14 @@ community_leiden_impl <- function(
   } else {
     vertex_weights <- NULL
   }
+  if (is.null(vertex_in_weights) && "weight" %in% vertex_attr_names(graph)) {
+    vertex_in_weights <- vertex_attr(graph, "weight")
+  }
+  if (!is.null(vertex_in_weights) && !all(is.na(vertex_in_weights))) {
+    vertex_in_weights <- as.numeric(vertex_in_weights)
+  } else {
+    vertex_in_weights <- NULL
+  }
   resolution <- as.numeric(resolution)
   beta <- as.numeric(beta)
   start <- as.logical(start)
@@ -443,6 +452,7 @@ community_leiden_impl <- function(
     graph,
     weights,
     vertex_weights,
+    vertex_in_weights,
     resolution,
     beta,
     start,

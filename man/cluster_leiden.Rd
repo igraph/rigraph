@@ -7,7 +7,7 @@ van Eck & Waltman.}
 \usage{
 cluster_leiden(
   graph,
-  objective_function = c("CPM", "modularity"),
+  objective_function = c("CPM", "modularity", "ER"),
   ...,
   weights = NULL,
   resolution = 1,
@@ -15,28 +15,36 @@ cluster_leiden(
   beta = 0.01,
   initial_membership = NULL,
   n_iter = 2,
-  vertex_weights = NULL
+  vertex_weights = NULL,
+  vertex_in_weights = NULL
 )
 }
 \arguments{
-\item{graph}{The input graph. It must be undirected.}
+\item{graph}{The input graph.
+It may be directed or undirected.}
 
-\item{objective_function}{Whether to use the Constant Potts Model (CPM) or
-modularity. Must be either \code{"CPM"} or \code{"modularity"}.}
+\item{objective_function}{The objective function to maximize:
+\code{"CPM"}, \code{"modularity"} or \code{"ER"}, see the description above.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{weights}{The weights of the edges. It must be a positive numeric vector,
+\item{weights}{The weights of the edges. It must be a numeric vector,
 \code{NULL} or \code{NA}. If it is \code{NULL} and the input graph has a
 \sQuote{weight} edge attribute, then that attribute will be used. If
 \code{NULL} and no such attribute is present, then the edges will have equal
-weights. Set this to \code{NA} if the graph was a \sQuote{weight} edge
+weights. Set this to \code{NA} if the graph has a \sQuote{weight} edge
 attribute, but you don't want to use it for community detection. A larger
-edge weight means a stronger connection for this function.}
+edge weight means a stronger connection for this function.
+NaN and infinite weights are not allowed,
+and negative weights are allowed only with \code{"CPM"}.}
 
-\item{resolution}{The resolution parameter to use. Higher
-resolutions lead to more smaller communities, while lower resolutions lead
-to fewer larger communities.}
+\item{resolution}{The resolution parameter \eqn{\gamma}{γ} of the objective function.
+Higher resolutions lead to more, smaller communities,
+while lower resolutions lead to fewer, larger communities.
+The default of 1 is a good starting point for \code{"modularity"} and \code{"ER"}.
+With \code{"CPM"}, always specify it:
+the default of 1 is not a good starting point there,
+the weighted density of the graph is.}
 
 \item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use
 \code{resolution} instead.}
@@ -46,100 +54,201 @@ This affects only the refinement step of the algorithm.}
 
 \item{initial_membership}{If provided, the Leiden algorithm
 will try to improve this provided membership. If no argument is
-provided, the aglorithm simply starts from the singleton partition.}
+provided, the algorithm simply starts from the singleton partition.}
 
-\item{n_iter}{the number of iterations to iterate the Leiden
-algorithm. Each iteration may improve the partition further.}
+\item{n_iter}{The number of iterations to iterate the Leiden algorithm.
+Each iteration may improve the partition further.
+With zero or a negative number, the algorithm runs until an iteration
+does not change the partition.
+Note that a later iteration might still find an improvement
+even if a single iteration did not change anything.}
 
-\item{vertex_weights}{the vertex weights used in the Leiden algorithm.
-If this is not provided, it will be automatically determined on the basis
-of the \code{objective_function}. Please see the details of this function
-how to interpret the vertex weights.}
+\item{vertex_weights}{Vertex weights (out-weights for directed graphs)
+to use in place of the ones implied by \code{objective_function}.
+Most users do not need this.
+When vertex weights are given,
+the \code{"ER"} objective function is not available,
+and the objective function is
+\deqn{Q = \frac{1}{2m} \sum_{ij} \left(A_{ij} - \gamma' n_i n_j\right) \delta(c_i, c_j)}{Q = 1/(2m) sum_ij (A_ij - γ' n_i n_j) δ(c_i, c_j)}
+for undirected graphs, where \eqn{n_i}{n_i} are the vertex weights.
+Directed graphs use \eqn{n^\mathrm{out}_i n^\mathrm{in}_j}{n_i^out n_j^in}
+and \eqn{1/m}{1/m} instead.
+For \code{"CPM"}, \eqn{\gamma' = \gamma}{γ' = γ}.
+For \code{"modularity"}, \eqn{\gamma'}{γ'} is \eqn{\gamma}{γ}
+divided by the sum of the vertex (out-)weights.
+When this argument is omitted,
+the weighted (out-)degrees are used for \code{"modularity"}
+and all ones for \code{"CPM"}.
+Unlike \code{weights}, it does not default to a vertex attribute.
+NaN and infinite vertex weights are not allowed.}
+
+\item{vertex_in_weights}{Vertex in-weights for directed graphs,
+to be used together with \code{vertex_weights};
+must not be given for undirected graphs.
+When it is omitted but \code{vertex_weights} is given,
+the in-weights are taken to be equal to the out-weights,
+which effectively ignores edge directions.}
 }
 \value{
 \code{cluster_leiden()} returns a \code{\link[=communities]{communities()}}
 object, please see the \code{\link[=communities]{communities()}} manual page for details.
+Its \code{quality} element is the value of the objective function
+that the algorithm maximized.
+For the \code{"modularity"} objective function,
+it equals the modularity of the partition at the same \code{resolution},
+unless custom vertex weights are used.
 }
 \description{
-The Leiden algorithm is similar to the Louvain algorithm,
-\code{\link[=cluster_louvain]{cluster_louvain()}}, but it is faster and yields higher quality
-solutions. It can optimize both modularity and the Constant Potts Model,
-which does not suffer from the resolution-limit (see preprint
-\url{https://arxiv.org/abs/1104.3083}).
+The Leiden algorithm is similar to the Louvain algorithm, \code{\link[=cluster_louvain]{cluster_louvain()}},
+but it is faster, yields higher quality solutions,
+and guarantees that all communities are connected.
+
+The algorithm maximizes one of three objective functions,
+selected with \code{objective_function}.
+Note that the default is \code{"CPM"},
+which requires choosing a \code{resolution} that suits the graph:
+unlike with the other two objective functions,
+the default \code{resolution} of 1 is not a good starting point.
+Use \code{objective_function = "modularity"} to maximize modularity.
+\itemize{
+\item \code{"modularity"}: the modularity of the partition, as computed by \code{\link[=modularity]{modularity()}}.
+Self-loops are taken into account,
+and so are edge directions in directed graphs.
+The default \code{resolution} of 1 gives ordinary modularity.
+Edge weights must not be negative.
+\item \code{"CPM"}: the Constant Potts Model.
+Roughly, it looks for communities whose internal edge density is above \code{resolution},
+while the density of edges between communities is below it.
+\code{resolution} must therefore be set to suit the graph.
+A good starting point is the weighted density of the graph,
+\code{edge_density(graph, weights = NULL)}, see \code{\link[=edge_density]{edge_density()}}.
+Unlike modularity, CPM does not suffer from the resolution limit.
+Edge weights may be negative.
+Edge directions have no impact on the result.
+\item \code{"ER"}: the same as CPM,
+except that \code{resolution} is measured relative to \eqn{p}{p},
+which is approximately the overall weighted density of the graph;
+its exact value is given in the Details section.
+The default \code{resolution} of 1 thus looks for communities that are denser than the graph as a whole.
+This corresponds to using a multigraph Erdős-Rényi \eqn{G(n,p)} null model
+in place of the one used by modularity.
+Edge weights must not be negative.
+Edge directions have no impact on the result.
+}
 }
 \details{
-The Leiden algorithm consists of three phases: (1) local moving of nodes,
+The objective functions are defined as follows for undirected graphs:
+\if{text}{\preformatted{
+modularity:  Q = 1/(2m) sum_ij (A_ij - γ k_i k_j / (2m)) δ(c_i, c_j)
+CPM:         Q = 1/(2m) sum_ij (A_ij - γ) δ(c_i, c_j)
+ER:          Q = 1/(2m) sum_ij (A_ij - γ p) δ(c_i, c_j),  p = 2m / n^2
+}}
+\if{html,latex}{\deqn{Q_\mathrm{modularity} = \frac{1}{2m} \sum_{ij} \left(A_{ij} - \gamma \frac{k_i k_j}{2m}\right) \delta(c_i, c_j)}}
+\if{html,latex}{\deqn{Q_\mathrm{CPM} = \frac{1}{2m} \sum_{ij} \left(A_{ij} - \gamma\right) \delta(c_i, c_j)}}
+\if{html,latex}{\deqn{Q_\mathrm{ER} = \frac{1}{2m} \sum_{ij} \left(A_{ij} - \gamma p\right) \delta(c_i, c_j), \quad p = \frac{2m}{n^2}}}
+and for directed graphs:
+\if{text}{\preformatted{
+modularity:  Q = 1/m sum_ij (A_ij - γ k_i^out k_j^in / m) δ(c_i, c_j)
+CPM:         Q = 1/m sum_ij (A_ij - γ) δ(c_i, c_j)
+ER:          Q = 1/m sum_ij (A_ij - γ p) δ(c_i, c_j),  p = m / n^2
+}}
+\if{html,latex}{\deqn{Q_\mathrm{modularity} = \frac{1}{m} \sum_{ij} \left(A_{ij} - \gamma \frac{k^\mathrm{out}_i k^\mathrm{in}_j}{m}\right) \delta(c_i, c_j)}}
+\if{html,latex}{\deqn{Q_\mathrm{CPM} = \frac{1}{m} \sum_{ij} \left(A_{ij} - \gamma\right) \delta(c_i, c_j)}}
+\if{html,latex}{\deqn{Q_\mathrm{ER} = \frac{1}{m} \sum_{ij} \left(A_{ij} - \gamma p\right) \delta(c_i, c_j), \quad p = \frac{m}{n^2}}}
+Here \eqn{A}{A} is the weighted adjacency matrix,
+\eqn{m}{m} is the total edge weight,
+\eqn{n}{n} is the number of vertices,
+\eqn{k_i}{k_i} is the weighted degree of vertex \eqn{i}{i}
+(\eqn{k^\mathrm{out}_i}{k_i^out} and \eqn{k^\mathrm{in}_i}{k_i^in} are its weighted out- and in-degrees),
+\eqn{\gamma}{γ} is the value of \code{resolution},
+and \eqn{\delta(c_i, c_j)}{δ(c_i, c_j)} is 1 if vertices \eqn{i}{i} and \eqn{j}{j}
+are in the same community and 0 otherwise.
+The objective functions are equivalent for an undirected graph
+and for the directed graph obtained by replacing each edge,
+including self-loops, with two mutual directed edges.
+
+The Leiden algorithm consists of three phases: (1) local moving of vertices,
 (2) refinement of the partition and (3) aggregation of the network based on
 the refined partition, using the non-refined partition to create an initial
 partition for the aggregate network. In the local move procedure in the
-Leiden algorithm, only nodes whose neighborhood has changed are visited. The
+Leiden algorithm, only vertices whose neighborhood has changed are visited. The
 refinement is done by restarting from a singleton partition within each
 cluster and gradually merging the subclusters. When aggregating, a single
-cluster may then be represented by several nodes (which are the subclusters
+cluster may then be represented by several vertices (which are the subclusters
 identified in the refinement).
 
 The Leiden algorithm provides several guarantees. The Leiden algorithm is
 typically iterated: the output of one iteration is used as the input for the
 next iteration. At each iteration all clusters are guaranteed to be
 connected and well-separated. After an iteration in which nothing has
-changed, all nodes and some parts are guaranteed to be locally optimally
+changed, all vertices and some parts are guaranteed to be locally optimally
 assigned. Finally, asymptotically, all subsets of all clusters are
 guaranteed to be locally optimally assigned. For more details, please see
 Traag, Waltman & van Eck (2019).
-
-The objective function being optimized is
-
-\deqn{\frac{1}{2m} \sum_{ij} (A_{ij} - \gamma n_i n_j)\delta(\sigma_i, \sigma_j)}{1 / 2m sum_ij (A_ij - gamma n_i n_j)d(s_i, s_j)}
-
-where \eqn{m}{m} is the total edge weight, \eqn{A_{ij}}{A_ij} is the weight
-of edge \eqn{(i, j)}, \eqn{\gamma}{gamma} is the so-called resolution
-parameter, \eqn{n_i} is the node weight of node \eqn{i}, \eqn{\sigma_i}{s_i}
-is the cluster of node \eqn{i} and \eqn{\delta(x, y) = 1}{d(x, y) = 1} if and
-only if \eqn{x = y} and \eqn{0} otherwise. By setting \eqn{n_i = k_i}, the
-degree of node \eqn{i}, and dividing \eqn{\gamma}{gamma} by \eqn{2m}, you
-effectively obtain an expression for modularity.
-
-Hence, the standard modularity will be optimized when you supply the degrees
-as \code{vertex_weights} and by supplying as a resolution parameter
-\eqn{\frac{1}{2m}}{1/(2m)}, with \eqn{m} the number of edges. If you do not
-specify any \code{vertex_weights}, the correct vertex weights and scaling of
-\eqn{\gamma}{gamma} is determined automatically by the
-\code{objective_function} argument.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden}{\code{community_leiden()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_strength}{\code{strength()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden}{\code{community_leiden()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden_simple}{\code{community_leiden_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{
-g <- make_graph("Zachary")
-# By default CPM is used
-r <- quantile(strength(g))[2] / (gorder(g) - 1)
-# Set seed for sake of reproducibility
+\dontshow{if (nzchar(system.file(package = "igraphdata"))) withAutoprint(\{ # examplesIf}
+# Zachary's karate club network, with edge weights
+data(karate, package = "igraphdata")
+
+# Modularity, with the default resolution of 1.
+# The "weight" edge attribute is used automatically.
 set.seed(1)
-ldc <- cluster_leiden(g, resolution = r)
-print(ldc)
-plot(ldc, g)
+ldc <- cluster_leiden(karate, objective_function = "modularity")
+sizes(ldc)
+ldc$quality # the modularity of the partition
+plot(ldc, karate)
+
+# CPM needs a resolution that suits the graph.
+# The weighted density is a starting point,
+# lower values give larger communities.
+density <- edge_density(karate, weights = NULL)
+set.seed(1)
+sizes(cluster_leiden(karate, "CPM", resolution = density))
+set.seed(1)
+cpm <- cluster_leiden(karate, "CPM", resolution = density / 4)
+# These two communities are the two factions that the club split into
+table(membership(cpm), V(karate)$Faction)
+
+# ER measures the resolution relative to the weighted density of the graph
+set.seed(1)
+er <- cluster_leiden(karate, "ER")
+sizes(er)
+er$quality # the value of the objective function
+
+# A directed graph: a food web, with carbon flows as edge weights.
+# Directed modularity takes edge directions into account,
+# and finds different communities than when they are ignored.
+data(foodwebs, package = "igraphdata")
+cypress <- foodwebs$cypwet
+set.seed(1)
+directed <- cluster_leiden(cypress, "modularity")
+set.seed(1)
+undirected <- cluster_leiden(
+  as_undirected(cypress, mode = "each"),
+  "modularity"
+)
+table(directed = membership(directed), undirected = membership(undirected))
+\dontshow{\}) # examplesIf}
 }
 \references{
-Traag, V. A., Waltman, L., & van Eck, N. J. (2019). From Louvain
-to Leiden: guaranteeing well-connected communities. Scientific
-reports, 9(1), 5233. doi: 10.1038/s41598-019-41695-z, arXiv:1810.08473v3 [cs.SI]
+Traag, V. A., Waltman, L., & van Eck, N. J. (2019).
+From Louvain to Leiden: guaranteeing well-connected communities.
+Scientific Reports, 9(1), 5233.
+\doi{10.1038/s41598-019-41695-z}
+
+Traag, V. A., Van Dooren, P., & Nesterov, Y. (2011).
+Narrow scope for resolution-limit-free community detection.
+Physical Review E, 84, 016114.
+\doi{10.1103/PhysRevE.84.016114}
 }
 \seealso{
 See \code{\link[=communities]{communities()}} for extracting the membership,
 modularity scores, etc. from the results.
-
-Other community detection algorithms: \code{\link[=cluster_walktrap]{cluster_walktrap()}},
-\code{\link[=cluster_spinglass]{cluster_spinglass()}},
-\code{\link[=cluster_leading_eigen]{cluster_leading_eigen()}},
-\code{\link[=cluster_edge_betweenness]{cluster_edge_betweenness()}},
-\code{\link[=cluster_fast_greedy]{cluster_fast_greedy()}},
-\code{\link[=cluster_label_prop]{cluster_label_prop()}}
-\code{\link[=cluster_louvain]{cluster_louvain()}}
-\code{\link[=cluster_fluid_communities]{cluster_fluid_communities()}}
-\code{\link[=cluster_infomap]{cluster_infomap()}}
-\code{\link[=cluster_optimal]{cluster_optimal()}}
-\code{\link[=cluster_walktrap]{cluster_walktrap()}}
 
 Community detection:
 \code{\link[=as_membership]{as_membership()}},

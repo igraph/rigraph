@@ -484,22 +484,118 @@ test_that("cluster_leiden() rejects a positional resolution_parameter", {
   )
 })
 
-test_that("cluster_leiden() rejects directed graphs", {
-  ring <- make_ring(6, directed = TRUE)
-  expect_error(
-    cluster_leiden(ring, objective_function = "modularity"),
-    "only implemented for undirected graphs"
-  )
-  expect_error(
-    cluster_leiden(ring, objective_function = "CPM"),
-    "only implemented for undirected graphs"
-  )
+test_that("cluster_leiden() maximizes directed modularity", {
+  igraph_local_seed(42)
+  g <- sample_pa(100, m = 2, directed = TRUE)
+  E(g)$weight <- sample(1:3, ecount(g), replace = TRUE)
 
-  E(ring)$weight <- seq_len(ecount(ring))
-  expect_error(
-    cluster_leiden(ring, objective_function = "modularity"),
-    "only implemented for undirected graphs"
+  res <- cluster_leiden(g, "modularity")
+  expect_equal(res$quality, modularity(g, membership(res), directed = TRUE))
+
+  # The same objective with explicit out- and in-weights
+  igraph_local_seed(42)
+  custom <- cluster_leiden(
+    g,
+    "modularity",
+    vertex_weights = strength(g, mode = "out"),
+    vertex_in_weights = strength(g, mode = "in")
   )
+  igraph_local_seed(42)
+  res <- cluster_leiden(g, "modularity")
+  expect_equal(membership(custom), membership(res))
+  expect_equal(custom$quality, res$quality)
+})
+
+test_that("cluster_leiden() takes self-loops into account for modularity", {
+  karate <- make_graph("Zachary")
+  karate <- add_edges(karate, cbind(1:10, 1:10))
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity")
+  expect_equal(res$quality, modularity(karate, membership(res)))
+})
+
+test_that("cluster_leiden(weights = NA) ignores the weight attribute", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  unweighted <- cluster_leiden(karate, "modularity")
+
+  E(karate)$weight <- rep(c(1, 10), length.out = ecount(karate))
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity", weights = NA)
+  expect_equal(membership(res), membership(unweighted))
+  expect_equal(res$quality, unweighted$quality)
+})
+
+test_that("cluster_leiden() ignores a weight vertex attribute", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  plain <- cluster_leiden(karate, "CPM", resolution = 0.05)
+
+  V(karate)$weight <- rep(c(1, 100), length.out = vcount(karate))
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "CPM", resolution = 0.05)
+  expect_equal(membership(res), membership(plain))
+})
+
+test_that("cluster_leiden() scales the resolution for custom vertex weights with modularity", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity", resolution = 0.8)
+  igraph_local_seed(42)
+  custom <- cluster_leiden(
+    karate,
+    "modularity",
+    resolution = 0.8,
+    vertex_weights = degree(karate)
+  )
+  expect_equal(membership(custom), membership(res))
+  expect_equal(custom$quality, res$quality)
+})
+
+test_that("cluster_leiden() with ER equals CPM at the density resolution", {
+  karate <- make_graph("Zachary")
+  p <- 2 * ecount(karate) / vcount(karate)^2
+  igraph_local_seed(42)
+  er <- cluster_leiden(karate, "ER", resolution = 0.5)
+  igraph_local_seed(42)
+  cpm <- cluster_leiden(karate, "CPM", resolution = 0.5 * p)
+  expect_equal(membership(er), membership(cpm))
+  expect_equal(er$quality, cpm$quality)
+})
+
+test_that("cluster_leiden() errors", {
+  karate <- make_graph("Zachary")
+  E(karate)$weight <- c(-1, rep(1, ecount(karate) - 1))
+  expect_snapshot_igraph_error(cluster_leiden(karate, "modularity"))
+  expect_snapshot_igraph_error(
+    cluster_leiden(karate, "ER", weights = NA, vertex_weights = degree(karate))
+  )
+  expect_snapshot_igraph_error(
+    cluster_leiden(
+      karate,
+      "CPM",
+      resolution = 0.1,
+      vertex_in_weights = degree(karate)
+    )
+  )
+  expect_snapshot_igraph_error(
+    cluster_leiden(karate, "modularity", vertex_weights = c(NA, 2:34))
+  )
+  expect_snapshot_igraph_error(
+    cluster_leiden(
+      karate,
+      "modularity",
+      weights = c(NA, 2:78),
+      vertex_weights = 1:34
+    )
+  )
+})
+
+test_that("cluster_leiden(n_iter = 0) iterates until convergence", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity", n_iter = 0)
+  expect_equal(res$quality, modularity(karate, membership(res)))
 })
 
 test_that("cluster_leiden() reports modularity as its quality", {
