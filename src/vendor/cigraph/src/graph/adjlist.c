@@ -1184,18 +1184,29 @@ igraph_vector_int_t *igraph_i_lazy_adjlist_get_real(igraph_lazy_adjlist_t *al, i
             return NULL;
         }
 
+        /* The caller has normally registered the lazy list on the finally
+         * stack. Open a new level so that an error raised by the calls below
+         * does not destroy the list while we still need to clean it up.
+         * The caller must raise an error when NULL is returned, which then
+         * unwinds the rest of the finally stack. */
+        IGRAPH_FINALLY_ENTER();
+
         ret = igraph_vector_int_init(al->adjs[no], 0);
         if (ret != IGRAPH_SUCCESS) {
+            IGRAPH_FINALLY_EXIT();
             IGRAPH_FREE(al->adjs[no]);
             return NULL;
         }
 
         ret = igraph_neighbors(al->graph, al->adjs[no], no, al->mode, al->loops, al->multiple);
         if (ret != IGRAPH_SUCCESS) {
+            IGRAPH_FINALLY_EXIT();
             igraph_vector_int_destroy(al->adjs[no]);
             IGRAPH_FREE(al->adjs[no]);
             return NULL;
         }
+
+        IGRAPH_FINALLY_EXIT();
     }
 
     return al->adjs[no];
@@ -1325,18 +1336,29 @@ igraph_vector_int_t *igraph_i_lazy_inclist_get_real(igraph_lazy_inclist_t *il, i
             return NULL;
         }
 
+        /* The caller has normally registered the lazy list on the finally
+         * stack. Open a new level so that an error raised by the calls below
+         * does not destroy the list while we still need to clean it up.
+         * The caller must raise an error when NULL is returned, which then
+         * unwinds the rest of the finally stack. */
+        IGRAPH_FINALLY_ENTER();
+
         ret = igraph_vector_int_init(il->incs[no], 0);
         if (ret != IGRAPH_SUCCESS) {
+            IGRAPH_FINALLY_EXIT();
             IGRAPH_FREE(il->incs[no]);
             return NULL;
         }
 
         ret = igraph_incident(il->graph, il->incs[no], no, il->mode, il->loops);
         if (ret != IGRAPH_SUCCESS) {
+            IGRAPH_FINALLY_EXIT();
             igraph_vector_int_destroy(il->incs[no]);
             IGRAPH_FREE(il->incs[no]);
             return NULL;
         }
+
+        IGRAPH_FINALLY_EXIT();
     }
 
     return il->incs[no];

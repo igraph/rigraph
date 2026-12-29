@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2006-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,8 +23,8 @@
 
 #include "igraph_adjlist.h"
 #include "igraph_interface.h"
+#include "igraph_properties.h"
 #include "igraph_stack.h"
-#include "igraph_structural.h"
 
 #include "core/interruption.h"
 
@@ -440,12 +439,12 @@ igraph_error_t igraph_get_isomorphisms_vf2_callback(
             igraph_bool_t end = false;
 
             inneis_1 = igraph_lazy_adjlist_get(&inadj1, cand1);
-            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
-            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
-            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_1, "Failed to query neighbors.");
+            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
             IGRAPH_CHECK_OOM(outneis_1, "Failed to query neighbors.");
+            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_2, "Failed to query neighbors.");
+            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(outneis_2, "Failed to query neighbors.");
 
             if (VECTOR(indeg1)[cand1] != VECTOR(indeg2)[cand2] ||
@@ -1307,12 +1306,12 @@ igraph_error_t igraph_get_subisomorphisms_vf2_callback(
             igraph_bool_t end = false;
 
             inneis_1 = igraph_lazy_adjlist_get(&inadj1, cand1);
-            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
-            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
-            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_1, "Failed to query neighbors.");
+            outneis_1 = igraph_lazy_adjlist_get(&outadj1, cand1);
             IGRAPH_CHECK_OOM(outneis_1, "Failed to query neighbors.");
+            inneis_2 = igraph_lazy_adjlist_get(&inadj2, cand2);
             IGRAPH_CHECK_OOM(inneis_2, "Failed to query neighbors.");
+            outneis_2 = igraph_lazy_adjlist_get(&outadj2, cand2);
             IGRAPH_CHECK_OOM(outneis_2, "Failed to query neighbors.");
 
             if (VECTOR(indeg1)[cand1] < VECTOR(indeg2)[cand2] ||
