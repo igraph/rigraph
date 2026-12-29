@@ -2833,25 +2833,59 @@ reciprocity <- function(
 
 #' Graph density
 #'
-#' The density of a graph is the ratio of the actual number of edges and the
-#' largest possible number of edges in the graph, assuming that no multi-edges
-#' are present.
+#' @description
+#' The density of a graph is the ratio of the actual number of its edges to the
+#' largest possible number of edges between its vertices, not counting
+#' multi-edges.
+#' `edge_density()` can also compute the density of multigraphs and of weighted
+#' graphs.
 #'
-#' The concept of density is ill-defined for multigraphs. Note that this function
-#' does not check whether the graph has multi-edges and will return meaningless
-#' results for such graphs.
+#' @details
+#' The density is \eqn{m / M}, where \eqn{m} is the number of edges and \eqn{M}
+#' is the number of vertex pairs that could be connected.
+#' In a graph with \eqn{n} vertices, \eqn{M} is
+#' \itemize{
+#'   \item \eqn{n(n-1)/2} if the graph is undirected and \eqn{n(n-1)} if it is
+#'     directed, when self-loops are not possible (`loops = FALSE`);
+#'   \item \eqn{n(n+1)/2} if the graph is undirected and \eqn{n^2} if it is
+#'     directed, when self-loops are possible (`loops = TRUE`).
+#' }
+#'
+#' The classic definition of density is for unweighted graphs without
+#' multi-edges, for which its value is between 0 and 1.
+#' This function generalizes it in two ways:
+#' \itemize{
+#'   \item In multigraphs, each parallel edge is counted separately.
+#'     To count each connected vertex pair only once, eliminate multi-edges with
+#'     [simplify()] first.
+#'   \item If `weights` are used, \eqn{m} is the sum of all edge weights instead
+#'     of the number of edges.
+#' }
+#' In both cases, the density may be larger than 1.
 #'
 #' @param graph The input graph.
+#'   It may be directed or undirected, and may have multi-edges.
 #' @inheritParams rlang::args_dots_empty
-#' @param loops Logical, whether loop edges may exist in the graph.
-#'   This affects the calculation of the largest possible number of edges in the
-#'   graph. If this parameter is set to FALSE yet the graph contains self-loops,
-#'   the result will not be meaningful.
-#' @return A real constant. This function returns `NaN` (=0.0/0.0) for an
-#'   empty graph with zero vertices.
+#' @param weights `NA`, `NULL` or a numeric vector with one weight for each edge.
+#'   With `NA`, the default, the unweighted density is computed, even if the graph
+#'   has a `weight` edge attribute.
+#'   With `NULL`, the `weight` edge attribute is used if the graph has one.
+#'   Most other functions use this attribute by default.
+#'   `edge_density()` does not, because density normally refers to the number of
+#'   edges, and the weighted density is a less common generalization.
+#' @param loops Logical, whether to assume that self-loops are possible in the
+#'   graph.
+#'   This affects only how the number of vertex pairs that could be connected is
+#'   calculated.
+#'   Existing self-loops are always counted as edges.
+#'   Therefore, with `FALSE`, the default, the result is only correct if the graph
+#'   has no self-loops.
+#'   This function does not check whether self-loops are present, use
+#'   [any_loop()] to do so.
+#' @return A single number, the density of the graph.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
-#' @seealso [vcount()], [ecount()], [simplify()]
-#' to get rid of the multiple and/or loop edges.
+#' @seealso [ecount()] for the number of edges, [mean_degree()] for the average
+#'   vertex degree, [simplify()] to eliminate multi-edges and self-loops.
 #' @references Wasserman, S., and Faust, K.  (1994).  Social Network Analysis:
 #' Methods and Applications.  Cambridge: Cambridge University Press.
 #' @family structural.properties
@@ -2859,19 +2893,29 @@ reciprocity <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' edge_density(make_empty_graph(n = 10)) # empty graphs have density 0
+#' edge_density(make_empty_graph(n = 10)) # graphs without edges have density 0
 #' edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 #' edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 #'
-#' # loop edges
-#' g <- make_graph(c(1, 2, 2, 2, 2, 3)) # graph with a self-loop
-#' edge_density(g, loops = FALSE) # this is wrong!!!
-#' edge_density(g, loops = TRUE) # this is right!!!
-#' edge_density(simplify(g), loops = FALSE) # this is also right, but different
+#' # if the graph may have self-loops, use loops = TRUE
+#' g <- make_full_graph(n = 4, loops = TRUE)
+#' edge_density(g, loops = TRUE)
+#'
+#' # parallel edges are counted separately, unless they are eliminated first
+#' g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3), directed = FALSE)
+#' edge_density(g)
+#' edge_density(simplify(g))
+#'
+#' # edge weights are used only on request
+#' g <- make_ring(4)
+#' E(g)$weight <- 1:4
+#' edge_density(g) # number of edges / number of vertex pairs
+#' edge_density(g, weights = NULL) # total edge weight / number of vertex pairs
 #'
 edge_density <- function(
   graph,
   ...,
+  weights = NA,
   loops = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_density, do not edit, see tools/generate-migrations.R
@@ -2914,11 +2958,10 @@ edge_density <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  # Upstream can weigh the density by edge weights (krlmlr/igraph@bfe30d2),
-  # which density_impl() takes from the weight attribute: NA ignores them.
+  # density_impl() uses the weight attribute for NULL, and no weights for NA.
   density_impl(
     graph = graph,
-    weights = NA,
+    weights = weights,
     loops = loops
   )
 }

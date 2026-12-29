@@ -182,6 +182,7 @@ migrations <- list(
     new = function(
       graph,
       ...,
+      weights = NA,
       loops = FALSE
     ) {},
     when = "3.0.0"
