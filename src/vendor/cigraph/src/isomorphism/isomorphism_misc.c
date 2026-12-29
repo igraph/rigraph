@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2006-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,7 +21,6 @@
 
 #include "igraph_isomorphism.h"
 
-#include "igraph_constructors.h"
 #include "igraph_interface.h"
 #include "igraph_iterators.h"
 
@@ -62,13 +60,14 @@ igraph_error_t igraph_simplify_and_colorize(
     igraph_int_t pto = -1, pfrom = -1;
     igraph_int_t i;
 
+    /* 'edges' must be on the finally stack below 'es' and 'eit', as these are destroyed first. */
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
+    IGRAPH_CHECK(igraph_vector_int_reserve(&edges, no_of_edges * 2));
+
     IGRAPH_CHECK(igraph_es_all(&es, IGRAPH_EDGEORDER_FROM));
     IGRAPH_FINALLY(igraph_es_destroy, &es);
     IGRAPH_CHECK(igraph_eit_create(graph, es, &eit));
     IGRAPH_FINALLY(igraph_eit_destroy, &eit);
-
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
-    IGRAPH_CHECK(igraph_vector_int_reserve(&edges, no_of_edges * 2));
 
     IGRAPH_CHECK(igraph_vector_int_resize(vertex_color, no_of_nodes));
     igraph_vector_int_null(vertex_color);

@@ -123,7 +123,9 @@ static igraph_error_t igraph_i_ecc3_2(
             s = 0.0;
         } else {
             igraph_vector_int_t *a1 = igraph_lazy_adjlist_get(&al, v1);
+            IGRAPH_CHECK_OOM(a1, "Insufficient memory for edge clustering coefficient.");
             igraph_vector_int_t *a2 = igraph_lazy_adjlist_get(&al, v2);
+            IGRAPH_CHECK_OOM(a2, "Insufficient memory for edge clustering coefficient.");
 
             igraph_int_t d1, d2;
             IGRAPH_CHECK(igraph_degree_1(graph, &d1, v1, IGRAPH_ALL, IGRAPH_LOOPS));
@@ -273,6 +275,7 @@ static igraph_error_t igraph_i_ecc4_2(
             z = 0.0;
 
             igraph_vector_int_t *a1 = igraph_lazy_adjlist_get(&al, v1);
+            IGRAPH_CHECK_OOM(a1, "Insufficient memory for edge clustering coefficient.");
 
             const igraph_int_t n = igraph_vector_int_size(a1);
             for (igraph_int_t j=0; j < n; j++) {
@@ -283,7 +286,9 @@ static igraph_error_t igraph_i_ecc4_2(
                 if (v3 == v2) continue;
 
                 igraph_vector_int_t *a2 = igraph_lazy_adjlist_get(&al, v2);
+                IGRAPH_CHECK_OOM(a2, "Insufficient memory for edge clustering coefficient.");
                 igraph_vector_int_t *a3 = igraph_lazy_adjlist_get(&al, v3);
+                IGRAPH_CHECK_OOM(a3, "Insufficient memory for edge clustering coefficient.");
 
                 z += igraph_vector_int_intersection_size_sorted(a2, a3) - 1.0;
             }

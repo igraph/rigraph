@@ -283,6 +283,31 @@ test_that("i.loop_angles distributes loops and returns aligned vectors", {
   expect_false(res$angles[1] == res$angles[2])
 })
 
+test_that("plot limits include self-loops", {
+  withr::local_pdf(NULL)
+  withr::local_par(mar = c(0, 0, 0, 0))
+  usr <- function(g, ...) {
+    plot(g, layout = cbind(c(-1, 1), c(-1, 1)), asp = 0, ...)
+    par("usr")
+  }
+  no_loop <- make_graph(c(1, 2), directed = FALSE)
+  # The loop of vertex 2 points to the right.
+  loop <- add_edges(no_loop, c(2, 2))
+  usr_loop <- function(...) usr(loop, edge.loop.angle = 0, ...)
+
+  # Only the side with the loop is extended. The loop reaches 0.3 * loop.size
+  # beyond the vertex, whose radius is 15 / 200.
+  base <- usr(no_loop)
+  expect_gt(usr_loop()[2], 1 + 15 / 200 + 0.3)
+  expect_equal(usr_loop()[3:4], base[3:4])
+  expect_gt(usr_loop(loop.size = 2)[2], 1 + 15 / 200 + 0.6)
+
+  # Limits are unchanged if the loop fits, or if the user asked for other limits.
+  expect_equal(usr_loop(margin = 0.5), usr(no_loop, margin = 0.5))
+  expect_equal(usr_loop(margin = -0.2), usr(no_loop, margin = -0.2))
+  expect_equal(usr_loop(xlim = c(-1, 1)), base)
+})
+
 test_that("i.apply_alpha multiplies alpha and is a no-op at 1", {
   # no-op: fully opaque returns the input unchanged (keeps snapshots stable)
   expect_identical(i.apply_alpha(c("red", "blue"), 1), c("red", "blue"))

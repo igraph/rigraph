@@ -183,7 +183,7 @@ largest_cliques <- function(graph) {
 #'   character scalar. The output of the algorithm is written to this file. (If
 #'   it exists, then it will be overwritten.) Each clique will be a separate line
 #'   in the file, given with the numeric IDs of its vertices, separated by
-#'   whitespace.
+#'   whitespace. Vertex IDs in the file start from zero, not one.
 #' @export
 max_cliques <- function(
   graph,
@@ -196,6 +196,12 @@ max_cliques <- function(
 ) {
   ensure_igraph(graph)
   check_dots_empty()
+
+  if (is.null(subset)) {
+    subset_arg <- NULL
+  } else {
+    subset_arg <- as.numeric(as_igraph_vs(graph, subset) - 1)
+  }
 
   # Handle file and subset modes (original functionality)
   if (!is.null(file)) {
@@ -214,7 +220,7 @@ max_cliques <- function(
     res <- .Call(
       Rx_igraph_maximal_cliques_file,
       graph,
-      subset,
+      subset_arg,
       file,
       as.numeric(min %||% 0),
       as.numeric(max %||% 0)
@@ -229,12 +235,6 @@ max_cliques <- function(
   # Collector or callback mode
   if (is.null(callback)) {
     # Collector mode: use original implementation
-    if (is.null(subset)) {
-      subset_arg <- NULL
-    } else {
-      subset_arg <- as.numeric(as_igraph_vs(graph, subset) - 1)
-    }
-
     on.exit(.Call(Rx_igraph_finalizer))
     res <- .Call(
       Rx_igraph_maximal_cliques,

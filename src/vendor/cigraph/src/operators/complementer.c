@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2006-2020 The igraph development team
+   Copyright (C) 2006-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 
 #include "igraph_operators.h"
 
-#include "igraph_constructors.h"
 #include "igraph_interface.h"
 
 #include "graph/attributes.h"
@@ -94,7 +93,11 @@ igraph_error_t igraph_complementer(igraph_t *res, const igraph_t *graph,
     IGRAPH_CHECK(igraph_create(res, &edges, no_of_nodes, igraph_is_directed(graph)));
     igraph_vector_int_destroy(&edges);
     igraph_vector_int_destroy(&neis);
-    IGRAPH_CHECK(igraph_i_attribute_copy(res, graph, true, true, /* edges= */ false));
     IGRAPH_FINALLY_CLEAN(2);
+
+    IGRAPH_FINALLY(igraph_destroy, res);
+    IGRAPH_CHECK(igraph_i_attribute_copy(res, graph, true, true, /* edges= */ false));
+    IGRAPH_FINALLY_CLEAN(1);
+
     return IGRAPH_SUCCESS;
 }
