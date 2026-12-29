@@ -125,7 +125,6 @@ evcent <- function(
   eigen_centrality(
     graph = graph,
     directed = directed,
-    scale = scale,
     weights = weights,
     options = options
   )
@@ -1521,8 +1520,8 @@ eigen_defaults <- function() {
 #'   later release, and relying on it gives a soft deprecation warning.
 #' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
 #'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
-#' @param scale `r lifecycle::badge("deprecated")` Normalization will always take
-#' place.
+#' @param scale `r lifecycle::badge("defunct")` Passing it is an error.
+#' Normalization always takes place.
 #' @param weights A numerical vector or `NULL`. This argument can be used
 #'   to give edge weights for calculating the weighted eigenvector centrality of
 #'   vertices. If this is `NULL` and the graph has a `weight` edge

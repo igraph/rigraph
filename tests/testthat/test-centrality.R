@@ -948,6 +948,13 @@ test_that("eigen_centrality() defunct scale argument", {
   })
 })
 
+test_that("evcent() works without passing on `scale`", {
+  igraph_local_seed(42)
+  g <- make_star(5, mode = "undirected")
+  withr::local_options(lifecycle_verbosity = "quiet")
+  expect_equal(evcent(g)$vector, c(1, rep(0.5, 4)))
+})
+
 test_that("arpack() errors well", {
   f <- function(x, extra = NULL) x
   expect_snapshot_igraph_error({

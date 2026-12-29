@@ -20,7 +20,6 @@ centralization.evcent <- function(
   centr_eigen(
     graph = graph,
     directed = directed,
-    scale = scale,
     options = options,
     normalized = normalized
   )
@@ -933,7 +932,7 @@ centr_clo_tmax <- function(
 #'   The default `"all"` will change to `"out"` in a later release.
 #' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
 #'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
-#' @param scale `r lifecycle::badge("deprecated")` Ignored. Computing
+#' @param scale `r lifecycle::badge("defunct")` Passing it is an error. Computing
 #' eigenvector centralization requires normalized eigenvector centrality scores.
 #' @param options This is passed to [eigen_centrality()], the options
 #'   for the ARPACK eigensolver. `NULL` means [arpack_defaults()].
@@ -1034,11 +1033,10 @@ centr_eigen <- function(
     options <- arpack_defaults()
   }
   if (lifecycle::is_present(scale)) {
-    lifecycle::deprecate_warn(
-      "2.2.0",
+    lifecycle::deprecate_stop(
+      "3.0.0",
       "centr_eigen(scale = )",
-      details = "The function always behaves as if `scale = TRUE`.
-      The argument will be removed in the future."
+      details = "Scores are always scaled so that the largest one is 1."
     )
   }
 
@@ -1071,7 +1069,7 @@ centr_eigen <- function(
 #'   The default `"all"` will change to `"out"` in a later release.
 #' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
 #'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
-#' @param scale `r lifecycle::badge("deprecated")` Ignored. Computing
+#' @param scale `r lifecycle::badge("defunct")` Passing it is an error. Computing
 #' eigenvector centralization requires normalized eigenvector centrality scores.
 #' @return Real scalar, the theoretical maximum (unnormalized) graph
 #'   eigenvector centrality score for graphs with given vertex count and
@@ -1179,11 +1177,10 @@ centr_eigen_tmax <- function(
   # END GENERATED ARG_HANDLE
 
   if (lifecycle::is_present(scale)) {
-    lifecycle::deprecate_warn(
-      "2.2.0",
+    lifecycle::deprecate_stop(
+      "3.0.0",
       "centr_eigen_tmax(scale = )",
-      details = "The function always behaves as if `scale = TRUE`.
-      The argument will be removed in the future."
+      details = "Scores are always scaled so that the largest one is 1."
     )
   }
 

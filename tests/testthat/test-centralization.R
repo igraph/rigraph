@@ -30,6 +30,26 @@ test_that("centr_eigen works", {
   expect_equal(g_centr$centralization, g_centr_tmax)
 })
 
+test_that("centr_eigen() and centr_eigen_tmax() reject `scale`", {
+  g <- make_star(5, mode = "undirected")
+  expect_error(centr_eigen(g, scale = TRUE), class = "defunctError")
+  expect_error(centr_eigen_tmax(g, scale = TRUE), class = "defunctError")
+  # Positionally, under the pre-3.0.0 signature, too.
+  withr::local_options(lifecycle_verbosity = "quiet")
+  expect_error(centr_eigen(g, FALSE, TRUE), class = "defunctError")
+  expect_error(centr_eigen_tmax(g, 5, FALSE, TRUE), class = "defunctError")
+})
+
+test_that("centralization.evcent() works without passing on `scale`", {
+  igraph_local_seed(42)
+  g <- make_star(5, mode = "undirected")
+  withr::local_options(lifecycle_verbosity = "quiet")
+  expect_equal(
+    centralization.evcent(g)$centralization,
+    centr_eigen(g)$centralization
+  )
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("centr_degree() covers migrated tail args and positional recovery", {
