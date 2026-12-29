@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2013  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2013-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -26,8 +25,8 @@
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
 #include "igraph_operators.h"
+#include "igraph_properties.h"
 #include "igraph_stack.h"
-#include "igraph_structural.h"
 
 #include "core/interruption.h"
 
@@ -224,6 +223,13 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
 igraph_error_t igraph_local_scan_1_ecount(const igraph_t *graph, igraph_vector_t *res,
                                const igraph_vector_t *weights,
                                igraph_neimode_t mode) {
+
+    const igraph_int_t ecount = igraph_ecount(graph);
+
+    if (weights && igraph_vector_size(weights) != ecount) {
+        IGRAPH_ERRORF("Weight vector length (%" IGRAPH_PRId ") does not match number of edges (%" IGRAPH_PRId ").",
+                      IGRAPH_EINVAL, igraph_vector_size(weights), ecount);
+    }
 
     if (igraph_is_directed(graph)) {
         if (mode != IGRAPH_ALL) {

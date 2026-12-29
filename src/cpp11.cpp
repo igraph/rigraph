@@ -288,6 +288,7 @@ extern SEXP R_igraph_is_multiple(SEXP, SEXP);
 extern SEXP R_igraph_is_mutual(SEXP, SEXP, SEXP);
 extern SEXP R_igraph_is_perfect(SEXP);
 extern SEXP R_igraph_is_potentially_connected(SEXP, SEXP, SEXP, SEXP);
+extern SEXP R_igraph_is_reciprocal(SEXP);
 extern SEXP R_igraph_is_same_graph(SEXP, SEXP);
 extern SEXP R_igraph_is_separator(SEXP, SEXP);
 extern SEXP R_igraph_is_simple(SEXP, SEXP);
@@ -867,6 +868,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_igraph_is_mutual",                                      (DL_FUNC) &R_igraph_is_mutual,                                       3},
     {"R_igraph_is_perfect",                                     (DL_FUNC) &R_igraph_is_perfect,                                      1},
     {"R_igraph_is_potentially_connected",                       (DL_FUNC) &R_igraph_is_potentially_connected,                        4},
+    {"R_igraph_is_reciprocal",                                  (DL_FUNC) &R_igraph_is_reciprocal,                                   1},
     {"R_igraph_is_same_graph",                                  (DL_FUNC) &R_igraph_is_same_graph,                                   2},
     {"R_igraph_is_separator",                                   (DL_FUNC) &R_igraph_is_separator,                                    2},
     {"R_igraph_is_simple",                                      (DL_FUNC) &R_igraph_is_simple,                                       2},
