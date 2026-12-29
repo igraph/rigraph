@@ -1,5 +1,28 @@
 # Changelog
 
+## igraph 2.99.99.9062
+
+### Bug fixes
+
+- [`distances()`](https://r.igraph.org/reference/distances.md) with
+  `mode = "in"` no longer rejects repeated `vertices` when Johnson’s
+  algorithm is used ([@szhorvat](https://github.com/szhorvat),
+  [\#3132](https://github.com/igraph/rigraph/issues/3132)).
+
+- [`max_cliques()`](https://r.igraph.org/reference/cliques.md) no longer
+  uses the wrong vertices when `subset` and `file` are given together
+  ([@szhorvat](https://github.com/szhorvat),
+  [\#3136](https://github.com/igraph/rigraph/issues/3136)).
+
+- Printing cohesive blocks no longer shows `NA`s for graphs with fewer
+  than 10 vertices ([@szhorvat](https://github.com/szhorvat),
+  [\#3135](https://github.com/igraph/rigraph/issues/3135)).
+
+- Self-loops are no longer cut off at the border of
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  ([@szhorvat](https://github.com/szhorvat),
+  [\#3138](https://github.com/igraph/rigraph/issues/3138)).
+
 ## igraph 2.99.99.9061
 
 ### Bug fixes

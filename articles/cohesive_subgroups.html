@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9061</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9061.87</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,11 +127,11 @@ graph has more vertices.</p>
 <span><span class="co">#&gt; [1] 5</span></span>
 <span><span class="fu"><a href="../reference/cliques.html">largest_cliques</a></span><span class="op">(</span><span class="va">karate</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/34 · from 7f0efd5 ───────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/34 · from 7590242 ───────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] 2 1 4 3 8</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/34 · from 7f0efd5 ───────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 5/34 · from 7590242 ───────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1]  2  1  4  3 14</span></span></code></pre></div>
 <p><code><a href="../reference/cliques.html">max_cliques()</a></code> returns all maximal cliques, optionally
 restricted to a range of sizes. <code><a href="../reference/cliques.html">clique_size_counts()</a></code> counts
@@ -193,7 +193,7 @@ of at least <code>k</code>:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">core4</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/subgraph.html">induced_subgraph</a></span><span class="op">(</span><span class="va">karate</span>, <span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">karate</span><span class="op">)</span><span class="op">[</span><span class="va">core</span> <span class="op">&gt;=</span> <span class="fl">4</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">core4</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; Zachary ───────────────────────────────────────────────── d40e226 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; Zachary ───────────────────────────────────────────────── b52bd1d ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 10 vertices · 25 edges</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -225,14 +225,12 @@ groups:</p>
 <code class="sourceCode R"><span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cohesive_blocks.html">cohesive_blocks</a></span><span class="op">(</span><span class="va">karate</span><span class="op">)</span></span>
 <span><span class="va">blocks</span></span>
 <span><span class="co">#&gt; Cohesive block structure:</span></span>
-<span><span class="co">#&gt; B-1         c 1, n 34</span></span>
-<span><span class="co">#&gt; '- B-2      c 2, n 28   oooo...ooo ..oooo.ooo oooooooooo oooo </span></span>
-<span><span class="co">#&gt;    '- B-4   c 4, n  5   oooo...o.. .......... .......... .... </span></span>
-<span><span class="co">#&gt;    '- B-5   c 3, n  7   ooo.....o. .......... .......... o.oo </span></span>
-<span><span class="co">#&gt;    '- B-7   c 4, n  5   oooo...... ...o...... .......... .... </span></span>
-<span><span class="co">#&gt;    '- B-8   c 3, n 10   ..o....... .......... ...ooo.ooo .ooo </span></span>
-<span><span class="co">#&gt; '- B-3      c 2, n  6   o...ooo... o.....o... .......... .... </span></span>
-<span><span class="co">#&gt;    '- B-6   c 3, n  5   o...ooo... o......... .......... ....</span></span></code></pre></div>
+<span><span class="co">#&gt; B-1            c 1, n 34</span></span>
+<span><span class="co">#&gt; '- B-2         c 2, n 28   oooo...ooo ..oooo.ooo oooooooooo oooo </span></span>
+<span><span class="co">#&gt;    '- B-4      c 3, n 18   oooo...oo. ...o.....o ...ooo.ooo oooo </span></span>
+<span><span class="co">#&gt;       '- B-6   c 4, n 10   oooo...oo. ...o...... .......... o.oo </span></span>
+<span><span class="co">#&gt; '- B-3         c 2, n  6   o...ooo... o.....o... .......... .... </span></span>
+<span><span class="co">#&gt;    '- B-5      c 3, n  5   o...ooo... o......... .......... ....</span></span></code></pre></div>
 <p>Each line is a block: its ID, its cohesion, the number of vertices,
 and an indication of which vertices it contains. The indentation shows
 how the blocks are nested. <code><a href="../reference/cohesive_blocks.html">blocks()</a></code>,
@@ -241,7 +239,7 @@ their cohesion and their nesting separately, and <code><a href="https://rdrr.io/
 draws the blocks on top of the network:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/vertex_connectivity.html">cohesion</a></span><span class="op">(</span><span class="va">blocks</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1 2 2 4 3 3 4 3</span></span>
+<span><span class="co">#&gt; [1] 1 2 2 3 3 4</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">blocks</span>, <span class="va">karate</span>, layout <span class="op">=</span> <span class="va">xy</span>, vertex.size <span class="op">=</span> <span class="fl">10</span>, vertex.label.cex <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cohesive_subgroups_files/figure-html/plot_blocks-1.png" class="r-plt" alt="" width="700"></p>
 <p>Computing cohesive blocks is much slower than computing k-cores, so
@@ -282,14 +280,14 @@ are not connected are reported as <code>NA</code>.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/motifs.html">motifs</a></span><span class="op">(</span><span class="va">karate</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  NA  NA 393  45</span></span>
 <span><span class="fu"><a href="../reference/graph_from_isomorphism_class.html">graph_from_isomorphism_class</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span>, number <span class="op">=</span> <span class="fl">2</span>, directed <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 00a8053 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 99ae390 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 3 vertices · 2 edges</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Edges ───────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1] 1 ─ 3  1 ─ 2</span></span>
 <span><span class="fu"><a href="../reference/graph_from_isomorphism_class.html">graph_from_isomorphism_class</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span>, number <span class="op">=</span> <span class="fl">3</span>, directed <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 4712566 ──</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; ───────────────────────────────────────────────────────── 4d52b4a ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 3 vertices · 3 edges</span></span>
 <span><span class="co">#&gt; </span></span>

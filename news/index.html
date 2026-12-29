@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9061</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9061.87</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,16 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9062" id="igraph-299999062">igraph 2.99.99.9062<a class="anchor" aria-label="anchor" href="#igraph-299999062"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9062">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9062"></a></h3>
+<ul><li><p><code><a href="../reference/distances.html">distances()</a></code> with <code>mode = "in"</code> no longer rejects repeated <code>vertices</code> when Johnson’s algorithm is used (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3132" class="external-link">#3132</a>).</p></li>
+<li><p><code><a href="../reference/cliques.html">max_cliques()</a></code> no longer uses the wrong vertices when <code>subset</code> and <code>file</code> are given together (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3136" class="external-link">#3136</a>).</p></li>
+<li><p>Printing cohesive blocks no longer shows <code>NA</code>s for graphs with fewer than 10 vertices (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3135" class="external-link">#3135</a>).</p></li>
+<li><p>Self-loops are no longer cut off at the border of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3138" class="external-link">#3138</a>).</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9061" id="igraph-299999061">igraph 2.99.99.9061<a class="anchor" aria-label="anchor" href="#igraph-299999061"></a></h2>
 <div class="section level3">
