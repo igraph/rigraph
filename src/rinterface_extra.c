@@ -6180,7 +6180,7 @@ SEXP Rx_igraph_girth(SEXP graph, SEXP pcycle) {
   Rz_SEXP_to_igraph(graph, &g);
   if (LOGICAL(pcycle)[0]) {
     IGRAPH_R_CHECK(igraph_vector_int_init(&cycle, 0));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &cycle);
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &cycle);
     ppcycle=&cycle;
   }
 
