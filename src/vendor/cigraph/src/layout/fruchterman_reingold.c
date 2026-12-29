@@ -189,11 +189,6 @@ static igraph_error_t igraph_layout_i_grid_fr(
                                     -height / 2, height / 2, cellsize));
     IGRAPH_FINALLY(igraph_2dgrid_destroy, &grid);
 
-    /* place vertices on grid */
-    for (igraph_int_t i = 0; i < vcount; i++) {
-        igraph_2dgrid_add2(&grid, i);
-    }
-
     IGRAPH_VECTOR_INIT_FINALLY(&dispx, vcount);
     IGRAPH_VECTOR_INIT_FINALLY(&dispy, vcount);
 
@@ -204,6 +199,12 @@ static igraph_error_t igraph_layout_i_grid_fr(
 
         igraph_vector_null(&dispx);
         igraph_vector_null(&dispy);
+
+        /* place vertices on grid, based on their current positions */
+        igraph_2dgrid_clear(&grid);
+        for (v = 0; v < vcount; v++) {
+            igraph_2dgrid_add2(&grid, v);
+        }
 
         /* repulsion */
         igraph_2dgrid_reset(&grid, &vidit);
@@ -294,12 +295,18 @@ static igraph_error_t igraph_layout_i_grid_fr(
  *
  * </para><para>
  * where \c w represents the edge weight. The equilibrium distance of two connected
- * vertices is thus <code>1/w^3</code>, assuming no other forces acting on them.
+ * vertices is thus <code>w^(-1/3)</code>, assuming no other forces acting on them.
  *
  * </para><para>
  * In disconnected graphs, igraph effectively inserts a weak connection of weight
  * <code>n^(-3/2)</code> between all pairs of vertices, where \c n is the vertex count.
  * This ensures that components are kept near each other.
+ *
+ * </para><para>
+ * The grid-based variant of the algorithm, controlled by the \p grid parameter,
+ * is faster on large graphs, but neglects the repulsion between distant vertices.
+ * Its layouts are typically more compact, and may differ considerably from those
+ * of the exact variant.
  *
  * </para><para>
  * Reference:
@@ -322,8 +329,8 @@ static igraph_error_t igraph_layout_i_grid_fr(
  *        of movement allowed along one axis, within one step, for a
  *        vertex. Currently it is decreased linearly to zero during
  *        the iteration.
- * \param grid Whether to use the (fast but less accurate) grid-based
- *        version of the algorithm. Possible values: \c
+ * \param grid Whether to use the faster, approximate grid-based
+ *        variant of the algorithm. Possible values: \c
  *        IGRAPH_LAYOUT_GRID, \c IGRAPH_LAYOUT_NOGRID, \c
  *        IGRAPH_LAYOUT_AUTOGRID. The last one uses the grid-based
  *        version only for large graphs, currently the ones with
@@ -599,7 +606,7 @@ igraph_error_t igraph_layout_fruchterman_reingold_3d(const igraph_t *graph,
 
                     VECTOR(dispx)[v] += dx * (C - dlen * rdlen) / (dlen * C);
                     VECTOR(dispy)[v] += dy * (C - dlen * rdlen) / (dlen * C);
-                    VECTOR(dispy)[v] += dz * (C - dlen * rdlen) / (dlen * C);
+                    VECTOR(dispz)[v] += dz * (C - dlen * rdlen) / (dlen * C);
                     VECTOR(dispx)[u] -= dx * (C - dlen * rdlen) / (dlen * C);
                     VECTOR(dispy)[u] -= dy * (C - dlen * rdlen) / (dlen * C);
                     VECTOR(dispz)[u] -= dz * (C - dlen * rdlen) / (dlen * C);

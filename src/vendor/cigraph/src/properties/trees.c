@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2005-2021 The igraph development team
+   Copyright (C) 2005-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -19,11 +19,10 @@
 
 */
 
-#include "igraph_structural.h"
+#include "igraph_cycles.h"
+#include "igraph_trees.h"
 
 #include "igraph_bitset.h"
-#include "igraph_constructors.h"
-#include "igraph_cycles.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
 #include "igraph_stack.h"
@@ -248,7 +247,11 @@ static igraph_error_t igraph_i_is_tree_visitor(const igraph_t *graph, igraph_int
  *
  * \example examples/simple/igraph_kary_tree.c
  */
-igraph_error_t igraph_is_tree(const igraph_t *graph, igraph_bool_t *res, igraph_int_t *root, igraph_neimode_t mode) {
+igraph_error_t igraph_is_tree(
+        const igraph_t *graph,
+        igraph_bool_t *res, igraph_int_t *root,
+        igraph_neimode_t mode) {
+
     igraph_bool_t is_tree = false;
     igraph_bool_t treat_as_undirected = !igraph_is_directed(graph) || mode == IGRAPH_ALL;
     igraph_int_t iroot = 0;
