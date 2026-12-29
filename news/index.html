@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9063.31</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9064</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,28 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9064" id="igraph-299999064">igraph 2.99.99.9064<a class="anchor" aria-label="anchor" href="#igraph-299999064"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9064">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9064"></a></h3>
+<ul><li><p>C library is now 1.0.1-556-gfee4c9b78.</p></li>
+<li>
+<p><code><a href="../reference/cluster_spinglass.html">cluster_spinglass()</a></code> received a series of upstream fixes (igraph/igraph#3075):</p>
+<ul><li>Disconnected graphs are supported; graphs with at least two vertices and no edges are still rejected.</li>
+<li>Parallel edges are no longer dropped.</li>
+<li>The reported <code>modularity</code> is the value of the optimized objective function, which is not always a modularity.</li>
+<li>With <code>algorithm = "orig"</code>, the starting temperature is raised when needed, and <code>spins = 2</code> no longer hangs on very small graphs.</li>
+<li>
+<code>parupdate = TRUE</code> with <code>update_rule = "config"</code> uses correct community strengths.</li>
+<li>With <code>algorithm = "neg"</code>, very small weights (total below 0.001) no longer switch to a wrong null model.</li>
+<li>With <code>vertex</code>, the given vertex is always part of the returned community.</li>
+<li>Inputs that were silently mishandled now raise an error: self-loops; <code>update_rule = "simple"</code> or <code>"random"</code> with <code>vertex</code> or with <code>algorithm = "neg"</code>; negative weights with <code>vertex</code>; non-finite or all-zero weights; non-finite <code>gamma</code> or <code>gamma_minus</code>, negative <code>gamma_minus</code>; <code>cool_fact = 0</code> with positive temperatures; infinite <code>start_temp</code>.</li>
+<li>Results for a given seed differ from earlier versions.</li>
+</ul></li>
+<li><p><code><a href="../reference/layout_as_tree.html">layout_as_tree()</a></code> no longer takes exponential time on some graphs, handles <code>mode = "in"</code> with several roots, and rejects invalid <code>root</code> IDs and negative <code>rootlevel</code>. When <code>root</code> is empty, roots are chosen by lowest eccentricity for graphs with fewer than 500 vertices and by highest degree for larger graphs (this was reversed); layouts may differ.</p></li>
+<li><p><code><a href="../reference/layout_with_sugiyama.html">layout_with_sugiyama()</a></code> without <code>layers</code> assigns layers of directed graphs with at most 1000 vertices so that edge spans are minimized, as intended; layouts may differ.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9063" id="igraph-299999063">igraph 2.99.99.9063<a class="anchor" aria-label="anchor" href="#igraph-299999063"></a></h2>
 <div class="section level3">
