@@ -32,7 +32,7 @@
 // ***********************************************************************
 
 #include "igraph_hrg.h"
-#include "igraph_constructors.h"
+#include "igraph_interface.h"
 #include "igraph_random.h"
 
 #include "hrg/rbtree.h"
@@ -1579,7 +1579,6 @@ void dendro::monteCarloMove(double &delta, bool &ftaken, const double T) {
     int x, y, e_x, e_y, n_i, n_j, n_k, n_x, n_y;
     short int t;
     double p_x, p_y, L_x, L_y, dLogL;
-    string new_split;
 
     // The remainder of the code executes a single MCMC move, where we
     // sample the dendrograms proportionally to their likelihoods (i.e.,

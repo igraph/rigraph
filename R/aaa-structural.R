@@ -1228,6 +1228,22 @@ is_mutual_impl <- function(
   res
 }
 
+is_reciprocal_impl <- function(
+  graph
+) {
+  # Argument checks
+  ensure_igraph(graph)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_is_reciprocal,
+    graph
+  )
+
+  res
+}
+
 reciprocity_impl <- function(
   graph,
   ignore_loops = TRUE,

@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2008-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2008-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,7 +23,6 @@
 
 #include "igraph_adjlist.h"
 #include "igraph_interface.h"
-#include "igraph_constructors.h"
 #include "igraph_dqueue.h"
 #include "igraph_random.h"
 
@@ -1340,7 +1338,7 @@ static igraph_error_t bipartite_gnm_simple(
  *     \c IGRAPH_ALL, then each edge direction is considered
  *     independently and mutual edges might be generated. This
  *     argument is ignored for undirected graphs.
-* \param allowed_edge_types The types of edges to allow in the graph.
+ * \param allowed_edge_types The types of edges to allow in the graph.
  *        \clist
  *          \cli IGRAPH_SIMPLE_SW
  *          simple graph (i.e. no multi-edges allowed).
@@ -1622,7 +1620,7 @@ static igraph_error_t gnp_bipartite_large(
  *     \c IGRAPH_ALL, then each edge direction is considered
  *     independently and mutual edges might be generated. This
  *     argument is ignored for undirected graphs.
-* \param allowed_edge_types The types of edges to allow in the graph.
+ * \param allowed_edge_types The types of edges to allow in the graph.
  *        \clist
  *          \cli IGRAPH_SIMPLE_SW
  *          simple graph (i.e. no multi-edges allowed).

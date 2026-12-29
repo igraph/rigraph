@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2003-2021 The igraph development team
+   Copyright (C) 2003-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 
 #include "igraph_games.h"
 
-#include "igraph_constructors.h"
 #include "igraph_memory.h"
 #include "igraph_psumtree.h"
 #include "igraph_random.h"
@@ -100,6 +99,7 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
     igraph_int_t *lastcit;
     igraph_int_t *index;
     igraph_int_t binwidth;
+    igraph_int_t no_of_edge_endpoints;
 
     if (agebins != igraph_vector_size(preference) - 1) {
         IGRAPH_ERRORF("The `preference' vector should be of length `agebins' plus one."
@@ -151,7 +151,9 @@ igraph_error_t igraph_lastcit_game(igraph_t *graph,
 
     IGRAPH_CHECK(igraph_psumtree_init(&sumtree, nodes));
     IGRAPH_FINALLY(igraph_psumtree_destroy, &sumtree);
-    IGRAPH_CHECK(igraph_vector_int_reserve(&edges, nodes * edges_per_node));
+    IGRAPH_SAFE_MULT(nodes, edges_per_node, &no_of_edge_endpoints);
+    IGRAPH_SAFE_MULT(no_of_edge_endpoints, 2, &no_of_edge_endpoints);
+    IGRAPH_CHECK(igraph_vector_int_reserve(&edges, no_of_edge_endpoints));
 
     /* The first node */
     IGRAPH_CHECK(igraph_psumtree_update(&sumtree, 0, VECTOR(*preference)[agebins]));
@@ -254,6 +256,7 @@ igraph_error_t igraph_cited_type_game(igraph_t *graph, igraph_int_t nodes,
     igraph_real_t sum, nnval;
     igraph_int_t i, j, type;
     igraph_int_t pref_len = igraph_vector_size(pref);
+    igraph_int_t no_of_edge_endpoints;
 
     if (igraph_vector_int_size(types) != nodes) {
         IGRAPH_ERRORF("Length of types vector (%" IGRAPH_PRId ") must match number of nodes (%" IGRAPH_PRId ").",
@@ -280,7 +283,9 @@ igraph_error_t igraph_cited_type_game(igraph_t *graph, igraph_int_t nodes,
 
     IGRAPH_VECTOR_INIT_FINALLY(&cumsum, 2);
     IGRAPH_CHECK(igraph_vector_reserve(&cumsum, nodes + 1));
-    IGRAPH_CHECK(igraph_vector_int_reserve(&edges, nodes * edges_per_step));
+    IGRAPH_SAFE_MULT(nodes, edges_per_step, &no_of_edge_endpoints);
+    IGRAPH_SAFE_MULT(no_of_edge_endpoints, 2, &no_of_edge_endpoints);
+    IGRAPH_CHECK(igraph_vector_int_reserve(&edges, no_of_edge_endpoints));
 
     /* first node */
     VECTOR(cumsum)[0] = 0;
@@ -426,12 +431,14 @@ igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_int_t nodes
                       no_of_types);
     }
 
-    /* return an empty graph if nodes is zero */
+    /* return the null graph if nodes is zero */
     if (nodes == 0) {
         return igraph_empty(graph, 0, directed);
     }
 
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
+    /* 'sums' must be on the finally stack below 'str', as 'str' is destroyed first. */
+    IGRAPH_VECTOR_INIT_FINALLY(&sums, no_of_types);
 
     str.sumtrees = sumtrees = IGRAPH_CALLOC(no_of_types, igraph_psumtree_t);
     if (!sumtrees) {
@@ -443,7 +450,6 @@ igraph_error_t igraph_citing_cited_type_game(igraph_t *graph, igraph_int_t nodes
         IGRAPH_CHECK(igraph_psumtree_init(&sumtrees[i], nodes));
         str.no++;
     }
-    IGRAPH_VECTOR_INIT_FINALLY(&sums, no_of_types);
 
     IGRAPH_SAFE_MULT(nodes, edges_per_step, &no_of_edges);
     IGRAPH_SAFE_MULT(no_of_edges, 2, &no_of_edge_endpoints);
