@@ -42,7 +42,8 @@ Negative weights are only allowed with the \sQuote{neg} implementation,
 and not when \code{vertex} is given.}
 
 \item{vertex}{This parameter can be used to calculate the community of a
-given vertex without calculating all communities. Note that if this argument
+given vertex without calculating all communities. It must be a single
+vertex, given by its ID or name. Note that if this argument
 is present then some other arguments are ignored.
 The given vertex is always part of the returned community.}
 
@@ -55,8 +56,8 @@ spins. When \code{vertex} is given, it does not affect the result.}
 \item{parupdate}{Logical, whether to update the spins of the
 vertices in parallel (synchronously) or not. This argument is ignored if the
 second form of the function is used (i.e. the \sQuote{\code{vertex}} argument
-is present). It is also not implemented in the \dQuote{neg} implementation.
-Parallel updating is not recommended: the annealing may stop prematurely
+is present). It is not implemented in the \dQuote{neg} implementation,
+where \code{TRUE} is an error. Parallel updating is not recommended: the annealing may stop prematurely
 and return a poor result.}
 
 \item{start_temp}{Real constant, the start temperature. It must be larger
@@ -73,7 +74,8 @@ ignored if the second form of the function is used (i.e. the
 \sQuote{\code{vertex}} argument is present).}
 
 \item{cool_fact}{Cooling factor for the simulated annealing. It must be
-strictly between 0 and 1.  This argument
+strictly between 0 and 1. With the original implementation, it may be
+zero when \code{start_temp} and \code{stop_temp} are both zero.  This argument
 is ignored if the second form of the function is used (i.e. the
 \sQuote{\code{vertex}} argument is present).}
 
@@ -169,8 +171,10 @@ The graph may be disconnected, but it must have at least one edge with a
 non-zero weight, unless it has fewer than two vertices.
 Graphs with self-loops are not supported: remove them first, for example
 with \code{\link[=simplify]{simplify()}}.
-Parallel edges are merged into a single edge whose weight is the sum of
-their weights.
+With the original implementation and when \code{vertex} is given, parallel
+edges are merged into a single edge whose weight is the sum of their
+weights. The \sQuote{neg} implementation counts parallel edges with
+positive and negative weights separately.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass}{\code{community_spinglass()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass_single}{\code{community_spinglass_single()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected}{\code{to_undirected()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}

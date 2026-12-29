@@ -1361,8 +1361,10 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' non-zero weight, unless it has fewer than two vertices.
 #' Graphs with self-loops are not supported: remove them first, for example
 #' with [simplify()].
-#' Parallel edges are merged into a single edge whose weight is the sum of
-#' their weights.
+#' With the original implementation and when `vertex` is given, parallel
+#' edges are merged into a single edge whose weight is the sum of their
+#' weights. The \sQuote{neg} implementation counts parallel edges with
+#' positive and negative weights separately.
 #'
 #' @param graph The input graph. It must not have self-loops.
 #'   For directed graphs, edge directions are ignored with the original
@@ -1382,7 +1384,8 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   Negative weights are only allowed with the \sQuote{neg} implementation,
 #'   and not when `vertex` is given.
 #' @param vertex This parameter can be used to calculate the community of a
-#'   given vertex without calculating all communities. Note that if this argument
+#'   given vertex without calculating all communities. It must be a single
+#'   vertex, given by its ID or name. Note that if this argument
 #'   is present then some other arguments are ignored.
 #'   The given vertex is always part of the returned community.
 #' @param spins Integer constant, the number of spins to use. This is the upper
@@ -1393,8 +1396,8 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' @param parupdate Logical, whether to update the spins of the
 #'   vertices in parallel (synchronously) or not. This argument is ignored if the
 #'   second form of the function is used (i.e. the \sQuote{`vertex`} argument
-#'   is present). It is also not implemented in the \dQuote{neg} implementation.
-#'   Parallel updating is not recommended: the annealing may stop prematurely
+#'   is present). It is not implemented in the \dQuote{neg} implementation,
+#'   where `TRUE` is an error. Parallel updating is not recommended: the annealing may stop prematurely
 #'   and return a poor result.
 #' @param start_temp Real constant, the start temperature. It must be larger
 #'   than `stop_temp`. With the original implementation, `start_temp` and
@@ -1408,7 +1411,8 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
 #' @param cool_fact Cooling factor for the simulated annealing. It must be
-#'   strictly between 0 and 1.  This argument
+#'   strictly between 0 and 1. With the original implementation, it may be
+#'   zero when `start_temp` and `stop_temp` are both zero.  This argument
 #'   is ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
 #' @param update_rule Character constant giving the \sQuote{null-model} of the
@@ -1595,6 +1599,11 @@ cluster_spinglass <- function(
   algorithm <- igraph_match_arg(algorithm)
 
   single <- !is.null(vertex) && length(vertex) > 0
+  if (single) {
+    # Resolved on the original graph: a vertex sequence of `graph` does not
+    # belong to the undirected copy made below.
+    vertex <- as.numeric(as_igraph_vs(graph, vertex))
+  }
   # The C core supports directed graphs only with `algorithm = "neg"`.
   # Elsewhere, edge directions are ignored, as documented: "each" keeps the
   # edges, and their order, so `weights` still applies.

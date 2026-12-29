@@ -39,7 +39,8 @@ Negative weights are only allowed with the \sQuote{neg} implementation,
 and not when \code{vertex} is given.}
 
 \item{vertex}{This parameter can be used to calculate the community of a
-given vertex without calculating all communities. Note that if this argument
+given vertex without calculating all communities. It must be a single
+vertex, given by its ID or name. Note that if this argument
 is present then some other arguments are ignored.
 The given vertex is always part of the returned community.}
 
@@ -52,8 +53,8 @@ spins. When \code{vertex} is given, it does not affect the result.}
 \item{parupdate}{Logical, whether to update the spins of the
 vertices in parallel (synchronously) or not. This argument is ignored if the
 second form of the function is used (i.e. the \sQuote{\code{vertex}} argument
-is present). It is also not implemented in the \dQuote{neg} implementation.
-Parallel updating is not recommended: the annealing may stop prematurely
+is present). It is not implemented in the \dQuote{neg} implementation,
+where \code{TRUE} is an error. Parallel updating is not recommended: the annealing may stop prematurely
 and return a poor result.}
 
 \item{gamma}{Real constant, the gamma argument of the algorithm. This

@@ -1073,10 +1073,12 @@ test_that("cluster_spinglass() returns the optimized value as `quality`", {
 
 test_that("cluster_spinglass() ignores edge directions with the original implementation", {
   igraph_local_seed(42)
-  karate <- make_graph("Zachary")
-  directed <- as_directed(karate, mode = "acyclic")
+  directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
+  # A mutual pair, which the undirected graph has as two parallel edges.
+  directed <- add_edges(directed, c(2, 1))
   E(directed)$weight <- seq_len(ecount(directed))
-  undirected <- as_undirected(directed, mode = "each")
+  undirected <- graph_from_edgelist(as_edgelist(directed), directed = FALSE)
+  E(undirected)$weight <- E(directed)$weight
 
   set.seed(1)
   res_directed <- cluster_spinglass(directed)
@@ -1087,6 +1089,31 @@ test_that("cluster_spinglass() ignores edge directions with the original impleme
   expect_identical(
     cluster_spinglass(directed, vertex = 1),
     cluster_spinglass(undirected, vertex = 1)
+  )
+  expect_identical(
+    cluster_spinglass(directed, vertex = V(directed)[1]),
+    cluster_spinglass(undirected, vertex = 1)
+  )
+})
+
+test_that("cluster_spinglass() sums the weights of a mutual pair with `vertex`", {
+  # Two triangles joined by the edge 3-4; 1 -> 2 and 2 -> 1 have weights 1 and 2.
+  g <- make_graph(
+    c(1, 2, 2, 1, 2, 3, 3, 1, 4, 5, 5, 6, 6, 4, 3, 4),
+    directed = TRUE
+  )
+  E(g)$weight <- c(1, 2, 1, 1, 1, 1, 1, 1)
+
+  res <- cluster_spinglass(g, vertex = 1)
+  expect_identical(sort(res$community), c(1, 2, 3))
+  expect_identical(res$inner.links, 5)
+  expect_identical(res$outer.links, 1)
+})
+
+test_that("cluster_spinglass() requires a single `vertex`", {
+  expect_error(
+    cluster_spinglass(make_graph("Zachary"), vertex = 1:2),
+    "exactly one vertex"
   )
 })
 
