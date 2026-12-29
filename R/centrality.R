@@ -1269,6 +1269,13 @@ arpack.unpack.complex <- function(vectors, values, nev) {
 #'
 #' @param graph The input graph. It will be treated as undirected.
 #' @inheritParams rlang::args_dots_empty
+#' @param weights Numeric vector giving edge weights, `NULL` or `NA`.
+#'   The default, `NA`, ignores edge weights, unlike in most other functions.
+#'   If it is `NULL` and the graph has a `weight` edge attribute, then that
+#'   attribute is used.
+#'   With weights, the calculation uses the weighted adjacency matrix, so each
+#'   closed walk counts with the product of the weights of its edges.
+#'   The vertex ranking is not invariant to scaling the weights.
 #' @param diag Logical, whether to include the diagonal of the adjacency
 #'   matrix in the analysis. Giving `FALSE` here effectively eliminates the
 #'   loops edges from the graph before the calculation.
@@ -1290,6 +1297,7 @@ arpack.unpack.complex <- function(vectors, values, nev) {
 subgraph_centrality <- function(
   graph,
   ...,
+  weights = NA,
   diag = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: subgraph_centrality, do not edit, see tools/generate-migrations.R
@@ -1332,7 +1340,7 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  A <- as_adjacency_matrix(graph)
+  A <- as_adjacency_matrix(graph, weights = weights)
   if (!diag) {
     diag(A) <- 0
   }

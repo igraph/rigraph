@@ -1207,6 +1207,27 @@ test_that("diversity() covers migrated tail args and positional recovery", {
   expect_identical(res_legacy, diversity(ring, weights = 1:10))
 })
 
+test_that("subgraph_centrality() handles `weights`", {
+  unweighted <- make_ring(5)
+  weighted <- unweighted
+  E(weighted)$weight <- 1:5 / 5
+
+  # Unlike in most other functions, the attribute is ignored by default.
+  expect_equal(
+    subgraph_centrality(weighted),
+    subgraph_centrality(unweighted)
+  )
+  expect_equal(
+    subgraph_centrality(weighted, weights = NULL),
+    Matrix::diag(Matrix::expm(as_adjacency_matrix(weighted, sparse = FALSE)))
+  )
+  # An explicit vector overrides the attribute.
+  expect_equal(
+    subgraph_centrality(weighted, weights = rep(1, 5)),
+    subgraph_centrality(unweighted)
+  )
+})
+
 test_that("subgraph_centrality() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   # A square with a loop on vertex 1, so that `diag` has a visible effect.
