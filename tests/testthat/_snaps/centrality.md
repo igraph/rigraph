@@ -42,6 +42,42 @@
       ! Argument `normalized` of `hits_scores()` was supplied more than once.
       i It was also supplied via its legacy name `scale`.
 
+# subset betweenness rejects duplicate sources and targets
+
+    Code
+      betweenness(g, sources = c(1, 1, 2))
+    Condition
+      Error in `betweenness_subset_impl()`:
+      ! The sources must not contain duplicate vertices, found vertex 0 more than once. Invalid value
+      Source: centrality/betweenness.c:997
+
+---
+
+    Code
+      edge_betweenness(g, targets = c(3, 3))
+    Condition
+      Error in `edge_betweenness_subset_impl()`:
+      ! The targets must not contain duplicate vertices, found vertex 2 more than once. Invalid value
+      Source: centrality/betweenness.c:997
+
+# subset betweenness cannot be combined with `cutoff`
+
+    Code
+      betweenness(g, sources = 1:2, cutoff = 2)
+    Condition
+      Error in `betweenness()`:
+      ! `cutoff` cannot be combined with `sources` or `targets`.
+      i Subset betweenness considers shortest paths of any length.
+
+---
+
+    Code
+      edge_betweenness(g, targets = 1:2, cutoff = 0)
+    Condition
+      Error in `edge_betweenness()`:
+      ! `cutoff` cannot be combined with `sources` or `targets`.
+      i Subset betweenness considers shortest paths of any length.
+
 # eigen_centrality() defunct scale argument
 
     Code

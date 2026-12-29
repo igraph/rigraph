@@ -316,6 +316,25 @@ betweenness.estimate <- estimate_betweenness
 #' For calculating the betweenness a similar algorithm to the one proposed by
 #' Brandes (see References) is used.
 #'
+#' @section Subset betweenness:
+#' If `sources` or `targets` is given, only shortest paths that start at a
+#' vertex in `sources` and end at a vertex in `targets` are counted. Omitting
+#' one of them is the same as passing all vertices, so supplying all vertices
+#' as both sources and targets gives the ordinary betweenness. Paths from
+#' targets back to sources are not counted in directed graphs. In undirected
+#' graphs, the result is half of that for the directed graph in which each edge
+#' is replaced by a mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+#' vertices in both sets counts once, and any other pair counts half.
+#' Subset betweenness has no `cutoff`; combining a non-negative `cutoff` with
+#' `sources` or `targets` is an error.
+#'
+#' With `normalized = TRUE`, the subset betweenness of a vertex \eqn{v} is
+#' divided by the number of ordered pairs \eqn{(s, t)} with \eqn{s} in
+#' `sources`, \eqn{t} in `targets`, and \eqn{s}, \eqn{t} and \eqn{v} all
+#' distinct, halved in undirected graphs. For edges, the pairs are those with
+#' \eqn{s \neq t}{s != t}. Normalized scores lie between 0 and 1. Vertices or
+#' edges for which there are no such pairs get a score of 0.
+#'
 #' @aliases betweenness.estimate
 #' @aliases edge.betweenness.estimate
 #' @param graph The graph to analyze.
@@ -342,8 +361,20 @@ betweenness.estimate <- estimate_betweenness
 #'   from each other may be less than \eqn{(n-1)(n-2)/2}. In graphs with fewer
 #'   than three vertices, there are no such pairs and all normalized scores
 #'   are zero.
+#'
+#'   For `edge_betweenness()`, the score of each edge is divided by the number
+#'   of ordered or unordered vertex pairs, \eqn{n(n-1)} or \eqn{n(n-1)/2}, in
+#'   directed and undirected graphs, respectively. In graphs with a single
+#'   vertex, all normalized scores are zero.
+#'
+#'   See the "Subset betweenness" section for the normalization used with
+#'   `sources` or `targets`.
 #' @param cutoff The maximum shortest path length to consider when calculating
 #'   betweenness. If negative, then there is no such limit.
+#' @param sources,targets The vertices at which the shortest paths start and
+#'   end, respectively. The default `NULL` means all vertices. If either is
+#'   given, subset betweenness is computed, see the "Subset betweenness"
+#'   section. They must not contain duplicate vertices.
 #' @return A numeric vector with the betweenness score for each vertex in
 #'   `vertices` for `betweenness()`.
 #'
@@ -370,6 +401,10 @@ betweenness.estimate <- estimate_betweenness
 #' betweenness(g)
 #' edge_betweenness(g)
 #'
+#' # Only count shortest paths between the first three vertices
+#' betweenness(g, sources = 1:3, targets = 1:3)
+#' edge_betweenness(g, sources = 1:3, targets = 1:3, normalized = TRUE)
+#'
 betweenness <- function(
   graph,
   vertices = NULL,
@@ -378,6 +413,8 @@ betweenness <- function(
   weights = NULL,
   normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   v = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: betweenness, do not edit, see tools/generate-migrations.R
@@ -399,7 +436,7 @@ betweenness <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn betweenness}.")
-    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "sources", "targets", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "sources", "targets", "v"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -472,6 +509,19 @@ betweenness <- function(
     vertices <- V(graph)
   }
 
+  if (!is.null(sources) || !is.null(targets)) {
+    check_subset_cutoff(cutoff)
+    return(betweenness_subset_impl(
+      graph = graph,
+      weights = weights,
+      sources = sources %||% V(graph),
+      targets = targets %||% V(graph),
+      vids = vertices,
+      directed = directed,
+      normalized = normalized
+    ))
+  }
+
   betweenness_cutoff_impl(
     graph = graph,
     vids = vertices,
@@ -494,7 +544,10 @@ edge_betweenness <- function(
   ...,
   directed = TRUE,
   weights = NULL,
+  normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   e = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_betweenness, do not edit, see tools/generate-migrations.R
@@ -515,7 +568,7 @@ edge_betweenness <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_betweenness}.")
-    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "cutoff", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "cutoff", "e"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "normalized", "cutoff", "sources", "targets", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "normalized", "cutoff", "sources", "targets", "e"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn edge_betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -587,13 +640,40 @@ edge_betweenness <- function(
   }
 
   edges <- as_igraph_es(graph, edges)
+
+  if (!is.null(sources) || !is.null(targets)) {
+    check_subset_cutoff(cutoff)
+    return(edge_betweenness_subset_impl(
+      graph = graph,
+      weights = weights,
+      sources = sources %||% V(graph),
+      targets = targets %||% V(graph),
+      eids = edges,
+      directed = directed,
+      normalized = normalized
+    ))
+  }
+
   res <- edge_betweenness_cutoff_impl(
     graph = graph,
     directed = directed,
     weights = weights,
+    normalized = normalized,
     cutoff = cutoff
   )
   res[as.numeric(edges)]
+}
+
+check_subset_cutoff <- function(cutoff, call = rlang::caller_env()) {
+  if (!is.null(cutoff) && !is.na(cutoff) && cutoff >= 0) {
+    cli::cli_abort(
+      c(
+        "{.arg cutoff} cannot be combined with {.arg sources} or {.arg targets}.",
+        i = "Subset betweenness considers shortest paths of any length."
+      ),
+      call = call
+    )
+  }
 }
 
 #' Deprecated version of `edge_betweenness()`
