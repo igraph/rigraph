@@ -1071,6 +1071,92 @@ test_that("cluster_spinglass() returns the optimized value as `quality`", {
   expect_identical(modularity(res), res$quality)
 })
 
+test_that("cluster_spinglass() ignores edge directions with the original implementation", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+  directed <- as_directed(karate, mode = "acyclic")
+  E(directed)$weight <- seq_len(ecount(directed))
+  undirected <- as_undirected(directed, mode = "each")
+
+  set.seed(1)
+  res_directed <- cluster_spinglass(directed)
+  set.seed(1)
+  res_undirected <- cluster_spinglass(undirected)
+  expect_identical(res_directed, res_undirected)
+
+  expect_identical(
+    cluster_spinglass(directed, vertex = 1),
+    cluster_spinglass(undirected, vertex = 1)
+  )
+})
+
+test_that("cluster_spinglass() takes directed graphs into account with the neg implementation", {
+  igraph_local_seed(42)
+  directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
+
+  res <- cluster_spinglass(directed, algorithm = "neg")
+  expect_s3_class(res, "communities")
+  expect_length(membership(res), vcount(directed))
+})
+
+test_that("cluster_spinglass() rejects self-loops", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 1, 1, 1), directed = FALSE)
+
+  expect_error(cluster_spinglass(g), "self-loops")
+  expect_error(cluster_spinglass(g, vertex = 1), "self-loops")
+})
+
+test_that("cluster_spinglass() accepts disconnected graphs", {
+  igraph_local_seed(42)
+  g <- make_full_graph(4) %du% make_full_graph(4)
+
+  res <- cluster_spinglass(g)
+  expect_length(membership(res), vcount(g))
+  expect_identical(
+    sort(cluster_spinglass(g, vertex = 5)$community),
+    c(5, 6, 7, 8)
+  )
+})
+
+test_that("cluster_spinglass() treats the `random` update rule as `simple`", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+
+  set.seed(1)
+  res_random <- cluster_spinglass(karate, update_rule = "random")
+  set.seed(1)
+  res_simple <- cluster_spinglass(karate, update_rule = "simple")
+  expect_identical(res_random, res_simple)
+
+  expect_error(
+    cluster_spinglass(karate, update_rule = "random", algorithm = "neg"),
+    "configuration model"
+  )
+  expect_error(
+    cluster_spinglass(karate, vertex = 1, update_rule = "random"),
+    "configuration model"
+  )
+})
+
+test_that("cluster_spinglass() returns a community that contains `vertex`", {
+  karate <- make_graph("Zachary")
+  V(karate)$name <- paste0("v", seq_len(vcount(karate)))
+
+  for (v in c(1, 17, 34)) {
+    res <- cluster_spinglass(karate, vertex = v)
+    expect_named(
+      res,
+      c("community", "cohesion", "adhesion", "inner.links", "outer.links"),
+      ignore.order = TRUE
+    )
+    expect_true(v %in% res$community)
+  }
+  expect_identical(
+    cluster_spinglass(karate, vertex = "v17"),
+    cluster_spinglass(karate, vertex = 17)
+  )
+})
+
 test_that("cluster_walktrap() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   karate <- make_graph("Zachary")
