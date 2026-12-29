@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2014  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2014-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -27,7 +26,7 @@
 #include "igraph_interface.h"
 #include "igraph_psumtree.h"
 #include "igraph_memory.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 
 #include "core/interruption.h"
 
@@ -124,7 +123,7 @@ igraph_error_t igraph_sir(const igraph_t *graph, igraph_real_t beta,
     igraph_bool_t simple;
 
     if (no_of_nodes == 0) {
-        IGRAPH_ERROR("Cannot run SIR model on empty graph.", IGRAPH_EINVAL);
+        IGRAPH_ERROR("The graph must have at least one vertex to run the SIR model.", IGRAPH_EINVAL);
     }
     if (beta < 0) {
         IGRAPH_ERROR("The infection rate beta must be non-negative in SIR model.", IGRAPH_EINVAL);
