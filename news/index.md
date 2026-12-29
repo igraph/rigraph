@@ -1,5 +1,88 @@
 # Changelog
 
+## igraph 2.99.99.9063
+
+### Bug fixes
+
+- C library is now 1.0.1-520-g039bd820d.
+
+- [`st_cuts()`](https://r.igraph.org/reference/st_cuts.md) and
+  [`st_min_cuts()`](https://r.igraph.org/reference/st_min_cuts.md) no
+  longer recurse infinitely on graphs with more than 32 vertices.
+
+- `make_star(1)` and `make_wheel(1)` return the singleton graph instead
+  of the null graph.
+
+- [`cohesive_blocks()`](https://r.igraph.org/reference/cohesive_blocks.md)
+  finds all cohesive blocks, and only maximal ones.
+
+- [`cluster_fast_greedy()`](https://r.igraph.org/reference/cluster_fast_greedy.md)
+  considers the last merge when choosing the membership, and returns
+  `NaN` modularity when all weights are zero.
+
+- [`sample_growing()`](https://r.igraph.org/reference/sample_growing.md)
+  with `citation = FALSE` can choose vertex 1 as an edge target.
+
+- [`layout_with_drl()`](https://r.igraph.org/reference/layout_with_drl.md)
+  no longer reads out of bounds, no longer moves vertices outside the
+  allowed area, uses current positions in its last stage, validates
+  starting coordinates, and computes vertex density correctly in 3D.
+
+- [`layout_with_lgl()`](https://r.igraph.org/reference/layout_with_lgl.md)
+  fixes vertex placement and no longer adds duplicate edges.
+
+- [`layout_with_fr()`](https://r.igraph.org/reference/layout_with_fr.md):
+  the grid variant rebuilds its grid every iteration and no longer skips
+  neighbouring cells; with `dim = 3`, forces on disconnected graphs are
+  fixed.
+
+- [`layout_with_sugiyama()`](https://r.igraph.org/reference/layout_with_sugiyama.md)
+  fixes edge routing in some multi-component graphs and barycenters of
+  vertices without neighbours.
+
+- `write_graph(format = "leda")` writes boolean attributes correctly, no
+  longer writes incorrect reversal edges, and no longer writes comment
+  lines.
+
+- `read_graph(format = "ncol")` keeps trailing predefined vertices.
+
+- [`min_cut()`](https://r.igraph.org/reference/min_cut.md) handles
+  zero-capacity cuts in undirected graphs and no longer ignores errors
+  on directed graphs; flow and cut functions validate capacities.
+
+- [`vertex_connectivity()`](https://r.igraph.org/reference/vertex_connectivity.md)
+  returns 0 for the null and singleton graphs.
+
+- [`max_bipartite_match()`](https://r.igraph.org/reference/matching.md),
+  [`is_matching()`](https://r.igraph.org/reference/matching.md) and
+  [`is_max_matching()`](https://r.igraph.org/reference/matching.md)
+  require `types` (and `weights`) of exactly the right length.
+
+- `subgraph_isomorphic(method = "lad")` validates `domains`.
+
+- [`page_rank()`](https://r.igraph.org/reference/page_rank.md) with
+  `personalized` no longer fails on the null graph.
+
+### Performance
+
+- [`vertex_connectivity()`](https://r.igraph.org/reference/vertex_connectivity.md),
+  [`cohesive_blocks()`](https://r.igraph.org/reference/cohesive_blocks.md),
+  `is_mutual()`,
+  [`is_simple()`](https://r.igraph.org/reference/simplify.md),
+  [`any_multiple()`](https://r.igraph.org/reference/which_multiple.md),
+  [`count_multiple()`](https://r.igraph.org/reference/which_multiple.md)
+  and
+  [`which_multiple()`](https://r.igraph.org/reference/which_multiple.md)
+  are faster.
+
+- [`layout_with_drl()`](https://r.igraph.org/reference/layout_with_drl.md)
+  uses less memory;
+  [`layout_with_sugiyama()`](https://r.igraph.org/reference/layout_with_sugiyama.md)
+  is faster on graphs with many components.
+
+- Adding and deleting edges or vertices rebuilds the edge index in fewer
+  passes.
+
 ## igraph 2.99.99.9062
 
 ### Bug fixes

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9061.87</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9063</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,35 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9063" id="igraph-299999063">igraph 2.99.99.9063<a class="anchor" aria-label="anchor" href="#igraph-299999063"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9063">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9063"></a></h3>
+<ul><li><p>C library is now 1.0.1-520-g039bd820d.</p></li>
+<li><p><code><a href="../reference/st_cuts.html">st_cuts()</a></code> and <code><a href="../reference/st_min_cuts.html">st_min_cuts()</a></code> no longer recurse infinitely on graphs with more than 32 vertices.</p></li>
+<li><p><code>make_star(1)</code> and <code>make_wheel(1)</code> return the singleton graph instead of the null graph.</p></li>
+<li><p><code><a href="../reference/cohesive_blocks.html">cohesive_blocks()</a></code> finds all cohesive blocks, and only maximal ones.</p></li>
+<li><p><code><a href="../reference/cluster_fast_greedy.html">cluster_fast_greedy()</a></code> considers the last merge when choosing the membership, and returns <code>NaN</code> modularity when all weights are zero.</p></li>
+<li><p><code><a href="../reference/sample_growing.html">sample_growing()</a></code> with <code>citation = FALSE</code> can choose vertex 1 as an edge target.</p></li>
+<li><p><code><a href="../reference/layout_with_drl.html">layout_with_drl()</a></code> no longer reads out of bounds, no longer moves vertices outside the allowed area, uses current positions in its last stage, validates starting coordinates, and computes vertex density correctly in 3D.</p></li>
+<li><p><code><a href="../reference/layout_with_lgl.html">layout_with_lgl()</a></code> fixes vertex placement and no longer adds duplicate edges.</p></li>
+<li><p><code><a href="../reference/layout_with_fr.html">layout_with_fr()</a></code>: the grid variant rebuilds its grid every iteration and no longer skips neighbouring cells; with <code>dim = 3</code>, forces on disconnected graphs are fixed.</p></li>
+<li><p><code><a href="../reference/layout_with_sugiyama.html">layout_with_sugiyama()</a></code> fixes edge routing in some multi-component graphs and barycenters of vertices without neighbours.</p></li>
+<li><p><code>write_graph(format = "leda")</code> writes boolean attributes correctly, no longer writes incorrect reversal edges, and no longer writes comment lines.</p></li>
+<li><p><code>read_graph(format = "ncol")</code> keeps trailing predefined vertices.</p></li>
+<li><p><code><a href="../reference/min_cut.html">min_cut()</a></code> handles zero-capacity cuts in undirected graphs and no longer ignores errors on directed graphs; flow and cut functions validate capacities.</p></li>
+<li><p><code><a href="../reference/vertex_connectivity.html">vertex_connectivity()</a></code> returns 0 for the null and singleton graphs.</p></li>
+<li><p><code><a href="../reference/matching.html">max_bipartite_match()</a></code>, <code><a href="../reference/matching.html">is_matching()</a></code> and <code><a href="../reference/matching.html">is_max_matching()</a></code> require <code>types</code> (and <code>weights</code>) of exactly the right length.</p></li>
+<li><p><code>subgraph_isomorphic(method = "lad")</code> validates <code>domains</code>.</p></li>
+<li><p><code><a href="../reference/page_rank.html">page_rank()</a></code> with <code>personalized</code> no longer fails on the null graph.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-2-99-99-9063">Performance<a class="anchor" aria-label="anchor" href="#performance-2-99-99-9063"></a></h3>
+<ul><li><p><code><a href="../reference/vertex_connectivity.html">vertex_connectivity()</a></code>, <code><a href="../reference/cohesive_blocks.html">cohesive_blocks()</a></code>, <code>is_mutual()</code>, <code><a href="../reference/simplify.html">is_simple()</a></code>, <code><a href="../reference/which_multiple.html">any_multiple()</a></code>, <code><a href="../reference/which_multiple.html">count_multiple()</a></code> and <code><a href="../reference/which_multiple.html">which_multiple()</a></code> are faster.</p></li>
+<li><p><code><a href="../reference/layout_with_drl.html">layout_with_drl()</a></code> uses less memory; <code><a href="../reference/layout_with_sugiyama.html">layout_with_sugiyama()</a></code> is faster on graphs with many components.</p></li>
+<li><p>Adding and deleting edges or vertices rebuilds the edge index in fewer passes.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9062" id="igraph-299999062">igraph 2.99.99.9062<a class="anchor" aria-label="anchor" href="#igraph-299999062"></a></h2>
 <div class="section level3">
