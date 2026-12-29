@@ -46,7 +46,9 @@ test_that("min_cut() errors work", {
 
 test_that("min_cut() returns a valid partition for a zero-capacity cut", {
   # igraph/igraph@866bcf898: an undirected zero-capacity minimum cut made the
-  # partition read past the end of the merge history.
+  # partition read past the end of the merge history. The path with a
+  # zero-capacity edge is the regression check; the disconnected graph also
+  # passed before the fix.
   sorted_partitions <- function(mc) {
     parts <- list(
       sort(as.vector(mc$partition1)),

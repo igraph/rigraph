@@ -87,7 +87,10 @@ test_that("cohesive_blocks() finds blocks that several separators together split
   # opposite vertices.
   g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 5, 3, 6), directed = FALSE)
   res <- cohesive_blocks(g)
-  expect_equal(unvs(blocks(res)), list(1:6, 1:4))
+  expect_equal(
+    lapply(blocks(res), function(b) sort(as.vector(b))),
+    list(1:6, 1:4)
+  )
   expect_equal(cohesion(res), c(1, 2))
   expect_equal(parent(res), c(0, 1))
 })

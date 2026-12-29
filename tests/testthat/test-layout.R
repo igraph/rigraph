@@ -1156,13 +1156,15 @@ test_that("merge_coords() names the unsupported algorithm", {
 })
 
 test_that("layout_with_sugiyama() routes a flipped edge 0 through its own dummy vertices only", {
-  # upstream igraph@0889f1c4d: a flipped edge 0 was encoded as the -1 that ends
-  # the routing list, so it got an extra dummy vertex (patch/0110 fixes it).
+  # igraph/igraph#3129, igraph/igraph@68172ff54: a flipped edge 0 was encoded
+  # as the -1 that ends the routing list, so it got an extra dummy vertex.
   g <- make_graph(c(4, 1, 1, 2, 2, 3, 3, 4))
   l <- layout_with_sugiyama(g)
   expect_vcount(l$extd_graph, 6)
   expect_ecount(l$extd_graph, 6)
   expect_equal(nrow(layout_sugiyama_impl(g)$routing[[1]]), 2)
+  expect_equal(tabulate(E(l$extd_graph)$orig, 4), c(3, 1, 1, 1))
+  expect_equal(nrow(l$layout.dummy), 2)
 })
 
 test_that("layout_with_sugiyama() routes long edges of all components", {
@@ -1172,14 +1174,5 @@ test_that("layout_with_sugiyama() routes long edges of all components", {
   g <- make_graph(c(1, 2, 2, 3, 1, 3, 4, 5, 5, 6, 6, 4), n = 7, directed = TRUE)
   res <- layout_with_sugiyama(g, layers = c(2, 3, 4, 3, 4, 5, 1))
   expect_equal(tabulate(E(res$extd_graph)$orig, 6), c(1, 1, 2, 1, 1, 2))
-  expect_equal(nrow(res$layout.dummy), 2)
-})
-
-test_that("layout_with_sugiyama() gives an upward edge 0 one dummy vertex per layer", {
-  # igraph/igraph#3129, igraph/igraph@68172ff54: edge 0 pointing upwards was
-  # encoded as the sentinel -1 and got an extra control point.
-  g <- make_graph(c(4, 1, 1, 2, 2, 3, 3, 4), directed = TRUE)
-  res <- layout_with_sugiyama(g, layers = 1:4)
-  expect_equal(tabulate(E(res$extd_graph)$orig, 4), c(3, 1, 1, 1))
   expect_equal(nrow(res$layout.dummy), 2)
 })
