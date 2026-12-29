@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2007-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -26,7 +25,7 @@
 #include "igraph_iterators.h"
 #include "igraph_interface.h"
 #include "igraph_progress.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 #include "igraph_vector_ptr.h"
 
 #include "core/interruption.h"
@@ -564,9 +563,24 @@ static igraph_bool_t igraph_i_fastgreedy_community_update_dq(
  * details.
  *
  * </para><para>
- * Some improvements proposed in K Wakita, T Tsurumi: Finding community
- * structure in mega-scale social networks,
- * https://arxiv.org/abs/cs/0702048v1 have also been implemented.
+ * This function is mainly of historical interest. In most cases,
+ * \ref igraph_community_leiden() with the modularity objective is a better
+ * choice: it finds partitions with considerably higher modularity and it is
+ * at least as fast.
+ *
+ * </para><para>
+ * The greedy merging tends to produce too few and overly large communities,
+ * especially in large graphs. Although the algorithm is deterministic, its
+ * result depends on the order of the vertices: in unweighted graphs, many
+ * merges typically increase modularity by the same amount, and such ties are
+ * broken based on vertex and edge IDs. Relabeling the vertices may therefore
+ * change the result substantially.
+ *
+ * </para><para>
+ * The data structures used in this implementation follow K Wakita,
+ * T Tsurumi: Finding community structure in mega-scale social networks,
+ * https://arxiv.org/abs/cs/0702048. The heuristics proposed in that paper
+ * for balancing community sizes are not implemented.
  *
  * \param graph The input graph. It must be a graph without multiple edges.
  *    This is checked and an error message is given for graphs with multiple
@@ -763,8 +777,6 @@ igraph_error_t igraph_community_fastgreedy(const igraph_t *graph,
             communities.e[to].maxdq = &pairs[i + 1];
         }
     }
-    igraph_eit_destroy(&edgeit);
-    IGRAPH_FINALLY_CLEAN(1);
 
     /* Sorting community neighbor lists by community IDs */
     debug("Sorting community neighbor lists\n");
@@ -1007,10 +1019,16 @@ igraph_error_t igraph_community_fastgreedy(const igraph_t *graph,
 
         no_of_joins++;
     }
-    /* TODO: continue merging when some isolated communities remained. Always
-     * joining the communities with the least number of nodes results in the
-     * smallest decrease in modularity every step. Now we're simply deleting
-     * the excess rows from the merge matrix */
+
+    /* The loop checks the modularity before each merge, so the state after
+     * the last merge has not been considered yet. */
+    if (q >= bestq) {
+        best_no_of_joins = no_of_joins;
+    }
+
+    /* For disconnected graphs, merging stops at one community per connected
+     * component, so fewer than n - 1 merges were made. Delete the unused rows
+     * of the merge matrix. */
     if (merges != NULL) {
         if (no_of_joins < total_joins) {
             igraph_int_t *ivec;
@@ -1037,20 +1055,22 @@ igraph_error_t igraph_community_fastgreedy(const igraph_t *graph,
         IGRAPH_CHECK(igraph_vector_resize(modularity, no_of_joins + 1));
     }
 
-    /* Internally, the algorithm does not create NaN values.
-     * If the graph has no edges, the final modularity will be zero.
-     * We change this to NaN for consistency. */
-    if (modularity && no_of_edges == 0) {
-        IGRAPH_ASSERT(no_of_joins == 0);
-        VECTOR(*modularity)[0] = IGRAPH_NAN;
+    /* Modularity is undefined when the total edge weight is zero, i.e. when
+     * the graph has no edges or all weights are zero. The initial modularity
+     * was then set to zero above, and the modularity changes of any merges
+     * were computed as 0/0 = NaN. Report NaN for all levels for consistency
+     * with igraph_modularity(). */
+    if (modularity && weight_sum == 0) {
+        igraph_vector_fill(modularity, IGRAPH_NAN);
     }
 
     debug("Freeing memory\n");
     IGRAPH_FREE(pairs);
+    igraph_eit_destroy(&edgeit); /* below 'pairs' on the finally stack, so it is destroyed here */
     IGRAPH_FREE(dq);
     igraph_i_fastgreedy_community_list_destroy(&communities);
     igraph_vector_destroy(&a);
-    IGRAPH_FINALLY_CLEAN(4);
+    IGRAPH_FINALLY_CLEAN(5);
 
     if (membership) {
         IGRAPH_CHECK(igraph_community_to_membership(merges,
