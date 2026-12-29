@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2007-2021  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2007-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -20,8 +20,8 @@
 
 #include "igraph_adjlist.h"
 #include "igraph_interface.h"
+#include "igraph_properties.h"
 #include "igraph_random.h"
-#include "igraph_structural.h"
 
 #include "centrality/prpack_internal.h"
 
@@ -573,7 +573,11 @@ static igraph_error_t igraph_i_personalized_pagerank_arpack(const igraph_t *grap
 
     if (reset) {
         reset_sum = igraph_vector_sum(reset);
-        if (no_of_nodes > 0 && reset_sum == 0) {
+    }
+
+    /* The reset vector of the null graph is empty, so only check it for non-null graphs. */
+    if (reset && no_of_nodes > 0) {
+        if (reset_sum == 0) {
             IGRAPH_ERROR("The sum of the elements in the reset vector must not be zero.", IGRAPH_EINVAL);
         }
 
