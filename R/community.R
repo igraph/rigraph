@@ -806,7 +806,10 @@ modularity <- function(x, ...) {
 #' @param x,graph The input graph.
 #' @param membership Numeric vector, one value for each vertex, the membership
 #'   vector of the community structure.
-#' @param weights Numeric vector giving edge weights. Default: `NULL`.
+#' @param weights Numeric vector giving edge weights, `NULL` or `NA`.
+#'   If it is `NULL` (the default) and the graph has a `weight` edge attribute,
+#'   then that attribute is used.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param resolution The resolution parameter. Must be greater than or equal to
 #'   0. Set it to 1 to use the classical definition of modularity.
 #' @param directed Whether to use the directed or undirected version of
@@ -936,15 +939,6 @@ modularity_matrix <- function(
       "2.1.0",
       "modularity_matrix(membership = 'is no longer used')"
     )
-  }
-
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
   }
 
   resolution <- as.numeric(resolution)
@@ -2584,14 +2578,6 @@ cluster_leading_eigen <- function(
   ensure_igraph(graph)
 
   steps <- as.numeric(steps)
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
 
   # Convert start membership to 0-based indexing and determine start flag
   start_flag <- !is.null(start)
@@ -2865,14 +2851,6 @@ cluster_louvain <- function(
   # Argument checks
   ensure_igraph(graph)
 
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   resolution <- as.numeric(resolution)
 
   # Function call
@@ -3001,15 +2979,6 @@ cluster_optimal <- function(
 
   # Argument checks
   ensure_igraph(graph)
-
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
 
   # Function call
   res <- community_optimal_modularity_impl(

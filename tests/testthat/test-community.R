@@ -1213,3 +1213,34 @@ test_that("cluster_infomap() code length on the karate graph", {
   res <- cluster_infomap(karate, n_trials = 1)
   expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
 })
+
+test_that("community functions ignore the `weight` attribute with `weights = NA`", {
+  # The weights strongly favor groups that cut across the two cliques.
+  unweighted <- make_full_graph(4) %du% make_full_graph(4)
+  unweighted <- add_edges(unweighted, c(1, 5, 2, 6))
+  weighted <- unweighted
+  E(weighted)$weight <- 1
+  E(weighted)[c(1, 5) %--% c(1, 5)]$weight <- 100
+  E(weighted)[c(2, 6) %--% c(2, 6)]$weight <- 100
+
+  expect_ignores_weight <- function(fun) {
+    set.seed(42)
+    expected <- fun(unweighted)
+    set.seed(42)
+    ignored <- fun(weighted, weights = NA)
+    set.seed(42)
+    used <- fun(weighted)
+    expect_equal(ignored, expected)
+    expect_false(isTRUE(all.equal(used, expected)))
+  }
+  modularity_of <- function(cluster) {
+    function(...) modularity(cluster(...))
+  }
+
+  expect_ignores_weight(modularity_of(cluster_louvain))
+  expect_ignores_weight(modularity_of(cluster_leading_eigen))
+  expect_ignores_weight(modularity_matrix)
+
+  skip_if_no_glpk()
+  expect_ignores_weight(modularity_of(cluster_optimal))
+})

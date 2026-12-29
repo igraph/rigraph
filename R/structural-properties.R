@@ -5094,14 +5094,6 @@ laplacian_matrix <- function(
     )
   }
   ensure_igraph(graph)
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   sparse <- as.logical(sparse)
 
   # Function call
