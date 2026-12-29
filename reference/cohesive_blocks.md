@@ -313,23 +313,23 @@ mwBlocks
 #>    '- B-5   c 5, n  7   ooooooo... .......... ... 
 blocks(mwBlocks)
 #> [[1]]
-#> ── <vertex sequence> 23/23 · named · from 31e186b ──────────────────────────────
+#> ── <vertex sequence> 23/23 · named · from 2dd6f4e ──────────────────────────────
 #>  [1] 1  2  3  4  5  6  7  21 8  11 14 19 9  10 12 13 16 15 17 18 20 22 23
 #> 
 #> [[2]]
-#> ── <vertex sequence> 10/23 · named · from 31e186b ──────────────────────────────
+#> ── <vertex sequence> 10/23 · named · from 2dd6f4e ──────────────────────────────
 #>  [1] 7  8  11 14 9  10 12 13 16 15
 #> 
 #> [[3]]
-#> ── <vertex sequence> 14/23 · named · from 31e186b ──────────────────────────────
+#> ── <vertex sequence> 14/23 · named · from 2dd6f4e ──────────────────────────────
 #>  [1] 1  2  3  4  5  6  7  21 19 17 18 20 22 23
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/23 · named · from 31e186b ───────────────────────────────
+#> ── <vertex sequence> 4/23 · named · from 2dd6f4e ───────────────────────────────
 #> [1] 7  8  11 14
 #> 
 #> [[5]]
-#> ── <vertex sequence> 7/23 · named · from 31e186b ───────────────────────────────
+#> ── <vertex sequence> 7/23 · named · from 2dd6f4e ───────────────────────────────
 #> [1] 1 2 3 4 5 6 7
 #> 
 cohesion(mwBlocks)

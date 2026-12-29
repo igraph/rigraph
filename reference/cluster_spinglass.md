@@ -235,10 +235,10 @@ cluster_spinglass(g, spins = 2)
 #> IGRAPH clustering spinglass, groups: 2, mod: 0.48
 #> + groups:
 #>   $`1`
-#>    [1]  1  2  3  4  5  6  7  8  9 10
+#>   [1] 11 12 13 14 15 16 17 18 19
 #>   
 #>   $`2`
-#>   [1] 11 12 13 14 15 16 17 18 19
+#>    [1]  1  2  3  4  5  6  7  8  9 10
 #>   
 cluster_spinglass(g, vertex = 1)
 #> $community

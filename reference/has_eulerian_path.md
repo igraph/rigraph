@@ -83,11 +83,11 @@ has_eulerian_path(g)
 #> [1] TRUE
 eulerian_path(g)
 #> $epath
-#> ── <edge sequence> 10/10 · vertex names · from f8dcc7e ─────────────────────────
+#> ── <edge sequence> 10/10 · vertex names · from fd342af ─────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  B ─ D  B ─ F  A ─ F  A ─ E  D ─ E  D ─ F  E ─ F 
 #> 
 #> $vpath
-#> ── <vertex sequence> 11/6 · named · from f8dcc7e ───────────────────────────────
+#> ── <vertex sequence> 11/6 · named · from fd342af ───────────────────────────────
 #>  [1] A B C D B F A E D F E
 #> 
 
