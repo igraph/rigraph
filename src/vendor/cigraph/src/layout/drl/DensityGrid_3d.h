@@ -39,7 +39,7 @@
 #include "drl_layout_3d.h"
 #include "drl_Node_3d.h"
 
-#include <deque>
+#include <vector>
 
 namespace drl3d {
 
@@ -66,9 +66,10 @@ private:
     void fineAdd( Node &N );
 
     // new dynamic variables -- SBM
-    float (*fall_off)[RADIUS * 2 + 1][RADIUS * 2 + 1];
-    float (*Density)[GRID_SIZE][GRID_SIZE];
-    std::deque<Node>* Bins;
+    float (*fall_off)[RADIUS * 2 + 1][RADIUS * 2 + 1] = nullptr;
+    float (*Density)[GRID_SIZE][GRID_SIZE] = nullptr;
+    // vector rather than deque, as empty deques use much memory in libstdc++
+    std::vector<Node>* Bins = nullptr;
 
     // old static variables
     //float fall_off[RADIUS*2+1][RADIUS*2+1];

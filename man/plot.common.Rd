@@ -446,6 +446,8 @@ The amount of empty space below, over, at the left and right of the plot,
 it is a numeric vector of length four.
 Usually values between 0 and 0.5 are meaningful, but negative values are also possible,
 that will make the plot zoom in to a part of the graph.
+With a non-negative margin, the plot is extended further where a self-loop would not fit,
+unless \code{xlim} or \code{ylim} is given.
 If it is shorter than four then it is recycled.
 \code{\link[=rglplot]{rglplot()}} does not support this parameter, as it can zoom in and out the graph in a more flexible way.
 Its default value is 0.

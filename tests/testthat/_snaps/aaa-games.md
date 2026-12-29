@@ -60,7 +60,7 @@
       IGRAPH D--- 5 8 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 2->2 1->2 3->3 3->3 3->3 1->2 2->2 5->4
+      [1] 2->1 2->2 3->2 2->2 1->1 2->1 5->3 3->3
 
 ---
 
@@ -70,7 +70,7 @@
       IGRAPH U--- 5 8 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 1--2 1--2 2--3 1--3 1--4 2--4 1--5 4--5
+      [1] 1--2 1--2 1--3 1--3 1--4 3--4 4--5 2--5
 
 ---
 
@@ -80,7 +80,7 @@
       IGRAPH D--- 10 9 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 2->2 2->3 4->4 4->4 3->2 1->3 1->8 5->6 5->4
+      [1] 2->1 3->3 4->3 3->3 1->1 2->1 8->5 5->5 4->4
 
 # growing_random_game_impl errors
 
@@ -496,7 +496,7 @@
     Condition
       Warning in `dot_product_game_impl()`:
       Greater than 1 connection probability in dot-product graph.
-      Source: games/dotproduct.c:86
+      Source: games/dotproduct.c:85
     Output
       IGRAPH U--- 2 1 -- 
       + edge:
@@ -509,7 +509,7 @@
     Condition
       Warning in `dot_product_game_impl()`:
       Greater than 1 connection probability in dot-product graph.
-      Source: games/dotproduct.c:86
+      Source: games/dotproduct.c:85
     Output
       IGRAPH D--- 2 2 -- 
       + edges:
@@ -626,7 +626,7 @@
       Warning in `tree_game_impl()`:
       NAs introduced by coercion
       Error in `tree_game_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # barabasi_game_impl basic

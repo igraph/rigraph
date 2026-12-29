@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2003-2021 The igraph development team
+   Copyright (C) 2003-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -21,8 +21,6 @@
 
 #include "igraph_games.h"
 
-#include "igraph_conversion.h"
-#include "igraph_constructors.h"
 #include "igraph_interface.h"
 #include "igraph_memory.h"
 #include "igraph_psumtree.h"
@@ -171,9 +169,11 @@ static igraph_error_t igraph_i_barabasi_game_bag(igraph_t *graph, igraph_int_t n
     }
 
     IGRAPH_FREE(bag);
+    IGRAPH_FINALLY_CLEAN(1);
+
     IGRAPH_CHECK(igraph_create(graph, &edges, no_of_nodes, directed));
     igraph_vector_int_destroy(&edges);
-    IGRAPH_FINALLY_CLEAN(2);
+    IGRAPH_FINALLY_CLEAN(1);
 
     return IGRAPH_SUCCESS;
 }
@@ -506,11 +506,10 @@ static igraph_error_t igraph_i_barabasi_game_psumtree(igraph_t *graph,
  * \param start_from Either a \c NULL pointer, or a graph. In the former
  *        case, the starting configuration is a single vertex.
  *        In the latter case, the graph is a starting configuration.
- *        The graph must be non-empty, i.e. it must have at least one
- *        vertex. If a graph is supplied here and the \p outseq
- *        argument is also given, then \p outseq should only contain
- *        information on the vertices that are not in the \p
- *        start_from graph.
+ *        The graph must have at least one vertex. If a graph is
+ *        supplied here and the \p outseq argument is also given, then
+ *        \p outseq should only contain information on the vertices that
+ *        are not in the \p start_from graph.
  * \return Error code:
  *         \c IGRAPH_EINVAL: invalid \p n, \p m, \p A or \p outseq parameter.
  *
@@ -545,7 +544,7 @@ igraph_error_t igraph_barabasi_game(igraph_t *graph, igraph_int_t n,
         IGRAPH_ERROR("Starting graph has too many vertices.", IGRAPH_EINVAL);
     }
     if (start_from && start_nodes == 0) {
-        IGRAPH_ERROR("Cannot start from an empty graph.", IGRAPH_EINVAL);
+        IGRAPH_ERROR("The starting graph must have at least one vertex.", IGRAPH_EINVAL);
     }
     if (outseq && igraph_vector_int_size(outseq) != newn) {
         IGRAPH_ERROR("Invalid out-degree sequence length.", IGRAPH_EINVAL);
@@ -639,10 +638,10 @@ static igraph_real_t attraction_aging(
  * \param graph Pointer to an uninitialized graph object.
  * \param nodes The number of vertices in the graph.
  * \param m The number of edges to add in each time step.
- *        Ignored if \p outseq is a non-zero length vector.
+ *        Only used when \p outseq is \c NULL.
  * \param outseq The number of edges to add in each time step. If it
- *        is \c NULL or a zero-length vector then it is ignored
- *        and the \p m argument is used instead.
+ *        is \c NULL then it is ignored and the \p m argument is used
+ *        instead. Otherwise its length must equal the number of vertices.
  * \param outpref Boolean constant, whether the edges
  *        initiated by a vertex contribute to the probability to gain
  *        a new edge.
