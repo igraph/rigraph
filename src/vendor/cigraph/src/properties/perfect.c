@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2021  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2021-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -16,13 +16,16 @@
    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "igraph_structural.h"
+#include "igraph_coloring.h"
 
 #include "igraph_bipartite.h"
+#include "igraph_chordality.h"
 #include "igraph_constructors.h"
+#include "igraph_cycles.h"
 #include "igraph_interface.h"
-#include "igraph_operators.h"
 #include "igraph_isomorphism.h"
+#include "igraph_operators.h"
+#include "igraph_properties.h"
 
 #include "core/interruption.h"
 
@@ -126,7 +129,7 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
     // of the graph and its complementer (to be stored in girth and comp_girth)
     // are both guaranteed to be finite.
 
-    // If the girth (or the smallest circle in the graph) is bigger than 3 and have odd number of vertices then
+    // If the girth (or the smallest cycle in the graph) is bigger than 3 and have odd number of vertices then
     // the graph isn't perfect.
     IGRAPH_CHECK(igraph_girth(graph, &girth, NULL));
     if ((girth > 3) && (((igraph_int_t)girth) % 2 == 1)) {

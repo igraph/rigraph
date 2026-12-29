@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2003-2021 The igraph development team
+   Copyright (C) 2003-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -21,7 +21,7 @@
 
 #include "igraph_games.h"
 
-#include "igraph_constructors.h"
+#include "igraph_interface.h"
 #include "igraph_memory.h"
 #include "igraph_random.h"
 #include "igraph_vector_list.h"
@@ -157,6 +157,10 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_int_t nodes,
         }
     }
 
+    /* 'edges' must be on the finally stack below the other temporary objects,
+     * as these are destroyed before the graph is created. */
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
+
     if (node_type_vec) {
         IGRAPH_CHECK(igraph_vector_int_resize(node_type_vec, nodes));
         nodetypes = node_type_vec;
@@ -230,7 +234,6 @@ igraph_error_t igraph_preference_game(igraph_t *graph, igraph_int_t nodes,
         }
     }
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, 0);
     IGRAPH_VECTOR_INIT_FINALLY(&s, 0);
 
     for (i = 0; i < types; i++) {

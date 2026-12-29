@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2005-2021  The igraph development team
+   Copyright (C) 2005-2026  The igraph development team
    334 Harvard street, Cambridge, MA 02139 USA
 
    This program is free software; you can redistribute it and/or modify
@@ -22,7 +22,9 @@
 
 #include "igraph_datatype.h"
 #include "igraph_interface.h"
+#include "igraph_iterators.h"
 #include "igraph_memory.h"
+#include "igraph_properties.h"
 
 #include "graph/attributes.h"
 #include "graph/caching.h"
@@ -33,9 +35,11 @@
 
 /* Internal functions */
 
-static igraph_error_t igraph_i_create_start_vectors(
-        igraph_vector_int_t *res, igraph_vector_int_t *el,
-        igraph_vector_int_t *index, igraph_int_t nodes);
+static void igraph_i_build_edge_index(
+        const igraph_vector_int_t *from, const igraph_vector_int_t *to,
+        igraph_vector_int_t *oi, igraph_vector_int_t *ii,
+        igraph_vector_int_t *os, igraph_vector_int_t *is,
+        igraph_int_t vcount);
 
 /**
  * \section about_basic_interface
@@ -128,11 +132,12 @@ igraph_error_t igraph_empty_attrs(
 
     /* init attributes */
     IGRAPH_CHECK(igraph_i_attribute_init(graph, attr));
+    IGRAPH_FINALLY(igraph_i_attribute_destroy, graph);
 
     /* add the vertices */
     IGRAPH_CHECK(igraph_add_vertices(graph, n, 0));
 
-    IGRAPH_FINALLY_CLEAN(8);
+    IGRAPH_FINALLY_CLEAN(9);
     return IGRAPH_SUCCESS;
 }
 
@@ -166,6 +171,42 @@ void igraph_destroy(igraph_t *graph) {
     igraph_vector_int_destroy(&graph->is);
 }
 
+static igraph_error_t igraph_i_copy(igraph_t *to, const igraph_t *from, igraph_bool_t attributes) {
+    memset(to, 0, sizeof(igraph_t));
+
+    to->n = from->n;
+    to->directed = from->directed;
+    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->from, &from->from));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->from);
+    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->to, &from->to));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->to);
+    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->oi, &from->oi));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->oi);
+    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->ii, &from->ii));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->ii);
+    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->os, &from->os));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->os);
+    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->is, &from->is));
+    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->is);
+
+    to->cache = IGRAPH_CALLOC(1, igraph_i_property_cache_t);
+    IGRAPH_CHECK_OOM(to->cache, "Cannot copy graph.");
+    IGRAPH_FINALLY(igraph_free, to->cache);
+    IGRAPH_CHECK(igraph_i_property_cache_copy(to->cache, from->cache));
+    IGRAPH_FINALLY(igraph_i_property_cache_destroy, to->cache);
+
+    IGRAPH_CHECK(igraph_i_attribute_copy(to, from, attributes, attributes, attributes));
+
+    IGRAPH_FINALLY_CLEAN(8);
+    return IGRAPH_SUCCESS;
+}
+
+/* Copies a graph without its attributes. Use this instead of igraph_copy() for
+ * temporary graphs, so that attributes are not processed needlessly. */
+igraph_error_t igraph_i_copy_no_attributes(igraph_t *to, const igraph_t *from) {
+    return igraph_i_copy(to, from, /* attributes= */ false);
+}
+
 /**
  * \ingroup interface
  * \function igraph_copy
@@ -193,33 +234,7 @@ void igraph_destroy(igraph_t *graph) {
  */
 
 igraph_error_t igraph_copy(igraph_t *to, const igraph_t *from) {
-    memset(to, 0, sizeof(igraph_t));
-
-    to->n = from->n;
-    to->directed = from->directed;
-    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->from, &from->from));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->from);
-    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->to, &from->to));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->to);
-    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->oi, &from->oi));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->oi);
-    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->ii, &from->ii));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->ii);
-    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->os, &from->os));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->os);
-    IGRAPH_CHECK(igraph_vector_int_init_copy(&to->is, &from->is));
-    IGRAPH_FINALLY(igraph_vector_int_destroy, &to->is);
-
-    to->cache = IGRAPH_CALLOC(1, igraph_i_property_cache_t);
-    IGRAPH_CHECK_OOM(to->cache, "Cannot copy graph.");
-    IGRAPH_FINALLY(igraph_free, to->cache);
-    IGRAPH_CHECK(igraph_i_property_cache_copy(to->cache, from->cache));
-    IGRAPH_FINALLY(igraph_i_property_cache_destroy, to->cache);
-
-    IGRAPH_CHECK(igraph_i_attribute_copy(to, from, true, true, true));
-
-    IGRAPH_FINALLY_CLEAN(8);
-    return IGRAPH_SUCCESS;
+    return igraph_i_copy(to, from, /* attributes= */ true);
 }
 
 /**
@@ -310,12 +325,10 @@ igraph_error_t igraph_add_edges(
     /* oi & ii */
     IGRAPH_FINALLY_ENTER();
     {
-        CHECK_ERR(igraph_vector_int_init(&newoi, no_of_edges));
+        CHECK_ERR(igraph_vector_int_init(&newoi, new_no_of_edges));
         IGRAPH_FINALLY(igraph_vector_int_destroy, &newoi);
-        CHECK_ERR(igraph_vector_int_init(&newii, no_of_edges));
+        CHECK_ERR(igraph_vector_int_init(&newii, new_no_of_edges));
         IGRAPH_FINALLY(igraph_vector_int_destroy, &newii);
-        CHECK_ERR(igraph_vector_int_pair_order(&graph->from, &graph->to, &newoi, graph->n));
-        CHECK_ERR(igraph_vector_int_pair_order(&graph->to, &graph->from, &newii, graph->n));
 
         /* Attributes */
         if (graph->attr) {
@@ -323,9 +336,10 @@ igraph_error_t igraph_add_edges(
             CHECK_ERR(igraph_i_attribute_add_edges(graph, edges, attr));
         }
 
-        /* os & is, its length does not change, error safe */
-        igraph_i_create_start_vectors(&graph->os, &graph->from, &newoi, graph->n);
-        igraph_i_create_start_vectors(&graph->is, &graph->to, &newii, graph->n);
+        /* oi, ii, os & is. This overwrites os and is, and cannot fail,
+         * so it must come after all steps that may fail. */
+        igraph_i_build_edge_index(&graph->from, &graph->to, &newoi, &newii,
+                                  &graph->os, &graph->is, graph->n);
 
         /* everything went fine */
         igraph_vector_int_destroy(&graph->oi);
@@ -543,11 +557,9 @@ igraph_error_t igraph_delete_edges(igraph_t *graph, igraph_es_t edges) {
         }
     }
 
-    /* Create index, this might require additional memory */
+    /* Allocate the index; it is filled in once all steps that may fail are done */
     IGRAPH_VECTOR_INT_INIT_FINALLY(&newoi, remaining_edges);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&newii, remaining_edges);
-    IGRAPH_CHECK(igraph_vector_int_pair_order(&newfrom, &newto, &newoi, no_of_nodes));
-    IGRAPH_CHECK(igraph_vector_int_pair_order(&newto, &newfrom, &newii, no_of_nodes));
 
     /* Edge attributes, we need an index that gives the IDs of the
        original edges for every new edge.
@@ -579,9 +591,9 @@ igraph_error_t igraph_delete_edges(igraph_t *graph, igraph_es_t edges) {
     IGRAPH_FREE(mark);
     IGRAPH_FINALLY_CLEAN(1);
 
-    /* Create start vectors, no memory is needed for this */
-    igraph_i_create_start_vectors(&graph->os, &graph->from, &graph->oi, no_of_nodes);
-    igraph_i_create_start_vectors(&graph->is, &graph->to,   &graph->ii, no_of_nodes);
+    /* Create the index, no memory is needed for this */
+    igraph_i_build_edge_index(&graph->from, &graph->to, &graph->oi, &graph->ii,
+                              &graph->os, &graph->is, no_of_nodes);
 
     /* modification successful, clear the cached properties of the graph.
      *
@@ -721,16 +733,9 @@ igraph_error_t igraph_delete_vertices_map(
         }
     }
 
-    /* update oi & ii */
-    IGRAPH_CHECK(igraph_vector_int_pair_order(&newgraph.from, &newgraph.to, &newgraph.oi,
-                                         remaining_vertices));
-    IGRAPH_CHECK(igraph_vector_int_pair_order(&newgraph.to, &newgraph.from, &newgraph.ii,
-                                         remaining_vertices));
-
-    IGRAPH_CHECK(igraph_i_create_start_vectors(&newgraph.os, &newgraph.from,
-                                       &newgraph.oi, remaining_vertices));
-    IGRAPH_CHECK(igraph_i_create_start_vectors(&newgraph.is, &newgraph.to,
-                                       &newgraph.ii, remaining_vertices));
+    /* oi, ii, os & is */
+    igraph_i_build_edge_index(&newgraph.from, &newgraph.to, &newgraph.oi, &newgraph.ii,
+                              &newgraph.os, &newgraph.is, remaining_vertices);
 
     newgraph.cache = IGRAPH_CALLOC(1, igraph_i_property_cache_t);
     IGRAPH_CHECK_OOM(newgraph.cache, "Cannot delete vertices.");
@@ -1070,51 +1075,82 @@ igraph_error_t igraph_neighbors(
 
 /**
  * \ingroup internal
+ *
+ * Builds the index of a graph, i.e. \c oi, \c ii, \c os and \c is, from its
+ * edge list \p from and \p to. \p oi and \p ii must have the same length as
+ * \p from and \p to, and \p os and \p is must have length <code>vcount + 1</code>.
+ * Their previous contents are overwritten. No argument may be NULL.
+ *
+ * \c oi orders edges by (from, to) and \c ii by (to, from), with ties
+ * broken by decreasing edge ID. <code>os[v]</code> and <code>is[v]</code>
+ * are the positions in \c oi and \c ii where the out- and in-edges of
+ * vertex \c v start.
+ *
+ * This function does not allocate memory and cannot fail. Callers rely on
+ * this to keep the graph consistent when an earlier step fails.
+ *
+ * Time complexity: O(|V| + |E|).
  */
+static void igraph_i_build_edge_index(
+        const igraph_vector_int_t *from, const igraph_vector_int_t *to,
+        igraph_vector_int_t *oi, igraph_vector_int_t *ii,
+        igraph_vector_int_t *os, igraph_vector_int_t *is,
+        igraph_int_t vcount) {
 
-static igraph_error_t igraph_i_create_start_vectors(
-        igraph_vector_int_t *res, igraph_vector_int_t *el,
-        igraph_vector_int_t *iindex, igraph_int_t nodes) {
+    const igraph_int_t ecount = igraph_vector_int_size(from);
+    const igraph_int_t *pfrom = VECTOR(*from);
+    const igraph_int_t *pto = VECTOR(*to);
+    igraph_int_t *poi = VECTOR(*oi);
+    igraph_int_t *pii = VECTOR(*ii);
+    igraph_int_t *pos = VECTOR(*os);
+    igraph_int_t *pis = VECTOR(*is);
 
-# define EDGE(i) (VECTOR(*el)[ VECTOR(*iindex)[(i)] ])
+    IGRAPH_ASSERT(igraph_vector_int_size(to) == ecount);
+    IGRAPH_ASSERT(igraph_vector_int_size(oi) == ecount);
+    IGRAPH_ASSERT(igraph_vector_int_size(ii) == ecount);
+    IGRAPH_ASSERT(igraph_vector_int_size(os) == vcount + 1);
+    IGRAPH_ASSERT(igraph_vector_int_size(is) == vcount + 1);
 
-    igraph_int_t no_of_nodes;
-    igraph_int_t no_of_edges;
-    igraph_int_t i, j, idx;
-
-    no_of_nodes = nodes;
-    no_of_edges = igraph_vector_int_size(el);
-
-    /* result */
-
-    IGRAPH_CHECK(igraph_vector_int_resize(res, nodes + 1));
-
-    /* create the index */
-
-    if (no_of_edges == 0) {
-        /* empty graph */
-        igraph_vector_int_null(res);
-    } else {
-        idx = -1;
-        for (i = 0; i <= EDGE(0); i++) {
-            idx++; VECTOR(*res)[idx] = 0;
-        }
-        for (i = 1; i < no_of_edges; i++) {
-            igraph_int_t n = EDGE(i) - EDGE(VECTOR(*res)[idx]);
-            for (j = 0; j < n; j++) {
-                idx++; VECTOR(*res)[idx] = i;
-            }
-        }
-        j = EDGE(VECTOR(*res)[idx]);
-        for (i = 0; i < no_of_nodes - j; i++) {
-            idx++; VECTOR(*res)[idx] = no_of_edges;
-        }
+    /* Count degrees. os[v] counts the out-edges of v, is[v + 1] the in-edges of v. */
+    memset(pos, 0, sizeof(igraph_int_t) * (vcount + 1));
+    memset(pis, 0, sizeof(igraph_int_t) * (vcount + 1));
+    for (igraph_int_t e = 0; e < ecount; e++) {
+        pos[pfrom[e]]++;
+        pis[pto[e] + 1]++;
     }
 
-    /* clean */
+    /* Prefix sums. Now os[v] is the end of the out-bucket of v, and is[v] is the
+     * start of the in-bucket of v. */
+    for (igraph_int_t v = 1; v <= vcount; v++) {
+        pos[v] += pos[v - 1];
+        pis[v] += pis[v - 1];
+    }
 
-# undef EDGE
-    return IGRAPH_SUCCESS;
+    /* Three passes of a stable counting sort, each placing edges into buckets.
+     * The first pass establishes decreasing edge ID as the tie-breaking
+     * order. The next two passes preserve it by traversing their input
+     * backwards and filling each bucket from its end. */
+
+    /* Sort by 'to', with ties in decreasing edge ID. Afterwards, is[v] is the end
+     * of the in-bucket of v. */
+    for (igraph_int_t e = ecount - 1; e >= 0; e--) {
+        pii[pis[pto[e]]++] = e;
+    }
+
+    /* Sort by (from, to): walk backwards through the 'to' order and fill each
+     * out-bucket from its end. Afterwards, os[v] is the start of the out-bucket
+     * of v, as required. */
+    for (igraph_int_t i = ecount - 1; i >= 0; i--) {
+        const igraph_int_t e = pii[i];
+        poi[--pos[pfrom[e]]] = e;
+    }
+
+    /* Sort by (to, from) in the same way. Afterwards, is[v] is the start of the
+     * in-bucket of v, as required. */
+    for (igraph_int_t i = ecount - 1; i >= 0; i--) {
+        const igraph_int_t e = poi[i];
+        pii[--pis[pto[e]]] = e;
+    }
 }
 
 /**
@@ -1958,7 +1994,10 @@ igraph_error_t igraph_incident(
  * \sa \ref igraph_isomorphic() to test if two graphs are isomorphic.
  */
 
-igraph_error_t igraph_is_same_graph(const igraph_t *graph1, const igraph_t *graph2, igraph_bool_t *res) {
+igraph_error_t igraph_is_same_graph(
+        const igraph_t *graph1, const igraph_t *graph2,
+        igraph_bool_t *res) {
+
     igraph_int_t nv1 = igraph_vcount(graph1);
     igraph_int_t nv2 = igraph_vcount(graph2);
     igraph_int_t ne1 = igraph_ecount(graph1);
@@ -1985,7 +2024,7 @@ igraph_error_t igraph_is_same_graph(const igraph_t *graph1, const igraph_t *grap
      * changes, this part will need to change too.
      *
      * Furthermore, in the current representation the "source" of undirected
-     * edges always has a vertex index that is no larger than that of the
+     * edges always has a vertex index that is no smaller than that of the
      * "target".
      */
     for (i = 0; i < ne1; i++) {
@@ -2004,6 +2043,594 @@ igraph_error_t igraph_is_same_graph(const igraph_t *graph1, const igraph_t *grap
     }
 
     *res = true; /* No difference was found, graphs are the same */
+    return IGRAPH_SUCCESS;
+}
+
+/* The functions below are not part of the basic interface. They are implemented in
+ * this file because they read the edge index directly, which makes them much faster.
+ * If the data structure changes, they can be reimplemented using only the basic
+ * interface. They rely on the ordering of the index and on the canonical direction
+ * of undirected edges, which are described at the definition of igraph_t. */
+
+/**
+ * \function igraph_has_multiple
+ * \brief Checks whether the graph has at least one multiple edge.
+ *
+ * An edge is a multiple edge if there is another
+ * edge with the same head and tail vertices in the graph.
+ *
+ * </para><para>
+ * The return value of this function is cached in the graph itself; calling
+ * the function multiple times with no modifications to the graph in between
+ * will return a cached value in O(1) time.
+ *
+ * \param graph The input graph.
+ * \param res Pointer to a boolean variable, the result will be stored here.
+ * \return Error code.
+ *
+ * \sa \ref igraph_count_multiple(), \ref igraph_is_multiple() and \ref igraph_simplify().
+ *
+ * Time complexity: O(|V| + |E|), the number of vertices plus the number of edges,
+ * if the result is not cached.
+ *
+ * \example examples/simple/igraph_has_multiple.c
+ */
+igraph_error_t igraph_has_multiple(const igraph_t *graph, igraph_bool_t *res) {
+    const igraph_int_t ecount = igraph_ecount(graph);
+
+    IGRAPH_RETURN_IF_CACHED_BOOL(graph, IGRAPH_PROP_HAS_MULTI, res);
+
+    *res = false;
+
+    if (ecount >= 2) {
+        const igraph_int_t *oi = VECTOR(graph->oi);
+        const igraph_int_t *from = VECTOR(graph->from);
+        const igraph_int_t *to = VECTOR(graph->to);
+
+        /* The 'oi' index lists edges sorted by 'from', then by 'to', and undirected
+         * edges are stored with from >= to. Therefore, parallel edges, including
+         * multiple self-loops, are always adjacent in 'oi'. 'from' only needs to be
+         * compared when 'to' matches, which saves memory accesses. */
+        igraph_int_t prev_eid = oi[0];
+        igraph_int_t prev_to = to[prev_eid];
+        for (igraph_int_t i = 1; i < ecount; i++) {
+            const igraph_int_t eid = oi[i];
+            const igraph_int_t cur_to = to[eid];
+            if (cur_to == prev_to && from[eid] == from[prev_eid]) {
+                *res = true;
+                break;
+            }
+            prev_eid = eid;
+            prev_to = cur_to;
+        }
+    }
+
+    igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_HAS_MULTI, *res);
+
+    return IGRAPH_SUCCESS;
+}
+
+/* Finds the edges parallel to 'eid', including 'eid' itself. These are always
+ * adjacent in the 'oi' index, as it is sorted by 'from', then by 'to', and undirected
+ * edges are stored with from >= to. On return, they are at the positions
+ * begin <= i < end of 'oi', in decreasing order of edge ID. */
+static void find_parallel_edges(const igraph_t *graph, igraph_int_t eid,
+                                igraph_int_t *begin, igraph_int_t *end) {
+    const igraph_int_t *oi = VECTOR(graph->oi);
+    const igraph_int_t *to = VECTOR(graph->to);
+    const igraph_int_t from_vid = IGRAPH_FROM(graph, eid);
+    const igraph_int_t to_vid = IGRAPH_TO(graph, eid);
+    const igraph_int_t out_end = VECTOR(graph->os)[from_vid + 1];
+    igraph_int_t low, high;
+
+    /* Find the first out-edge of 'from_vid' whose target is not less than 'to_vid'. */
+    low = VECTOR(graph->os)[from_vid];
+    high = out_end;
+    while (low < high) {
+        const igraph_int_t mid = low + (high - low) / 2;
+        if (to[oi[mid]] < to_vid) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    *begin = low;
+
+    /* Find the first one whose target is greater than 'to_vid'. */
+    high = out_end;
+    while (low < high) {
+        const igraph_int_t mid = low + (high - low) / 2;
+        if (to[oi[mid]] <= to_vid) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    *end = low;
+}
+
+/**
+ * \function igraph_is_multiple
+ * \brief Finds the multiple edges in a graph.
+ *
+ * An edge is a multiple edge if there is another
+ * edge with the same head and tail vertices in the graph.
+ *
+ * </para><para>
+ * Note that this function returns true only for the second or more
+ * appearances of the multiple edges.
+ *
+ * \param graph The input graph.
+ * \param res Pointer to a boolean vector, the result will be stored
+ *        here. It will be resized as needed.
+ * \param es The edges to check. Supply \ref igraph_ess_all() if you want
+ *        to check all edges.
+ * \return Error code.
+ *
+ * \sa \ref igraph_count_multiple(), \ref igraph_count_multiple_1(),
+ * \ref igraph_has_multiple() and \ref igraph_simplify().
+ *
+ * Time complexity: O(|V| + |E|) when checking all edges with
+ * <code>igraph_ess_all(IGRAPH_EDGEORDER_ID)</code>. Otherwise at most O(k d), plus the
+ * time needed to create an edge iterator from \p es, where k is the number of edges
+ * to check and d is the largest degree (out-degree in directed graphs) of the
+ * vertices at the tail of the edges.
+ *
+ * \example examples/simple/igraph_is_multiple.c
+ */
+igraph_error_t igraph_is_multiple(const igraph_t *graph, igraph_vector_bool_t *res,
+                                  igraph_es_t es) {
+    const igraph_int_t *oi = VECTOR(graph->oi);
+
+    if (igraph_es_is_all(&es)) {
+        const igraph_int_t ecount = igraph_ecount(graph);
+
+        IGRAPH_CHECK(igraph_vector_bool_resize(res, ecount));
+
+        /* Parallel edges are adjacent in 'oi', in decreasing order of edge ID.
+         * Thus an edge has a parallel edge with a lower ID if and only if it is
+         * parallel to the one that follows it in 'oi'. */
+        for (igraph_int_t i = 0; i < ecount; i++) {
+            const igraph_int_t eid = oi[i];
+            const igraph_int_t next_eid = i + 1 < ecount ? oi[i + 1] : -1;
+            VECTOR(*res)[eid] = next_eid >= 0 &&
+                                IGRAPH_TO(graph, eid) == IGRAPH_TO(graph, next_eid) &&
+                                IGRAPH_FROM(graph, eid) == IGRAPH_FROM(graph, next_eid);
+        }
+    } else {
+        igraph_eit_t eit;
+
+        IGRAPH_CHECK(igraph_eit_create(graph, es, &eit));
+        IGRAPH_FINALLY(igraph_eit_destroy, &eit);
+
+        IGRAPH_CHECK(igraph_vector_bool_resize(res, IGRAPH_EIT_SIZE(eit)));
+
+        for (igraph_int_t i = 0; !IGRAPH_EIT_END(eit); i++, IGRAPH_EIT_NEXT(eit)) {
+            const igraph_int_t eid = IGRAPH_EIT_GET(eit);
+            igraph_int_t begin, end;
+            find_parallel_edges(graph, eid, &begin, &end);
+            /* The last one of the parallel edges has the lowest ID. */
+            VECTOR(*res)[i] = eid != oi[end - 1];
+        }
+
+        igraph_eit_destroy(&eit);
+        IGRAPH_FINALLY_CLEAN(1);
+    }
+
+    return IGRAPH_SUCCESS;
+}
+
+/**
+ * \function igraph_count_multiple
+ * \brief The multiplicity of some edges in a graph.
+ *
+ * An edge is called a multiple edge when there are one or more other
+ * edges between the same two vertices. The multiplicity of an edge
+ * is the number of edges between its endpoints.
+ *
+ * \param graph The input graph.
+ * \param res Pointer to a vector, the result will be stored
+ *        here. It will be resized as needed.
+ * \param es The edges to check. Supply \ref igraph_ess_all() if you want
+ *        to check all edges.
+ * \return Error code.
+ *
+ * \sa \ref igraph_count_multiple_1() if you only need the multiplicity of a
+ * single edge; \ref igraph_has_multiple() if you are only interested in whether
+ * the graph has at least one edge with multiplicity greater than one;
+ * \ref igraph_simplify() to ensure that the graph has no multiple edges.
+ *
+ * Time complexity: O(|V| + |E|) when checking all edges with
+ * <code>igraph_ess_all(IGRAPH_EDGEORDER_ID)</code>. Otherwise at most O(k d), plus the
+ * time needed to create an edge iterator from \p es, where k is the number of edges
+ * to check and d is the largest degree (out-degree in directed graphs) of the
+ * vertices at the tail of the edges.
+ */
+igraph_error_t igraph_count_multiple(const igraph_t *graph, igraph_vector_int_t *res,
+                                     igraph_es_t es) {
+    if (igraph_es_is_all(&es)) {
+        const igraph_int_t ecount = igraph_ecount(graph);
+        const igraph_int_t *oi = VECTOR(graph->oi);
+
+        IGRAPH_CHECK(igraph_vector_int_resize(res, ecount));
+
+        /* Parallel edges are adjacent in 'oi'. Process one group at a time. */
+        for (igraph_int_t begin = 0, end; begin < ecount; begin = end) {
+            const igraph_int_t from = IGRAPH_FROM(graph, oi[begin]);
+            const igraph_int_t to = IGRAPH_TO(graph, oi[begin]);
+
+            end = begin + 1;
+            while (end < ecount &&
+                   IGRAPH_TO(graph, oi[end]) == to && IGRAPH_FROM(graph, oi[end]) == from) {
+                end++;
+            }
+
+            for (igraph_int_t i = begin; i < end; i++) {
+                VECTOR(*res)[oi[i]] = end - begin;
+            }
+        }
+    } else {
+        igraph_eit_t eit;
+
+        IGRAPH_CHECK(igraph_eit_create(graph, es, &eit));
+        IGRAPH_FINALLY(igraph_eit_destroy, &eit);
+
+        IGRAPH_CHECK(igraph_vector_int_resize(res, IGRAPH_EIT_SIZE(eit)));
+
+        for (igraph_int_t i = 0; !IGRAPH_EIT_END(eit); i++, IGRAPH_EIT_NEXT(eit)) {
+            igraph_int_t begin, end;
+            find_parallel_edges(graph, IGRAPH_EIT_GET(eit), &begin, &end);
+            VECTOR(*res)[i] = end - begin;
+        }
+
+        igraph_eit_destroy(&eit);
+        IGRAPH_FINALLY_CLEAN(1);
+    }
+
+    return IGRAPH_SUCCESS;
+}
+
+/**
+ * \function igraph_count_multiple_1
+ * \brief The multiplicity of a single edge in a graph.
+ *
+ * \param graph The input graph.
+ * \param res Pointer to an integer, the result will be stored here.
+ * \param eid The ID of the edge to check.
+ * \return Error code.
+ *
+ * \sa \ref igraph_count_multiple() if you need the multiplicity of multiple
+ * edges; \ref igraph_has_multiple() if you are only interested in whether the
+ * graph has at least one edge with multiplicity greater than one;
+ * \ref igraph_simplify() to ensure that the graph has no multiple edges.
+ *
+ * Time complexity: at most O(d), where d is the out-degree of the tail of the edge.
+ */
+igraph_error_t igraph_count_multiple_1(const igraph_t *graph, igraph_int_t *res,
+                                       igraph_int_t eid) {
+    igraph_int_t begin, end;
+
+    if (eid < 0 || eid >= igraph_ecount(graph)) {
+        IGRAPH_ERROR("Edge ID out of range.", IGRAPH_EINVEID);
+    }
+
+    find_parallel_edges(graph, eid, &begin, &end);
+    *res = end - begin;
+
+    return IGRAPH_SUCCESS;
+}
+
+/* Returns true if 'prop' is cached with the value 'value'. */
+static igraph_bool_t cached_as(const igraph_t *graph, igraph_cached_property_t prop, igraph_bool_t value) {
+    return igraph_i_property_cache_has(graph, prop) &&
+           igraph_i_property_cache_get_bool(graph, prop) == value;
+}
+
+/**
+ * \function igraph_is_mutual
+ * \brief Checks whether some edges of a directed graph are mutual.
+ *
+ * An (A,B) non-loop directed edge is mutual if the graph contains
+ * the (B,A) edge too. Whether directed self-loops are considered mutual
+ * is controlled by the \p loops parameter.
+ *
+ * </para><para>
+ * An undirected graph only has mutual edges, by definition.
+ *
+ * </para><para>
+ * Edge multiplicity is not considered here, e.g. if there are two
+ * (A,B) edges and one (B,A) edge, then all three are considered to be
+ * mutual.
+ *
+ * \param graph The input graph.
+ * \param res Pointer to an initialized vector, the result is stored
+ *        here.
+ * \param es The sequence of edges to check. Supply
+ *        \ref igraph_ess_all() to check all edges.
+ * \param loops Boolean, whether to consider directed self-loops
+ *        to be mutual.
+ * \return Error code.
+ *
+ * \sa \ref igraph_has_mutual() to check if a graph has any mutual edges;
+ * \ref igraph_is_reciprocal() to check if all edges are reciprocated.
+ *
+ * Time complexity: O(|V| + |E|) when checking all edges with
+ * <code>igraph_ess_all(IGRAPH_EDGEORDER_ID)</code>. Otherwise O(k log(d)), plus the
+ * time needed to create an edge iterator from \p es, where k is the number of edges
+ * to check and d is the largest degree of their endpoints.
+ */
+igraph_error_t igraph_is_mutual(const igraph_t *graph, igraph_vector_bool_t *res,
+                                igraph_es_t es, igraph_bool_t loops) {
+
+    if (igraph_is_directed(graph) && igraph_es_is_all(&es)) {
+        const igraph_int_t vcount = igraph_vcount(graph);
+
+        IGRAPH_CHECK(igraph_vector_bool_resize(res, igraph_ecount(graph)));
+        igraph_vector_bool_null(res);
+
+        /* The 'oi' index lists the out-edges of each vertex sorted by target, and 'ii'
+         * lists the in-edges of each vertex sorted by source. An out-edge of 'vid' is
+         * mutual if its target is also present in the in-list of 'vid'. */
+        for (igraph_int_t vid = 0; vid < vcount; vid++) {
+            const igraph_int_t out_end = VECTOR(graph->os)[vid + 1];
+            const igraph_int_t in_end = VECTOR(graph->is)[vid + 1];
+            igraph_int_t out_pos = VECTOR(graph->os)[vid];
+            igraph_int_t in_pos = VECTOR(graph->is)[vid];
+
+            while (out_pos < out_end && in_pos < in_end) {
+                const igraph_int_t out_edge = VECTOR(graph->oi)[out_pos];
+                const igraph_int_t out_nei = IGRAPH_TO(graph, out_edge);
+                const igraph_int_t in_nei = IGRAPH_FROM(graph, VECTOR(graph->ii)[in_pos]);
+                if (out_nei < in_nei) {
+                    out_pos++;
+                } else if (out_nei > in_nei) {
+                    in_pos++;
+                } else {
+                    /* Do not advance 'in_pos', as the next out-edge may be parallel to this one. */
+                    VECTOR(*res)[out_edge] = out_nei != vid || loops;
+                    out_pos++;
+                }
+            }
+        }
+    } else {
+        igraph_eit_t eit;
+
+        IGRAPH_CHECK(igraph_eit_create(graph, es, &eit));
+        IGRAPH_FINALLY(igraph_eit_destroy, &eit);
+
+        IGRAPH_CHECK(igraph_vector_bool_resize(res, IGRAPH_EIT_SIZE(eit)));
+
+        if (! igraph_is_directed(graph)) {
+            /* In undirected graphs, all edges are considered mutual. */
+            igraph_vector_bool_fill(res, true);
+        } else {
+            for (igraph_int_t i = 0; !IGRAPH_EIT_END(eit); i++, IGRAPH_EIT_NEXT(eit)) {
+                const igraph_int_t eid = IGRAPH_EIT_GET(eit);
+                const igraph_int_t from = IGRAPH_FROM(graph, eid);
+                const igraph_int_t to = IGRAPH_TO(graph, eid);
+
+                if (from == to) {
+                    VECTOR(*res)[i] = loops;
+                } else {
+                    igraph_int_t reverse_eid;
+                    IGRAPH_CHECK(igraph_get_eid(graph, &reverse_eid, to, from, IGRAPH_DIRECTED, /*error=*/ false));
+                    VECTOR(*res)[i] = reverse_eid >= 0;
+                }
+            }
+        }
+
+        igraph_eit_destroy(&eit);
+        IGRAPH_FINALLY_CLEAN(1);
+    }
+
+    return IGRAPH_SUCCESS;
+}
+
+/**
+ * \function igraph_has_mutual
+ * \brief Checks whether a directed graph has any mutual edges.
+ *
+ * An (A,B) non-loop directed edge is mutual if the graph contains
+ * the (B,A) edge too. Whether directed self-loops are considered mutual
+ * is controlled by the \p loops parameter.
+ *
+ * </para><para>
+ * In undirected graphs, all edges are considered mutual by definition.
+ * Thus for an undirected graph, this function returns false only when there
+ * are no edges.
+ *
+ * </para><para>
+ * To check whether a graph is an oriented graph, use this function in
+ * conjunction with \ref igraph_is_directed().
+ *
+ * \param graph The input graph.
+ * \param res Pointer to a boolean, the result will be stored here.
+ * \param loops Boolean, whether to consider directed self-loops
+ *        to be mutual.
+ * \return Error code.
+ *
+ * Time complexity: O(|V| + |E|), the number of vertices plus the number of edges.
+ */
+igraph_error_t igraph_has_mutual(const igraph_t *graph, igraph_bool_t *res,
+                                 igraph_bool_t loops) {
+    const igraph_int_t vcount = igraph_vcount(graph);
+    igraph_bool_t found = false;
+
+    if (! igraph_is_directed(graph)) {
+        /* In undirected graphs, all edges are considered mutual, so we just check
+         * if there are any edges. */
+        *res = igraph_ecount(graph) > 0;
+        return IGRAPH_SUCCESS;
+    }
+
+    /* Only the presence of mutual non-loop edges is cached. */
+    if (cached_as(graph, IGRAPH_PROP_HAS_MUTUAL, true)) {
+        *res = true;
+        return IGRAPH_SUCCESS;
+    }
+
+    if (loops) {
+        /* If there is a self-loop, there is no need to look for other mutual edges. */
+        IGRAPH_CHECK(igraph_has_loop(graph, res));
+        if (*res) {
+            return IGRAPH_SUCCESS;
+        }
+    }
+
+    /* From here on, self-loops do not count as mutual edges. */
+
+    IGRAPH_RETURN_IF_CACHED_BOOL(graph, IGRAPH_PROP_HAS_MUTUAL, res);
+
+    /* The 'oi' index lists the out-edges of each vertex sorted by target, and 'ii'
+     * lists the in-edges of each vertex sorted by source. Look for a vertex, other
+     * than 'vid' itself, that is present in both lists of 'vid'. */
+    for (igraph_int_t vid = 0; vid < vcount && !found; vid++) {
+        const igraph_int_t out_end = VECTOR(graph->os)[vid + 1];
+        const igraph_int_t in_end = VECTOR(graph->is)[vid + 1];
+        igraph_int_t out_pos = VECTOR(graph->os)[vid];
+        igraph_int_t in_pos = VECTOR(graph->is)[vid];
+
+        while (out_pos < out_end && in_pos < in_end) {
+            const igraph_int_t out_nei = IGRAPH_TO(graph, VECTOR(graph->oi)[out_pos]);
+            const igraph_int_t in_nei = IGRAPH_FROM(graph, VECTOR(graph->ii)[in_pos]);
+            if (out_nei < in_nei) {
+                out_pos++;
+            } else if (out_nei > in_nei) {
+                in_pos++;
+            } else if (out_nei == vid) {
+                /* Skip self-loop. */
+                out_pos++;
+                in_pos++;
+            } else {
+                found = true;
+                break;
+            }
+        }
+    }
+
+    igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_HAS_MUTUAL, found);
+
+    *res = found;
+
+    return IGRAPH_SUCCESS;
+}
+
+/**
+ * \function igraph_is_reciprocal
+ * \brief Checks whether all edges of a directed graph are reciprocated.
+ *
+ * \experimental
+ *
+ * A directed graph is reciprocal if, for every pair of vertices <code>u</code>
+ * and <code>v</code>, the number of <code>(u, v)</code> edges equals the
+ * number of <code>(v, u)</code> edges, i.e. if its adjacency matrix is
+ * symmetric. Self-loops are always considered reciprocated. Undirected graphs
+ * and graphs with no edges are reciprocal.
+ *
+ * </para><para>
+ * In the literature, such graphs are also called symmetric digraphs. Note
+ * that the term "symmetric graph" is also used for an unrelated concept,
+ * arc-transitive graphs.
+ *
+ * </para><para>
+ * Unlike \ref igraph_is_mutual(), this function takes edge multiplicities
+ * into account. For graphs with at least one non-loop edge, the result is
+ * true exactly when \ref igraph_reciprocity() returns 1.
+ *
+ * \param graph The input graph.
+ * \param res Pointer to a boolean, the result will be stored here.
+ * \return Error code.
+ *
+ * \sa \ref igraph_is_mutual(), \ref igraph_has_mutual(), \ref igraph_reciprocity().
+ *
+ * Time complexity: O(|V| + |E|), the number of vertices plus the number of edges.
+ */
+igraph_error_t igraph_is_reciprocal(const igraph_t *graph, igraph_bool_t *res) {
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
+    igraph_bool_t has_nonloop_mutual = false;
+
+    /* Undirected graphs must be handled before consulting the cache, as
+     * IS_FOREST is also used for undirected graphs. */
+    if (!igraph_is_directed(graph) || ecount == 0) {
+        *res = true;
+        return IGRAPH_SUCCESS;
+    }
+
+    *res = false;
+
+    /* From here on, the graph is directed and has at least one edge.
+     * A reciprocated non-loop edge pair forms a 2-cycle, and a self-loop is
+     * a cycle, therefore a reciprocal graph with edges is neither a DAG nor
+     * a forest. Without self-loops, edges must come in reciprocal pairs. */
+    if (cached_as(graph, IGRAPH_PROP_IS_DAG, true) ||
+        cached_as(graph, IGRAPH_PROP_IS_FOREST, true) ||
+        (cached_as(graph, IGRAPH_PROP_HAS_LOOP, false) &&
+         (ecount % 2 == 1 || cached_as(graph, IGRAPH_PROP_HAS_MUTUAL, false)))) {
+        return IGRAPH_SUCCESS;
+    }
+
+    /* The in- and out-degree of each vertex must be the same. This is much faster
+     * to check than looking at individual edges. As 'os' and 'is' contain cumulative
+     * degrees, they can be compared directly. */
+    for (igraph_int_t vid = 0; vid < vcount; vid++) {
+        if (VECTOR(graph->os)[vid] != VECTOR(graph->is)[vid]) {
+            return IGRAPH_SUCCESS;
+        }
+    }
+
+    /* The 'oi' index lists the out-edges of each vertex sorted by target, and 'ii'
+     * lists the in-edges of each vertex sorted by source. The graph is reciprocal
+     * if and only if the out-neighbors and in-neighbors of each vertex are the same,
+     * including multiplicities. As 'os' and 'is' are identical, the out-edges and
+     * in-edges of 'vid' are at the same positions in 'oi' and 'ii'. */
+    for (igraph_int_t vid = 0; vid < vcount; vid++) {
+        const igraph_int_t end = VECTOR(graph->os)[vid + 1];
+        for (igraph_int_t i = VECTOR(graph->os)[vid]; i < end; i++) {
+            const igraph_int_t out_nei = IGRAPH_TO(graph, VECTOR(graph->oi)[i]);
+            const igraph_int_t in_nei = IGRAPH_FROM(graph, VECTOR(graph->ii)[i]);
+            if (out_nei != in_nei) {
+                if (has_nonloop_mutual) {
+                    igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_HAS_MUTUAL, true);
+                }
+                return IGRAPH_SUCCESS;
+            }
+            if (out_nei != vid) {
+                has_nonloop_mutual = true;
+            }
+        }
+    }
+
+    /* The graph is reciprocal. The values set below rely on it being directed
+     * and having at least one edge: a single undirected edge is a forest, and
+     * a graph with no edges is both a DAG and a forest. */
+    igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_HAS_MUTUAL, has_nonloop_mutual);
+    igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_IS_DAG, false);
+    igraph_i_property_cache_set_bool_checked(graph, IGRAPH_PROP_IS_FOREST, false);
+
+    *res = true;
+    return IGRAPH_SUCCESS;
+}
+
+/* Creates an iterator over all edges, ordered by source vertex (mode == IGRAPH_OUT)
+ * or target vertex (mode == IGRAPH_IN) in directed graphs. In undirected graphs,
+ * 'mode' is ignored and edges are ordered by their smaller endpoint.
+ *
+ * igraph_simplify() and igraph_simplify_and_colorize() rely on parallel edges being
+ * listed consecutively. The public documentation does not promise this.
+ *
+ * The iterator refers to the index stored in the graph instead of copying it.
+ * Undirected edges are stored with from >= to, thus 'ii' orders them by their
+ * smaller endpoint. */
+igraph_error_t igraph_i_eit_create_allfromto(const igraph_t *graph,
+                                             igraph_eit_t *eit,
+                                             igraph_neimode_t mode) {
+    eit->type = IGRAPH_EIT_VECTORPTR;
+    eit->pos = 0;
+    eit->start = 0;
+    eit->vec = (igraph_is_directed(graph) && mode == IGRAPH_OUT) ? &graph->oi : &graph->ii;
+    eit->end = igraph_ecount(graph);
+
     return IGRAPH_SUCCESS;
 }
 
