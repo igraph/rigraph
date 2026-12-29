@@ -44,7 +44,8 @@ while lower resolutions lead to fewer, larger communities.
 The default of 1 is a good starting point for \code{"modularity"} and \code{"ER"}.
 With \code{"CPM"}, always specify it:
 the default of 1 is not a good starting point there,
-the weighted density of the graph is.}
+the weighted density of the graph is.
+A warning is given when it is not specified with \code{"CPM"}.}
 
 \item{resolution_parameter}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use
 \code{resolution} instead.}

@@ -1708,6 +1708,7 @@ cluster_spinglass <- function(
 #'   With `"CPM"`, always specify it:
 #'   the default of 1 is not a good starting point there,
 #'   the weighted density of the graph is.
+#'   A warning is given when it is not specified with `"CPM"`.
 #' @param resolution_parameter `r lifecycle::badge("deprecated")` Use
 #'   `resolution` instead.
 #' @param beta Parameter affecting the randomness in the Leiden algorithm.
@@ -1890,6 +1891,13 @@ cluster_leiden <- function(
   ensure_igraph(graph)
 
   objective_function <- igraph_match_arg(objective_function)
+
+  if (objective_function == "cpm" && missing(resolution)) {
+    cli::cli_warn(c(
+      "{.arg resolution} was not given, but the default of 1 is not a good starting point for the CPM objective function.",
+      i = "Pass it explicitly, for example the weighted density of the graph, see {.fn edge_density}."
+    ))
+  }
 
   if (!is.null(initial_membership) && !anyNA(initial_membership)) {
     initial_membership <- as.numeric(initial_membership)

@@ -7,6 +7,15 @@
       ! The `resolution_parameter` argument of `cluster_leiden()` was deprecated in igraph 2.1.0 and is now defunct.
       i Please use the `resolution` argument instead.
 
+# cluster_leiden() warns when CPM is used without a resolution
+
+    Code
+      res <- cluster_leiden(karate)
+    Condition
+      Warning:
+      `resolution` was not given, but the default of 1 is not a good starting point for the CPM objective function.
+      i Pass it explicitly, for example the weighted density of the graph, see `edge_density()`.
+
 # cluster_leiden() errors
 
     Code

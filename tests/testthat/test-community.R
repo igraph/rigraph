@@ -563,6 +563,14 @@ test_that("cluster_leiden() with ER equals CPM at the density resolution", {
   expect_equal(er$quality, cpm$quality)
 })
 
+test_that("cluster_leiden() warns when CPM is used without a resolution", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  expect_snapshot(res <- cluster_leiden(karate))
+  expect_no_warning(cluster_leiden(karate, resolution = 1))
+  expect_no_warning(cluster_leiden(karate, "modularity"))
+})
+
 test_that("cluster_leiden() errors", {
   karate <- make_graph("Zachary")
   E(karate)$weight <- c(-1, rep(1, ecount(karate) - 1))
