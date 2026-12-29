@@ -57,7 +57,7 @@ the edges along the walk.
 \description{
 \code{random_walk()} performs a random walk on the graph and returns the
 vertices that the random walk passed through. \code{random_edge_walk()}
-is the same but returns the edges that that random walk passed through.
+is the same but returns the edges that the random walk passed through.
 }
 \details{
 Do a random walk. From the given start vertex, take the given number of
