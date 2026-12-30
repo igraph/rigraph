@@ -93,7 +93,7 @@ migrations <- list(
       graph,
       ...,
       mode = c("all", "out", "in", "total"),
-      loops = c("twice", "once", "ignore")
+      loops = c("twice", "once", "none", "ignore")
     ) {},
     when = "3.0.0"
   ),
@@ -104,7 +104,7 @@ migrations <- list(
       graph,
       ...,
       mode = c("all", "out", "in", "total"),
-      loops = c("twice", "once", "ignore"),
+      loops = c("twice", "once", "none", "ignore"),
       multiple = TRUE
     ) {},
     when = "3.0.0"
