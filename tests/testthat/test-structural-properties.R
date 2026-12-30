@@ -1801,4 +1801,9 @@ test_that("a defaulted `mode` on a directed graph warns about the coming change 
     suppressWarnings(degree(g, V(g), "all")),
     degree(g, mode = "all")
   )
+  # Also when it reaches `degree()` through `degree_distribution()`
+  expect_identical(
+    suppressWarnings(degree_distribution(g, FALSE, V(g), "out")),
+    degree_distribution(g, mode = "out")
+  )
 })
