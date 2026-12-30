@@ -77,6 +77,8 @@ geodesics (shortest paths) going through a vertex or an edge.</p>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  normalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cutoff <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>,</span>
+<span>  sources <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  targets <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  v <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -86,7 +88,10 @@ geodesics (shortest paths) going through a vertex or an edge.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  directed <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  normalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cutoff <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>,</span>
+<span>  sources <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  targets <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  e <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -122,21 +127,37 @@ so they are interpreted as distances.</p></dd>
 
 <dt id="arg-normalized">normalized<a class="anchor" aria-label="anchor" href="#arg-normalized"></a></dt>
 <dd><p>Logical, whether to normalize the betweenness
-scores. If <code>TRUE</code>, then the results are normalized by the number of ordered
-or unordered vertex pairs in directed and undirected graphs, respectively.
-In an undirected graph,
+scores. If <code>TRUE</code>, then the score of each vertex is divided by the number
+of ordered or unordered pairs of other vertices in directed and undirected
+graphs, respectively. In an undirected graph,
 $$B^n=\frac{2B}{(n-1)(n-2)},$$
 where
 \(B^n\) is the normalized, \(B\) the raw betweenness, and
 \(n\) is the number of vertices in the graph. Note that the same
 normalization factor is used even when setting a <code>cutoff</code> on the considered
 shortest path lengths, even though the number of vertex pairs reachable
-from each other may be less than \((n-1)(n-2)/2\).</p></dd>
+from each other may be less than \((n-1)(n-2)/2\). In graphs with fewer
+than three vertices, there are no such pairs and all normalized scores
+are zero.</p>
+<p>For <code>edge_betweenness()</code>, the score of each edge is divided by the number
+of ordered vertex pairs, \(n(n-1)\), or, when paths are treated as
+undirected (undirected graphs or <code>directed = FALSE</code>), by the number of
+unordered vertex pairs, \(n(n-1)/2\). In graphs with a single vertex,
+all normalized scores are zero.</p>
+<p>See the "Subset betweenness" section for the normalization used with
+<code>sources</code> or <code>targets</code>.</p></dd>
 
 
 <dt id="arg-cutoff">cutoff<a class="anchor" aria-label="anchor" href="#arg-cutoff"></a></dt>
 <dd><p>The maximum shortest path length to consider when calculating
 betweenness. If negative, then there is no such limit.</p></dd>
+
+
+<dt id="arg-sources-targets">sources, targets<a class="anchor" aria-label="anchor" href="#arg-sources-targets"></a></dt>
+<dd><p>The vertices at which the shortest paths start and
+end, respectively. The default <code>NULL</code> means all vertices. If either is
+given, subset betweenness is computed, see the "Subset betweenness"
+section. They must not contain duplicate vertices.</p></dd>
 
 
 <dt id="arg-v">v<a class="anchor" aria-label="anchor" href="#arg-v"></a></dt>
@@ -185,8 +206,32 @@ Brandes (see References) is used.</p>
 multiple edges.</p>
     </div>
     <div class="section level2">
+    <h2 id="subset-betweenness">Subset betweenness<a class="anchor" aria-label="anchor" href="#subset-betweenness"></a></h2>
+
+
+<p>If <code>sources</code> or <code>targets</code> is given, only shortest paths that start at a
+vertex in <code>sources</code> and end at a vertex in <code>targets</code> are counted. Omitting
+one of them is the same as passing all vertices, so supplying all vertices
+as both sources and targets gives the ordinary betweenness. Paths from
+targets back to sources are not counted in directed graphs. When paths are
+treated as undirected (undirected graphs or <code>directed = FALSE</code>), the result
+is half of that for the directed graph in which each edge is replaced by a
+mutual pair. Thus an unordered pair \(\{s, t\}\) with both
+vertices in both sets counts once, and any other pair counts half.
+Subset betweenness has no <code>cutoff</code>; combining a finite non-negative <code>cutoff</code>
+with <code>sources</code> or <code>targets</code> is an error.</p>
+<p>With <code>normalized = TRUE</code>, the subset betweenness of a vertex \(v\) is
+divided by the number of ordered pairs \((s, t)\) with \(s\) in
+<code>sources</code>, \(t\) in <code>targets</code>, and \(s\), \(t\) and \(v\) all
+distinct. For edges, the pairs are those with \(s \neq t\). In
+both cases, the pair count is halved when paths are treated as undirected
+(undirected graphs or <code>directed = FALSE</code>). Normalized scores lie between 0
+and 1. Vertices or
+edges for which there are no such pairs get a score of 0.</p>
+    </div>
+    <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_cutoff" class="external-link"><code>betweenness_cutoff()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff" class="external-link"><code>edge_betweenness_cutoff()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_cutoff" class="external-link"><code>betweenness_cutoff()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_subset" class="external-link"><code>betweenness_subset()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff" class="external-link"><code>edge_betweenness_cutoff()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_subset" class="external-link"><code>edge_betweenness_subset()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -227,6 +272,13 @@ of Mathematical Sociology</em> 25(2):163-177, 2001.
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  0  0  0 14  0  6  6  0  0  0</span>
 <span class="r-in"><span><span class="fu">edge_betweenness</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  4  2  7  8 12  1  4  2  7  7</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Only count shortest paths between the first three vertices</span></span></span>
+<span class="r-in"><span><span class="fu">betweenness</span><span class="op">(</span><span class="va">g</span>, sources <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, targets <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0 0 0 0 0 1 0 0 0 0</span>
+<span class="r-in"><span><span class="fu">edge_betweenness</span><span class="op">(</span><span class="va">g</span>, sources <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, targets <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, normalized <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0.0000000 0.3333333 0.3333333 0.0000000 0.0000000 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8] 0.0000000 0.0000000 0.0000000</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

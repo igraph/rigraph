@@ -30,9 +30,10 @@ st_min_cuts(graph, source, target, ..., capacity = NULL)
 - capacity:
 
   Numeric vector giving the edge capacities. If this is `NULL` and the
-  graph has a `weight` edge attribute, then this attribute defines the
+  graph has a `capacity` edge attribute, then this attribute defines the
   edge capacities. For forcing unit edge capacities, even for graphs
-  that have a `weight` edge attribute, supply `NA` here.
+  that have a `capacity` edge attribute, supply `NA` here. Capacities
+  must be strictly positive.
 
 ## Value
 
@@ -114,29 +115,29 @@ st_min_cuts(g, source = "s", target = "t")
 #> 
 #> $cuts
 #> $cuts[[1]]
-#> ── <edge sequence> 2/14 · vertex names · from ccecfc9 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from da42a3a ──────────────────────────
 #> [1] s → a  s → b 
 #> 
 #> $cuts[[2]]
-#> ── <edge sequence> 2/14 · vertex names · from ccecfc9 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from da42a3a ──────────────────────────
 #> [1] s → a  b → t 
 #> 
 #> $cuts[[3]]
-#> ── <edge sequence> 2/14 · vertex names · from ccecfc9 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from da42a3a ──────────────────────────
 #> [1] a → t  b → t 
 #> 
 #> 
 #> $partition1s
 #> $partition1s[[1]]
-#> ── <vertex sequence> 1/9 · named · from ccecfc9 ────────────────────────────────
+#> ── <vertex sequence> 1/9 · named · from da42a3a ────────────────────────────────
 #> [1] s
 #> 
 #> $partition1s[[2]]
-#> ── <vertex sequence> 2/9 · named · from ccecfc9 ────────────────────────────────
+#> ── <vertex sequence> 2/9 · named · from da42a3a ────────────────────────────────
 #> [1] s b
 #> 
 #> $partition1s[[3]]
-#> ── <vertex sequence> 8/9 · named · from ccecfc9 ────────────────────────────────
+#> ── <vertex sequence> 8/9 · named · from da42a3a ────────────────────────────────
 #> [1] s b a 5 4 3 2 1
 #> 
 #> 

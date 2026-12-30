@@ -48,6 +48,7 @@ edge.betweenness(
 ## Related documentation in the C library
 
 [`edge_betweenness_cutoff()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff),
+[`edge_betweenness_subset()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_subset),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),

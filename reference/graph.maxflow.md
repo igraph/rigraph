@@ -30,7 +30,9 @@ graph.maxflow(graph, source, target, capacity = NULL)
 
   Vector giving the capacity of the edges. If this is `NULL` (the
   default) then the `capacity` edge attribute is used. Note that the
-  `weight` edge attribute is not used by this function.
+  `weight` edge attribute is not used by this function. Capacities must
+  not be negative or `NaN`; a vector of only `NA` values means unit
+  capacities.
 
 ## Related documentation in the C library
 
