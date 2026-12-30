@@ -72,9 +72,14 @@
 #'   calculated on `graph_us` and used with multiple graphs. In
 #'   practice, this is currently slower than simply using `graph_them`
 #'   multiple times.
-#' @param weights Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If `NULL` (the default) the edge weight attribute is used.
+#' @param weights Numeric vector, edge weights to use for the scan instead of
+#'   the `weight` edge attribute.
+#'   Unlike in most other functions, weights are used only with
+#'   `weighted = TRUE`, and ignored otherwise.
+#'   If `NULL` (the default) the `weight` edge attribute is used.
 #'   If `NA`, the weights are ignored, and the scan is unweighted even if
 #'   `weighted = TRUE`.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param \dots Arguments passed to `FUN`, the function that computes
 #'   the local statistics.
 #' @return For `local_scan()` typically a numeric vector containing the

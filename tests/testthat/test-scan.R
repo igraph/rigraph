@@ -235,3 +235,23 @@ test_that("local_scan(weights = numeric(0)) still errors", {
   E(g)$weight <- 1:5
   expect_error(local_scan(g, k = 1, weighted = TRUE, weights = numeric(0)))
 })
+
+test_that("local_scan(weighted = TRUE) accepts `weights` on a graph without a weight attribute", {
+  g <- make_ring(5)
+  g_weighted <- g
+  E(g_weighted)$weight <- 1:5
+  expect_equal(
+    local_scan(g, k = 1, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, k = 1, weighted = TRUE)
+  )
+  expect_equal(
+    local_scan(g, k = 0, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, k = 0, weighted = TRUE)
+  )
+  expect_equal(
+    local_scan(g, g, k = 1, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, g_weighted, k = 1, weighted = TRUE)
+  )
+  # Without weights, the graph still needs a weight attribute
+  expect_error(local_scan(g, k = 1, weighted = TRUE))
+})
