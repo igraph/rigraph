@@ -535,6 +535,31 @@ test_that("cluster_leiden() ignores a weight vertex attribute", {
   igraph_local_seed(42)
   res <- cluster_leiden(karate, "CPM", resolution = 0.05)
   expect_equal(membership(res), membership(plain))
+
+  # Nor as `vertex_in_weights` when only `vertex_weights` is given
+  igraph_local_seed(42)
+  custom <- cluster_leiden(
+    karate,
+    "modularity",
+    vertex_weights = degree(karate)
+  )
+  V(karate)$weight <- NULL
+  igraph_local_seed(42)
+  custom_plain <- cluster_leiden(
+    karate,
+    "modularity",
+    vertex_weights = degree(karate)
+  )
+  expect_equal(membership(custom), membership(custom_plain))
+
+  foodweb <- make_graph(c(1, 2, 2, 3, 3, 1, 3, 4, 4, 5, 5, 6, 6, 4), directed = TRUE)
+  w <- degree(foodweb, mode = "out")
+  igraph_local_seed(42)
+  directed_plain <- cluster_leiden(foodweb, "modularity", vertex_weights = w)
+  V(foodweb)$weight <- 1:6
+  igraph_local_seed(42)
+  directed_attr <- cluster_leiden(foodweb, "modularity", vertex_weights = w)
+  expect_equal(membership(directed_attr), membership(directed_plain))
 })
 
 test_that("cluster_leiden() scales the resolution for custom vertex weights with modularity", {
@@ -604,6 +629,15 @@ test_that("cluster_leiden(n_iter = 0) iterates until convergence", {
   igraph_local_seed(42)
   res <- cluster_leiden(karate, "modularity", n_iter = 0)
   expect_equal(res$quality, modularity(karate, membership(res)))
+  # A converged partition does not change in a further iteration
+  igraph_local_seed(1)
+  again <- cluster_leiden(
+    karate,
+    "modularity",
+    initial_membership = membership(res),
+    n_iter = 1
+  )
+  expect_equal(membership(again), membership(res))
 })
 
 test_that("cluster_leiden() reports modularity as its quality", {

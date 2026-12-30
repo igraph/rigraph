@@ -36,7 +36,8 @@ weights. Set this to \code{NA} if the graph has a \sQuote{weight} edge
 attribute, but you don't want to use it for community detection. A larger
 edge weight means a stronger connection for this function.
 NaN and infinite weights are not allowed,
-and negative weights are allowed only with \code{"CPM"}.}
+and negative weights are allowed only with \code{"CPM"},
+or with \code{"modularity"} when \code{vertex_weights} is given.}
 
 \item{resolution}{The resolution parameter \eqn{\gamma}{γ} of the objective function.
 Higher resolutions lead to more, smaller communities,

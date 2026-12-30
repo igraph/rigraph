@@ -1782,7 +1782,8 @@ cluster_spinglass <- function(
 #'   attribute, but you don't want to use it for community detection. A larger
 #'   edge weight means a stronger connection for this function.
 #'   NaN and infinite weights are not allowed,
-#'   and negative weights are allowed only with `"CPM"`.
+#'   and negative weights are allowed only with `"CPM"`,
+#'   or with `"modularity"` when `vertex_weights` is given.
 #' @param resolution The resolution parameter \eqn{\gamma}{γ} of the objective function.
 #'   Higher resolutions lead to more, smaller communities,
 #'   while lower resolutions lead to fewer, larger communities.
