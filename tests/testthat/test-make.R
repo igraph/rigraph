@@ -889,9 +889,16 @@ test_that("constructor modifiers prefer local over global variables", {
 })
 
 test_that("constructor modifiers reject unnamed attributes", {
-  expect_error(make_(ring(3), with_vertex_("a")))
-  expect_error(make_(ring(3), with_edge_(1, weight = 2)))
-  expect_error(make_(ring(3), with_graph_("a")))
+  expect_snapshot(make_(ring(3), with_vertex_("a")), error = TRUE)
+  expect_snapshot(sample_(gnp(3, 0), with_edge_(1, weight = 2)), error = TRUE)
+  expect_error(make_(ring(3), with_graph_("a")), "must be named")
+})
+
+test_that("constructor modifiers support injection and empty calls", {
+  val <- "a"
+  g <- make_(ring(3), with_graph_(foo = !!val))
+  expect_equal(g$foo, "a")
+  expect_identical_graphs(make_(ring(3), with_vertex_()), make_ring(3))
 })
 
 test_that("make_full_bipartite_graph() keeps its graph attributes", {
@@ -903,6 +910,11 @@ test_that("make_full_bipartite_graph() keeps its graph attributes", {
 
   g_in <- make_full_bipartite_graph(2, 3, directed = TRUE, mode = "in")
   expect_equal(g_in$mode, "in")
+
+  # "total" is accepted as a synonym of "all", as by full_bipartite_impl().
+  g_total <- make_full_bipartite_graph(2, 2, directed = TRUE, mode = "total")
+  expect_equal(g_total$mode, "all")
+  expect_ecount(g_total, 8)
 })
 
 test_that("make_wheel() stores a single `mode` graph attribute", {

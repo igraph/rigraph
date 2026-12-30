@@ -593,7 +593,12 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
       graph <- simplify(graph)
     } else if (m$id == "with_vertex_") {
       m$args <- lapply(m$args, rlang::eval_tidy)
-      stopifnot(rlang::is_named(m$args))
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       vattrs <- vertex.attributes(graph)
       n <- vcount(graph)
       for (nm in names(m$args)) {
@@ -618,7 +623,12 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
       vertex.attributes(graph) <- vattrs
     } else if (m$id == "with_edge_") {
       m$args <- lapply(m$args, rlang::eval_tidy)
-      stopifnot(rlang::is_named(m$args))
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       eattrs <- edge.attributes(graph)
       n <- ecount(graph)
       for (nm in names(m$args)) {
@@ -643,7 +653,12 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
       edge.attributes(graph) <- eattrs
     } else if (m$id == "with_graph_") {
       m$args <- lapply(m$args, rlang::eval_tidy)
-      stopifnot(rlang::is_named(m$args))
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       graph.attributes(graph) <- modify_list(graph.attributes(graph), m$args)
     }
   }
@@ -3064,6 +3079,10 @@ make_full_bipartite_graph <- function(
   n1 <- as.numeric(n1)
   n2 <- as.numeric(n2)
   directed <- as.logical(directed)
+  # full_bipartite_impl() accepts "total" as a synonym of "all".
+  if (is.character(mode) && length(mode) == 1 && tolower(mode) == "total") {
+    mode <- "all"
+  }
   mode <- igraph_match_arg(mode)
 
   res <- full_bipartite_impl(
