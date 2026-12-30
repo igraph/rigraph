@@ -2176,13 +2176,6 @@ parse_op_args <- function(..., what, is_fun, as_fun, check_graph = TRUE) {
   graph_id <- sapply(args, get_vs_graph_id) %>%
     unique()
 
-  if (length(graph_id) != 1) {
-    cli::cli_warn(c(
-      "Combining vertex/edge sequences from different graphs.",
-      x = "This will not work in future igraph versions."
-    ))
-  }
-
   graphs <- args %>%
     lapply(get_vs_graph) %>%
     drop_null()
@@ -2191,11 +2184,14 @@ parse_op_args <- function(..., what, is_fun, as_fun, check_graph = TRUE) {
     sapply(function(x) x %&&% address(x)) %>%
     unique()
 
-  if (check_graph && length(addresses) >= 2) {
-    cli::cli_warn(
-      "Combining vertex/edge sequences from different graphs",
+  # Graphs with different IDs usually are different objects too:
+  # warn once, whichever check detects it (#1555).
+  if (length(graph_id) != 1 || (check_graph && length(addresses) >= 2)) {
+    kind <- sub("^an? ", "", what)
+    cli::cli_warn(c(
+      "Combining {kind} sequences from different graphs.",
       x = "This will not work in future igraph versions."
-    )
+    ))
   }
 
   graph <- if (length(graphs)) graphs[[1]]

@@ -807,6 +807,25 @@ test_that("c on detached vs, names", {
 })
 
 
+test_that("c() warns once when combining sequences from different graphs", {
+  g <- make_ring(5)
+  h <- make_ring(5)
+  expect_snapshot({
+    vs <- c(V(g)[1:2], V(h)[3])
+    es <- c(E(g)[1], E(h)[2])
+  })
+  expect_equal(as.vector(vs), 1:3)
+  expect_equal(as.vector(es), 1:2)
+
+  # A reloaded copy keeps the graph ID but is a different object.
+  path <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(g, path)
+  g_loaded <- readRDS(path)
+  expect_snapshot(vs <- c(V(g)[1], V(g_loaded)[2]))
+
+  expect_no_warning(c(V(g)[1], V(g)[2]))
+})
+
 test_that("union on attached vs", {
   g <- make_ring(10)
 
