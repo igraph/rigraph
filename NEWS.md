@@ -126,6 +126,8 @@ The changes that can break code or change results are listed first.
 - `write_graph()` no longer writes an integer `NA` attribute value as -2147483648, but omits it like a numeric `NA`.
   A logical attribute that contains `NA` is written as numeric (1, 0, missing) with a warning; the `NA` was written as `TRUE` (#3202, #3219).
 
+- On multigraphs, an `"a|b"` edge selector picks the parallel edge with the lowest ID in `E()`, `edge_attr()`, `set_edge_attr()` and `delete_edges()` alike; `edge_attr()`, `set_edge_attr()` and `delete_edges()` could pick a different one (#3228, #3235).
+
 - The `"min"` and `"max"` attribute combinations return `NA` whenever an `NA` is combined, like `min()` and `max()`; the result depended on the position of the `NA` (#3202, #3219).
 
 - `min_separators()` returns no separators for a complete graph; it returned all subsets of n - 1 vertices.
@@ -156,7 +158,7 @@ The changes that can break code or change results are listed first.
 - Extra arguments of `make_graph()`, `chung_lu()` and `sample_chung_lu()`, which were silently ignored, are an error; unnamed `n` and `directed` passed to `make_graph()` are still recovered with a deprecation (#3139).
 
 - Several calls that silently did the wrong thing are an error:
-  an edge selector such as `"a|c"` for a pair of vertices that are not adjacent, which was dropped or ignored (#3203, #3218);
+  an edge selector such as `"a|c"` for a pair of vertices that are not adjacent or do not exist, which was dropped, ignored or gave an internal error (#3203, #3218, #3228, #3235);
   extra arguments in `...` of `k_shortest_paths()`, `graph_center()`, `max_degree()` and `voronoi_cells()`, which were ignored (#3206, #3229);
   several vertices or a negative vertex ID where a single vertex is expected, for example in `shortest_paths()`, `dfs()`, `subcomponent()`, `max_flow()`, `random_walk()`, `bipartite_projection(probe1 = )` and `layout_with_lgl(root = )`, which used another vertex (#699, #3210, #3215, #3230);
   partially named arguments of `with_vertex_()`, `with_edge_()` and `with_graph_()`, whose unnamed values were dropped (#3204, #3223);
@@ -263,11 +265,11 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - `with_vertex_()`, `with_edge_()` and `with_graph_()` see local variables of the calling function and support `!!` (#3204, #3223). `make_full_bipartite_graph()` sets its `n1`, `n2` and `mode` graph attributes, and `make_wheel()` stores a single `mode` (#3204, #3223).
 
-- `E(g)["b|a"]` finds the edge `a|b` in undirected graphs (#3203, #3218), and `c()` on vertex or edge sequences from different graphs gives a single, well-formed warning (#1555, #3214).
+- `E(g)["b|a"]` finds the edge `a|b` in undirected graphs (#3203, #3218), and `E(g)["1|2"]` works on graphs without vertex names (#3228, #3235); and `c()` on vertex or edge sequences from different graphs gives a single, well-formed warning (#1555, #3214).
 
 - `alpha_centrality()` and `power_centrality()` accept a `weights` vector on graphs with self-loops; `as.dendrogram()` and `as.hclust()` work for communities of edgeless graphs; `split_join_distance()` accepts character memberships; `local_scan()` with `neighborhoods` and `FUN` no longer calls a deprecated function (#3205, #3220).
 
-- `component_distribution()`, `degree_distribution()`, `subgraph_centrality()`, `alpha_centrality()`, `farthest_vertices()` and `layout_components()` work on the null graph, and `farthest_vertices()` on disconnected graphs with `unconnected = FALSE`; `local_scan(weights = NA)` ignores the weights (#3211, #3221).
+- `component_distribution()`, `degree_distribution()`, `subgraph_centrality()`, `alpha_centrality()`, `farthest_vertices()` and `layout_components()` work on the null graph, and `farthest_vertices()` on disconnected graphs with `unconnected = FALSE`; `local_scan(weights = NA)` ignores the weights (#3211, #3221), and `local_scan(weighted = TRUE)` accepts a `weights` vector for a graph without a `weight` attribute (#1810, #3233).
 
 - `graphlet_proj(mu = )` uses the given starting values again (#3198, #3226).
 
@@ -293,7 +295,7 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - New topic vignettes (#3034), and an article on plotting (#2711).
 
-- The `weights` argument documents that `NA` ignores the `weight` edge attribute (#1810, #3196).
+- `?is_weighted` and the main vignette explain the `weights` convention (a vector, `NULL` for the `weight` attribute, `NA` for none) and list the functions that deviate from it, and the `weights` argument of most functions documents that `NA` ignores the `weight` edge attribute (#1810, #3196, #3233).
 
 - Argument descriptions state defaults, logical parameters and IDs consistently (#1683, #2487, #2694, #2707, #2716, #2737), and help pages link to the corresponding C functions.
 
