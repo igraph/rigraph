@@ -284,3 +284,20 @@ test_that("sample_spanning_tree(vid = ) is deprecated but still works", {
   )
   expect_equal(res, igraph_with_seed(42, sample_spanning_tree(g, vertex = 9)))
 })
+
+test_that("sample_spanning_tree() treats `vertex = NULL` as no vertex (#1572)", {
+  igraph_local_seed(42)
+  g <- make_ring(4) + make_ring(3)
+
+  forest <- sample_spanning_tree(g)
+  expect_length(forest, 5)
+
+  tree <- sample_spanning_tree(g, vertex = 5)
+  expect_length(tree, 2)
+  expect_true(all(ends(g, tree) %in% 5:7))
+
+  lifecycle::expect_deprecated(forest_0 <- sample_spanning_tree(g, vertex = 0))
+  expect_length(forest_0, 5)
+
+  expect_error(sample_spanning_tree(g, vertex = 1:2), "exactly one vertex")
+})
