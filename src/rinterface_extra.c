@@ -3189,21 +3189,45 @@ void Rx_igraph_set_pointer(SEXP result, const igraph_t* graph) {
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 static igraph_error_t restore_pointer(SEXP graph, igraph_t *g) {
-  igraph_integer_t no_of_nodes = REAL(VECTOR_ELT(graph, igraph_t_idx_n))[0];
-  igraph_bool_t directed = LOGICAL(VECTOR_ELT(graph, igraph_t_idx_directed))[0];
+  SEXP n = VECTOR_ELT(graph, igraph_t_idx_n);
+  SEXP pdirected = VECTOR_ELT(graph, igraph_t_idx_directed);
+
+  /* A graph object whose fields were modified by hand must not crash or
+   * reach an assertion in the C core, see #829. */
+  double n_value = (TYPEOF(n) == REALSXP || TYPEOF(n) == INTSXP) && Rf_xlength(n) == 1 ?
+    Rf_asReal(n) : NA_REAL;
+  /* The upper bound keeps the cast below defined. */
+  if (!R_FINITE(n_value) || n_value < 0 || n_value >= (double) IGRAPH_INTEGER_MAX ||
+      n_value != floor(n_value)) {
+    IGRAPH_ERROR("Invalid graph object: the number of vertices must be a non-negative integer.",
+                 IGRAPH_EINVAL);
+  }
+  if (TYPEOF(pdirected) != LGLSXP || Rf_xlength(pdirected) != 1 ||
+      LOGICAL(pdirected)[0] == NA_LOGICAL) {
+    IGRAPH_ERROR("Invalid graph object: directedness must be TRUE or FALSE.",
+                 IGRAPH_EINVAL);
+  }
+
+  igraph_integer_t no_of_nodes = (igraph_integer_t) n_value;
+  igraph_bool_t directed = LOGICAL(pdirected)[0];
 
   Rx_igraph_status_handler("Restore graph external pointer.\n", NULL);
 
   igraph_vector_int_t from;
-  Rz_SEXP_to_vector_int_copy(VECTOR_ELT(graph, igraph_t_idx_from), &from);
+  IGRAPH_CHECK(Rz_SEXP_to_vector_int_copy(VECTOR_ELT(graph, igraph_t_idx_from), &from));
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &from);
 
   igraph_vector_int_t to;
-  Rz_SEXP_to_vector_int_copy(VECTOR_ELT(graph, igraph_t_idx_to), &to);
+  IGRAPH_CHECK(Rz_SEXP_to_vector_int_copy(VECTOR_ELT(graph, igraph_t_idx_to), &to));
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &to);
 
-  igraph_vector_int_t edges;
   igraph_integer_t no_of_edges=igraph_vector_int_size(&from);
+  if (igraph_vector_int_size(&to) != no_of_edges) {
+    IGRAPH_ERROR("Invalid graph object: the edge source and target vectors differ in length.",
+                 IGRAPH_EINVAL);
+  }
+
+  igraph_vector_int_t edges;
   IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, no_of_edges*2);
 
   for (igraph_integer_t i = 0; i < no_of_edges; ++i) {
@@ -3931,11 +3955,17 @@ igraph_error_t Rz_SEXP_to_vector_int_copy(SEXP sv, igraph_vector_int_t *v) {
     double *svv = REAL(sv);
     IGRAPH_CHECK(igraph_vector_int_init(v, n));
     for (igraph_integer_t i = 0; i < n; i++) {
-      VECTOR(*v)[i] = (igraph_integer_t) svv[i];
-      if (VECTOR(*v)[i] != svv[i]) {
+      double x = svv[i];
+      /* Casting NaN or a value outside the range of igraph_integer_t is
+       * undefined behaviour, so check the range before casting. NaN fails
+       * both comparisons. IGRAPH_INTEGER_MIN is a power of two and exact as
+       * a double; its negation is one past IGRAPH_INTEGER_MAX. */
+      if (!(x >= (double) IGRAPH_INTEGER_MIN && x < -(double) IGRAPH_INTEGER_MIN) ||
+          (igraph_integer_t) x != x) {
         igraph_vector_int_destroy(v);
-        IGRAPH_ERRORF("The value %.17g is not representable as an integer.", IGRAPH_EINVAL, svv[i]);
+        IGRAPH_ERRORF("The value %.17g is not representable as an integer.", IGRAPH_EINVAL, x);
       }
+      VECTOR(*v)[i] = (igraph_integer_t) x;
     }
   } else if (TYPEOF(sv) == INTSXP) {
     int *svv = INTEGER(sv);
