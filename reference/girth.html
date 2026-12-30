@@ -5,7 +5,7 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Girth of a graph — girth"><meta name="description" content="The girth of a graph is the length of the shortest cycle in it."><meta property="og:description" content="The girth of a graph is the length of the shortest cycle in it."><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Girth of a graph — girth"><meta name="description" content="The girth of a graph is the length of the shortest circle in it."><meta property="og:description" content="The girth of a graph is the length of the shortest circle in it."><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -61,12 +61,12 @@
     </div>
 
     <div class="ref-description section level2">
-    <p>The girth of a graph is the length of the shortest cycle in it.</p>
+    <p>The girth of a graph is the length of the shortest circle in it.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">girth</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, cycle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">girth</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, circle <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -75,37 +75,31 @@
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
 <dd><p>The input graph. It may be directed, but the algorithm searches
-for undirected cycles anyway.</p></dd>
+for undirected circles anyway.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
 
 
-<dt id="arg-cycle">cycle<a class="anchor" aria-label="anchor" href="#arg-cycle"></a></dt>
-<dd><p>Logical, whether to return the shortest cycle itself.</p></dd>
+<dt id="arg-circle">circle<a class="anchor" aria-label="anchor" href="#arg-circle"></a></dt>
+<dd><p>Logical, whether to return the shortest circle itself.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A named list with three components:</p><dl><dt>girth</dt>
+    <p>A named list with two components:</p><dl><dt>girth</dt>
 <dd><p>Integer constant, the girth of the graph, or <code>Inf</code> if the graph is acyclic.</p></dd>
 
-<dt>cycle</dt>
-<dd><p>The vertices of the shortest cycle, in order.
-Empty if the graph is acyclic, <code>NULL</code> if <code>cycle = FALSE</code>.</p></dd>
-
 <dt>circle</dt>
-<dd><p>The same as <code>cycle</code>.
-This is the old name of the component, kept for backward compatibility.
-It will be removed in a future version, use <code>cycle</code> instead.</p></dd>
+<dd><p>Numeric vector with the vertex IDs in the shortest circle.</p></dd>
 
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The current implementation works for undirected graphs only, directed graphs
-are treated as undirected graphs. Self-loops and multi-edges are ignored.
+are treated as undirected graphs. Loop edges and multiple edges are ignored.
 If the graph is a forest (i.e. acyclic), then <code>Inf</code> is returned.</p>
 <p>This implementation is based on Alon Itai and Michael Rodeh: Finding a
 minimum circuit in a graph <em>Proceedings of the ninth annual ACM
@@ -166,17 +160,14 @@ computing</em>, 1-10, 1977</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># No cycle in a tree</span></span></span>
+<span class="r-in"><span><span class="co"># No circle in a tree</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">girth</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $girth</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Inf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cycle</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 0/1000 · from a2da0ea ─────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $circle</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 0/1000 · from a2da0ea ─────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 0/1000 · from 7e3d977 ─────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The worst case running time is for a ring</span></span></span>
@@ -185,17 +176,8 @@ computing</em>, 1-10, 1977</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $girth</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cycle</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 100/100 · from 6c0fd8e ────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [1]  51  52  53  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [19]  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [37]  87  88  89  90  91  92  93  94  95  96  97  98  99 100   1   2   3   4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [55]   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19  20  21  22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [73]  23  24  25  26  27  28  29  30  31  32  33  34  35  36  37  38  39  40</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [91]  41  42  43  44  45  46  47  48  49  50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $circle</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 100/100 · from 6c0fd8e ────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 100/100 · from 0667731 ────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [1]  51  52  53  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [19]  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [37]  87  88  89  90  91  92  93  94  95  96  97  98  99 100   1   2   3   4</span>
@@ -210,12 +192,8 @@ computing</em>, 1-10, 1977</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $girth</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $cycle</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 10/1000 · from 51c7487 ────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 819 813 578 477 824 199  53 759 280 787</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $circle</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 10/1000 · from 51c7487 ────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 10/1000 · from c47e98a ────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 819 813 578 477 824 199  53 759 280 787</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>

@@ -42,13 +42,9 @@ A new graph object.
 
 This is discrete time step model, in each time step a new vertex is
 added to the graph and `m` new edges are created. If `citation` is
-`FALSE`, both endpoints of each edge are chosen uniformly at random from
-the vertices present in that time step, including the new one. Otherwise
-the edges connect the new vertex to uniformly randomly chosen old
-vertices.
-
-The generated graph may contain multi-edges. When `citation` is `FALSE`,
-it may also contain self-loops.
+`FALSE` these edges are connecting two uniformly randomly chosen
+vertices, otherwise the edges are connecting new vertex to uniformly
+randomly chosen old vertices.
 
 ## Related documentation in the C library
 

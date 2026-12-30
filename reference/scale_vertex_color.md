@@ -1,18 +1,18 @@
 # Map data to vertex or edge colours with an automatic legend
 
-`vertex_color_scale()` and `edge_color_scale()` map a data vector to
+`scale_vertex_color()` and `scale_edge_color()` map a data vector to
 colours and record the mapping so that
 [`plot.igraph()`](https://r.igraph.org/reference/plot.igraph.md) draws a
 matching guide. Pass the result to a colour argument of the matching
-kind, e.g. `plot(g, vertex.color = vertex_color_scale(V(g)$group))` or
-`plot(g, edge.color = edge_color_scale(E(g)$type))`.
+kind, e.g. `plot(g, vertex.color = scale_vertex_color(V(g)$group))` or
+`plot(g, edge.color = scale_edge_color(E(g)$type))`.
 
 ## Usage
 
 ``` r
-vertex_color_scale(x, ..., palette = NULL, na_value = "grey70", name = NULL)
+scale_vertex_color(x, ..., palette = NULL, na_value = "grey70", name = NULL)
 
-edge_color_scale(x, ..., palette = NULL, na_value = "grey70", name = NULL)
+scale_edge_color(x, ..., palette = NULL, na_value = "grey70", name = NULL)
 ```
 
 ## Arguments
@@ -57,14 +57,14 @@ mapping (a colour ramp) and a colorbar.
 ## See also
 
 Other scales:
-[`vertex_size_scale()`](https://r.igraph.org/reference/vertex_size_scale.md)
+[`scale_vertex_size()`](https://r.igraph.org/reference/scale_vertex_size.md)
 
 ## Examples
 
 ``` r
 g <- make_graph("Zachary")
 V(g)$faction <- ifelse(seq_len(vcount(g)) <= 17, "A", "B")
-plot(g, vertex.color = vertex_color_scale(V(g)$faction))
+plot(g, vertex.color = scale_vertex_color(V(g)$faction))
 
-plot(g, vertex.color = vertex_color_scale(degree(g), name = "Degree"))
+plot(g, vertex.color = scale_vertex_color(degree(g), name = "Degree"))
 ```

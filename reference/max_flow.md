@@ -31,9 +31,7 @@ max_flow(graph, source, target, ..., capacity = NULL)
 
   Vector giving the capacity of the edges. If this is `NULL` (the
   default) then the `capacity` edge attribute is used. Note that the
-  `weight` edge attribute is not used by this function. Capacities must
-  not be negative or `NaN`; a vector of only `NA` values means unit
-  capacities.
+  `weight` edge attribute is not used by this function.
 
 ## Value
 
@@ -132,15 +130,15 @@ max_flow(g1, source = V(g1)["1"], target = V(g1)["2"])
 #> [1] 1 1 1 1 1 1
 #> 
 #> $cut
-#> ── <edge sequence> 2/6 · vertex names · from 20b499e ───────────────────────────
+#> ── <edge sequence> 2/6 · vertex names · from 998c733 ───────────────────────────
 #> [1] 3 → 4  1 → 5 
 #> 
 #> $partition1
-#> ── <vertex sequence> 2/6 · named · from 20b499e ────────────────────────────────
+#> ── <vertex sequence> 2/6 · named · from 998c733 ────────────────────────────────
 #> [1] 1 3
 #> 
 #> $partition2
-#> ── <vertex sequence> 4/6 · named · from 20b499e ────────────────────────────────
+#> ── <vertex sequence> 4/6 · named · from 998c733 ────────────────────────────────
 #> [1] 4 5 6 2
 #> 
 #> $stats

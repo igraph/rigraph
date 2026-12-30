@@ -101,7 +101,7 @@ C <- matrix(c(
 ), nrow = 3)
 g <- sample_hierarchical_sbm(100, 10, rho = c(3, 3, 4) / 10, C = C, p = 1 / 20)
 g
-#> ── <igraph> Hierarchical stochastic block model ───────────────────── abc71e2 ──
+#> ── <igraph> Hierarchical stochastic block model ───────────────────── fd2f01e ──
 #> ℹ undirected
 #> ℹ 100 vertices · 457 edges
 #> 

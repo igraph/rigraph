@@ -102,7 +102,7 @@ plot(
 - legend:
 
   Controls drawing of legends/colorbars for any aesthetics supplied via
-  [`vertex_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md)
+  [`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
   and friends. The guide is drawn in the reserved outer margin on one
   side of the plot: `TRUE` (default) or `"right"` places it to the
   right, `"left"`/`"top"`/`"bottom"` on the corresponding side

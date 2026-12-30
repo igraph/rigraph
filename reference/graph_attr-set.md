@@ -55,7 +55,7 @@ Vertex, edge and graph attributes:
 g <- make_graph(~ A - B:C:D)
 graph_attr(g, "name") <- "4-star"
 g
-#> ── <igraph> 4-star ────────────────────────────────────────────────── 1a6787d ──
+#> ── <igraph> 4-star ────────────────────────────────────────────────── b6ac942 ──
 #> ℹ undirected · named
 #> ℹ 4 vertices · 3 edges
 #> 

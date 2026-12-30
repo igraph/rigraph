@@ -16,19 +16,14 @@ graph.density(graph, loops = FALSE)
 
 - graph:
 
-  The input graph. It may be directed or undirected, and may have
-  multi-edges.
+  The input graph.
 
 - loops:
 
-  Logical, whether to assume that self-loops are possible in the graph.
-  This affects only how the number of vertex pairs that could be
-  connected is calculated. Existing self-loops are always counted as
-  edges. Therefore, with `FALSE`, the default, the result is only
-  correct if the graph has no self-loops. This function does not check
-  whether self-loops are present, use
-  [`any_loop()`](https://r.igraph.org/reference/which_multiple.md) to do
-  so.
+  Logical, whether loop edges may exist in the graph. This affects the
+  calculation of the largest possible number of edges in the graph. If
+  this parameter is set to FALSE yet the graph contains self-loops, the
+  result will not be meaningful.
 
 ## Related documentation in the C library
 

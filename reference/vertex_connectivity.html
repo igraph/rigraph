@@ -102,19 +102,13 @@ by other methods that implement it.</p></dd>
 
 
 <dt id="arg-checks">checks<a class="anchor" aria-label="anchor" href="#arg-checks"></a></dt>
-<dd><p>Logical. Whether to check if the graph is connected or
-complete and also the degree of the vertices.
-If the graph is not (strongly) connected then the connectivity is
-obviously zero.
-Otherwise if the minimum degree is one then the vertex connectivity is also
-one.
-If the graph is complete, the connectivity is the number of vertices minus
-one.
-If a (strongly) connected graph can be disconnected by removing a single
-vertex, the connectivity is one.
-It is a good idea to perform these checks, as they can be done quickly
-compared to the connectivity calculation itself.
-They were suggested by Peter McMahan, thanks Peter.</p></dd>
+<dd><p>Logical. Whether to check that the graph is connected
+and also the degree of the vertices. If the graph is not (strongly)
+connected then the connectivity is obviously zero. Otherwise if the minimum
+degree is one then the vertex connectivity is also one. It is a good idea to
+perform these checks, as they can be done quickly compared to the
+connectivity calculation itself.  They were suggested by Peter McMahan,
+thanks Peter.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -191,15 +185,15 @@ Blocks In Social Networks: Node Connectivity and Conditional Density.
 <span class="r-in"><span><span class="fu">vertex_connectivity</span><span class="op">(</span><span class="va">g</span>, <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
 <span class="r-in"><span><span class="fu">vertex_connectivity</span><span class="op">(</span><span class="va">g2</span>, <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
 <span class="r-in"><span><span class="fu">vertex_disjoint_paths</span><span class="op">(</span><span class="va">g2</span>, <span class="fl">100</span>, <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_gnp.html">sample_gnp</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">5</span> <span class="op">/</span> <span class="fl">50</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="as_directed.html">as_directed</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="subgraph.html">induced_subgraph</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="subcomponent.html">subcomponent</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">cohesion</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

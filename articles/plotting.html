@@ -567,24 +567,24 @@ automatically. There is one helper per kind of aesthetic:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code><a href="../reference/vertex_color_scale.html">vertex_color_scale()</a></code></td>
+<td><code><a href="../reference/scale_vertex_color.html">scale_vertex_color()</a></code></td>
 <td>
 <code>vertex.color</code> (and other <code>vertex.*</code>
 colours)</td>
 <td>legend or colourbar</td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/vertex_color_scale.html">edge_color_scale()</a></code></td>
+<td><code><a href="../reference/scale_vertex_color.html">scale_edge_color()</a></code></td>
 <td><code>edge.color</code></td>
 <td>legend or colourbar</td>
 </tr>
 <tr class="odd">
-<td><code><a href="../reference/vertex_size_scale.html">vertex_size_scale()</a></code></td>
+<td><code><a href="../reference/scale_vertex_size.html">scale_vertex_size()</a></code></td>
 <td><code>vertex.size</code></td>
 <td>size legend</td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/vertex_size_scale.html">edge_width_scale()</a></code></td>
+<td><code><a href="../reference/scale_vertex_size.html">scale_edge_width()</a></code></td>
 <td><code>edge.width</code></td>
 <td>width legend</td>
 </tr>
@@ -593,12 +593,12 @@ colours)</td>
 <p>A vertex scale only works with a <code>vertex.*</code> argument and
 an edge scale only with an <code>edge.*</code> argument;
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> tells you if they are mixed up.</p>
-<p><code><a href="../reference/vertex_color_scale.html">vertex_color_scale()</a></code> on a discrete variable produces a
+<p><code><a href="../reference/scale_vertex_color.html">scale_vertex_color()</a></code> on a discrete variable produces a
 categorical legend:</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">g</span>,</span>
-<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/vertex_color_scale.html">vertex_color_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span>, name <span class="op">=</span> <span class="st">"Gender"</span><span class="op">)</span>,</span>
+<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_color.html">scale_vertex_color</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span>, name <span class="op">=</span> <span class="st">"Gender"</span><span class="op">)</span>,</span>
 <span>  vertex.size <span class="op">=</span> <span class="fl">30</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/unnamed-chunk-27-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
@@ -607,11 +607,11 @@ categorical legend:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">g</span>,</span>
-<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/vertex_color_scale.html">vertex_color_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Degree"</span><span class="op">)</span>,</span>
+<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_color.html">scale_vertex_color</a></span><span class="op">(</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Degree"</span><span class="op">)</span>,</span>
 <span>  vertex.size <span class="op">=</span> <span class="fl">30</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/unnamed-chunk-28-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
-<p><code><a href="../reference/vertex_size_scale.html">vertex_size_scale()</a></code> maps a numeric variable to a size
+<p><code><a href="../reference/scale_vertex_size.html">scale_vertex_size()</a></code> maps a numeric variable to a size
 range and draws a size legend. Its <code>trans</code> argument
 transforms the data first, e.g. <code>"sqrt"</code> or
 <code>"log10"</code> for skewed data such as degrees in a large network;
@@ -620,7 +620,7 @@ scale.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">g</span>,</span>
-<span>  vertex.size <span class="op">=</span> <span class="fu"><a href="../reference/vertex_size_scale.html">vertex_size_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">35</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Degree"</span><span class="op">)</span>,</span>
+<span>  vertex.size <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_size.html">scale_vertex_size</a></span><span class="op">(</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">35</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Degree"</span><span class="op">)</span>,</span>
 <span>  vertex.color <span class="op">=</span> <span class="st">"lightgrey"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/unnamed-chunk-29-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
@@ -631,8 +631,8 @@ scale.</p>
 <span>  <span class="va">g</span>,</span>
 <span>  vertex.size <span class="op">=</span> <span class="fl">25</span>,</span>
 <span>  vertex.color <span class="op">=</span> <span class="st">"lightgrey"</span>,</span>
-<span>  edge.color <span class="op">=</span> <span class="fu"><a href="../reference/vertex_color_scale.html">edge_color_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">kind</span>, name <span class="op">=</span> <span class="st">"Tie"</span><span class="op">)</span>,</span>
-<span>  edge.width <span class="op">=</span> <span class="fu"><a href="../reference/vertex_size_scale.html">edge_width_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Weight"</span><span class="op">)</span></span>
+<span>  edge.color <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_color.html">scale_edge_color</a></span><span class="op">(</span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">kind</span>, name <span class="op">=</span> <span class="st">"Tie"</span><span class="op">)</span>,</span>
+<span>  edge.width <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_size.html">scale_edge_width</a></span><span class="op">(</span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Weight"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/unnamed-chunk-30-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
 <p>The <code>legend</code> argument controls placement:
@@ -642,8 +642,8 @@ suppress the guide. Multiple scales combine into one guide region:</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">g</span>,</span>
-<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/vertex_color_scale.html">vertex_color_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span>, name <span class="op">=</span> <span class="st">"Gender"</span><span class="op">)</span>,</span>
-<span>  vertex.size <span class="op">=</span> <span class="fu"><a href="../reference/vertex_size_scale.html">vertex_size_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">34</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Degree"</span><span class="op">)</span>,</span>
+<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_color.html">scale_vertex_color</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span>, name <span class="op">=</span> <span class="st">"Gender"</span><span class="op">)</span>,</span>
+<span>  vertex.size <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_size.html">scale_vertex_size</a></span><span class="op">(</span><span class="fu"><a href="../reference/degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">34</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Degree"</span><span class="op">)</span>,</span>
 <span>  legend <span class="op">=</span> <span class="st">"bottom"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/unnamed-chunk-31-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
@@ -826,7 +826,7 @@ hovering a vertex shows its tooltip:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="../reference/as_svg.html">as_svg</a></span><span class="op">(</span></span>
 <span>  <span class="va">g</span>,</span>
 <span>  vertex.size <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/vertex_color_scale.html">vertex_color_scale</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span>, name <span class="op">=</span> <span class="st">"Gender"</span><span class="op">)</span>,</span>
+<span>  vertex.color <span class="op">=</span> <span class="fu"><a href="../reference/scale_vertex_color.html">scale_vertex_color</a></span><span class="op">(</span><span class="fu"><a href="../reference/V.html">V</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">gender</span>, name <span class="op">=</span> <span class="st">"Gender"</span><span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>  height <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>  tooltips <span class="op">=</span> <span class="st">"gender"</span></span>

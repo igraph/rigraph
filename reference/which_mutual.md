@@ -96,23 +96,23 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- sample_gnm(10, 50, directed = TRUE)
 reciprocity(g)
-#> [1] 0.6
+#> [1] 0.52
 dyad_census(g)
 #> $mut
-#> [1] 15
+#> [1] 13
 #> 
 #> $asym
-#> [1] 20
+#> [1] 24
 #> 
 #> $null
-#> [1] 10
+#> [1] 8
 #> 
 which_mutual(g)
-#>  [1]  TRUE FALSE  TRUE  TRUE  TRUE FALSE FALSE  TRUE FALSE FALSE  TRUE FALSE
-#> [13] FALSE  TRUE FALSE FALSE  TRUE FALSE  TRUE  TRUE  TRUE  TRUE  TRUE FALSE
-#> [25] FALSE  TRUE  TRUE FALSE  TRUE FALSE FALSE  TRUE FALSE  TRUE  TRUE  TRUE
-#> [37]  TRUE  TRUE  TRUE FALSE  TRUE FALSE  TRUE  TRUE  TRUE  TRUE  TRUE FALSE
-#> [49]  TRUE FALSE
+#>  [1] FALSE  TRUE FALSE  TRUE  TRUE  TRUE FALSE FALSE  TRUE  TRUE  TRUE FALSE
+#> [13]  TRUE  TRUE FALSE FALSE  TRUE FALSE  TRUE  TRUE FALSE  TRUE FALSE FALSE
+#> [25] FALSE FALSE  TRUE  TRUE FALSE FALSE FALSE  TRUE FALSE  TRUE FALSE FALSE
+#> [37] FALSE  TRUE  TRUE FALSE FALSE  TRUE FALSE  TRUE  TRUE FALSE  TRUE  TRUE
+#> [49]  TRUE  TRUE
 sum(which_mutual(g)) / 2 == dyad_census(g)$mut
 #> [1] TRUE
 ```
