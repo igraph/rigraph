@@ -116,7 +116,7 @@
 
     Code
       g_ignored <- sample_pa_age(30, pa_exp = 1, aging_exp = -0.5, m = 2,
-        zero_age_appeal = 1, deg_coef = 2, age_coef = 3, time_window = 10)
+        zero_age_appeal = 1, deg_coef = 2, age_coef = 3, time_window = 10, directed = TRUE)
     Condition
       Warning:
       `zero_age_appeal`, `deg_coef`, and `age_coef` are ignored when `time_window` is given.
