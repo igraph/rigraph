@@ -68,7 +68,7 @@ vertex_attr(g) <- list(
 )
 vertex_attr(g, "label") <- V(g)$name
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── f143c68 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 41b914a ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 

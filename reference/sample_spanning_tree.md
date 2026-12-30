@@ -42,6 +42,7 @@ extract the corresponding subgraph.
 [`random_spanning_tree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_random_spanning_tree),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids)
 

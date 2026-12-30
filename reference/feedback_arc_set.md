@@ -61,6 +61,7 @@ every connected component is a tree).
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## References
@@ -112,9 +113,9 @@ Graph cycles:
 
 g <- sample_gnm(20, 40, directed = TRUE)
 feedback_arc_set(g)
-#> ── <edge sequence> 6/40 · from e3ae20a ─────────────────────────────────────────
+#> ── <edge sequence> 6/40 · from 90c2441 ─────────────────────────────────────────
 #> [1] 6 → 15   6 → 19   9 → 15   11 → 3   16 → 10  17 → 5  
 feedback_arc_set(g, algorithm = "approx_eades")
-#> ── <edge sequence> 6/40 · from e3ae20a ─────────────────────────────────────────
+#> ── <edge sequence> 6/40 · from 90c2441 ─────────────────────────────────────────
 #> [1] 6 → 15   6 → 19   9 → 15   11 → 3   16 → 10  17 → 5  
 ```

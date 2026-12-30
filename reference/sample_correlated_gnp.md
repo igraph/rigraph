@@ -68,7 +68,8 @@ Please see the reference given below.
 [`density()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_density),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## References
 
@@ -114,7 +115,7 @@ g2 <- sample_correlated_gnp(g, corr = 0.5)
 cor(as.vector(g[]), as.vector(g2[]))
 #> [1] 0.502682
 g
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 015e489 ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 3167c0e ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49904 edges
 #> 
@@ -134,7 +135,7 @@ g
 #>    [55] 29 ─ 32     14 ─ 33     27 ─ 33     32 ─ 33     10 ─ 34     11 ─ 34    
 #> + ... omitted several edges
 g2
-#> ── <igraph> Correlated random graph ───────────────────────────────── 33da253 ──
+#> ── <igraph> Correlated random graph ───────────────────────────────── 2c47bb8 ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49818 edges
 #> 

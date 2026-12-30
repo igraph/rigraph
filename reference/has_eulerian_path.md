@@ -59,6 +59,7 @@ such cycle exists.
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`eulerian_cycle()`](https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_eulerian_cycle)
 
@@ -83,11 +84,11 @@ has_eulerian_path(g)
 #> [1] TRUE
 eulerian_path(g)
 #> $epath
-#> ── <edge sequence> 10/10 · vertex names · from 8c7c0b2 ─────────────────────────
+#> ── <edge sequence> 10/10 · vertex names · from 232a9f7 ─────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  B ─ D  B ─ F  A ─ F  A ─ E  D ─ E  D ─ F  E ─ F 
 #> 
 #> $vpath
-#> ── <vertex sequence> 11/6 · named · from 8c7c0b2 ───────────────────────────────
+#> ── <vertex sequence> 11/6 · named · from 232a9f7 ───────────────────────────────
 #>  [1] A B C D B F A E D F E
 #> 
 

@@ -27,7 +27,7 @@ x$name <- value
 
 - value:
 
-  New value of the graph attribute.
+  New value of the graph attribute. `NULL` removes the attribute.
 
 ## See also
 
