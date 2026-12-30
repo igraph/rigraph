@@ -1504,6 +1504,9 @@ is_named <- function(graph) {
 #'   \item [as_adjacency_matrix()], [as_biadjacency_matrix()],
 #'     [alpha_centrality()] and [power_centrality()] also accept the name of
 #'     an edge attribute.
+#'   \item [write_graph()] (formats `"ncol"` and `"lgl"`) takes the name of
+#'     an edge attribute, `"weight"` by default, and `NULL` writes no weights;
+#'     [read_graph()] (same formats) takes `"auto"`, `"yes"` or `"no"`.
 #' }
 #'
 #' @param graph The input graph.
