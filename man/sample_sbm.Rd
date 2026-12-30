@@ -6,7 +6,7 @@
 \title{Sample stochastic block model}
 \usage{
 sample_sbm(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -17,7 +17,7 @@ sample_sbm(
 )
 
 sbm(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -28,7 +28,8 @@ sbm(
 )
 }
 \arguments{
-\item{n}{Number of vertices in the graph.}
+\item{n}{Number of vertices in the graph. \code{NULL}, the default, means the
+sum of \code{block_sizes}; otherwise it must equal that sum.}
 
 \item{pref_matrix}{The matrix giving the Bernoulli rates.  This is a
 \eqn{K\times K}{KxK} matrix, where \eqn{K} is the number of groups. The
@@ -37,7 +38,7 @@ probability of creating an edge between vertices from groups \eqn{i} and
 must be symmetric.}
 
 \item{block_sizes}{Numeric vector giving the number of vertices in each
-group. The sum of the vector must match the number of vertices.}
+group. Its sum is the number of vertices.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
@@ -70,7 +71,7 @@ The order of the vertices in the generated graph corresponds to the
 
 ## Two groups with not only few connection between groups
 pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
-g <- sample_sbm(1000, pref_matrix = pm, block_sizes = c(300, 700))
+g <- sample_sbm(pref_matrix = pm, block_sizes = c(300, 700))
 g
 }
 \references{
