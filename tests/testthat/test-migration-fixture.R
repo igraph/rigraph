@@ -735,6 +735,17 @@ test_that("a replacement function keeps the old order too", {
   expect_equal(x$a, list(vertices = 2, value = 9))
 })
 
+test_that("a replacement function called from compiled code finds its target", {
+  # Compiled code does not bind the `*tmp*` named in the call of a complex
+  # assignment, so the old signature is matched without evaluating it.
+  set_a <- compiler::cmpfun(function(x) {
+    migration_fixture_rename(x, "a", index = 2) <- 9
+    x
+  })
+  lifecycle::expect_deprecated(x <- set_a(list()))
+  expect_equal(x$a, list(vertices = 2, value = 9))
+})
+
 test_that("a function that passes `...` on keeps it next to an old head name", {
   lifecycle::expect_deprecated(
     res <- migration_fixture_passthrough(1, from = 2, 3, extra = 4)

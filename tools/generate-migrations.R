@@ -722,7 +722,10 @@ render_arg_handle <- function(entry) {
 # the caller's frame, so `...` forwarded by a wrapper expands there and every
 # argument becomes a fresh promise evaluated at most once (the host's own
 # promises are never forced). Each old formal the call supplied is then bound to
-# its new name, lazily, as `render_dots()` does.
+# its new name, lazily, as `render_dots()` does. A replacement function is the
+# exception: its call names the assignment target `*tmp*`, which byte-compiled
+# code does not bind in the caller's frame, so that argument is replaced by the
+# value the host's first formal already holds.
 #
 # Named arguments the old signature did not know -- new names past `...` -- land
 # in its own `...` and keep the binding the host gave them; anything else there
@@ -775,6 +778,16 @@ render_legacy_call <- function(entry) {
     "  }",
     "  .arg_call <- base::sys.call()",
     "  .arg_call[[1L]] <- .legacy_signature",
+    if (endsWith(fn, "<-")) {
+      # In a complex assignment the call names its target `*tmp*`, which
+      # byte-compiled callers never bind: hand over the value already bound to
+      # the first formal instead.
+      paste0(
+        "  .arg_call[base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name(\"*tmp*\"))] <- base::list(",
+        entry$new_args[[1L]],
+        ")"
+      )
+    },
     "  .arg_handle <- base::eval(.arg_call, base::parent.frame())",
     "  .arg_extra <- .arg_handle$extra",
     if (entry$passthrough_dots) {
