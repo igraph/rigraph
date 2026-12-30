@@ -225,3 +225,37 @@
        [13] 13 ─ 14    14 ─ 15    15 ─ 16    16 ─ 17    17 ─ 18    18 ─ 19   
       + ... omitted several edges
 
+# cli print.igraph: edge attributes with `NA` vertex names
+
+    Code
+      print(g, full = TRUE, edge.attributes = TRUE)
+    Output
+      ── <igraph> Ring graph ─────────────────────────────────────────────────────────
+      ℹ undirected · named
+      ℹ 3 vertices · 3 edges
+      
+      ── Attributes ──────────────────────────────────────────────────────────────────
+      → graph:  name <chr>, mutual <lgl>, circular <lgl>
+      → vertex: name <chr>
+      → edge:   w <dbl>
+      
+      ── Edges with attributes (vertex names) ────────────────────────────────────────
+             edge w
+      [1] a  ─ NA 1
+      [2] NA ─ c  2
+      [3] a  ─ c  3
+
+# cli print.igraph: a graph without vertices prints no vertex attribute rows
+
+    Code
+      print(g, full = TRUE, vertex.attributes = TRUE)
+    Output
+      ── <igraph> ────────────────────────────────────────────────────────────────────
+      ℹ directed
+      ℹ 0 vertices · 0 edges
+      
+      ── Attributes ──────────────────────────────────────────────────────────────────
+      → vertex: x <dbl>
+      
+      ── Vertex attributes ───────────────────────────────────────────────────────────
+

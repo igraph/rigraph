@@ -154,7 +154,8 @@
 .print.vertex.attributes.old <- function(x, full, max.lines) {
   vc <- vcount(x)
   list <- vertex_attr_names(x)
-  if (length(list) != 0) {
+  # Without vertices there are no rows to show.
+  if (length(list) != 0 && vc != 0) {
     mp <- getOption("max.print")
     options(max.print = 1000000000)
     if (vc <= mp) {
@@ -227,16 +228,13 @@
   mp <- getOption("max.print")
   if (mp >= ec) {
     omitted.edges <- 0
-    el <- ends(x, edges, names = names)
   } else {
     omitted.edges <- ec - mp
-    el <- ends(x, ends[seq_len(mp)])
-    if (names) {
-      el[] <- V(x)$name[el]
-    }
+    edges <- edges[seq_len(mp)]
   }
+  el <- ends(x, edges, names = names)
   ename <- if ("name" %in% edge_attr_names(x)) {
-    paste(sep = "", "'", E(x)$name, "'")
+    paste(sep = "", "'", edge_attr(x, "name", edges), "'")
   } else {
     seq(length.out = nrow(el))
   }
@@ -253,7 +251,8 @@
     if (is.numeric(el)) {
       w <- nchar(max(el))
     } else {
-      w <- max(nchar(el))
+      # `NA` names print as "NA"
+      w <- max(nchar(el, keepNA = FALSE))
     }
     tab["edge"] <- paste(
       sep = "",
@@ -262,7 +261,7 @@
       format(el[, 2], width = w)
     )
     for (i in list) {
-      tab[i] <- edge_attr(x, i)
+      tab[i] <- edge_attr(x, i, edges)
     }
     print(tab)
   } else {
@@ -271,7 +270,7 @@
       cat(sep = "", "[", ename[i], "] ", v[1], " ", arrow, " ", v[2])
       lapply(list, function(n) {
         cat(sep = "", "\n[[", i, "]][[", n, "]]\n")
-        print(edge_attr(x, n, i))
+        print(edge_attr(x, n, edges[i]))
       })
       cat("\n")
       i <<- i + 1
@@ -993,10 +992,11 @@ print_igraph_edges_cli <- function(
     width <- if (is.numeric(endpoints)) {
       nchar(max(endpoints))
     } else {
-      max(nchar(endpoints))
+      # `NA` names print as "NA"
+      max(nchar(endpoints, keepNA = FALSE))
     }
     edge_names <- if ("name" %in% edge_attr_names(x)) {
-      paste0("'", edge_attr(x, "name"), "'")
+      paste0("'", edge_attr(x, "name", edges), "'")
     } else {
       seq_len(nrow(endpoints))
     }
@@ -1009,7 +1009,7 @@ print_igraph_edges_cli <- function(
       format(endpoints[, 2], width = width)
     )
     for (attr_name in other_attrs) {
-      tab[[attr_name]] <- edge_attr(x, attr_name)
+      tab[[attr_name]] <- edge_attr(x, attr_name, edges)
     }
     print(tab)
   } else {

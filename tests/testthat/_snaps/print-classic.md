@@ -125,3 +125,40 @@
       
       
 
+# classic: edge attributes print with `NA` vertex names
+
+    Code
+      print(g, full = TRUE, edge.attributes = TRUE)
+    Output
+      IGRAPH UN-- 3 3 -- Ring graph
+      + attr: name (g/c), mutual (g/l), circular (g/l), name (v/c), w (e/n)
+      + edges (vertex names) and their attributes:
+            edge w
+      [1] a --NA 1
+      [2] NA--c  2
+      [3] a --c  3
+
+# classic: edge attributes are truncated at `max.print`
+
+    Code
+      print(g, full = TRUE, edge.attributes = TRUE)
+    Output
+      IGRAPH U--- 10 10 -- Ring graph
+      + attr: name (g/c), mutual (g/l), circular (g/l), w (e/n), name (e/c)
+      + edges and their attributes:
+            edge w
+      ['a'] 1--2 1
+      ['b'] 2--3 2
+       [ reached 'max' / getOption("max.print") -- omitted 3 rows ]
+      [ reached getOption("max.print") -- omitted 5 edges ]
+      
+
+# classic: a graph without vertices prints no vertex attribute rows
+
+    Code
+      print(g, full = TRUE, vertex.attributes = TRUE)
+    Output
+      IGRAPH D--- 0 0 -- 
+      + attr: x (v/n)
+      + vertex attributes:
+
