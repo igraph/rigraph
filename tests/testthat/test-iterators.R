@@ -904,6 +904,9 @@ test_that("non-existent `from|to` edge names are an error, not dropped", {
   expect_error(delete_edges(g, "a|c"), "Invalid edge name")
   expect_error(delete_edges(make_ring(4), "1|3"), "Invalid edge name")
   expect_error(delete_edges(g, "a|b|c"), "Invalid edge name")
+  expect_no_warning(
+    expect_error(delete_edges(g, c("a|b", "nope")), "Invalid edge name")
+  )
 })
 
 test_that("`from|to` edge names ignore the orientation only in undirected graphs", {

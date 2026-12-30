@@ -2188,7 +2188,8 @@ as_igraph_es <- function(graph, e) {
       if ("name" %in% edge_attr_names(graph)) {
         res[Names] <- as.numeric(match(e[Names], edge_attr(graph, "name")))
       } else {
-        res[Names] <- as.numeric(e[Names])
+        # Non-numeric names become `NA` and are reported below.
+        res[Names] <- suppressWarnings(as.numeric(e[Names]))
       }
     }
   } else {
