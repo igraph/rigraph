@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>The Page Rank algorithm</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/centrality.R" class="external-link"><code>R/centrality.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/centrality.R" class="external-link"><code>R/centrality.R</code></a></small>
       <div class="d-none name"><code>page_rank.Rd</code></div>
     </div>
 
@@ -133,7 +133,8 @@ the graph has a <code>weights</code> edge attribute. If this is <code>NA</code>,
 edge weights are used (even if the graph has a <code>weight</code> edge attribute.
 This function interprets edge weights as connection strengths. In the
 random surfer model, an edge with a larger weight is more likely to be
-selected by the surfer.</p></dd>
+selected by the surfer.
+See <code><a href="is_weighted.html">is_weighted()</a></code> for how igraph functions use <code>weights</code>.</p></dd>
 
 
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>

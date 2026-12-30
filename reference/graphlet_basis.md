@@ -33,7 +33,9 @@ graphlets(graph, ..., weights = NULL, n_iter = 1000)
 
   Edge weights. If the graph has a `weight` edge attribute and this
   argument is `NULL` (the default), then the `weight` edge attribute is
-  used.
+  used. The graphlet functions require weights: unlike in most other
+  functions, `NA` is an error, and so is `NULL` for a graph without a
+  `weight` edge attribute.
 
 - cliques:
 

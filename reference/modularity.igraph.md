@@ -35,7 +35,9 @@ modularity_matrix(
   Numeric vector giving edge weights, `NULL` or `NA`. If it is `NULL`
   (the default) and the graph has a `weight` edge attribute, then that
   attribute is used. Set this to `NA` to ignore the `weight` edge
-  attribute.
+  attribute. See
+  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
+  how igraph functions use `weights`.
 
 - resolution:
 

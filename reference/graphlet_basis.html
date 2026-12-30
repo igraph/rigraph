@@ -66,7 +66,7 @@ coefficient for each clique in the candidate basis."><meta property="og:image" c
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Graphlet decomposition of a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/glet.R" class="external-link"><code>R/glet.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/glet.R" class="external-link"><code>R/glet.R</code></a></small>
       <div class="d-none name"><code>graphlet_basis.Rd</code></div>
     </div>
 
@@ -104,7 +104,10 @@ coefficient for each clique in the candidate basis.</p>
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>Edge weights. If the graph has a <code>weight</code> edge attribute
 and this argument is <code>NULL</code> (the default), then the <code>weight</code> edge
-attribute is used.</p></dd>
+attribute is used.
+The graphlet functions require weights: unlike in most other functions,
+<code>NA</code> is an error, and so is <code>NULL</code> for a graph without a <code>weight</code> edge
+attribute.</p></dd>
 
 
 <dt id="arg-cliques">cliques<a class="anchor" aria-label="anchor" href="#arg-cliques"></a></dt>

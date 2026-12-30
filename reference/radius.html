@@ -58,7 +58,7 @@ in the graph. The smallest eccentricity in a graph is called its radius."><meta 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Radius of a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/paths.R" class="external-link"><code>R/paths.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/paths.R" class="external-link"><code>R/paths.R</code></a></small>
       <div class="d-none name"><code>radius.Rd</code></div>
     </div>
 
@@ -89,7 +89,8 @@ in the graph. The smallest eccentricity in a graph is called its radius.</p>
 <code>NULL</code> and the graph has a <code>weight</code> edge attribute, then the
 attribute is used. If this is <code>NA</code> then no weights are used (even if
 the graph has a <code>weight</code> attribute). In a weighted graph, the length
-of a path is the sum of the weights of its constituent edges.</p></dd>
+of a path is the sum of the weights of its constituent edges.
+See <code><a href="is_weighted.html">is_weighted()</a></code> for how igraph functions use <code>weights</code>.</p></dd>
 
 
 <dt id="arg-mode">mode<a class="anchor" aria-label="anchor" href="#arg-mode"></a></dt>

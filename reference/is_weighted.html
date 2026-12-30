@@ -58,7 +58,7 @@ undirected) edge."><meta property="og:image" content="https://r.igraph.org/logo.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Weighted graphs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/attributes.R" class="external-link"><code>R/attributes.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/attributes.R" class="external-link"><code>R/attributes.R</code></a></small>
       <div class="d-none name"><code>is_weighted.Rd</code></div>
     </div>
 
@@ -97,6 +97,34 @@ vertices, etc. Check the manual pages of the functions working with weighted
 graphs for details.</p>
     </div>
     <div class="section level2">
+    <h2 id="the-weights-argument">The <code>weights</code> argument<a class="anchor" aria-label="anchor" href="#the-weights-argument"></a></h2>
+
+
+<p>Most functions that can use edge weights have a <code>weights</code> argument,
+which accepts one of the following:</p><ul><li><p>a numeric vector with one weight for each edge, in the order of the
+edge IDs, which is used even if the graph has a <code>weight</code> edge attribute;</p></li>
+<li><p><code>NULL</code>, usually the default: the <code>weight</code> edge attribute is used if
+the graph has one, otherwise the edges are unweighted;</p></li>
+<li><p><code>NA</code>: no weights are used, even if the graph has a <code>weight</code> edge
+attribute.</p></li>
+</ul><p>So to run a function without weights on a weighted graph, pass
+<code>weights = NA</code> instead of deleting the attribute.</p>
+<p>A few functions deviate from this convention:</p><ul><li><p><code><a href="edge_density.html">edge_density()</a></code> and <code><a href="subgraph_centrality.html">subgraph_centrality()</a></code> default to
+<code>weights = NA</code>, so they ignore the <code>weight</code> edge attribute unless
+<code>weights = NULL</code> is given.</p></li>
+<li><p><code><a href="local_scan.html">local_scan()</a></code> uses weights only with <code>weighted = TRUE</code>.</p></li>
+<li><p><code><a href="diversity.html">diversity()</a></code>, <code><a href="graphlet_basis.html">graphlet_basis()</a></code>, <code><a href="graphlet_basis.html">graphlet_proj()</a></code> and
+<code><a href="graphlet_basis.html">graphlets()</a></code> require weights, so <code>weights = NA</code> is an error.</p></li>
+<li><p><code><a href="feedback_vertex_set.html">feedback_vertex_set()</a></code> takes vertex weights, and uses the
+<code>weight</code> vertex attribute by default.</p></li>
+<li><p><code><a href="as_adjacency_matrix.html">as_adjacency_matrix()</a></code>, <code><a href="as_biadjacency_matrix.html">as_biadjacency_matrix()</a></code>,
+<code><a href="alpha_centrality.html">alpha_centrality()</a></code> and <code><a href="power_centrality.html">power_centrality()</a></code> also accept the name of
+an edge attribute.</p></li>
+<li><p><code><a href="write_graph.html">write_graph()</a></code> (formats <code>"ncol"</code> and <code>"lgl"</code>) takes the name of
+an edge attribute, <code>"weight"</code> by default, and <code>NULL</code> writes no weights;
+<code><a href="read_graph.html">read_graph()</a></code> (same formats) takes <code>"auto"</code>, <code>"yes"</code> or <code>"no"</code>.</p></li>
+</ul></div>
+    <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p>Gabor Csardi <a href="mailto:csardi.gabor@gmail.com">csardi.gabor@gmail.com</a></p>
     </div>
@@ -108,7 +136,7 @@ graphs for details.</p>
 <span class="r-in"><span><span class="fu"><a href="distances.html">shortest_paths</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">8</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vpath</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vpath[[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/10 · from 6c22b0e ───────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/10 · from 35950d4 ───────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  8  9 10  1  2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -122,10 +150,12 @@ graphs for details.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="gsize.html">ecount</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">is_weighted</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="fu"><a href="distances.html">shortest_paths</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">8</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vpath</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $vpath[[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 7/10 · from 6c22b0e ───────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 7/10 · from 35950d4 ───────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8 7 6 5 4 3 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -138,6 +168,17 @@ graphs for details.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $inbound_edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the weight attribute is used by default, NA ignores it</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="distances.html">distances</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">8</span>, <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]   27</span>
+<span class="r-in"><span><span class="fu"><a href="distances.html">distances</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">8</span>, <span class="fl">2</span>, weights <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]    4</span>
+<span class="r-in"><span><span class="fu"><a href="distances.html">distances</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">8</span>, <span class="fl">2</span>, weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="gsize.html">ecount</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]    4</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -58,7 +58,7 @@ file formats. The recommended formats for data exchange are GraphML and GML."><m
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Writing the graph to a file in some format</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/foreign.R" class="external-link"><code>R/foreign.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/foreign.R" class="external-link"><code>R/foreign.R</code></a></small>
       <div class="d-none name"><code>write_graph.Rd</code></div>
     </div>
 
@@ -169,10 +169,10 @@ Arc lines start with a and have three fields: the source vertex, the target vert
 In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 integer node label. Nodes for which no explicit label was specified will use their index as label.
 In EDGE problems, each edge is specified as an edge line (e).</p><dl><dt>source</dt>
-<dd><p>Numeric ID of the source vertex.</p></dd>
+<dd><p>Numeric ID of the source vertex (one-based, like all vertex IDs in R).</p></dd>
 
 <dt>target</dt>
-<dd><p>Numeric ID of the target vertex.</p></dd>
+<dd><p>Numeric ID of the target vertex (one-based, like all vertex IDs in R).</p></dd>
 
 <dt>capacity</dt>
 <dd><p>The name of an edge attribute to use for edge capacities,

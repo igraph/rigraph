@@ -110,11 +110,11 @@ is specified as an edge line (e).
 
 - source:
 
-  Numeric ID of the source vertex.
+  Numeric ID of the source vertex (one-based, like all vertex IDs in R).
 
 - target:
 
-  Numeric ID of the target vertex.
+  Numeric ID of the target vertex (one-based, like all vertex IDs in R).
 
 - capacity:
 
