@@ -650,6 +650,17 @@ igraph_community_leiden:
     PARAM_NAMES:
         vertex_out_weights: vertex_weights
 
+igraph_community_spinglass_single:
+    # Upstream declares vertex as INTEGER: R takes it as a VERTEX, so that it
+    # is converted from a 1-based index or a vertex name.
+    PARAMS: |-
+        GRAPH graph, OPTIONAL EDGE_WEIGHTS weights, VERTEX vertex,
+        OUT VECTOR_INT community, OPTIONAL OUT REAL cohesion,
+        OPTIONAL OUT REAL adhesion, OPTIONAL OUT REAL inner_links,
+        OPTIONAL OUT REAL outer_links,
+        INTEGER spins=25, SPINCOMMUPDATE update_rule=CONFIG, REAL gamma=1.0
+    DEPS: weights ON graph, vertex ON graph
+
 #######################################
 # Graphlets
 #######################################
