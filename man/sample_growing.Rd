@@ -30,9 +30,13 @@ This function creates a random graph by simulating its stochastic evolution.
 \details{
 This is discrete time step model, in each time step a new vertex is added to
 the graph and \code{m} new edges are created. If \code{citation} is
-\code{FALSE} these edges are connecting two uniformly randomly chosen
-vertices, otherwise the edges are connecting new vertex to uniformly
-randomly chosen old vertices.
+\code{FALSE}, both endpoints of each edge are chosen uniformly at random from the
+vertices present in that time step, including the new one.
+Otherwise the edges connect the new vertex to uniformly randomly chosen
+old vertices.
+
+The generated graph may contain multi-edges.
+When \code{citation} is \code{FALSE}, it may also contain self-loops.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_growing_random_game}{\code{growing_random_game()}}
