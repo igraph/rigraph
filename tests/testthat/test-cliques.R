@@ -656,7 +656,7 @@ test_that("clique bounds default to 0 and Inf, meaning no limit (#2789)", {
 
   # `Inf` means no limit only as an upper bound
   expect_error(cliques(g, min = Inf))
-  expect_length(ivs(g, min = Inf), 0)
+  expect_error(ivs(g, min = Inf))
 
   wg <- set_vertex_attr(g, "weight", value = 1)
   expect_equal(
