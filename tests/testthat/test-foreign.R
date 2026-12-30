@@ -141,15 +141,20 @@ test_that("writing DIMACS without a valid source or target errors", {
   )
   expect_error(
     write_graph(g, path, "dimacs", source = NA, target = 2, capacity = cap),
-    "single non-negative whole number"
+    "zero-based vertex ID between 0 and 2"
   )
   expect_error(
     write_graph(g, path, "dimacs", source = 0:1, target = 2, capacity = cap),
-    "single non-negative whole number"
+    "zero-based vertex ID between 0 and 2"
   )
   expect_error(
     write_graph(g, path, "dimacs", source = 0.5, target = 2, capacity = cap),
-    "single non-negative whole number"
+    "zero-based vertex ID between 0 and 2"
+  )
+
+  expect_error(
+    write_graph(g, path, "dimacs", source = 0, target = 3, capacity = cap),
+    "zero-based vertex ID between 0 and 2"
   )
 
   # Valid zero-based IDs, or graph attributes, still work.

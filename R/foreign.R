@@ -649,12 +649,18 @@ write.graph.dimacs <- function(
       i = "Pass them as arguments or set the {.code source} and {.code target} graph attributes."
     ))
   }
+  n <- vcount(graph)
   is_vertex_id <- function(x) {
-    is.numeric(x) && length(x) == 1 && !is.na(x) && x >= 0 && x == round(x)
+    is.numeric(x) &&
+      length(x) == 1 &&
+      !is.na(x) &&
+      x >= 0 &&
+      x < n &&
+      x == round(x)
   }
   if (!is_vertex_id(source) || !is_vertex_id(target)) {
     cli::cli_abort(
-      "{.arg source} and {.arg target} must each be a single non-negative whole number."
+      "{.arg source} and {.arg target} must each be a single zero-based vertex ID between 0 and {n - 1}."
     )
   }
 
