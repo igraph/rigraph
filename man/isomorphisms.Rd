@@ -42,14 +42,16 @@ use collector mode (the default) and process results afterward.}
 }
 \value{
 If \code{callback} is \code{NULL}, returns a list of vertex sequences, corresponding
-to all mappings from the first graph to the second. If \code{callback} is provided,
-returns \code{NULL} invisibly.
+to all mappings from the first graph to the second:
+the \code{i}-th element of each is the vertex of \code{graph2} that vertex \code{i} of \code{graph1} maps to,
+the same mapping as \code{map12} in the callback.
+If \code{callback} is provided, returns \code{NULL} invisibly.
 }
 \description{
 Calculate all isomorphic mappings between the vertices of two graphs
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_isomorphisms_vf2_callback}{\code{get_isomorphisms_vf2_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_isomorphisms_vf2}{\code{get_isomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_isomorphisms_vf2_callback}{\code{get_isomorphisms_vf2_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_isomorphisms_vf2}{\code{get_isomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \seealso{
