@@ -83,6 +83,8 @@ then vertex IDs will be assigned to vertex names in the order of
 their appearance in the .ncol file.
 If it is not \code{character(0)} and some unknown vertex names are found
 in the .ncol file then new vertex IDs will be assigned to them.
+Names in \code{predef} that do not appear in the file become isolated
+vertices.
 }
 \item{names}{
 Logical value, if \code{TRUE} (the default)

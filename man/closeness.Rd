@@ -2,7 +2,6 @@
 % Please edit documentation in R/centrality.R
 \name{closeness}
 \alias{closeness}
-\alias{closeness.estimate}
 \title{Closeness centrality of vertices}
 \usage{
 closeness(
