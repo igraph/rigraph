@@ -684,6 +684,12 @@ igraph_write_graph_gml:
         GRAPH graph, OUTFILE outstream, WRITE_GML_SW options=DEFAULT,
         OPTIONAL VECTOR id, OPTIONAL CSTRING creator
 
+# NULL writes no vertex or edge values, without the C library's warning.
+igraph_write_graph_leda:
+    PARAMS: |-
+        GRAPH graph, OUTFILE outstream, OPTIONAL CSTRING names="name",
+        OPTIONAL CSTRING weights="weight"
+
 # TODO: temporarily disabled
 igraph_write_graph_dimacs_flow:
     DEPS: source ON graph, target ON graph

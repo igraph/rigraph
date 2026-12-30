@@ -2472,17 +2472,15 @@ sample_grg <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_grg_game,
-    as.double(n),
-    as.double(radius),
-    as.logical(torus),
-    as.logical(coords)
+  check_bool(coords)
+  res <- grg_game_impl(
+    nodes = n,
+    radius = radius,
+    torus = torus
   )
   if (coords) {
-    V(res[[1]])$x <- res[[2]]
-    V(res[[1]])$y <- res[[3]]
+    V(res$graph)$x <- res$x
+    V(res$graph)$y <- res$y
   }
   if (igraph_opt("add.params")) {
     res[[1]]$name <- "Geometric random graph"

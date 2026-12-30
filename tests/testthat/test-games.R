@@ -1392,6 +1392,19 @@ test_that("sample_grg() covers tail args by name and recovers positional calls",
   expect_identical_graphs(g_legacy, sample_grg(30, 0.2, torus = TRUE))
 })
 
+test_that("sample_grg() validates its scalar arguments", {
+  expect_error(sample_grg(NA, 0.1), "received NA")
+  expect_error(sample_grg(2.7, 0.1), "not representable as an integer")
+  expect_error(sample_grg(5, 0.1, torus = NA), "received NA")
+  expect_error(sample_grg(5, 0.1, coords = NA), "coords")
+  expect_error(sample_grg(5, NA_real_), "radius")
+
+  igraph_local_seed(42)
+  g <- sample_grg(10, 0.3)
+  expect_vcount(g, 10)
+  expect_null(V(g)$x)
+})
+
 test_that("grg() spec twin matches sample_grg()", {
   igraph_local_seed(42)
   g_direct <- sample_grg(30, 0.2, torus = TRUE, coords = TRUE)

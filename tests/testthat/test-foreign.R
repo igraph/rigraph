@@ -283,3 +283,63 @@ test_that("write_graph() writes LEDA files with boolean attributes", {
     writeLines(readLines(file))
   })
 })
+
+test_that("write_graph() writes LEDA files without a warning by default", {
+  file <- withr::local_tempfile()
+
+  expect_no_warning(write_graph(make_ring(3), file, "leda"))
+
+  # "name" and "weight" are still picked up when they exist.
+  g <- make_ring(3)
+  V(g)$name <- c("a", "b", "c")
+  E(g)$weight <- c(1.5, 2.5, 3.5)
+  expect_no_warning(write_graph(g, file, "leda"))
+  lines <- readLines(file)
+  expect_true("|{a}|" %in% lines)
+  expect_true(any(grepl("|{2.5}|", lines, fixed = TRUE)))
+
+  # Attribute names must be single strings.
+  expect_snapshot(error = TRUE, {
+    write_graph(make_ring(3), file, "leda", vertex.attr = character(0))
+    write_graph(make_ring(3), file, "leda", edge.attr = NA_character_)
+    write_graph(make_ring(3), file, "leda", vertex.attr = c("a", "b"))
+  })
+
+  # An attribute requested explicitly but missing still warns.
+  expect_warning(
+    write_graph(make_ring(3), file, "leda", vertex.attr = "foo"),
+    "does not exist"
+  )
+})
+
+test_that("read_graph() and write_graph() work with connections", {
+  g <- make_ring(5)
+  path <- withr::local_tempfile()
+  plain <- withr::local_tempfile()
+  write_graph(g, plain, "edgelist")
+  expected <- readLines(plain)
+
+  # Unopened connection: opened and closed by igraph.
+  write_graph(g, file(path), "edgelist")
+  expect_identical(readLines(path), expected)
+  expect_isomorphic(read_graph(file(path), "edgelist", directed = FALSE), g)
+
+  # write_graph() leaves a connection opened by the caller open.
+  for (mode in c("w", "wb")) {
+    con <- file(path, mode)
+    write_graph(g, con, "edgelist")
+    expect_true(isOpen(con))
+    close(con)
+    expect_identical(readLines(path), expected)
+  }
+  # read_graph() consumes and closes the connection, as it always has.
+  for (mode in c("r", "rb")) {
+    h <- read_graph(file(path, mode), "edgelist", directed = FALSE)
+    expect_isomorphic(h, g)
+  }
+
+  # Compressed connections work too.
+  gz <- withr::local_tempfile(fileext = ".gz")
+  write_graph(g, gzfile(gz), "graphml")
+  expect_isomorphic(read_graph(gzfile(gz), "graphml"), g)
+})
