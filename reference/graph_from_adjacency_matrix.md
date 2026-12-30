@@ -172,13 +172,10 @@ on the value of the `mode` argument:
 
 [`adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency),
 [`weighted_adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency),
-[`create()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create),
-[`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
-[`famous()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous),
+[`sparse_adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_sparse_adjacency),
+[`sparse_weighted_adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_sparse_weighted_adjacency),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`simplify()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify),
-[`is_simple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
@@ -305,7 +302,7 @@ g10 <- graph_from_adjacency_matrix(
   add_rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── bf651ba ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 4bac135 ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 57 edges
 #> 
