@@ -56,7 +56,9 @@ calculated on \code{graph_us} and used with multiple graphs. In
 practice, this is currently slower than simply using \code{graph_them}
 multiple times.}
 
-\item{weights}{Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If \code{NULL} (the default) the edge weight attribute is used.}
+\item{weights}{Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If \code{NULL} (the default) the edge weight attribute is used.
+If \code{NA}, the weights are ignored, and the scan is unweighted even if
+\code{weighted = TRUE}.}
 
 \item{\dots}{Arguments passed to \code{FUN}, the function that computes
 the local statistics.}
