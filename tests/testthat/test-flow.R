@@ -301,6 +301,13 @@ test_that("dominator_tree works", {
   expect_equal(dom_tree_one$dom[1], -1)
 })
 
+test_that("dominator_tree() gives NaN for unreachable vertices (#3205)", {
+  g <- graph_from_literal(A -+ B, B -+ C, A -+ C, D -+ E)
+  res <- dominator_tree(g, root = "A")
+  expect_equal(res$dom, c(-1, 1, 1, NaN, NaN))
+  expect_true(all(is.nan(res$dom[as.vector(res$leftout)])))
+})
+
 test_that("dominator_tree errors work", {
   g_tree <- graph_from_edgelist(
     matrix(c(1, 2, 2, 3, 3, 4, 2, 5, 5, 6), byrow = TRUE, ncol = 2),

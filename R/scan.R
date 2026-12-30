@@ -237,7 +237,7 @@ local_scan <- function(
         )
       } else {
         sapply(
-          lapply(neighborhoods, induced.subgraph, graph = graph_us),
+          lapply(neighborhoods, induced_subgraph, graph = graph_us),
           FUN,
           ...
         )
@@ -290,7 +290,7 @@ local_scan <- function(
         )
       } else {
         sapply(
-          lapply(neighborhoods, induced.subgraph, graph = graph_them),
+          lapply(neighborhoods, induced_subgraph, graph = graph_them),
           FUN,
           ...
         )

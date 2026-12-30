@@ -2503,20 +2503,20 @@ bonpow.sparse <- function(
   tol = 1e-07,
   weights = NULL
 ) {
-  ## remove loops if requested
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
   d <- as_adjacency_matrix(
     graph,
     weights = weights,
     sparse = TRUE,
     loops = "twice"
   )
+  if (!loops) {
+    Matrix::diag(d) <- 0
+  }
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2842,16 +2842,17 @@ alpha.centrality.sparse <- function(
 
   vc <- vcount(graph)
 
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
   M <- Matrix::t(as_adjacency_matrix(
     graph,
     weights = weights,
     sparse = TRUE,
     loops = "twice"
   ))
+  if (!loops) {
+    Matrix::diag(M) <- 0
+  }
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(
