@@ -558,8 +558,8 @@ average.path.length <- function(
 #' @param directed Logical, whether directed or undirected paths are to be
 #'   considered. This is ignored for undirected graphs.
 #' @param unconnected Logical, what to do if the graph is unconnected. If
-#'   FALSE, the function will return a number that is one larger the largest
-#'   possible diameter, which is always the number of vertices. If TRUE, the
+#'   FALSE, the diameter is `Inf`, and `get_diameter()` and
+#'   `farthest_vertices()` return no vertices. If TRUE, the
 #'   diameters of the connected components will be calculated and the largest one
 #'   will be returned.
 #' @param weights Optional positive weight vector for calculating weighted
@@ -577,6 +577,9 @@ average.path.length <- function(
 #'       Their distance.
 #'     }
 #'   }
+#'   If no pair of vertices exists (the null graph, or a disconnected graph
+#'   with `unconnected = FALSE`), `vertices` is empty and `distance` equals
+#'   `diameter()` (`NaN` or `Inf`).
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [distances()]
 #' @family paths

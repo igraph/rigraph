@@ -179,7 +179,7 @@ local_scan <- function(
   stopifnot(is.logical(weighted), length(weighted) == 1)
 
   # `weights = NA` ignores the weights, as elsewhere in igraph
-  if (!is.null(weights) && all(is.na(weights))) {
+  if (length(weights) > 0 && all(is.na(weights))) {
     weighted <- FALSE
     weights <- NULL
   }

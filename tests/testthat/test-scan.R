@@ -214,3 +214,9 @@ test_that("local_scan(weights = NA) ignores the weights", {
     unweighted
   )
 })
+
+test_that("local_scan(weights = numeric(0)) still errors", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  expect_error(local_scan(g, k = 1, weighted = TRUE, weights = numeric(0)))
+})
