@@ -69,7 +69,7 @@ g <- make_ring(10) %>%
   set_edge_attr("weight", value = 1:10) %>%
   set_edge_attr("color", value = "red")
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── abb8481 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 6f590ad ──
 #> ℹ undirected · weighted
 #> ℹ 10 vertices · 10 edges
 #> 

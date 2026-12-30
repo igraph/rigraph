@@ -101,9 +101,12 @@ National Laboratories.</p>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>A matrix with two columns, the starting coordinates for the
-vertices is <code>use_seed</code> is <code>TRUE</code>. It is ignored otherwise. The default
-<code>NULL</code> draws uniformly random starting coordinates.</p></dd>
+<dd><p>A matrix with one row per vertex and <code>dim</code> columns (two or
+three), the starting coordinates for the vertices if <code>use_seed</code> is <code>TRUE</code>.
+It is ignored otherwise. Coordinates must be finite and between -2000 and
+2000 for a two dimensional layout, and between -100 and 100 for a three
+dimensional one; other values are an error. The default <code>NULL</code> draws
+uniformly random starting coordinates.</p></dd>
 
 
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>
@@ -130,7 +133,7 @@ significantly longer to compute.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A numeric matrix with two columns.</p>
+    <p>A numeric matrix with <code>dim</code> columns.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

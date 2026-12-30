@@ -35,8 +35,11 @@ layout_with_drl(
 
 - seed:
 
-  A matrix with two columns, the starting coordinates for the vertices
-  is `use_seed` is `TRUE`. It is ignored otherwise. The default `NULL`
+  A matrix with one row per vertex and `dim` columns (two or three), the
+  starting coordinates for the vertices if `use_seed` is `TRUE`. It is
+  ignored otherwise. Coordinates must be finite and between -2000 and
+  2000 for a two dimensional layout, and between -100 and 100 for a
+  three dimensional one; other values are an error. The default `NULL`
   draws uniformly random starting coordinates.
 
 - options:
@@ -63,7 +66,7 @@ layout_with_drl(
 
 ## Value
 
-A numeric matrix with two columns.
+A numeric matrix with `dim` columns.
 
 ## Details
 
