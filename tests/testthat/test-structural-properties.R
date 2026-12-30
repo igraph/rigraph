@@ -858,17 +858,17 @@ test_that("count_reachable() works for empty and single-vertex graphs", {
 })
 
 test_that("girth() works", {
-  ## No circle in a tree
+  ## No cycle in a tree
   g <- make_tree(1000, 3, mode = "out")
   gi <- girth(g)
   expect_equal(gi$girth, Inf)
-  expect_equal(as.vector(gi$circle), numeric())
+  expect_equal(as.vector(gi$cycle), numeric())
 
   ## The worst case running time is for a ring
   g <- make_ring(100)
   gi <- girth(g)
   expect_equal(gi$girth, 100)
-  expect_equal(sort(diff(as.vector(gi$circle))), c(-99, rep(1, 98)))
+  expect_equal(sort(diff(as.vector(gi$cycle))), c(-99, rep(1, 98)))
 })
 
 test_that("coreness() works", {
@@ -889,7 +889,8 @@ test_that("laplacian_matrix() works", {
   Ai <- graph_from_adjacency_matrix(
     as(mat, "dgCMatrix"),
     weighted = TRUE,
-    mode = "undirected"
+    mode = "undirected",
+    loops = "once"
   )
 
   expect_snapshot(laplacian_matrix(Ai, normalization = "unnormalized"))
@@ -1072,7 +1073,7 @@ test_that("edge_density works", {
   expect_equal(gd, gd2)
 })
 
-test_that("edge_density() ignores edge weights", {
+test_that("edge_density() ignores edge weights by default", {
   g <- make_ring(4)
   unweighted <- edge_density(g)
   E(g)$weight <- 2
@@ -1081,6 +1082,25 @@ test_that("edge_density() ignores edge weights", {
     edge_density(g, loops = TRUE),
     edge_density(make_ring(4), loops = TRUE)
   )
+})
+
+test_that("edge_density() uses edge weights on request", {
+  g <- make_ring(4)
+  expect_equal(edge_density(g, weights = NULL), 4 / 6)
+  expect_equal(edge_density(g, weights = 1:4), 10 / 6)
+
+  E(g)$weight <- c(0.5, 1, 1.5, 2)
+  expect_equal(edge_density(g, weights = NULL), 5 / 6)
+  expect_equal(edge_density(g, weights = NULL, loops = TRUE), 5 / 10)
+  # Explicit weights take precedence over the attribute.
+  expect_equal(edge_density(g, weights = 1:4), 10 / 6)
+  expect_equal(edge_density(g, weights = NA), 4 / 6)
+
+  dg <- make_ring(4, directed = TRUE)
+  expect_equal(edge_density(dg, weights = 1:4), 10 / 12)
+  expect_equal(edge_density(dg, weights = 1:4, loops = TRUE), 10 / 16)
+
+  expect_error(edge_density(g, weights = 1:3), "Weight vector length")
 })
 
 test_that("knn works", {
@@ -1524,12 +1544,25 @@ test_that("feedback_vertex_set() tail arguments and legacy positional recovery",
 test_that("girth() tail arguments and legacy positional recovery", {
   g <- make_ring(5)
 
-  gi <- girth(g, circle = FALSE)
+  gi <- girth(g, cycle = FALSE)
   expect_equal(gi$girth, 5)
-  expect_length(gi$circle, 0)
+  expect_null(gi$cycle)
 
   lifecycle::expect_deprecated(res <- girth(g, FALSE))
-  expect_equal(res, girth(g, circle = FALSE))
+  expect_equal(res, gi)
+})
+
+test_that("girth() keeps the old name `circle` working", {
+  g <- make_ring(5)
+
+  lifecycle::expect_deprecated(res <- girth(g, circle = FALSE))
+  expect_identical(res, girth(g, cycle = FALSE))
+
+  gi <- girth(g)
+  expect_named(gi, c("girth", "cycle", "circle"))
+  expect_length(gi$cycle, 5)
+  expect_identical(gi$circle, gi$cycle)
+  expect_named(girth(g, cycle = FALSE), c("girth", "cycle", "circle"))
 })
 
 test_that("components() legacy positional recovery", {

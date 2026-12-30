@@ -164,6 +164,19 @@ test_that("make_wheel works", {
   expect_equal(degree(wheel5_center3)[3], 4)
 })
 
+test_that("make_star() and make_wheel() with one vertex give the singleton graph", {
+  # igraph/igraph@3d791725e: n = 1 used to give the null graph.
+  for (mode in c("in", "out", "undirected")) {
+    star1 <- make_star(1, mode = mode)
+    expect_vcount(star1, 1)
+    expect_ecount(star1, 0)
+
+    wheel1 <- make_wheel(1, mode = mode)
+    expect_vcount(wheel1, 1)
+    expect_ecount(wheel1, 0)
+  }
+})
+
 test_that("make_full_graph works", {
   adj_mat <- matrix(1, 3, 3)
   diag(adj_mat) <- 0

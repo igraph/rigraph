@@ -409,20 +409,20 @@ automatically. There is one helper per kind of aesthetic:
 
 | Helper                 | Use with                        | Guide                          |
 |------------------------|---------------------------------|--------------------------------|
-| `scale_vertex_color()` | `vertex.color` (and other `vertex.*` colours) | legend or colourbar |
-| `scale_edge_color()`   | `edge.color`                    | legend or colourbar            |
-| `scale_vertex_size()`  | `vertex.size`                   | size legend                    |
-| `scale_edge_width()`   | `edge.width`                    | width legend                   |
+| `vertex_color_scale()` | `vertex.color` (and other `vertex.*` colours) | legend or colourbar |
+| `edge_color_scale()`   | `edge.color`                    | legend or colourbar            |
+| `vertex_size_scale()`  | `vertex.size`                   | size legend                    |
+| `edge_width_scale()`   | `edge.width`                    | width legend                   |
 
 A vertex scale only works with a `vertex.*` argument and an edge scale only with
 an `edge.*` argument; `plot()` tells you if they are mixed up.
 
-`scale_vertex_color()` on a discrete variable produces a categorical legend:
+`vertex_color_scale()` on a discrete variable produces a categorical legend:
 
 ```{r}
 plot(
   g,
-  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
+  vertex.color = vertex_color_scale(V(g)$gender, name = "Gender"),
   vertex.size = 30
 )
 ```
@@ -432,12 +432,12 @@ On a numeric variable it produces a continuous **colourbar**:
 ```{r}
 plot(
   g,
-  vertex.color = scale_vertex_color(degree(g), name = "Degree"),
+  vertex.color = vertex_color_scale(degree(g), name = "Degree"),
   vertex.size = 30
 )
 ```
 
-`scale_vertex_size()` maps a numeric variable to a size range and draws a size
+`vertex_size_scale()` maps a numeric variable to a size range and draws a size
 legend. Its `trans` argument transforms the data first, e.g. `"sqrt"` or
 `"log10"` for skewed data such as degrees in a large network; the legend then
 uses breaks that are evenly spaced on the transformed scale.
@@ -445,7 +445,7 @@ uses breaks that are evenly spaced on the transformed scale.
 ```{r}
 plot(
   g,
-  vertex.size = scale_vertex_size(degree(g), range = c(10, 35), name = "Degree"),
+  vertex.size = vertex_size_scale(degree(g), range = c(10, 35), name = "Degree"),
   vertex.color = "lightgrey"
 )
 ```
@@ -458,8 +458,8 @@ plot(
   g,
   vertex.size = 25,
   vertex.color = "lightgrey",
-  edge.color = scale_edge_color(E(g)$kind, name = "Tie"),
-  edge.width = scale_edge_width(E(g)$weight, range = c(1, 6), name = "Weight")
+  edge.color = edge_color_scale(E(g)$kind, name = "Tie"),
+  edge.width = edge_width_scale(E(g)$weight, range = c(1, 6), name = "Weight")
 )
 ```
 
@@ -470,8 +470,8 @@ combine into one guide region:
 ```{r}
 plot(
   g,
-  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
-  vertex.size = scale_vertex_size(degree(g), range = c(12, 34), name = "Degree"),
+  vertex.color = vertex_color_scale(V(g)$gender, name = "Gender"),
+  vertex.size = vertex_size_scale(degree(g), range = c(12, 34), name = "Degree"),
   legend = "bottom"
 )
 ```
@@ -647,7 +647,7 @@ tooltip:
 cat(as_svg(
   g,
   vertex.size = 30,
-  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
+  vertex.color = vertex_color_scale(V(g)$gender, name = "Gender"),
   width = 6,
   height = 6,
   tooltips = "gender"
