@@ -2142,21 +2142,15 @@ as_igraph_single_vs <- function(
 # Unlike as_igraph_vs(), every ID is range-checked,
 # because some C functions that take such a list do not check it themselves (#3198),
 # and a negative ID is rejected instead of being read as R's "all but" indexing.
-# `NULL` passes through unchanged if `null_ok` is true.
+# `NULL` is rejected: it would reach C as an uninitialised list.
+# Optional arguments are wrapped in `if (!is.null())` by the generated code.
 as_igraph_vs_list <- function(
   graph,
   x,
-  null_ok = TRUE,
   arg = rlang::caller_arg(x),
   call = rlang::caller_env()
 ) {
-  if (null_ok && is.null(x)) {
-    return(NULL)
-  }
   if (!is.list(x)) {
-    if (null_ok) {
-      cli::cli_abort("{.arg {arg}} must be a list or NULL", call = call)
-    }
     cli::cli_abort(
       "{.arg {arg}} must be a list of vertex sets, not {.obj_type_friendly {x}}.",
       call = call

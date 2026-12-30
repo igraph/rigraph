@@ -720,7 +720,7 @@
         induced = FALSE, time_limit = 0)
     Condition
       Error:
-      ! `domains` must be a list or NULL
+      ! `domains` must be a list of vertex sets, not a string.
 
 ---
 

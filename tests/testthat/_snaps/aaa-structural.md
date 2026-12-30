@@ -1584,6 +1584,14 @@
       ! Element 3 of `neighborhoods` contains invalid vertices.
       i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
 
+---
+
+    Code
+      local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = NULL)
+    Condition
+      Error:
+      ! `neighborhoods` must be a list of vertex sets, not NULL.
+
 # local_scan_subset_ecount_impl basic
 
     Code
