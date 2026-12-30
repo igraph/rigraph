@@ -1901,7 +1901,7 @@ cluster_leiden <- function(
     if (objective_function == 1) {
       # Using modularity
       # Set correct node weights
-      vertex_weights <- strength(graph, weights = weights)
+      vertex_weights <- strength(graph, weights = weights, mode = "all")
       # Also correct resolution parameter
       resolution <- resolution / sum(vertex_weights)
     }

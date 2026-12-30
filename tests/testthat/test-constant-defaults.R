@@ -85,9 +85,9 @@ test_that("empty-sequence defaults are spelled as typed empty vectors", {
   # NULL: an explicit empty selection keeps meaning "nothing selected",
   # while NULL now always means "use the default".
   g <- make_graph(c(1, 2, 2, 2, 2, 3), directed = TRUE)
-  expect_equal(max_degree(g, vertices = integer()), 0)
+  expect_equal(max_degree(g, vertices = integer(), mode = "all"), 0)
   expect_identical(which_loop(g, edges = integer()), logical(0))
-  expect_gt(max_degree(g, vertices = NULL), 0)
+  expect_gt(max_degree(g, vertices = NULL, mode = "all"), 0)
 
   # layout_as_tree(): the typed empty stays the documented default
   tree <- make_tree(5)

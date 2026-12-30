@@ -341,6 +341,10 @@ centr_degree <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "centr_degree")
+  }
+
   centralization_degree_impl(
     graph = graph,
     mode = mode,
@@ -462,6 +466,10 @@ centr_degree_tmax <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "centr_degree_tmax")
+  }
 
   # Argument checks
   ensure_igraph(graph, optional = TRUE)

@@ -964,6 +964,10 @@ as_adj_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
@@ -1040,6 +1044,10 @@ as_adj_edge_list <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_edge_list")
+  }
 
   ensure_igraph(graph)
 

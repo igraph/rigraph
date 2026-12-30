@@ -328,6 +328,9 @@ eccentricity <- function(
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
+  if (missing(mode)) {
+    warn_mode_default(graph, "eccentricity")
+  }
 
   eccentricity_impl(
     graph = graph,
@@ -378,6 +381,9 @@ radius <- function(
       details = "The argument `mode` must be named."
     )
   }
+  if (missing(mode)) {
+    warn_mode_default(graph, "radius")
+  }
 
   radius_impl(
     graph = graph,
@@ -418,6 +424,10 @@ graph_center <- function(
   weights = NULL,
   mode = c("all", "out", "in", "total")
 ) {
+  if (missing(mode)) {
+    warn_mode_default(graph, "graph_center")
+  }
+
   graph_center_impl(
     graph = graph,
     weights = weights,

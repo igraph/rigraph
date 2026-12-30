@@ -1040,6 +1040,10 @@ degree <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "degree")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
@@ -1073,6 +1077,10 @@ max_degree <- function(
   loops = TRUE,
   v = deprecated()
 ) {
+  if (missing(mode)) {
+    warn_mode_default(graph, "max_degree")
+  }
+
   if (lifecycle::is_present(v)) {
     if (!missing(vertices)) {
       cli::cli_abort(c(
@@ -1161,7 +1169,19 @@ mean_degree <- function(
 #' @importFrom graphics hist
 degree_distribution <- function(graph, cumulative = FALSE, ...) {
   ensure_igraph(graph)
-  cs <- degree(graph, ...)
+  dots <- list(...)
+  # An old positional call passes `mode` as the second unnamed argument of
+  # `degree()`, after `v`.
+  unnamed <- if (is.null(names(dots))) {
+    rep(TRUE, length(dots))
+  } else {
+    !nzchar(names(dots))
+  }
+  if (is.null(dots$mode) && sum(unnamed) < 2) {
+    warn_mode_default(graph, "degree_distribution")
+    dots$mode <- "all"
+  }
+  cs <- inject(degree(graph, !!!dots))
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (!cumulative) {
     res <- hi
@@ -1481,6 +1501,10 @@ distances <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "distances")
+  }
 
   ensure_igraph(graph)
   if (is.null(vertices)) {
@@ -1989,6 +2013,10 @@ subcomponent <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "subcomponent")
+  }
 
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
@@ -3065,6 +3093,10 @@ ego_size <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "ego_size")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
@@ -3272,6 +3304,10 @@ ego <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "ego")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
@@ -3398,6 +3434,10 @@ make_ego_graph <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "make_ego_graph")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
@@ -3502,6 +3542,10 @@ coreness <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "coreness")
+  }
 
   mode <- igraph_match_arg(mode)
 
@@ -5067,6 +5111,10 @@ unfold_tree <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "unfold_tree")
+  }
+
   # Argument checks
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
@@ -5694,6 +5742,10 @@ knn <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "knn")
+  }
 
   if (is.null(vertices)) {
     vertices <- V(graph)
