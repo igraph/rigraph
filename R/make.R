@@ -3953,7 +3953,9 @@ realize_degseq <- function(
 #'
 #' The \dQuote{index} method selects the vertices in order of their index.
 #'
-#' @return The new graph object.
+#' @return The new graph object. Its `type` vertex attribute is `FALSE` for
+#'   the vertices of the first partition and `TRUE` for the second, as in
+#'   [make_bipartite_graph()].
 #' @param degrees1 The degrees of the first partition.
 #' @param degrees2 The degrees of the second partition.
 #' @param allowed_edge_types Character, specifies the types of allowed edges.
@@ -4023,6 +4025,6 @@ realize_bipartite_degseq <- function(
     g$allowed.edge.types <- g$allowed_edge_types
   }
 
-  V(g)$type <- c(rep(TRUE, length(degrees1)), rep(FALSE, length(degrees2)))
+  V(g)$type <- c(rep(FALSE, length(degrees1)), rep(TRUE, length(degrees2)))
   g
 }
