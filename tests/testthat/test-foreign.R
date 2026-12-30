@@ -126,6 +126,42 @@ test_that("writing NCOL, LGL and DIMACS files to a missing directory errors", {
   expect_equal(ecount(read_graph(lgl_path, format = "lgl")), 3)
 })
 
+test_that("writing DIMACS without a valid source or target errors", {
+  g <- make_ring(3)
+  path <- withr::local_tempfile(fileext = ".dimacs")
+  cap <- rep(1, ecount(g))
+
+  expect_error(
+    write_graph(g, path, format = "dimacs", capacity = cap),
+    "are required"
+  )
+  expect_error(
+    write_graph(g, path, format = "dimacs", source = 0, capacity = cap),
+    "are required"
+  )
+  expect_error(
+    write_graph(g, path, "dimacs", source = NA, target = 2, capacity = cap),
+    "single non-negative whole number"
+  )
+  expect_error(
+    write_graph(g, path, "dimacs", source = 0:1, target = 2, capacity = cap),
+    "single non-negative whole number"
+  )
+  expect_error(
+    write_graph(g, path, "dimacs", source = 0.5, target = 2, capacity = cap),
+    "single non-negative whole number"
+  )
+
+  # Valid zero-based IDs, or graph attributes, still work.
+  write_graph(g, path, "dimacs", source = 0, target = 2, capacity = cap)
+  expect_true(file.exists(path))
+  g$source <- 0
+  g$target <- 2
+  E(g)$capacity <- cap
+  write_graph(g, path, format = "dimacs")
+  expect_equal(read_graph(path, format = "dimacs")$target, 2)
+})
+
 test_that("reading a missing DIMACS file errors", {
   missing_file <- file.path(withr::local_tempdir(), "missing.dimacs")
   expect_error(

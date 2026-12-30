@@ -5097,10 +5097,14 @@ SEXP Rx_igraph_write_graph_dimacs(SEXP graph, SEXP file,
 
   igraph_t g;
   FILE *stream;
-  igraph_integer_t source=(igraph_integer_t) REAL(psource)[0];
-  igraph_integer_t target=(igraph_integer_t) REAL(ptarget)[0];
+  igraph_integer_t source, target;
   igraph_vector_t cap;
   SEXP result;
+
+  R_check_int_scalar(psource);
+  R_check_int_scalar(ptarget);
+  source=(igraph_integer_t) REAL(psource)[0];
+  target=(igraph_integer_t) REAL(ptarget)[0];
 
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_vector(pcap, &cap);
