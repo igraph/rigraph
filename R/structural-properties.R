@@ -1170,7 +1170,14 @@ mean_degree <- function(
 degree_distribution <- function(graph, cumulative = FALSE, ...) {
   ensure_igraph(graph)
   dots <- list(...)
-  if (is.null(dots$mode)) {
+  # An old positional call passes `mode` as the second unnamed argument of
+  # `degree()`, after `v`.
+  unnamed <- if (is.null(names(dots))) {
+    rep(TRUE, length(dots))
+  } else {
+    !nzchar(names(dots))
+  }
+  if (is.null(dots$mode) && sum(unnamed) < 2) {
     warn_mode_default(graph, "degree_distribution")
     dots$mode <- "all"
   }
