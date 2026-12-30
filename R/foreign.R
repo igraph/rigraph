@@ -85,11 +85,22 @@ read.graph <- function(
 ###################################################################
 
 read.graph.toraw <- function(filename) {
+  # The connection is read to the end and then closed, even if the caller
+  # opened it.
   if (is.character(filename)) {
     filename <- file(filename, open = "rb")
-  }
-  if (!isOpen(filename)) {
+  } else if (!isOpen(filename)) {
     open(filename, open = "rb")
+  }
+  on.exit(close(filename))
+
+  # readBin() refuses connections opened in text mode.
+  if (identical(summary(filename)$text, "text")) {
+    lines <- readLines(filename, warn = FALSE)
+    if (length(lines) == 0) {
+      return(raw(0))
+    }
+    return(charToRaw(paste0(paste(lines, collapse = "\n"), "\n")))
   }
 
   tmpbufsize <- 20000
@@ -102,27 +113,39 @@ read.graph.toraw <- function(filename) {
       break
     }
   }
-  close(filename)
 
   unlist(chunks, use.names = FALSE)
 }
 
+# igraph's boolean attribute type has no missing value, so the C attribute
+# handler exports a logical attribute containing NA as numeric
+# (TRUE = 1, FALSE = 0, NA = NaN). Say so once per attribute.
+warn_logical_na_attrs <- function(attrs) {
+  for (name in names(attrs)) {
+    value <- attrs[[name]]
+    if (is.logical(value) && anyNA(value)) {
+      cli::cli_warn(
+        "Logical attribute {.val {name}} contains {.code NA} and is written as numeric."
+      )
+    }
+  }
+}
+
 write.graph.fromraw <- function(buffer, file) {
-  closeit <- FALSE
+  # A connection is closed again only if it was opened here.
   if (is.character(file)) {
-    file <- file(file, open = "w+b")
-    closeit <- TRUE
+    file <- file(file, open = "wb")
+    on.exit(close(file))
+  } else if (!isOpen(file)) {
+    open(file, open = "wb")
+    on.exit(close(file))
   }
 
-  if (!isOpen(file)) {
-    file <- open(file)
-    closeit <- TRUE
-  }
-
-  writeBin(buffer, file)
-
-  if (closeit) {
-    close(file)
+  # writeBin() refuses connections opened in text mode.
+  if (identical(summary(file)$text, "text")) {
+    writeLines(rawToChar(buffer), file, sep = "")
+  } else {
+    writeBin(buffer, file)
   }
 
   invisible(NULL)
@@ -463,6 +486,13 @@ write_graph <- function(
   }
 
   format <- igraph_match_arg(format)
+  if (format %in% c("graphml", "gml", "dot")) {
+    warn_logical_na_attrs(c(
+      graph_attr(graph),
+      vertex_attr(graph),
+      edge_attr(graph)
+    ))
+  }
   res <- switch(
     format,
     "pajek" = write.graph.pajek(graph, file, ...),
@@ -986,16 +1016,20 @@ write.graph.leda <- function(
   vertex.attr = NULL,
   edge.attr = NULL
 ) {
-  if (!is.null(vertex.attr)) {
-    vertex.attr <- as.character(vertex.attr)
-  } else {
+  check_string(vertex.attr, allow_null = TRUE)
+  check_string(edge.attr, allow_null = TRUE)
+  # By default, write "name" and "weight" only if the graph has them,
+  # so that graphs without them export without a warning.
+  if (is.null(vertex.attr) && "name" %in% vertex_attr_names(graph)) {
     vertex.attr <- "name"
   }
-  if (!is.null(edge.attr)) {
-    edge.attr <- as.character(edge.attr)
-  } else {
+  if (is.null(edge.attr) && "weight" %in% edge_attr_names(graph)) {
     edge.attr <- "weight"
   }
+  warn_logical_na_attrs(c(
+    vertex_attr(graph)[intersect(vertex.attr, vertex_attr_names(graph))],
+    edge_attr(graph)[intersect(edge.attr, edge_attr_names(graph))]
+  ))
   write_graph_leda_impl(
     graph = graph,
     outstream = file,

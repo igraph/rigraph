@@ -272,3 +272,71 @@ test_that("graph_from_biadjacency_matrix() creates edges column by column", {
   g <- graph_from_biadjacency_matrix(m)
   expect_equal(as_edgelist(g), rbind(c(1, 3), c(2, 3), c(1, 4)))
 })
+
+test_that("graph_from_biadjacency_matrix() treats dense and sparse input alike", {
+  m <- matrix(c(2, 0, 1, 3), 2)
+  sm <- Matrix::Matrix(m, sparse = TRUE)
+
+  g_dense <- graph_from_biadjacency_matrix(m, multiple = FALSE)
+  g_sparse <- graph_from_biadjacency_matrix(sm, multiple = FALSE)
+  expect_equal(ecount(g_dense), 3)
+  expect_equal(ecount(g_sparse), 3)
+  expect_true(is_simple(g_sparse))
+
+  expect_equal(ecount(graph_from_biadjacency_matrix(m, multiple = TRUE)), 6)
+  expect_equal(ecount(graph_from_biadjacency_matrix(sm, multiple = TRUE)), 6)
+
+  g_dir <- graph_from_biadjacency_matrix(
+    sm,
+    directed = TRUE,
+    mode = "all",
+    multiple = FALSE
+  )
+  expect_equal(ecount(g_dir), 6)
+})
+
+test_that("graph_from_biadjacency_matrix(multiple = TRUE) drops the fractional part", {
+  m <- matrix(c(0.5, 2.5, 1.9), 1)
+  expect_equal(ecount(graph_from_biadjacency_matrix(m, multiple = TRUE)), 3)
+  expect_equal(
+    ecount(
+      graph_from_biadjacency_matrix(
+        Matrix::Matrix(m, sparse = TRUE),
+        multiple = TRUE
+      )
+    ),
+    3
+  )
+})
+
+test_that("graph_from_biadjacency_matrix(multiple = TRUE) rejects negative sparse entries", {
+  m <- matrix(c(-1, 2), 1)
+  expect_error(
+    graph_from_biadjacency_matrix(m, multiple = TRUE),
+    "non-negative"
+  )
+  expect_error(
+    graph_from_biadjacency_matrix(
+      Matrix::Matrix(m, sparse = TRUE),
+      multiple = TRUE
+    ),
+    "non-negative"
+  )
+  expect_snapshot(
+    graph_from_biadjacency_matrix(
+      Matrix::Matrix(m, sparse = TRUE),
+      multiple = TRUE
+    ),
+    error = TRUE
+  )
+  # Without `multiple`, any non-zero entry is an edge.
+  expect_equal(
+    ecount(
+      graph_from_biadjacency_matrix(
+        Matrix::Matrix(m, sparse = TRUE),
+        multiple = FALSE
+      )
+    ),
+    2
+  )
+})

@@ -558,8 +558,8 @@ average.path.length <- function(
 #' @param directed Logical, whether directed or undirected paths are to be
 #'   considered. This is ignored for undirected graphs.
 #' @param unconnected Logical, what to do if the graph is unconnected. If
-#'   FALSE, the function will return a number that is one larger the largest
-#'   possible diameter, which is always the number of vertices. If TRUE, the
+#'   FALSE, the diameter is `Inf`, and `get_diameter()` and
+#'   `farthest_vertices()` return no vertices. If TRUE, the
 #'   diameters of the connected components will be calculated and the largest one
 #'   will be returned.
 #' @param weights Optional positive weight vector for calculating weighted
@@ -577,6 +577,9 @@ average.path.length <- function(
 #'       Their distance.
 #'     }
 #'   }
+#'   If no pair of vertices exists (the null graph, or a disconnected graph
+#'   with `unconnected = FALSE`), `vertices` is empty and `distance` equals
+#'   `diameter()` (`NaN` or `Inf`).
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [distances()]
 #' @family paths
@@ -825,7 +828,17 @@ farthest_vertices <- function(
     as.logical(unconnected),
     weights
   )
-  res <- list(vertices = res[1:2] + 1L, distance = res[3])
+  if (is.na(res[[1]])) {
+    # igraph_diameter() finds no vertex pair for the null graph, where the
+    # diameter is NaN, nor for a disconnected graph with `unconnected = FALSE`,
+    # where it is Inf; the distance follows diameter() in both cases.
+    res <- list(
+      vertices = numeric(),
+      distance = if (vcount(graph) == 0) NaN else Inf
+    )
+  } else {
+    res <- list(vertices = res[1:2] + 1L, distance = res[3])
+  }
 
   if (igraph_opt("return.vs.es")) {
     res$vertices <- create_vs(graph, res$vertices)
@@ -1078,6 +1091,8 @@ max_degree <- function(
   loops = TRUE,
   v = deprecated()
 ) {
+  rlang::check_dots_empty()
+
   if (missing(mode)) {
     warn_mode_default(graph, "max_degree")
   }
@@ -1183,6 +1198,10 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
     dots$mode <- "all"
   }
   cs <- inject(degree(graph, !!!dots))
+  # No vertices (the null graph or an empty `v`) give an empty distribution
+  if (length(cs) == 0) {
+    return(numeric())
+  }
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (!cumulative) {
     res <- hi
@@ -1891,6 +1910,8 @@ k_shortest_paths <- function(
   weights = NULL,
   mode = c("out", "in", "all", "total")
 ) {
+  rlang::check_dots_empty()
+
   get_k_shortest_paths_impl(
     graph = graph,
     from = from,
@@ -2021,10 +2042,7 @@ subcomponent <- function(
   }
 
   ensure_igraph(graph)
-  vertex <- as_igraph_vs(graph, vertex)
-  if (length(vertex) != 1) {
-    cli::cli_abort("{.arg vertex} must specify exactly one vertex.")
-  }
+  vertex <- as_igraph_single_vs(graph, vertex)
   mode <- igraph_match_arg(mode)
 
   subcomponent_impl(

@@ -424,6 +424,8 @@ graph_center <- function(
   weights = NULL,
   mode = c("all", "out", "in", "total")
 ) {
+  rlang::check_dots_empty()
+
   if (missing(mode)) {
     warn_mode_default(graph, "graph_center")
   }

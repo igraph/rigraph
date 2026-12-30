@@ -894,3 +894,33 @@ test_that("vertex sequence lists keep non-character vertex names", {
   V(g)$name <- factor(c("a", "b", "c", "d"))
   expect_equal(names(ego(g, order = 1, vertices = 1)[[1]]), c("a", "b", "d"))
 })
+
+test_that("non-existent `from|to` edge names are an error, not dropped", {
+  g <- make_graph(~ a - b, b - c, c - d)
+  E(g)$w <- 1:3
+
+  expect_error(edge_attr(g, "w", c("a|c", "c|d")), "Invalid edge name")
+  expect_error(set_edge_attr(g, "w", "a|c", 99), "Invalid edge name")
+  expect_error(delete_edges(g, "a|c"), "Invalid edge name")
+  expect_error(delete_edges(make_ring(4), "1|3"), "Invalid edge name")
+  expect_error(delete_edges(g, "a|b|c"), "Invalid edge name")
+  expect_no_warning(
+    expect_error(delete_edges(g, c("a|b", "nope")), "Invalid edge name")
+  )
+})
+
+test_that("`from|to` edge names ignore the orientation only in undirected graphs", {
+  g <- make_graph(~ a - b, b - c, c - d)
+  E(g)$w <- 1:3
+
+  expect_equal(as.vector(E(g)["b|a"]), as.vector(E(g)["a|b"]))
+  expect_equal(as.vector(E(g)[c("d|c", "b|a")]), c(3, 1))
+  expect_equal(as.vector(E(g)[2:3]["c|b"]), 2)
+  expect_equal(edge_attr(g, "w", "b|a"), 1)
+  expect_equal(E(set_edge_attr(g, "w", "c|b", 99))$w, c(1, 99, 3))
+  expect_equal(ecount(delete_edges(g, "b|a")), 2)
+
+  dg <- make_graph(~ a -+ b, b -+ c)
+  expect_error(E(dg)["b|a"], "Unknown edge selected")
+  expect_error(delete_edges(dg, "b|a"), "Invalid edge name")
+})

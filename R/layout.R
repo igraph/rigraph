@@ -3566,6 +3566,11 @@ layout_components <- function(graph, layout = NULL, ...) {
     layout <- layout_with_kk
   }
 
+  # The null graph has no components to lay out
+  if (vcount(graph) == 0) {
+    return(matrix(numeric(), nrow = 0, ncol = 2))
+  }
+
   V(graph)$id <- seq(vcount(graph))
   gl <- decompose(graph)
   ll <- lapply(gl, layout, ...)

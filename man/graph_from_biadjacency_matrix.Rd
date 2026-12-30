@@ -66,9 +66,9 @@ this is boolean and \code{FALSE} for the vertices of the first kind and
 \code{graph_from_biadjacency_matrix()} can operate in two modes, depending on the
 \code{multiple} argument. If it is \code{FALSE} then a single edge is
 created for every non-zero element in the bipartite adjacency matrix. If
-\code{multiple} is \code{TRUE}, then the matrix elements are rounded up to
-the closest non-negative integer to get the number of edges to create
-between a pair of vertices.
+\code{multiple} is \code{TRUE}, then the matrix elements give the number of edges
+to create between a pair of vertices.
+They must be non-negative, and their fractional part is discarded.
 
 Some authors refer to the bipartite adjacency matrix as the
 "bipartite incidence matrix". igraph 1.6.0 and later does not use

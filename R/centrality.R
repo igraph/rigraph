@@ -1347,6 +1347,12 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  ensure_igraph(graph)
+  # eigen() rejects the 0 x 0 adjacency matrix of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
+
   # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
   A <- as_adjacency_matrix(graph, weights = weights, loops = "twice")
   if (!diag) {
@@ -2503,20 +2509,20 @@ bonpow.sparse <- function(
   tol = 1e-07,
   weights = NULL
 ) {
-  ## remove loops if requested
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
   d <- as_adjacency_matrix(
     graph,
     weights = weights,
     sparse = TRUE,
     loops = "twice"
   )
+  if (!loops) {
+    Matrix::diag(d) <- 0
+  }
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2842,16 +2848,17 @@ alpha.centrality.sparse <- function(
 
   vc <- vcount(graph)
 
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
   M <- Matrix::t(as_adjacency_matrix(
     graph,
     weights = weights,
     sparse = TRUE,
     loops = "twice"
   ))
+  if (!loops) {
+    Matrix::diag(M) <- 0
+  }
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(
@@ -3038,6 +3045,12 @@ alpha_centrality <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  ensure_igraph(graph)
+  # The sparse and dense solvers both fail on the 0 x 0 system of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
 
   if (is.null(vertices)) {
     vertices <- V(graph)

@@ -2043,6 +2043,18 @@ test_that("local_scan_neighborhood_ecount_impl errors", {
       neighborhoods = list(1:2, 2:3)
     )
   )
+  # Vertex IDs are range-checked in R (#3198)
+  g <- path_graph_impl(n = 4)
+  expect_snapshot_igraph_error(
+    local_scan_neighborhood_ecount_impl(
+      graph = g,
+      neighborhoods = list(1:2, 2:3, c(3, 99), 4)
+    )
+  )
+  # NULL used to reach C as an uninitialised list (#3198)
+  expect_snapshot_igraph_error(
+    local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = NULL)
+  )
 })
 
 # 257. local_scan_subset_ecount_impl
@@ -2081,6 +2093,12 @@ test_that("local_scan_subset_ecount_impl errors", {
     local_scan_subset_ecount_impl(
       graph = g,
       subsets = list(1:2, letters[2:3])
+    )
+  )
+  expect_snapshot_igraph_error(
+    local_scan_subset_ecount_impl(
+      graph = g,
+      subsets = list(c(0, 1), c(2, 3))
     )
   )
 })
@@ -2288,6 +2306,17 @@ test_that("subcomponent_impl basic", {
     v = 1,
     mode = c("all", "out", "in")
   ))
+})
+
+test_that("subcomponent_impl rejects a negative vertex ID", {
+  # On a 2-vertex graph, -1 used to select "all but vertex 1" (#3215).
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot_igraph_error(subcomponent_impl(graph = g, vid = -1))
+  expect_snapshot_igraph_error(subcomponent_impl(graph = g, vid = 1:2))
+  expect_equal(
+    as.numeric(subcomponent_impl(graph = g, vid = V(g)[2], mode = "all")),
+    c(2, 1)
+  )
 })
 
 # Other structural functions

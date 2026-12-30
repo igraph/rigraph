@@ -44,6 +44,12 @@ test_that("min_cut() errors work", {
   expect_error(min_cut(g_ring, target = 1))
 })
 
+test_that("min_cut() error says source and target go together (#3206)", {
+  g_ring <- make_ring(5)
+  expect_snapshot(error = TRUE, min_cut(g_ring, source = 1))
+  expect_snapshot(error = TRUE, min_cut(g_ring, target = 1))
+})
+
 test_that("min_cut() returns a valid partition for a zero-capacity cut", {
   # igraph/igraph@866bcf898: an undirected zero-capacity minimum cut made the
   # partition read past the end of the merge history. The path with a
@@ -299,6 +305,13 @@ test_that("dominator_tree works", {
   dom_tree_one <- dominator_tree(g_one_vertex, 1)
 
   expect_equal(dom_tree_one$dom[1], -1)
+})
+
+test_that("dominator_tree() gives NaN for unreachable vertices (#3205)", {
+  g <- graph_from_literal(A -+ B, B -+ C, A -+ C, D -+ E)
+  res <- dominator_tree(g, root = "A")
+  expect_equal(res$dom, c(-1, 1, 1, NaN, NaN))
+  expect_true(all(is.nan(res$dom[as.vector(res$leftout)])))
 })
 
 test_that("dominator_tree errors work", {

@@ -1050,6 +1050,13 @@ check_vertex_dendrogram <- function(comm, call = rlang::caller_env()) {
       call = call
     )
   }
+  # A dendrogram, like `stats::hclust()`, needs at least two leaves.
+  if (isTRUE(comm$vcount < 2)) {
+    cli::cli_abort(
+      "Can't build a dendrogram from a graph with fewer than two vertices.",
+      call = call
+    )
+  }
 }
 
 complete.dend <- function(comm, use.modularity) {
@@ -1060,7 +1067,7 @@ complete.dend <- function(comm, use.modularity) {
         "{.arg use.modularity} requires a full dendrogram, i.e. a connected graph"
       )
     }
-    miss <- seq_len(comm$vcount + nrow(merges))[-as.vector(merges)]
+    miss <- setdiff(seq_len(comm$vcount + nrow(merges)), as.vector(merges))
     miss <- c(miss, seq_len(length(miss) - 2) + comm$vcount + nrow(merges))
     miss <- matrix(miss, byrow = TRUE, ncol = 2)
     merges <- rbind(merges, miss)
@@ -3777,12 +3784,12 @@ split_join_distance <- function(comm1, comm2) {
   comm1 <- if (inherits(comm1, "communities")) {
     as.numeric(membership(comm1))
   } else {
-    as.numeric(comm1)
+    as.numeric(as.factor(comm1))
   }
   comm2 <- if (inherits(comm2, "communities")) {
     as.numeric(membership(comm2))
   } else {
-    as.numeric(comm2)
+    as.numeric(as.factor(comm2))
   }
   res <- split_join_distance_impl(
     comm1 = comm1,
@@ -4009,6 +4016,8 @@ voronoi_cells <- function(
   mode = c("out", "in", "all", "total"),
   tiebreaker = c("random", "first", "last")
 ) {
+  rlang::check_dots_empty()
+
   res <- voronoi_impl(
     graph = graph,
     generators = generators,

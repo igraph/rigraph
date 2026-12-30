@@ -470,7 +470,7 @@ graph_from_adjacency_matrix <- function(
     if (!is.null(rownames(adjmatrix))) {
       add_rownames <- "name"
     } else {
-      add_colnames <- NA
+      add_rownames <- NA
     }
   } else if (isFALSE(add_rownames)) {
     add_rownames <- NA

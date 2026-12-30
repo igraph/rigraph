@@ -448,6 +448,32 @@ test_that("dendrogram converters still work for other hierarchical methods", {
   expect_error(as.dendrogram(cluster_louvain(karate)), "Not a hierarchical")
 })
 
+test_that("dendrogram converters work for graphs without edges (#3205)", {
+  g <- make_empty_graph(3, directed = FALSE)
+
+  fg <- cluster_fast_greedy(g)
+  dend <- as.dendrogram(fg)
+  expect_s3_class(dend, "dendrogram")
+  expect_equal(attr(dend, "members"), 3)
+  hc <- as.hclust(fg)
+  expect_s3_class(hc, "hclust")
+  expect_equal(nrow(hc$merge), 2)
+
+  wt <- cluster_walktrap(g)
+  expect_s3_class(as.dendrogram(wt), "dendrogram")
+  expect_equal(nrow(as.hclust(wt)$merge), 2)
+
+  # A single missing merge, between two isolated vertices
+  g2 <- make_empty_graph(2, directed = FALSE)
+  expect_equal(nrow(as.hclust(cluster_fast_greedy(g2))$merge), 1)
+})
+
+test_that("dendrogram converters give a clear error for a single vertex", {
+  fg <- cluster_fast_greedy(make_empty_graph(1, directed = FALSE))
+  expect_snapshot(error = TRUE, as.dendrogram(fg))
+  expect_error(as.hclust(fg), "fewer than two vertices", class = "rlang_error")
+})
+
 test_that("cluster_leiden works", {
   igraph_local_seed(42)
 
@@ -880,6 +906,19 @@ test_that("split_join_distance works", {
   expect_equal(com_sjd, c(0, 17))
 })
 
+test_that("split_join_distance() accepts character memberships (#3205)", {
+  m <- c(1, 1, 2, 2, 3)
+  expect_equal(unname(split_join_distance(letters[m], letters[m])), c(0, 0))
+  expect_equal(
+    split_join_distance(letters[m], rep("x", 5)),
+    split_join_distance(m, rep(1, 5))
+  )
+  expect_equal(
+    sum(split_join_distance(letters[m], c("a", "b", "b", "a", "c"))),
+    compare(letters[m], c("a", "b", "b", "a", "c"), measure = "split.join")
+  )
+})
+
 test_that("groups works", {
   g <- make_ring(10) + make_full_graph(5)
   gr <- groups(components(g))
@@ -923,6 +962,18 @@ test_that("voronoi_cells() gives NA membership to unreachable vertices", {
   res <- voronoi_cells(g, 1)
   expect_equal(res$membership, c(1, 1, NA, NA))
   expect_equal(res$distances, c(0, 1, Inf, Inf))
+})
+
+test_that("voronoi_cells() rejects arguments in `...` (#3206)", {
+  g <- make_ring(6)
+  expect_error(
+    voronoi_cells(g, c(1, 4), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    voronoi_cells(g, c(1, 4), 1:6),
+    class = "rlib_error_dots_nonempty"
+  )
 })
 
 test_that("contract works", {

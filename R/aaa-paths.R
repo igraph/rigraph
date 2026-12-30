@@ -502,13 +502,7 @@ pseudo_diameter_impl <- function(
   } else {
     weights <- NULL
   }
-  start_vid <- as_igraph_vs(graph, start_vid)
-  if (length(start_vid) != 1) {
-    cli::cli_abort(
-      "{.arg start_vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  start_vid <- as_igraph_single_vs(graph, start_vid, call = rlang::caller_env())
   directed <- as.logical(directed)
   unconnected <- as.logical(unconnected)
 
@@ -618,13 +612,7 @@ get_all_shortest_paths_dijkstra_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
@@ -678,13 +666,7 @@ get_all_shortest_paths_impl <- function(
   } else {
     weights <- NULL
   }
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   mode <- switch_igraph_arg(
     mode,
@@ -724,13 +706,7 @@ get_all_simple_paths_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   mode <- switch_igraph_arg(
     mode,
@@ -782,20 +758,8 @@ get_k_shortest_paths_impl <- function(
     weights <- NULL
   }
   k <- as.numeric(k)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -834,20 +798,8 @@ get_shortest_path_astar_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
   }
@@ -892,20 +844,8 @@ get_shortest_path_bellman_ford_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
   }
@@ -950,20 +890,8 @@ get_shortest_path_dijkstra_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
   }
@@ -1016,20 +944,8 @@ get_shortest_path_impl <- function(
   } else {
     weights <- NULL
   }
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -1066,13 +982,7 @@ get_shortest_paths_bellman_ford_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
@@ -1118,13 +1028,7 @@ get_shortest_paths_dijkstra_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
@@ -1178,13 +1082,7 @@ get_shortest_paths_impl <- function(
   } else {
     weights <- NULL
   }
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   mode <- switch_igraph_arg(
     mode,
@@ -1222,13 +1120,7 @@ vertex_path_from_edge_path_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (!is.null(start)) {
-    start <- as_igraph_vs(graph, start)
-    if (length(start) != 1) {
-      cli::cli_abort(
-        "{.arg start} must specify exactly one vertex",
-        call = rlang::caller_env()
-      )
-    }
+    start <- as_igraph_single_vs(graph, start, call = rlang::caller_env())
   }
   edge_path <- as_igraph_es(graph, edge_path)
   mode <- switch_igraph_arg(
@@ -1265,20 +1157,8 @@ get_widest_path_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
   }
@@ -1323,13 +1203,7 @@ get_widest_paths_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
   to <- as_igraph_vs(graph, to)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")

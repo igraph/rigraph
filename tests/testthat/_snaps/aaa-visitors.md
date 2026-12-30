@@ -34,6 +34,14 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+# random_walk_impl rejects a negative start vertex
+
+    Code
+      random_walk_impl(graph = g, start = -1, steps = 2)
+    Condition
+      Error:
+      ! `start` must be a positive vertex ID, not a negative one.
+
 # bfs_simple_impl basic
 
     Code
