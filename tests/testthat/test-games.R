@@ -1800,6 +1800,41 @@ test_that("citation type games work with their default types and pref", {
   expect_vcount(sample_cit_cit_types(0), 0)
 })
 
+test_that("citation type games reject types below one, NA or fractional types", {
+  bad_types <- list(
+    zero = c(1, 0, 1, 1, 1, 1),
+    negative = c(2, -5, 1, -100000, 1, 1),
+    na = c(1, NA, 1, 1, 1, 1),
+    fractional = c(1, 1.5, 1, 1, 1, 1)
+  )
+  for (types in bad_types) {
+    expect_error(
+      sample_cit_types(6, types = types),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_types(6, types = types, pref = c(1, 1)),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_cit_types(6, types = types),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_cit_types(6, types = types, pref = matrix(1, 2, 2)),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_(cit_types(6, types = types, pref = c(1, 1))),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_(cit_cit_types(6, types = types, pref = matrix(1, 2, 2))),
+      "must be positive whole numbers"
+    )
+  }
+})
+
 test_that("sample_cit_cit_types() takes 1-based types with a matching pref matrix", {
   vertex_types <- rep(1:2, 10)
   # Rows are the citing type, columns the cited type:

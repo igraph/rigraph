@@ -3628,6 +3628,23 @@ last_cit <- function(
   )
 }
 
+# Vertex types of the citation type games are 1-based whole numbers.
+# The C function of sample_cit_cit_types() does not check them, and indexes
+# out of bounds with a type below one.
+check_citation_types <- function(types, call = rlang::caller_env()) {
+  if (
+    !is.numeric(types) ||
+      anyNA(types) ||
+      any(types < 1) ||
+      any(types != round(types))
+  ) {
+    cli::cli_abort(
+      "{.arg types} must be positive whole numbers (types are 1-based).",
+      call = call
+    )
+  }
+}
+
 #' @rdname sample_last_cit
 #' @inheritParams rlang::args_dots_empty
 #' @export
@@ -3687,6 +3704,7 @@ sample_cit_types <- function(
   if (is.null(types)) {
     types <- rep(1, n)
   }
+  check_citation_types(types)
   if (is.null(pref)) {
     pref <- rep(1, max(0, types))
   }
@@ -3841,6 +3859,7 @@ sample_cit_cit_types <- function(
   if (is.null(types)) {
     types <- rep(1, n)
   }
+  check_citation_types(types)
   if (is.null(pref)) {
     n_types <- max(0, types)
     pref <- matrix(1, nrow = n_types, ncol = n_types)
