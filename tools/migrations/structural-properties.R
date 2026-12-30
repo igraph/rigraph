@@ -182,6 +182,7 @@ migrations <- list(
     new = function(
       graph,
       ...,
+      weights = NA,
       loops = FALSE
     ) {},
     when = "3.0.0"
@@ -262,11 +263,11 @@ migrations <- list(
   ),
 
   girth = list(
-    old = function(graph, circle) {},
+    old = function(graph, circle = cycle) {},
     new = function(
       graph,
       ...,
-      circle = TRUE
+      cycle = TRUE
     ) {},
     when = "3.0.0"
   ),
