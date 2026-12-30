@@ -88,6 +88,17 @@
       Error in `shortest_paths()`:
       ! `from` must be a positive vertex ID, not a negative one.
 
+# k_shortest_paths() rejects arguments in `...` (#3206)
+
+    Code
+      k_shortest_paths(g, 1, 5, k = 1, rep(1, 5))
+    Condition
+      Error in `k_shortest_paths()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = rep(1, 5)
+      i Did you forget to name an argument?
+
 # laplacian_matrix() works
 
     Code

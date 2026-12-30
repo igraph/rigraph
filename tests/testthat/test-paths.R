@@ -61,6 +61,19 @@ test_that("graph_center() works -- weights", {
   expect_equal(as.numeric(graph_center(g)), 7)
 })
 
+test_that("graph_center() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  # A misspelled argument would otherwise be dropped silently.
+  expect_error(
+    graph_center(g, mode = "all", wieghts = NA),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    graph_center(g, NA, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
 test_that("all_simple_paths() passes on cutoff argument", {
   g <- make_ring(7)
   expect_equal(lengths(all_simple_paths(g, 1, cutoff = 1)), c(2, 2))

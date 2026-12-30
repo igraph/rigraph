@@ -1,3 +1,19 @@
+# min_cut() error says source and target go together (#3206)
+
+    Code
+      min_cut(g_ring, source = 1)
+    Condition
+      Error in `min_cut()`:
+      ! `source` and `target` must be given together, or both omitted.
+
+---
+
+    Code
+      min_cut(g_ring, target = 1)
+    Condition
+      Error in `min_cut()`:
+      ! `source` and `target` must be given together, or both omitted.
+
 # st_cuts errors work
 
     Code
@@ -36,8 +52,7 @@
       vertex_connectivity(g_path, source = 1)
     Condition
       Error in `vertex_connectivity()`:
-      ! `source` and `target` must not be specified at the same time.
-      i Specify either `source` or `target` or neither.
+      ! `source` and `target` must be given together, or both omitted.
 
 # edge_connectivity error works
 
@@ -45,8 +60,7 @@
       edge_connectivity(g_path, source = 1)
     Condition
       Error in `edge_connectivity()`:
-      ! `source` and `target` must not be specified at the same time.
-      i Specify either `source` or `target` or neither.
+      ! `source` and `target` must be given together, or both omitted.
 
 # edge_disjoint_paths error works
 
