@@ -422,10 +422,14 @@ test_that("rooted_product_impl errors", {
 })
 
 test_that("rooted_product_impl rejects a negative root", {
+  # root is a vertex of g2: 3 is valid only there, so this checks the right graph
   g1 <- make_ring(2, directed = FALSE)
-  g2 <- make_ring(2, directed = FALSE)
+  g2 <- make_ring(3, directed = FALSE)
   expect_snapshot_igraph_error(rooted_product_impl(g1 = g1, g2 = g2, root = -1))
-  expect_equal(vcount(rooted_product_impl(g1 = g1, g2 = g2, root = 2)), 4)
+  expect_equal(vcount(rooted_product_impl(g1 = g1, g2 = g2, root = 3)), 6)
+  # A name resolves only against g2, which has names; g1 has none.
+  V(g2)$name <- c("a", "b", "c")
+  expect_equal(vcount(rooted_product_impl(g1 = g1, g2 = g2, root = "c")), 6)
 })
 
 # 347. union_impl
