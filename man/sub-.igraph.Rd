@@ -44,12 +44,15 @@ well.}
 
 \item{sparse}{Logical, whether to return sparse matrices.}
 
-\item{edges}{Logical, whether to return edge IDs.}
+\item{edges}{Logical, whether to return edge IDs, zero where there is
+no edge.}
 
-\item{drop}{Ignored.}
+\item{drop}{Logical, whether to drop the dimensions of extent one.}
 
-\item{attr}{Name of an edge attribute. This attribute is queried and returned.
-Default: \code{NULL}.}
+\item{attr}{Name of a numeric or logical edge attribute. This attribute
+is queried and returned, summed over parallel edges.
+Default: \code{"weight"} for weighted graphs, \code{NULL} otherwise,
+which counts the edges.}
 }
 \value{
 A scalar or matrix. See details below.
@@ -64,29 +67,36 @@ the graph. Here is what you can do with it:
 \enumerate{
 \item Check whether there is an edge between two vertices (\eqn{v}
 and \eqn{w}) in the graph: \preformatted{  graph[v, w]}
-A numeric scalar is returned, one if the edge exists, zero
-otherwise.
+A numeric scalar is returned: the number of edges from \eqn{v}
+to \eqn{w}, so zero if there is none and more than one if there
+are parallel edges.
 \item Extract the (sparse) adjacency matrix of the graph, or part of
 it: \preformatted{  graph[]
 graph[1:3,5:6]
 graph[c(1,3,5),]}
 The first variants returns the full adjacency matrix, the other
-two return part of it.
+two return part of it. Every form returns cells of the matrix
+that \code{\link[=as_adjacency_matrix]{as_adjacency_matrix()}} returns, so a loop counts once,
+also in undirected graphs.
 \item The \code{from} and \code{to} arguments can be used to check
 the existence of many edges. In this case, both \code{from} and
 \code{to} must be present and they must have the same length. They
 must contain vertex IDs or names. A numeric vector is returned, of
-the same length as \code{from} and \code{to}, it contains ones
-for existing edges edges and zeros for non-existing ones.
+the same length as \code{from} and \code{to}, with the same cells as
+\code{graph[v, w]}: the number of edges, or the summed weights.
+With \code{edges = TRUE} it contains edge IDs, zero for no edge.
 Example: \preformatted{  graph[from=1:3, to=c(2,3,5)]}.
 \item For weighted graphs, the \code{[} operator returns the edge
-weights. For non-esistent edges zero weights are returned. Other
+weights, summed over parallel edges.
+For non-existent edges zero weights are returned. Other
 edge attributes can be queried as well, by giving the \code{attr}
 argument.
 \item Querying edge IDs instead of the existance of edges or edge
 attributes. E.g. \preformatted{  graph[1, 2, edges=TRUE]}
 returns the ID of the edge between vertices 1 and 2, or zero if
-there is no such edge.
+there is no such edge. With vectors of vertices it returns a
+matrix of edge IDs. If there are parallel edges, one of their
+IDs is returned; \code{graph[[v, w, edges = TRUE]]} returns all of them.
 \item Adding one or more edges to a graph. For this the element(s) of
 the imaginary adjacency matrix must be set to a non-zero numeric
 value (or \code{TRUE}): \preformatted{  graph[1, 2] <- 1
@@ -109,7 +119,7 @@ removes the edge from vertex \eqn{v} to vertex \eqn{w}.
 As this can be used to delete edges between two sets of vertices,
 either pairwise: \preformatted{  graph[from=v, to=w] <- FALSE}
 or not: \preformatted{  graph[v, w] <- FALSE }
-if \eqn{v} and \eqn{w} are vectors of edge IDs or names.
+if \eqn{v} and \eqn{w} are vectors of vertex IDs or names.
 }
 
 \sQuote{\code{[}} allows logical indices and negative indices as well,
