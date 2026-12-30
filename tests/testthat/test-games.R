@@ -1158,6 +1158,12 @@ test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
     "`deg_coef` is ignored"
   )
   expect_identical_graphs(g_spec, g_default)
+
+  # An `NA` is reported by its argument name, not by its value
+  expect_warning(
+    sample_pa_age(20, 1, -1, zero_age_appeal = NA, time_window = 3),
+    "`zero_age_appeal` is ignored"
+  )
 })
 
 test_that("sample_traits_callaway() covers tail args by name and recovers positional calls", {

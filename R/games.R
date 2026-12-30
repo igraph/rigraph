@@ -1518,7 +1518,12 @@ sample_pa_age <- function(
   if (!is.null(time_window)) {
     # The C function used with a time window does not have these parameters.
     ignored <- c("zero_age_appeal", "deg_coef", "age_coef")[
-      c(zero_age_appeal != 0, deg_coef != 1, age_coef != 1)
+      # `!identical()` rather than `!=`, so that an `NA` is named too
+      c(
+        !identical(as.numeric(zero_age_appeal), 0),
+        !identical(as.numeric(deg_coef), 1),
+        !identical(as.numeric(age_coef), 1)
+      )
     ]
     if (length(ignored) > 0) {
       cli::cli_warn(
