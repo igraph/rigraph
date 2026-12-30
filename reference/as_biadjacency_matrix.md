@@ -52,8 +52,7 @@ as_biadjacency_matrix(
   - A character scalar: the name of an edge attribute whose values are
     used as weights. The attribute must be numeric or logical.
 
-  If multiple edges share endpoints, the value of an arbitrarily chosen
-  edge is included in the matrix.
+  If multiple edges share endpoints, their weights are summed.
 
 - names:
 

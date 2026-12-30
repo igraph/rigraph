@@ -158,8 +158,8 @@ it:</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><
 <span><span class="va">graph</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,<span class="fl">5</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span>
 <span><span class="va">graph</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">5</span><span class="op">)</span>,<span class="op">]</span></span></code></pre></div><p>The first variants returns the full adjacency matrix, the other
 two return part of it. Every form returns cells of the matrix
-that <code><a href="as_adjacency_matrix.html">as_adjacency_matrix()</a></code> returns, so a loop counts once,
-also in undirected graphs.</p></li>
+that <code><a href="as_adjacency_matrix.html">as_adjacency_matrix()</a></code> returns, so a loop of an undirected
+graph counts twice, and a loop of a directed graph once.</p></li>
 <li><p>The <code>from</code> and <code>to</code> arguments can be used to check
 the existence of many edges. In this case, both <code>from</code> and
 <code>to</code> must be present and they must have the same length. They
@@ -179,21 +179,44 @@ there is no such edge. With vectors of vertices it returns a
 matrix of edge IDs. If there are parallel edges, one of their
 IDs is returned; <code>graph[[v, w, edges = TRUE]]</code> returns all of them.</p></li>
 <li><p>Adding one or more edges to a graph. For this the element(s) of
-the imaginary adjacency matrix must be set to a non-zero numeric
-value (or <code>TRUE</code>):</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+the imaginary adjacency matrix must be set to a positive whole
+number (or <code>TRUE</code>):</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span><span class="va">graph</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,<span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">graph</span><span class="op">[</span>from<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, to<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">5</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span></code></pre></div><p>This does not affect edges that are already present in the graph,
-i.e. no multiple edges are created.</p></li>
+<span><span class="va">graph</span><span class="op">[</span>from<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, to<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">5</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span></code></pre></div><p>Without an edge attribute, the value is the number of edges the
+cell gets, as in the adjacency matrix: <code>graph[1, 2] &lt;- 2</code> makes
+two parallel edges, and <code>TRUE</code> or <code>1</code> leaves exactly one edge,
+removing parallel edges. On the diagonal of an undirected graph,
+a number counts each loop twice, as reading does: <code>graph[1, 1] &lt;- 2</code>
+makes one loop, and an odd number is an error; <code>TRUE</code> makes one loop.
+So, without an attribute,
+<code>graph[i, j] &lt;- graph[i, j]</code> leaves the graph unchanged. With an attribute it does not, as zero cells add edges
+with value zero.</p></li>
 <li><p>Adding weighted edges to a graph. The <code>attr</code> argument
 contains the name of the edge attribute to set, so it does not
 have to be ‘weight’:</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span>, attr<span class="op">=</span><span class="st">"weight"</span><span class="op">]</span><span class="op">&lt;-</span> <span class="fl">5</span></span>
-<span><span class="va">graph</span><span class="op">[</span>from<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, to<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">5</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="op">-</span><span class="fl">1</span>,<span class="fl">4</span><span class="op">)</span></span></code></pre></div><p>If an edge is already present in the network, then only its
-weights or other attribute are updated. If the graph is already
+<span><span class="va">graph</span><span class="op">[</span>from<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, to<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">5</span><span class="op">)</span>, attr<span class="op">=</span><span class="st">"weight"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="op">-</span><span class="fl">1</span>,<span class="fl">4</span><span class="op">)</span></span></code></pre></div><p>If an edge is already present in the network, then only its
+weights or other attribute are updated. On the diagonal of an
+undirected graph, a loop gets half the value, as reading counts
+it twice. A cell with parallel
+edges is an error, as it is unclear which edge to update; use
+<code>E(graph)[...]$weight &lt;- value</code> for those.
+A vector of values is recycled over the cells in column-major
+order, as for a matrix. In an undirected graph, the cells
+<code>[v, w]</code> and <code>[w, v]</code> are the same edges and must get the same
+value. If the graph is already
 weighted, then the <code>attr="weight"</code> setting is implicit, and
 one does not need to give it explicitly.</p></li>
 <li><p>Deleting edges. The replacement syntax allow the deletion of
 edges, by specifying <code>FALSE</code> or <code>NULL</code> as the
-replacement value:</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span><span class="va">v</span>, <span class="va">w</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span></code></pre></div><p>removes the edge from vertex \(v\) to vertex \(w\).
+replacement value:</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span><span class="va">v</span>, <span class="va">w</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span></code></pre></div><p>removes the edges from vertex \(v\) to vertex \(w\),
+all of them if there are parallel edges.
+With an edge attribute, <code>0</code> is a value of the attribute, not a
+deletion: it keeps or adds the edge with value zero.</p></li>
+<li><p>With <code>graph[i, j] &lt;- value</code>, the default <code>loops = FALSE</code> skips
+the diagonal cells when adding edges or setting an attribute, so
+that filling a block adds no loops; <code>loops = TRUE</code> includes them.
+Deleting removes loops in the block either way.
+The <code>from</code>/<code>to</code> form changes the cells it names, loops included.
 As this can be used to delete edges between two sets of vertices,
 either pairwise:</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span>from<span class="op">=</span><span class="va">v</span>, to<span class="op">=</span><span class="va">w</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span></code></pre></div><p>or not:</p><div class="sourceCode"><pre><code><span>  <span class="va">graph</span><span class="op">[</span><span class="va">v</span>, <span class="va">w</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span> </span></code></pre></div><p>if \(v\) and \(w\) are vectors of vertex IDs or names.</p></li>
 </ol><p>‘<code>[</code>’ allows logical indices and negative indices as well,

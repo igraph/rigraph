@@ -76,6 +76,7 @@ graph, like an adjacency matrix.</p>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  sparse <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"twice"</span>, <span class="st">"once"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  edges <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  attr <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -109,8 +110,7 @@ one, otherwise return a traditional (unweighted) adjacency matrix.</p></li>
 directly as edge weights.</p></li>
 <li><p>A character scalar: the name of an edge attribute whose values are
 used as weights. The attribute must be numeric or logical.</p></li>
-</ul><p>If multiple edges share endpoints, the value of an arbitrarily chosen edge
-is included in the matrix.</p></dd>
+</ul><p>If multiple edges share endpoints, their weights are summed.</p></dd>
 
 
 <dt id="arg-names">names<a class="anchor" aria-label="anchor" href="#arg-names"></a></dt>
@@ -123,6 +123,20 @@ is present in the graph.</p></dd>
 <dd><p>Logical, whether to create a sparse matrix. The
 ‘<code>Matrix</code>’ package must be installed for creating sparse
 matrices. The default <code>NULL</code> uses the <code>sparsematrices</code> igraph option.</p></dd>
+
+
+<dt id="arg-loops">loops<a class="anchor" aria-label="anchor" href="#arg-loops"></a></dt>
+<dd><p>Character scalar, how a loop edge enters the diagonal of an
+undirected graph: <code>"twice"</code> (the default) counts it twice, so that the
+row sums are the degrees that <code><a href="degree.html">degree()</a></code> gives, <code>"once"</code> counts it once,
+and <code>"none"</code> leaves it out. A weighted loop contributes twice its weight
+with <code>"twice"</code>, as in <code><a href="strength.html">strength()</a></code>. In a directed graph and with
+<code>type = "upper"</code> or <code>"lower"</code>, a loop is counted once on the diagonal
+unless <code>loops = "none"</code>. See <code><a href="graph_from_adjacency_matrix.html">graph_from_adjacency_matrix()</a></code> for the
+reverse conversion; with the same <code>loops</code> it gives back the graph.</p>
+<p>Before igraph 3.0.0, a loop was counted once; a warning, given once per
+session, points this out when the result has a loop of an undirected
+graph on its diagonal and <code>loops</code> is not given.</p></dd>
 
 
 <dt id="arg-edges">edges<a class="anchor" aria-label="anchor" href="#arg-edges"></a></dt>
@@ -151,7 +165,7 @@ defined in the ‘<code>Matrix</code>’ package, if <code>sparse</code> if
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency" class="external-link"><code>get_adjacency()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse" class="external-link"><code>get_adjacency_sparse()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency" class="external-link"><code>get_adjacency()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse" class="external-link"><code>get_adjacency_sparse()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_loop" class="external-link"><code>has_loop()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
