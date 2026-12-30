@@ -189,9 +189,10 @@ local_scan <- function(
     weights <- NULL
   }
 
-  ## If weighted, then the graph(s) must be weighted
+  ## If weighted without explicit weights, then the graph(s) must be weighted
   stopifnot(
     !weighted ||
+      !is.null(weights) ||
       (is_weighted(graph_us) &&
         (is.null(graph_them) ||
           is_weighted(graph_them)))
