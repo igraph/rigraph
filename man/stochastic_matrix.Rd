@@ -4,12 +4,24 @@
 \alias{stochastic_matrix}
 \title{Stochastic matrix of a graph}
 \usage{
-stochastic_matrix(graph, ..., column_wise = FALSE, sparse = NULL)
+stochastic_matrix(
+  graph,
+  ...,
+  weights = NULL,
+  column_wise = FALSE,
+  sparse = NULL
+)
 }
 \arguments{
 \item{graph}{The input graph. Must be of class \code{igraph}.}
 
 \item{...}{These dots are for future extensions and must be empty.}
+
+\item{weights}{Numeric vector giving edge weights, \code{NULL} or \code{NA}.
+If it is \code{NULL} (the default) and the graph has a \code{weight} edge attribute,
+then that attribute is used.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.
+With weights, \eqn{M} is the weighted adjacency matrix.}
 
 \item{column_wise}{If \code{FALSE}, then the rows of the stochastic matrix
 sum up to one; otherwise it is the columns.}

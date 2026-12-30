@@ -1449,6 +1449,36 @@ test_that("diversity() covers migrated tail args and positional recovery", {
   expect_identical(res_legacy, diversity(ring, weights = 1:10))
 })
 
+test_that("subgraph_centrality() handles `weights`", {
+  unweighted <- make_ring(5)
+  weighted <- unweighted
+  E(weighted)$weight <- 1:5 / 5
+
+  # Unlike in most other functions, the attribute is ignored by default.
+  expect_equal(
+    subgraph_centrality(weighted),
+    subgraph_centrality(unweighted)
+  )
+  expect_equal(
+    subgraph_centrality(weighted, weights = NULL),
+    Matrix::diag(Matrix::expm(as_adjacency_matrix(weighted, sparse = FALSE)))
+  )
+  # An explicit vector overrides the attribute.
+  expect_equal(
+    subgraph_centrality(weighted, weights = rep(1, 5)),
+    subgraph_centrality(unweighted)
+  )
+
+  # A weighted loop counts twice on the diagonal, as in as_adjacency_matrix()
+  looped <- add_edges(weighted, c(1, 1), attr = list(weight = 0.5))
+  A <- as_adjacency_matrix(looped, sparse = FALSE)
+  expect_equal(A[1, 1], 1)
+  expect_equal(
+    subgraph_centrality(looped, weights = NULL, diag = TRUE),
+    Matrix::diag(Matrix::expm(A))
+  )
+})
+
 test_that("subgraph_centrality(), power_centrality() and alpha_centrality() count an undirected loop twice", {
   # A square with a loop at vertex 1
   edges <- c(1, 2, 2, 3, 3, 4, 4, 1, 1, 1)

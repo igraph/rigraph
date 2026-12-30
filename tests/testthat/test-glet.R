@@ -185,3 +185,12 @@ test_that("graphlet_proj(Mu = ) is renamed to `mu`", {
     rep(2, length(cl))
   )
 })
+
+test_that("graphlet_proj() does not use the `weight` attribute with `weights = NA`", {
+  g <- make_full_graph(3)
+  E(g)$weight <- 1:3
+  expect_error(
+    graphlet_proj(g, weights = NA, cliques = list(1:3)),
+    "require weighted graphs"
+  )
+})

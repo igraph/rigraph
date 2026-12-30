@@ -23,7 +23,10 @@ modularity_matrix(
 \item{membership}{Numeric vector, one value for each vertex, the membership
 vector of the community structure.}
 
-\item{weights}{Numeric vector giving edge weights. Default: \code{NULL}.}
+\item{weights}{Numeric vector giving edge weights, \code{NULL} or \code{NA}.
+If it is \code{NULL} (the default) and the graph has a \code{weight} edge attribute,
+then that attribute is used.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{resolution}{The resolution parameter. Must be greater than or equal to
 0. Set it to 1 to use the classical definition of modularity.}

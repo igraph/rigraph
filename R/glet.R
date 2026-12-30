@@ -206,14 +206,6 @@ graphlet_proj <- function(
     mu <- rep(1, length(cliques))
   }
 
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   mu <- as.numeric(mu)
   n_iter <- as.numeric(n_iter)
 

@@ -1825,6 +1825,18 @@ test_that("constraint(), ego_size(), make_ego_graph() and knn() accept their leg
   expect_identical(res_knn, knn(g, vertices = 1:5))
 })
 
+test_that("laplacian_matrix() ignores the `weight` attribute with `weights = NA`", {
+  unweighted <- make_ring(5)
+  weighted <- unweighted
+  E(weighted)$weight <- 1:5
+  for (sparse in c(FALSE, TRUE)) {
+    expect_equal(
+      laplacian_matrix(weighted, weights = NA, sparse = sparse),
+      laplacian_matrix(unweighted, sparse = sparse)
+    )
+  }
+})
+
 test_that("a defaulted `mode` on a directed graph warns about the coming change (#622)", {
   rlang::local_options(lifecycle_verbosity = "warning")
   g <- make_ring(5, directed = TRUE)
