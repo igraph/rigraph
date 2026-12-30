@@ -32,9 +32,11 @@ edge attribute named by the \code{weighted} argument. If it is \code{TRUE}
 then a weighted graph is created and the name of the edge attribute will be
 \code{weight}. See also details below.}
 
-\item{diag}{Logical, whether to include the diagonal of the matrix in
-the calculation. If this is \code{FALSE} then the diagonal is zerod out
-first.}
+\item{diag}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} Use \code{loops} instead.
+\code{TRUE} is \code{loops = "once"}, \code{FALSE} is \code{loops = "none"}.
+\code{diag} still works without a warning, so that code which must also run
+with igraph versions before 3.0.0, where \code{loops} does not exist, can pass
+\code{diag = TRUE} to keep reading the diagonal as the number of loops.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
@@ -43,7 +45,7 @@ first.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency}{\code{adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency}{\code{weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency}{\code{adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency}{\code{weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_sparse_adjacency}{\code{sparse_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_sparse_weighted_adjacency}{\code{sparse_weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \keyword{internal}
