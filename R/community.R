@@ -1415,8 +1415,8 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   [communities()] object. Its `quality` component is the value of the
 #'   objective function for the returned partition. The `modularity` component,
 #'   which [modularity()] returns, has the same value. It is not the modularity
-#'   in general, for example when `gamma` is not 1 or when there are negative
-#'   weights.
+#'   in general, for example when `gamma` is not 1, when there are negative
+#'   weights, or with `update_rule = "simple"` or `"random"`.
 #'
 #'   If the `vertex` argument is present, i.e. the second form is used then a
 #'   named list is returned with the following components:
