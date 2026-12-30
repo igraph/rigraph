@@ -1084,9 +1084,9 @@ centr_eigen <- function(
 #' @examples
 #' # A BA graph is quite centralized
 #' g <- sample_pa(1000, m = 4, directed = TRUE)
-#' centr_eigen(g, normalized = FALSE)$centralization %>%
-#'   `/`(centr_eigen_tmax(g))
-#' centr_eigen(g, normalized = TRUE)$centralization
+#' centr_eigen(g, normalized = FALSE, mode = "all")$centralization %>%
+#'   `/`(centr_eigen_tmax(g, mode = "all"))
+#' centr_eigen(g, normalized = TRUE, mode = "all")$centralization
 centr_eigen_tmax <- function(
   graph = NULL,
   n = 0,
