@@ -1468,6 +1468,15 @@ test_that("subgraph_centrality() handles `weights`", {
     subgraph_centrality(weighted, weights = rep(1, 5)),
     subgraph_centrality(unweighted)
   )
+
+  # A weighted loop counts twice on the diagonal, as in as_adjacency_matrix()
+  looped <- add_edges(weighted, c(1, 1), attr = list(weight = 0.5))
+  A <- as_adjacency_matrix(looped, sparse = FALSE)
+  expect_equal(A[1, 1], 1)
+  expect_equal(
+    subgraph_centrality(looped, weights = NULL, diag = TRUE),
+    Matrix::diag(Matrix::expm(A))
+  )
 })
 
 test_that("subgraph_centrality(), power_centrality() and alpha_centrality() count an undirected loop twice", {
