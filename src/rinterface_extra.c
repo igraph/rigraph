@@ -3949,11 +3949,17 @@ igraph_error_t Rz_SEXP_to_vector_int_copy(SEXP sv, igraph_vector_int_t *v) {
     double *svv = REAL(sv);
     IGRAPH_CHECK(igraph_vector_int_init(v, n));
     for (igraph_integer_t i = 0; i < n; i++) {
-      VECTOR(*v)[i] = (igraph_integer_t) svv[i];
-      if (VECTOR(*v)[i] != svv[i]) {
+      double x = svv[i];
+      /* Casting NaN or a value outside the range of igraph_integer_t is
+       * undefined behaviour, so check the range before casting. NaN fails
+       * both comparisons. IGRAPH_INTEGER_MIN is a power of two and exact as
+       * a double; its negation is one past IGRAPH_INTEGER_MAX. */
+      if (!(x >= (double) IGRAPH_INTEGER_MIN && x < -(double) IGRAPH_INTEGER_MIN) ||
+          (igraph_integer_t) x != x) {
         igraph_vector_int_destroy(v);
-        IGRAPH_ERRORF("The value %.17g is not representable as an integer.", IGRAPH_EINVAL, svv[i]);
+        IGRAPH_ERRORF("The value %.17g is not representable as an integer.", IGRAPH_EINVAL, x);
       }
+      VECTOR(*v)[i] = (igraph_integer_t) x;
     }
   } else if (TYPEOF(sv) == INTSXP) {
     int *svv = INTEGER(sv);
