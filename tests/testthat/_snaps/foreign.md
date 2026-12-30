@@ -87,6 +87,16 @@
       2 1 0 |{true}|
       3 1 0 |{true}|
 
+# write_graph() writes logical attributes with NA as numeric
+
+    Code
+      write_graph(g, file, "graphml")
+    Condition
+      Warning:
+      Logical attribute "b" contains `NA` and is written as numeric.
+      Warning:
+      Logical attribute "e" contains `NA` and is written as numeric.
+
 # write_graph() writes LEDA files without a warning by default
 
     Code
