@@ -202,3 +202,19 @@
       i The default will change to `directed = FALSE` in a future version.
       i Pass `directed = TRUE` to keep the current behavior.
 
+# constructor modifiers reject unnamed attributes
+
+    Code
+      make_(ring(3), with_vertex_("a"))
+    Condition
+      Error in `make_()`:
+      ! All arguments of `with_vertex_()` must be named.
+
+---
+
+    Code
+      sample_(gnp(3, 0), with_edge_(1, weight = 2))
+    Condition
+      Error in `sample_()`:
+      ! All arguments of `with_edge_()` must be named.
+

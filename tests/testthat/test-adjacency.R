@@ -1229,3 +1229,14 @@ test_that("graph_from_adjacency_matrix() reports a non-square matrix before its 
     "must be square"
   )
 })
+
+test_that("graph_from_adjacency_matrix(add_rownames = NULL) works without row names", {
+  m <- matrix(c(0, 1, 1, 0), 2)
+  colnames(m) <- c("a", "b")
+  g <- graph_from_adjacency_matrix(m, mode = "directed", add_rownames = NULL)
+  expect_equal(V(g)$name, c("a", "b"))
+
+  m2 <- matrix(c(0, 1, 1, 0), 2)
+  g2 <- graph_from_adjacency_matrix(m2, mode = "directed", add_rownames = NULL)
+  expect_null(V(g2)$name)
+})

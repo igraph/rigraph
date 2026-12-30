@@ -489,13 +489,12 @@ test_that("with_vertex_() / with_edge_() silently skip NULL values", {
 test_that("with_vertex_() / with_edge_() coerce igraph.vs / igraph.es to numeric", {
   # Storing a vertex/edge iterator as an attribute would retain a stale ref to
   # the source graph; coerce to numeric to match i_set_vertex_attr behavior.
-  # Note: with_vertex_() captures args lazily and evaluates them in a context
-  # that only sees package-level names, so build the iterator inline.
-  g <- make_(ring(3), with_vertex_(foo = V(make_ring(5))[1:3]))
+  g5 <- make_ring(5)
+  g <- make_(ring(3), with_vertex_(foo = V(g5)[1:3]))
   expect_type(V(g)$foo, "double")
   expect_equal(V(g)$foo, c(1, 2, 3))
 
-  g <- make_(ring(3), with_edge_(foo = E(make_ring(5))[1:3]))
+  g <- make_(ring(3), with_edge_(foo = E(g5)[1:3]))
   expect_type(E(g)$foo, "double")
   expect_equal(E(g)$foo, c(1, 2, 3))
 })
