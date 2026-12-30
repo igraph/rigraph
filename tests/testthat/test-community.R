@@ -957,6 +957,18 @@ test_that("voronoi works with weights", {
   expect_equal(res$distances, c(0, 1, 3, 6, 5, 0, 6, 13, 19, 10))
 })
 
+test_that("voronoi_cells() rejects arguments in `...` (#3206)", {
+  g <- make_ring(6)
+  expect_error(
+    voronoi_cells(g, c(1, 4), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    voronoi_cells(g, c(1, 4), 1:6),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
 test_that("contract works", {
   igraph_local_seed(42, rng_version = "3.5.0")
 

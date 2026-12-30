@@ -1091,6 +1091,8 @@ max_degree <- function(
   loops = TRUE,
   v = deprecated()
 ) {
+  rlang::check_dots_empty()
+
   if (missing(mode)) {
     warn_mode_default(graph, "max_degree")
   }
@@ -1908,6 +1910,8 @@ k_shortest_paths <- function(
   weights = NULL,
   mode = c("out", "in", "all", "total")
 ) {
+  rlang::check_dots_empty()
+
   get_k_shortest_paths_impl(
     graph = graph,
     from = from,

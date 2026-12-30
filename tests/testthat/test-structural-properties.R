@@ -574,6 +574,29 @@ test_that("k_shortest_paths() works with weights", {
   expect_equal(as.numeric(res$epaths[[2]]), c(1))
 })
 
+test_that("k_shortest_paths() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  E(g)$weight <- c(1, 1, 1, 1, 10)
+  # A positional `weights` would otherwise be dropped silently.
+  expect_snapshot(error = TRUE, k_shortest_paths(g, 1, 5, k = 1, rep(1, 5)))
+  expect_error(
+    k_shortest_paths(g, 1, 5, k = 1, wieghts = NA),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
+test_that("max_degree() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  expect_error(
+    max_degree(g, foo = 1, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    max_degree(g, 1:2, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
 test_that("transitivity() works", {
   igraph_local_seed(42)
   g <- sample_gnp(100, p = 10 / 100)

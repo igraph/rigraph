@@ -4014,6 +4014,8 @@ voronoi_cells <- function(
   mode = c("out", "in", "all", "total"),
   tiebreaker = c("random", "first", "last")
 ) {
+  rlang::check_dots_empty()
+
   voronoi_impl(
     graph = graph,
     generators = generators,

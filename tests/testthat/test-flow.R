@@ -44,6 +44,12 @@ test_that("min_cut() errors work", {
   expect_error(min_cut(g_ring, target = 1))
 })
 
+test_that("min_cut() error says source and target go together (#3206)", {
+  g_ring <- make_ring(5)
+  expect_snapshot(error = TRUE, min_cut(g_ring, source = 1))
+  expect_snapshot(error = TRUE, min_cut(g_ring, target = 1))
+})
+
 test_that("min_cut() returns a valid partition for a zero-capacity cut", {
   # igraph/igraph@866bcf898: an undirected zero-capacity minimum cut made the
   # partition read past the end of the merge history. The path with a
