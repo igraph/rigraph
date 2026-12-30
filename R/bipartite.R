@@ -201,11 +201,8 @@ bipartite_projection <- function(
   # Argument checks
   ensure_igraph(graph)
   types <- handle_vertex_type_arg(types, graph)
-  if (!is.null(probe1)) {
-    probe1 <- as_igraph_vs(graph, probe1) - 1
-    if (length(probe1) < 1) {
-      probe1 <- -1
-    }
+  if (length(probe1) > 0) {
+    probe1 <- as_igraph_single_vs(graph, probe1) - 1
   } else {
     probe1 <- -1
   }

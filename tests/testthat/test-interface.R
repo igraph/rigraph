@@ -207,7 +207,23 @@ test_that("neighbors works", {
 
 test_that("neighbors prints an error for an empty input vector", {
   g <- make_tree(10, mode = "out")
-  expect_error(neighbors(g, numeric()), "at least one vertex")
+  expect_error(neighbors(g, numeric()), "exactly one vertex, not 0")
+})
+
+test_that("neighbors() and incident() name `vertex` when given several vertices", {
+  g <- make_tree(10, mode = "out")
+  expect_error(
+    neighbors(g, c(1, 2), mode = "out"),
+    "`vertex` must specify exactly one vertex"
+  )
+  expect_error(
+    incident(g, c(1, 2), mode = "out"),
+    "`vertex` must specify exactly one vertex"
+  )
+  expect_error(
+    neighbors(make_ring(2), -1, mode = "out"),
+    "must be a positive vertex ID"
+  )
 })
 
 
