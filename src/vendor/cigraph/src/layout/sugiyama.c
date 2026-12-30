@@ -400,11 +400,6 @@ igraph_error_t igraph_layout_sugiyama(
          * Entries for the real vertices are never read. */
         IGRAPH_CHECK(igraph_vector_int_resize(&new_vertex_id_to_edge_id, component_size));
 
-        /* Entries for the dummy vertices of this component follow those of its
-         * own vertices, which are numbered from zero, so that the entry of the
-         * dummy vertex with new ID i is at index i. */
-        IGRAPH_CHECK(igraph_vector_int_resize(&new_vertex_id_to_edge_id, component_size));
-
         /* Construct a proper layering of the component in new_graph where each edge
          * points downwards and spans exactly one layer. */
         for (igraph_int_t v = 0; v < component_size; v++) {
@@ -429,8 +424,7 @@ igraph_error_t igraph_layout_sugiyama(
                 } else if (VECTOR(layers_own)[i] > VECTOR(layers_own)[nei]) {
                     /* Edge goes upwards, we have to flip it and then later on we need to traverse
                      * its control points in reverse order. We remember that we need to flip it
-                     * by storing -eid-2 in `new_vertex_id_to_edge_id` instead of eid; not -eid-1,
-                     * which for edge 0 is the -1 that ends the routing loop below */
+                     * by storing -eid-1 in `new_vertex_id_to_edge_id` instead of eid */
                     IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist,
                                                          VECTOR(old2new_vertex_ids)[nei]));
                     for (l = VECTOR(layers_own)[nei] + 1;
@@ -438,7 +432,7 @@ igraph_error_t igraph_layout_sugiyama(
                         IGRAPH_CHECK(igraph_vector_int_push_back(&new_layers, l));
                         IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist, next_new_vertex_id));
                         IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist, next_new_vertex_id++));
-                        IGRAPH_CHECK(igraph_vector_int_push_back(&new_vertex_id_to_edge_id, -eid-2));
+                        IGRAPH_CHECK(igraph_vector_int_push_back(&new_vertex_id_to_edge_id, -eid-1));
                     }
                     IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist,
                                                          VECTOR(old2new_vertex_ids)[i]));
@@ -531,7 +525,7 @@ igraph_error_t igraph_layout_sugiyama(
                     /* Is this edge flipped in the layered graph? If so, recover the original eid */
                     flipped = eid < 0;
                     if (flipped) {
-                        eid = -eid-2;
+                        eid = -eid-1;
                     }
 
                     control_points = igraph_matrix_list_get_ptr(routing, eid);
@@ -790,8 +784,8 @@ static igraph_error_t igraph_i_layout_sugiyama_order_nodes_horizontally(const ig
             n = igraph_vector_int_size(layer_members);
             IGRAPH_CHECK(igraph_vector_int_resize(&new_layer_members, n));
 
-            igraph_i_layout_sugiyama_calculate_barycenters(graph,
-                    layering, layer_index, IGRAPH_IN, layout, &barycenters);
+            IGRAPH_CHECK(igraph_i_layout_sugiyama_calculate_barycenters(graph,
+                    layering, layer_index, IGRAPH_IN, layout, &barycenters));
 
 #ifdef SUGIYAMA_DEBUG
             printf("Layer %" IGRAPH_PRId ", aligning to upper barycenters\n", layer_index);
@@ -823,8 +817,8 @@ static igraph_error_t igraph_i_layout_sugiyama_order_nodes_horizontally(const ig
             n = igraph_vector_int_size(layer_members);
             IGRAPH_CHECK(igraph_vector_int_resize(&new_layer_members, n));
 
-            igraph_i_layout_sugiyama_calculate_barycenters(graph,
-                    layering, layer_index, IGRAPH_OUT, layout, &barycenters);
+            IGRAPH_CHECK(igraph_i_layout_sugiyama_calculate_barycenters(graph,
+                    layering, layer_index, IGRAPH_OUT, layout, &barycenters));
 
 #ifdef SUGIYAMA_DEBUG
             printf("Layer %" IGRAPH_PRId ", aligning to lower barycenters\n", layer_index);
