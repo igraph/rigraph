@@ -88,7 +88,7 @@ largest.cliques <- function(graph) {
 #' @param min Numeric constant, lower limit on the size of the cliques to find.
 #'   The default `0` means no limit.
 #' @param max Numeric constant, upper limit on the size of the cliques to find.
-#'   The default `Inf` means no limit.
+#'   The default `Inf` means no limit. `NULL` and `0` also mean no limit.
 #' @param ... These dots are for future extensions and must be empty.
 #' @param callback Optional function to call for each clique found. If provided,
 #'   the function should accept one argument: `clique` (integer vector of vertex
@@ -151,14 +151,14 @@ cliques <- function(graph, min = 0, max = Inf, ..., callback = NULL) {
     cliques_impl(
       graph = graph,
       min = clique_bound(min),
-      max = clique_bound(max)
+      max = clique_bound(max, upper = TRUE)
     )
   } else {
     # Callback mode: call user function
     cliques_callback_closure_impl(
       graph = graph,
       min_size = clique_bound(min),
-      max_size = clique_bound(max),
+      max_size = clique_bound(max, upper = TRUE),
       callback = callback
     )
     invisible(NULL)
@@ -223,7 +223,7 @@ max_cliques <- function(
       subset_arg,
       file,
       clique_bound(min),
-      clique_bound(max)
+      clique_bound(max, upper = TRUE)
     )
     if (tmpfile) {
       buffer <- read.graph.toraw(file)
@@ -241,7 +241,7 @@ max_cliques <- function(
       graph,
       subset_arg,
       clique_bound(min),
-      clique_bound(max)
+      clique_bound(max, upper = TRUE)
     )
     res <- lapply(res, function(x) x + 1)
 
@@ -261,7 +261,7 @@ max_cliques <- function(
     maximal_cliques_callback_closure_impl(
       graph = graph,
       min_size = clique_bound(min),
-      max_size = clique_bound(max),
+      max_size = clique_bound(max, upper = TRUE),
       callback = callback
     )
     invisible(NULL)
@@ -321,7 +321,7 @@ count_max_cliques <- function(
   ensure_igraph(graph)
 
   min <- clique_bound(min)
-  max <- clique_bound(max)
+  max <- clique_bound(max, upper = TRUE)
 
   if (!is.null(subset)) {
     subset <- as.numeric(as_igraph_vs(graph, subset) - 1)
@@ -364,7 +364,7 @@ clique_num <- function(graph) {
 #' @param min_weight Numeric constant, lower limit on the weight of the cliques to find.
 #'   The default `0` means no limit.
 #' @param max_weight Numeric constant, upper limit on the weight of the cliques to find.
-#'   The default `Inf` means no limit.
+#'   The default `Inf` means no limit. `NULL` and `0` also mean no limit.
 #' @inheritParams rlang::args_dots_empty
 #' @param vertex_weights Vertex weight vector. If the graph has a `weight`
 #'   vertex attribute, then this is used by default. If the graph does not have a
@@ -456,7 +456,7 @@ weighted_cliques <- function(
     graph = graph,
     vertex_weights = vertex_weights,
     min_weight = clique_bound(min_weight),
-    max_weight = clique_bound(max_weight),
+    max_weight = clique_bound(max_weight, upper = TRUE),
     maximal = maximal
   )
 }
@@ -602,6 +602,7 @@ weighted_clique_num <- function(
 #'   vertex sets to find. The default `0` means no limit.
 #' @param max Numeric constant, limit for the maximum size of the independent
 #'   vertex sets to find. The default `Inf` means no limit.
+#'   `NULL` and `0` also mean no limit.
 #' @return `ivs()`,
 #'   `largest_ivs()` and
 #'   `max_ivs()` return a list containing numeric
@@ -640,7 +641,7 @@ ivs <- function(graph, min = 0, max = Inf) {
     Rx_igraph_independent_vertex_sets,
     graph,
     clique_bound(min),
-    clique_bound(max)
+    clique_bound(max, upper = TRUE)
   )
   res <- lapply(res, `+`, 1)
 
@@ -738,13 +739,13 @@ clique_size_counts <- function(
     maximal_cliques_hist_impl(
       graph = graph,
       min_size = clique_bound(min),
-      max_size = clique_bound(max)
+      max_size = clique_bound(max, upper = TRUE)
     )
   } else {
     clique_size_hist_impl(
       graph = graph,
       min_size = clique_bound(min),
-      max_size = clique_bound(max)
+      max_size = clique_bound(max, upper = TRUE)
     )
   }
 }
@@ -858,8 +859,10 @@ is_ivs <- function(graph, candidate) {
 
 # `0` and `Inf` mean "no bound"; the C core spells both as `0`.
 # `NULL` is still accepted from pre-3.0.0 calls and the deprecated aliases.
-clique_bound <- function(x) {
-  if (is.null(x) || identical(as.numeric(x), Inf)) {
+# `Inf` means no limit only for an upper bound; a lower bound of `Inf` is
+# rejected by the C core rather than silently treated as no bound.
+clique_bound <- function(x, upper = FALSE) {
+  if (is.null(x) || (upper && identical(as.numeric(x), Inf))) {
     return(0)
   }
   as.numeric(x)
