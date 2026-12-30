@@ -165,7 +165,8 @@ embed_adjacency_matrix <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(cvec)) {
-    cvec <- strength(graph, weights = weights) / (vcount(graph) - 1)
+    cvec <- strength(graph, weights = weights, mode = "all") /
+      (vcount(graph) - 1)
   }
   if (is.null(options)) {
     options <- arpack_defaults()

@@ -175,7 +175,7 @@ test_that("authority_score survives stress test", {
 
 test_that("hits_scores(scale = ) is deprecated but still works", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  g <- make_star(10)
+  g <- make_star(10, mode = "in")
 
   expect_snapshot_igraph(
     res_legacy <- hits_scores(g, scale = FALSE)
@@ -359,6 +359,28 @@ test_that("betweenness()'s normalization works well", {
 
   b2 <- betweenness(g2, normalized = TRUE)
   expect_equal(b2, c("0" = 0, "1" = 1, "2" = 0))
+
+  # Star centers lie on all shortest paths between other vertices.
+  expect_equal(
+    betweenness(make_star(5, mode = "undirected"), normalized = TRUE)[1],
+    1
+  )
+  expect_equal(
+    betweenness(make_star(5, mode = "mutual"), normalized = TRUE)[1],
+    1
+  )
+})
+
+test_that("betweenness() normalizes to zero in graphs with fewer than three vertices", {
+  expect_equal(betweenness(make_empty_graph(1), normalized = TRUE), 0)
+  expect_equal(
+    betweenness(make_graph(c(1, 2), directed = FALSE), normalized = TRUE),
+    c(0, 0)
+  )
+  expect_equal(
+    betweenness(make_graph(c(1, 2, 2, 1)), normalized = TRUE),
+    c(0, 0)
+  )
 })
 
 test_that("betweenness() -- shortest paths are compared with tolerance when calculating betweenness", {
@@ -425,6 +447,209 @@ test_that("edge_betweenness() works", {
   })
 
   expect_equal(unname(bet), bet2)
+})
+
+# Subset betweenness by enumerating all shortest paths from each source to
+# each target. Returns the vertex and edge scores summed over ordered pairs.
+brute_subset_betweenness <- function(graph, sources, targets) {
+  vb <- numeric(vcount(graph))
+  eb <- numeric(ecount(graph))
+  for (s in sources) {
+    for (t in setdiff(targets, s)) {
+      sp <- all_shortest_paths(graph, from = s, to = t)
+      n_paths <- length(sp$vpaths)
+      if (n_paths == 0) {
+        next
+      }
+      for (path in sp$vpaths) {
+        inner <- as.numeric(path)[-c(1, length(path))]
+        vb[inner] <- vb[inner] + 1 / n_paths
+      }
+      for (path in sp$epaths) {
+        eb[as.numeric(path)] <- eb[as.numeric(path)] + 1 / n_paths
+      }
+    }
+  }
+  list(vertex = vb, edge = eb)
+}
+
+test_that("betweenness() and edge_betweenness() compute subset betweenness", {
+  g <- make_graph(
+    c(1, 2, 1, 3, 2, 4, 3, 4, 4, 5, 5, 6, 2, 6, 6, 7, 3, 7),
+    directed = TRUE
+  )
+  sources <- c(1, 2, 3)
+  targets <- c(3, 6, 7)
+
+  expected <- brute_subset_betweenness(g, sources, targets)
+  expect_equal(
+    betweenness(g, sources = sources, targets = targets),
+    expected$vertex
+  )
+  expect_equal(
+    edge_betweenness(g, sources = sources, targets = targets),
+    expected$edge
+  )
+
+  # In undirected graphs, the scores are half of those summed over ordered
+  # pairs.
+  ug <- as_undirected(g)
+  expected <- brute_subset_betweenness(ug, sources, targets)
+  expect_equal(
+    betweenness(ug, sources = sources, targets = targets),
+    expected$vertex / 2
+  )
+  expect_equal(
+    edge_betweenness(ug, sources = sources, targets = targets),
+    expected$edge / 2
+  )
+})
+
+test_that("subset betweenness with all vertices equals plain betweenness", {
+  g <- make_graph("Zachary")
+  E(g)$weight <- rep(1:3, length.out = ecount(g))
+
+  expect_equal(betweenness(g, sources = V(g)), betweenness(g))
+  expect_equal(betweenness(g, targets = V(g)), betweenness(g))
+  expect_equal(
+    betweenness(g, sources = V(g), targets = V(g), normalized = TRUE),
+    betweenness(g, normalized = TRUE)
+  )
+  expect_equal(edge_betweenness(g, sources = V(g)), edge_betweenness(g))
+  expect_equal(
+    edge_betweenness(g, sources = V(g), targets = V(g), normalized = TRUE),
+    edge_betweenness(g, normalized = TRUE)
+  )
+})
+
+test_that("subset betweenness respects `vertices`, `edges` and vertex names", {
+  g <- make_ring(6)
+  V(g)$name <- letters[1:6]
+
+  # Two shortest paths lead from a to d. As a is not a target and d is not a
+  # source, the undirected pair counts half.
+  res <- betweenness(g, vertices = c("b", "c"), sources = "a", targets = "d")
+  expect_equal(res, c(b = 0.25, c = 0.25))
+
+  eres <- edge_betweenness(g, edges = 1:2, sources = "a", targets = "d")
+  expect_equal(eres, c(0.25, 0.25))
+})
+
+test_that("normalized subset betweenness divides by the number of pairs", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 2, 5), directed = TRUE)
+  sources <- c(1, 2)
+  targets <- c(2, 3, 4)
+
+  raw <- betweenness(g, sources = sources, targets = targets)
+  # Ordered pairs (s, t) with s != t and neither equal to v.
+  pairs <- vapply(
+    seq_len(vcount(g)),
+    function(v) {
+      grid <- expand.grid(s = setdiff(sources, v), t = setdiff(targets, v))
+      sum(grid$s != grid$t)
+    },
+    numeric(1)
+  )
+  expected <- ifelse(pairs > 0, raw / pairs, 0)
+  expect_equal(
+    betweenness(g, sources = sources, targets = targets, normalized = TRUE),
+    expected
+  )
+
+  eraw <- edge_betweenness(g, sources = sources, targets = targets)
+  # Ordered pairs (s, t) with s != t: 2 * 3 - 1.
+  expect_equal(
+    edge_betweenness(
+      g,
+      sources = sources,
+      targets = targets,
+      normalized = TRUE
+    ),
+    eraw / 5
+  )
+})
+
+test_that("subset betweenness rejects duplicate sources and targets", {
+  g <- make_ring(5)
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = c(1, 1, 2))
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, targets = c(3, 3))
+  })
+
+  V(g)$name <- letters[1:5]
+  expect_snapshot(error = TRUE, {
+    betweenness(g, targets = c("a", "c", "c"))
+  })
+})
+
+test_that("subset betweenness cannot be combined with `cutoff`", {
+  g <- make_ring(5)
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = 1:2, cutoff = 2)
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, targets = 1:2, cutoff = 0)
+  })
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = 1:2, cutoff = NA)
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, sources = 1:2, cutoff = c(-1, -1))
+  })
+  # A negative or infinite cutoff means no limit and is accepted.
+  expect_equal(
+    betweenness(g, sources = 1:2, cutoff = -1),
+    betweenness(g, sources = 1:2)
+  )
+  expect_equal(
+    edge_betweenness(g, sources = 1:2, cutoff = Inf),
+    edge_betweenness(g, sources = 1:2)
+  )
+})
+
+test_that("normalized subset betweenness halves the pair count for undirected paths", {
+  g <- make_ring(5)
+  # Six ordered pairs between {1, 2} and {3, 4}, halved to three.
+  raw <- edge_betweenness(g, sources = 1:2, targets = 3:4)
+  norm <- edge_betweenness(g, sources = 1:2, targets = 3:4, normalized = TRUE)
+  expect_equal(norm, raw / 2)
+
+  dg <- make_ring(5, directed = TRUE)
+  expect_equal(
+    edge_betweenness(
+      dg,
+      sources = 1:2,
+      targets = 3:4,
+      normalized = TRUE,
+      directed = FALSE
+    ),
+    norm
+  )
+})
+
+test_that("edge_betweenness() normalizes by the number of vertex pairs", {
+  g <- make_star(5, mode = "undirected")
+  # Each edge lies on the paths from its leaf to the four other vertices.
+  expect_equal(edge_betweenness(g), rep(4, 4))
+  expect_equal(edge_betweenness(g, normalized = TRUE), rep(4 / 10, 4))
+
+  dg <- make_star(5, mode = "out")
+  # Each edge carries a single ordered pair, out of 5 * 4.
+  expect_equal(edge_betweenness(dg, normalized = TRUE), rep(1 / 20, 4))
+  expect_equal(
+    edge_betweenness(dg, normalized = TRUE, directed = FALSE),
+    rep(4 / 10, 4)
+  )
+})
+
+test_that("normalized edge_betweenness() gives zero rather than NaN without vertex pairs", {
+  g <- make_graph(c(1, 1), n = 1, directed = FALSE)
+  expect_equal(edge_betweenness(g, normalized = TRUE), 0)
+
+  g2 <- make_graph(c(1, 2), directed = FALSE)
+  expect_equal(edge_betweenness(g2, normalized = TRUE), 1)
 })
 
 test_that("closeness() works", {
@@ -636,29 +861,29 @@ test_that("eigen_centrality() works", {
 })
 
 test_that("dense alpha_centrality() works", {
-  g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5))
+  g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5), directed = TRUE)
   ac1 <- alpha_centrality(g.1, sparse = FALSE)
   expect_equal(ac1, c(1, 1, 3, 4, 5))
 
-  g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1))
+  g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1), directed = TRUE)
   ac2 <- alpha_centrality(g.2, sparse = FALSE)
   expect_equal(ac2, c(5, 1, 1, 1, 1))
 
-  g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1))
+  g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1), directed = TRUE)
   ac3 <- alpha_centrality(g.3, alpha = 0.5, sparse = FALSE)
   expect_equal(ac3, c(76, 68, 64, 62, 30) / 30)
 })
 
 test_that("sparse alpha_centrality() works", {
-  g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5))
+  g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5), directed = TRUE)
   ac1 <- alpha_centrality(g.1, sparse = TRUE)
   expect_equal(ac1, c(1, 1, 3, 4, 5))
 
-  g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1))
+  g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1), directed = TRUE)
   ac2 <- alpha_centrality(g.2, sparse = TRUE)
   expect_equal(ac2, c(5, 1, 1, 1, 1))
 
-  g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1))
+  g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1), directed = TRUE)
   ac3 <- alpha_centrality(g.3, alpha = 0.5, sparse = TRUE)
   expect_equal(ac3, c(76, 68, 64, 62, 30) / 30)
 })
@@ -668,7 +893,7 @@ test_that("sparse alpha_centrality() works", {
 
 test_that("weighted dense alpha_centrality() works", {
   igraph_local_seed(42)
-  star <- make_star(10)
+  star <- make_star(10, mode = "in")
   E(star)$weight <- sample(ecount(star))
 
   ac1 <- alpha_centrality(star, sparse = FALSE)
@@ -683,7 +908,7 @@ test_that("weighted dense alpha_centrality() works", {
 
 test_that("weighted sparse alpha_centrality() works", {
   igraph_local_seed(42)
-  star <- make_star(10)
+  star <- make_star(10, mode = "in")
   E(star)$weight <- sample(ecount(star))
 
   ac1 <- alpha_centrality(star, sparse = TRUE)
@@ -698,7 +923,7 @@ test_that("weighted sparse alpha_centrality() works", {
 
 test_that("alpha_centrality() works with custom weight attribute names", {
   igraph_local_seed(42)
-  star <- make_star(10)
+  star <- make_star(10, mode = "in")
   E(star)$myweight <- sample(ecount(star))
 
   # Test sparse version with custom attribute name
@@ -715,7 +940,7 @@ test_that("alpha_centrality() works with custom weight attribute names", {
 
 test_that("alpha_centrality() accepts a numeric weights vector", {
   igraph_local_seed(42)
-  star <- make_star(10)
+  star <- make_star(10, mode = "in")
   w <- sample(ecount(star))
   E(star)$weight <- w
 
@@ -730,7 +955,7 @@ test_that("alpha_centrality() accepts a numeric weights vector", {
 
 test_that("alpha_centrality() does not mutate the input graph", {
   igraph_local_seed(42)
-  star <- make_star(10)
+  star <- make_star(10, mode = "in")
   w <- sample(ecount(star))
   alpha_centrality(star, weights = w, sparse = FALSE)
   expect_false("weight" %in% edge_attr_names(star))
@@ -948,6 +1173,13 @@ test_that("eigen_centrality() defunct scale argument", {
   })
 })
 
+test_that("evcent() works without passing on `scale`", {
+  igraph_local_seed(42)
+  g <- make_star(5, mode = "undirected")
+  withr::local_options(lifecycle_verbosity = "quiet")
+  expect_equal(evcent(g)$vector, c(1, rep(0.5, 4)))
+})
+
 test_that("arpack() errors well", {
   f <- function(x, extra = NULL) x
   expect_snapshot_igraph_error({
@@ -1097,6 +1329,16 @@ test_that("harmonic_centrality() covers migrated tail args and positional recove
   expect_identical(res_legacy, harmonic_centrality(path, V(path), mode = "in"))
 })
 
+test_that("page_rank() with a reset vector works on the null graph", {
+  # igraph/igraph@4936580c0: an empty reset vector failed an assertion and
+  # terminated the process.
+  g <- make_empty_graph(0, directed = TRUE)
+  for (algorithm in c("prpack", "arpack")) {
+    res <- page_rank(g, algorithm = algorithm, personalized = numeric())
+    expect_length(res$vector, 0)
+  }
+})
+
 test_that("page_rank() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   star <- make_star(10, mode = "undirected")
@@ -1228,6 +1470,35 @@ test_that("subgraph_centrality() handles `weights`", {
   )
 })
 
+test_that("subgraph_centrality(), power_centrality() and alpha_centrality() count an undirected loop twice", {
+  # A square with a loop at vertex 1
+  edges <- c(1, 2, 2, 3, 3, 4, 4, 1, 1, 1)
+  ug <- make_graph(edges, directed = FALSE)
+  dg <- make_graph(edges, directed = TRUE)
+
+  # The same as for the directed graph, whose A + t(A) has 2 for the loop
+  expect_equal(
+    subgraph_centrality(ug, diag = TRUE),
+    subgraph_centrality(dg, diag = TRUE)
+  )
+
+  # As the exponent goes to zero, power centrality becomes degree centrality
+  expect_equal(
+    power_centrality(ug, loops = TRUE, exponent = 1e-9, normalized = TRUE),
+    degree(ug) / sum(degree(ug)),
+    tolerance = 1e-6
+  )
+
+  A <- as_adjacency_matrix(ug, sparse = FALSE, loops = "twice")
+  for (sparse in c(TRUE, FALSE)) {
+    expect_equal(
+      alpha_centrality(ug, alpha = 0.1, loops = TRUE, sparse = sparse),
+      as.vector(solve(diag(4) - 0.1 * t(A), rep(1, 4))),
+      ignore_attr = TRUE
+    )
+  }
+})
+
 test_that("subgraph_centrality() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   # A square with a loop on vertex 1, so that `diag` has a visible effect.
@@ -1236,7 +1507,11 @@ test_that("subgraph_centrality() covers migrated tail args and positional recove
   res <- subgraph_centrality(looped, diag = TRUE)
   expect_equal(
     res,
-    Matrix::diag(Matrix::expm(as_adjacency_matrix(looped, sparse = FALSE))),
+    Matrix::diag(Matrix::expm(as_adjacency_matrix(
+      looped,
+      sparse = FALSE,
+      loops = "twice"
+    ))),
     tolerance = 1e-10
   )
   expect_false(isTRUE(all.equal(res, subgraph_centrality(looped))))
@@ -1298,7 +1573,7 @@ test_that("power_centrality() covers migrated tail args and positional recovery"
 test_that("alpha_centrality() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   # A small DAG with a loop on vertex 3 and a decoy weight attribute.
-  dag <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5, 3, 3))
+  dag <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5, 3, 3), directed = TRUE)
   E(dag)$weight <- rep(7, 5)
 
   base <- alpha_centrality(
@@ -1405,7 +1680,7 @@ test_that("edge_betweenness(e = ) is deprecated but still works", {
 # not meaningful, so it no longer runs silently; that pin is replaced by the next.
 
 test_that("hits_scores() on an edgeless graph warns and gives zero", {
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
   expect_warning(res <- hits_scores(g), "no edges")
   expect_identical(res$value, 0)
   expect_identical(res$hub, c(1, 1, 1))
@@ -1474,4 +1749,28 @@ test_that("diversity(vids = ), harmonic_centrality(vids = ) and alpha_centrality
     res_alpha <- alpha_centrality(g, nodes = 1:3)
   )
   expect_identical(res_alpha, alpha_centrality(g, vertices = 1:3))
+})
+
+test_that("eigen_centrality() takes `mode`; `directed` maps onto it (#3146)", {
+  igraph_local_seed(42)
+  g <- make_graph(c(1, 2, 2, 3, 3, 1, 3, 4, 4, 1), directed = TRUE)
+
+  # `directed = TRUE` was `mode = "out"`, `directed = FALSE` was `mode = "all"`.
+  lifecycle::expect_deprecated(old_dir <- eigen_centrality(g, directed = TRUE))
+  expect_equal(old_dir$vector, eigen_centrality(g, mode = "out")$vector)
+  lifecycle::expect_deprecated(
+    old_undir <- eigen_centrality(g, directed = FALSE)
+  )
+  expect_equal(old_undir$vector, eigen_centrality(g, mode = "all")$vector)
+  expect_false(isTRUE(all.equal(old_dir$vector, old_undir$vector)))
+
+  # The default keeps `"all"`, and warns for a directed graph only.
+  lifecycle::expect_deprecated(def <- eigen_centrality(g))
+  expect_equal(def$vector, old_undir$vector)
+  expect_no_warning(eigen_centrality(as_undirected(g)))
+
+  expect_snapshot(error = TRUE, {
+    eigen_centrality(g, mode = "out", directed = TRUE)
+    eigen_centrality(g, directed = NA)
+  })
 })

@@ -425,8 +425,8 @@ test_that("rooted_product_impl errors", {
 
 test_that("union_impl basic", {
   igraph_local_seed(20250909)
-  g1 <- make_graph(c(1, 2, 2, 3), n = 3)
-  g2 <- make_graph(c(1, 3, 3, 4), n = 4)
+  g1 <- make_graph(c(1, 2, 2, 3), n = 3, directed = TRUE)
+  g2 <- make_graph(c(1, 3, 3, 4), n = 4, directed = TRUE)
   expect_snapshot(union_impl(
     left = g1,
     right = g2
@@ -445,8 +445,8 @@ test_that("union_impl errors", {
 
 test_that("intersection_impl basic", {
   igraph_local_seed(20250909)
-  g1 <- make_graph(c(1, 2, 2, 3, 1, 3), n = 3)
-  g2 <- make_graph(c(1, 2, 2, 3), n = 3)
+  g1 <- make_graph(c(1, 2, 2, 3, 1, 3), n = 3, directed = TRUE)
+  g2 <- make_graph(c(1, 2, 2, 3), n = 3, directed = TRUE)
   expect_snapshot(intersection_impl(
     left = g1,
     right = g2

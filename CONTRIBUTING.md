@@ -216,6 +216,13 @@ and resolve it in the body
 after all arguments are available.
 The migration generator enforces this rule for migrated signatures.
 
+What `NULL` resolves to depends on whether the argument selects one item or many.
+A *plural* selector (`vertices`, `edges`, ...) treats `NULL` as **all** of them.
+A *singular*, optional selector (`vertex`, `edge`, ...) treats `NULL` as **none**:
+`sample_spanning_tree(vertex = NULL)` samples a spanning forest of every component.
+Sentinels such as `0` or `-1` for "no vertex" belong to the C layer
+and never appear in an R signature.
+
 New functions follow the same zoning,
 with `rlang::check_dots_empty()` guarding the ellipsis
 (no migration machinery needed);

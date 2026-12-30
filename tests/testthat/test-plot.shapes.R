@@ -294,7 +294,7 @@ test_that("all built-in shapes render correctly", {
 test_that("shapes work with different vertex parameters", {
   skip_if_not_installed("vdiffr")
 
-  g <- make_star(6)
+  g <- make_star(6, mode = "in")
 
   vdiffr::expect_doppelganger(
     "mixed vertex parameters",

@@ -16,6 +16,14 @@
       ! Cannot realize the given degree sequence as an undirected, simple graph. Invalid value
       Source: <file>:<line>
 
+# sample_sbm() rejects a number of vertices that differs from the block sizes
+
+    Code
+      sample_sbm(9, pref_matrix = pm, block_sizes = c(4, 6))
+    Condition
+      Error in `sample_sbm()`:
+      ! Sum of the block sizes (10) must equal the number of vertices (9).
+
 # sample_correlated_gnp() validates the permutation
 
     Code
@@ -103,6 +111,15 @@
     Condition
       Error in `sample_pa_age()`:
       ! `out_seq` must have length 10, not 9.
+
+# sample_pa_age() warns about arguments ignored with `time_window`
+
+    Code
+      g_ignored <- sample_pa_age(30, pa_exp = 1, aging_exp = -0.5, m = 2,
+        zero_age_appeal = 1, deg_coef = 2, age_coef = 3, time_window = 10, directed = TRUE)
+    Condition
+      Warning:
+      `zero_age_appeal`, `deg_coef`, and `age_coef` are ignored when `time_window` is given.
 
 # sample_grg(nodes = ) is deprecated but still works
 

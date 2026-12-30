@@ -67,13 +67,18 @@ cit_cit_types(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{agebins}{Number of aging bins. The default \code{NULL} uses \code{n / 7100}.}
+\item{agebins}{Number of aging bins, a whole number of at least one.
+The default \code{NULL} takes \code{length(pref) - 1} when \code{pref} is given,
+and \code{max(1, round(n / 7100))} otherwise.
+Choosing \code{agebins} and \code{pref} explicitly is recommended.}
 
 \item{pref}{Vector (\code{sample_last_cit()} and \code{sample_cit_types()} or
 matrix (\code{sample_cit_cit_types()}) giving the (unnormalized) citation
-probabilities for the different vertex types. The default \code{NULL} uses
-\code{(1:(agebins + 1))^-3} for \code{sample_last_cit()} and all-one probabilities
-for the other two.}
+probabilities for the different vertex types.
+For \code{sample_last_cit()}, it has \code{agebins + 1} entries:
+one per age bin of the last citation, then one for vertices never cited.
+The default \code{NULL} uses the decay \eqn{t^{-3}}, \code{(1:(agebins + 1))^-3},
+for \code{sample_last_cit()}, and all-one probabilities for the other two.}
 
 \item{directed}{Logical, whether to generate directed networks.}
 

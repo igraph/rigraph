@@ -77,7 +77,7 @@ dyad.census <- function(graph) {
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -86,7 +86,7 @@ dyad.census <- function(graph) {
 #' count <- 0
 #' motifs(g, 3, callback = function(vids, isoclass) {
 #'   count <<- count + 1
-#'   count < 5  # stop after 5 motifs
+#'   count >= 5 # returning TRUE stops the search
 #' })
 motifs <- function(
   graph,
@@ -190,7 +190,7 @@ motifs <- function(
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -283,7 +283,7 @@ count_motifs <- function(
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -403,7 +403,7 @@ sample_motifs <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' dyad_census(g)
 #' @family graph motifs
 #' @export

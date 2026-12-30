@@ -105,7 +105,7 @@ examples below.
 \examples{
 # -----------------------------------------------------------------
 # Special operators for indexing based on graph structure
-g <- sample_pa(100, power = 0.3)
+g <- sample_pa(100, power = 0.3, directed = TRUE)
 E(g)[1:3 \%--\% 2:6]
 E(g)[1:5 \%->\% 1:6]
 E(g)[1:3 \%<-\% 2:6]

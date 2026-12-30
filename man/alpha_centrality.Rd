@@ -31,8 +31,9 @@ values are returned. The default \code{NULL} selects all vertices.
 versus exogenous factors in the determination of centrality. See details
 below.}
 
-\item{loops}{Whether to eliminate loop edges from the graph before the
-calculation.}
+\item{loops}{Whether to keep loop edges in the calculation; \code{FALSE}
+eliminates them first. A loop of an undirected graph counts twice on the
+diagonal, as in \code{\link[=as_adjacency_matrix]{as_adjacency_matrix()}}.}
 
 \item{exo}{The exogenous factors, in most cases this is either a constant --
 the same factor for every node, or a vector giving the factor for every
@@ -49,8 +50,7 @@ directly as edge weights.
 \item A character scalar: the name of an edge attribute whose values are
 used as weights. The attribute must be numeric or logical.
 }
-If multiple edges share endpoints, the value of an arbitrarily chosen edge
-is included in the matrix.}
+If multiple edges share endpoints, their weights are summed.}
 
 \item{tol}{Tolerance for near-singularities during matrix inversion, see
 \code{\link[Matrix:solve]{Matrix::solve()}}.}
@@ -87,15 +87,15 @@ algorithm, the routine may fail is certain cases.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency}{\code{get_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse}{\code{get_adjacency_sparse()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency}{\code{get_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse}{\code{get_adjacency_sparse()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_loop}{\code{has_loop()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{
 
 # The examples from Bonacich's paper
-g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5))
-g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1))
-g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1))
+g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5), directed = TRUE)
+g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1), directed = TRUE)
+g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1), directed = TRUE)
 alpha_centrality(g.1)
 alpha_centrality(g.2)
 alpha_centrality(g.3, alpha = 0.5)

@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2020-2025  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2020-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -20,13 +20,12 @@
 
 #include "igraph_adjlist.h"
 #include "igraph_bitset.h"
-#include "igraph_constructors.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
 #include "igraph_memory.h"
+#include "igraph_properties.h"
 #include "igraph_random.h"
 #include "igraph_stack.h"
-#include "igraph_structural.h"
 #include "igraph_vector.h"
 #include "igraph_vector_list.h"
 
@@ -1159,7 +1158,7 @@ static igraph_error_t community_leiden(
  * \param n_iterations Iterate the core Leiden algorithm for the indicated number
  *    of times. If this is a negative number, it will continue iterating until
  *    an iteration did not change the clustering. Two iterations are often
- *    sufficient, thus 2 is a reasonable default.
+ *    sufficient, thus 2 is a reasonable default. Zero is not allowed.
  * \param membership The membership vector. This is both used as the initial
  *    membership from which optimization starts and is updated in place. It
  *    must hence be properly initialized. When finding clusters from scratch it
@@ -1201,6 +1200,10 @@ igraph_error_t igraph_community_leiden(
 
     if (!nb_clusters) {
         nb_clusters = &i_nb_clusters;
+    }
+
+    if (n_iterations == 0) {
+        IGRAPH_ERROR("Number of iterations must not be zero for Leiden community detection.", IGRAPH_EINVAL);
     }
 
     if (start) {
@@ -1346,6 +1349,13 @@ igraph_error_t igraph_community_leiden(
  *      </para><para>
  *      for directed graphs. Edge weights are allowed to be negative.
  *      Edge directions have no impact on the result.
+ *      </para><para>
+ *      The resolution parameter must be chosen specifically for each graph to
+ *      obtain meaningful results. A good starting point is the weighted density,
+ *      as computed by \ref igraph_density(). \c γ can be interpreted as a
+ *      density threshold: in an optimal partition, the density within each
+ *      community is at least \c γ, and the density between any two communities
+ *      is at most \c γ, not counting self-loops.
  *    \cli IGRAPH_LEIDEN_OBJECTIVE_ER
  *      Use an objective function based on the multigraph Erdős-Rényi G(n,p)
  *      null model, defined as
@@ -1387,7 +1397,7 @@ igraph_error_t igraph_community_leiden(
  * \param n_iterations Iterate the core Leiden algorithm the indicated number
  *    of times. If this is a negative number, it will continue iterating until
  *    an iteration did not change the clustering. Two iterations are often
- *    sufficient, thus 2 is a reasonable default.
+ *    sufficient, thus 2 is a reasonable default. Zero is not allowed.
  * \param membership The membership vector. If \p start is set to \c false,
  *    it will be resized appropriately. If \p start is \c true, it must be
  *    a valid membership vector for the given \p graph.

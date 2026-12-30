@@ -30,7 +30,7 @@ centrality score by dividing by the theoretical maximum.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree}{\code{centralization_degree()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree}{\code{centralization_degree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \keyword{internal}

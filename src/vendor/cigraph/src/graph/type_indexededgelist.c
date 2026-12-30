@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2005-2021  The igraph development team
+   Copyright (C) 2005-2026  The igraph development team
    334 Harvard street, Cambridge, MA 02139 USA
 
    This program is free software; you can redistribute it and/or modify
@@ -24,7 +24,7 @@
 #include "igraph_interface.h"
 #include "igraph_iterators.h"
 #include "igraph_memory.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 
 #include "graph/attributes.h"
 #include "graph/caching.h"
@@ -1994,7 +1994,10 @@ igraph_error_t igraph_incident(
  * \sa \ref igraph_isomorphic() to test if two graphs are isomorphic.
  */
 
-igraph_error_t igraph_is_same_graph(const igraph_t *graph1, const igraph_t *graph2, igraph_bool_t *res) {
+igraph_error_t igraph_is_same_graph(
+        const igraph_t *graph1, const igraph_t *graph2,
+        igraph_bool_t *res) {
+
     igraph_int_t nv1 = igraph_vcount(graph1);
     igraph_int_t nv2 = igraph_vcount(graph2);
     igraph_int_t ne1 = igraph_ecount(graph1);
