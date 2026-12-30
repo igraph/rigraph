@@ -422,7 +422,7 @@ girth_impl <- function(
     graph
   )
   if (igraph_opt("return.vs.es")) {
-    res$circle <- create_vs(graph, res$circle)
+    res$cycle <- create_vs(graph, res$cycle)
   }
   res
 }
