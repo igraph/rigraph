@@ -6,20 +6,26 @@
 \usage{
 eigen_centrality(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
+  ...,
+  mode = c("all", "out", "in", "total"),
   weights = NULL,
-  options = arpack_defaults()
+  options = NULL,
+  directed = deprecated(),
+  scale = deprecated()
 )
 }
 \arguments{
 \item{graph}{Graph to be analyzed.}
 
-\item{directed}{Logical, whether to consider direction of the edges
-in directed graphs. It is ignored for undirected graphs.}
+\item{...}{These dots are for future extensions and must be empty.}
 
-\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Normalization will always take
-place.}
+\item{mode}{Character string, how to treat edge directions in directed
+graphs. \code{"out"} follows them: the centrality of a vertex is proportional
+to the sum of centralities of vertices pointing to it. \code{"all"} ignores
+them. \code{"in"} reverses them. It is ignored for undirected graphs.
+The default \code{"all"} is the behavior of the earlier default
+\code{directed = FALSE}; for directed graphs it will change to \code{"out"} in a
+later release, and relying on it gives a soft deprecation warning.}
 
 \item{weights}{A numerical vector or \code{NULL}. This argument can be used
 to give edge weights for calculating the weighted eigenvector centrality of
@@ -34,7 +40,13 @@ This function interprets weights as connection strength. Higher
 weights spread the centrality better.}
 
 \item{options}{A named list, to override some ARPACK options. See
-\code{\link[=arpack]{arpack()}} for details.}
+\code{\link[=arpack]{arpack()}} for details. \code{NULL} means \code{\link[=arpack_defaults]{arpack_defaults()}}.}
+
+\item{directed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mode} instead:
+\code{directed = TRUE} is \code{mode = "out"}, \code{directed = FALSE} is \code{mode = "all"}.}
+
+\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Normalization will always take
+place.}
 }
 \value{
 A named list with components:
@@ -75,9 +87,10 @@ that loop edges are counted \emph{twice} in undirected graphs; this is because
 each loop edge has \emph{two} endpoints that are both connected to the same vertex,
 and you could traverse the loop edge via either endpoint.
 
-In the directed case, the left eigenvector of the adjacency matrix is
-calculated. In other words, the centrality of a vertex is proportional to
-the sum of centralities of vertices pointing to it.
+For directed graphs with \code{mode = "out"}, the left eigenvector of the
+adjacency matrix is calculated. In other words, the centrality of a vertex
+is proportional to the sum of centralities of vertices pointing to it.
+\code{mode = "in"} uses the right eigenvector instead.
 
 Eigenvector centrality is meaningful only for (strongly) connected graphs.
 Undirected graphs that are not connected should be decomposed into connected
@@ -97,7 +110,7 @@ From igraph version 0.5 this function uses ARPACK for the underlying
 computation, see \code{\link[=arpack]{arpack()}} for more about ARPACK in igraph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_eigenvector_centrality}{\code{eigenvector_centrality()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_eigenvector_centrality}{\code{eigenvector_centrality()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

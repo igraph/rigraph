@@ -8,7 +8,8 @@ centr_eigen_tmax(
   graph = NULL,
   n = 0,
   ...,
-  directed = FALSE,
+  mode = c("all", "out", "in", "total"),
+  directed = deprecated(),
   scale = deprecated(),
   nodes = deprecated()
 )
@@ -22,8 +23,12 @@ given.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{directed}{Logical, whether to consider edge directions
-during the calculation. Ignored in undirected graphs.}
+\item{mode}{How to treat edge directions in directed graphs,
+see \code{\link[=eigen_centrality]{eigen_centrality()}}.
+The default \code{"all"} will change to \code{"out"} in a later release.}
+
+\item{directed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mode} instead:
+\code{directed = TRUE} is \code{mode = "out"}, \code{directed = FALSE} is \code{mode = "all"}.}
 
 \item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored. Computing
 eigenvector centralization requires normalized eigenvector centrality scores.}
@@ -39,7 +44,7 @@ other parameters.
 See \code{\link[=centralize]{centralize()}} for a summary of graph centralization.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality_tmax}{\code{centralization_eigenvector_centrality_tmax()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality_tmax}{\code{centralization_eigenvector_centrality_tmax()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{
