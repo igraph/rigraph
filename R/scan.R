@@ -57,7 +57,7 @@
 #'   argument is ignored if `k` is zero.
 #' @param weighted Logical, TRUE if the edge weights should be used
 #'   for computation of the scan statistic. If TRUE, the graph should be
-#'   weighted.  Note that this argument is ignored if `FUN` is not
+#'   weighted, or `weights` must be given.  Note that this argument is ignored if `FUN` is not
 #'   `NULL`, `"ecount"` and `"sumweights"`.
 #' @param mode Character scalar, the kind of neighborhoods to use for the
 #'   calculation. One of \sQuote{`out`}, \sQuote{`in`},
