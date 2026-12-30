@@ -91,7 +91,13 @@ simulated annealing.</p>
 
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
-<dd><p>The input graph. Edge directions are ignored in directed graphs.</p></dd>
+<dd><p>The input graph. It must not have self-loops.
+For directed graphs, edge directions are ignored with the original
+implementation and when <code>vertex</code> is given: each directed edge is used as
+an undirected one, so a pair of mutual edges counts as one edge with
+double weight.
+The ‘neg’ implementation takes directed graphs into account, with
+the directed version of modularity.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -99,50 +105,63 @@ simulated annealing.</p>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>The weights of the edges. It must be a positive numeric vector,
-<code>NULL</code> or <code>NA</code>. If it is <code>NULL</code> and the input graph has a
+<dd><p>The weights of the edges. It must be a numeric vector of
+finite values, <code>NULL</code> or <code>NA</code>. If it is <code>NULL</code> and the input graph has a
 ‘weight’ edge attribute, then that attribute will be used. If
 <code>NULL</code> and no such attribute is present, then the edges will have equal
 weights. Set this to <code>NA</code> if the graph was a ‘weight’ edge
 attribute, but you don't want to use it for community detection. A larger
-edge weight means a stronger connection for this function.</p></dd>
+edge weight means a stronger connection for this function.
+Negative weights are only allowed with the ‘neg’ implementation,
+and not when <code>vertex</code> is given.</p></dd>
 
 
 <dt id="arg-vertex">vertex<a class="anchor" aria-label="anchor" href="#arg-vertex"></a></dt>
 <dd><p>This parameter can be used to calculate the community of a
-given vertex without calculating all communities. Note that if this argument
-is present then some other arguments are ignored.</p></dd>
+given vertex without calculating all communities. It must be a single
+vertex, given by its ID or name. Note that if this argument
+is present then some other arguments are ignored.
+The given vertex is always part of the returned community.</p></dd>
 
 
 <dt id="arg-spins">spins<a class="anchor" aria-label="anchor" href="#arg-spins"></a></dt>
 <dd><p>Integer constant, the number of spins to use. This is the upper
-limit for the number of communities. It is not a problem to supply a
-(reasonably) big number here, in which case some spin states will be
-unpopulated.</p></dd>
+limit for the number of communities. It must be at least 2. It is not a
+problem to supply a (reasonably) big number here, in which case some spin
+states will be unpopulated, but the running time grows with the number of
+spins. When <code>vertex</code> is given, it does not affect the result.</p></dd>
 
 
 <dt id="arg-parupdate">parupdate<a class="anchor" aria-label="anchor" href="#arg-parupdate"></a></dt>
 <dd><p>Logical, whether to update the spins of the
 vertices in parallel (synchronously) or not. This argument is ignored if the
 second form of the function is used (i.e. the ‘<code>vertex</code>’ argument
-is present). It is also not implemented in the “neg” implementation.</p></dd>
+is present). It is not implemented in the “neg” implementation,
+where <code>TRUE</code> is an error. Parallel updating is not recommended: the annealing may stop prematurely
+and return a poor result.</p></dd>
 
 
 <dt id="arg-start-temp">start_temp<a class="anchor" aria-label="anchor" href="#arg-start-temp"></a></dt>
-<dd><p>Real constant, the start temperature.  This argument is
+<dd><p>Real constant, the start temperature. It must be larger
+than <code>stop_temp</code>. With the original implementation, <code>start_temp</code> and
+<code>stop_temp</code> may both be zero instead.  This argument is
 ignored if the second form of the function is used (i.e. the
 ‘<code>vertex</code>’ argument is present).</p></dd>
 
 
 <dt id="arg-stop-temp">stop_temp<a class="anchor" aria-label="anchor" href="#arg-stop-temp"></a></dt>
 <dd><p>Real constant, the stop temperature. The simulation
-terminates if the temperature lowers below this level.  This argument is
+terminates if the temperature lowers below this level. It must be
+positive, unless both <code>start_temp</code> and <code>stop_temp</code> are zero with the
+original implementation.  This argument is
 ignored if the second form of the function is used (i.e. the
 ‘<code>vertex</code>’ argument is present).</p></dd>
 
 
 <dt id="arg-cool-fact">cool_fact<a class="anchor" aria-label="anchor" href="#arg-cool-fact"></a></dt>
-<dd><p>Cooling factor for the simulated annealing.  This argument
+<dd><p>Cooling factor for the simulated annealing. It must be
+strictly between 0 and 1. With the original implementation, it may be
+zero when <code>start_temp</code> and <code>stop_temp</code> are both zero.  This argument
 is ignored if the second form of the function is used (i.e. the
 ‘<code>vertex</code>’ argument is present).</p></dd>
 
@@ -152,7 +171,10 @@ is ignored if the second form of the function is used (i.e. the
 simulation. Possible values: “simple” and “config”.
 “simple” uses a random graph with the same number of edges as the
 baseline probability and “config” uses a random graph with the same
-vertex degrees as the input graph.</p></dd>
+vertex degrees as the input graph.
+“random” is the same as “simple”.
+“simple” is only supported by the original implementation, and
+not when <code>vertex</code> is given.</p></dd>
 
 
 <dt id="arg-gamma">gamma<a class="anchor" aria-label="anchor" href="#arg-gamma"></a></dt>
@@ -162,14 +184,15 @@ edges in a community. Roughly, a comunity is a set of vertices having many
 edges inside the community and few edges outside the community. The default
 1.0 value makes existing and non-existing links equally important. Smaller
 values make the existing links, greater values the missing links more
-important.</p></dd>
+important. It must be non-negative and finite.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>Character scalar. Currently igraph contains two
 implementations for the Spin-glass community finding algorithm. The faster
 original implementation is the default. The other implementation, that takes
-into account negative weights, can be chosen by supplying ‘neg’ here.</p></dd>
+into account negative weights and edge directions, can be chosen by
+supplying ‘neg’ here.</p></dd>
 
 
 <dt id="arg-gamma-minus">gamma_minus<a class="anchor" aria-label="anchor" href="#arg-gamma-minus"></a></dt>
@@ -179,14 +202,21 @@ non-present negative weighted edges in a community. Smaller values of
 gamma.minus, leads to communities with lesser negative intra-connectivity.
 If this argument is set to zero, the algorithm reduces to a graph coloring
 algorithm, using the number of spins as the number of colors. This argument
-is ignored if the ‘orig’ implementation is chosen.</p></dd>
+is ignored if the ‘orig’ implementation is chosen.
+It must be non-negative and finite.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>If the <code>vertex</code> argument is not given, i.e. the first form is
 used then a <code>cluster_spinglass()</code> returns a
-<code><a href="communities.html">communities()</a></code> object.</p>
+<code><a href="communities.html">communities()</a></code> object. Its <code>quality</code> component is the value of the
+objective function for the returned partition. It is not the modularity
+in general, for example when <code>gamma</code> is not 1, with
+<code>update_rule = "simple"</code>, or when there are negative weights.
+The <code>modularity</code> component, which <code><a href="modularity.igraph.html">modularity()</a></code> returns, has the same
+value. It is kept for backward compatibility, and will be removed in a
+future version: use <code>quality</code> instead.</p>
 <p>If the <code>vertex</code> argument is present, i.e. the second form is used then a
 named list is returned with the following components:</p><dl><dt>community</dt>
 <dd><p>Numeric vector giving the IDs of the vertices in the same community as <code>vertex</code>.</p></dd>
@@ -198,10 +228,12 @@ named list is returned with the following components:</p><dl><dt>community</dt>
 <dd><p>The adhesion score of the result, see references.</p></dd>
 
 <dt>inner.links</dt>
-<dd><p>The number of edges within the community of <code>vertex</code>.</p></dd>
+<dd><p>The number of edges within the community of <code>vertex</code>, or the sum of
+their weights.</p></dd>
 
 <dt>outer.links</dt>
-<dd><p>The number of edges between the community of <code>vertex</code> and the rest of the graph.</p></dd>
+<dd><p>The number of edges between the community of <code>vertex</code> and the rest of
+the graph, or the sum of their weights.</p></dd>
 
 
 </dl></div>
@@ -221,10 +253,18 @@ optimizing the an energy function.</p>
 <p>If the <code>vertex</code> argument is given and it is not <code>NULL</code>, then it
 must be a vertex ID, and the same energy function is used to find the
 community of the the given vertex. See also the examples below.</p>
+<p>The graph may be disconnected, but it must have at least one edge with a
+non-zero weight, unless it has fewer than two vertices.
+Graphs with self-loops are not supported: remove them first, for example
+with <code><a href="simplify.html">simplify()</a></code>.
+With the original implementation and when <code>vertex</code> is given, parallel
+edges are merged into a single edge whose weight is the sum of their
+weights. The ‘neg’ implementation counts parallel edges with
+positive and negative weights separately.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass" class="external-link"><code>community_spinglass()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass_single" class="external-link"><code>community_spinglass_single()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected" class="external-link"><code>to_undirected()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -272,32 +312,30 @@ ties were implemented by Vincent Traag (<a href="https://www.traag.net/" class="
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_gnp.html">sample_gnp</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">5</span> <span class="op">/</span> <span class="fl">10</span><span class="op">)</span> <span class="op"><a href="disjoint_union.html">%du%</a></span> <span class="fu"><a href="sample_gnp.html">sample_gnp</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">5</span> <span class="op">/</span> <span class="fl">9</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="add_edges.html">add_edges</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="subgraph.html">induced_subgraph</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="subcomponent.html">subcomponent</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">cluster_spinglass</span><span class="op">(</span><span class="va">g</span>, spins <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH clustering spinglass, groups: 2, mod: 0.48</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH clustering spinglass, groups: 2, mod: 0.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + groups:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   $`1`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [1] 11 12 13 14 15 16 17 18 19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [1]  1  2  3  4  5  6  7  8  9 10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   $`2`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [1]  1  2  3  4  5  6  7  8  9 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   [1] 11 12 13 14 15 16 17 18 19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   </span>
 <span class="r-in"><span><span class="fu">cluster_spinglass</span><span class="op">(</span><span class="va">g</span>, vertex <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $community</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  1  2  4  7 10  9  3  8  5  6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $cohesion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 11.49479</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 11.74468</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $adhesion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -22.98958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -23.48936</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $inner.links</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 23</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $outer.links</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

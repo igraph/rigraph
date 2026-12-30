@@ -469,12 +469,12 @@ specification. Contributions of any kind are welcome!
   particularly useful with force-directed layouts such as
   [`layout_with_fr()`](https://r.igraph.org/reference/layout_with_fr.md).
 
-- [`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
-  [`scale_edge_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+- [`vertex_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md)
+  [`edge_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md)
   : Map data to vertex or edge colours with an automatic legend
 
-- [`scale_vertex_size()`](https://r.igraph.org/reference/scale_vertex_size.md)
-  [`scale_edge_width()`](https://r.igraph.org/reference/scale_vertex_size.md)
+- [`vertex_size_scale()`](https://r.igraph.org/reference/vertex_size_scale.md)
+  [`edge_width_scale()`](https://r.igraph.org/reference/vertex_size_scale.md)
   : Map data to vertex sizes or edge widths with an automatic legend
 
 - [`label_top()`](https://r.igraph.org/reference/label_top.md) : Keep

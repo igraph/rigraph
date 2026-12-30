@@ -93,37 +93,50 @@ consistent API.</p>
 
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
-<dd><p>The input graph. Edge directions are ignored in directed graphs.</p></dd>
+<dd><p>The input graph. It must not have self-loops.
+For directed graphs, edge directions are ignored with the original
+implementation and when <code>vertex</code> is given: each directed edge is used as
+an undirected one, so a pair of mutual edges counts as one edge with
+double weight.
+The ‘neg’ implementation takes directed graphs into account, with
+the directed version of modularity.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>The weights of the edges. It must be a positive numeric vector,
-<code>NULL</code> or <code>NA</code>. If it is <code>NULL</code> and the input graph has a
+<dd><p>The weights of the edges. It must be a numeric vector of
+finite values, <code>NULL</code> or <code>NA</code>. If it is <code>NULL</code> and the input graph has a
 ‘weight’ edge attribute, then that attribute will be used. If
 <code>NULL</code> and no such attribute is present, then the edges will have equal
 weights. Set this to <code>NA</code> if the graph was a ‘weight’ edge
 attribute, but you don't want to use it for community detection. A larger
-edge weight means a stronger connection for this function.</p></dd>
+edge weight means a stronger connection for this function.
+Negative weights are only allowed with the ‘neg’ implementation,
+and not when <code>vertex</code> is given.</p></dd>
 
 
 <dt id="arg-vertex">vertex<a class="anchor" aria-label="anchor" href="#arg-vertex"></a></dt>
 <dd><p>This parameter can be used to calculate the community of a
-given vertex without calculating all communities. Note that if this argument
-is present then some other arguments are ignored.</p></dd>
+given vertex without calculating all communities. It must be a single
+vertex, given by its ID or name. Note that if this argument
+is present then some other arguments are ignored.
+The given vertex is always part of the returned community.</p></dd>
 
 
 <dt id="arg-spins">spins<a class="anchor" aria-label="anchor" href="#arg-spins"></a></dt>
 <dd><p>Integer constant, the number of spins to use. This is the upper
-limit for the number of communities. It is not a problem to supply a
-(reasonably) big number here, in which case some spin states will be
-unpopulated.</p></dd>
+limit for the number of communities. It must be at least 2. It is not a
+problem to supply a (reasonably) big number here, in which case some spin
+states will be unpopulated, but the running time grows with the number of
+spins. When <code>vertex</code> is given, it does not affect the result.</p></dd>
 
 
 <dt id="arg-parupdate">parupdate<a class="anchor" aria-label="anchor" href="#arg-parupdate"></a></dt>
 <dd><p>Logical, whether to update the spins of the
 vertices in parallel (synchronously) or not. This argument is ignored if the
 second form of the function is used (i.e. the ‘<code>vertex</code>’ argument
-is present). It is also not implemented in the “neg” implementation.</p></dd>
+is present). It is not implemented in the “neg” implementation,
+where <code>TRUE</code> is an error. Parallel updating is not recommended: the annealing may stop prematurely
+and return a poor result.</p></dd>
 
 
 <dt id="arg-gamma">gamma<a class="anchor" aria-label="anchor" href="#arg-gamma"></a></dt>
@@ -133,12 +146,12 @@ edges in a community. Roughly, a comunity is a set of vertices having many
 edges inside the community and few edges outside the community. The default
 1.0 value makes existing and non-existing links equally important. Smaller
 values make the existing links, greater values the missing links more
-important.</p></dd>
+important. It must be non-negative and finite.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass" class="external-link"><code>community_spinglass()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass_single" class="external-link"><code>community_spinglass_single()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected" class="external-link"><code>to_undirected()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

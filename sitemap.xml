@@ -486,8 +486,6 @@
 <url><loc>https://r.igraph.org/reference/sample_sphere_volume.html</loc></url>
 <url><loc>https://r.igraph.org/reference/sample_traits_callaway.html</loc></url>
 <url><loc>https://r.igraph.org/reference/sample_tree.html</loc></url>
-<url><loc>https://r.igraph.org/reference/scale_vertex_color.html</loc></url>
-<url><loc>https://r.igraph.org/reference/scale_vertex_size.html</loc></url>
 <url><loc>https://r.igraph.org/reference/scan_stat.html</loc></url>
 <url><loc>https://r.igraph.org/reference/sequential_pal.html</loc></url>
 <url><loc>https://r.igraph.org/reference/set.edge.attribute.html</loc></url>
@@ -544,7 +542,9 @@
 <url><loc>https://r.igraph.org/reference/vertex_attr-set.html</loc></url>
 <url><loc>https://r.igraph.org/reference/vertex_attr.html</loc></url>
 <url><loc>https://r.igraph.org/reference/vertex_attr_names.html</loc></url>
+<url><loc>https://r.igraph.org/reference/vertex_color_scale.html</loc></url>
 <url><loc>https://r.igraph.org/reference/vertex_connectivity.html</loc></url>
+<url><loc>https://r.igraph.org/reference/vertex_size_scale.html</loc></url>
 <url><loc>https://r.igraph.org/reference/voronoi_cells.html</loc></url>
 <url><loc>https://r.igraph.org/reference/walktrap.community.html</loc></url>
 <url><loc>https://r.igraph.org/reference/watts.strogatz.game.html</loc></url>

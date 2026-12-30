@@ -80,14 +80,20 @@ consistent API.</p>
 
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
-<dd><p>The input graph.</p></dd>
+<dd><p>The input graph.
+It may be directed or undirected, and may have multi-edges.</p></dd>
 
 
 <dt id="arg-loops">loops<a class="anchor" aria-label="anchor" href="#arg-loops"></a></dt>
-<dd><p>Logical, whether loop edges may exist in the graph.
-This affects the calculation of the largest possible number of edges in the
-graph. If this parameter is set to FALSE yet the graph contains self-loops,
-the result will not be meaningful.</p></dd>
+<dd><p>Logical, whether to assume that self-loops are possible in the
+graph.
+This affects only how the number of vertex pairs that could be connected is
+calculated.
+Existing self-loops are always counted as edges.
+Therefore, with <code>FALSE</code>, the default, the result is only correct if the graph
+has no self-loops.
+This function does not check whether self-loops are present, use
+<code><a href="which_multiple.html">any_loop()</a></code> to do so.</p></dd>
 
 </dl></div>
     <div class="section level2">

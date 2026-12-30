@@ -1,11 +1,11 @@
 # Girth of a graph
 
-The girth of a graph is the length of the shortest circle in it.
+The girth of a graph is the length of the shortest cycle in it.
 
 ## Usage
 
 ``` r
-girth(graph, ..., circle = TRUE)
+girth(graph, ..., cycle = TRUE)
 ```
 
 ## Arguments
@@ -13,34 +13,41 @@ girth(graph, ..., circle = TRUE)
 - graph:
 
   The input graph. It may be directed, but the algorithm searches for
-  undirected circles anyway.
+  undirected cycles anyway.
 
 - ...:
 
   These dots are for future extensions and must be empty.
 
-- circle:
+- cycle:
 
-  Logical, whether to return the shortest circle itself.
+  Logical, whether to return the shortest cycle itself.
 
 ## Value
 
-A named list with two components:
+A named list with three components:
 
 - girth:
 
   Integer constant, the girth of the graph, or `Inf` if the graph is
   acyclic.
 
+- cycle:
+
+  The vertices of the shortest cycle, in order. Empty if the graph is
+  acyclic, `NULL` if `cycle = FALSE`.
+
 - circle:
 
-  Numeric vector with the vertex IDs in the shortest circle.
+  The same as `cycle`. This is the old name of the component, kept for
+  backward compatibility. It will be removed in a future version, use
+  `cycle` instead.
 
 ## Details
 
 The current implementation works for undirected graphs only, directed
-graphs are treated as undirected graphs. Loop edges and multiple edges
-are ignored. If the graph is a forest (i.e. acyclic), then `Inf` is
+graphs are treated as undirected graphs. Self-loops and multi-edges are
+ignored. If the graph is a forest (i.e. acyclic), then `Inf` is
 returned.
 
 This implementation is based on Alon Itai and Michael Rodeh: Finding a
@@ -103,14 +110,17 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-# No circle in a tree
+# No cycle in a tree
 g <- make_tree(1000, 3)
 girth(g)
 #> $girth
 #> [1] Inf
 #> 
+#> $cycle
+#> ── <vertex sequence> 0/1000 · from 7878b04 ─────────────────────────────────────
+#> 
 #> $circle
-#> ── <vertex sequence> 0/1000 · from 7e3d977 ─────────────────────────────────────
+#> ── <vertex sequence> 0/1000 · from 7878b04 ─────────────────────────────────────
 #> 
 
 # The worst case running time is for a ring
@@ -119,8 +129,17 @@ girth(g)
 #> $girth
 #> [1] 100
 #> 
+#> $cycle
+#> ── <vertex sequence> 100/100 · from c3c22cb ────────────────────────────────────
+#>   [1]  51  52  53  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68
+#>  [19]  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86
+#>  [37]  87  88  89  90  91  92  93  94  95  96  97  98  99 100   1   2   3   4
+#>  [55]   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19  20  21  22
+#>  [73]  23  24  25  26  27  28  29  30  31  32  33  34  35  36  37  38  39  40
+#>  [91]  41  42  43  44  45  46  47  48  49  50
+#> 
 #> $circle
-#> ── <vertex sequence> 100/100 · from 0667731 ────────────────────────────────────
+#> ── <vertex sequence> 100/100 · from c3c22cb ────────────────────────────────────
 #>   [1]  51  52  53  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68
 #>  [19]  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86
 #>  [37]  87  88  89  90  91  92  93  94  95  96  97  98  99 100   1   2   3   4
@@ -135,8 +154,12 @@ girth(g)
 #> $girth
 #> [1] 10
 #> 
+#> $cycle
+#> ── <vertex sequence> 10/1000 · from 12bfd86 ────────────────────────────────────
+#>  [1] 819 813 578 477 824 199  53 759 280 787
+#> 
 #> $circle
-#> ── <vertex sequence> 10/1000 · from c47e98a ────────────────────────────────────
+#> ── <vertex sequence> 10/1000 · from 12bfd86 ────────────────────────────────────
 #>  [1] 819 813 578 477 824 199  53 759 280 787
 #> 
 ```

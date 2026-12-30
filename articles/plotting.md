@@ -508,24 +508,24 @@ matching guide automatically. There is one helper per kind of aesthetic:
 
 | Helper | Use with | Guide |
 |----|----|----|
-| [`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md) | `vertex.color` (and other `vertex.*` colours) | legend or colourbar |
-| [`scale_edge_color()`](https://r.igraph.org/reference/scale_vertex_color.md) | `edge.color` | legend or colourbar |
-| [`scale_vertex_size()`](https://r.igraph.org/reference/scale_vertex_size.md) | `vertex.size` | size legend |
-| [`scale_edge_width()`](https://r.igraph.org/reference/scale_vertex_size.md) | `edge.width` | width legend |
+| [`vertex_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md) | `vertex.color` (and other `vertex.*` colours) | legend or colourbar |
+| [`edge_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md) | `edge.color` | legend or colourbar |
+| [`vertex_size_scale()`](https://r.igraph.org/reference/vertex_size_scale.md) | `vertex.size` | size legend |
+| [`edge_width_scale()`](https://r.igraph.org/reference/vertex_size_scale.md) | `edge.width` | width legend |
 
 A vertex scale only works with a `vertex.*` argument and an edge scale
 only with an `edge.*` argument;
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) tells you if
 they are mixed up.
 
-[`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+[`vertex_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md)
 on a discrete variable produces a categorical legend:
 
 ``` r
 
 plot(
   g,
-  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
+  vertex.color = vertex_color_scale(V(g)$gender, name = "Gender"),
   vertex.size = 30
 )
 ```
@@ -538,14 +538,14 @@ On a numeric variable it produces a continuous **colourbar**:
 
 plot(
   g,
-  vertex.color = scale_vertex_color(degree(g), name = "Degree"),
+  vertex.color = vertex_color_scale(degree(g), name = "Degree"),
   vertex.size = 30
 )
 ```
 
 ![](plotting_files/figure-html/unnamed-chunk-28-1.png)
 
-[`scale_vertex_size()`](https://r.igraph.org/reference/scale_vertex_size.md)
+[`vertex_size_scale()`](https://r.igraph.org/reference/vertex_size_scale.md)
 maps a numeric variable to a size range and draws a size legend. Its
 `trans` argument transforms the data first, e.g. `"sqrt"` or `"log10"`
 for skewed data such as degrees in a large network; the legend then uses
@@ -555,7 +555,7 @@ breaks that are evenly spaced on the transformed scale.
 
 plot(
   g,
-  vertex.size = scale_vertex_size(degree(g), range = c(10, 35), name = "Degree"),
+  vertex.size = vertex_size_scale(degree(g), range = c(10, 35), name = "Degree"),
   vertex.color = "lightgrey"
 )
 ```
@@ -571,8 +571,8 @@ plot(
   g,
   vertex.size = 25,
   vertex.color = "lightgrey",
-  edge.color = scale_edge_color(E(g)$kind, name = "Tie"),
-  edge.width = scale_edge_width(E(g)$weight, range = c(1, 6), name = "Weight")
+  edge.color = edge_color_scale(E(g)$kind, name = "Tie"),
+  edge.width = edge_width_scale(E(g)$weight, range = c(1, 6), name = "Weight")
 )
 ```
 
@@ -586,8 +586,8 @@ Multiple scales combine into one guide region:
 
 plot(
   g,
-  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
-  vertex.size = scale_vertex_size(degree(g), range = c(12, 34), name = "Degree"),
+  vertex.color = vertex_color_scale(V(g)$gender, name = "Gender"),
+  vertex.size = vertex_size_scale(degree(g), range = c(12, 34), name = "Degree"),
   legend = "bottom"
 )
 ```
@@ -808,7 +808,7 @@ a vertex shows its tooltip:
 cat(as_svg(
   g,
   vertex.size = 30,
-  vertex.color = scale_vertex_color(V(g)$gender, name = "Gender"),
+  vertex.color = vertex_color_scale(V(g)$gender, name = "Gender"),
   width = 6,
   height = 6,
   tooltips = "gender"

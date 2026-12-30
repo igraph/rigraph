@@ -47,7 +47,7 @@ The SVG string, invisibly (also written to `file` if given).
 Vertices, edges (all styles, with their line types), arrowheads, labels
 (with their font family and face), mark groups, pie shapes and the
 legends of
-[`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+[`vertex_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md)
 and friends are rendered; `sphere`/`raster` vertex shapes are drawn as a
 placeholder box in this version. Axes, titles and frames are not
 included.
