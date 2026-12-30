@@ -1214,3 +1214,18 @@ test_that("graph_from_adjacency_matrix(diag = ) is a silent alias of `loops`", {
     graph_from_adjacency_matrix(A, diag = TRUE, loops = "once")
   )
 })
+
+test_that("graph_from_adjacency_matrix() reports a non-square matrix before its diagonal", {
+  m <- matrix(c(1, 0, 0, 1, 0, 0), 2)
+  expect_error(
+    graph_from_adjacency_matrix(m, mode = "undirected"),
+    "must be square"
+  )
+  expect_error(
+    graph_from_adjacency_matrix(
+      Matrix::Matrix(m, sparse = TRUE),
+      mode = "undirected"
+    ),
+    "must be square"
+  )
+})

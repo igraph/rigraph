@@ -387,6 +387,12 @@ graph_from_adjacency_matrix <- function(
     )
   }
 
+  # Before the diagonal is inspected, so that a non-square matrix is reported
+  # as such rather than through its diagonal
+  if (nrow(adjmatrix) != ncol(adjmatrix)) {
+    cli::cli_abort("Adjacency matrices must be square.")
+  }
+
   if (lifecycle::is_present(diag)) {
     if (!missing(loops)) {
       cli::cli_abort("Give {.arg loops} only, not {.arg diag}.")
