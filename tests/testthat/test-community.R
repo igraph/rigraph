@@ -468,6 +468,12 @@ test_that("dendrogram converters work for graphs without edges (#3205)", {
   expect_equal(nrow(as.hclust(cluster_fast_greedy(g2))$merge), 1)
 })
 
+test_that("dendrogram converters give a clear error for a single vertex", {
+  fg <- cluster_fast_greedy(make_empty_graph(1, directed = FALSE))
+  expect_snapshot(error = TRUE, as.dendrogram(fg))
+  expect_error(as.hclust(fg), "fewer than two vertices", class = "rlang_error")
+})
+
 test_that("cluster_leiden works", {
   igraph_local_seed(42)
 

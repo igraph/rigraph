@@ -1050,6 +1050,13 @@ check_vertex_dendrogram <- function(comm, call = rlang::caller_env()) {
       call = call
     )
   }
+  # A dendrogram, like `stats::hclust()`, needs at least two leaves.
+  if (isTRUE(comm$vcount < 2)) {
+    cli::cli_abort(
+      "Can't build a dendrogram from a graph with fewer than two vertices.",
+      call = call
+    )
+  }
 }
 
 complete.dend <- function(comm, use.modularity) {
