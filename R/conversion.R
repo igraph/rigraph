@@ -283,29 +283,13 @@ get.adjacency.dense <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
-  loops = c("once", "twice", "ignore"),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
-
-  if (is.logical(loops)) {
-    loops <- ifelse(loops, "once", "ignore")
-    lifecycle::deprecate_warn(
-      "2.1.0",
-      "get.adjacency.dense(loops = 'must be a character')",
-      details = sprintf(
-        "Converting to get.adjacency.dense (loops = '%s')",
-        loops
-      )
-    )
-  }
   loops <- igraph_match_arg(loops)
-  # Map "ignore" to "none" for get_adjacency_impl
-  if (loops == "ignore") {
-    loops <- "none"
-  }
 
   if (length(weights) == 0) {
     res <- get_adjacency_impl(
@@ -320,6 +304,7 @@ get.adjacency.dense <- function(
       graph,
       type = type,
       weights = weights,
+      loops = loops,
       names = names
     ))
   }
@@ -334,18 +319,20 @@ get.adjacency.sparse <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
+  loops <- igraph_match_arg(loops)
 
   # Use the library implementation
   sparse_adjacency <- get_adjacency_sparse_impl(
     graph,
     type,
     weights,
-    loops = "once"
+    loops = loops
   )
 
   # Convert to proper Matrix object
@@ -385,8 +372,19 @@ get.adjacency.sparse <- function(
 #'     \item A character scalar: the name of an edge attribute whose values are
 #'       used as weights. The attribute must be numeric or logical.
 #'   }
-#'   If multiple edges share endpoints, the value of an arbitrarily chosen edge
-#'   is included in the matrix.
+#'   If multiple edges share endpoints, their weights are summed.
+#' @param loops Character scalar, how a loop edge enters the diagonal of an
+#'   undirected graph: `"twice"` (the default) counts it twice, so that the
+#'   row sums are the degrees that [degree()] gives, `"once"` counts it once,
+#'   and `"none"` leaves it out. A weighted loop contributes twice its weight
+#'   with `"twice"`, as in [strength()]. In a directed graph and with
+#'   `type = "upper"` or `"lower"`, a loop is counted once on the diagonal
+#'   unless `loops = "none"`. See [graph_from_adjacency_matrix()] for the
+#'   reverse conversion; with the same `loops` it gives back the graph.
+#'
+#'   Before igraph 3.0.0, a loop was counted once; a warning, given once per
+#'   session, points this out when the result has a loop of an undirected
+#'   graph on its diagonal and `loops` is not given.
 #' @param attr `r lifecycle::badge("deprecated")` Use `weights` instead. A
 #'   character edge attribute name is forwarded to `weights` unchanged; `NULL`
 #'   becomes `weights = NA`, since `attr = NULL` asked for a traditional
@@ -421,6 +419,7 @@ as_adjacency_matrix <- function(
   weights = NULL,
   names = TRUE,
   sparse = NULL,
+  loops = c("twice", "once", "none"),
   edges = deprecated(),
   attr = deprecated()
 ) {
@@ -492,17 +491,45 @@ as_adjacency_matrix <- function(
     fn = "as_adjacency_matrix"
   )
 
+  type <- igraph_match_arg(type)
+  if (missing(loops)) {
+    if (type == "both" && !is_directed(graph) && any_loop(graph)) {
+      warn_loops_twice("as_adjacency_matrix")
+    }
+  }
+  loops <- igraph_match_arg(loops)
+
   if (sparse) {
-    get.adjacency.sparse(graph, type = type, weights = weights, names = names)
+    get.adjacency.sparse(
+      graph,
+      type = type,
+      weights = weights,
+      loops = loops,
+      names = names
+    )
   } else {
     get.adjacency.dense(
       graph,
       type = type,
       weights = weights,
-      names = names,
-      loops = "once"
+      loops = loops,
+      names = names
     )
   }
+}
+
+# Once per session: a loop of an undirected graph counts twice on the diagonal
+# of an adjacency matrix as of igraph 3.0.0, where it counted once
+warn_loops_twice <- function(fn, call = rlang::caller_env()) {
+  cli::cli_warn(
+    c(
+      "{.fn {fn}} counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.",
+      i = "Give {.arg loops} to choose: {.code loops = \"twice\"} keeps the new behavior, {.code loops = \"once\"} the earlier one."
+    ),
+    .frequency = "once",
+    .frequency_id = paste0("igraph_loops_twice_", fn),
+    call = call
+  )
 }
 
 #' Convert a graph to an adjacency matrix

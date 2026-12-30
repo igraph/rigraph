@@ -32,9 +32,11 @@ edge attribute named by the \code{weighted} argument. If it is \code{TRUE}
 then a weighted graph is created and the name of the edge attribute will be
 \code{weight}. See also details below.}
 
-\item{diag}{Logical, whether to include the diagonal of the matrix in
-the calculation. If this is \code{FALSE} then the diagonal is zerod out
-first.}
+\item{diag}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} Use \code{loops} instead.
+\code{TRUE} is \code{loops = "once"}, \code{FALSE} is \code{loops = "none"}.
+\code{diag} still works without a warning, so that code which must also run
+with igraph versions before 3.0.0, where \code{loops} does not exist, can pass
+\code{diag = TRUE} to keep reading the diagonal as the number of loops.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

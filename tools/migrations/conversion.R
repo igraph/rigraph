@@ -17,6 +17,7 @@ migrations <- list(
       weights = NULL,
       names = TRUE,
       sparse = NULL,
+      loops = c("twice", "once", "none"),
       edges = deprecated(),
       attr = deprecated()
     ) {},
@@ -51,9 +52,10 @@ migrations <- list(
       ...,
       mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
       weighted = NULL,
-      diag = TRUE,
+      loops = c("twice", "once", "none"),
       add_colnames = NULL,
-      add_rownames = NA
+      add_rownames = NA,
+      diag = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -80,9 +82,10 @@ migrations <- list(
         "plus"
       ),
       weighted = NULL,
-      diag = TRUE,
+      loops = c("twice", "once", "none"),
       add_colnames = NULL,
-      add_rownames = NA
+      add_rownames = NA,
+      diag = deprecated()
     ) {},
     when = "3.0.0"
   ),

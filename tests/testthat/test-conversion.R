@@ -152,7 +152,7 @@ test_that("as_adjacency_matrix() errors well -- sparse", {
 test_that("as_adjacency_matrix() works -- sparse undirected", {
   dg <- make_graph(c(1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 2, 4, 2, 4, 2), directed = TRUE)
   ug <- as_undirected(dg, mode = "each")
-  adj_matrix <- as_adjacency_matrix(ug)
+  adj_matrix <- as_adjacency_matrix(ug, loops = "twice")
   expect_s4_class(adj_matrix, "dgCMatrix")
 
   adj_matrix_dense <- as_unnamed_dense_matrix(adj_matrix)
@@ -160,7 +160,7 @@ test_that("as_adjacency_matrix() works -- sparse undirected", {
   expect_equal(
     adj_matrix_dense,
     matrix(
-      c(0, 2, 0, 0, 2, 1, 0, 3, 0, 0, 2, 1, 0, 3, 1, 0),
+      c(0, 2, 0, 0, 2, 2, 0, 3, 0, 0, 4, 1, 0, 3, 1, 0),
       nrow = 4L,
       ncol = 4L
     )
@@ -200,6 +200,123 @@ test_that("as_adjacency_matrix() works -- dense", {
   )
 })
 
+test_that("as_adjacency_matrix() counts an undirected loop twice by default", {
+  # A loop at vertex 1, an edge 1-2, two loops at vertex 3
+  g <- make_graph(c(1, 1, 1, 2, 3, 3, 3, 3), directed = FALSE)
+  E(g)$weight <- c(5, 3, 1, 2)
+
+  for (sparse in c(TRUE, FALSE)) {
+    twice <- as.matrix(as_adjacency_matrix(
+      g,
+      weights = NA,
+      sparse = sparse,
+      loops = "twice"
+    ))
+    expect_equal(diag(twice), c(2, 0, 4))
+    expect_equal(rowSums(twice), degree(g))
+    expect_equal(
+      diag(as.matrix(as_adjacency_matrix(
+        g,
+        weights = NA,
+        sparse = sparse,
+        loops = "once"
+      ))),
+      c(1, 0, 2)
+    )
+    expect_equal(
+      diag(as.matrix(as_adjacency_matrix(
+        g,
+        weights = NA,
+        sparse = sparse,
+        loops = "none"
+      ))),
+      c(0, 0, 0)
+    )
+
+    weighted <- as.matrix(as_adjacency_matrix(
+      g,
+      sparse = sparse,
+      loops = "twice"
+    ))
+    expect_equal(diag(weighted), c(10, 0, 6))
+    expect_equal(rowSums(weighted), strength(g))
+
+    # A triangle holds each loop once, so that it plus its transpose is the
+    # full matrix
+    upper <- as.matrix(as_adjacency_matrix(
+      g,
+      type = "upper",
+      weights = NA,
+      sparse = sparse,
+      loops = "twice"
+    ))
+    expect_equal(diag(upper), c(1, 0, 2))
+    expect_equal(upper + t(upper), twice)
+  }
+
+  # A directed loop is counted once
+  dg <- make_graph(c(1, 1, 1, 2), directed = TRUE)
+  expect_equal(
+    diag(as.matrix(as_adjacency_matrix(dg, sparse = FALSE, loops = "twice"))),
+    c(1, 0)
+  )
+})
+
+test_that("as_adjacency_matrix() warns about the new default only when it matters", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  g <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  expect_snapshot(res <- as_adjacency_matrix(g, sparse = FALSE))
+  expect_equal(diag(res), c(2, 0))
+
+  expect_no_warning(as_adjacency_matrix(g, loops = "twice"))
+  expect_no_warning(as_adjacency_matrix(g, type = "upper"))
+  expect_no_warning(as_adjacency_matrix(make_ring(3)))
+  expect_no_warning(as_adjacency_matrix(make_graph(c(1, 1, 1, 2))))
+})
+
+test_that("as_adjacency_matrix() and graph_from_adjacency_matrix() round-trip loops", {
+  sorted_edges <- function(g) {
+    el <- as_edgelist(g)
+    el <- cbind(pmin(el[, 1], el[, 2]), pmax(el[, 1], el[, 2]))
+    el[order(el[, 1], el[, 2]), ]
+  }
+  igraph_local_seed(42)
+  g <- sample_gnm(8, 30, loops = TRUE)
+  g <- add_edges(g, c(1, 1, 1, 1, 2, 3, 2, 3))
+  E(g)$weight <- seq_len(ecount(g))
+  simple <- simplify(g, remove_loops = FALSE, edge_attr_combine = "sum")
+
+  for (sparse in c(TRUE, FALSE)) {
+    for (loops in c("twice", "once")) {
+      A <- as_adjacency_matrix(g, weights = NA, sparse = sparse, loops = loops)
+      h <- graph_from_adjacency_matrix(A, mode = "undirected", loops = loops)
+      expect_equal(sorted_edges(h), sorted_edges(g))
+
+      for (type in c("upper", "lower")) {
+        A <- as_adjacency_matrix(
+          g,
+          type = type,
+          weights = NA,
+          sparse = sparse,
+          loops = loops
+        )
+        h <- graph_from_adjacency_matrix(A, mode = type, loops = loops)
+        expect_equal(sorted_edges(h), sorted_edges(g))
+      }
+
+      W <- as_adjacency_matrix(simple, sparse = sparse, loops = loops)
+      h <- graph_from_adjacency_matrix(
+        W,
+        mode = "undirected",
+        weighted = TRUE,
+        loops = loops
+      )
+      expect_equal(strength(h), strength(simple))
+      expect_equal(sort(E(h)$weight), sort(E(simple)$weight))
+    }
+  }
+})
+
 test_that("as_adjacency_matrix() errors well -- dense", {
   g <- make_graph(c(1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 2, 4, 2, 4, 2), directed = TRUE)
   expect_snapshot_igraph_error(
@@ -216,12 +333,12 @@ test_that("as_adjacency_matrix() errors well -- dense", {
 test_that("as_adjacency_matrix() works -- dense undirected", {
   dg <- make_graph(c(1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 2, 4, 2, 4, 2), directed = TRUE)
   ug <- as_undirected(dg, mode = "each")
-  adj_matrix <- as_adjacency_matrix(ug, sparse = FALSE)
+  adj_matrix <- as_adjacency_matrix(ug, sparse = FALSE, loops = "twice")
   dimnames(adj_matrix) <- NULL
   expect_equal(
     adj_matrix,
     matrix(
-      c(0, 2, 0, 0, 2, 1, 0, 3, 0, 0, 2, 1, 0, 3, 1, 0),
+      c(0, 2, 0, 0, 2, 2, 0, 3, 0, 0, 4, 1, 0, 3, 1, 0),
       nrow = 4L, ncol = 4L
     )
   )
@@ -230,13 +347,14 @@ test_that("as_adjacency_matrix() works -- dense undirected", {
   weight_adj_matrix <- as_adjacency_matrix(
     ug,
     sparse = FALSE,
-    weights = "weight"
+    weights = "weight",
+    loops = "twice"
   )
   dimnames(weight_adj_matrix) <- NULL
   expect_equal(
     weight_adj_matrix,
     matrix(
-      c(0, 4.6, 0, 0, 4.6, 2.7, 0, 13.7, 0, 0, 11.6, 0.1, 0, 13.7, 0.1, 0),
+      c(0, 4.6, 0, 0, 4.6, 5.4, 0, 13.7, 0, 0, 23.2, 0.1, 0, 13.7, 0.1, 0),
       nrow = 4L,
       ncol = 4L
     )

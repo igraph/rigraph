@@ -58,8 +58,8 @@
 # one row per edge, with its row and column position in `i` and `j` and its
 # ID. Parallel edges give one row each. A loop gives one row, also in
 # undirected graphs where igraph lists it twice among the incident edges of
-# its vertex. The edges are found from the smaller of `i` and `j`, so that
-# `graph[, j]` does not visit every edge.
+# its vertex; `cell_values()` counts it twice there. The edges are found from
+# the smaller of `i` and `j`, so that `graph[, j]` does not visit every edge.
 adjacency_cells <- function(x, i, j) {
   from_j <- length(j) < length(i)
   scan <- if (from_j) j else i
@@ -112,8 +112,15 @@ adjacency_attr_values <- function(x, attr, call = rlang::caller_env()) {
   as.numeric(values)
 }
 
-cell_values <- function(eid, values) {
-  if (is.null(values)) rep(1, length(eid)) else values[eid]
+# What each edge adds to its cell: 1 or its value of `attr`, twice for a loop
+# of an undirected graph, as in `as_adjacency_matrix()`
+cell_values <- function(x, eid, values) {
+  res <- if (is.null(values)) rep(1, length(eid)) else values[eid]
+  if (!is_directed(x)) {
+    loop <- which_loop(x, eid)
+    res[loop] <- 2 * res[loop]
+  }
+  res
 }
 
 # The submatrix `i` x `j`, for vertex IDs without duplicates.
@@ -126,7 +133,7 @@ get_adjacency_submatrix <- function(x, i, j, values = NULL) {
     j,
     cells$row,
     cells$col,
-    cell_values(cells$eid, values)
+    cell_values(x, cells$eid, values)
   )
 }
 
@@ -167,7 +174,7 @@ get_adjacency_cells <- function(x, from, to, values = NULL) {
   res <- numeric(length(eid))
   hit <- eid != 0
   if (!any_multiple(x)) {
-    res[hit] <- cell_values(eid[hit], values)
+    res[hit] <- cell_values(x, eid[hit], values)
     return(res)
   }
 
@@ -180,7 +187,10 @@ get_adjacency_cells <- function(x, from, to, values = NULL) {
   # One key per cell, to sum the parallel edges and to look the pairs up
   key <- (cells$row - 1) * length(to_u) + cells$col
   key_u <- unique(key)
-  sums <- as.vector(rowsum(cell_values(cells$eid, values), match(key, key_u)))
+  sums <- as.vector(rowsum(
+    cell_values(x, cells$eid, values),
+    match(key, key_u)
+  ))
   idx <- match(
     (match(from_h, from_u) - 1) * length(to_u) + match(to_h, to_u),
     key_u
@@ -233,8 +243,8 @@ get_cell_edge_ids <- function(x, from, to) {
 #' graph[c(1,3,5),]}
 #'     The first variants returns the full adjacency matrix, the other
 #'     two return part of it. Every form returns cells of the matrix
-#'     that [as_adjacency_matrix()] returns, so a loop counts once,
-#'     also in undirected graphs.
+#'     that [as_adjacency_matrix()] returns, so a loop of an undirected
+#'     graph counts twice, and a loop of a directed graph once.
 #'   \item The `from` and `to` arguments can be used to check
 #'     the existence of many edges. In this case, both `from` and
 #'     `to` must be present and they must have the same length. They
@@ -262,7 +272,10 @@ get_cell_edge_ids <- function(x, from, to) {
 #'     Without an edge attribute, the value is the number of edges the
 #'     cell gets, as in the adjacency matrix: `graph[1, 2] <- 2` makes
 #'     two parallel edges, and `TRUE` or `1` leaves exactly one edge,
-#'     removing parallel edges. So, without an attribute,
+#'     removing parallel edges. On the diagonal of an undirected graph,
+#'     a number counts each loop twice, as reading does: `graph[1, 1] <- 2`
+#'     makes one loop, and an odd number is an error; `TRUE` makes one loop.
+#'     So, without an attribute,
 #'     `graph[i, j] <- graph[i, j]` leaves the graph unchanged. With an attribute it does not, as zero cells add edges
 #'     with value zero.
 #'   \item Adding weighted edges to a graph. The `attr` argument
@@ -270,7 +283,9 @@ get_cell_edge_ids <- function(x, from, to) {
 #'     have to be \sQuote{weight}: \preformatted{  graph[1, 2, attr="weight"]<- 5
 #' graph[from=1:3, to=c(2,3,5), attr="weight"] <- c(1,-1,4)}
 #'     If an edge is already present in the network, then only its
-#'     weights or other attribute are updated. A cell with parallel
+#'     weights or other attribute are updated. On the diagonal of an
+#'     undirected graph, a loop gets half the value, as reading counts
+#'     it twice. A cell with parallel
 #'     edges is an error, as it is unclear which edge to update; use
 #'     `E(graph)[...]$weight <- value` for those.
 #'     A vector of values is recycled over the cells in column-major
@@ -405,7 +420,8 @@ get_cell_edge_ids <- function(x, from, to) {
     return(as_adjacency_matrix(
       x,
       sparse = sparse,
-      weights = if (is.null(attr)) NA else attr
+      weights = if (is.null(attr)) NA else attr,
+      loops = "twice"
     ))
   }
 
@@ -718,6 +734,9 @@ same_values <- function(a, b) {
   n_edges <- lengths(eids)
   todel <- unlist(eids[delete])
   set <- !delete
+  # A cell of the diagonal of an undirected graph counts each loop twice,
+  # as `as_adjacency_matrix()` does
+  twice <- set & !is_directed(x) & from == to & is.numeric(value)
 
   if (is.null(attr)) {
     # The value is the number of edges the cell gets
@@ -728,6 +747,13 @@ same_values <- function(a, b) {
         i = "To set an edge attribute, give its name in {.arg attr}."
       ))
     }
+    if (any(twice & count %% 2 != 0)) {
+      cli::cli_abort(c(
+        "{.arg value} must be even on the diagonal of an undirected graph.",
+        i = "A loop counts twice there: {.code 2} makes one loop. {.code TRUE} makes one loop, too."
+      ))
+    }
+    count[twice] <- count[twice] / 2
     count[!set] <- 0
     surplus <- set & n_edges > count
     todel <- c(
@@ -748,6 +774,9 @@ same_values <- function(a, b) {
         "Cannot set edge attribute {.val {attr}} of a cell with parallel edges.",
         i = "Set the attribute of the edges with {.code E(graph)[...]${attr} <- value} instead."
       ))
+    }
+    if (any(twice)) {
+      value[twice] <- value[twice] / 2
     }
     toset <- set & n_edges == 1
     if (any(toset)) {

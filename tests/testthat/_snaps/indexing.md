@@ -1,3 +1,8 @@
+# [<- counts an undirected loop twice, like [
+
+    `value` must be even on the diagonal of an undirected graph.
+    i A loop counts twice there: `2` makes one loop. `TRUE` makes one loop, too.
+
 # [ refuses a non-numeric or missing edge attribute
 
     Code
