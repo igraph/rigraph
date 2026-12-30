@@ -13,6 +13,7 @@ as_adjacency_matrix(
   weights = NULL,
   names = TRUE,
   sparse = NULL,
+  loops = c("twice", "once", "none"),
   edges = deprecated(),
   attr = deprecated()
 )
@@ -52,8 +53,7 @@ as_adjacency_matrix(
   - A character scalar: the name of an edge attribute whose values are
     used as weights. The attribute must be numeric or logical.
 
-  If multiple edges share endpoints, the value of an arbitrarily chosen
-  edge is included in the matrix.
+  If multiple edges share endpoints, their weights are summed.
 
 - names:
 
@@ -66,6 +66,25 @@ as_adjacency_matrix(
   Logical, whether to create a sparse matrix. The ‘`Matrix`’ package
   must be installed for creating sparse matrices. The default `NULL`
   uses the `sparsematrices` igraph option.
+
+- loops:
+
+  Character scalar, how a loop edge enters the diagonal of an undirected
+  graph: `"twice"` (the default) counts it twice, so that the row sums
+  are the degrees that
+  [`degree()`](https://r.igraph.org/reference/degree.md) gives, `"once"`
+  counts it once, and `"none"` leaves it out. A weighted loop
+  contributes twice its weight with `"twice"`, as in
+  [`strength()`](https://r.igraph.org/reference/strength.md). In a
+  directed graph and with `type = "upper"` or `"lower"`, a loop is
+  counted once on the diagonal unless `loops = "none"`. See
+  [`graph_from_adjacency_matrix()`](https://r.igraph.org/reference/graph_from_adjacency_matrix.md)
+  for the reverse conversion; with the same `loops` it gives back the
+  graph.
+
+  Before igraph 3.0.0, a loop was counted once; a warning, given once
+  per session, points this out when the result has a loop of an
+  undirected graph on its diagonal and `loops` is not given.
 
 - edges:
 
@@ -93,6 +112,8 @@ the ‘`Matrix`’ package, if `sparse` if `TRUE`.
 
 [`get_adjacency()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency),
 [`get_adjacency_sparse()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
+[`has_loop()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_loop),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),

@@ -107,7 +107,7 @@ D2[3:5, 3:5] <- 3
 D3[2:5, 2:5] <- 1
 
 g <- simplify(graph_from_adjacency_matrix(D1 + D2 + D3,
-  mode = "undirected", weighted = TRUE
+  mode = "undirected", weighted = TRUE, loops = "none"
 ))
 V(g)$color <- "white"
 E(g)$label <- E(g)$weight

@@ -46,8 +46,11 @@ graph.adjacency(
 
 - diag:
 
-  Logical, whether to include the diagonal of the matrix in the
-  calculation. If this is `FALSE` then the diagonal is zerod out first.
+  **\[superseded\]** Use `loops` instead. `TRUE` is `loops = "once"`,
+  `FALSE` is `loops = "none"`. `diag` still works without a warning, so
+  that code which must also run with igraph versions before 3.0.0, where
+  `loops` does not exist, can pass `diag = TRUE` to keep reading the
+  diagonal as the number of loops.
 
 ## Related documentation in the C library
 
