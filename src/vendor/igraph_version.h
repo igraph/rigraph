@@ -23,11 +23,11 @@
 
 IGRAPH_BEGIN_C_DECLS
 
-#define IGRAPH_VERSION "1.0.1-568-g033f76814"
+#define IGRAPH_VERSION "1.0.1-569-g9d3f1c7a6"
 #define IGRAPH_VERSION_MAJOR 1
 #define IGRAPH_VERSION_MINOR 0
 #define IGRAPH_VERSION_PATCH 1
-#define IGRAPH_VERSION_PRERELEASE "568-g033f76814"
+#define IGRAPH_VERSION_PRERELEASE "569-g9d3f1c7a6"
 
 IGRAPH_EXPORT void igraph_version(const char **version_string,
                                   int *major,
