@@ -5020,6 +5020,7 @@ sample_chung_lu <- function(
     if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "sample_chung_lu(in.weights = )", "sample_chung_lu(in_weights = )")
   }
   # END GENERATED ARG_HANDLE
+  check_dots_empty()
 
   chung_lu_game_impl(
     out_weights = out_weights,
@@ -5070,13 +5071,13 @@ chung_lu <- function(
     if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "chung_lu(in.weights = )", "chung_lu(in_weights = )")
   }
   # END GENERATED ARG_HANDLE
+  check_dots_empty()
 
   variant <- rlang::arg_match(variant)
   constructor_spec(
     sample_chung_lu,
     out_weights,
     in_weights,
-    ...,
     loops = loops,
     variant = variant
   )

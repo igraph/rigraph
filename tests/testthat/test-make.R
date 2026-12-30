@@ -305,10 +305,21 @@ test_that("compatibility when arguments are not named", {
   # Commit: eb46e5bb252e80780cf3c7f02ca44a57e7469752
   elist <- cbind(1, 3)
   nodes <- 3
-  graph_unnamed_args <- make_graph(as.vector(t(elist)), nodes, FALSE)
+  lifecycle::expect_deprecated(
+    graph_unnamed_args <- make_graph(as.vector(t(elist)), nodes, FALSE)
+  )
 
   expect_vcount(graph_unnamed_args, 3)
   expect_ecount(graph_unnamed_args, 1)
+  expect_false(is_directed(graph_unnamed_args))
+})
+
+test_that("make_graph() rejects unknown extra arguments for numeric edges (#2790)", {
+  expect_snapshot(error = TRUE, {
+    make_graph(c(1, 2), foo = 1)
+    make_graph(c(1, 2), 3, TRUE, 4)
+    make_graph(c(1, 2), 3, n = 3)
+  })
 })
 
 test_that("make_empty_graph gives an error for invalid arguments", {

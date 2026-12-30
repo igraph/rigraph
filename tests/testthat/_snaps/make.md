@@ -143,6 +143,24 @@
       + edges (vertex names):
       [1] 1--1 1--2 1--2
 
+# make_graph() rejects unknown extra arguments for numeric edges (#2790)
+
+    Code
+      make_graph(c(1, 2), foo = 1)
+    Condition
+      Error in `make_graph()`:
+      ! Unexpected argument passed to `make_graph()`: `foo`.
+    Code
+      make_graph(c(1, 2), 3, TRUE, 4)
+    Condition
+      Error in `make_graph()`:
+      ! Too many arguments passed to `make_graph()`.
+    Code
+      make_graph(c(1, 2), 3, n = 3)
+    Condition
+      Error in `make_graph()`:
+      ! `n` of `make_graph()` was supplied more than once.
+
 # make_empty_graph gives an error for invalid arguments
 
     Code
