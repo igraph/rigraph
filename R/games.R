@@ -1200,9 +1200,13 @@ degseq <- function(..., deterministic = FALSE) {
 #'
 #' This is discrete time step model, in each time step a new vertex is added to
 #' the graph and `m` new edges are created. If `citation` is
-#' `FALSE` these edges are connecting two uniformly randomly chosen
-#' vertices, otherwise the edges are connecting new vertex to uniformly
-#' randomly chosen old vertices.
+#' `FALSE`, both endpoints of each edge are chosen uniformly at random from the
+#' vertices present in that time step, including the new one.
+#' Otherwise the edges connect the new vertex to uniformly randomly chosen
+#' old vertices.
+#'
+#' The generated graph may contain multi-edges.
+#' When `citation` is `FALSE`, it may also contain self-loops.
 #'
 #' @param n Numeric constant, number of vertices in the graph.
 #' @param m Numeric constant, number of edges added in each time step.
@@ -2591,10 +2595,12 @@ grg <- function(
 #' @param type_dist The distribution of the vertex types, a numeric vector of
 #'   length \sQuote{types} containing non-negative numbers. The vector will be
 #'   normed to obtain probabilities. The default `NULL` gives a uniform
-#'   distribution.
+#'   distribution, or near-equal group sizes when `fixed_sizes = TRUE`.
 #' @param fixed_sizes Fix the number of vertices with a given vertex type
 #'   label. The `type_dist` argument gives the group sizes (i.e. number of
-#'   vertices with the different labels) in this case.
+#'   vertices with the different labels) in this case; they must be whole
+#'   numbers summing to `n`. If `type_dist` is `NULL` (the default), the
+#'   vertices are split into groups whose sizes differ by at most one.
 #' @param type_dist_matrix The joint distribution of the in- and out-vertex
 #'   types. The default `NULL` gives a uniform distribution.
 #' @param pref_matrix A square matrix giving the preferences of the vertex
@@ -2732,7 +2738,12 @@ sample_pref <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(type_dist)) {
-    type_dist <- rep(1, types)
+    if (fixed_sizes) {
+      # Near-equal group sizes summing to `n`, split as the C core does.
+      type_dist <- n %/% types + (seq_len(types) <= n %% types)
+    } else {
+      type_dist <- rep(1, types)
+    }
   }
   if (is.null(pref_matrix)) {
     pref_matrix <- matrix(1, types, types)
@@ -2876,9 +2887,6 @@ pref <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(type_dist)) {
-    type_dist <- rep(1, types)
-  }
   if (is.null(pref_matrix)) {
     pref_matrix <- matrix(1, types, types)
   }

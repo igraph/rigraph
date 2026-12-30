@@ -26,13 +26,19 @@ can be \code{NULL}, see details below.}
 \code{cohesion()}, unused, present for S3 method consistency but may be used
 by other methods that implement it.}
 
-\item{checks}{Logical. Whether to check that the graph is connected
-and also the degree of the vertices. If the graph is not (strongly)
-connected then the connectivity is obviously zero. Otherwise if the minimum
-degree is one then the vertex connectivity is also one. It is a good idea to
-perform these checks, as they can be done quickly compared to the
-connectivity calculation itself.  They were suggested by Peter McMahan,
-thanks Peter.}
+\item{checks}{Logical. Whether to check if the graph is connected or
+complete and also the degree of the vertices.
+If the graph is not (strongly) connected then the connectivity is
+obviously zero.
+Otherwise if the minimum degree is one then the vertex connectivity is also
+one.
+If the graph is complete, the connectivity is the number of vertices minus
+one.
+If a (strongly) connected graph can be disconnected by removing a single
+vertex, the connectivity is one.
+It is a good idea to perform these checks, as they can be done quickly
+compared to the connectivity calculation itself.
+They were suggested by Peter McMahan, thanks Peter.}
 }
 \value{
 A scalar real value.

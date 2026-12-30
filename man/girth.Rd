@@ -4,33 +4,39 @@
 \alias{girth}
 \title{Girth of a graph}
 \usage{
-girth(graph, ..., circle = TRUE)
+girth(graph, ..., cycle = TRUE)
 }
 \arguments{
 \item{graph}{The input graph. It may be directed, but the algorithm searches
-for undirected circles anyway.}
+for undirected cycles anyway.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{circle}{Logical, whether to return the shortest circle itself.}
+\item{cycle}{Logical, whether to return the shortest cycle itself.}
 }
 \value{
-A named list with two components:
+A named list with three components:
 \describe{
 \item{girth}{
 Integer constant, the girth of the graph, or \code{Inf} if the graph is acyclic.
 }
+\item{cycle}{
+The vertices of the shortest cycle, in order.
+Empty if the graph is acyclic, \code{NULL} if \code{cycle = FALSE}.
+}
 \item{circle}{
-Numeric vector with the vertex IDs in the shortest circle.
+The same as \code{cycle}.
+This is the old name of the component, kept for backward compatibility.
+It will be removed in a future version, use \code{cycle} instead.
 }
 }
 }
 \description{
-The girth of a graph is the length of the shortest circle in it.
+The girth of a graph is the length of the shortest cycle in it.
 }
 \details{
 The current implementation works for undirected graphs only, directed graphs
-are treated as undirected graphs. Loop edges and multiple edges are ignored.
+are treated as undirected graphs. Self-loops and multi-edges are ignored.
 If the graph is a forest (i.e. acyclic), then \code{Inf} is returned.
 
 This implementation is based on Alon Itai and Michael Rodeh: Finding a
@@ -44,7 +50,7 @@ this function was done by Keith Briggs, thanks Keith.
 
 \examples{
 
-# No circle in a tree
+# No cycle in a tree
 g <- make_tree(1000, 3, mode = "out")
 girth(g)
 

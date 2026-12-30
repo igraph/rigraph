@@ -30,6 +30,8 @@ migrations <- list(
       weights = NULL,
       normalized = FALSE,
       cutoff = -1,
+      sources = NULL,
+      targets = NULL,
       v = deprecated()
     ) {},
     when = "3.0.0"
@@ -69,7 +71,10 @@ migrations <- list(
       ...,
       directed = TRUE,
       weights = NULL,
+      normalized = FALSE,
       cutoff = -1,
+      sources = NULL,
+      targets = NULL,
       e = deprecated()
     ) {},
     when = "3.0.0"
