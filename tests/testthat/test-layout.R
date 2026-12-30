@@ -730,6 +730,42 @@ test_that("layout_with_drl() covers tail args and recovers positional calls", {
   expect_identical(res, ref)
 })
 
+test_that("layout_with_drl() draws a default seed with `dim` columns", {
+  g <- make_ring(10)
+  igraph_local_seed(42)
+
+  l3 <- layout_with_drl(g, use_seed = TRUE, dim = 3)
+  expect_equal(dim(l3), c(10, 3))
+  expect_true(all(is.finite(l3)))
+
+  l2 <- layout_with_drl(g, use_seed = TRUE, dim = 2)
+  expect_equal(dim(l2), c(10, 2))
+})
+
+test_that("layout_with_drl() rejects out-of-range or non-finite seeds", {
+  g <- make_ring(10)
+
+  seed_2d <- matrix(0, nrow = 10, ncol = 2)
+  seed_2d[1, 1] <- 2001
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_2d),
+    "between -2000 and 2000"
+  )
+
+  seed_3d <- matrix(0, nrow = 10, ncol = 3)
+  seed_3d[1, 1] <- 101
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3),
+    "between -100 and 100"
+  )
+
+  seed_3d[1, 1] <- NaN
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3),
+    "between -100 and 100"
+  )
+})
+
 test_that("layout_with_fr() covers the remaining tail args and recovery", {
   g <- make_ring(10)
   coords <- layout_in_circle(g)
