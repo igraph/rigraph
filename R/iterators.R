@@ -1228,8 +1228,9 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #'     the order of the two vertices does not matter. If there are
 #'     multiple edges between the two vertices, the first one in the
 #'     sequence is selected, which is the one with the lowest edge ID in
-#'     `E(g)`. Functions that take edges, such as [edge_attr()] and
-#'     [delete_edges()], select the same edge. See examples below.
+#'     `E(g)`. Functions that take `"a|b"` edge selectors, such as
+#'     [edge_attr()] and [delete_edges()], select the same edge.
+#'     See examples below.
 #' }
 #'
 #' @section Edge attributes:
@@ -2306,7 +2307,7 @@ es_pair_ids <- function(graph, vids) {
     # `get_edge_ids()` may return any of the parallel edges.
     found <- which(!is.na(ids))
     parallel <- found[count_multiple_impl(graph, eids = ids[found]) > 1]
-    if (length(parallel) > 100) {
+    if (length(parallel) > max(100, ecount(graph) / 1000)) {
       # One pass over all edges is faster than many lookups.
       ids[parallel] <- es_pair_match(
         graph,
@@ -2339,17 +2340,43 @@ es_pair_match <- function(graph, vids, edges) {
   if (!any(ok) || length(edges) == 0) {
     return(res)
   }
-  # Encode each vertex pair as a single number to match all pairs at once.
-  # Doubles represent these keys exactly for any practical vertex count.
-  key <- function(from, to) from * (vcount(graph) + 1) + to
-  el <- ends(graph, edges = edges, names = FALSE)
-  edge_keys <- key(el[, 1], el[, 2])
-  res[ok] <- match(key(vids[1, ok], vids[2, ok]), edge_keys)
-  if (!is_directed(graph)) {
-    reversed <- match(key(vids[2, ok], vids[1, ok]), edge_keys)
-    res[ok] <- pmin(res[ok], reversed, na.rm = TRUE)
+  if (
+    length(edges) == ecount(graph) && identical(edges, seq_len(ecount(graph)))
+  ) {
+    el <- as_edgelist(graph, names = FALSE)
+  } else {
+    el <- ends(graph, edges = edges, names = FALSE)
+  }
+  edge_keys <- es_pair_key(el[, 1], el[, 2], vcount(graph))
+  from <- vids[1, ok]
+  to <- vids[2, ok]
+  if (is_directed(graph)) {
+    res[ok] <- match(es_pair_key(from, to, vcount(graph)), edge_keys)
+  } else {
+    keys <- es_pair_key(c(from, to), c(to, from), vcount(graph))
+    if (length(from) == 1) {
+      # `match()` scans linearly for a single value but hashes the table
+      # for more, so two scans beat one hash for a single pair.
+      both <- c(match(keys[[1]], edge_keys), match(keys[[2]], edge_keys))
+    } else {
+      # One call hashes `edge_keys` only once for both orientations.
+      both <- match(keys, edge_keys)
+    }
+    res[ok] <- pmin(both[seq_along(from)], both[-seq_along(from)], na.rm = TRUE)
   }
   res
+}
+
+# Encode vertex pairs as single values so that `match()` can compare all
+# pairs at once.
+# A number is faster, but doubles represent `from * (n + 1) + to` exactly
+# only while it stays below 2^53; with more vertices, use strings.
+es_pair_key <- function(from, to, n) {
+  if ((n + 1)^2 < 2^53) {
+    from * (n + 1) + to
+  } else {
+    paste(from, to)
+  }
 }
 
 # Turn `"from|to"` edge selectors, already split at the bar, into vertex IDs:

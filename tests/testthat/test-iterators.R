@@ -994,3 +994,15 @@ test_that("`from|to` edge names with non-existent vertices are an error", {
     "Invalid edge names"
   )
 })
+
+test_that("`from|to` pair keys stay distinct for large vertex counts", {
+  # Small graphs use exact numeric keys.
+  expect_equal(es_pair_key(2, 3, 10), 25)
+
+  # With this many vertices, numeric keys `n * (n + 1) + 1` and
+  # `n * (n + 1) + 2` round to the same double.
+  n <- 2^30
+  keys <- es_pair_key(c(n, n, 1), c(1, 2, n), n)
+  expect_equal(anyDuplicated(keys), 0L)
+  expect_equal(match(es_pair_key(n, 2, n), keys), 2L)
+})
