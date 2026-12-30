@@ -13,6 +13,8 @@ betweenness(
   weights = NULL,
   normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   v = deprecated()
 )
 
@@ -22,7 +24,10 @@ edge_betweenness(
   ...,
   directed = TRUE,
   weights = NULL,
+  normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   e = deprecated()
 )
 }
@@ -54,10 +59,24 @@ normalization factor is used even when setting a \code{cutoff} on the considered
 shortest path lengths, even though the number of vertex pairs reachable
 from each other may be less than \eqn{(n-1)(n-2)/2}. In graphs with fewer
 than three vertices, there are no such pairs and all normalized scores
-are zero.}
+are zero.
+
+For \code{edge_betweenness()}, the score of each edge is divided by the number
+of ordered vertex pairs, \eqn{n(n-1)}, or, when paths are treated as
+undirected (undirected graphs or \code{directed = FALSE}), by the number of
+unordered vertex pairs, \eqn{n(n-1)/2}. In graphs with a single vertex,
+all normalized scores are zero.
+
+See the "Subset betweenness" section for the normalization used with
+\code{sources} or \code{targets}.}
 
 \item{cutoff}{The maximum shortest path length to consider when calculating
 betweenness. If negative, then there is no such limit.}
+
+\item{sources, targets}{The vertices at which the shortest paths start and
+end, respectively. The default \code{NULL} means all vertices. If either is
+given, subset betweenness is computed, see the "Subset betweenness"
+section. They must not contain duplicate vertices.}
 
 \item{v}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 
@@ -108,8 +127,32 @@ Brandes (see References) is used.
 \code{edge_betweenness()} might give false values for graphs with
 multiple edges.
 }
+\section{Subset betweenness}{
+
+If \code{sources} or \code{targets} is given, only shortest paths that start at a
+vertex in \code{sources} and end at a vertex in \code{targets} are counted. Omitting
+one of them is the same as passing all vertices, so supplying all vertices
+as both sources and targets gives the ordinary betweenness. Paths from
+targets back to sources are not counted in directed graphs. When paths are
+treated as undirected (undirected graphs or \code{directed = FALSE}), the result
+is half of that for the directed graph in which each edge is replaced by a
+mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+vertices in both sets counts once, and any other pair counts half.
+Subset betweenness has no \code{cutoff}; combining a finite non-negative \code{cutoff}
+with \code{sources} or \code{targets} is an error.
+
+With \code{normalized = TRUE}, the subset betweenness of a vertex \eqn{v} is
+divided by the number of ordered pairs \eqn{(s, t)} with \eqn{s} in
+\code{sources}, \eqn{t} in \code{targets}, and \eqn{s}, \eqn{t} and \eqn{v} all
+distinct. For edges, the pairs are those with \eqn{s \neq t}{s != t}. In
+both cases, the pair count is halved when paths are treated as undirected
+(undirected graphs or \code{directed = FALSE}). Normalized scores lie between 0
+and 1. Vertices or
+edges for which there are no such pairs get a score of 0.
+}
+
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_cutoff}{\code{betweenness_cutoff()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff}{\code{edge_betweenness_cutoff()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_cutoff}{\code{betweenness_cutoff()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_betweenness_subset}{\code{betweenness_subset()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_cutoff}{\code{edge_betweenness_cutoff()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_edge_betweenness_subset}{\code{edge_betweenness_subset()}}
 }
 
 \examples{
@@ -117,6 +160,10 @@ multiple edges.
 g <- sample_gnp(10, 3 / 10)
 betweenness(g)
 edge_betweenness(g)
+
+# Only count shortest paths between the first three vertices
+betweenness(g, sources = 1:3, targets = 1:3)
+edge_betweenness(g, sources = 1:3, targets = 1:3, normalized = TRUE)
 
 }
 \references{

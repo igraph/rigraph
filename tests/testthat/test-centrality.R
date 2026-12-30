@@ -449,6 +449,209 @@ test_that("edge_betweenness() works", {
   expect_equal(unname(bet), bet2)
 })
 
+# Subset betweenness by enumerating all shortest paths from each source to
+# each target. Returns the vertex and edge scores summed over ordered pairs.
+brute_subset_betweenness <- function(graph, sources, targets) {
+  vb <- numeric(vcount(graph))
+  eb <- numeric(ecount(graph))
+  for (s in sources) {
+    for (t in setdiff(targets, s)) {
+      sp <- all_shortest_paths(graph, from = s, to = t)
+      n_paths <- length(sp$vpaths)
+      if (n_paths == 0) {
+        next
+      }
+      for (path in sp$vpaths) {
+        inner <- as.numeric(path)[-c(1, length(path))]
+        vb[inner] <- vb[inner] + 1 / n_paths
+      }
+      for (path in sp$epaths) {
+        eb[as.numeric(path)] <- eb[as.numeric(path)] + 1 / n_paths
+      }
+    }
+  }
+  list(vertex = vb, edge = eb)
+}
+
+test_that("betweenness() and edge_betweenness() compute subset betweenness", {
+  g <- make_graph(
+    c(1, 2, 1, 3, 2, 4, 3, 4, 4, 5, 5, 6, 2, 6, 6, 7, 3, 7),
+    directed = TRUE
+  )
+  sources <- c(1, 2, 3)
+  targets <- c(3, 6, 7)
+
+  expected <- brute_subset_betweenness(g, sources, targets)
+  expect_equal(
+    betweenness(g, sources = sources, targets = targets),
+    expected$vertex
+  )
+  expect_equal(
+    edge_betweenness(g, sources = sources, targets = targets),
+    expected$edge
+  )
+
+  # In undirected graphs, the scores are half of those summed over ordered
+  # pairs.
+  ug <- as_undirected(g)
+  expected <- brute_subset_betweenness(ug, sources, targets)
+  expect_equal(
+    betweenness(ug, sources = sources, targets = targets),
+    expected$vertex / 2
+  )
+  expect_equal(
+    edge_betweenness(ug, sources = sources, targets = targets),
+    expected$edge / 2
+  )
+})
+
+test_that("subset betweenness with all vertices equals plain betweenness", {
+  g <- make_graph("Zachary")
+  E(g)$weight <- rep(1:3, length.out = ecount(g))
+
+  expect_equal(betweenness(g, sources = V(g)), betweenness(g))
+  expect_equal(betweenness(g, targets = V(g)), betweenness(g))
+  expect_equal(
+    betweenness(g, sources = V(g), targets = V(g), normalized = TRUE),
+    betweenness(g, normalized = TRUE)
+  )
+  expect_equal(edge_betweenness(g, sources = V(g)), edge_betweenness(g))
+  expect_equal(
+    edge_betweenness(g, sources = V(g), targets = V(g), normalized = TRUE),
+    edge_betweenness(g, normalized = TRUE)
+  )
+})
+
+test_that("subset betweenness respects `vertices`, `edges` and vertex names", {
+  g <- make_ring(6)
+  V(g)$name <- letters[1:6]
+
+  # Two shortest paths lead from a to d. As a is not a target and d is not a
+  # source, the undirected pair counts half.
+  res <- betweenness(g, vertices = c("b", "c"), sources = "a", targets = "d")
+  expect_equal(res, c(b = 0.25, c = 0.25))
+
+  eres <- edge_betweenness(g, edges = 1:2, sources = "a", targets = "d")
+  expect_equal(eres, c(0.25, 0.25))
+})
+
+test_that("normalized subset betweenness divides by the number of pairs", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 2, 5), directed = TRUE)
+  sources <- c(1, 2)
+  targets <- c(2, 3, 4)
+
+  raw <- betweenness(g, sources = sources, targets = targets)
+  # Ordered pairs (s, t) with s != t and neither equal to v.
+  pairs <- vapply(
+    seq_len(vcount(g)),
+    function(v) {
+      grid <- expand.grid(s = setdiff(sources, v), t = setdiff(targets, v))
+      sum(grid$s != grid$t)
+    },
+    numeric(1)
+  )
+  expected <- ifelse(pairs > 0, raw / pairs, 0)
+  expect_equal(
+    betweenness(g, sources = sources, targets = targets, normalized = TRUE),
+    expected
+  )
+
+  eraw <- edge_betweenness(g, sources = sources, targets = targets)
+  # Ordered pairs (s, t) with s != t: 2 * 3 - 1.
+  expect_equal(
+    edge_betweenness(
+      g,
+      sources = sources,
+      targets = targets,
+      normalized = TRUE
+    ),
+    eraw / 5
+  )
+})
+
+test_that("subset betweenness rejects duplicate sources and targets", {
+  g <- make_ring(5)
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = c(1, 1, 2))
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, targets = c(3, 3))
+  })
+
+  V(g)$name <- letters[1:5]
+  expect_snapshot(error = TRUE, {
+    betweenness(g, targets = c("a", "c", "c"))
+  })
+})
+
+test_that("subset betweenness cannot be combined with `cutoff`", {
+  g <- make_ring(5)
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = 1:2, cutoff = 2)
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, targets = 1:2, cutoff = 0)
+  })
+  expect_snapshot(error = TRUE, {
+    betweenness(g, sources = 1:2, cutoff = NA)
+  })
+  expect_snapshot(error = TRUE, {
+    edge_betweenness(g, sources = 1:2, cutoff = c(-1, -1))
+  })
+  # A negative or infinite cutoff means no limit and is accepted.
+  expect_equal(
+    betweenness(g, sources = 1:2, cutoff = -1),
+    betweenness(g, sources = 1:2)
+  )
+  expect_equal(
+    edge_betweenness(g, sources = 1:2, cutoff = Inf),
+    edge_betweenness(g, sources = 1:2)
+  )
+})
+
+test_that("normalized subset betweenness halves the pair count for undirected paths", {
+  g <- make_ring(5)
+  # Six ordered pairs between {1, 2} and {3, 4}, halved to three.
+  raw <- edge_betweenness(g, sources = 1:2, targets = 3:4)
+  norm <- edge_betweenness(g, sources = 1:2, targets = 3:4, normalized = TRUE)
+  expect_equal(norm, raw / 2)
+
+  dg <- make_ring(5, directed = TRUE)
+  expect_equal(
+    edge_betweenness(
+      dg,
+      sources = 1:2,
+      targets = 3:4,
+      normalized = TRUE,
+      directed = FALSE
+    ),
+    norm
+  )
+})
+
+test_that("edge_betweenness() normalizes by the number of vertex pairs", {
+  g <- make_star(5, mode = "undirected")
+  # Each edge lies on the paths from its leaf to the four other vertices.
+  expect_equal(edge_betweenness(g), rep(4, 4))
+  expect_equal(edge_betweenness(g, normalized = TRUE), rep(4 / 10, 4))
+
+  dg <- make_star(5, mode = "out")
+  # Each edge carries a single ordered pair, out of 5 * 4.
+  expect_equal(edge_betweenness(dg, normalized = TRUE), rep(1 / 20, 4))
+  expect_equal(
+    edge_betweenness(dg, normalized = TRUE, directed = FALSE),
+    rep(4 / 10, 4)
+  )
+})
+
+test_that("normalized edge_betweenness() gives zero rather than NaN without vertex pairs", {
+  g <- make_graph(c(1, 1), n = 1, directed = FALSE)
+  expect_equal(edge_betweenness(g, normalized = TRUE), 0)
+
+  g2 <- make_graph(c(1, 2), directed = FALSE)
+  expect_equal(edge_betweenness(g2, normalized = TRUE), 1)
+})
+
 test_that("closeness() works", {
   kite <- graph_from_literal(
     Andre - Beverly:Carol:Diane:Fernando,
