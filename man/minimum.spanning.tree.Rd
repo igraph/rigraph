@@ -12,7 +12,9 @@ minimum.spanning.tree(graph, weights = NULL, algorithm = NULL, ...)
 \item{weights}{Numeric vector giving the weights of the edges in the
 graph. The order is determined by the edge IDs. This is ignored if the
 \code{unweighted} algorithm is chosen. Edge weights are interpreted as
-distances.}
+distances.
+If this is \code{NULL} and the graph has a \code{weight} edge attribute, then the attribute is used.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{algorithm}{The algorithm to use for calculation. \code{unweighted} can
 be used for unweighted graphs, and \code{prim} runs Prim's algorithm for

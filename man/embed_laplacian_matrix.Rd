@@ -29,7 +29,8 @@ spectral embedding.}
 embedding. If the graph has a \code{weight} edge attribute, then this is
 used by default. For weighted embedding, edge weights are used instead
 of the binary adjacency matrix, and vertex strength (see
-\code{\link[=strength]{strength()}}) is used instead of the degrees.}
+\code{\link[=strength]{strength()}}) is used instead of the degrees.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{which}{Which eigenvalues (or singular values, for directed graphs) to
 use. \sQuote{lm} means the ones with the largest magnitude, \sQuote{la} is

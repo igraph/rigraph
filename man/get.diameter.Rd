@@ -20,7 +20,8 @@ will be returned.}
 
 \item{weights}{Optional positive weight vector for calculating weighted
 distances. If the graph has a \code{weight} edge attribute, then this is
-used by default.}
+used by default.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
