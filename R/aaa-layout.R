@@ -896,11 +896,11 @@ layout_kamada_kawai_impl <- function(
 layout_lgl_impl <- function(
   graph,
   maxiter = 150,
-  maxdelta = vcount(graph),
+  maxdelta = 2 * sqrt(area / vcount(graph)),
   area = vcount(graph)^2,
   coolexp = 1.5,
-  repulserad = vcount(graph)^3,
-  cellsize = vcount(graph),
+  repulserad = area * vcount(graph),
+  cellsize = 1.5 * sqrt(area / vcount(graph)),
   root = -1
 ) {
   # Argument checks

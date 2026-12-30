@@ -939,6 +939,60 @@ test_that("layout_with_lgl() covers tail args and recovers positional calls", {
   expect_identical(res, ref)
 })
 
+test_that("layout_with_lgl() calculates its defaults from the area", {
+  g <- make_lattice(c(5, 5))
+  n <- vcount(g)
+
+  lgl <- function(...) {
+    igraph_with_seed(42, layout_with_lgl(g, ...))
+  }
+
+  expect_equal(
+    lgl(),
+    lgl(
+      area = n^2,
+      maxdelta = 2 * sqrt(n),
+      repulserad = n^3,
+      cellsize = 1.5 * sqrt(n)
+    )
+  )
+
+  area <- 16 * n^2
+  expect_equal(
+    lgl(area = area),
+    lgl(
+      area = area,
+      maxdelta = 2 * sqrt(area / n),
+      repulserad = area * n,
+      cellsize = 1.5 * sqrt(area / n)
+    )
+  )
+
+  # The generated wrapper uses the same defaults.
+  expect_equal(lgl(), igraph_with_seed(42, layout_lgl_impl(g)))
+  expect_equal(
+    lgl(area = area),
+    igraph_with_seed(42, layout_lgl_impl(g, area = area))
+  )
+})
+
+test_that("layout_with_lgl() rejects a non-positive area", {
+  g <- make_ring(5)
+  expect_error(layout_with_lgl(g, area = 0), "must be a single positive number")
+  expect_error(
+    layout_with_lgl(g, area = -1),
+    "must be a single positive number"
+  )
+  expect_error(
+    layout_with_lgl(g, area = NA),
+    "must be a single positive number"
+  )
+  expect_equal(
+    dim(layout_with_lgl(make_empty_graph(0, directed = FALSE))),
+    c(0, 2)
+  )
+})
+
 test_that("layout_with_sugiyama() covers tail args and recovers positional calls", {
   g <- graph_from_literal(A -+ B:C, B -+ C:D)
 
