@@ -124,6 +124,14 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+# maxflow_impl rejects a negative vertex ID
+
+    Code
+      maxflow_impl(graph = g, source = 1, target = -1)
+    Condition
+      Error:
+      ! `target` must be a positive vertex ID, not a negative one.
+
 # residual_graph_impl basic
 
     Code

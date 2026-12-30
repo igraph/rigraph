@@ -258,13 +258,7 @@ community_spinglass_single_impl <- function(
   } else {
     weights <- NULL
   }
-  vertex <- as_igraph_vs(graph, vertex)
-  if (length(vertex) != 1) {
-    cli::cli_abort(
-      "{.arg vertex} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vertex <- as_igraph_single_vs(graph, vertex, call = rlang::caller_env())
   spins <- as.numeric(spins)
   update_rule <- switch_igraph_arg(update_rule, "simple" = 0L, "config" = 1L)
   gamma <- as.numeric(gamma)

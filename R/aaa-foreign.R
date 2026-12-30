@@ -315,20 +315,8 @@ write_graph_dimacs_flow_impl <- function(
   ensure_igraph(graph)
   check_string(outstream)
 
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   capacity <- as.numeric(capacity)
 
   on.exit(.Call(R_igraph_finalizer))

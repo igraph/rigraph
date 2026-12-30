@@ -2290,6 +2290,17 @@ test_that("subcomponent_impl basic", {
   ))
 })
 
+test_that("subcomponent_impl rejects a negative vertex ID", {
+  # On a 2-vertex graph, -1 used to select "all but vertex 1" (#3215).
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot_igraph_error(subcomponent_impl(graph = g, vid = -1))
+  expect_snapshot_igraph_error(subcomponent_impl(graph = g, vid = 1:2))
+  expect_equal(
+    as.numeric(subcomponent_impl(graph = g, vid = V(g)[2], mode = "all")),
+    c(2, 1)
+  )
+})
+
 # Other structural functions
 
 test_that("decompose_impl basic", {

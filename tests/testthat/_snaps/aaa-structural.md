@@ -1821,6 +1821,22 @@
       + 3/6 vertices, named:
       [1] A B C
 
+# subcomponent_impl rejects a negative vertex ID
+
+    Code
+      subcomponent_impl(graph = g, vid = -1)
+    Condition
+      Error:
+      ! `vid` must be a positive vertex ID, not a negative one.
+
+---
+
+    Code
+      subcomponent_impl(graph = g, vid = 1:2)
+    Condition
+      Error:
+      ! `vid` must specify exactly one vertex, not 2.
+
 # decompose_impl basic
 
     Code

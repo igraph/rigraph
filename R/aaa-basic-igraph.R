@@ -224,20 +224,8 @@ get_all_eids_between_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   directed <- as.logical(directed)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -264,20 +252,8 @@ get_eid_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   directed <- as.logical(directed)
   error <- as.logical(error)
 
@@ -332,13 +308,7 @@ incident_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vid <- as_igraph_vs(graph, vid)
-  if (length(vid) != 1) {
-    cli::cli_abort(
-      "{.arg vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -391,13 +361,7 @@ neighbors_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vid <- as_igraph_vs(graph, vid)
-  if (length(vid) != 1) {
-    cli::cli_abort(
-      "{.arg vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,

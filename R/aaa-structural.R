@@ -11,20 +11,8 @@ are_adjacent_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  v1 <- as_igraph_vs(graph, v1)
-  if (length(v1) != 1) {
-    cli::cli_abort(
-      "{.arg v1} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  v2 <- as_igraph_vs(graph, v2)
-  if (length(v2) != 1) {
-    cli::cli_abort(
-      "{.arg v2} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  v1 <- as_igraph_single_vs(graph, v1, call = rlang::caller_env())
+  v2 <- as_igraph_single_vs(graph, v2, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -477,13 +465,7 @@ subcomponent_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vid <- as_igraph_vs(graph, vid)
-  if (length(vid) != 1) {
-    cli::cli_abort(
-      "{.arg vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,

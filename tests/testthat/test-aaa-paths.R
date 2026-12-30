@@ -129,6 +129,15 @@ test_that("get_all_shortest_paths_impl errors", {
   ))
 })
 
+test_that("get_all_shortest_paths_impl rejects a negative vertex ID", {
+  g <- make_ring(2, directed = FALSE, circular = FALSE)
+  expect_snapshot_igraph_error(
+    get_all_shortest_paths_impl(graph = g, from = -1, to = V(g))
+  )
+  res <- get_all_shortest_paths_impl(graph = g, from = 2, to = 1, mode = "all")
+  expect_equal(lapply(res$vpaths, as.numeric), list(c(2, 1)))
+})
+
 # 62. get_all_shortest_paths_dijkstra_impl
 
 test_that("get_all_shortest_paths_dijkstra_impl basic", {
