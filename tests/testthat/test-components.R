@@ -304,3 +304,10 @@ test_that("component and decompose renames recover the legacy dotted names", {
   expect_legacy_arg(decompose, list(g), "max.comps", "max_comps", 1)
   expect_legacy_arg(decompose, list(g), "min.vertices", "min_vertices", 4)
 })
+
+test_that("component_distribution() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  expect_equal(component_distribution(g), numeric())
+  expect_equal(component_distribution(g, cumulative = TRUE), numeric())
+  expect_equal(component_distribution(g, mul_size = TRUE), numeric())
+})

@@ -198,3 +198,25 @@ test_that("local_scan(graph.us = , graph.them = ) are renamed", {
   )
   expect_legacy_arg(local_scan, list(g1), "graph.them", "graph_them", g2)
 })
+
+test_that("local_scan(weights = NA) ignores the weights", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  unweighted <- local_scan(g, k = 1)
+  expect_equal(local_scan(g, k = 1, weighted = TRUE, weights = NA), unweighted)
+  expect_equal(
+    local_scan(g, k = 0, weighted = TRUE, weights = NA),
+    local_scan(g, k = 0)
+  )
+  # A graph without a weight attribute is accepted too
+  expect_equal(
+    local_scan(make_ring(5), k = 1, weighted = TRUE, weights = NA),
+    unweighted
+  )
+})
+
+test_that("local_scan(weights = numeric(0)) still errors", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  expect_error(local_scan(g, k = 1, weighted = TRUE, weights = numeric(0)))
+})

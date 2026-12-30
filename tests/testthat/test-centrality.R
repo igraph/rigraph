@@ -1783,3 +1783,16 @@ test_that("eigen_centrality() takes `mode`; `directed` maps onto it (#3146)", {
     eigen_centrality(g, directed = NA)
   })
 })
+
+test_that("subgraph_centrality() works on the null graph", {
+  expect_equal(
+    subgraph_centrality(make_empty_graph(0, directed = FALSE)),
+    numeric()
+  )
+})
+
+test_that("alpha_centrality() works on the null graph", {
+  g <- make_empty_graph(0, directed = TRUE)
+  expect_equal(alpha_centrality(g), numeric())
+  expect_equal(alpha_centrality(g, sparse = FALSE), numeric())
+})
