@@ -43,7 +43,7 @@ The **density** of a graph is the fraction of all possible edges that are presen
 It is 0 for a graph without edges and 1 for a complete graph.
 
 ```{r density}
-edge_density(make_empty_graph(10))
+edge_density(make_empty_graph(10, directed = TRUE))
 edge_density(karate)
 edge_density(make_full_graph(10))
 ```
@@ -191,9 +191,9 @@ The **dyad census** classifies every pair of vertices into one of three groups: 
 ```{r dyads, echo = FALSE, fig.width = 6, fig.height = 1.8}
 par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
 dyad_xy <- cbind(c(0, 1), c(0, 0))
-plot(make_graph(c(1, 2, 2, 1), n = 2), layout = dyad_xy, vertex.label = NA, vertex.size = 25, edge.arrow.size = 0.5, main = "Mutual")
-plot(make_graph(c(1, 2), n = 2), layout = dyad_xy, vertex.label = NA, vertex.size = 25, edge.arrow.size = 0.5, main = "Asymmetric")
-plot(make_empty_graph(2), layout = dyad_xy, vertex.label = NA, vertex.size = 25, main = "Null")
+plot(make_graph(c(1, 2, 2, 1), n = 2, directed = TRUE), layout = dyad_xy, vertex.label = NA, vertex.size = 25, edge.arrow.size = 0.5, main = "Mutual")
+plot(make_graph(c(1, 2), n = 2, directed = TRUE), layout = dyad_xy, vertex.label = NA, vertex.size = 25, edge.arrow.size = 0.5, main = "Asymmetric")
+plot(make_empty_graph(2, directed = TRUE), layout = dyad_xy, vertex.label = NA, vertex.size = 25, main = "Null")
 ```
 
 ```{r dyad_census}

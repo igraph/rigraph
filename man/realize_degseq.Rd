@@ -76,7 +76,7 @@ The \dQuote{index} method selects the vertices in order of their index.
 \examples{
 
 g <- realize_degseq(rep(2, 100))
-degree(g)
+degree(g, mode = "all")
 is_simple(g)
 
 ## Exponential degree distribution, with high positive assortativity.

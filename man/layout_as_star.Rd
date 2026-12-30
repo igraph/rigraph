@@ -35,7 +35,7 @@ order of the vertices can be also given.
 
 \examples{
 
-g <- make_star(10)
+g <- make_star(10, mode = "in")
 layout_as_star(g)
 
 ## Alternative form

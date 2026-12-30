@@ -70,7 +70,7 @@ scores are the same as authority scores.
 
 \examples{
 ## An in-star
-g <- make_star(10)
+g <- make_star(10, mode = "in")
 hits_scores(g)
 
 ## A ring

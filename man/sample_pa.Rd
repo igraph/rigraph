@@ -132,8 +132,8 @@ of adjacent edges not initiated by the vertex itself and not the total
 
 \examples{
 
-g <- sample_pa(10000)
-degree_distribution(g)
+g <- sample_pa(10000, directed = TRUE)
+degree_distribution(g, mode = "all")
 
 }
 \references{

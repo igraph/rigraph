@@ -36,12 +36,12 @@ results for such graphs.
 
 \examples{
 
-edge_density(make_empty_graph(n = 10)) # empty graphs have density 0
+edge_density(make_empty_graph(n = 10, directed = TRUE)) # empty graphs have density 0
 edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 
 # loop edges
-g <- make_graph(c(1, 2, 2, 2, 2, 3)) # graph with a self-loop
+g <- make_graph(c(1, 2, 2, 2, 2, 3), directed = TRUE) # graph with a self-loop
 edge_density(g, loops = FALSE) # this is wrong!!!
 edge_density(g, loops = TRUE) # this is right!!!
 edge_density(simplify(g), loops = FALSE) # this is also right, but different

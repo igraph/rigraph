@@ -29,7 +29,7 @@ to \code{\link[=delete_edges]{delete_edges()}}.
 }
 \examples{
 # Create a (directed) wheel
-g <- make_star(11, center = 1) + path(2:11, 2)
+g <- make_star(11, center = 1, mode = "in") + path(2:11, 2)
 plot(g)
 
 g <- make_empty_graph(directed = FALSE, n = 10) \%>\%

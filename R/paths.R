@@ -165,7 +165,7 @@ all_simple_paths <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(10)
+#' g <- make_tree(10, mode = "out")
 #' is_dag(g)
 #' g2 <- g + edge(5, 1)
 #' is_dag(g2)
@@ -405,8 +405,8 @@ radius <- function(
 #' @seealso [eccentricity()], [radius()]
 #' @family paths
 #' @examples
-#' tree <- make_tree(100, 7)
-#' graph_center(tree)
+#' tree <- make_tree(100, 7, mode = "out")
+#' graph_center(tree, mode = "all")
 #' graph_center(tree, mode = "in")
 #' graph_center(tree, mode = "out")
 #'

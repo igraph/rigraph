@@ -176,14 +176,14 @@ NULL
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_eigen(g, mode = "all")$centralization
 #'
 #' # Calculate centralization from pre-computed scores
-#' deg <- degree(g)
-#' tmax <- centr_degree_tmax(g, loops = FALSE)
+#' deg <- degree(g, mode = "all")
+#' tmax <- centr_degree_tmax(g, loops = FALSE, mode = "all")
 #' centralize(deg, tmax)
 #'
 #' # The most centralized graph according to eigenvector centrality
@@ -284,8 +284,8 @@ centralize <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
 #' centr_eigen(g, mode = "all")$centralization
@@ -372,10 +372,10 @@ centr_degree <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g, normalized = FALSE)$centralization %>%
-#'   `/`(centr_degree_tmax(g, loops = FALSE))
-#' centr_degree(g, normalized = TRUE)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, normalized = FALSE, mode = "all")$centralization %>%
+#'   `/`(centr_degree_tmax(g, loops = FALSE, mode = "all"))
+#' centr_degree(g, normalized = TRUE, mode = "all")$centralization
 centr_degree_tmax <- function(
   graph = NULL,
   n = 0,
@@ -521,8 +521,8 @@ centr_degree_tmax <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
 #' centr_eigen(g, mode = "all")$centralization
@@ -613,7 +613,7 @@ centr_betw <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
 #' centr_betw(g, normalized = FALSE)$centralization %>%
 #'   `/`(centr_betw_tmax(g))
 #' centr_betw(g, normalized = TRUE)$centralization
@@ -742,8 +742,8 @@ centr_betw_tmax <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
 #' centr_eigen(g, mode = "all")$centralization
@@ -824,7 +824,7 @@ centr_clo <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
 #' centr_clo(g, normalized = FALSE)$centralization %>%
 #'   `/`(centr_clo_tmax(g))
 #' centr_clo(g, normalized = TRUE)$centralization
@@ -963,8 +963,8 @@ centr_clo_tmax <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
 #' centr_eigen(g, mode = "all")$centralization
@@ -1081,7 +1081,7 @@ centr_eigen <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
 #' centr_eigen(g, normalized = FALSE)$centralization %>%
 #'   `/`(centr_eigen_tmax(g))
 #' centr_eigen(g, normalized = TRUE)$centralization

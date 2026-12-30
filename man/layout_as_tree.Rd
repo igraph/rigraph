@@ -67,12 +67,12 @@ to obtain a possible spanning tree.
 
 \examples{
 
-tree <- make_tree(20, 3)
+tree <- make_tree(20, 3, mode = "out")
 plot(tree, layout = layout_as_tree)
 plot(tree, layout = layout_as_tree(tree, flip_y = FALSE))
 plot(tree, layout = layout_as_tree(tree, circular = TRUE))
 
-tree2 <- make_tree(10, 3) + make_tree(10, 2)
+tree2 <- make_tree(10, 3, mode = "out") + make_tree(10, 2, mode = "out")
 plot(tree2, layout = layout_as_tree)
 plot(tree2, layout = layout_as_tree(tree2,
   root = c(1, 11),
