@@ -1272,9 +1272,12 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' \deqn{P[i] \sim (c\cdot k_i^\alpha+a)(d\cdot l_i^\beta+b)}.
 #'
 #' Here \eqn{k_i}{k[i]} is the in-degree of vertex \eqn{i} in the current time
-#' step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is simply
-#' defined as the number of time steps passed since the vertex is added, with
-#' the extension that vertex age is divided to be in `aging_bin` bins.
+#' step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is measured
+#' in bins, not in single time steps: it is 1 when the vertex is added, and it
+#' increases by one after every `floor(n / aging_bin) + 1` time steps. Because
+#' of this rounding, vertices may reach fewer than `aging_bin` different ages.
+#' For example, `n = 10000` and `aging_bin = 1000` give bins of 11 time steps,
+#' and thus only 910 bins.
 #'
 #' \eqn{c}, \eqn{\alpha}{alpha}, \eqn{a}, \eqn{d}, \eqn{\beta}{beta} and
 #' \eqn{b} are parameters and they can be set via the following arguments:
@@ -1292,7 +1295,7 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' NULL) and `out_dist` is given then it will be used as a discrete
 #' probability distribution to generate the number of edges. Its first element
 #' gives the probability that zero edges are added at a time step, the second
-#' element is the probability that one edge is added, etc. (`out_seq`
+#' element is the probability that one edge is added, etc. (`out_dist`
 #' should contain non-negative numbers, but if they don't sum up to 1, they
 #' will be normalized to sum up to 1. This behavior is similar to the
 #' `prob` argument of the `sample` command.)
@@ -1304,7 +1307,10 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #'
 #' If the `time_window` argument is given (and not NULL) then
 #' \eqn{k_i}{k[i]} means only the adjacent edges added in the previous
-#' `time_window` time steps.
+#' `time_window` time steps. In this case the probability is proportional to
+#' \eqn{(k_i^\alpha+a) l_i^\beta}{(k[i]^alpha + a) l[i]^beta}: the
+#' `zero_age_appeal`, `deg_coef` and `age_coef` arguments are not supported, and
+#' they are ignored with a warning if they differ from their default values.
 #'
 #' This function might generate graphs with multiple edges.
 #'
@@ -1319,26 +1325,30 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #'   `out_seq` arguments are NULL.
 #' @inheritParams rlang::args_dots_empty
 #' @param aging_bin The number of bins to use for measuring the age of
-#'   vertices, see details below.
+#'   vertices. The actual number of bins may be smaller, see details below.
 #' @param out_dist The discrete distribution to generate the number of edges to
 #'   add in each time step if `out_seq` is NULL. See details below.
 #' @param out_seq The number of edges to add in each time step, a vector
 #'   containing as many elements as the number of vertices. See details below.
-#' @param out_pref Logical, whether to include edges not initiated by
+#' @param out_pref Logical, whether to also include edges initiated by
 #'   the vertex as a basis of preferential attachment. See details below.
 #' @param directed Logical, whether to generate a directed graph. See
 #'   details below.
 #' @param zero_deg_appeal The degree-dependent part of the
 #'   \sQuote{attractiveness} of the vertices with no adjacent edges. See also
 #'   details below.
-#' @param zero_age_appeal The age-dependent part of the \sQuote{attrativeness}
-#'   of the vertices with age zero. It is usually zero, see details below.
+#' @param zero_age_appeal A constant added to the age-dependent part of the
+#'   \sQuote{attractiveness} of every vertex, regardless of its age. It is
+#'   usually zero. It is not supported when `time_window` is given. See details
+#'   below.
 #' @param deg_coef The coefficient of the degree-dependent
-#'   \sQuote{attractiveness}. See details below.
+#'   \sQuote{attractiveness}. It is not supported when `time_window` is given.
+#'   See details below.
 #' @param age_coef The coefficient of the age-dependent part of the
-#'   \sQuote{attractiveness}. See details below.
-#' @param time_window Integer constant, if NULL only adjacent added in the last
-#'   `time.windows` time steps are counted as a basis of the preferential
+#'   \sQuote{attractiveness}. It is not supported when `time_window` is given.
+#'   See details below.
+#' @param time_window Integer constant. If not NULL, only edges added in the
+#'   last `time_window` time steps are counted as a basis of the preferential
 #'   attachment. See also details below.
 #' @return A new graph.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -1524,6 +1534,26 @@ sample_pa_age <- function(
     cli::cli_warn(
       "Initial attractiveness {.arg zero_deg_appeal} is not positive."
     )
+  }
+  if (!is.null(time_window)) {
+    # The C function used with a time window does not have these parameters.
+    ignored <- c("zero_age_appeal", "deg_coef", "age_coef")[
+      # `!identical()` rather than `!=`, so that an `NA` is named too
+      c(
+        !identical(as.numeric(zero_age_appeal), 0),
+        !identical(as.numeric(deg_coef), 1),
+        !identical(as.numeric(age_coef), 1)
+      )
+    ]
+    if (length(ignored) > 0) {
+      cli::cli_warn(
+        "{.arg {ignored}} {?is/are} ignored when {.arg time_window} is given."
+      )
+    }
+    # Store the values that are actually in effect as graph attributes.
+    zero_age_appeal <- 0
+    deg_coef <- 1
+    age_coef <- 1
   }
 
   # The C core ignores `m` when an out-degree sequence is given,

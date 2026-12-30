@@ -1118,8 +1118,7 @@ test_that("sample_pa_age() covers tail args by name and recovers positional call
     zero_deg_appeal = 2,
     zero_age_appeal = 1,
     deg_coef = 1.5,
-    age_coef = 1.5,
-    time_window = 10
+    age_coef = 1.5
   )
   expect_vcount(g_page, 40)
   expect_ecount(g_page, 78)
@@ -1172,8 +1171,7 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
     zero_deg_appeal = 2,
     zero_age_appeal = 1,
     deg_coef = 1.5,
-    age_coef = 1.5,
-    time_window = 10
+    age_coef = 1.5
   )
   igraph_local_seed(42)
   g_spec <- sample_(pa_age(
@@ -1189,8 +1187,7 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
     zero_deg_appeal = 2,
     zero_age_appeal = 1,
     deg_coef = 1.5,
-    age_coef = 1.5,
-    time_window = 10
+    age_coef = 1.5
   ))
   expect_identical_graphs(g_spec, g_direct)
 
@@ -1202,6 +1199,56 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
   igraph_local_seed(1)
   g_named <- sample_(pa_age(20, 1, -1, 1, aging_bin = 200, directed = TRUE))
   expect_identical_graphs(g_legacy, g_named)
+})
+
+test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
+  local_igraph_options(add.params = TRUE)
+
+  igraph_local_seed(42)
+  expect_no_warning(
+    g_default <- sample_pa_age(
+      30,
+      pa_exp = 1,
+      aging_exp = -0.5,
+      m = 2,
+      zero_age_appeal = 0,
+      deg_coef = 1,
+      age_coef = 1,
+      time_window = 10
+    )
+  )
+  expect_ecount(g_default, 58)
+
+  igraph_local_seed(42)
+  expect_snapshot(
+    g_ignored <- sample_pa_age(
+      30,
+      pa_exp = 1,
+      aging_exp = -0.5,
+      m = 2,
+      zero_age_appeal = 1,
+      deg_coef = 2,
+      age_coef = 3,
+      time_window = 10
+    )
+  )
+  # The recorded parameters are the ones in effect, not the ignored ones.
+  expect_identical_graphs(g_ignored, g_default)
+
+  igraph_local_seed(42)
+  expect_warning(
+    g_spec <- sample_(
+      pa_age(30, 1, -0.5, m = 2, deg_coef = 2, time_window = 10)
+    ),
+    "`deg_coef` is ignored"
+  )
+  expect_identical_graphs(g_spec, g_default)
+
+  # An `NA` is reported by its argument name, not by its value
+  expect_warning(
+    sample_pa_age(20, 1, -1, zero_age_appeal = NA, time_window = 3),
+    "`zero_age_appeal` is ignored"
+  )
 })
 
 test_that("sample_traits_callaway() covers tail args by name and recovers positional calls", {
