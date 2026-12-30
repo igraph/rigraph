@@ -95,6 +95,86 @@ test_that("reading graph in LGL format", {
   expect_snapshot(read_graph(lgl_path, "lgl"))
 })
 
+test_that("writing NCOL, LGL and DIMACS files to a missing directory errors", {
+  missing_dir <- file.path(withr::local_tempdir(), "does-not-exist")
+  g <- make_ring(3)
+
+  expect_error(
+    write_graph(g, file.path(missing_dir, "g.ncol"), format = "ncol"),
+    "Cannot write .ncol file"
+  )
+  expect_error(
+    write_graph(g, file.path(missing_dir, "g.lgl"), format = "lgl"),
+    "Cannot write .lgl file"
+  )
+  expect_error(
+    write_graph(
+      g,
+      file.path(missing_dir, "g.dimacs"),
+      format = "dimacs",
+      source = 1,
+      target = 2,
+      capacity = rep(1, ecount(g))
+    ),
+    "Cannot write edgelist"
+  )
+  expect_false(dir.exists(missing_dir))
+
+  # The writers still work after a failed attempt.
+  lgl_path <- withr::local_tempfile(fileext = ".lgl")
+  write_graph(g, lgl_path, format = "lgl")
+  expect_equal(ecount(read_graph(lgl_path, format = "lgl")), 3)
+})
+
+test_that("writing DIMACS without a valid source or target errors", {
+  g <- make_ring(3)
+  path <- withr::local_tempfile(fileext = ".dimacs")
+  cap <- rep(1, ecount(g))
+
+  expect_error(
+    write_graph(g, path, format = "dimacs", capacity = cap),
+    "are required"
+  )
+  expect_error(
+    write_graph(g, path, format = "dimacs", source = 0, capacity = cap),
+    "are required"
+  )
+  expect_error(
+    write_graph(g, path, "dimacs", source = NA, target = 2, capacity = cap),
+    "zero-based vertex ID between 0 and 2"
+  )
+  expect_error(
+    write_graph(g, path, "dimacs", source = 0:1, target = 2, capacity = cap),
+    "zero-based vertex ID between 0 and 2"
+  )
+  expect_error(
+    write_graph(g, path, "dimacs", source = 0.5, target = 2, capacity = cap),
+    "zero-based vertex ID between 0 and 2"
+  )
+
+  expect_error(
+    write_graph(g, path, "dimacs", source = 0, target = 3, capacity = cap),
+    "zero-based vertex ID between 0 and 2"
+  )
+
+  # Valid zero-based IDs, or graph attributes, still work.
+  write_graph(g, path, "dimacs", source = 0, target = 2, capacity = cap)
+  expect_true(file.exists(path))
+  g$source <- 0
+  g$target <- 2
+  E(g)$capacity <- cap
+  write_graph(g, path, format = "dimacs")
+  expect_equal(read_graph(path, format = "dimacs")$target, 2)
+})
+
+test_that("reading a missing DIMACS file errors", {
+  missing_file <- file.path(withr::local_tempdir(), "missing.dimacs")
+  expect_error(
+    read_graph(missing_file, format = "dimacs"),
+    "Cannot read edgelist"
+  )
+})
+
 test_that("reading graph, unused argument", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)

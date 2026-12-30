@@ -183,6 +183,12 @@ void igraph_vector_int_list_destroy_pv(void *pv_ptr)
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
+void fclose_pv(void *pv_ptr)
+{
+  fclose((FILE*) pv_ptr);
+}
+
+/* HELPER: internal C; must use IGRAPH_CHECK */
 igraph_error_t Rw_get_int_scalar(SEXP sexp, R_xlen_t index, igraph_integer_t *res)
 {
   if (Rf_xlength(sexp) <= index)
@@ -4642,10 +4648,6 @@ SEXP Rx_igraph_write_graph_ncol(SEXP graph, SEXP file, SEXP pnames,
                                SEXP pweights) {
   igraph_t g;
   FILE *stream;
-#if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
-  size_t size;
-#endif
   const char *names, *weights;
   SEXP result;
 
@@ -4661,22 +4663,14 @@ SEXP Rx_igraph_write_graph_ncol(SEXP graph, SEXP file, SEXP pnames,
   }
 
   Rz_SEXP_to_igraph(graph, &g);
-#if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
-#else
-  stream=fopen(CHAR(STRING_ELT(file,0)), "w");
-#endif
+  stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
   if (stream==0) { igraph_error("Cannot write .ncol file", __FILE__, __LINE__,
                                 IGRAPH_EFILE); }
+  IGRAPH_FINALLY_PV(fclose, stream);
   IGRAPH_R_CHECK(igraph_write_graph_ncol(&g, stream, names, weights));
   fclose(stream);
-#if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
-  free(bp);
-#else
+  IGRAPH_FINALLY_CLEAN(1);
   PROTECT(result=NEW_NUMERIC(0));
-#endif
 
   UNPROTECT(1);
   return result;
@@ -4687,10 +4681,6 @@ SEXP Rx_igraph_write_graph_lgl(SEXP graph, SEXP file, SEXP pnames,
                               SEXP pweights, SEXP pisolates) {
   igraph_t g;
   FILE *stream;
-#if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
-  size_t size;
-#endif
   const char *names, *weights;
   igraph_bool_t isolates=LOGICAL(pisolates)[0];
   SEXP result;
@@ -4707,20 +4697,14 @@ SEXP Rx_igraph_write_graph_lgl(SEXP graph, SEXP file, SEXP pnames,
   }
 
   Rz_SEXP_to_igraph(graph, &g);
-#if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
-#else
   stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
-#endif
+  if (stream==0) { igraph_error("Cannot write .lgl file", __FILE__, __LINE__,
+                                IGRAPH_EFILE); }
+  IGRAPH_FINALLY_PV(fclose, stream);
   IGRAPH_R_CHECK(igraph_write_graph_lgl(&g, stream, names, weights, isolates));
   fclose(stream);
-#if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
-  free(bp);
-#else
+  IGRAPH_FINALLY_CLEAN(1);
   PROTECT(result=NEW_NUMERIC(0));
-#endif
 
   UNPROTECT(1);
   return result;
@@ -5064,19 +5048,17 @@ SEXP Rx_igraph_read_graph_dimacs(SEXP pvfile, SEXP pdirected) {
   SEXP result=R_NilValue;
   int px = 0;
 
-#if HAVE_FMEMOPEN == 1
-  file=fmemopen(RAW(pvfile), Rf_xlength(pvfile), "r");
-#else
   file=fopen(CHAR(STRING_ELT(pvfile, 0)), "r");
-#endif
   if (file==0) { igraph_error("Cannot read edgelist", __FILE__, __LINE__,
                               IGRAPH_EFILE);
   }
+  IGRAPH_FINALLY_PV(fclose, file);
   igraph_vector_int_init(&label, 0);
   igraph_strvector_init(&problem, 0);
   igraph_vector_init(&cap, 0);
   IGRAPH_R_CHECK(igraph_read_graph_dimacs_flow(&g, file, &problem, &label, &source, &target, &cap, directed));
   fclose(file);
+  IGRAPH_FINALLY_CLEAN(1);
   if (!strcmp(igraph_strvector_get(&problem, 0), "max")) {
     PROTECT(result=NEW_LIST(5)); px++;
     SET_VECTOR_ELT(result, 0, Rx_igraph_strvector_to_SEXP(&problem));
@@ -5115,34 +5097,26 @@ SEXP Rx_igraph_write_graph_dimacs(SEXP graph, SEXP file,
 
   igraph_t g;
   FILE *stream;
-#if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
-  size_t size;
-#endif
-  igraph_integer_t source=(igraph_integer_t) REAL(psource)[0];
-  igraph_integer_t target=(igraph_integer_t) REAL(ptarget)[0];
+  igraph_integer_t source, target;
   igraph_vector_t cap;
   SEXP result;
 
+  R_check_int_scalar(psource);
+  R_check_int_scalar(ptarget);
+  source=(igraph_integer_t) REAL(psource)[0];
+  target=(igraph_integer_t) REAL(ptarget)[0];
+
   Rz_SEXP_to_igraph(graph, &g);
   Rz_SEXP_to_vector(pcap, &cap);
-#if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
-#else
   stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
-#endif
   if (stream==0) { igraph_error("Cannot write edgelist", __FILE__, __LINE__,
                                 IGRAPH_EFILE);
   }
+  IGRAPH_FINALLY_PV(fclose, stream);
   IGRAPH_R_CHECK(igraph_write_graph_dimacs_flow(&g, stream, source, target, &cap));
   fclose(stream);
-#if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
-  free(bp);
-#else
+  IGRAPH_FINALLY_CLEAN(1);
   PROTECT(result=NEW_NUMERIC(0));
-#endif
 
   UNPROTECT(1);
   return result;
@@ -5191,10 +5165,6 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
   igraph_vector_int_t subset;
   SEXP result;
   FILE *stream;
-#if HAVE_OPEN_MEMSTREAM == 1
-  char *bp;
-  size_t size;
-#endif
 
   Rz_SEXP_to_igraph(graph, &g);
   if (!Rf_isNull(psubset)) {
@@ -5203,14 +5173,10 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
     IGRAPH_R_CHECK(igraph_vector_int_init(&subset, 0));
   }
   IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &subset);
-#if HAVE_OPEN_MEMSTREAM == 1
-  stream=open_memstream(&bp, &size);
-#else
   stream=fopen(CHAR(STRING_ELT(file, 0)), "w");
-#endif
   if (stream==0) { igraph_error("Cannot write cliques", __FILE__,
                                 __LINE__, IGRAPH_EFILE); }
-  IGRAPH_FINALLY(fclose, stream);
+  IGRAPH_FINALLY_PV(fclose, stream);
   IGRAPH_R_CHECK(igraph_maximal_cliques_subset(
     &g, Rf_isNull(psubset) ? NULL : &subset,
     /*res=*/ NULL, /*no=*/ NULL, /*file=*/ stream,
@@ -5218,13 +5184,7 @@ SEXP Rx_igraph_maximal_cliques_file(SEXP graph, SEXP psubset, SEXP file,
   fclose(stream);
   igraph_vector_int_destroy(&subset);
   IGRAPH_FINALLY_CLEAN(2);
-#if HAVE_OPEN_MEMSTREAM == 1
-  PROTECT(result=Rf_allocVector(RAWSXP, size));
-  memcpy(RAW(result), bp, sizeof(char)*size);
-  free(bp);
-#else
   PROTECT(result=NEW_NUMERIC(0));
-#endif
 
   UNPROTECT(1);
   return result;

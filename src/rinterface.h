@@ -146,6 +146,7 @@ void igraph_vector_destroy_pv(void *pv_ptr);
 void igraph_vector_int_destroy_pv(void *pv_ptr);
 void igraph_vector_bool_destroy_pv(void *pv_ptr);
 void igraph_vector_int_list_destroy_pv(void *pv_ptr);
+void fclose_pv(void *pv_ptr);
 
 #define IGRAPH_R_CHECK_INT(v) R_check_int_scalar(v)
 #define IGRAPH_R_CHECK_REAL(v) R_check_real_scalar(v)
