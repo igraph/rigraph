@@ -90,8 +90,8 @@ considered. This is ignored for undirected graphs.</p></dd>
 
 <dt id="arg-unconnected">unconnected<a class="anchor" aria-label="anchor" href="#arg-unconnected"></a></dt>
 <dd><p>Logical, what to do if the graph is unconnected. If
-FALSE, the function will return a number that is one larger the largest
-possible diameter, which is always the number of vertices. If TRUE, the
+FALSE, the diameter is <code>Inf</code>, and <code><a href="diameter.html">get_diameter()</a></code> and
+<code><a href="diameter.html">farthest_vertices()</a></code> return no vertices. If TRUE, the
 diameters of the connected components will be calculated and the largest one
 will be returned.</p></dd>
 
@@ -105,7 +105,7 @@ Set this to <code>NA</code> to ignore the <code>weight</code> edge attribute.</p
 </dl></div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a></p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

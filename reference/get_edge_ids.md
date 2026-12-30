@@ -58,7 +58,8 @@ vertices.
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 
@@ -88,7 +89,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_ring(10)
 ei <- get_edge_ids(g, c(1, 2, 4, 5))
 E(g)[ei]
-#> ── <edge sequence> 2/10 · from ea4f462 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 12a34a8 ─────────────────────────────────────────
 #> [1] 1 ─ 2  4 ─ 5 
 
 ## non-existant edge
@@ -102,6 +103,6 @@ eis <- get_edge_ids(g, c(1, 2, 1, 2))
 eis
 #> [1] 5 5
 E(g)[eis]
-#> ── <edge sequence> 2/5 · from c8e341c ──────────────────────────────────────────
+#> ── <edge sequence> 2/5 · from 2a7ef67 ──────────────────────────────────────────
 #> [1] 1 → 2  1 → 2 
 ```

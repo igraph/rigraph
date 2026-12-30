@@ -157,7 +157,9 @@ the source vertex, the target vertex and the edge capacity. In EDGE
 problems, there may be a node line (n) for each node. It specifies the
 node index and an integer node label. Nodes for which no explicit label
 was specified will use their index as label. In EDGE problems, each edge
-is specified as an edge line (e).
+is specified as an edge line (e). For MAX problems, the source and
+target vertices are stored in the `source` and `target` graph
+attributes, as one-based vertex IDs.
 
 - directed:
 
@@ -205,7 +207,8 @@ testing. For more information, see
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 

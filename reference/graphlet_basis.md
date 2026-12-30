@@ -91,6 +91,7 @@ perform them individually: `graphlet_basis()` and `graphlet_proj()`.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`graphlets_project()`](https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets_project),
 [`graphlets()`](https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets)
 

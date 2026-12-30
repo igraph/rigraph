@@ -110,11 +110,11 @@ is specified as an edge line (e).
 
 - source:
 
-  Numeric ID of the source vertex.
+  Numeric ID of the source vertex (one-based, like all vertex IDs in R).
 
 - target:
 
-  Numeric ID of the target vertex.
+  Numeric ID of the target vertex (one-based, like all vertex IDs in R).
 
 - capacity:
 
@@ -184,7 +184,8 @@ It is not recommended for data exchange or archival.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## References
 

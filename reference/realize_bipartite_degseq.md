@@ -54,7 +54,9 @@ realize_bipartite_degseq(
 
 ## Value
 
-The new graph object.
+The new graph object. Its `type` vertex attribute is `FALSE` for the
+vertices of the first partition and `TRUE` for the second, as in
+[`make_bipartite_graph()`](https://r.igraph.org/reference/make_bipartite_graph.md).
 
 ## Details
 

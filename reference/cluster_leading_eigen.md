@@ -152,7 +152,8 @@ non-zero, then the clustering is terminated.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## References
 
@@ -206,10 +207,10 @@ lec
 #>   [1] 1 2 3 4 5
 #>   
 #>   $`2`
-#>   [1] 11 12 13 14 15
+#>   [1]  6  7  8  9 10
 #>   
 #>   $`3`
-#>   [1]  6  7  8  9 10
+#>   [1] 11 12 13 14 15
 #>   
 
 cluster_leading_eigen(g, start = membership(lec))
@@ -219,9 +220,9 @@ cluster_leading_eigen(g, start = membership(lec))
 #>   [1] 1 2 3 4 5
 #>   
 #>   $`2`
-#>   [1] 11 12 13 14 15
+#>   [1]  6  7  8  9 10
 #>   
 #>   $`3`
-#>   [1]  6  7  8  9 10
+#>   [1] 11 12 13 14 15
 #>   
 ```

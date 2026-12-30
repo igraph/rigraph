@@ -106,6 +106,7 @@ the graph, if it is weighed).
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`modularity_matrix()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity_matrix)
 
 ## References
