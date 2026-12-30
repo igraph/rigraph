@@ -149,7 +149,9 @@
             edge w
       ['a'] 1--2 1
       ['b'] 2--3 2
-       [ reached 'max' / getOption("max.print") -- omitted 3 rows ]
+      ['c'] 3--4 3
+      ['d'] 4--5 4
+      ['e'] 5--6 5
       [ reached getOption("max.print") -- omitted 5 edges ]
       
 

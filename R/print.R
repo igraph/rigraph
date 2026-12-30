@@ -263,7 +263,8 @@
     for (i in list) {
       tab[i] <- edge_attr(x, i, edges)
     }
-    print(tab)
+    # The edges are already cut to `max.print`; do not truncate the cells again.
+    withr::with_options(list(max.print = .Machine$integer.max), print(tab))
   } else {
     i <- 1
     apply(el, 1, function(v) {
