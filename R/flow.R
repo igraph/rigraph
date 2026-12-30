@@ -934,8 +934,12 @@ dominator_tree <- function(
     res$leftout <- create_vs(graph, res$leftout)
   }
 
-  # Replace 0 with -1 in `res$dom' to conform with documentation
+  # The C core uses -2 for unreachable vertices and -1 for the root,
+  # which are -1 and 0 here after the shift to 1-based IDs.
+  # Map them to `NaN` and -1, as documented.
+  unreachable <- res$dom == -1
   res$dom[res$dom == 0] <- -1
+  res$dom[unreachable] <- NaN
 
   res
 }
