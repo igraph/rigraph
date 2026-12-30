@@ -60,7 +60,7 @@ definitions."><meta property="og:image" content="https://r.igraph.org/logo.png">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Efficiency of a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/efficiency.R" class="external-link"><code>R/efficiency.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/efficiency.R" class="external-link"><code>R/efficiency.R</code></a></small>
       <div class="d-none name"><code>global_efficiency.Rd</code></div>
     </div>
 
@@ -108,7 +108,8 @@ definitions.</p>
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>The edge weights. All edge weights must be non-negative;
 additionally, no edge weight may be NaN. If it is <code>NULL</code> (the default)
-and the graph has a <code>weight</code> edge attribute, then it is used automatically.</p></dd>
+and the graph has a <code>weight</code> edge attribute, then it is used automatically.
+Set this to <code>NA</code> to ignore the <code>weight</code> edge attribute.</p></dd>
 
 
 <dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>

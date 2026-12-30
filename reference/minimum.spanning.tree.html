@@ -60,7 +60,7 @@ consistent API."><meta property="og:image" content="https://r.igraph.org/logo.pn
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Minimum spanning tree</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/minimum.spanning.tree.R" class="external-link"><code>R/minimum.spanning.tree.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/minimum.spanning.tree.R" class="external-link"><code>R/minimum.spanning.tree.R</code></a></small>
       <div class="d-none name"><code>minimum.spanning.tree.Rd</code></div>
     </div>
 
@@ -87,7 +87,9 @@ consistent API.</p>
 <dd><p>Numeric vector giving the weights of the edges in the
 graph. The order is determined by the edge IDs. This is ignored if the
 <code>unweighted</code> algorithm is chosen. Edge weights are interpreted as
-distances.</p></dd>
+distances.
+If this is <code>NULL</code> and the graph has a <code>weight</code> edge attribute, then the attribute is used.
+Set this to <code>NA</code> to ignore the <code>weight</code> edge attribute.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>

@@ -33,7 +33,8 @@ cluster_infomap(
   edges in the graph. By default (`NULL`) the ‘`weight`’ edge attribute
   is used as weights. If it is not present, then all edges are
   considered to have the same weight. Larger edge weights correspond to
-  stronger connections.
+  stronger connections. Set this to `NA` to ignore the `weight` edge
+  attribute.
 
 - vertex_weights:
 

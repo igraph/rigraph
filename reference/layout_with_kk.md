@@ -72,7 +72,8 @@ layout_with_kk(
   this is the opposite of
   [`layout_with_fr()`](https://r.igraph.org/reference/layout_with_fr.md),
   which produces shorter edges for larger weights. Weights must be
-  positive.
+  positive. The `weight` edge attribute is used by default, if present.
+  Set this to `NA` to ignore the `weight` edge attribute.
 
 - minx:
 

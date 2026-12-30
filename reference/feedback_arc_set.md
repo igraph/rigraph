@@ -29,7 +29,8 @@ feedback_arc_set(
   Potential edge weights. If the graph has an edge attribute called
   ‘`weight`’, and this argument is `NULL`, then the edge attribute is
   used automatically. The goal of the feedback arc set problem is to
-  find a feedback arc set with the smallest total weight.
+  find a feedback arc set with the smallest total weight. Set this to
+  `NA` to ignore the `weight` edge attribute.
 
 - algorithm:
 
@@ -111,9 +112,9 @@ Graph cycles:
 
 g <- sample_gnm(20, 40, directed = TRUE)
 feedback_arc_set(g)
-#> ── <edge sequence> 6/40 · from 17ee04a ─────────────────────────────────────────
+#> ── <edge sequence> 6/40 · from 58af155 ─────────────────────────────────────────
 #> [1] 6 → 15   6 → 19   9 → 15   11 → 3   16 → 10  17 → 5  
 feedback_arc_set(g, algorithm = "approx_eades")
-#> ── <edge sequence> 6/40 · from 17ee04a ─────────────────────────────────────────
+#> ── <edge sequence> 6/40 · from 58af155 ─────────────────────────────────────────
 #> [1] 6 → 15   6 → 19   9 → 15   11 → 3   16 → 10  17 → 5  
 ```

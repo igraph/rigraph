@@ -45,7 +45,8 @@ closeness(
   Optional positive weight vector for calculating weighted closeness. If
   the graph has a `weight` edge attribute, then this is used by default.
   Weights are used for calculating weighted shortest paths, so they are
-  interpreted as distances.
+  interpreted as distances. Set this to `NA` to ignore the `weight` edge
+  attribute.
 
 - normalized:
 

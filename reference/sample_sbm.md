@@ -130,7 +130,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
 g <- sample_sbm(pref_matrix = pm, block_sizes = c(300, 700))
 g
-#> ── <igraph> Stochastic block model ────────────────────────────────── 9eaf8c5 ──
+#> ── <igraph> Stochastic block model ────────────────────────────────── 9b17b2c ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 17053 edges
 #> 

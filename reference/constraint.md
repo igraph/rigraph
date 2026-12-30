@@ -28,7 +28,8 @@ constraint(graph, vertices = NULL, ..., weights = NULL, nodes = deprecated())
 
   The weights of the edges. If this is `NULL` and there is a `weight`
   edge attribute this is used. If there is no such edge attribute all
-  edges will have the same weight.
+  edges will have the same weight. Set this to `NA` to ignore the
+  `weight` edge attribute.
 
 - nodes:
 

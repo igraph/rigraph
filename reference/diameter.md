@@ -45,6 +45,7 @@ farthest_vertices(
 
   Optional positive weight vector for calculating weighted distances. If
   the graph has a `weight` edge attribute, then this is used by default.
+  Set this to `NA` to ignore the `weight` edge attribute.
 
 ## Value
 
@@ -110,11 +111,11 @@ E(g)$weight <- sample(seq_len(ecount(g)))
 diameter(g)
 #> [1] 27
 get_diameter(g)
-#> ── <vertex sequence> 5/10 · from bcf3e52 ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from eca2947 ───────────────────────────────────────
 #> [1]  1 10  9  8  7
 diameter(g, weights = NA)
 #> [1] 5
 get_diameter(g, weights = NA)
-#> ── <vertex sequence> 6/10 · from bcf3e52 ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from eca2947 ───────────────────────────────────────
 #> [1] 1 2 3 4 5 6
 ```

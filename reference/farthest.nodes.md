@@ -35,6 +35,7 @@ farthest.nodes(graph, directed = TRUE, unconnected = TRUE, weights = NULL)
 
   Optional positive weight vector for calculating weighted distances. If
   the graph has a `weight` edge attribute, then this is used by default.
+  Set this to `NA` to ignore the `weight` edge attribute.
 
 ## Related documentation in the C library
 

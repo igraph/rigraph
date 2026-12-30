@@ -58,7 +58,7 @@ model of springs."><meta property="og:image" content="https://r.igraph.org/logo.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>The Kamada-Kawai layout algorithm</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/layout.R" class="external-link"><code>R/layout.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/layout.R" class="external-link"><code>R/layout.R</code></a></small>
       <div class="d-none name"><code>layout_with_kk.Rd</code></div>
     </div>
 
@@ -137,7 +137,9 @@ The default <code>NULL</code> uses the number of vertices.</p></dd>
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>Edge weights, larger values will result in longer edges.
 Note that this is the opposite of <code><a href="layout_with_fr.html">layout_with_fr()</a></code>, which produces
-shorter edges for larger weights. Weights must be positive.</p></dd>
+shorter edges for larger weights. Weights must be positive.
+The <code>weight</code> edge attribute is used by default, if present.
+Set this to <code>NA</code> to ignore the <code>weight</code> edge attribute.</p></dd>
 
 
 <dt id="arg-minx">minx<a class="anchor" aria-label="anchor" href="#arg-minx"></a></dt>

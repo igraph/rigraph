@@ -55,7 +55,7 @@ knn(
   the function of the normal vertex degree. Weights are are used to
   calculate a weighted degree (also called
   [`strength()`](https://r.igraph.org/reference/strength.md)) instead of
-  the degree.
+  the degree. Set this to `NA` to ignore the `weight` edge attribute.
 
 - vids:
 

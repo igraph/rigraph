@@ -60,7 +60,7 @@ be taken into account."><meta property="og:image" content="https://r.igraph.org/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Infomap community finding</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/community.R" class="external-link"><code>R/community.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/community.R" class="external-link"><code>R/community.R</code></a></small>
       <div class="d-none name"><code>cluster_infomap.Rd</code></div>
     </div>
 
@@ -99,7 +99,8 @@ be taken into account.</p>
 The length must match the number of edges in the graph.  By default (<code>NULL</code>) the
 ‘<code>weight</code>’ edge attribute is used as weights. If it is not
 present, then all edges are considered to have the same weight.
-Larger edge weights correspond to stronger connections.</p></dd>
+Larger edge weights correspond to stronger connections.
+Set this to <code>NA</code> to ignore the <code>weight</code> edge attribute.</p></dd>
 
 
 <dt id="arg-vertex-weights">vertex_weights<a class="anchor" aria-label="anchor" href="#arg-vertex-weights"></a></dt>

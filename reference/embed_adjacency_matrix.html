@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Spectral Embedding of Adjacency Matrices</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/embedding.R" class="external-link"><code>R/embedding.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/embedding.R" class="external-link"><code>R/embedding.R</code></a></small>
       <div class="d-none name"><code>embed_adjacency_matrix.Rd</code></div>
     </div>
 
@@ -101,7 +101,8 @@ spectral embedding.</p></dd>
 <dd><p>Optional positive weight vector for calculating a weighted
 embedding. If the graph has a <code>weight</code> edge attribute, then this is
 used by default. In a weighted embedding, the edge weights are used instead
-of the binary adjacencny matrix.</p></dd>
+of the binary adjacencny matrix.
+Set this to <code>NA</code> to ignore the <code>weight</code> edge attribute.</p></dd>
 
 
 <dt id="arg-which">which<a class="anchor" aria-label="anchor" href="#arg-which"></a></dt>

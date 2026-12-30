@@ -73,7 +73,8 @@ layout_with_fr(
   default, if present. If weights are given, then the attraction along
   the edges will be multiplied by the given edge weights. This places
   vertices connected with a highly weighted edge closer to each other.
-  Weights must be positive.
+  Weights must be positive. Set this to `NA` to ignore the `weight` edge
+  attribute.
 
 - minx:
 

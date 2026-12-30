@@ -47,7 +47,8 @@ harmonic_centrality(
   Optional positive weight vector for calculating weighted harmonic
   centrality. If the graph has a `weight` edge attribute, then this is
   used by default. Weights are used for calculating weighted shortest
-  paths, so they are interpreted as distances.
+  paths, so they are interpreted as distances. Set this to `NA` to
+  ignore the `weight` edge attribute.
 
 - normalized:
 

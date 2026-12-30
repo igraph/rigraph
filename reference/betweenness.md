@@ -58,7 +58,8 @@ edge_betweenness(
   Optional positive weight vector for calculating weighted betweenness.
   If the graph has a `weight` edge attribute, then this is used by
   default. Weights are used to calculate weighted shortest paths, so
-  they are interpreted as distances.
+  they are interpreted as distances. Set this to `NA` to ignore the
+  `weight` edge attribute.
 
 - normalized:
 

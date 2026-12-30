@@ -21,7 +21,10 @@ mst(graph, weights = NULL, algorithm = NULL, ...)
 
   Numeric vector giving the weights of the edges in the graph. The order
   is determined by the edge IDs. This is ignored if the `unweighted`
-  algorithm is chosen. Edge weights are interpreted as distances.
+  algorithm is chosen. Edge weights are interpreted as distances. If
+  this is `NULL` and the graph has a `weight` edge attribute, then the
+  attribute is used. Set this to `NA` to ignore the `weight` edge
+  attribute.
 
 - algorithm:
 

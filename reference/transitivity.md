@@ -78,7 +78,8 @@ transitivity(
 
   Optional weights for weighted transitivity. It is ignored for other
   transitivity measures. If it is `NULL` (the default) and the graph has
-  a `weight` edge attribute, then it is used automatically.
+  a `weight` edge attribute, then it is used automatically. Set this to
+  `NA` to ignore the `weight` edge attribute.
 
 - isolates:
 

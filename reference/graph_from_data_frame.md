@@ -170,7 +170,7 @@ relations <- data.frame(
 )
 g <- graph_from_data_frame(relations, directed = TRUE, vertices = actors)
 print(g, e = TRUE, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 34bc6fa ──
+#> ── <igraph> ───────────────────────────────────────────────────────── a2fa0cc ──
 #> ℹ directed · named
 #> ℹ 5 vertices · 6 edges
 #> 

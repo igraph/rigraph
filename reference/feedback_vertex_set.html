@@ -62,7 +62,7 @@ NP-complete problem, both on directed and undirected graphs."><meta property="og
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Finding a feedback vertex set in a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
       <div class="d-none name"><code>feedback_vertex_set.Rd</code></div>
     </div>
 
@@ -95,7 +95,8 @@ NP-complete problem, both on directed and undirected graphs.</p>
 attribute called ‘<code>weight</code>’, and this argument is
 <code>NULL</code>, then the vertex attribute is used automatically. The goal of
 the feedback vertex set problem is to find a feedback vertex set with
-the smallest total weight.</p></dd>
+the smallest total weight.
+Set this to <code>NA</code> to ignore the <code>weight</code> vertex attribute.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
@@ -155,7 +156,7 @@ of <code><a href="igraph_options.html">igraph_options()</a></code>) containing t
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_lattice.html">make_lattice</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>,<span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">feedback_vertex_set</span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/9 · from 30ee96b ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 2/9 · from d2024ef ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 8</span>
 </code></pre></div>
     </div>

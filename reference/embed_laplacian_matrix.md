@@ -41,7 +41,8 @@ embed_laplacian_matrix(
   default. For weighted embedding, edge weights are used instead of the
   binary adjacency matrix, and vertex strength (see
   [`strength()`](https://r.igraph.org/reference/strength.md)) is used
-  instead of the degrees.
+  instead of the degrees. Set this to `NA` to ignore the `weight` edge
+  attribute.
 
 - which:
 

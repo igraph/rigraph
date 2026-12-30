@@ -39,7 +39,8 @@ embed_adjacency_matrix(
   Optional positive weight vector for calculating a weighted embedding.
   If the graph has a `weight` edge attribute, then this is used by
   default. In a weighted embedding, the edge weights are used instead of
-  the binary adjacencny matrix.
+  the binary adjacencny matrix. Set this to `NA` to ignore the `weight`
+  edge attribute.
 
 - which:
 
