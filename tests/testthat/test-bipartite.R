@@ -118,13 +118,23 @@ test_that("bipartite_projection() takes all tail arguments by name", {
 
   # `probe1` puts the projection containing that vertex first,
   # reversing the default order (type `FALSE` first).
-  # Current behaviour warns even though both projections are requested.
-  expect_warning(
-    proj_probe <- bipartite_projection(g, probe1 = 4),
-    "probe1"
+  expect_no_warning(
+    proj_probe <- bipartite_projection(g, probe1 = 4)
   )
   expect_vcount(proj_probe[[1]], 2)
   expect_vcount(proj_probe[[2]], 3)
+
+  # `probe1` is ignored when only one projection is requested.
+  expect_warning(
+    proj_true <- bipartite_projection(g, probe1 = 4, which = "true"),
+    "probe1"
+  )
+  expect_vcount(proj_true, 2)
+  expect_warning(
+    proj_false <- bipartite_projection(g, probe1 = 4, which = "false"),
+    "probe1"
+  )
+  expect_vcount(proj_false, 3)
 })
 
 test_that("bipartite_projection() recovers legacy positional arguments", {

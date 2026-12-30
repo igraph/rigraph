@@ -887,9 +887,11 @@ as_undirected <- function(
 #'   to include in the lists. \sQuote{`out`} is for outgoing edges/vertices,
 #'   \sQuote{`in`} is for incoming edges/vertices, \sQuote{`all`} is
 #'   for both. This argument is ignored for undirected graphs.
-#' @param loops Character scalar, one of `"ignore"` (to omit loops), `"twice"`
-#'   (to include loop edges twice) and `"once"` (to include them once). `"twice"`
-#'   is not allowed for directed graphs and will be replaced with `"once"`.
+#' @param loops Character scalar, how to list a loop edge: `"twice"` (the
+#'   default), `"once"`, or `"none"` to omit loops. `"ignore"` is a synonym of
+#'   `"none"`. In a directed graph a loop is listed once with `mode = "out"` or
+#'   `"in"`, and twice with `mode = "all"` unless `loops = "once"`, the same as
+#'   in [neighbors()] and [degree()].
 #' @param multiple Logical, set to `FALSE` to use only one representative
 #'   of each set of parallel edges.
 #' @return A list of `igraph.vs` or a list of numeric vectors depending on
@@ -913,7 +915,7 @@ as_adj_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
+  loops = c("twice", "once", "none", "ignore"),
   multiple = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_list, do not edit, see tools/generate-migrations.R
@@ -967,11 +969,13 @@ as_adj_list <- function(
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   multiple <- if (multiple) 1 else 0
   on.exit(.Call(Rx_igraph_finalizer))
@@ -993,7 +997,7 @@ as_adj_edge_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
+  loops = c("twice", "once", "none", "ignore")
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_edge_list, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -1042,11 +1046,13 @@ as_adj_edge_list <- function(
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(Rx_igraph_get_adjedgelist, graph, mode, loops)

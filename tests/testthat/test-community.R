@@ -1060,6 +1060,131 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
   expect_identical(res_legacy, cluster_spinglass(karate, weights = w))
 })
 
+test_that("cluster_spinglass() returns the optimized value as `quality`", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+
+  res <- cluster_spinglass(karate, gamma = 2)
+  expect_equal(
+    res$quality,
+    modularity(karate, membership(res), resolution = 2)
+  )
+  expect_identical(modularity(res), res$quality)
+})
+
+test_that("cluster_spinglass() ignores edge directions with the original implementation", {
+  igraph_local_seed(42)
+  directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
+  # A mutual pair, which the undirected graph has as two parallel edges.
+  directed <- add_edges(directed, c(2, 1))
+  E(directed)$weight <- seq_len(ecount(directed))
+  undirected <- graph_from_edgelist(as_edgelist(directed), directed = FALSE)
+  E(undirected)$weight <- E(directed)$weight
+
+  set.seed(1)
+  res_directed <- cluster_spinglass(directed)
+  set.seed(1)
+  res_undirected <- cluster_spinglass(undirected)
+  expect_identical(res_directed, res_undirected)
+
+  expect_identical(
+    cluster_spinglass(directed, vertex = 1),
+    cluster_spinglass(undirected, vertex = 1)
+  )
+  expect_identical(
+    cluster_spinglass(directed, vertex = V(directed)[1]),
+    cluster_spinglass(undirected, vertex = 1)
+  )
+})
+
+test_that("cluster_spinglass() sums the weights of a mutual pair with `vertex`", {
+  # Two triangles joined by the edge 3-4; 1 -> 2 and 2 -> 1 have weights 1 and 2.
+  g <- make_graph(
+    c(1, 2, 2, 1, 2, 3, 3, 1, 4, 5, 5, 6, 6, 4, 3, 4),
+    directed = TRUE
+  )
+  E(g)$weight <- c(1, 2, 1, 1, 1, 1, 1, 1)
+
+  res <- cluster_spinglass(g, vertex = 1)
+  expect_identical(sort(res$community), c(1, 2, 3))
+  expect_identical(res$inner.links, 5)
+  expect_identical(res$outer.links, 1)
+})
+
+test_that("cluster_spinglass() requires a single `vertex`", {
+  expect_error(
+    cluster_spinglass(make_graph("Zachary"), vertex = 1:2),
+    "exactly one vertex"
+  )
+})
+
+test_that("cluster_spinglass() takes directed graphs into account with the neg implementation", {
+  igraph_local_seed(42)
+  directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
+
+  res <- cluster_spinglass(directed, algorithm = "neg")
+  expect_s3_class(res, "communities")
+  expect_length(membership(res), vcount(directed))
+})
+
+test_that("cluster_spinglass() rejects self-loops", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 1, 1, 1), directed = FALSE)
+
+  expect_error(cluster_spinglass(g), "self-loops")
+  expect_error(cluster_spinglass(g, vertex = 1), "self-loops")
+})
+
+test_that("cluster_spinglass() accepts disconnected graphs", {
+  igraph_local_seed(42)
+  g <- make_full_graph(4) %du% make_full_graph(4)
+
+  res <- cluster_spinglass(g)
+  expect_length(membership(res), vcount(g))
+  expect_identical(
+    sort(cluster_spinglass(g, vertex = 5)$community),
+    c(5, 6, 7, 8)
+  )
+})
+
+test_that("cluster_spinglass() treats the `random` update rule as `simple`", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+
+  set.seed(1)
+  res_random <- cluster_spinglass(karate, update_rule = "random")
+  set.seed(1)
+  res_simple <- cluster_spinglass(karate, update_rule = "simple")
+  expect_identical(res_random, res_simple)
+
+  expect_error(
+    cluster_spinglass(karate, update_rule = "random", algorithm = "neg"),
+    "configuration model"
+  )
+  expect_error(
+    cluster_spinglass(karate, vertex = 1, update_rule = "random"),
+    "configuration model"
+  )
+})
+
+test_that("cluster_spinglass() returns a community that contains `vertex`", {
+  karate <- make_graph("Zachary")
+  V(karate)$name <- paste0("v", seq_len(vcount(karate)))
+
+  for (v in c(1, 17, 34)) {
+    res <- cluster_spinglass(karate, vertex = v)
+    expect_named(
+      res,
+      c("community", "cohesion", "adhesion", "inner.links", "outer.links"),
+      ignore.order = TRUE
+    )
+    expect_true(v %in% res$community)
+  }
+  expect_identical(
+    cluster_spinglass(karate, vertex = "v17"),
+    cluster_spinglass(karate, vertex = 17)
+  )
+})
+
 test_that("cluster_walktrap() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   karate <- make_graph("Zachary")
@@ -1213,4 +1338,67 @@ test_that("cluster_infomap() code length on the karate graph", {
   karate <- make_graph("Zachary")
   res <- cluster_infomap(karate, n_trials = 1)
   expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
+})
+
+test_that("membership() of a result without membership picks the best level", {
+  karate <- make_graph("Zachary")
+
+  wt <- cluster_walktrap(karate)
+  wt_nomemb <- cluster_walktrap(karate, membership = FALSE)
+  expect_null(wt_nomemb$membership)
+  expect_equal(membership(wt_nomemb), membership(wt))
+
+  fg <- cluster_fast_greedy(karate)
+  fg_nomemb <- cluster_fast_greedy(karate, membership = FALSE)
+  expect_null(fg_nomemb$membership)
+  expect_equal(membership(fg_nomemb), membership(fg))
+
+  eb <- cluster_edge_betweenness(karate)
+  eb_nomemb <- cluster_edge_betweenness(karate, membership = FALSE)
+  expect_null(eb_nomemb$membership)
+  # Same partition; the C core numbers the communities differently.
+  canonical <- function(x) match(x, unique(x))
+  expect_equal(
+    canonical(membership(eb_nomemb)),
+    canonical(membership(eb))
+  )
+})
+
+test_that("cluster_edge_betweenness() leaves skipped components NULL", {
+  karate <- make_graph("Zachary")
+  eb <- cluster_edge_betweenness(
+    karate,
+    merges = FALSE,
+    bridges = FALSE,
+    membership = FALSE
+  )
+  expect_null(eb$merges)
+  expect_null(eb$bridges)
+  expect_null(eb$membership)
+})
+
+test_that("cluster_fast_greedy() finds a single community in a triangle", {
+  triangle <- make_ring(3)
+
+  fg <- cluster_fast_greedy(triangle)
+  expect_equal(as.vector(membership(fg)), c(1, 1, 1))
+  expect_equal(modularity(fg), 0)
+
+  fg_nomemb <- cluster_fast_greedy(triangle, membership = FALSE)
+  expect_equal(membership(fg_nomemb), membership(fg))
+})
+
+test_that("cluster_fast_greedy() with all-zero weights has NaN modularity", {
+  g <- make_ring(5)
+
+  fg <- cluster_fast_greedy(g, weights = rep(0, ecount(g)))
+  expect_true(all(is.nan(fg$modularity)))
+  expect_equal(as.vector(membership(fg)), 1:5)
+
+  fg_nomemb <- cluster_fast_greedy(
+    g,
+    weights = rep(0, ecount(g)),
+    membership = FALSE
+  )
+  expect_equal(membership(fg_nomemb), membership(fg))
 })
