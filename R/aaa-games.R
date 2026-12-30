@@ -591,18 +591,12 @@ preference_game_impl <- function(
 }
 
 sbm_game_impl <- function(
-  n,
   pref_matrix,
   block_sizes,
   directed = FALSE,
   loops = FALSE
 ) {
   # Argument checks
-  if (as.numeric(n) != sum(block_sizes)) {
-    cli::cli_abort(
-      "Sum of the block sizes ({sum(block_sizes)}) must equal the number of vertices ({n})."
-    )
-  }
   pref_matrix[] <- as.numeric(pref_matrix)
   block_sizes <- as.numeric(block_sizes)
   directed <- as.logical(directed)
