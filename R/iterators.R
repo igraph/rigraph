@@ -1165,6 +1165,24 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     attr(res, "vnames") <- attr(x, "vnames")[wh]
   } else {
     res <- unclass(x)[i]
+    if (is.character(i) && anyNA(res)) {
+      # Without vertex names, `"1|2"` selects an edge by vertex IDs.
+      graph <- get_es_graph(x)
+      retry <- is.na(res) & grepl("|", i, fixed = TRUE)
+      if (!is.null(graph) && any(retry)) {
+        vids <- es_pair_vids(graph, strsplit(i[retry], "|", fixed = TRUE))
+        if (is_complete_iterator(x) && length(x) == ecount(graph)) {
+          # In `E(graph)` positions are edge IDs, so no scan is needed.
+          wh <- es_pair_ids(graph, vids)
+        } else {
+          wh <- es_pair_match(graph, vids, unclass(x))
+        }
+        res[retry] <- unclass(x)[wh]
+        if (!is.null(names(res))) {
+          names(res)[retry] <- names(x)[wh]
+        }
+      }
+    }
   }
   if (!na_ok && anyNA(res)) {
     cli::cli_abort("Unknown edge selected")
@@ -1203,10 +1221,16 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #'     to select edges with the given names. Note that a graph may
 #'     have edge names and vertex names, and both can be used to select
 #'     edges. Edge names are simply used as names of the numeric
-#'     edge ID vector. Vertex names effectively only work in graphs without
-#'     multiple edges, and must be separated with a `|` bar character
-#'     to select an edges that incident to the two given vertices. See
-#'     examples below.
+#'     edge ID vector. Vertex names must be separated with a `|` bar
+#'     character to select an edge between the two given vertices,
+#'     e.g. `E(g)["a|b"]`. In graphs without vertex names, vertex IDs
+#'     can be used the same way, e.g. `E(g)["1|2"]`. In undirected graphs
+#'     the order of the two vertices does not matter. If there are
+#'     multiple edges between the two vertices, the first one in the
+#'     sequence is selected, which is the one with the lowest edge ID in
+#'     `E(g)`. Functions that take `"a|b"` edge selectors, such as
+#'     [edge_attr()] and [delete_edges()], select the same edge.
+#'     See examples below.
 #' }
 #'
 #' @section Edge attributes:
@@ -1288,6 +1312,12 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' E(g)$x <- E(g)$weight
 #' x <- 2
 #' E(g)[.env$x]
+#'
+#' # -----------------------------------------------------------------
+#' # Select edges by their two endpoints
+#' g <- make_graph(~ a - b, b - c, c - d)
+#' E(g)[c("a|b", "d|c")]
+#' E(make_ring(4))["2|3"]
 #'
 `[.igraph.es` <- function(x, ...) {
   args <- rlang::enquos(..., .ignore_empty = "all")
@@ -2232,15 +2262,7 @@ as_igraph_es <- function(graph, e) {
       if (any(vl != 2)) {
         cli::cli_abort("Invalid edge name: {.val {e[Pairs][vl != 2][1]}}.")
       }
-      vp <- unlist(vv)
-      if (!"name" %in% vertex_attr_names(graph)) {
-        vp <- as.numeric(vp)
-      }
-      # `get_edge_ids()` returns 0 for a pair without an edge; mark it as
-      # missing so that the check below reports it instead of dropping it.
-      ids <- get_edge_ids(graph, vp)
-      ids[ids == 0] <- NA
-      res[Pairs] <- ids
+      res[Pairs] <- es_pair_ids(graph, es_pair_vids(graph, vv))
     }
 
     ## Based on edge ids/names
@@ -2264,6 +2286,123 @@ as_igraph_es <- function(graph, e) {
   res
 }
 
+
+# Resolve `"from|to"` edge selectors to edge IDs.
+# `vids` holds their vertex IDs, as returned by `es_pair_vids()`.
+# In undirected graphs the order of the two vertices does not matter.
+# Among parallel edges, the one with the lowest ID is selected,
+# like `E(graph)["from|to"]` does.
+# A pair that names no edge, or a vertex that does not exist, gives `NA`.
+es_pair_ids <- function(graph, vids) {
+  res <- rep(NA_real_, ncol(vids))
+  ok <- !is.na(vids[1, ]) & !is.na(vids[2, ])
+  if (!any(ok)) {
+    return(res)
+  }
+  vids <- vids[, ok, drop = FALSE]
+  ids <- get_edge_ids(graph, c(vids))
+  # `get_edge_ids()` returns 0 for a pair without an edge.
+  ids[ids == 0] <- NA
+  if (any_multiple(graph)) {
+    # `get_edge_ids()` may return any of the parallel edges.
+    found <- which(!is.na(ids))
+    parallel <- found[count_multiple_impl(graph, eids = ids[found]) > 1]
+    if (length(parallel) > max(100, ecount(graph) / 1000)) {
+      # One pass over all edges is faster than many lookups.
+      ids[parallel] <- es_pair_match(
+        graph,
+        vids[, parallel, drop = FALSE],
+        seq_len(ecount(graph))
+      )
+    } else {
+      ids[parallel] <- vapply(
+        parallel,
+        function(k) {
+          min(with_igraph_opt(
+            list(return.vs.es = FALSE),
+            get_all_eids_between_impl(graph, from = vids[1, k], to = vids[2, k])
+          ))
+        },
+        numeric(1)
+      )
+    }
+  }
+  res[ok] <- ids
+  res
+}
+
+# Find the first edge in `edges`, a vector of edge IDs, that connects each of
+# the vertex pairs in `vids`, as returned by `es_pair_vids()`.
+# Returns positions in `edges`, `NA` where there is no such edge.
+es_pair_match <- function(graph, vids, edges) {
+  res <- rep(NA_integer_, ncol(vids))
+  ok <- !is.na(vids[1, ]) & !is.na(vids[2, ])
+  if (!any(ok) || length(edges) == 0) {
+    return(res)
+  }
+  if (
+    length(edges) == ecount(graph) && identical(edges, seq_len(ecount(graph)))
+  ) {
+    el <- as_edgelist(graph, names = FALSE)
+  } else {
+    el <- ends(graph, edges = edges, names = FALSE)
+  }
+  edge_keys <- es_pair_key(el[, 1], el[, 2], vcount(graph))
+  from <- vids[1, ok]
+  to <- vids[2, ok]
+  if (is_directed(graph)) {
+    res[ok] <- match(es_pair_key(from, to, vcount(graph)), edge_keys)
+  } else {
+    keys <- es_pair_key(c(from, to), c(to, from), vcount(graph))
+    if (length(from) == 1) {
+      # `match()` scans linearly for a single value but hashes the table
+      # for more, so two scans beat one hash for a single pair.
+      both <- c(match(keys[[1]], edge_keys), match(keys[[2]], edge_keys))
+    } else {
+      # One call hashes `edge_keys` only once for both orientations.
+      both <- match(keys, edge_keys)
+    }
+    res[ok] <- pmin(both[seq_along(from)], both[-seq_along(from)], na.rm = TRUE)
+  }
+  res
+}
+
+# Encode vertex pairs as single values so that `match()` can compare all
+# pairs at once.
+# A number is faster, but doubles represent `from * (n + 1) + to` exactly
+# only while it stays below 2^53; with more vertices, use strings.
+es_pair_key <- function(from, to, n) {
+  if ((n + 1)^2 < 2^53) {
+    from * (n + 1) + to
+  } else {
+    paste(from, to)
+  }
+}
+
+# Turn `"from|to"` edge selectors, already split at the bar, into vertex IDs:
+# a matrix with the `from` vertices in the first row and the `to` vertices in
+# the second.
+# The vertices are vertex names in a named graph and vertex IDs otherwise.
+# Gives `NA` for a vertex that does not exist and for a selector that is not
+# a pair.
+es_pair_vids <- function(graph, split) {
+  is_pair <- lengths(split) == 2
+  if (all(is_pair)) {
+    vertices <- unlist(split)
+  } else {
+    vertices <- matrix(NA_character_, nrow = 2, ncol = length(split))
+    vertices[, is_pair] <- unlist(split[is_pair])
+  }
+  # One `match()` call for both ends hashes the vertex names only once.
+  if (is_named(graph)) {
+    vids <- match(vertices, vertex_attr(graph, "name"))
+  } else {
+    vids <- suppressWarnings(as.numeric(vertices))
+    invalid <- vids < 1 | vids > vcount(graph) | vids != trunc(vids)
+    vids[!is.na(vids) & invalid] <- NA
+  }
+  matrix(vids, nrow = 2)
+}
 
 is_igraph_vs <- function(x) {
   inherits(x, "igraph.vs")
