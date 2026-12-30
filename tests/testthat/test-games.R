@@ -1214,7 +1214,8 @@ test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
       zero_age_appeal = 0,
       deg_coef = 1,
       age_coef = 1,
-      time_window = 10
+      time_window = 10,
+      directed = TRUE
     )
   )
   expect_ecount(g_default, 58)
@@ -1229,7 +1230,8 @@ test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
       zero_age_appeal = 1,
       deg_coef = 2,
       age_coef = 3,
-      time_window = 10
+      time_window = 10,
+      directed = TRUE
     )
   )
   # The recorded parameters are the ones in effect, not the ignored ones.
@@ -1238,7 +1240,15 @@ test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
   igraph_local_seed(42)
   expect_warning(
     g_spec <- sample_(
-      pa_age(30, 1, -0.5, m = 2, deg_coef = 2, time_window = 10)
+      pa_age(
+        30,
+        1,
+        -0.5,
+        m = 2,
+        deg_coef = 2,
+        time_window = 10,
+        directed = TRUE
+      )
     ),
     "`deg_coef` is ignored"
   )
@@ -1246,7 +1256,14 @@ test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
 
   # An `NA` is reported by its argument name, not by its value
   expect_warning(
-    sample_pa_age(20, 1, -1, zero_age_appeal = NA, time_window = 3),
+    sample_pa_age(
+      20,
+      1,
+      -1,
+      zero_age_appeal = NA,
+      time_window = 3,
+      directed = TRUE
+    ),
     "`zero_age_appeal` is ignored"
   )
 })
