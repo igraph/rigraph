@@ -120,6 +120,10 @@
     Condition
       Warning:
       `zero_age_appeal`, `deg_coef`, and `age_coef` are ignored when `time_window` is given.
+      Warning:
+      Relying on the default `directed = TRUE` of `sample_pa_age()` was deprecated in igraph 3.0.0.
+      i The default will change to `directed = FALSE` in a future version.
+      i Pass `directed = TRUE` to keep the current behavior.
 
 # sample_grg(nodes = ) is deprecated but still works
 
