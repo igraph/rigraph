@@ -13,8 +13,8 @@ get.diameter(graph, directed = TRUE, unconnected = TRUE, weights = NULL)
 considered. This is ignored for undirected graphs.}
 
 \item{unconnected}{Logical, what to do if the graph is unconnected. If
-FALSE, the function will return a number that is one larger the largest
-possible diameter, which is always the number of vertices. If TRUE, the
+FALSE, the diameter is \code{Inf}, and \code{get_diameter()} and
+\code{farthest_vertices()} return no vertices. If TRUE, the
 diameters of the connected components will be calculated and the largest one
 will be returned.}
 
@@ -30,7 +30,7 @@ Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \keyword{internal}
