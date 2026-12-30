@@ -36,10 +36,9 @@ farthest_vertices(
 - unconnected:
 
   Logical, what to do if the graph is unconnected. If FALSE, the
-  function will return a number that is one larger the largest possible
-  diameter, which is always the number of vertices. If TRUE, the
-  diameters of the connected components will be calculated and the
-  largest one will be returned.
+  diameter is `Inf`, and `get_diameter()` and `farthest_vertices()`
+  return no vertices. If TRUE, the diameters of the connected components
+  will be calculated and the largest one will be returned.
 
 - weights:
 
@@ -59,6 +58,10 @@ A numeric constant for `diameter()`, a numeric vector for
 - `distance`:
 
   Their distance.
+
+If no pair of vertices exists (the null graph, or a disconnected graph
+with `unconnected = FALSE`), `vertices` is empty and `distance` equals
+`diameter()` (`NaN` or `Inf`).
 
 ## Details
 
@@ -112,11 +115,11 @@ E(g)$weight <- sample(seq_len(ecount(g)))
 diameter(g)
 #> [1] 27
 get_diameter(g)
-#> ── <vertex sequence> 5/10 · from 381ced9 ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from 71b6d0b ───────────────────────────────────────
 #> [1]  1 10  9  8  7
 diameter(g, weights = NA)
 #> [1] 5
 get_diameter(g, weights = NA)
-#> ── <vertex sequence> 6/10 · from 381ced9 ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 71b6d0b ───────────────────────────────────────
 #> [1] 1 2 3 4 5 6
 ```

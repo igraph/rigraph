@@ -79,7 +79,8 @@ local_scan(
 
   Numeric vector, edge weights to use for the scan instead of the edge
   attribute weight. If `NULL` (the default) the edge weight attribute is
-  used.
+  used. If `NA`, the weights are ignored, and the scan is unweighted
+  even if `weighted = TRUE`.
 
 - ...:
 
