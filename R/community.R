@@ -422,6 +422,11 @@ contract.vertices <- function(
 #' [as.dendrogram()] converts a hierarchical community structure to a
 #' `dendrogram` object. It only works for hierarchical methods, and gives
 #' an error message to others. See [stats::dendrogram()] for details.
+#' It also gives an error for [cluster_leading_eigen()] results:
+#' their merges join communities rather than vertices,
+#' so they cannot be drawn as a vertex dendrogram;
+#' use `membership()` or `cut_at()` for those.
+#' The same holds for [stats::as.hclust()], [ape::as.phylo()] and [plot_dendrogram()].
 #'
 #' [stats::as.hclust()] is similar to [as.dendrogram()], but converts a
 #' hierarchical community structure to a `hclust` object.
@@ -1029,6 +1034,24 @@ is_hierarchical <- function(communities) {
   !is.null(communities$merges)
 }
 
+# The leading eigenvector method's `merges` join communities, not vertices,
+# so the vertex-level dendrogram converters would build a wrong tree (#797).
+check_vertex_dendrogram <- function(comm, call = rlang::caller_env()) {
+  if (!is_hierarchical(comm)) {
+    cli::cli_abort("Not a hierarchical community structure", call = call)
+  }
+  if (isTRUE(comm$algorithm == "leading eigenvector")) {
+    cli::cli_abort(
+      c(
+        "Can't build a dendrogram from a leading eigenvector community structure.",
+        i = "Its merges join communities, not vertices.",
+        i = "Use {.fn membership} or {.fn cut_at} instead."
+      ),
+      call = call
+    )
+  }
+}
+
 complete.dend <- function(comm, use.modularity) {
   merges <- comm$merges
   if (nrow(merges) < comm$vcount - 1) {
@@ -1059,9 +1082,7 @@ as.dendrogram.communities <- function(
   use.modularity = FALSE,
   ...
 ) {
-  if (!is_hierarchical(object)) {
-    cli::cli_abort("Not a hierarchical community structure")
-  }
+  check_vertex_dendrogram(object)
 
   .memberDend <- function(x) {
     r <- attr(x, "x.member")
@@ -1161,13 +1182,12 @@ as.dendrogram.communities <- function(
 #' @method as.hclust communities
 #' @export
 as.hclust.communities <- function(x, hang = -1, use.modularity = FALSE, ...) {
+  check_vertex_dendrogram(x)
   as.hclust(as.dendrogram(x, hang = hang, use.modularity = use.modularity))
 }
 
 as.phylo.communities <- function(x, use.modularity = FALSE, ...) {
-  if (!is_hierarchical(x)) {
-    cli::cli_abort("Not a hierarchical community structure")
-  }
+  check_vertex_dendrogram(x)
 
   ## If multiple components, then we merge them in arbitrary order
   merges <- complete.dend(x, use.modularity)
@@ -3438,6 +3458,7 @@ plot_dendrogram.communities <- function(
   use.modularity = FALSE,
   palette = categorical_pal(8)
 ) {
+  check_vertex_dendrogram(x)
   if (is.null(mode)) {
     mode <- igraph_opt("dend.plot.type")
   }

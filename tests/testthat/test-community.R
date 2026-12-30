@@ -415,6 +415,39 @@ test_that("cut_at handles cluster_leading_eigen with deeper dendrograms", {
   }
 })
 
+test_that("dendrogram converters reject cluster_leading_eigen() results", {
+  igraph_local_seed(42)
+  # Merges of a leading eigenvector result join communities, not vertices.
+  g <- make_graph(c(1, 5, 1, 6, 6, 5, 5, 4, 2, 4, 4, 3, 2, 3), directed = FALSE)
+  lec <- cluster_leading_eigen(g)
+  expect_equal(as.vector(membership(lec)), c(1, 2, 2, 2, 1, 1))
+  expect_true(is_hierarchical(lec))
+
+  expect_snapshot(error = TRUE, as.dendrogram(lec))
+  expect_error(as.hclust(lec), "leading eigenvector", class = "rlang_error")
+  expect_error(plot_dendrogram(lec), "leading eigenvector")
+  skip_if_not_installed("ape")
+  expect_error(ape::as.phylo(lec), "leading eigenvector")
+
+  # The supported routes still work and agree with the membership.
+  expect_equal(cut_at(lec, no = 2), as.vector(membership(lec)))
+  expect_equal(length(unique(cut_at(lec, no = 1))), 1)
+})
+
+test_that("dendrogram converters still work for other hierarchical methods", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+  fg <- cluster_fast_greedy(karate)
+  hc <- as.hclust(fg)
+  expect_s3_class(hc, "hclust")
+  expect_s3_class(as.dendrogram(fg), "dendrogram")
+  # `cutree()` on the hclust agrees with `cut_at()` up to label permutation.
+  tab <- table(stats::cutree(hc, 3), cut_at(fg, no = 3))
+  expect_equal(sum(tab > 0), 3)
+
+  expect_error(as.dendrogram(cluster_louvain(karate)), "Not a hierarchical")
+})
+
 test_that("cluster_leiden works", {
   igraph_local_seed(42)
 
