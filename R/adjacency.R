@@ -164,8 +164,11 @@ graph.adjacency <- function(
 #'   Before igraph 3.0.0, the diagonal was read as `"once"`; a warning, given
 #'   once per session, points this out when the matrix has a nonzero diagonal
 #'   in one of these modes and `loops` is not given.
-#' @param diag `r lifecycle::badge("deprecated")` Use `loops` instead.
+#' @param diag `r lifecycle::badge("superseded")` Use `loops` instead.
 #'   `TRUE` is `loops = "once"`, `FALSE` is `loops = "none"`.
+#'   `diag` still works without a warning, so that code which must also run
+#'   with igraph versions before 3.0.0, where `loops` does not exist, can pass
+#'   `diag = TRUE` to keep reading the diagonal as the number of loops.
 #' @param add_colnames Character scalar, whether to add the column names as
 #'   vertex attributes. If it is `NULL` (the default) then, if
 #'   present, column names are added as vertex attribute \sQuote{name}. If
@@ -388,11 +391,9 @@ graph_from_adjacency_matrix <- function(
     if (!missing(loops)) {
       cli::cli_abort("Give {.arg loops} only, not {.arg diag}.")
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "graph_from_adjacency_matrix(diag)",
-      "graph_from_adjacency_matrix(loops)"
-    )
+    # `diag` stays a silent alias in 3.0.0, so that code written for both
+    # igraph 2.x (which has no `loops`) and 3.0.0 can pass `diag = TRUE`.
+    # TODO(3.1.0): lifecycle::deprecate_warn() in favour of `loops`.
     loops <- adjacency_diag_to_loops(diag)
   } else if (missing(loops)) {
     if (
@@ -576,11 +577,9 @@ from_adjacency <- function(
     if (!missing(loops)) {
       cli::cli_abort("Give {.arg loops} only, not {.arg diag}.")
     }
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      "from_adjacency(diag)",
-      "from_adjacency(loops)"
-    )
+    # `diag` stays a silent alias in 3.0.0, so that code written for both
+    # igraph 2.x (which has no `loops`) and 3.0.0 can pass `diag = TRUE`.
+    # TODO(3.1.0): lifecycle::deprecate_warn() in favour of `loops`.
     loops <- adjacency_diag_to_loops(diag)
   }
 

@@ -76,8 +76,8 @@ graph[1:3,5:6]
 graph[c(1,3,5),]}
 The first variants returns the full adjacency matrix, the other
 two return part of it. Every form returns cells of the matrix
-that \code{\link[=as_adjacency_matrix]{as_adjacency_matrix()}} returns, so a loop counts once,
-also in undirected graphs.
+that \code{\link[=as_adjacency_matrix]{as_adjacency_matrix()}} returns, so a loop of an undirected
+graph counts twice, and a loop of a directed graph once.
 \item The \code{from} and \code{to} arguments can be used to check
 the existence of many edges. In this case, both \code{from} and
 \code{to} must be present and they must have the same length. They
@@ -98,24 +98,47 @@ there is no such edge. With vectors of vertices it returns a
 matrix of edge IDs. If there are parallel edges, one of their
 IDs is returned; \code{graph[[v, w, edges = TRUE]]} returns all of them.
 \item Adding one or more edges to a graph. For this the element(s) of
-the imaginary adjacency matrix must be set to a non-zero numeric
-value (or \code{TRUE}): \preformatted{  graph[1, 2] <- 1
+the imaginary adjacency matrix must be set to a positive whole
+number (or \code{TRUE}): \preformatted{  graph[1, 2] <- 1
 graph[1:3,1] <- 1
 graph[from=1:3, to=c(2,3,5)] <- TRUE}
-This does not affect edges that are already present in the graph,
-i.e. no multiple edges are created.
+Without an edge attribute, the value is the number of edges the
+cell gets, as in the adjacency matrix: \code{graph[1, 2] <- 2} makes
+two parallel edges, and \code{TRUE} or \code{1} leaves exactly one edge,
+removing parallel edges. On the diagonal of an undirected graph,
+a number counts each loop twice, as reading does: \code{graph[1, 1] <- 2}
+makes one loop, and an odd number is an error; \code{TRUE} makes one loop.
+So, without an attribute,
+\code{graph[i, j] <- graph[i, j]} leaves the graph unchanged. With an attribute it does not, as zero cells add edges
+with value zero.
 \item Adding weighted edges to a graph. The \code{attr} argument
 contains the name of the edge attribute to set, so it does not
 have to be \sQuote{weight}: \preformatted{  graph[1, 2, attr="weight"]<- 5
-graph[from=1:3, to=c(2,3,5)] <- c(1,-1,4)}
+graph[from=1:3, to=c(2,3,5), attr="weight"] <- c(1,-1,4)}
 If an edge is already present in the network, then only its
-weights or other attribute are updated. If the graph is already
+weights or other attribute are updated. On the diagonal of an
+undirected graph, a loop gets half the value, as reading counts
+it twice. A cell with parallel
+edges is an error, as it is unclear which edge to update; use
+\code{E(graph)[...]$weight <- value} for those.
+A vector of values is recycled over the cells in column-major
+order, as for a matrix. In an undirected graph, the cells
+\verb{[v, w]} and \verb{[w, v]} are the same edges and must get the same
+value. If the graph is already
 weighted, then the \code{attr="weight"} setting is implicit, and
 one does not need to give it explicitly.
 \item Deleting edges. The replacement syntax allow the deletion of
 edges, by specifying \code{FALSE} or \code{NULL} as the
 replacement value: \preformatted{  graph[v, w] <- FALSE}
-removes the edge from vertex \eqn{v} to vertex \eqn{w}.
+removes the edges from vertex \eqn{v} to vertex \eqn{w},
+all of them if there are parallel edges.
+With an edge attribute, \code{0} is a value of the attribute, not a
+deletion: it keeps or adds the edge with value zero.
+\item With \code{graph[i, j] <- value}, the default \code{loops = FALSE} skips
+the diagonal cells when adding edges or setting an attribute, so
+that filling a block adds no loops; \code{loops = TRUE} includes them.
+Deleting removes loops in the block either way.
+The \code{from}/\code{to} form changes the cells it names, loops included.
 As this can be used to delete edges between two sets of vertices,
 either pairwise: \preformatted{  graph[from=v, to=w] <- FALSE}
 or not: \preformatted{  graph[v, w] <- FALSE }

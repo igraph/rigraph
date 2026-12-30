@@ -1192,18 +1192,20 @@ test_that("graph_from_adjacency_matrix() warns about the new default only when i
   )))
 })
 
-test_that("graph_from_adjacency_matrix(diag = ) is deprecated and keeps its meaning", {
+test_that("graph_from_adjacency_matrix(diag = ) is a silent alias of `loops`", {
+  # `diag` lets code written for igraph 2.x and 3.0.0 alike keep the old
+  # reading of the diagonal, so it does not warn in 3.0.0.
   rlang::local_options(lifecycle_verbosity = "warning")
   A <- matrix(c(2, 1, 1, 0), 2)
-  lifecycle::expect_deprecated(
+  expect_no_warning(
     g <- graph_from_adjacency_matrix(A, mode = "undirected", diag = TRUE)
   )
   expect_equal(count_loops(g), 2)
-  lifecycle::expect_deprecated(
+  expect_no_warning(
     g <- graph_from_adjacency_matrix(A, mode = "undirected", diag = FALSE)
   )
   expect_equal(count_loops(g), 0)
-  lifecycle::expect_deprecated(
+  expect_no_warning(
     g <- make_(from_adjacency(A, mode = "undirected", diag = TRUE))
   )
   expect_equal(count_loops(g), 2)

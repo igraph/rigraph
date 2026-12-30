@@ -152,7 +152,7 @@
       i Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops = "once"` the earlier one.
       This warning is displayed once per session.
 
-# graph_from_adjacency_matrix(diag = ) is deprecated and keeps its meaning
+# graph_from_adjacency_matrix(diag = ) is a silent alias of `loops`
 
     Give `loops` only, not `diag`.
 
