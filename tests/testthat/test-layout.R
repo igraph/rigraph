@@ -1272,3 +1272,62 @@ test_that("layout_with_sugiyama() routes long edges of all components", {
   expect_equal(tabulate(E(res$extd_graph)$orig, 6), c(1, 1, 2, 1, 1, 2))
   expect_equal(nrow(res$layout.dummy), 2)
 })
+
+test_that("INOUT MATRIX layout glue handles NULL like an empty matrix (#3168)", {
+  g <- make_ring(5)
+  empty <- matrix(numeric(), 0, 0)
+
+  cases <- list(
+    list(
+      fn = layout_fruchterman_reingold_impl,
+      args = list(graph = g, niter = 10),
+      dim = c(5, 2),
+      param = "coords"
+    ),
+    list(
+      fn = layout_fruchterman_reingold_3d_impl,
+      args = list(graph = g, niter = 10),
+      dim = c(5, 3),
+      param = "coords"
+    ),
+    list(
+      fn = layout_kamada_kawai_impl,
+      args = list(graph = g, maxiter = 10),
+      dim = c(5, 2),
+      param = "coords"
+    ),
+    list(
+      fn = layout_kamada_kawai_3d_impl,
+      args = list(graph = g, maxiter = 10),
+      dim = c(5, 3),
+      param = "coords"
+    ),
+    list(
+      fn = layout_graphopt_impl,
+      args = list(graph = g, niter = 10),
+      dim = c(5, 2),
+      param = "res"
+    )
+  )
+
+  for (case in cases) {
+    args_null <- c(case$args, setNames(list(NULL), case$param))
+    args_empty <- c(case$args, setNames(list(empty), case$param))
+    igraph_with_seed(42, {
+      res_null <- do.call(case$fn, args_null)
+    })
+    igraph_with_seed(42, {
+      res_empty <- do.call(case$fn, args_empty)
+    })
+    expect_equal(dim(res_null), case$dim)
+    expect_true(all(is.finite(res_null)))
+    expect_equal(res_null, res_empty)
+  }
+
+  expect_error(layout_fruchterman_reingold_impl(g, coords = NULL, niter = -1))
+  expect_equal(dim(layout_with_fr(g, n_iter = 10)), c(5, 2))
+  expect_equal(dim(layout_with_fr(g, n_iter = 10, dim = 3)), c(5, 3))
+  expect_equal(dim(layout_with_kk(g, max_iter = 10)), c(5, 2))
+  expect_equal(dim(layout_with_kk(g, max_iter = 10, dim = 3)), c(5, 3))
+  expect_equal(dim(layout_with_graphopt(g, n_iter = 10)), c(5, 2))
+})

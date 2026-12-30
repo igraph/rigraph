@@ -470,7 +470,11 @@ MATRIX:
     INCONV:
         IN: Rz_SEXP_to_matrix(%I%, &%C%);
         INOUT: |-
-            IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(%I%, &%C%));
+            if (!Rf_isNull(%I%)) {
+              IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(%I%, &%C%));
+            } else {
+              IGRAPH_R_CHECK(igraph_matrix_init(&%C%, 0, 0));
+            }
             IGRAPH_FINALLY(igraph_matrix_destroy, &%C%);
         OUT: |-
             IGRAPH_R_CHECK(igraph_matrix_init(&%C%, 0, 0));

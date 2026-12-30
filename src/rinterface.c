@@ -10122,8 +10122,10 @@ SEXP R_igraph_layout_fruchterman_reingold(SEXP graph, SEXP coords, SEXP use_seed
   Rz_SEXP_to_igraph(graph, &c_graph);
   if (!Rf_isNull(coords)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
-    IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
   }
+  IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
   IGRAPH_R_CHECK_INT(niter);
@@ -10179,7 +10181,11 @@ SEXP R_igraph_layout_kamada_kawai(SEXP graph, SEXP coords, SEXP use_seed, SEXP m
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
+  if (!Rf_isNull(coords)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10475,8 +10481,10 @@ SEXP R_igraph_layout_fruchterman_reingold_3d(SEXP graph, SEXP coords, SEXP use_s
   Rz_SEXP_to_igraph(graph, &c_graph);
   if (!Rf_isNull(coords)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
-    IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
   }
+  IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
   IGRAPH_R_CHECK_INT(niter);
@@ -10539,7 +10547,11 @@ SEXP R_igraph_layout_kamada_kawai_3d(SEXP graph, SEXP coords, SEXP use_seed, SEX
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
+  if (!Rf_isNull(coords)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10601,7 +10613,11 @@ SEXP R_igraph_layout_graphopt(SEXP graph, SEXP res, SEXP niter, SEXP node_charge
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_INT(niter);
   c_niter = (igraph_integer_t) REAL(niter)[0];
@@ -10644,7 +10660,11 @@ SEXP R_igraph_layout_drl(SEXP graph, SEXP res, SEXP use_seed, SEXP options, SEXP
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10679,7 +10699,11 @@ SEXP R_igraph_layout_drl_3d(SEXP graph, SEXP res, SEXP use_seed, SEXP options, S
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10885,7 +10909,11 @@ SEXP R_igraph_layout_gem(SEXP graph, SEXP res, SEXP use_seed, SEXP maxiter, SEXP
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10930,7 +10958,11 @@ SEXP R_igraph_layout_davidson_harel(SEXP graph, SEXP res, SEXP use_seed, SEXP ma
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10979,7 +11011,11 @@ SEXP R_igraph_layout_umap(SEXP graph, SEXP res, SEXP use_seed, SEXP distances, S
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -11021,7 +11057,11 @@ SEXP R_igraph_layout_umap_3d(SEXP graph, SEXP res, SEXP use_seed, SEXP distances
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  if (!Rf_isNull(res)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(res, &c_res));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_res, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_res);
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -11086,7 +11126,11 @@ SEXP R_igraph_layout_align(SEXP graph, SEXP layout) {
   SEXP r_result;
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
-  IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(layout, &c_layout));
+  if (!Rf_isNull(layout)) {
+    IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(layout, &c_layout));
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_layout, 0, 0));
+  }
   IGRAPH_FINALLY(igraph_matrix_destroy, &c_layout);
                                         /* Call igraph */
   IGRAPH_R_CHECK(igraph_layout_align(&c_graph, &c_layout));
