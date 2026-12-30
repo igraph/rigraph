@@ -4,7 +4,7 @@
 \alias{sample_spanning_tree}
 \title{Samples from the spanning trees of a graph randomly and uniformly}
 \usage{
-sample_spanning_tree(graph, ..., vertex = 0)
+sample_spanning_tree(graph, ..., vertex = NULL)
 }
 \arguments{
 \item{graph}{The input graph to sample from. Edge directions are ignored if
@@ -13,11 +13,13 @@ the graph is directed.}
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{vertex}{When the graph is disconnected, this argument specifies how to
-handle the situation. When the argument is zero (the default), the sampling
+handle the situation. When \code{NULL} (the default), the sampling
 will be performed component-wise, and the result will be a spanning forest.
-When the argument contains a vertex ID, only the component containing the
+When the argument contains a single vertex, only the component containing the
 given vertex will be processed, and the result will be a spanning tree of the
-component of the graph.}
+component of the graph.
+Before igraph 3.0.0, \code{0} meant "no vertex"; it is still accepted, with a
+deprecation warning.}
 }
 \value{
 An edge sequence containing the edges of the spanning tree. Use

@@ -85,7 +85,7 @@ is.simple <- function(graph) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_graph(c(1, 2, 1, 2, 3, 3))
+#' g <- make_graph(c(1, 2, 1, 2, 3, 3), directed = TRUE)
 #' is_simple(g)
 #' is_simple(simplify(g, remove_loops = FALSE))
 #' is_simple(simplify(g, remove_multiple = FALSE))

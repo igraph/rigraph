@@ -102,7 +102,7 @@ increase at all.
 g <- sample_gnp(20, 5 / 20, directed = TRUE)
 page_rank(g)$vector
 
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 page_rank(g2)$vector
 
 # Personalized PageRank

@@ -40,7 +40,7 @@ their values for the original edges of the graph are set to \code{NA}.
 }
 
 \examples{
-g <- make_empty_graph(n = 5) \%>\%
+g <- make_empty_graph(n = 5, directed = TRUE) \%>\%
   add_edges(c(
     1, 2,
     2, 3,

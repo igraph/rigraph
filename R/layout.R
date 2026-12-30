@@ -364,7 +364,7 @@ layout_ <- function(graph, layout, ...) {
 #' @export
 #' @family graph layouts
 #' @examples
-#' (make_star(11) + make_star(11)) %>%
+#' (make_star(11, mode = "in") + make_star(11, mode = "in")) %>%
 #'   add_layout_(as_star(), component_wise()) %>%
 #'   plot()
 add_layout_ <- function(graph, ..., overwrite = TRUE) {
@@ -712,7 +712,7 @@ layout_as_bipartite <- function(
 #' g$layout
 #'
 #' # Specifications take the arguments of the layout function they wrap
-#' layout_(make_star(10), as_star(center = 5))
+#' layout_(make_star(10, mode = "in"), as_star(center = 5))
 #'
 #' # and can be combined with layout modifiers
 #' layout_(make_ring(10) + make_ring(5), with_fr(), component_wise())
@@ -748,7 +748,7 @@ as_bipartite <- function(...) layout_spec(layout_as_bipartite, ...)
 #' @family graph layouts
 #' @examples
 #'
-#' g <- make_star(10)
+#' g <- make_star(10, mode = "in")
 #' layout_as_star(g)
 #'
 #' ## Alternative form
@@ -875,12 +875,12 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' @family graph layouts
 #' @examples
 #'
-#' tree <- make_tree(20, 3)
+#' tree <- make_tree(20, 3, mode = "out")
 #' plot(tree, layout = layout_as_tree)
 #' plot(tree, layout = layout_as_tree(tree, flip_y = FALSE))
 #' plot(tree, layout = layout_as_tree(tree, circular = TRUE))
 #'
-#' tree2 <- make_tree(10, 3) + make_tree(10, 2)
+#' tree2 <- make_tree(10, 3, mode = "out") + make_tree(10, 2, mode = "out")
 #' plot(tree2, layout = layout_as_tree)
 #' plot(tree2, layout = layout_as_tree(tree2,
 #'   root = c(1, 11),
@@ -1532,7 +1532,7 @@ layout.random <- function(..., params = list()) {
 #' g_2 <- make_lattice(c(8, 3)) + edges(1, 8, 9, 16, 17, 24)
 #' plot(g_2, layout = layout_with_dh)
 #'
-#' g_3 <- make_empty_graph(n = 70)
+#' g_3 <- make_empty_graph(n = 70, directed = TRUE)
 #' plot(g_3, layout = layout_with_dh)
 #'
 #' g_4 <- make_empty_graph(n = 70, directed = FALSE) + edges(1:70)
@@ -1754,7 +1754,7 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #' @examples
 #'
 #' # Fixing ego
-#' g <- sample_pa(20, m = 2)
+#' g <- sample_pa(20, m = 2, directed = TRUE)
 #' minC <- rep(-Inf, vcount(g))
 #' maxC <- rep(Inf, vcount(g))
 #' minC[1] <- maxC[1] <- 0
@@ -3708,7 +3708,7 @@ layout.fruchterman.reingold.grid <- function(graph, ...) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- as_undirected(sample_pa(100, m = 1))
+#' g <- as_undirected(sample_pa(100, m = 1, directed = TRUE))
 #' l <- layout_with_drl(g, options = list(simmer.attraction = 0))
 #' plot(g, layout = l, vertex.size = 3, vertex.label = NA)
 #'

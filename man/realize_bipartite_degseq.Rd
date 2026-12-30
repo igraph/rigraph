@@ -64,7 +64,7 @@ The \dQuote{index} method selects the vertices in order of their index.
 
 \examples{
 g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-degree(g)
+degree(g, mode = "all")
 }
 \seealso{
 \code{\link[=realize_degseq]{realize_degseq()}} to create a not necessarily bipartite graph.

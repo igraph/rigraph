@@ -35,7 +35,7 @@
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(7, 2)
+#' g <- make_tree(7, 2, mode = "out")
 #' is_tree(g)
 #' is_tree(g, details = TRUE)
 #'
@@ -138,7 +138,7 @@ is_tree <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(3) + make_tree(5, 3)
+#' g <- make_tree(3, mode = "out") + make_tree(5, 3, mode = "out")
 #' is_forest(g)
 #' is_forest(g, details = TRUE)
 #'
@@ -218,7 +218,7 @@ is_forest <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #'
 #' @family trees

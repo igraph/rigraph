@@ -34,7 +34,7 @@ non-existent.
 
 \examples{
 
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 dyad_census(g)
 }
 \references{

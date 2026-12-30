@@ -156,12 +156,12 @@ This function might generate graphs with multiple edges.
 \examples{
 
 # The maximum degree for graph with different aging exponents
-g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
-g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
-g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
-max(degree(g1))
-max(degree(g2))
-max(degree(g3))
+g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000, directed = TRUE)
+g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000, directed = TRUE)
+g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000, directed = TRUE)
+max(degree(g1, mode = "all"))
+max(degree(g2, mode = "all"))
+max(degree(g3, mode = "all"))
 }
 \seealso{
 Random graph models (games):
