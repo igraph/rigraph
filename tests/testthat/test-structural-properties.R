@@ -1895,3 +1895,25 @@ test_that("a defaulted `mode` on a directed graph warns about the coming change 
     degree_distribution(g, mode = "out")
   )
 })
+
+test_that("degree_distribution() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  expect_equal(degree_distribution(g), numeric())
+  expect_equal(degree_distribution(g, cumulative = TRUE), numeric())
+})
+
+test_that("farthest_vertices() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  res <- farthest_vertices(g)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g))
+  expect_identical(res$distance, NaN)
+})
+
+test_that("farthest_vertices() handles a disconnected graph with unconnected = FALSE", {
+  g <- make_graph(~ a - b, c)
+  res <- farthest_vertices(g, unconnected = FALSE)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g, unconnected = FALSE))
+  expect_identical(res$distance, Inf)
+})

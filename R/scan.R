@@ -73,6 +73,8 @@
 #'   practice, this is currently slower than simply using `graph_them`
 #'   multiple times.
 #' @param weights Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If `NULL` (the default) the edge weight attribute is used.
+#'   If `NA`, the weights are ignored, and the scan is unweighted even if
+#'   `weighted = TRUE`.
 #' @param \dots Arguments passed to `FUN`, the function that computes
 #'   the local statistics.
 #' @return For `local_scan()` typically a numeric vector containing the
@@ -175,6 +177,12 @@ local_scan <- function(
 
   ## Logical
   stopifnot(is.logical(weighted), length(weighted) == 1)
+
+  # `weights = NA` ignores the weights, as elsewhere in igraph
+  if (!is.null(weights) && all(is.na(weights))) {
+    weighted <- FALSE
+    weights <- NULL
+  }
 
   ## If weighted, then the graph(s) must be weighted
   stopifnot(

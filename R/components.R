@@ -148,6 +148,10 @@ component_distribution <- function(
   ensure_igraph(graph)
 
   cs <- components(graph, ...)$csize
+  # The null graph has no components, so its distribution is empty
+  if (length(cs) == 0) {
+    return(numeric())
+  }
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (mul_size) {
     hi <- hi * 0:max(cs)

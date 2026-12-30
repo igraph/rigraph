@@ -825,7 +825,17 @@ farthest_vertices <- function(
     as.logical(unconnected),
     weights
   )
-  res <- list(vertices = res[1:2] + 1L, distance = res[3])
+  if (is.na(res[[1]])) {
+    # igraph_diameter() finds no vertex pair for the null graph, where the
+    # diameter is NaN, nor for a disconnected graph with `unconnected = FALSE`,
+    # where it is Inf; the distance follows diameter() in both cases.
+    res <- list(
+      vertices = numeric(),
+      distance = if (vcount(graph) == 0) NaN else Inf
+    )
+  } else {
+    res <- list(vertices = res[1:2] + 1L, distance = res[3])
+  }
 
   if (igraph_opt("return.vs.es")) {
     res$vertices <- create_vs(graph, res$vertices)
@@ -1183,6 +1193,10 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
     dots$mode <- "all"
   }
   cs <- inject(degree(graph, !!!dots))
+  # No vertices (the null graph or an empty `v`) give an empty distribution
+  if (length(cs) == 0) {
+    return(numeric())
+  }
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (!cumulative) {
     res <- hi
