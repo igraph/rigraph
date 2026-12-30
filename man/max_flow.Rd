@@ -17,7 +17,9 @@ max_flow(graph, source, target, ..., capacity = NULL)
 
 \item{capacity}{Vector giving the capacity of the edges. If this is
 \code{NULL} (the default) then the \code{capacity} edge attribute is used.
-Note that the \code{weight} edge attribute is not used by this function.}
+Note that the \code{weight} edge attribute is not used by this function.
+Capacities must not be negative or \code{NaN}; a vector of only \code{NA} values
+means unit capacities.}
 }
 \value{
 A named list with components:
