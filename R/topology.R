@@ -53,7 +53,11 @@ graph.get.isomorphisms.vf2 <- function(
     edge_color2 = edge.color2
   )
 
-  lapply(res, function(.x) V(graph2)[.x + 1])
+  # The C function returns each mapping from `graph2` to `graph1`, as the
+  # `graph1` vertex ID of each `graph2` vertex.
+  # Every mapping is a permutation, so order() inverts it into the mapping
+  # from `graph1` to `graph2` that isomorphisms() documents.
+  lapply(res, function(.x) V(graph2)[order(.x)])
 }
 
 #' @export
@@ -625,6 +629,8 @@ is_isomorphic_to <- isomorphic
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -901,6 +907,8 @@ graph.count.isomorphisms.vf2 <- function(
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -1057,8 +1065,10 @@ graph.count.subisomorphisms.vf2 <- function(
 #'   any needed graph information before calling the function with a callback, or
 #'   use collector mode (the default) and process results afterward.
 #' @return If `callback` is `NULL`, returns a list of vertex sequences, corresponding
-#'   to all mappings from the first graph to the second. If `callback` is provided,
-#'   returns `NULL` invisibly.
+#'   to all mappings from the first graph to the second:
+#'   the `i`-th element of each is the vertex of `graph2` that vertex `i` of `graph1` maps to,
+#'   the same mapping as `map12` in the callback.
+#'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.isomorphisms.vf2
 #'
@@ -1098,41 +1108,24 @@ isomorphisms <- function(
   if (is.null(callback)) {
     graph.get.isomorphisms.vf2(graph1, graph2, ...)
   } else {
-    # Extract color parameters from ... if present
-    dots <- list(...)
-    vertex.color1 <- dots$vertex.color1 %||% NULL
-    vertex.color2 <- dots$vertex.color2 %||% NULL
-    edge.color1 <- dots$edge.color1 %||% NULL
-    edge.color2 <- dots$edge.color2 %||% NULL
-
-    # Validate graphs
     ensure_igraph(graph1)
     ensure_igraph(graph2)
 
-    # Handle default vertex colors from attributes
-    if (is.null(vertex.color1) && "color" %in% vertex_attr_names(graph1)) {
-      vertex.color1 <- V(graph1)$color
-    }
-    if (is.null(vertex.color2) && "color" %in% vertex_attr_names(graph2)) {
-      vertex.color2 <- V(graph2)$color
-    }
-
-    # Handle default edge colors from attributes
-    if (is.null(edge.color1) && "color" %in% edge_attr_names(graph1)) {
-      edge.color1 <- E(graph1)$color
-    }
-    if (is.null(edge.color2) && "color" %in% edge_attr_names(graph2)) {
-      edge.color2 <- E(graph2)$color
+    # Colors not given fall back to the "color" attributes in the
+    # _impl() function, and an explicit `NULL` ignores them, as in the
+    # collector path.
+    dots <- list(...)
+    color_arg <- function(name) {
+      if (name %in% names(dots)) dots[[name]] else missing_arg()
     }
 
-    # Call the closure implementation
     get_isomorphisms_vf2_callback_closure_impl(
       graph1 = graph1,
       graph2 = graph2,
-      vertex_color1 = vertex.color1,
-      vertex_color2 = vertex.color2,
-      edge_color1 = edge.color1,
-      edge_color2 = edge.color2,
+      vertex_color1 = color_arg("vertex.color1"),
+      vertex_color2 = color_arg("vertex.color2"),
+      edge_color1 = color_arg("edge.color1"),
+      edge_color2 = color_arg("edge.color2"),
       callback = callback
     )
     invisible(NULL)
@@ -1180,6 +1173,8 @@ isomorphisms <- function(
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -1194,7 +1189,8 @@ isomorphisms <- function(
 #' @param callback Optional callback function to call for each subisomorphism found.
 #'   If provided, the function should accept two arguments: `map12` (integer vector
 #'   mapping vertex IDs from pattern to target, 1-based indexing) and `map21`
-#'   (integer vector mapping vertex IDs from target to pattern, 1-based indexing).
+#'   (integer vector mapping vertex IDs from target to pattern, 1-based indexing,
+#'   with 0 for target vertices outside the mapped subgraph).
 #'   The function should return `FALSE` to continue the search or `TRUE` to stop it.
 #'   If `NULL` (the default), all subisomorphisms are collected and returned as a list.
 #'   Only supported for `algorithm = "vf2"`.
@@ -1205,8 +1201,10 @@ isomorphisms <- function(
 #'   any needed graph information before calling the function with a callback, or
 #'   use collector mode (the default) and process results afterward.
 #' @return If `callback` is `NULL`, returns a list of vertex sequences, corresponding
-#'   to all mappings from the pattern graph to the target graph. If `callback` is
-#'   provided, returns `NULL` invisibly.
+#'   to all mappings from the pattern graph to the target graph:
+#'   the `i`-th element of each is the vertex of `target` that vertex `i` of `pattern` maps to,
+#'   the same mapping as `map12` in the callback.
+#'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.subisomorphisms.vf2
 #'
@@ -1249,43 +1247,33 @@ subgraph_isomorphisms <- function(
     if (is.null(callback)) {
       graph.get.subisomorphisms.vf2(target, pattern, ...)
     } else {
-      # Extract color parameters from ... if present
-      dots <- list(...)
-      vertex.color1 <- dots$vertex.color1 %||% NULL
-      vertex.color2 <- dots$vertex.color2 %||% NULL
-      edge.color1 <- dots$edge.color1 %||% NULL
-      edge.color2 <- dots$edge.color2 %||% NULL
-
-      # Validate graphs
       ensure_igraph(pattern)
       ensure_igraph(target)
 
-      # Handle default vertex colors from attributes
-      # Note: pattern is graph1, target is graph2 in the underlying function
-      if (is.null(vertex.color1) && "color" %in% vertex_attr_names(pattern)) {
-        vertex.color1 <- V(pattern)$color
-      }
-      if (is.null(vertex.color2) && "color" %in% vertex_attr_names(target)) {
-        vertex.color2 <- V(target)$color
-      }
-
-      # Handle default edge colors from attributes
-      if (is.null(edge.color1) && "color" %in% edge_attr_names(pattern)) {
-        edge.color1 <- E(pattern)$color
-      }
-      if (is.null(edge.color2) && "color" %in% edge_attr_names(target)) {
-        edge.color2 <- E(target)$color
+      # As in the collector path, `target` is graph1 and `pattern` is graph2:
+      # VF2 searches graph1 for subgraphs isomorphic to graph2.
+      # So `vertex.color1` and `edge.color1` belong to `target`.
+      # Colors not given fall back to the "color" attributes in the
+      # _impl() function, and an explicit `NULL` ignores them.
+      dots <- list(...)
+      color_arg <- function(name) {
+        if (name %in% names(dots)) dots[[name]] else missing_arg()
       }
 
-      # Call the closure implementation
+      # The C callback receives the mapping from `target` to `pattern` first;
+      # swap them so that `map12` maps `pattern` to `target`, as documented.
       get_subisomorphisms_vf2_callback_closure_impl(
-        graph1 = pattern,
-        graph2 = target,
-        vertex_color1 = vertex.color1,
-        vertex_color2 = vertex.color2,
-        edge_color1 = edge.color1,
-        edge_color2 = edge.color2,
-        callback = callback
+        graph1 = target,
+        graph2 = pattern,
+        vertex_color1 = color_arg("vertex.color1"),
+        vertex_color2 = color_arg("vertex.color2"),
+        edge_color1 = color_arg("edge.color1"),
+        edge_color2 = color_arg("edge.color2"),
+        callback = if (is.function(callback)) {
+          function(map12, map21) callback(map21, map12)
+        } else {
+          callback
+        }
       )
       invisible(NULL)
     }
