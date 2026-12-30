@@ -583,8 +583,6 @@ extern SEXP Rx_igraph_read_graph_ncol(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_set_namespace(SEXP);
 extern SEXP Rx_igraph_set_verbose(SEXP);
 extern SEXP Rx_igraph_shortest_paths(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_spinglass_community(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_spinglass_my_community(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_subcomponent(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_subisomorphic_lad(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_test_error_with_source(void);
@@ -1163,8 +1161,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_set_namespace",                                 (DL_FUNC) &Rx_igraph_set_namespace,                                  1},
     {"Rx_igraph_set_verbose",                                   (DL_FUNC) &Rx_igraph_set_verbose,                                    1},
     {"Rx_igraph_shortest_paths",                                (DL_FUNC) &Rx_igraph_shortest_paths,                                 6},
-    {"Rx_igraph_spinglass_community",                           (DL_FUNC) &Rx_igraph_spinglass_community,                           11},
-    {"Rx_igraph_spinglass_my_community",                        (DL_FUNC) &Rx_igraph_spinglass_my_community,                         6},
     {"Rx_igraph_subcomponent",                                  (DL_FUNC) &Rx_igraph_subcomponent,                                   3},
     {"Rx_igraph_subisomorphic_lad",                             (DL_FUNC) &Rx_igraph_subisomorphic_lad,                              7},
     {"Rx_igraph_test_error_with_source",                        (DL_FUNC) &Rx_igraph_test_error_with_source,                         0},

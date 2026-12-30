@@ -348,3 +348,14 @@ test_that("count_motifs() and sample_motifs() check the length of cut_prob", {
   expect_snapshot(count_motifs(g, 3, cut_prob = c(0, 0)), error = TRUE)
   expect_snapshot(sample_motifs(g, 3, cut_prob = c(0, 0)), error = TRUE)
 })
+
+test_that("motifs() callback stops the search when it returns TRUE", {
+  g <- make_graph(~ A - B - C - A - D - E - F - D - C - F)
+
+  count <- 0
+  motifs(g, 3, callback = function(vids, isoclass) {
+    count <<- count + 1
+    count >= 5
+  })
+  expect_equal(count, 5)
+})

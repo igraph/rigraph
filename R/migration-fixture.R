@@ -387,6 +387,8 @@ migration_fixture_rename_nodots <- function(
     }
     .arg_call <- base::sys.call()
     .arg_call[[1L]] <- .legacy_signature
+    .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))
+    if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(graph)
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn migration_fixture_rename<-}.")
