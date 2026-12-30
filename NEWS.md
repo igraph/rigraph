@@ -22,12 +22,9 @@ The changes that can break code or change results are listed first.
 
 - `tkplot()` and `console()` are defunct. Use `plot()` or `rglplot()` (#2615).
 
-- These functions are defunct (#1485, #2634):
-  `hub.score()` and `authority.score()` (use `hits_scores()`),
-  `bipartite.random.game()` (use `sample_bipartite_gnp()` or `sample_bipartite_gnm()`),
-  `layout.spring()`, `layout.svd()` and `layout.fruchterman.reingold.grid()` (use `layout_with_fr()`).
+- `hub.score()` (use `hits_scores()`), and `layout.spring()`, `layout.svd()` and `layout.fruchterman.reingold.grid()` (use `layout_with_fr()`), are defunct (#1485, #2634).
 
-- These arguments are defunct (#2634, #3067, #3156):
+- These arguments are defunct (#2634, #2869, #3067, #3156):
   `bfs(father = )` and `dfs(father = )` (use `parent`);
   `eigen_centrality(scale = )`, `centr_eigen(scale = )` and `centr_eigen_tmax(scale = )` (scores are always scaled);
   `laplacian_matrix(normalized = )` (use `normalization`);
@@ -38,7 +35,7 @@ The changes that can break code or change results are listed first.
   `modularity_matrix(membership = )`; `layout_with_mds(options = )`;
   `centr_degree_tmax()` without `loops`;
   `get_edge_ids()` with `vp` as a two-row matrix;
-  `sample_degseq(method = "simple")` and its variants (use `"configuration"`, `"fast.heur.simple"` or `"configuration.simple"`);
+  `sample_degseq(algorithm = "simple")` and its variants (use `"configuration"`, `"fast.heur.simple"` or `"configuration.simple"`);
   unnamed extra arguments in `assortativity()`, `cluster_label_prop()`, `eccentricity()` and `radius()`;
   and a non-matrix `adjmatrix` in `graph_from_adjacency_matrix()`.
 
@@ -48,7 +45,7 @@ The changes that can break code or change results are listed first.
   `as_adjacency_matrix()`, `graph_from_adjacency_matrix()` and `from_adjacency()` gain `loops = c("twice", "once", "none")`.
   Reading an undirected matrix, a diagonal entry of 2 is one loop, an odd diagonal entry is an error, and weighted diagonal entries are halved.
   Directed graphs and the modes `"upper"`, `"lower"`, `"directed"` and `"plus"` are unchanged.
-  Both functions warn once per session when the new default changes a result.
+  `as_adjacency_matrix()` and `graph_from_adjacency_matrix()` warn once per session when the new default changes a result.
   To keep the old reading in code that must run with igraph 2.x and 3.0.0, pass `diag = TRUE` (one loop per diagonal unit) or `diag = FALSE` (ignore the diagonal) to `graph_from_adjacency_matrix()`; `diag` is a silent alias of `loops` in 3.0.0 and will be deprecated in 3.1.0.
   `subgraph_centrality(diag = TRUE)`, `power_centrality(loops = TRUE)` and `alpha_centrality(loops = TRUE)` count loops twice as well.
 
@@ -56,19 +53,20 @@ The changes that can break code or change results are listed first.
 
 - Indexing a graph as a matrix agrees with `as_adjacency_matrix()`: `g[]`, `g[i, j]` and `g[from = , to = ]` return the number of edges of a cell, or the sum of the attribute over parallel edges (#3085).
   `g[i, j] <- k` without an edge attribute gives the cell `k` edges, so `g[i, j] <- g[i, j]` leaves the graph unchanged; `TRUE` leaves exactly one edge (#3087).
-  `g[i, j] <- FALSE` deletes all parallel edges of the cell, setting an attribute on a cell with parallel edges is an error, and `g[edges = TRUE]` returns edge IDs (#3086).
+  `g[i, j] <- FALSE` deletes all parallel edges of the cell, and setting an attribute on a cell with parallel edges is an error (#3086).
+  `g[edges = TRUE]` returns edge IDs, and a non-numeric attribute in `attr` is an error (#3085).
 
-- `graph_from_adjacency_matrix()` builds the same graph from a sparse matrix as from a dense one, and creates the edges of a dense matrix column by column. For sparse input this changes the diagonal with `mode = "plus"`, symmetric-class matrices with `mode = "directed"`, and stored zeros with `weighted = TRUE` (#3010, #3112).
+- `graph_from_adjacency_matrix()` builds the same graph from a sparse matrix as from a dense one, and creates the edges of a dense matrix column by column. For sparse input this changes the diagonal with `mode = "plus"`, symmetric-class matrices with `mode = "directed"`, and stored zeros with `weighted = TRUE` (@j-stroey, #3010, #3112).
 
 - `as_adj_list()` and `as_adj_edge_list()` list a loop of a directed graph twice with `mode = "all"`, as `neighbors()` and `degree()` count it (#3111).
 
-- Edge functions such as `add_edges()`, `make_graph()` and `E(graph, P = )` read an n x 2 matrix (n != 2) as an edge list, one edge per row; it was flattened column by column (#1827, #2700).
+- Edge functions such as `add_edges()`, `make_graph()` and `E(graph, P = )` read an n x 2 matrix (n != 2) as an edge list, one edge per row; it was flattened column by column. `delete_edges()` reads such a matrix as vertex pairs, not as edge IDs (#1827, #2700).
 
 ### Community detection
 
 - `cluster_edge_betweenness()` treats `weights` as connection strengths, as the C library does now, and gains `lengths` for path lengths. Results change for weighted graphs: if you passed distances as `weights`, pass them as `lengths` (#3083, #3103).
 
-- `cluster_leiden()` uses the C library's simplified interface (#3157).
+- `cluster_leiden()` uses the C library's simplified interface (@szhorvat, #3157).
   It supports directed graphs and the `"ER"` objective function, and gains `vertex_in_weights`.
   `weights = NA` now ignores the `weight` edge attribute, a `weight` vertex attribute is no longer used as vertex weights with `"CPM"`, and the resolution is scaled with custom `vertex_weights` under `"modularity"`.
   `NA`, `NaN` and infinite weights are an error, as are negative weights with `"modularity"` unless `vertex_weights` is given.
@@ -79,13 +77,17 @@ The changes that can break code or change results are listed first.
   The result has `quality`; `modularity` is kept as an alias, because the optimized value is not always a modularity.
   Several invalid parameter combinations that were silently mishandled are now errors.
 
-- `weights = NA` is honored by `cluster_louvain()`, `cluster_leading_eigen()`, `cluster_optimal()`, `laplacian_matrix()` and `modularity_matrix()`, which used the `weight` attribute anyway; `graphlet_proj(weights = NA)` is an error, as in `graphlets()` (#3158).
+- `weights = NA` is honored by `cluster_louvain()`, `cluster_leading_eigen()` and `cluster_optimal()`, which used the `weight` attribute anyway (#3158).
+
+- `cluster_spinglass()` errors on a non-integer `spins` and on `parupdate = TRUE` with `algorithm = "neg"`; directed graphs are still accepted and treated as undirected with the original implementation (#3165).
 
 ### Other changed results
 
-- `subgraph_centrality()` is unweighted by default again and gains `weights` (#3158).
+- `sample_traits()` and `sample_traits_callaway()` return a graph again, as documented, with the vertex types in the `type` attribute; since 2.3.0 they returned a list (#3053).
 
-- `betweenness(normalized = TRUE)` returns 0 instead of `NaN` for graphs with one or two vertices (#3121).
+- `weights = NA` is honored by `laplacian_matrix()` and `modularity_matrix()`, which used the `weight` attribute anyway; `graphlet_proj(weights = NA)` is an error, as in `graphlets()` (#3158).
+
+- `betweenness(normalized = TRUE)` returns 0 instead of `NaN` for graphs with one or two vertices (@szhorvat, #3121).
 
 - `eigen_centrality()`, `centr_eigen()`, `hits_scores()`, `hub_score()` and `authority_score()` warn when the scores are not meaningful: graphs without edges or with all-zero weights, graphs that are not (strongly) connected, and undirected graphs in `hits_scores()`. `hits_scores()` on a graph without edges returns an eigenvalue of 0 instead of `NaN`.
 
@@ -109,7 +111,7 @@ The changes that can break code or change results are listed first.
 
 - `spectrum()`, `embed_adjacency_matrix()` and `embed_laplacian_matrix()` count a loop of an undirected graph twice on the diagonal; `embed_laplacian_matrix()` previously did not decompose the Laplacian.
 
-- Layouts: `layout_with_lgl()` uses the C library's recommended defaults, which scale with `area` and untangle the layout (#3170); `layout_as_tree()` chooses roots by lowest eccentricity in graphs with fewer than 500 vertices and by highest degree in larger ones (this was reversed); `layout_with_sugiyama()` minimizes edge spans when it assigns layers; `layout_with_drl(dim = 3)` draws a three-column default seed (#3163).
+- Layouts: `layout_with_lgl()` uses the C library's recommended defaults, which scale with `area` and untangle the layout (@szhorvat, #3170); `layout_as_tree()` chooses roots by lowest eccentricity in graphs with fewer than 500 vertices and by highest degree in larger ones (this was reversed); `layout_with_sugiyama()` minimizes edge spans when it assigns layers; `layout_with_drl(dim = 3)` draws a three-column default seed (#3163).
 
 - Graphs, vertex sequences and edge sequences print in a new format. `igraph_options(print.style = "classic")` restores the old one, for example for code that parses it (#1959, #2682).
 
@@ -117,24 +119,26 @@ The changes that can break code or change results are listed first.
 
 - Scalar logical and integer arguments reject `NA`; before, a logical `NA` was taken as `TRUE` by the C library (#3123).
 
-- `write_graph(format = "gml")` writes default vertex IDs when `id` is not given (#2710, #2745).
-
 - The C library checks its input more strictly. Among the cases that are now errors:
   `NaN` parameters in `page_rank()`, `rewire(each_edge())`, `sample_smallworld()`, `sample_islands()`, `sample_forestfire()`, `sample_correlated_gnp()`, `sample_grg()`, `sample_sbm()`, `sample_hierarchical_sbm()`, `layout_with_lgl()`, `layout_with_gem()`, and in the weights of `layout_with_fr()` and `layout_with_drl()`;
-  a `NaN` `cutoff` in `closeness()`, `harmonic_centrality()`, `distances()`, `betweenness()` and `edge_betweenness()`, where it meant no cutoff;
+  a `NaN` `cutoff`, which meant no cutoff in `closeness()`, `harmonic_centrality()` and `distances()` and gave all zeros in unweighted `betweenness()` and `edge_betweenness()`;
   infinite weights in `page_rank()`, and negative weights when it treats the graph as undirected;
   invalid fitness values in `sample_fitness()`;
   a negative `nei` in `make_lattice()`, where it meant 1;
   `NaN` or infinite coordinates in `align_layout()`;
-  inconsistent files in `read_graph(format = "dl")` and `graph_from_graphdb()`.
+  inconsistent files in `read_graph(format = "dl")` and `graph_from_graphdb()`;
+  invalid permutations in `permute()` and `sample_correlated_gnp()` (#2982);
+  `types` and `weights` of the wrong length in `max_bipartite_match()`, `is_matching()` and `is_max_matching()`.
+
+- Extra arguments of `make_graph()`, `chung_lu()` and `sample_chung_lu()`, which were silently ignored, are an error; unnamed `n` and `directed` passed to `make_graph()` are still recovered with a deprecation (#3139).
 
 ## Deprecations
 
-All of these keep working in 3.0.0 and signal a deprecation that names the replacement.
+All of these keep working in 3.0.0. Most signal a deprecation that names the replacement; superseded arguments stay silent.
 
-- Arguments that adjust how a function works, such as `mode`, `weights` or `normalized`, are keyword-only in about 230 functions: they come after `...` and must be named in full, for example `degree(g, mode = "in")`. Passing them by position or by an abbreviated name is deprecated (#2757 and many more).
+- Arguments that adjust how a function works, such as `mode`, `weights` or `normalized`, are keyword-only in about 230 functions: they come after `...` and must be named in full, for example `degree(g, mode = "in")`. Passing them by position or by an abbreviated name is deprecated (#2758 to #2812).
 
-- Argument names follow consistent conventions (#2932): snake_case instead of dots (`vertex.attr.comb` is `vertex_attr_combine`, also as option), `vertices`/`vertex` and `edges` for selectors, `n` instead of `nodes`, `n_iter`/`max_iter` for iteration counts, `normalized` for normalization flags, and `algorithm` or `measure` for method selection. `girth(circle = )` is `girth(cycle = )`, and its result has `cycle`; `circle` is kept for now (#3147).
+- Argument names follow consistent conventions (#2932): snake_case instead of dots (`vertex.attr.comb` is `vertex_attr_combine`, also as option), `vertices`/`vertex` and `edges` for selectors, `n` instead of `nodes`, `n_iter`/`max_iter` for iteration counts, `normalized` for normalization flags, and `algorithm` or `measure` for method selection. `girth(circle = )` is `girth(cycle = )`, and its result has `cycle`; `circle` is kept for now (@szhorvat, #3147).
 
 - Relying on a default that will change in a later 3.x release warns (#2789):
   `mode = "all"` in 24 analysis functions such as `degree()`, `distances()` and `ego()` on directed graphs will become `"out"` (#622, #3143),
@@ -147,7 +151,7 @@ All of these keep working in 3.0.0 and signal a deprecation that names the repla
 
 - Edge lists given as 2 x n or 2 x 2 matrices keep their old column-major meaning with a warning; pass an n x 2 matrix or a data frame (#2700).
 
-- `sample_spanning_tree(vertex = 0)` is deprecated; `NULL`, the new default, means no vertex (#1572, #3140). Unnamed `n` and `directed` passed through `...` of `make_graph()` are deprecated, and other extra arguments of `make_graph()`, `chung_lu()` and `sample_chung_lu()` are an error (#3139).
+- `sample_spanning_tree(vertex = 0)` is deprecated; `NULL`, the new default, means no vertex (#1572, #3140).
 
 - `hits_scores(normalized = FALSE)` is superseded.
 
@@ -159,7 +163,7 @@ All of these keep working in 3.0.0 and signal a deprecation that names the repla
 
 - `betweenness()` and `edge_betweenness()` gain `sources` and `targets` for subset betweenness, and `edge_betweenness()` gains `normalized` (#3162).
 
-- `edge_density()` gains `weights` for the weighted density (#3153), and `stochastic_matrix()` gains `weights` (#3158).
+- `edge_density()` gains `weights` for the weighted density (@szhorvat, #3153), and `stochastic_matrix()` and `subgraph_centrality()` gain `weights` (@szhorvat, #3158).
 
 - `union()`, `intersection()` and `compose()` gain `graph_attr_combine`, `vertex_attr_combine` and `edge_attr_combine`, and `disjoint_union()` gains `graph_attr_combine` (#57, #2676, #2742).
 
@@ -195,27 +199,29 @@ All of these keep working in 3.0.0 and signal a deprecation that names the repla
 
 - `graph_from_adjacency_matrix()` no longer rejects a symmetric matrix whose row and column names differ (#2671, #2672), and no longer runs out of memory for large sparse matrices with `mode = "lower"` or `"upper"` (#2626, #2627).
 
-- `distances()` and `shortest_paths()` treat all-`NA` weights as unweighted (#3127), and `distances(mode = "in")` accepts repeated vertices with Johnson's algorithm (#3132).
+- `distances()` and `shortest_paths()` treat all-`NA` weights as unweighted (#3127), and `distances(mode = "in")` accepts repeated vertices with Johnson's algorithm (@szhorvat, #3132).
 
-- `max_cliques()` uses the right vertices when `subset` and `file` are given together (#3136), and vertex sequences returned by `max_cliques()`, `ego()` and similar functions keep numeric and factor vertex names (#3052).
+- `max_cliques()` uses the right vertices when `subset` and `file` are given together (@szhorvat, #3136), and vertex sequences returned by `max_cliques()`, `ego()` and similar functions keep numeric and factor vertex names (#3052).
 
-- `sample_pref()` with `fixed_sizes = TRUE` splits the vertices into near-equal groups by default, and rejects group sizes that are not whole numbers (#3167). `sample_pa_age()` warns when `time_window` makes it ignore `zero_age_appeal`, `deg_coef` or `age_coef` (#3152). `sample_growing(citation = FALSE)` can choose vertex 1 as a target.
+- `sample_pref()` with `fixed_sizes = TRUE` splits the vertices into near-equal groups by default, and rejects group sizes that are not whole numbers (#3167). `sample_pa_age()` warns when `time_window` makes it ignore `zero_age_appeal`, `deg_coef` or `age_coef` (@szhorvat, #3152). `sample_growing(citation = FALSE)` can choose vertex 1 as a target.
 
 - `bipartite_projection()` warns about `probe1` only when a single projection is requested, and no longer passes it on then (#3164).
 
 - `make_star(1)` and `make_wheel(1)` return the singleton graph; `vertex_connectivity()` returns 0 for the null and singleton graphs; `page_rank()` with `personalized` no longer fails on the null graph.
 
-- `write_graph()` writes valid DOT (quoting, `NA` values) and LEDA files; `read_graph(format = "ncol")` keeps trailing predefined vertices.
+- `write_graph()` writes valid DOT (quoting, `NA` values) and LEDA files, and `write_graph(format = "gml")` no longer fails when `id` is not given (@LeonidasZhak, #2710, #2745); `read_graph(format = "ncol")` keeps trailing predefined vertices.
 
-- `vertex_attr<-` and `edge_attr<-` with the deprecated `index` argument work from package code (#3172).
+- `sample_pa_age()` accepts `out_dist` and `out_seq`, `component_distribution(mul_size = TRUE)` gives correct values, and `shortest_paths(inbound_edges = TRUE)` works (#3053).
 
-- `is_chordal()` no longer leaks memory (#2802); printing cohesive blocks no longer shows `NA`s (#3135); self-loops are no longer cut off at the plot border (#3138); calling igraph from a warning handler no longer corrupts the call that warned (#2983, #2999).
+- Printing a graph as an adjacency list honors `getOption("max.print")` (#1462, #2680).
+
+- `is_chordal()` no longer leaks memory (#2802), and `page_rank()` initializes its options pointer (@MichaelChirico, #2751, #2792); printing cohesive blocks no longer shows `NA`s (@szhorvat, #3135); self-loops are no longer cut off at the plot border (@szhorvat, #3138); calling igraph from a warning handler no longer corrupts the call that warned (#2983, #2999).
 
 ## Performance
 
 - Functions that return lists of vertex sequences, such as `adjacent_vertices()`, `ego()`, `shortest_paths()` and `max_cliques()`, build them in C (#2886, #2887, #2888), and reading attributes and indexing vertex sequences avoid building intermediate objects (#2927, #2928, #2940).
 
-- `g[, j]` and `g[from = , to = ]` are much faster on large graphs (#3085).
+- `g[, j]` is much faster on large graphs (#3085), and so are the modifiers of `make_()` and `sample_()`, such as `with_vertex_()` (#1468, #2600).
 
 - Creating graphs and adding or deleting edges and vertices are faster on large graphs; so are `vertex_connectivity()`, `cohesive_blocks()`, `is_simple()`, `which_multiple()` and related functions, and `layout_with_kk()`.
 
