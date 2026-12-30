@@ -1244,6 +1244,23 @@ igraph_error_t Rx_igraph_attribute_permute_edges(const igraph_t *graph,
   }
 }
 
+/* A logical attribute containing NA is exported as numeric
+   (TRUE = 1, FALSE = 0, NA = NaN), because igraph's boolean type has no
+   missing value. write_graph() warns about it at the R level. */
+static igraph_bool_t Rx_igraph_i_logical_has_na(SEXP x) {
+  if (!IS_LOGICAL(x)) {
+    return false;
+  }
+  R_xlen_t n=Rf_xlength(x);
+  const int *p=LOGICAL(x);
+  for (R_xlen_t i=0; i<n; i++) {
+    if (p[i] == NA_LOGICAL) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /* HELPER: internal C; must use IGRAPH_CHECK */
 igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
                                 igraph_strvector_t *gnames,
@@ -1275,7 +1292,9 @@ igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
         if (TYPEOF(a)==REALSXP || TYPEOF(a)==INTSXP) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_NUMERIC);
         } else if (IS_LOGICAL(a)) {
-          igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_BOOLEAN);
+          igraph_vector_int_set(t, j, Rx_igraph_i_logical_has_na(a) ?
+                                IGRAPH_ATTRIBUTE_NUMERIC :
+                                IGRAPH_ATTRIBUTE_BOOLEAN);
         } else if (IS_CHARACTER(a)) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_STRING);
         } else {
@@ -1350,18 +1369,42 @@ igraph_error_t Rx_igraph_attribute_gettype(const igraph_t *graph,
   return 0;
 }
 
-/* Element i of an R numeric or integer attribute, as igraph_real_t.
-   NA_integer_ becomes NA_real_, which the writers treat like any NaN. */
+/* The type reported to the C library, which uses it only to export.
+   Unlike Rx_igraph_attribute_gettype(), which attribute combination uses,
+   a logical attribute containing NA is reported as numeric. */
+static igraph_error_t Rx_igraph_attribute_gettype_export(const igraph_t *graph,
+                                      igraph_attribute_type_t *type,
+                                      igraph_attribute_elemtype_t elemtype,
+                                      const char *name) {
+  IGRAPH_CHECK(Rx_igraph_attribute_gettype(graph, type, elemtype, name));
+  if (*type == IGRAPH_ATTRIBUTE_BOOLEAN) {
+    igraph_integer_t attrnum=elemtype == IGRAPH_ATTRIBUTE_GRAPH ? 1 :
+      elemtype == IGRAPH_ATTRIBUTE_VERTEX ? 2 : 3;
+    SEXP res=Rx_igraph_getListElement(VECTOR_ELT(graph->attr, attrnum), name);
+    if (Rx_igraph_i_logical_has_na(res)) {
+      *type=IGRAPH_ATTRIBUTE_NUMERIC;
+    }
+  }
+  return IGRAPH_SUCCESS;
+}
+
+/* Element i of an R numeric, integer or logical attribute, as igraph_real_t.
+   NA becomes NA_real_, which the writers treat like any NaN. */
 static igraph_real_t Rx_igraph_i_attr_numeric_elt(SEXP x, R_xlen_t i) {
   if (IS_INTEGER(x)) {
     int v=INTEGER(x)[i];
     return v == NA_INTEGER ? NA_REAL : (igraph_real_t) v;
   }
+  if (IS_LOGICAL(x)) {
+    int v=LOGICAL(x)[i];
+    return v == NA_LOGICAL ? NA_REAL : (igraph_real_t) v;
+  }
   return REAL(x)[i];
 }
 
 /* Element i of an R logical attribute. igraph's boolean type has no
-   missing value, so NA is an error instead of silently becoming TRUE. */
+   missing value; such attributes are reported as numeric, so NA never
+   reaches this getter through the writers and is an error here. */
 static igraph_error_t Rx_igraph_i_attr_bool_elt(SEXP x, R_xlen_t i,
                                                 const char *name,
                                                 igraph_bool_t *res) {
@@ -1385,7 +1428,7 @@ igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(const igraph_t *graph,
   if (ga == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
-  if (!IS_NUMERIC(ga) && !IS_INTEGER(ga)) {
+  if (!IS_NUMERIC(ga) && !IS_INTEGER(ga) && !IS_LOGICAL(ga)) {
     IGRAPH_ERROR("Attribute not numeric", IGRAPH_EINVAL);
   }
 
@@ -1446,7 +1489,7 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
   if (va == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
-  if (!IS_NUMERIC(va) && !IS_INTEGER(va)) {
+  if (!IS_NUMERIC(va) && !IS_INTEGER(va) && !IS_LOGICAL(va)) {
     IGRAPH_ERROR("Attribute not numeric", IGRAPH_EINVAL);
   }
 
@@ -1548,7 +1591,7 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
   if (ea == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
   }
-  if (!IS_NUMERIC(ea) && !IS_INTEGER(ea)) {
+  if (!IS_NUMERIC(ea) && !IS_INTEGER(ea) && !IS_LOGICAL(ea)) {
     IGRAPH_ERROR("Attribute is not numeric", IGRAPH_EINVAL);
   }
 
@@ -2336,7 +2379,7 @@ igraph_attribute_table_t Rx_igraph_attribute_table={
   &Rx_igraph_attribute_permute_edges,
   &Rx_igraph_attribute_combine_edges,
   &Rx_igraph_attribute_get_info,
-  &Rx_igraph_attribute_has_attr, &Rx_igraph_attribute_gettype,
+  &Rx_igraph_attribute_has_attr, &Rx_igraph_attribute_gettype_export,
   &Rx_igraph_attribute_get_numeric_graph_attr,
   &Rx_igraph_attribute_get_string_graph_attr,
   &Rx_igraph_attribute_get_bool_graph_attr,

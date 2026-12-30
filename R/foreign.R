@@ -107,6 +107,20 @@ read.graph.toraw <- function(filename) {
   unlist(chunks, use.names = FALSE)
 }
 
+# igraph's boolean attribute type has no missing value, so the C attribute
+# handler exports a logical attribute containing NA as numeric
+# (TRUE = 1, FALSE = 0, NA = NaN). Say so once per attribute.
+warn_logical_na_attrs <- function(attrs) {
+  for (name in names(attrs)) {
+    value <- attrs[[name]]
+    if (is.logical(value) && anyNA(value)) {
+      cli::cli_warn(
+        "Logical attribute {.val {name}} contains {.code NA} and is written as numeric."
+      )
+    }
+  }
+}
+
 write.graph.fromraw <- function(buffer, file) {
   closeit <- FALSE
   if (is.character(file)) {
@@ -462,6 +476,13 @@ write_graph <- function(
   }
 
   format <- igraph_match_arg(format)
+  if (format %in% c("graphml", "gml", "dot")) {
+    warn_logical_na_attrs(c(
+      graph_attr(graph),
+      vertex_attr(graph),
+      edge_attr(graph)
+    ))
+  }
   res <- switch(
     format,
     "pajek" = write.graph.pajek(graph, file, ...),
@@ -995,6 +1016,10 @@ write.graph.leda <- function(
   } else {
     edge.attr <- "weight"
   }
+  warn_logical_na_attrs(c(
+    vertex_attr(graph)[intersect(vertex.attr, vertex_attr_names(graph))],
+    edge_attr(graph)[intersect(edge.attr, edge_attr_names(graph))]
+  ))
   write_graph_leda_impl(
     graph = graph,
     outstream = file,

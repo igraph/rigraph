@@ -302,32 +302,59 @@ test_that("write_graph() keeps NA in integer attributes", {
   expect_false(any(grepl("-2147483648", readLines(gml), fixed = TRUE)))
 })
 
-test_that("write_graph() errors on NA in logical attributes", {
+test_that("write_graph() writes logical attributes with NA as numeric", {
   file <- withr::local_tempfile(fileext = ".graphml")
 
   g <- make_ring(3)
   V(g)$b <- c(TRUE, NA, FALSE)
-  expect_error(
-    write_graph(g, file, "graphml"),
-    "Logical attribute 'b' contains NA"
-  )
-
-  g <- make_ring(3)
-  E(g)$b <- c(TRUE, FALSE, NA)
-  expect_error(
-    write_graph(g, file, "graphml"),
-    "Logical attribute 'b' contains NA"
-  )
+  E(g)$e <- c(TRUE, FALSE, NA)
+  expect_snapshot(write_graph(g, file, "graphml"))
+  h <- read_graph(file, "graphml")
+  expect_identical(V(h)$b, c(1, NaN, 0))
+  expect_identical(E(h)$e, c(1, 0, NaN))
 
   g <- make_ring(3)
   g$b <- NA
-  expect_error(
-    write_graph(g, file, "graphml"),
-    "Logical attribute 'b' contains NA"
-  )
+  expect_warning(write_graph(g, file, "graphml"), "written as numeric")
+  expect_identical(read_graph(file, "graphml")$b, NaN)
 
+  # `V(g)$label <- NA` hides plot labels, and adding vertices pads a
+  # logical attribute with NA: both still export.
+  g <- make_ring(3)
+  V(g)$label <- NA
+  expect_warning(write_graph(g, file, "graphml"), "label")
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  V(g)$flag <- TRUE
+  g <- add_vertices(g, 1)
+  gml <- withr::local_tempfile(fileext = ".gml")
+  expect_warning(write_graph(g, gml, "gml"), "flag")
+  dot <- withr::local_tempfile(fileext = ".dot")
+  expect_warning(write_graph(g, dot, "dot"), "flag")
+
+  leda <- withr::local_tempfile()
+  E(g)$weight <- 1
+  expect_warning(
+    write_graph(g, leda, "leda", vertex.attr = "flag"),
+    "written as numeric"
+  )
+  expect_true("|{NaN}|" %in% readLines(leda))
+
+  # Without NA, a logical attribute stays boolean.
   g <- make_ring(3)
   V(g)$b <- c(TRUE, TRUE, FALSE)
-  write_graph(g, file, "graphml")
+  expect_no_warning(write_graph(g, file, "graphml"))
+  expect_true(any(grepl(
+    'attr.name="b" attr.type="boolean"',
+    readLines(file),
+    fixed = TRUE
+  )))
   expect_identical(V(read_graph(file, "graphml"))$b, c(TRUE, TRUE, FALSE))
+
+  # Attribute combination still sees a logical attribute.
+  g <- make_graph(c(1, 2, 1, 2), directed = FALSE)
+  E(g)$b <- c(NA, TRUE)
+  expect_identical(
+    E(simplify(g, edge_attr_combine = list(b = "first")))$b,
+    NA
+  )
 })
