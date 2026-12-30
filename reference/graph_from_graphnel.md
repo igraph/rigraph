@@ -63,8 +63,7 @@ attributes of the first of the multiple edges.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## See also
 
@@ -97,7 +96,7 @@ V(g)$name <- letters[1:10]
 GNEL <- as_graphnel(g)
 g2 <- graph_from_graphnel(GNEL)
 g2
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 06317c4 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 16af5c2 ──
 #> ℹ undirected · named · weighted
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -115,7 +114,7 @@ V(g3)$name <- letters[1:10]
 GNEL2 <- as_graphnel(g3)
 g4 <- graph_from_graphnel(GNEL2)
 g4
-#> ── <igraph> In-star ───────────────────────────────────────────────── d923d48 ──
+#> ── <igraph> In-star ───────────────────────────────────────────────── ce23347 ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 9 edges
 #> 

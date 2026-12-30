@@ -200,8 +200,7 @@ on the value of the `mode` argument:
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## See also
 
@@ -345,7 +344,7 @@ g10 <- graph_from_adjacency_matrix(
   add_rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── f7f707a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 58aba59 ──
 #> ℹ directed · named · weighted
 #> ℹ 10 vertices · 57 edges
 #> 

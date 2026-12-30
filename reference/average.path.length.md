@@ -30,9 +30,7 @@ average.path.length(
   the graph has a `weight` edge attribute, then the attribute is used.
   If this is `NA` then no weights are used (even if the graph has a
   `weight` attribute). In a weighted graph, the length of a path is the
-  sum of the weights of its constituent edges. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  sum of the weights of its constituent edges.
 
 - directed:
 
@@ -61,5 +59,4 @@ average.path.length(
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)

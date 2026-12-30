@@ -28,9 +28,7 @@ cluster_louvain(graph, ..., weights = NULL, resolution = 1)
   attribute is present, then the edges will have equal weights. Set this
   to `NA` if the graph was a ‘weight’ edge attribute, but you don't want
   to use it for community detection. A larger edge weight means a
-  stronger connection for this function. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  stronger connection for this function.
 
 - resolution:
 
@@ -74,8 +72,7 @@ This function was contributed by Tom Gregorovic.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 

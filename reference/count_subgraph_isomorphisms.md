@@ -89,17 +89,13 @@ following extra arguments:
   to ignore these attributes, then supply `NULL` for both of these
   arguments.
 
-`vertex.color1` and `edge.color1` belong to `target`, and
-`vertex.color2` and `edge.color2` to `pattern`.
-
 ## Related documentation in the C library
 
 [`count_subisomorphisms_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_count_subisomorphisms_vf2),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 

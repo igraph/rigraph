@@ -84,8 +84,7 @@ invisibly.
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## See also
 
@@ -106,95 +105,95 @@ g <- graph_from_literal(A -+ B -+ C -+ A -+ D -+ E +- F -+ A, E -+ E, A -+ F, si
 simple_cycles(g)
 #> $vertices
 #> $vertices[[1]]
-#> ── <vertex sequence> 3/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 3/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A B C
 #> 
 #> $vertices[[2]]
-#> ── <vertex sequence> 2/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 2/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A F
 #> 
 #> $vertices[[3]]
-#> ── <vertex sequence> 1/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 1/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] E
 #> 
 #> 
 #> $edges
 #> $edges[[1]]
-#> ── <edge sequence> 3/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 3/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] A → B  B → C  C → A 
 #> 
 #> $edges[[2]]
-#> ── <edge sequence> 2/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 2/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] A → F  F → A 
 #> 
 #> $edges[[3]]
-#> ── <edge sequence> 1/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 1/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] E → E 
 #> 
 #> 
 simple_cycles(g, mode = "all") # ignore edge directions
 #> $vertices
 #> $vertices[[1]]
-#> ── <vertex sequence> 3/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 3/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A B C
 #> 
 #> $vertices[[2]]
-#> ── <vertex sequence> 4/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 4/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A D E F
 #> 
 #> $vertices[[3]]
-#> ── <vertex sequence> 4/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 4/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A D E F
 #> 
 #> $vertices[[4]]
-#> ── <vertex sequence> 2/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 2/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A F
 #> 
 #> $vertices[[5]]
-#> ── <vertex sequence> 1/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 1/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] E
 #> 
 #> 
 #> $edges
 #> $edges[[1]]
-#> ── <edge sequence> 3/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 3/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] A → B  B → C  C → A 
 #> 
 #> $edges[[2]]
-#> ── <edge sequence> 4/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 4/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] A → D  D → E  F → E  F → A 
 #> 
 #> $edges[[3]]
-#> ── <edge sequence> 4/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 4/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] A → D  D → E  F → E  A → F 
 #> 
 #> $edges[[4]]
-#> ── <edge sequence> 2/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 2/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] F → A  A → F 
 #> 
 #> $edges[[5]]
-#> ── <edge sequence> 1/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 1/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] E → E 
 #> 
 #> 
 simple_cycles(g, mode = "all", min = 2, max = 3) # limit cycle lengths
 #> $vertices
 #> $vertices[[1]]
-#> ── <vertex sequence> 3/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 3/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A B C
 #> 
 #> $vertices[[2]]
-#> ── <vertex sequence> 2/6 · named · from 4a97fab ────────────────────────────────
+#> ── <vertex sequence> 2/6 · named · from 78a6fbe ────────────────────────────────
 #> [1] A F
 #> 
 #> 
 #> $edges
 #> $edges[[1]]
-#> ── <edge sequence> 3/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 3/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] A → B  B → C  C → A 
 #> 
 #> $edges[[2]]
-#> ── <edge sequence> 2/9 · vertex names · from 4a97fab ───────────────────────────
+#> ── <edge sequence> 2/9 · vertex names · from 78a6fbe ───────────────────────────
 #> [1] F → A  A → F 
 #> 
 #> 

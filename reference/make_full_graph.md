@@ -60,7 +60,7 @@ Other deterministic constructors:
 
 ``` r
 make_full_graph(5)
-#> ── <igraph> Full graph ────────────────────────────────────────────── 0ecc9f2 ──
+#> ── <igraph> Full graph ────────────────────────────────────────────── ec7225e ──
 #> ℹ undirected
 #> ℹ 5 vertices · 10 edges
 #> 
@@ -70,7 +70,7 @@ make_full_graph(5)
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #>  [1] 1 ─ 2  1 ─ 3  1 ─ 4  1 ─ 5  2 ─ 3  2 ─ 4  2 ─ 5  3 ─ 4  3 ─ 5  4 ─ 5 
 print_all(make_full_graph(4, directed = TRUE))
-#> ── <igraph> Full graph ────────────────────────────────────────────── 537d510 ──
+#> ── <igraph> Full graph ────────────────────────────────────────────── ed24af0 ──
 #> ℹ directed
 #> ℹ 4 vertices · 12 edges
 #> 

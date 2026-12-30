@@ -40,7 +40,6 @@ vertex connectivity is at least two.
 [`bridges()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_bridges),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids)
 
 ## See also
@@ -70,11 +69,11 @@ g <- disjoint_union(make_full_graph(5), make_full_graph(5))
 clu <- components(g)$membership
 g <- add_edges(g, c(match(1, clu), match(2, clu)))
 articulation_points(g)
-#> ── <vertex sequence> 2/10 · from 43492af ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from bbd0277 ───────────────────────────────────────
 #> [1] 6 1
 
 g <- make_graph("krackhardt_kite")
 bridges(g)
-#> ── <edge sequence> 2/18 · from 285440e ─────────────────────────────────────────
+#> ── <edge sequence> 2/18 · from 6498bcd ─────────────────────────────────────────
 #> [1] 9 ─ 10  8 ─ 9  
 ```

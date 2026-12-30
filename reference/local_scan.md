@@ -53,9 +53,9 @@ local_scan(
 - weighted:
 
   Logical, TRUE if the edge weights should be used for computation of
-  the scan statistic. If TRUE, the graph should be weighted, or
-  `weights` must be given. Note that this argument is ignored if `FUN`
-  is not `NULL`, `"ecount"` and `"sumweights"`.
+  the scan statistic. If TRUE, the graph should be weighted. Note that
+  this argument is ignored if `FUN` is not `NULL`, `"ecount"` and
+  `"sumweights"`.
 
 - mode:
 
@@ -77,14 +77,9 @@ local_scan(
 
 - weights:
 
-  Numeric vector, edge weights to use for the scan instead of the
-  `weight` edge attribute. Unlike in most other functions, weights are
-  used only with `weighted = TRUE`, and ignored otherwise. If `NULL`
-  (the default) the `weight` edge attribute is used. If `NA`, the
-  weights are ignored, and the scan is unweighted even if
-  `weighted = TRUE`. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  Numeric vector, edge weights to use for the scan instead of the edge
+  attribute weight. If `NULL` (the default) the edge weight attribute is
+  used.
 
 - ...:
 

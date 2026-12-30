@@ -75,8 +75,7 @@ An \\(s,t)\\-cut is minimum if it is of the smallest possible size.
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## References
 
@@ -116,29 +115,29 @@ st_min_cuts(g, source = "s", target = "t")
 #> 
 #> $cuts
 #> $cuts[[1]]
-#> ── <edge sequence> 2/14 · vertex names · from 52d0f50 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 3816cbc ──────────────────────────
 #> [1] s → a  s → b 
 #> 
 #> $cuts[[2]]
-#> ── <edge sequence> 2/14 · vertex names · from 52d0f50 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 3816cbc ──────────────────────────
 #> [1] s → a  b → t 
 #> 
 #> $cuts[[3]]
-#> ── <edge sequence> 2/14 · vertex names · from 52d0f50 ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from 3816cbc ──────────────────────────
 #> [1] a → t  b → t 
 #> 
 #> 
 #> $partition1s
 #> $partition1s[[1]]
-#> ── <vertex sequence> 1/9 · named · from 52d0f50 ────────────────────────────────
+#> ── <vertex sequence> 1/9 · named · from 3816cbc ────────────────────────────────
 #> [1] s
 #> 
 #> $partition1s[[2]]
-#> ── <vertex sequence> 2/9 · named · from 52d0f50 ────────────────────────────────
+#> ── <vertex sequence> 2/9 · named · from 3816cbc ────────────────────────────────
 #> [1] s b
 #> 
 #> $partition1s[[3]]
-#> ── <vertex sequence> 8/9 · named · from 52d0f50 ────────────────────────────────
+#> ── <vertex sequence> 8/9 · named · from 3816cbc ────────────────────────────────
 #> [1] s b a 5 4 3 2 1
 #> 
 #> 

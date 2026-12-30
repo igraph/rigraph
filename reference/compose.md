@@ -103,8 +103,7 @@ to get rid of the self-loops.
 [`add_vertices()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_vertices),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## See also
 
@@ -146,7 +145,7 @@ g1 <- make_ring(10)
 g2 <- make_star(10, mode = "undirected")
 gc <- compose(g1, g2)
 print_all(gc)
-#> ── <igraph> ───────────────────────────────────────────────────────── b6e0e1a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 96593f2 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 36 edges
 #> 
@@ -160,7 +159,7 @@ print_all(gc)
 #> [25] 1 ─ 9    1 ─ 9    1 ─ 10   10 ─ 10  9 ─ 10   8 ─ 10   7 ─ 10   6 ─ 10  
 #> [33] 5 ─ 10   4 ─ 10   3 ─ 10   2 ─ 10  
 print_all(simplify(gc))
-#> ── <igraph> ───────────────────────────────────────────────────────── d233b8e ──
+#> ── <igraph> ───────────────────────────────────────────────────────── c2d910b ──
 #> ℹ undirected
 #> ℹ 10 vertices · 24 edges
 #> 

@@ -39,9 +39,7 @@ edge.betweenness(
   If the graph has a `weight` edge attribute, then this is used by
   default. Weights are used to calculate weighted shortest paths, so
   they are interpreted as distances. Set this to `NA` to ignore the
-  `weight` edge attribute. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  `weight` edge attribute.
 
 - cutoff:
 
@@ -55,5 +53,4 @@ edge.betweenness(
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)

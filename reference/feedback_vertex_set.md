@@ -28,9 +28,7 @@ feedback_vertex_set(graph, ..., weights = NULL, algorithm = c("exact_ip"))
   ‘`weight`’, and this argument is `NULL`, then the vertex attribute is
   used automatically. The goal of the feedback vertex set problem is to
   find a feedback vertex set with the smallest total weight. Set this to
-  `NA` to ignore the `weight` vertex attribute. Unlike in most other
-  functions, these are vertex weights, and the `weight` edge attribute
-  is not used.
+  `NA` to ignore the `weight` vertex attribute.
 
 - algorithm:
 
@@ -92,6 +90,6 @@ Graph cycles:
 
 g <- make_lattice(c(3,3))
 feedback_vertex_set(g)
-#> ── <vertex sequence> 2/9 · from e98a9ac ────────────────────────────────────────
+#> ── <vertex sequence> 2/9 · from 1203aff ────────────────────────────────────────
 #> [1] 2 8
 ```

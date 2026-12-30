@@ -22,9 +22,7 @@ diversity(graph, ..., weights = NULL, vertices = NULL)
 
   `NULL`, or the vector of edge weights to use for the computation. If
   `NULL`, then the ‘weight’ attibute is used. Note that this measure is
-  not defined for unweighted graphs. Unlike in most other functions,
-  `NA` is an error, and so is `NULL` for a graph without a `weight` edge
-  attribute.
+  not defined for unweighted graphs.
 
 - vertices:
 
@@ -52,8 +50,7 @@ For vertices with degree less than two the function returns `NaN`.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## References
 

@@ -26,11 +26,10 @@ get.diameter(graph, directed = TRUE, unconnected = TRUE, weights = NULL)
 - unconnected:
 
   Logical, what to do if the graph is unconnected. If FALSE, the
-  diameter is `Inf`, and
-  [`get_diameter()`](https://r.igraph.org/reference/diameter.md) and
-  [`farthest_vertices()`](https://r.igraph.org/reference/diameter.md)
-  return no vertices. If TRUE, the diameters of the connected components
-  will be calculated and the largest one will be returned.
+  function will return a number that is one larger the largest possible
+  diameter, which is always the number of vertices. If TRUE, the
+  diameters of the connected components will be calculated and the
+  largest one will be returned.
 
 - weights:
 
@@ -43,5 +42,4 @@ get.diameter(graph, directed = TRUE, unconnected = TRUE, weights = NULL)
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)

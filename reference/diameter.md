@@ -36,9 +36,10 @@ farthest_vertices(
 - unconnected:
 
   Logical, what to do if the graph is unconnected. If FALSE, the
-  diameter is `Inf`, and `get_diameter()` and `farthest_vertices()`
-  return no vertices. If TRUE, the diameters of the connected components
-  will be calculated and the largest one will be returned.
+  function will return a number that is one larger the largest possible
+  diameter, which is always the number of vertices. If TRUE, the
+  diameters of the connected components will be calculated and the
+  largest one will be returned.
 
 - weights:
 
@@ -59,10 +60,6 @@ A numeric constant for `diameter()`, a numeric vector for
 
   Their distance.
 
-If no pair of vertices exists (the null graph, or a disconnected graph
-with `unconnected = FALSE`), `vertices` is empty and `distance` equals
-`diameter()` (`NaN` or `Inf`).
-
 ## Details
 
 The diameter is calculated by using a breadth-first search like method.
@@ -79,8 +76,7 @@ connected by the diameter path.
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## See also
 
@@ -115,11 +111,11 @@ E(g)$weight <- sample(seq_len(ecount(g)))
 diameter(g)
 #> [1] 27
 get_diameter(g)
-#> ── <vertex sequence> 5/10 · from 703ed7d ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from 17ecbe9 ───────────────────────────────────────
 #> [1]  1 10  9  8  7
 diameter(g, weights = NA)
 #> [1] 5
 get_diameter(g, weights = NA)
-#> ── <vertex sequence> 6/10 · from 703ed7d ───────────────────────────────────────
+#> ── <vertex sequence> 6/10 · from 17ecbe9 ───────────────────────────────────────
 #> [1] 1 2 3 4 5 6
 ```

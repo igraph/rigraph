@@ -64,9 +64,7 @@ page.rank(
   used (even if the graph has a `weight` edge attribute. This function
   interprets edge weights as connection strengths. In the random surfer
   model, an edge with a larger weight is more likely to be selected by
-  the surfer. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  the surfer.
 
 - options:
 
@@ -80,5 +78,4 @@ page.rank(
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)

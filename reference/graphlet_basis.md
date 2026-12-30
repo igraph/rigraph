@@ -33,9 +33,7 @@ graphlets(graph, ..., weights = NULL, n_iter = 1000)
 
   Edge weights. If the graph has a `weight` edge attribute and this
   argument is `NULL` (the default), then the `weight` edge attribute is
-  used. The graphlet functions require weights: unlike in most other
-  functions, `NA` is an error, and so is `NULL` for a graph without a
-  `weight` edge attribute.
+  used.
 
 - cliques:
 
@@ -93,7 +91,6 @@ perform them individually: `graphlet_basis()` and `graphlet_proj()`.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`graphlets_project()`](https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets_project),
 [`graphlets()`](https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets)
 

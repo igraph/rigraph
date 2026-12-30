@@ -42,9 +42,7 @@ voronoi_cells(
   the graph has a `weight` edge attribute, then the attribute is used.
   If this is `NA` then no weights are used (even if the graph has a
   `weight` attribute). In a weighted graph, the length of a path is the
-  sum of the weights of its constituent edges. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  sum of the weights of its constituent edges.
 
 - mode:
 
@@ -67,8 +65,6 @@ A named list with two components:
 - membership:
 
   numeric vector giving the cluster ID to which each vertex belongs.
-  Cluster `i` belongs to the `i`-th generator vertex. Vertices that
-  cannot be reached from any generator get `NA`.
 
 - distances:
 
@@ -80,8 +76,7 @@ A named list with two components:
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## See also
 
@@ -115,15 +110,15 @@ Community detection:
 g <- make_lattice(c(10, 10))
 clu <- voronoi_cells(g, c(25, 43, 67))
 groups(clu)
-#> $`1`
+#> $`0`
 #>  [1]  1  3  4  5  6  7  8  9 10 11 13 14 15 16 17 18 19 20 24 25 26 27 28 29 30
 #> [26] 35 36 37 39 40 55
 #> 
-#> $`2`
+#> $`1`
 #>  [1]  2 12 21 22 23 31 32 33 34 41 42 43 44 45 51 52 53 54 61 62 63 64 71 72 73
 #> [26] 74 81 82 83 91 92 93
 #> 
-#> $`3`
+#> $`2`
 #>  [1]  38  46  47  48  49  50  56  57  58  59  60  65  66  67  68  69  70  75  76
 #> [20]  77  78  79  80  84  85  86  87  88  89  90  94  95  96  97  98  99 100
 #> 

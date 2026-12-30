@@ -62,7 +62,7 @@ for a given neighborhood size and the statistic function."><meta property="og:im
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Compute local scan statistics on graphs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/scan.R" class="external-link"><code>R/scan.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/scan.R" class="external-link"><code>R/scan.R</code></a></small>
       <div class="d-none name"><code>local_scan.Rd</code></div>
     </div>
 
@@ -122,7 +122,7 @@ argument is ignored if <code>k</code> is zero.</p></dd>
 <dt id="arg-weighted">weighted<a class="anchor" aria-label="anchor" href="#arg-weighted"></a></dt>
 <dd><p>Logical, TRUE if the edge weights should be used
 for computation of the scan statistic. If TRUE, the graph should be
-weighted, or <code>weights</code> must be given.  Note that this argument is ignored if <code>FUN</code> is not
+weighted.  Note that this argument is ignored if <code>FUN</code> is not
 <code>NULL</code>, <code>"ecount"</code> and <code>"sumweights"</code>.</p></dd>
 
 
@@ -145,14 +145,7 @@ multiple times.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>Numeric vector, edge weights to use for the scan instead of
-the <code>weight</code> edge attribute.
-Unlike in most other functions, weights are used only with
-<code>weighted = TRUE</code>, and ignored otherwise.
-If <code>NULL</code> (the default) the <code>weight</code> edge attribute is used.
-If <code>NA</code>, the weights are ignored, and the scan is unweighted even if
-<code>weighted = TRUE</code>.
-See <code><a href="is_weighted.html">is_weighted()</a></code> for how igraph functions use <code>weights</code>.</p></dd>
+<dd><p>Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If <code>NULL</code> (the default) the edge weight attribute is used.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

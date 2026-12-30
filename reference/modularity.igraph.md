@@ -35,9 +35,7 @@ modularity_matrix(
   Numeric vector giving edge weights, `NULL` or `NA`. If it is `NULL`
   (the default) and the graph has a `weight` edge attribute, then that
   attribute is used. Set this to `NA` to ignore the `weight` edge
-  attribute. See
-  [`is_weighted()`](https://r.igraph.org/reference/is_weighted.md) for
-  how igraph functions use `weights`.
+  attribute.
 
 - resolution:
 
@@ -108,7 +106,6 @@ the graph, if it is weighed).
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`modularity_matrix()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity_matrix)
 
 ## References

@@ -42,7 +42,6 @@ vertex to one of the target vertices. A path is given by its vertex IDs.
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids)
 
 ## See also
@@ -63,20 +62,20 @@ Graph cycles:
 g <- make_lattice(c(3, 3))
 find_cycle(g)
 #> $vertices
-#> ── <vertex sequence> 4/9 · from 852c872 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 8a1c21b ────────────────────────────────────────
 #> [1] 9 6 5 8
 #> 
 #> $edges
-#> ── <edge sequence> 4/12 · from 852c872 ─────────────────────────────────────────
+#> ── <edge sequence> 4/12 · from 8a1c21b ─────────────────────────────────────────
 #> [1] 8 ─ 9  6 ─ 9  5 ─ 6  5 ─ 8 
 #> 
 
 # Empty results are returned for acyclic graphs
 find_cycle(sample_tree(5))
 #> $vertices
-#> ── <vertex sequence> 0/5 · from b319abf ────────────────────────────────────────
+#> ── <vertex sequence> 0/5 · from d734979 ────────────────────────────────────────
 #> 
 #> $edges
-#> ── <edge sequence> 0/4 · from b319abf ──────────────────────────────────────────
+#> ── <edge sequence> 0/4 · from d734979 ──────────────────────────────────────────
 #> 
 ```
