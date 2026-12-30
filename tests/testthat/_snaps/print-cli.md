@@ -74,7 +74,7 @@
 # cli print.igraph: empty graph has no edges section
 
     Code
-      print(make_empty_graph(0))
+      print(make_empty_graph(0, directed = TRUE))
     Output
       ── <igraph> ────────────────────────────────────────────────────────────────────
       ℹ directed

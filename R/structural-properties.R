@@ -940,7 +940,7 @@ mean_distance <- function(
 #' @examples
 #'
 #' g <- make_ring(10)
-#' degree(g)
+#' degree(g, mode = "all")
 #' g2 <- sample_gnp(1000, 10 / 1000)
 #' max_degree(g2)
 #' mean_degree(g2)
@@ -1040,6 +1040,10 @@ degree <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "degree")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
@@ -1073,6 +1077,10 @@ max_degree <- function(
   loops = TRUE,
   v = deprecated()
 ) {
+  if (missing(mode)) {
+    warn_mode_default(graph, "max_degree")
+  }
+
   if (lifecycle::is_present(v)) {
     if (!missing(vertices)) {
       cli::cli_abort(c(
@@ -1161,7 +1169,19 @@ mean_degree <- function(
 #' @importFrom graphics hist
 degree_distribution <- function(graph, cumulative = FALSE, ...) {
   ensure_igraph(graph)
-  cs <- degree(graph, ...)
+  dots <- list(...)
+  # An old positional call passes `mode` as the second unnamed argument of
+  # `degree()`, after `v`.
+  unnamed <- if (is.null(names(dots))) {
+    rep(TRUE, length(dots))
+  } else {
+    !nzchar(names(dots))
+  }
+  if (is.null(dots$mode) && sum(unnamed) < 2) {
+    warn_mode_default(graph, "degree_distribution")
+    dots$mode <- "all"
+  }
+  cs <- inject(degree(graph, !!!dots))
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (!cumulative) {
     res <- hi
@@ -1376,7 +1396,7 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
 #'     9, 10, 4
 #'   )
 #' )
-#' g2 <- add_edges(make_empty_graph(10), el[, 1:2], weight = el[, 3])
+#' g2 <- add_edges(make_empty_graph(10, directed = TRUE), el[, 1:2], weight = el[, 3])
 #' distances(g2, mode = "out")
 #'
 distances <- function(
@@ -1481,6 +1501,10 @@ distances <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "distances")
+  }
 
   ensure_igraph(graph)
   if (is.null(vertices)) {
@@ -1990,24 +2014,22 @@ subcomponent <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  ensure_igraph(graph)
-  mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3)
-
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_subcomponent,
-    graph,
-    as_igraph_vs(graph, vertex) - 1,
-    as.numeric(mode)
-  ) +
-    1L
-
-  if (igraph_opt("return.vs.es")) {
-    res <- create_vs(graph, res)
+  if (missing(mode)) {
+    warn_mode_default(graph, "subcomponent")
   }
 
-  res
+  ensure_igraph(graph)
+  vertex <- as_igraph_vs(graph, vertex)
+  if (length(vertex) != 1) {
+    cli::cli_abort("{.arg vertex} must specify exactly one vertex.")
+  }
+  mode <- igraph_match_arg(mode)
+
+  subcomponent_impl(
+    graph = graph,
+    vid = vertex,
+    mode = mode
+  )
 }
 
 #' Subgraph of a graph
@@ -2833,25 +2855,61 @@ reciprocity <- function(
 
 #' Graph density
 #'
-#' The density of a graph is the ratio of the actual number of edges and the
-#' largest possible number of edges in the graph, assuming that no multi-edges
-#' are present.
+#' @description
+#' The density of a graph is the ratio of the actual number of its edges to the
+#' largest possible number of edges between its vertices, not counting
+#' multi-edges.
+#' `edge_density()` can also compute the density of multigraphs and of weighted
+#' graphs.
 #'
-#' The concept of density is ill-defined for multigraphs. Note that this function
-#' does not check whether the graph has multi-edges and will return meaningless
-#' results for such graphs.
+#' @details
+#' The density is \eqn{m / M}, where \eqn{m} is the number of edges and \eqn{M}
+#' is the number of vertex pairs that could be connected.
+#' In a graph with \eqn{n} vertices, \eqn{M} is
+#' \itemize{
+#'   \item \eqn{n(n-1)/2} if the graph is undirected and \eqn{n(n-1)} if it is
+#'     directed, when self-loops are not possible (`loops = FALSE`);
+#'   \item \eqn{n(n+1)/2} if the graph is undirected and \eqn{n^2} if it is
+#'     directed, when self-loops are possible (`loops = TRUE`).
+#' }
+#'
+#' The classic definition of density is for unweighted graphs without
+#' multi-edges, for which its value is between 0 and 1.
+#' This function generalizes it in two ways:
+#' \itemize{
+#'   \item In multigraphs, each parallel edge is counted separately.
+#'     To count each connected vertex pair only once, eliminate multi-edges with
+#'     [simplify()] first.
+#'   \item If `weights` are used, \eqn{m} is the sum of all edge weights instead
+#'     of the number of edges.
+#' }
+#' In both cases, the density may be larger than 1.
 #'
 #' @param graph The input graph.
+#'   It may be directed or undirected, and may have multi-edges.
 #' @inheritParams rlang::args_dots_empty
-#' @param loops Logical, whether loop edges may exist in the graph.
-#'   This affects the calculation of the largest possible number of edges in the
-#'   graph. If this parameter is set to FALSE yet the graph contains self-loops,
-#'   the result will not be meaningful.
-#' @return A real constant. This function returns `NaN` (=0.0/0.0) for an
-#'   empty graph with zero vertices.
+#' @param weights `NA`, `NULL` or a numeric vector with one weight for each edge.
+#'   With `NA`, the default, the unweighted density is computed, even if the graph
+#'   has a `weight` edge attribute.
+#'   With `NULL`, the `weight` edge attribute is used if the graph has one.
+#'   Most other functions use this attribute by default.
+#'   `edge_density()` does not, because density normally refers to the number of
+#'   edges, and the weighted density is a less common generalization.
+#' @param loops Logical, whether to assume that self-loops are possible in the
+#'   graph.
+#'   This affects only how the number of vertex pairs that could be connected is
+#'   calculated.
+#'   Existing self-loops are always counted as edges.
+#'   Therefore, with `FALSE`, the default, the result is only correct if the graph
+#'   has no self-loops.
+#'   This function does not check whether self-loops are present, use
+#'   [any_loop()] to do so.
+#' @return A single number, the density of the graph.
+#'   It is `NaN` when no vertex pair is possible: for a graph without
+#'   vertices, or with one vertex and `loops = FALSE`.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
-#' @seealso [vcount()], [ecount()], [simplify()]
-#' to get rid of the multiple and/or loop edges.
+#' @seealso [ecount()] for the number of edges, [mean_degree()] for the average
+#'   vertex degree, [simplify()] to eliminate multi-edges and self-loops.
 #' @references Wasserman, S., and Faust, K.  (1994).  Social Network Analysis:
 #' Methods and Applications.  Cambridge: Cambridge University Press.
 #' @family structural.properties
@@ -2859,19 +2917,29 @@ reciprocity <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' edge_density(make_empty_graph(n = 10)) # empty graphs have density 0
+#' edge_density(make_empty_graph(n = 10, directed = TRUE)) # graphs without edges have density 0
 #' edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 #' edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 #'
-#' # loop edges
-#' g <- make_graph(c(1, 2, 2, 2, 2, 3)) # graph with a self-loop
-#' edge_density(g, loops = FALSE) # this is wrong!!!
-#' edge_density(g, loops = TRUE) # this is right!!!
-#' edge_density(simplify(g), loops = FALSE) # this is also right, but different
+#' # if the graph may have self-loops, use loops = TRUE
+#' g <- make_full_graph(n = 4, loops = TRUE)
+#' edge_density(g, loops = TRUE)
+#'
+#' # parallel edges are counted separately, unless they are eliminated first
+#' g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3), directed = FALSE)
+#' edge_density(g)
+#' edge_density(simplify(g))
+#'
+#' # edge weights are used only on request
+#' g <- make_ring(4)
+#' E(g)$weight <- 1:4
+#' edge_density(g) # number of edges / number of vertex pairs
+#' edge_density(g, weights = NULL) # total edge weight / number of vertex pairs
 #'
 edge_density <- function(
   graph,
   ...,
+  weights = NA,
   loops = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_density, do not edit, see tools/generate-migrations.R
@@ -2914,11 +2982,10 @@ edge_density <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  # Upstream can weigh the density by edge weights (krlmlr/igraph@bfe30d2),
-  # which density_impl() takes from the weight attribute: NA ignores them.
+  # density_impl() uses the weight attribute for NULL, and no weights for NA.
   density_impl(
     graph = graph,
-    weights = NA,
+    weights = weights,
     loops = loops
   )
 }
@@ -3020,22 +3087,22 @@ ego_size <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "ego_size")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3)
-  mindist <- as.numeric(mindist)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_neighborhood_size,
-    graph,
-    as_igraph_vs(graph, vertices) - 1,
-    as.numeric(order),
-    as.numeric(mode),
-    mindist
+  neighborhood_size_impl(
+    graph = graph,
+    vids = vertices,
+    order = order,
+    mode = mode,
+    mindist = mindist
   )
 }
 
@@ -3227,30 +3294,23 @@ ego <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "ego")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3)
-  mindist <- as.numeric(mindist)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_neighborhood,
-    graph,
-    as_igraph_vs(graph, vertices) - 1,
-    as.numeric(order),
-    as.numeric(mode),
-    mindist
+  neighborhood_impl(
+    graph = graph,
+    vids = vertices,
+    order = order,
+    mode = mode,
+    mindist = mindist
   )
-  res <- lapply(res, function(x) x + 1)
-
-  if (igraph_opt("return.vs.es")) {
-    res <- create_vs_list(graph, res)
-  }
-
-  res
 }
 
 #' @export
@@ -3353,24 +3413,23 @@ make_ego_graph <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "make_ego_graph")
+  }
+
   ensure_igraph(graph)
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1L, "in" = 2L, "all" = 3L)
-  mindist <- as.numeric(mindist)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_neighborhood_graphs,
-    graph,
-    as_igraph_vs(graph, vertices) - 1,
-    as.numeric(order),
-    as.integer(mode),
-    mindist
+  neighborhood_graphs_impl(
+    graph = graph,
+    vids = vertices,
+    order = order,
+    mode = mode,
+    mindist = mindist
   )
-  res
 }
 
 #' @export
@@ -3458,6 +3517,10 @@ coreness <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "coreness")
+  }
+
   mode <- igraph_match_arg(mode)
 
   res <- coreness_impl(
@@ -3497,7 +3560,7 @@ coreness <- function(
 #' @export
 #' @examples
 #'
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' topo_sort(g)
 #'
 #' @examplesIf interactive()
@@ -3742,10 +3805,10 @@ feedback_vertex_set <- function(
 
 #' Girth of a graph
 #'
-#' The girth of a graph is the length of the shortest circle in it.
+#' The girth of a graph is the length of the shortest cycle in it.
 #'
 #' The current implementation works for undirected graphs only, directed graphs
-#' are treated as undirected graphs. Loop edges and multiple edges are ignored.
+#' are treated as undirected graphs. Self-loops and multi-edges are ignored.
 #' If the graph is a forest (i.e. acyclic), then `Inf` is returned.
 #'
 #' This implementation is based on Alon Itai and Michael Rodeh: Finding a
@@ -3754,16 +3817,22 @@ feedback_vertex_set <- function(
 #' this function was done by Keith Briggs, thanks Keith.
 #'
 #' @param graph The input graph. It may be directed, but the algorithm searches
-#'   for undirected circles anyway.
+#'   for undirected cycles anyway.
 #' @inheritParams rlang::args_dots_empty
-#' @param circle Logical, whether to return the shortest circle itself.
-#' @return A named list with two components:
+#' @param cycle Logical, whether to return the shortest cycle itself.
+#' @return A named list with three components:
 #'   \describe{
 #'     \item{girth}{
 #'       Integer constant, the girth of the graph, or `Inf` if the graph is acyclic.
 #'     }
+#'     \item{cycle}{
+#'       The vertices of the shortest cycle, in order.
+#'       Empty if the graph is acyclic, `NULL` if `cycle = FALSE`.
+#'     }
 #'     \item{circle}{
-#'       Numeric vector with the vertex IDs in the shortest circle.
+#'       The same as `cycle`.
+#'       This is the old name of the component, kept for backward compatibility.
+#'       It will be removed in a future version, use `cycle` instead.
 #'     }
 #'   }
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -3776,8 +3845,8 @@ feedback_vertex_set <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' # No circle in a tree
-#' g <- make_tree(1000, 3)
+#' # No cycle in a tree
+#' g <- make_tree(1000, 3, mode = "out")
 #' girth(g)
 #'
 #' # The worst case running time is for a ring
@@ -3791,7 +3860,7 @@ feedback_vertex_set <- function(
 girth <- function(
   graph,
   ...,
-  circle = TRUE
+  cycle = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: girth, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -3805,16 +3874,17 @@ girth <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn girth}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(circle)) base::c(circle = "circle")
+        if (!base::missing(circle)) base::c(cycle = "circle")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(circle)) "circle"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(cycle)) "cycle"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn girth} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -3823,7 +3893,7 @@ girth <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `girth()` with positional or abbreviated arguments"),
+        what = base::I("Calling `girth()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  girth(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    girth(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -3835,14 +3905,16 @@ girth <- function(
 
   ensure_igraph(graph)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(Rx_igraph_girth, graph, as.logical(circle))
+  res <- girth_impl(graph = graph)
   if (res$girth == 0) {
     res$girth <- Inf
   }
-  if (igraph_opt("return.vs.es") && circle) {
-    res$circle <- create_vs(graph, res$circle)
+  if (!cycle) {
+    res["cycle"] <- list(NULL)
   }
+  # Old name of the component, kept for backward compatibility.
+  # `list()` keeps the component when it is `NULL`.
+  res["circle"] <- list(res$cycle)
   res
 }
 
@@ -3890,13 +3962,13 @@ girth <- function(
 #' @examples
 #'
 #' # Loops
-#' g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+#' g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
 #' any_loop(g)
 #' which_loop(g)
 #' count_loops(g)
 #'
 #' # Multiple edges
-#' g <- sample_pa(10, m = 3, algorithm = "bag")
+#' g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 #' any_multiple(g)
 #' which_multiple(g)
 #' count_multiple(g)
@@ -3904,11 +3976,11 @@ girth <- function(
 #' all(count_multiple(simplify(g)) == 1)
 #'
 #' # Direction of the edge is important
-#' which_multiple(make_graph(c(1, 2, 2, 1)))
+#' which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE))
 #' which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE))
 #'
 #' # Remove multiple edges but keep multiplicity
-#' g <- sample_pa(10, m = 3, algorithm = "bag")
+#' g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 #' E(g)$weight <- count_multiple(g)
 #' g <- simplify(g, edge_attr_combine = list(weight = "min"))
 #' any(which_multiple(g))
@@ -4406,7 +4478,7 @@ bfs <- function(
 #'
 #' ## A graph with two separate trees
 #' dfs(
-#'   graph = make_tree(10) %du% make_tree(10),
+#'   graph = make_tree(10, mode = "out") %du% make_tree(10, mode = "out"),
 #'   root = 1, mode = "out",
 #'   unreachable = TRUE,
 #'   order = TRUE,
@@ -4424,7 +4496,7 @@ bfs <- function(
 #'   FALSE
 #' }
 #' tmp <- dfs(
-#'   graph = make_tree(10),
+#'   graph = make_tree(10, mode = "out"),
 #'   root = 1, mode = "out",
 #'   in_callback = f.in, out_callback = f.out
 #' )
@@ -4434,7 +4506,7 @@ bfs <- function(
 #'   data["vid"] == 1
 #' }
 #' tmp <- dfs(
-#'   graph = make_tree(10) %du% make_tree(10),
+#'   graph = make_tree(10, mode = "out") %du% make_tree(10, mode = "out"),
 #'   root = 1,
 #'   out_callback = f.out
 #' )
@@ -4823,10 +4895,8 @@ count_components <- function(
 
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "weak" = 1L, "strong" = 2L)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(Rx_igraph_no_components, graph, mode)
+  connected_components_impl(graph = graph, mode = mode, details = TRUE)$no
 }
 
 #' Count reachable vertices
@@ -4957,12 +5027,12 @@ count_reachable <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(10) %du% make_tree(10)
+#' g <- make_tree(10, mode = "out") %du% make_tree(10, mode = "out")
 #' V(g)$id <- seq_len(vcount(g)) - 1
 #' roots <- sapply(decompose(g), function(x) {
 #'   V(x)$id[topo_sort(x)[1] + 1]
 #' })
-#' tree <- unfold_tree(g, roots = roots)
+#' tree <- unfold_tree(g, roots = roots, mode = "all")
 #'
 unfold_tree <- function(
   graph,
@@ -5011,6 +5081,10 @@ unfold_tree <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "unfold_tree")
+  }
 
   # Argument checks
   ensure_igraph(graph)
@@ -5524,21 +5598,21 @@ which_mutual <- function(
 #' # Some trivial ones
 #' g <- make_ring(10)
 #' knn(g)
-#' g2 <- make_star(10)
-#' knn(g2)
+#' g2 <- make_star(10, mode = "in")
+#' knn(g2, mode = "all")
 #'
 #' # A scale-free one, try to plot 'knnk'
-#' g3 <- sample_pa(1000, m = 5)
-#' knn(g3)
+#' g3 <- sample_pa(1000, m = 5, directed = TRUE)
+#' knn(g3, mode = "all")
 #'
 #' # A random graph
 #' g4 <- sample_gnp(1000, p = 5 / 1000)
 #' knn(g4)
 #'
 #' # A weighted graph
-#' g5 <- make_star(10)
+#' g5 <- make_star(10, mode = "in")
 #' E(g5)$weight <- seq(ecount(g5))
-#' knn(g5)
+#' knn(g5, mode = "all")
 #' @family structural.properties
 #' @export
 knn <- function(
@@ -5639,6 +5713,10 @@ knn <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "knn")
+  }
 
   if (is.null(vertices)) {
     vertices <- V(graph)

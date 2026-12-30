@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2003-2020  The igraph development team
+   Copyright (C) 2003-2026  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,16 +22,18 @@
 #include "igraph_layout.h"
 
 #include "igraph_adjlist.h"
+#include "igraph_bitset.h"
 #include "igraph_components.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
 #include "igraph_memory.h"
 #include "igraph_paths.h"
 #include "igraph_progress.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 
 #include "core/math.h" /* M_PI */
 #include "graph/internal.h"
+#include "math/safe_intop.h"
 
 static igraph_error_t layout_reingold_tilford_unreachable(
     const igraph_t *graph,
@@ -40,65 +42,39 @@ static igraph_error_t layout_reingold_tilford_unreachable(
     igraph_int_t no_of_nodes,
     igraph_vector_int_t *pnewedges) {
 
-    igraph_int_t no_of_newedges;
-    igraph_vector_bool_t visited;
-    igraph_int_t i, j, n;
-    igraph_dqueue_int_t q = IGRAPH_DQUEUE_NULL;
-    igraph_adjlist_t allneis;
-    igraph_vector_int_t *neis;
+    igraph_vector_int_t reachable;
+    igraph_bitset_t is_reachable;
+    igraph_int_t reachable_count, unreachable_count, newedges_size;
 
-    igraph_vector_int_clear(pnewedges);
+    /* find the vertices which are reachable from real_root */
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&reachable, 0);
+    IGRAPH_CHECK(igraph_subcomponent(graph, &reachable, real_root, mode));
+    reachable_count = igraph_vector_int_size(&reachable);
 
-    /* traverse from real_root and see what nodes you cannot reach */
-    no_of_newedges = 0;
-    IGRAPH_VECTOR_BOOL_INIT_FINALLY(&visited, no_of_nodes);
-    IGRAPH_DQUEUE_INT_INIT_FINALLY(&q, 100);
+    IGRAPH_BITSET_INIT_FINALLY(&is_reachable, no_of_nodes);
+    for (igraph_int_t i = 0; i < reachable_count; i++) {
+        IGRAPH_BIT_SET(is_reachable, VECTOR(reachable)[i]);
+    }
 
-    IGRAPH_CHECK(igraph_adjlist_init(graph, &allneis, mode, IGRAPH_NO_LOOPS, IGRAPH_NO_MULTIPLE));
-    IGRAPH_FINALLY(igraph_adjlist_destroy, &allneis);
-
-    /* start from real_root and go BFS */
-    IGRAPH_CHECK(igraph_dqueue_int_push(&q, real_root));
-    while (!igraph_dqueue_int_empty(&q)) {
-        igraph_int_t actnode = igraph_dqueue_int_pop(&q);
-        neis = igraph_adjlist_get(&allneis, actnode);
-        n = igraph_vector_int_size(neis);
-        VECTOR(visited)[actnode] = true;
-        for (j = 0; j < n; j++) {
-            igraph_int_t neighbor = VECTOR(*neis)[j];
-            if (!VECTOR(visited)[neighbor]) {
-                IGRAPH_CHECK(igraph_dqueue_int_push(&q, neighbor));
+    /* if any vertices are unreachable, add edges between them and real_root */
+    unreachable_count = no_of_nodes - reachable_count;
+    IGRAPH_SAFE_MULT(unreachable_count, 2, &newedges_size);
+    IGRAPH_CHECK(igraph_vector_int_resize(pnewedges, newedges_size));
+    for (igraph_int_t i = 0, j = 0; i < no_of_nodes; i++) {
+        if (!IGRAPH_BIT_TEST(is_reachable, i)) {
+            if (mode != IGRAPH_IN) {
+                VECTOR(*pnewedges)[j++] = real_root;
+                VECTOR(*pnewedges)[j++] = i;
+            } else {
+                VECTOR(*pnewedges)[j++] = i;
+                VECTOR(*pnewedges)[j++] = real_root;
             }
         }
     }
 
-    for (j = 0; j < no_of_nodes; j++) {
-        no_of_newedges += VECTOR(visited)[j] ? 0 : 1;
-    }
-
-    /* if any nodes are unreachable, add edges between them and real_root */
-    if (no_of_newedges != 0) {
-
-        IGRAPH_CHECK(igraph_vector_int_resize(pnewedges, no_of_newedges * 2));
-        j = 0;
-        for (i = 0; i < no_of_nodes; i++) {
-            if (!VECTOR(visited)[i]) {
-                if (mode != IGRAPH_IN) {
-                    VECTOR(*pnewedges)[2 * j] = real_root;
-                    VECTOR(*pnewedges)[2 * j + 1] = i;
-                } else {
-                    VECTOR(*pnewedges)[2 * j] = i;
-                    VECTOR(*pnewedges)[2 * j + 1] = real_root;
-                }
-                j++;
-            }
-        }
-    }
-
-    igraph_dqueue_int_destroy(&q);
-    igraph_adjlist_destroy(&allneis);
-    igraph_vector_bool_destroy(&visited);
-    IGRAPH_FINALLY_CLEAN(3);
+    igraph_bitset_destroy(&is_reachable);
+    igraph_vector_int_destroy(&reachable);
+    IGRAPH_FINALLY_CLEAN(2);
 
     return IGRAPH_SUCCESS;
 }
@@ -566,7 +542,7 @@ igraph_error_t igraph_roots_for_tree_layout(
 
     IGRAPH_VECTOR_INT_INIT_FINALLY(&order, no_of_nodes);
     if (use_eccentricity) {
-        /* Sort vertices by decreasing eccentricity. */
+        /* Sort vertices by increasing eccentricity. */
 
         igraph_vector_t ecc;
 
@@ -698,11 +674,12 @@ igraph_error_t igraph_roots_for_tree_layout(
  *   The root selection heuristic may change without notice. To ensure a consistent
  *   output, please specify the roots manually. The \ref igraph_roots_for_tree_layout()
  *   function gives more control over automatic root selection.
- * \param rootlevel This argument can be useful when drawing forests which are
- *   not trees (i.e. they are unconnected and have tree components). It specifies
- *   the level of the root vertices for every tree in the forest. It is only
- *   considered if not a null pointer and the \p roots argument is also given
- *   (and it is not a null pointer or an empty vector).
+ * \param rootlevel The level of each root vertex, useful when drawing forests
+ *   that consist of several trees. A root with level \c k is placed \c k levels
+ *   further from the top than a root with level zero. If given, it must have
+ *   the same length as \p roots and must not contain negative values. It is
+ *   ignored if it is \c NULL or an empty vector, and also when \p roots has
+ *   fewer than two elements.
  * \return Error code.
  *
  * Added in version 0.2.
@@ -740,6 +717,10 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
         mode = IGRAPH_ALL;
     }
 
+    if (roots && ! igraph_vector_int_isininterval(roots, 0, no_of_nodes_orig - 1)) {
+        IGRAPH_ERROR("Invalid root vertex ID.", IGRAPH_EINVVID);
+    }
+
     if ( (!roots || igraph_vector_int_size(roots) == 0) &&
          rootlevel && igraph_vector_int_size(rootlevel) != 0 ) {
         IGRAPH_WARNING("Reingold-Tilford layout: 'rootlevel' ignored.");
@@ -753,7 +734,7 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
         IGRAPH_VECTOR_INT_INIT_FINALLY(&myroots, 0);
         IGRAPH_CHECK(igraph_roots_for_tree_layout(
             graph, mode, &myroots,
-            no_of_nodes < 500 ? IGRAPH_ROOT_CHOICE_DEGREE : IGRAPH_ROOT_CHOICE_ECCENTRICITY));
+            no_of_nodes < 500 ? IGRAPH_ROOT_CHOICE_ECCENTRICITY : IGRAPH_ROOT_CHOICE_DEGREE));
         proots = &myroots;
 
     } else if (rootlevel && igraph_vector_int_size(rootlevel) > 0 &&
@@ -770,21 +751,34 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
                          IGRAPH_EINVAL);
         }
 
-        /* count the rootlevels that are not zero */
+        if (igraph_vector_int_any_smaller(rootlevel, 0)) {
+            IGRAPH_ERROR("Reingold-Tilford: 'rootlevel' must not contain negative values.",
+                         IGRAPH_EINVAL);
+        }
+
+        /* count the levels to be added above the roots */
         for (igraph_int_t i = 0; i < root_count; i++) {
-            plus_levels += VECTOR(*rootlevel)[i];
+            IGRAPH_SAFE_ADD(plus_levels, VECTOR(*rootlevel)[i], &plus_levels);
         }
 
         /* make copy of graph, add vertices/edges */
         if (plus_levels != 0) {
             igraph_int_t edgeptr = 0;
+            igraph_int_t newedges_size;
+
+            /* The roots are replaced by the topmost added vertices below,
+             * so work on a copy instead of the caller's vector. */
+            IGRAPH_CHECK(igraph_vector_int_init_copy(&myroots, roots));
+            IGRAPH_FINALLY(igraph_vector_int_destroy, &myroots);
+            proots = &myroots;
 
             pextended = &extended;
             IGRAPH_CHECK(igraph_i_copy_no_attributes(&extended, graph));
             IGRAPH_FINALLY(igraph_destroy, &extended);
             IGRAPH_CHECK(igraph_add_vertices(&extended, plus_levels, 0));
 
-            IGRAPH_CHECK(igraph_vector_int_resize(&newedges, plus_levels * 2));
+            IGRAPH_SAFE_MULT(plus_levels, 2, &newedges_size);
+            IGRAPH_CHECK(igraph_vector_int_resize(&newedges, newedges_size));
 
             for (igraph_int_t i = 0; i < root_count; i++) {
                 igraph_int_t rl = VECTOR(*rootlevel)[i];
@@ -819,7 +813,7 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
                 }
 
                 /* move on to the next root */
-                VECTOR(*roots)[i] = no_of_nodes++;
+                VECTOR(myroots)[i] = no_of_nodes++;
             }
 
             /* actually add the edges to the graph */
@@ -855,13 +849,10 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
     /* if there is only one root, no need for real_root */
     if (igraph_vector_int_size(proots) == 1) {
         real_root = VECTOR(*proots)[0];
-        if (real_root < 0 || real_root >= no_of_nodes) {
-            IGRAPH_ERROR("Invalid vertex ID.", IGRAPH_EINVVID);
-        }
 
         /* else, we need to make real_root */
     } else {
-        igraph_int_t no_of_newedges;
+        igraph_int_t no_of_newedges, newedges_size;
 
         /* Make copy of the graph unless it exists already */
         if (pextended == graph) {
@@ -875,12 +866,19 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
         IGRAPH_CHECK(igraph_add_vertices(&extended, 1, 0));
         no_of_nodes++;
 
-        /* add edges from the roots to real_root */
+        /* connect real_root to the roots, so that they are reachable from it
+         * according to 'mode' */
         no_of_newedges = igraph_vector_int_size(proots);
-        IGRAPH_CHECK(igraph_vector_int_resize(&newedges, no_of_newedges * 2));
+        IGRAPH_SAFE_MULT(no_of_newedges, 2, &newedges_size);
+        IGRAPH_CHECK(igraph_vector_int_resize(&newedges, newedges_size));
         for (igraph_int_t i = 0; i < no_of_newedges; i++) {
-            VECTOR(newedges)[2 * i] = no_of_nodes - 1;
-            VECTOR(newedges)[2 * i + 1] = VECTOR(*proots)[i];
+            if (mode != IGRAPH_IN) {
+                VECTOR(newedges)[2 * i] = real_root;
+                VECTOR(newedges)[2 * i + 1] = VECTOR(*proots)[i];
+            } else {
+                VECTOR(newedges)[2 * i] = VECTOR(*proots)[i];
+                VECTOR(newedges)[2 * i + 1] = real_root;
+            }
         }
 
         IGRAPH_CHECK(igraph_add_edges(&extended, &newedges, 0));
@@ -899,8 +897,6 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
 
         IGRAPH_CHECK(igraph_add_edges(&extended, &newedges, 0));
     }
-    igraph_vector_int_destroy(&newedges);
-    IGRAPH_FINALLY_CLEAN(1);
 
     /* ----------------------------------------------------------------------- */
     /* Layout */
@@ -935,6 +931,9 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
         IGRAPH_FINALLY_CLEAN(1);
     }
 
+    igraph_vector_int_destroy(&newedges);
+    IGRAPH_FINALLY_CLEAN(1);
+
     return IGRAPH_SUCCESS;
 }
 
@@ -963,11 +962,12 @@ igraph_error_t igraph_layout_reingold_tilford(const igraph_t *graph,
  *   500 vertices, and high degree vertices (according to \p mode) in larger graphs.
  *   The root selection heuristic may change without notice. To ensure a consistent
  *   output, please specify the roots manually.
- * \param rootlevel This argument can be useful when drawing forests which are
- *   not trees (i.e. they are unconnected and have tree components). It specifies
- *   the level of the root vertices for every tree in the forest. It is only
- *   considered if not a null pointer and the \p roots argument is also given
- *   (and it is not a null pointer or an empty vector).
+ * \param rootlevel The level of each root vertex, useful when drawing forests
+ *   that consist of several trees. A root with level \c k is placed \c k levels
+ *   further from the center than a root with level zero. If given, it must have
+ *   the same length as \p roots and must not contain negative values. It is
+ *   ignored if it is \c NULL or an empty vector, and also when \p roots has
+ *   fewer than two elements.
  * \return Error code.
  *
  * \sa \ref igraph_layout_reingold_tilford().

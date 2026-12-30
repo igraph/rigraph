@@ -8,7 +8,7 @@ test_that("assigning and querying attributes work", {
 
 test_that("bracketing works (not changing attribute of similar graphs)", {
   # https://github.com/igraph/igraph/issues/533
-  g <- make_graph(c(1, 2, 1, 3, 3, 4))
+  g <- make_graph(c(1, 2, 1, 3, 3, 4), directed = TRUE)
 
   g <- set_vertex_attr(g, name = "weight", value = 1:vcount(g))
   graph2 <- set_vertex_attr(g, name = "weight", value = rep(1, vcount(g)))
@@ -25,7 +25,7 @@ test_that("bracketing works (not changing attribute of similar graphs)", {
 
 test_that("bracketing works with a function (not changing attribute of similar graphs)", {
   # https://github.com/igraph/igraph/issues/533
-  g <- make_graph(c(1, 2, 1, 3, 3, 4))
+  g <- make_graph(c(1, 2, 1, 3, 3, 4), directed = TRUE)
 
   g <- set_vertex_attr(g, name = "weight", value = 1:vcount(g))
   g <- set_edge_attr(g, name = "weight", value = 1:ecount(g))
@@ -46,7 +46,7 @@ test_that("bracketing works with a function (not changing attribute of similar g
 
 test_that("bracketing works with shortcuts (not changing attribute of similar graphs)", {
   # https://github.com/igraph/igraph/issues/533
-  g <- make_graph(c(1, 2, 1, 3, 3, 4))
+  g <- make_graph(c(1, 2, 1, 3, 3, 4), directed = TRUE)
   g <- set_vertex_attr(g, name = "weight", value = 1:vcount(g))
   g <- set_edge_attr(g, name = "weight", value = 1:ecount(g))
   g <- set_graph_attr(g, name = "name", "foo")
@@ -64,7 +64,7 @@ test_that("bracketing works with shortcuts (not changing attribute of similar gr
 })
 
 test_that("we can query all attributes at once", {
-  g <- make_graph(c(1, 2, 1, 3, 2, 4))
+  g <- make_graph(c(1, 2, 1, 3, 2, 4), directed = TRUE)
 
   expect_equal(graph_attr(g), structure(list(), names = character(0)))
   expect_equal(unname(vertex_attr(g)), list())
@@ -84,7 +84,7 @@ test_that("we can query all attributes at once", {
 })
 
 test_that("we can query single attributes with the generic functions", {
-  g <- make_graph(c(1, 2, 1, 3, 2, 4))
+  g <- make_graph(c(1, 2, 1, 3, 2, 4), directed = TRUE)
 
   g$name <- "toy"
   expect_equal(graph_attr(g, "name"), "toy")
@@ -106,7 +106,7 @@ test_that("we can query single attributes with the generic functions", {
 })
 
 test_that("we can query a subset of vertices", {
-  g <- make_graph(c(1, 2, 1, 3, 2, 4))
+  g <- make_graph(c(1, 2, 1, 3, 2, 4), directed = TRUE)
 
   V(g)$name <- letters[1:4]
   expect_equal(vertex_attr(g, "name", c(1, 3)), letters[c(1, 3)])
@@ -125,7 +125,7 @@ test_that("we can query a subset of vertices", {
 })
 
 test_that("we can set all attributes at once", {
-  g <- make_graph(c(1, 2, 1, 3, 2, 4))
+  g <- make_graph(c(1, 2, 1, 3, 2, 4), directed = TRUE)
 
   g$name <- "toy"
   g$layout <- cbind(1:4, 1:4)
@@ -134,7 +134,7 @@ test_that("we can set all attributes at once", {
   E(g)$weight <- 1:3
   E(g)$label <- as.list(LETTERS[1:3])
 
-  g2 <- make_graph(c(2, 1, 3, 1, 4, 1))
+  g2 <- make_graph(c(2, 1, 3, 1, 4, 1), directed = TRUE)
 
   graph_attr(g2) <- graph_attr(g)
   expect_equal(graph_attr(g2), graph_attr(g))
@@ -147,14 +147,14 @@ test_that("we can set all attributes at once", {
 })
 
 test_that("we can set all attributes on some vertices/edges", {
-  g <- make_graph(c(1, 2, 1, 3, 2, 4))
+  g <- make_graph(c(1, 2, 1, 3, 2, 4), directed = TRUE)
 
   V(g)$name <- letters[1:4]
   V(g)$color <- as.list(rainbow(4))
   E(g)$weight <- 1:3
   E(g)$label <- as.list(LETTERS[1:3])
 
-  g2 <- make_graph(c(2, 1, 3, 1, 4, 1, 2, 5, 3, 6))
+  g2 <- make_graph(c(2, 1, 3, 1, 4, 1, 2, 5, 3, 6), directed = TRUE)
 
   vertex_attr(g2, vertices = c(1, 2, 4, 5)) <- vertex_attr(g)
   expect_equal(
@@ -206,7 +206,7 @@ test_that("cannot use vs/es from another graph", {
 })
 
 test_that("attribute combinations handle errors correctly", {
-  g <- make_graph(c(1, 2, 2, 1))
+  g <- make_graph(c(1, 2, 2, 1), directed = TRUE)
   E(g)$weight <- c("a", "b")
   expect_error(
     as_undirected(g, edge_attr_combine = list(weight = "sum")),
@@ -504,8 +504,8 @@ test_that("with_graph_", {
 
 
 test_that("adding and removing attributes", {
-  g1 <- make_empty_graph()
-  g2 <- make_empty_graph()
+  g1 <- make_empty_graph(directed = TRUE)
+  g2 <- make_empty_graph(directed = TRUE)
 
   g1$foo <- "bar"
   g1 <- delete_graph_attr(g1, "foo")
@@ -537,11 +537,11 @@ test_that("empty returns work", {
 
 test_that("assign data.frame attributes works", {
   # https://github.com/igraph/rigraph/issues/1669
-  g1 <- make_tree(10, 3)
+  g1 <- make_tree(10, 3, mode = "out")
   edge.attributes(g1) <- head(mtcars, ecount(g1))
   expect_no_error(E(g1)[c(1, 2)])
 
-  g2 <- make_tree(10, 3)
+  g2 <- make_tree(10, 3, mode = "out")
   edge.attributes(g2, E(g2)[1:5]) <- head(mtcars, 5)
   expect_equal(E(g2)$wt, c(mtcars$wt[1:5], rep(NA, ecount(g2) - 5)))
 })
@@ -610,6 +610,21 @@ test_that("attribute accessors with `index = ` are deprecated but still work", {
   expect_snapshot_igraph_error(vertex_attr(g, "name", vertices = 1, index = 2))
 })
 
+test_that("attribute replacement with `index = ` works from compiled code", {
+  # Package code is byte-compiled, and compiled code does not bind the
+  # `*tmp*` of a complex assignment (causaloptim, FCtools, MSCquartets).
+  set_both <- compiler::cmpfun(function(graph) {
+    vertex_attr(graph, "x", index = 1:2) <- 1
+    edge_attr(graph, "y", index = E(graph)[1:2]) <- 2
+    graph
+  })
+  g <- make_ring(4)
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g2 <- set_both(g)
+  expect_equal(V(g2)$x, c(1, 1, NA, NA))
+  expect_equal(E(g2)$y, c(2, 2, NA, NA))
+})
+
 test_that("attribute accessors keep positional selectors", {
   g <- make_ring(5)
   V(g)$name <- letters[1:5]
@@ -639,7 +654,7 @@ test_that("querying one attribute without an index returns it for all vertices/e
   expect_identical(edge_attr(g, "w", E(g)[2:3]), 4:3)
   expect_null(edge_attr(g, "nonexistent"))
 
-  empty <- make_empty_graph()
+  empty <- make_empty_graph(directed = TRUE)
   expect_null(vertex_attr(empty, "x"))
   expect_null(edge_attr(empty, "w"))
 })
@@ -654,7 +669,7 @@ test_that("querying one attribute without an index keeps list and factor values"
   expect_identical(edge_attr(g, "f"), E(g)$f)
   expect_identical(edge_attr(g, "f"), factor(c("x", "y", "x")))
 
-  no_edges <- make_empty_graph(3)
+  no_edges <- make_empty_graph(3, directed = TRUE)
   E(no_edges)$w <- numeric()
   expect_identical(edge_attr(no_edges, "w"), E(no_edges)$w)
 })

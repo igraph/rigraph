@@ -824,7 +824,7 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
 #'
 #' # -----------------------------------------------------------------
 #' # nei() special function
-#' g <- make_graph(c(1, 2, 2, 3, 2, 4, 4, 2))
+#' g <- make_graph(c(1, 2, 2, 3, 2, 4, 4, 2), directed = TRUE)
 #' V(g)[.nei(c(2, 4))]
 #' V(g)[.nei(c(2, 4), "in")]
 #' V(g)[.nei(c(2, 4), "out")]
@@ -1249,7 +1249,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @examples
 #' # -----------------------------------------------------------------
 #' # Special operators for indexing based on graph structure
-#' g <- sample_pa(100, power = 0.3)
+#' g <- sample_pa(100, power = 0.3, directed = TRUE)
 #' E(g)[1:3 %--% 2:6]
 #' E(g)[1:5 %->% 1:6]
 #' E(g)[1:3 %<-% 2:6]

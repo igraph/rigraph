@@ -12,21 +12,21 @@
 \alias{is_clique}
 \title{Functions to find cliques, i.e. complete subgraphs in a graph}
 \usage{
-cliques(graph, min = NULL, max = NULL, ..., callback = NULL)
+cliques(graph, min = 0, max = Inf, ..., callback = NULL)
 
 largest_cliques(graph)
 
 max_cliques(
   graph,
-  min = NULL,
-  max = NULL,
+  min = 0,
+  max = Inf,
   subset = NULL,
   file = NULL,
   ...,
   callback = NULL
 )
 
-count_max_cliques(graph, min = NULL, max = NULL, ..., subset = NULL)
+count_max_cliques(graph, min = 0, max = Inf, ..., subset = NULL)
 
 clique_num(graph)
 
@@ -34,7 +34,7 @@ largest_weighted_cliques(graph, ..., vertex_weights = NULL)
 
 weighted_clique_num(graph, ..., vertex_weights = NULL)
 
-clique_size_counts(graph, ..., min = 0, max = 0, maximal = FALSE)
+clique_size_counts(graph, ..., min = 0, max = Inf, maximal = FALSE)
 
 is_clique(graph, candidate, ..., directed = FALSE)
 }
@@ -42,10 +42,10 @@ is_clique(graph, candidate, ..., directed = FALSE)
 \item{graph}{The input graph.}
 
 \item{min}{Numeric constant, lower limit on the size of the cliques to find.
-\code{NULL} means no limit, i.e. it is the same as 0.}
+The default \code{0} means no limit.}
 
 \item{max}{Numeric constant, upper limit on the size of the cliques to find.
-\code{NULL} means no limit.}
+The default \code{Inf} means no limit. \code{NULL} and \code{0} also mean no limit.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 

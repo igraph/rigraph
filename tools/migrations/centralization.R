@@ -74,13 +74,28 @@ migrations <- list(
     when = "3.0.0"
   ),
 
+  centr_eigen = list(
+    old = function(graph, directed, scale, options, normalized) {},
+    new = function(
+      graph,
+      ...,
+      mode = c("all", "out", "in", "total"),
+      options = NULL,
+      normalized = TRUE,
+      directed = deprecated(),
+      scale = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+
   centr_eigen_tmax = list(
     old = function(graph, nodes, directed, scale) {},
     new = function(
       graph = NULL,
       n = 0,
       ...,
-      directed = FALSE,
+      mode = c("all", "out", "in", "total"),
+      directed = deprecated(),
       scale = deprecated(),
       nodes = deprecated()
     ) {},

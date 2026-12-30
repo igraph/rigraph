@@ -37,7 +37,7 @@ If the graph contains any cycles that are not self-loops, an error is raised.
 
 \examples{
 
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 topo_sort(g)
 
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

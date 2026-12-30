@@ -1,5 +1,27 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9064
+
+## Bug fixes
+
+- C library is now 1.0.1-556-gfee4c9b78.
+
+- `cluster_spinglass()` received a series of upstream fixes (igraph/igraph#3075):
+  - Disconnected graphs are supported; graphs with at least two vertices and no edges are still rejected.
+  - Parallel edges are no longer dropped.
+  - The reported `modularity` is the value of the optimized objective function, which is not always a modularity.
+  - With `algorithm = "orig"`, the starting temperature is raised when needed, and `spins = 2` no longer hangs on very small graphs.
+  - `parupdate = TRUE` with `update_rule = "config"` uses correct community strengths.
+  - With `algorithm = "neg"`, very small weights (total below 0.001) no longer switch to a wrong null model.
+  - With `vertex`, the given vertex is always part of the returned community.
+  - Inputs that were silently mishandled now raise an error: self-loops; `update_rule = "simple"` or `"random"` with `vertex` or with `algorithm = "neg"`; negative weights with `vertex`; non-finite or all-zero weights; non-finite `gamma` or `gamma_minus`, negative `gamma_minus`; `cool_fact = 0` with positive temperatures; infinite `start_temp`.
+  - Results for a given seed differ from earlier versions.
+
+- `layout_as_tree()` no longer takes exponential time on some graphs, handles `mode = "in"` with several roots, and rejects invalid `root` IDs and negative `rootlevel`. When `root` is empty, roots are chosen by lowest eccentricity for graphs with fewer than 500 vertices and by highest degree for larger graphs (this was reversed); layouts may differ.
+
+- `layout_with_sugiyama()` without `layers` assigns layers of directed graphs with at most 1000 vertices so that edge spans are minimized, as intended; layouts may differ.
+
+
 # igraph 2.99.99.9063
 
 ## Bug fixes

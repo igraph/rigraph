@@ -1,7 +1,7 @@
 # vertices() works
 
     Code
-      make_empty_graph(1) + vertices("a", "b", foo = 5:7)
+      make_empty_graph(1, directed = TRUE) + vertices("a", "b", foo = 5:7)
     Condition
       Error:
       ! Can't recycle `name` (size 2) to match `foo` (size 3).
@@ -25,7 +25,7 @@
 ---
 
     Code
-      make_empty_graph(1) + vertices("a", "b", name = "c", name = "d")
+      make_empty_graph(1, directed = TRUE) + vertices("a", "b", name = "c", name = "d")
     Condition
       Error in `vertices()`:
       ! Duplicate attribute name in `vertices()`: "name".

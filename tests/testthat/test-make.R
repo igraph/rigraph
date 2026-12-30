@@ -36,7 +36,7 @@ test_that("make_graph() warns for 2xn and 2x2 matrices and reads them by column 
 
 test_that("make_graph() warning for legacy matrices", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  expect_snapshot_igraph(. <- make_graph(t(cbind(1, 2:4))))
+  expect_snapshot_igraph(. <- make_graph(t(cbind(1, 2:4)), directed = TRUE))
 })
 
 test_that("make_ works with n parameter", {
@@ -117,7 +117,7 @@ test_that("graph_from_literal(simplify = FALSE)", {
 })
 
 test_that("empty graph works", {
-  empty <- make_empty_graph()
+  empty <- make_empty_graph(directed = TRUE)
   expect_vcount(empty, 0)
   expect_ecount(empty, 0)
 })
@@ -164,6 +164,19 @@ test_that("make_wheel works", {
   expect_equal(degree(wheel5_center3)[3], 4)
 })
 
+test_that("make_star() and make_wheel() with one vertex give the singleton graph", {
+  # igraph/igraph@3d791725e: n = 1 used to give the null graph.
+  for (mode in c("in", "out", "undirected")) {
+    star1 <- make_star(1, mode = mode)
+    expect_vcount(star1, 1)
+    expect_ecount(star1, 0)
+
+    wheel1 <- make_wheel(1, mode = mode)
+    expect_vcount(wheel1, 1)
+    expect_ecount(wheel1, 0)
+  }
+})
+
 test_that("make_full_graph works", {
   adj_mat <- matrix(1, 3, 3)
   diag(adj_mat) <- 0
@@ -179,7 +192,7 @@ test_that("make_full_graph works", {
 
 test_that("make_lattice works", {
   lattice_make <- make_lattice(dim = 2, length = 3, periodic = FALSE)
-  lattice_elist <- make_empty_graph(n = 9) +
+  lattice_elist <- make_empty_graph(n = 9, directed = TRUE) +
     edges(c(
     1, 2,
     1, 4,
@@ -197,7 +210,7 @@ test_that("make_lattice works", {
   expect_equal(as_edgelist(lattice_make), as_edgelist(lattice_elist))
 
   lattice_make_periodic <- make_lattice(dim = 2, length = 3, periodic = TRUE)
-  lattice_elist_periodic <- make_empty_graph(n = 9) +
+  lattice_elist_periodic <- make_empty_graph(n = 9, directed = TRUE) +
     edges(c(
     1, 2,
     1, 4,
@@ -238,40 +251,40 @@ test_that("make_lattice prints a warning for fractional length)", {
 })
 
 test_that("make_graph works", {
-  graph_make <- make_graph(1:10)
-  graph_elist <- make_empty_graph(n = 10) + edges(1:10)
+  graph_make <- make_graph(1:10, directed = TRUE)
+  graph_elist <- make_empty_graph(n = 10, directed = TRUE) + edges(1:10)
   expect_identical_graphs(graph_make, graph_elist)
 })
 
 test_that("make_graph accepts an empty vector or NULL", {
-  graph_make <- make_graph(c())
-  graph_empty <- make_empty_graph(n = 0)
+  graph_make <- make_graph(c(), directed = TRUE)
+  graph_empty <- make_empty_graph(n = 0, directed = TRUE)
   expect_identical_graphs(graph_make, graph_empty)
 
-  graph_make_null <- make_graph(NULL, n = 0)
+  graph_make_null <- make_graph(NULL, n = 0, directed = TRUE)
   expect_identical_graphs(graph_make_null, graph_empty)
 
-  graph_make_c <- make_graph(edges = c(), n = 0)
+  graph_make_c <- make_graph(edges = c(), n = 0, directed = TRUE)
   expect_identical_graphs(graph_make_c, graph_empty)
 })
 
 test_that("make_graph works for numeric edges and isolates", {
-  graph_make <- make_graph(1:10, n = 20)
-  graph_elist <- make_empty_graph(n = 20) + edges(1:10)
+  graph_make <- make_graph(1:10, n = 20, directed = TRUE)
+  graph_elist <- make_empty_graph(n = 20, directed = TRUE) + edges(1:10)
   expect_identical_graphs(graph_make, graph_elist)
 })
 
 test_that("make_graph handles names", {
-  graph_make_names <- make_graph(letters[1:10])
-  graph_elist_names <- make_empty_graph() +
+  graph_make_names <- make_graph(letters[1:10], directed = TRUE)
+  graph_elist_names <- make_empty_graph(directed = TRUE) +
     vertices(letters[1:10]) +
     edges(letters[1:10])
   expect_identical_graphs(graph_make_names, graph_elist_names)
 })
 
 test_that("make_graph handles names and isolates", {
-  graph_make_iso <- make_graph(letters[1:10], isolates = letters[11:20])
-  graph_elist_iso <- make_empty_graph() +
+  graph_make_iso <- make_graph(letters[1:10], isolates = letters[11:20], directed = TRUE)
+  graph_elist_iso <- make_empty_graph(directed = TRUE) +
     vertices(letters[1:20]) +
     edges(letters[1:10])
   expect_identical_graphs(graph_make_iso, graph_elist_iso)
@@ -279,11 +292,11 @@ test_that("make_graph handles names and isolates", {
 
 test_that("make_graph gives warning for ignored arguments", {
   expect_warning(
-    make_graph(letters[1:10], n = 10),
+    make_graph(letters[1:10], n = 10, directed = TRUE),
     "ignored for edge list with vertex names"
   )
   expect_warning(
-    make_graph(1:10, isolates = 11:12),
+    make_graph(1:10, isolates = 11:12, directed = TRUE),
     "ignored for numeric edge list"
   )
 })
@@ -292,10 +305,21 @@ test_that("compatibility when arguments are not named", {
   # Commit: eb46e5bb252e80780cf3c7f02ca44a57e7469752
   elist <- cbind(1, 3)
   nodes <- 3
-  graph_unnamed_args <- make_graph(as.vector(t(elist)), nodes, FALSE)
+  lifecycle::expect_deprecated(
+    graph_unnamed_args <- make_graph(as.vector(t(elist)), nodes, FALSE)
+  )
 
   expect_vcount(graph_unnamed_args, 3)
   expect_ecount(graph_unnamed_args, 1)
+  expect_false(is_directed(graph_unnamed_args))
+})
+
+test_that("make_graph() rejects unknown extra arguments for numeric edges (#2790)", {
+  expect_snapshot(error = TRUE, {
+    make_graph(c(1, 2), foo = 1)
+    make_graph(c(1, 2), 3, TRUE, 4)
+    make_graph(c(1, 2), 3, n = 3)
+  })
 })
 
 test_that("make_empty_graph gives an error for invalid arguments", {
@@ -373,7 +397,7 @@ test_that("make_de_bruijn_graph works", {
     make_graph(c(
     1, 1, 3, 1, 1, 2, 3, 2, 2, 3,
     4, 3, 2, 4, 4, 4
-  ))
+  ), directed = TRUE)
   )
   expect_isomorphic(de_bruijn22, de_bruijn21_line)
 })
@@ -803,4 +827,21 @@ test_that("tree and degree-sequence constructors rename `method` to `algorithm`"
     "algorithm",
     "largest"
   )
+})
+
+test_that("a defaulted directedness in constructors warns about the coming change (#519)", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+
+  expect_snapshot({
+    . <- make_tree(7)
+    . <- make_graph(c(1, 2))
+  })
+  lifecycle::expect_deprecated(make_empty_graph(3))
+  lifecycle::expect_deprecated(make_star(4))
+  lifecycle::expect_deprecated(sample_pa(5))
+
+  expect_no_warning(make_tree(7, mode = "undirected"))
+  expect_no_warning(make_graph(c(1, 2), directed = FALSE))
+  expect_no_warning(make_graph("Zachary"))
+  expect_no_warning(make_ring(4))
 })

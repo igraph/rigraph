@@ -192,13 +192,13 @@ community_spinglass_impl <- function(
   weights = NULL,
   spins = 25,
   parupdate = FALSE,
-  starttemp = 1,
+  starttemp = 1.0,
   stoptemp = 0.01,
   coolfact = 0.99,
   update_rule = c("config", "simple"),
   gamma = 1.0,
   implementation = c("orig", "neg"),
-  lambda = 1.0
+  gamma_minus = 1.0
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -218,7 +218,7 @@ community_spinglass_impl <- function(
   update_rule <- switch_igraph_arg(update_rule, "simple" = 0L, "config" = 1L)
   gamma <- as.numeric(gamma)
   implementation <- switch_igraph_arg(implementation, "orig" = 0L, "neg" = 1L)
-  lambda <- as.numeric(lambda)
+  gamma_minus <- as.numeric(gamma_minus)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -234,7 +234,7 @@ community_spinglass_impl <- function(
     update_rule,
     gamma,
     implementation,
-    lambda
+    gamma_minus
   )
 
   res
@@ -258,7 +258,13 @@ community_spinglass_single_impl <- function(
   } else {
     weights <- NULL
   }
-  vertex <- as.numeric(vertex)
+  vertex <- as_igraph_vs(graph, vertex)
+  if (length(vertex) != 1) {
+    cli::cli_abort(
+      "{.arg vertex} must specify exactly one vertex",
+      call = rlang::caller_env()
+    )
+  }
   spins <- as.numeric(spins)
   update_rule <- switch_igraph_arg(update_rule, "simple" = 0L, "config" = 1L)
   gamma <- as.numeric(gamma)
@@ -269,7 +275,7 @@ community_spinglass_single_impl <- function(
     R_igraph_community_spinglass_single,
     graph,
     weights,
-    vertex,
+    vertex - 1,
     spins,
     update_rule,
     gamma

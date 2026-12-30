@@ -32,7 +32,7 @@ only two vertices in the remaining graph.
 
 \examples{
 
-g <- make_tree(13, 3)
+g <- make_tree(13, 3, mode = "out")
 to_prufer(g)
 }
 \seealso{

@@ -215,12 +215,13 @@ bipartite_projection <- function(
     "false" = 1L,
     "true" = 2L
   )
-  if (which != "both" && probe1 != -1) {
+  if (which != 0L && probe1 != -1) {
     cli::cli_warn("{.arg probe1} ignored if only one projection is requested.")
+    probe1 <- -1
   }
 
+  # bipartite_projection_impl() always computes both projections
   on.exit(.Call(Rx_igraph_finalizer))
-  # Function call
   res <- .Call(
     Rx_igraph_bipartite_projection,
     graph,
@@ -304,7 +305,7 @@ bipartite_projection_size <- function(graph, types = NULL) {
 #' bipartite_mapping(g)
 #'
 #' ## All star graphs are bipartite
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' bipartite_mapping(g2)
 #'
 #' ## A graph containing a triangle is not bipartite

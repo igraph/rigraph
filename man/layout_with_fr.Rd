@@ -93,13 +93,13 @@ See the referenced paper below for the details of the algorithm.
 This function was rewritten from scratch in igraph version 0.8.0.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_fruchterman_reingold_3d}{\code{layout_fruchterman_reingold_3d()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_fruchterman_reingold}{\code{layout_fruchterman_reingold()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{
 
 # Fixing ego
-g <- sample_pa(20, m = 2)
+g <- sample_pa(20, m = 2, directed = TRUE)
 minC <- rep(-Inf, vcount(g))
 maxC <- rep(Inf, vcount(g))
 minC[1] <- maxC[1] <- 0

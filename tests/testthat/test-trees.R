@@ -8,14 +8,14 @@ test_that("is_tree works for non-trees", {
     list(res = FALSE, root = V(g)[1])
   )
 
-  g <- sample_pa(15, m = 3)
+  g <- sample_pa(15, m = 3, directed = TRUE)
   expect_false(is_tree(g))
   expect_false(is_tree(g, details = TRUE)$res)
 })
 
 test_that("is_tree works for undirected trees", {
   # g <- permute(make_tree(7, 2), c(5, 2, 3, 4, 1, 6, 7))
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
   expect_true(is_tree(g))
   expect_equal(
     ignore_attr = TRUE,
@@ -67,11 +67,11 @@ test_that("is_tree works for directed out-trees", {
 })
 
 test_that("the null graph is not a tree", {
-  expect_false(is_tree(make_empty_graph(0)))
+  expect_false(is_tree(make_empty_graph(0, directed = TRUE)))
 })
 
 test_that("a graph with a single vertex and no edges is tree", {
-  expect_true(is_tree(make_empty_graph(1)))
+  expect_true(is_tree(make_empty_graph(1, directed = TRUE)))
 })
 
 test_that("is_forest takes edge directions into account correctly", {
@@ -83,11 +83,11 @@ test_that("is_forest takes edge directions into account correctly", {
 })
 
 test_that("the null graph is a forest", {
-  expect_true(is_forest(make_empty_graph(0)))
+  expect_true(is_forest(make_empty_graph(0, directed = TRUE)))
 })
 
 test_that("a graph with a single vertex and no edges is a forest", {
-  expect_true(is_forest(make_empty_graph(1)))
+  expect_true(is_forest(make_empty_graph(1, directed = TRUE)))
 })
 
 test_that("to_prufer and make_from_prufer works for trees", {
@@ -283,4 +283,21 @@ test_that("sample_spanning_tree(vid = ) is deprecated but still works", {
     res <- igraph_with_seed(42, sample_spanning_tree(g, vid = 9))
   )
   expect_equal(res, igraph_with_seed(42, sample_spanning_tree(g, vertex = 9)))
+})
+
+test_that("sample_spanning_tree() treats `vertex = NULL` as no vertex (#1572)", {
+  igraph_local_seed(42)
+  g <- make_ring(4) + make_ring(3)
+
+  forest <- sample_spanning_tree(g)
+  expect_length(forest, 5)
+
+  tree <- sample_spanning_tree(g, vertex = 5)
+  expect_length(tree, 2)
+  expect_true(all(ends(g, tree) %in% 5:7))
+
+  lifecycle::expect_deprecated(forest_0 <- sample_spanning_tree(g, vertex = 0))
+  expect_length(forest_0, 5)
+
+  expect_error(sample_spanning_tree(g, vertex = 1:2), "exactly one vertex")
 })

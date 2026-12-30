@@ -32,7 +32,7 @@ have the same number of children.
 }
 
 \examples{
-make_tree(10, 2)
+make_tree(10, 2, mode = "out")
 make_tree(10, 3, mode = "undirected")
 }
 \seealso{
