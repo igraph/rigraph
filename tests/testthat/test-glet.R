@@ -240,6 +240,22 @@ test_that("graphlet_proj() accepts vertex names and vertex sequences in `cliques
   )
 })
 
+test_that("graphlet_proj() treats a NULL element of `cliques` as an empty set", {
+  g <- make_full_graph(4)
+  E(g)$weight <- 1
+  expect_equal(
+    graphlet_proj(g, cliques = list(1:3, NULL), n_iter = 10),
+    graphlet_proj(g, cliques = list(1:3, integer()), n_iter = 10)
+  )
+})
+
+test_that("graphlet_proj() rejects a vertex sequence from another graph", {
+  g <- make_full_graph(4)
+  E(g)$weight <- 1
+  g2 <- make_full_graph(4)
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(V(g2)[1:3])))
+})
+
 test_that("graphlet_proj() starts from the given `mu`", {
   g <- make_full_graph(4)
   E(g)$weight <- 1

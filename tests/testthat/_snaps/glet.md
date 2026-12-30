@@ -85,3 +85,11 @@
       Error in `graphlet_proj()`:
       ! `cliques` must be a list of vertex sets, not NULL.
 
+# graphlet_proj() rejects a vertex sequence from another graph
+
+    Code
+      graphlet_proj(g, cliques = list(V(g2)[1:3]))
+    Condition
+      Error in `graphlet_proj()`:
+      ! Element 1 of `cliques` is a vertex sequence from another graph.
+

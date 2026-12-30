@@ -2157,11 +2157,26 @@ as_igraph_vs_list <- function(
     )
   }
   n <- vcount(graph)
+  # Computed once: a list such as ego() gives can have one element per vertex.
+  graph_id <- if (warn_version(graph)) NA_character_ else get_graph_id(graph)
   lapply(seq_along(x), function(i) {
     v <- x[[i]]
-    if (is.numeric(v) && !inherits(v, "igraph.vs")) {
+    if (is.null(v)) {
+      # A NULL element is an empty set.
+      return(numeric())
+    }
+    if (inherits(v, "igraph.vs")) {
+      vs_id <- get_vs_graph_id(v)
+      if (!is.na(graph_id) && !is.null(vs_id) && !identical(vs_id, graph_id)) {
+        cli::cli_abort(
+          "Element {i} of {.arg {arg}} is a vertex sequence from another graph.",
+          call = call
+        )
+      }
       res <- as.numeric(v)
-    } else if (is.character(v) || is.logical(v) || inherits(v, "igraph.vs")) {
+    } else if (is.numeric(v)) {
+      res <- as.numeric(v)
+    } else if (is.character(v) || is.logical(v)) {
       res <- suppressWarnings(as_igraph_vs(graph, v, na.ok = TRUE))
     } else {
       cli::cli_abort(
@@ -2169,8 +2184,7 @@ as_igraph_vs_list <- function(
         call = call
       )
     }
-    bad <- is.na(res) | res < 1 | res > n | res != trunc(res)
-    if (any(bad)) {
+    if (anyNA(res) || any(res < 1) || any(res > n) || any(res != trunc(res))) {
       cli::cli_abort(
         c(
           "Element {i} of {.arg {arg}} contains invalid vertices.",
