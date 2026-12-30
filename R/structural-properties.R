@@ -1292,6 +1292,7 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
 #'   attribute is used. If this is `NA` then no weights are used (even if
 #'   the graph has a `weight` attribute). In a weighted graph, the length
 #'   of a path is the sum of the weights of its constituent edges.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param algorithm Which algorithm to use for the calculation. By default
 #'   igraph tries to select the fastest suitable algorithm. If there are no
 #'   weights, then an unweighted breadth-first search is used, otherwise if all
@@ -3756,6 +3757,8 @@ feedback_arc_set <- function(
 #'   the feedback vertex set problem is to find a feedback vertex set with
 #'   the smallest total weight.
 #'   Set this to `NA` to ignore the `weight` vertex attribute.
+#'   Unlike in most other functions, these are vertex weights, and the
+#'   `weight` edge attribute is not used.
 #' @param algorithm Specifies the algorithm to use. Currently, \dQuote{`exact_ip`},
 #'   which solves the feedback vertex set problem with an exact integer
 #'   programming approach, is the only option.

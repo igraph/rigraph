@@ -20,7 +20,10 @@ graphlets(graph, ..., weights = NULL, n_iter = 1000)
 
 \item{weights}{Edge weights. If the graph has a \code{weight} edge attribute
 and this argument is \code{NULL} (the default), then the \code{weight} edge
-attribute is used.}
+attribute is used.
+The graphlet functions require weights: unlike in most other functions,
+\code{NA} is an error, and so is \code{NULL} for a graph without a \code{weight} edge
+attribute.}
 
 \item{cliques}{A list of vertex IDs, the graphlet basis to use for the
 projection.}

@@ -24,7 +24,8 @@ voronoi_cells(
 \code{NULL} and the graph has a \code{weight} edge attribute, then the
 attribute is used. If this is \code{NA} then no weights are used (even if
 the graph has a \code{weight} attribute). In a weighted graph, the length
-of a path is the sum of the weights of its constituent edges.}
+of a path is the sum of the weights of its constituent edges.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{mode}{Character string. In directed graphs, whether to compute
 distances from generator vertices to other vertices (\code{"out"}), to

@@ -15,7 +15,8 @@ multilevel.community(graph, weights = NULL, resolution = 1)
 \code{NULL} and no such attribute is present, then the edges will have equal
 weights. Set this to \code{NA} if the graph was a \sQuote{weight} edge
 attribute, but you don't want to use it for community detection. A larger
-edge weight means a stronger connection for this function.}
+edge weight means a stronger connection for this function.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{resolution}{Optional resolution parameter that allows the user to
 adjust the resolution parameter of the modularity function that the algorithm

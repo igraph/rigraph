@@ -311,6 +311,7 @@ alpha.centrality <- function(
 #'   used by default. Weights are used to calculate weighted shortest paths,
 #'   so they are interpreted as distances.
 #'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param normalized Logical, whether to normalize the betweenness
 #'   scores. If `TRUE`, then the score of each vertex is divided by the number
 #'   of ordered or unordered pairs of other vertices in directed and undirected
@@ -1857,6 +1858,8 @@ strength <- function(
 #' @param weights `NULL`, or the vector of edge weights to use for the
 #'   computation. If `NULL`, then the \sQuote{weight} attibute is used. Note
 #'   that this measure is not defined for unweighted graphs.
+#'   Unlike in most other functions, `NA` is an error, and so is `NULL` for a
+#'   graph without a `weight` edge attribute.
 #' @param vertices The vertex IDs for which to calculate the measure.
 #'   The default `NULL` selects all vertices.
 #' @return A numeric vector, its length is the number of vertices.
@@ -2178,6 +2181,7 @@ hub_score <- function(
 #'   This function interprets edge weights as connection strengths. In the
 #'   random surfer model, an edge with a larger weight is more likely to be
 #'   selected by the surfer.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param options A named list, to override some ARPACK options. See
 #'   [arpack()] for details. This argument is ignored if the PRPACK
 #'   implementation is used.

@@ -35,7 +35,8 @@ argument is ignored for undirected graphs.}
 \code{NULL} and the graph has a \code{weight} edge attribute, then the
 attribute is used. If this is \code{NA} then no weights are used (even if
 the graph has a \code{weight} attribute). In a weighted graph, the length
-of a path is the sum of the weights of its constituent edges.}
+of a path is the sum of the weights of its constituent edges.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}

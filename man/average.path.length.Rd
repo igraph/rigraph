@@ -19,7 +19,8 @@ average.path.length(
 \code{NULL} and the graph has a \code{weight} edge attribute, then the
 attribute is used. If this is \code{NA} then no weights are used (even if
 the graph has a \code{weight} attribute). In a weighted graph, the length
-of a path is the sum of the weights of its constituent edges.}
+of a path is the sum of the weights of its constituent edges.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{directed}{Whether to consider directed paths in directed graphs,
 this argument is ignored for undirected graphs.}

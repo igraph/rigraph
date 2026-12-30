@@ -46,7 +46,8 @@ determining the shortest paths.}
 betweenness. If the graph has a \code{weight} edge attribute, then this is
 used by default. Weights are used to calculate weighted shortest paths,
 so they are interpreted as distances.
-Set this to \code{NA} to ignore the \code{weight} edge attribute.}
+Set this to \code{NA} to ignore the \code{weight} edge attribute.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{normalized}{Logical, whether to normalize the betweenness
 scores. If \code{TRUE}, then the score of each vertex is divided by the number

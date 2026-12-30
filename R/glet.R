@@ -20,6 +20,9 @@
 #' @param weights Edge weights. If the graph has a `weight` edge attribute
 #'   and this argument is `NULL` (the default), then the `weight` edge
 #'   attribute is used.
+#'   The graphlet functions require weights: unlike in most other functions,
+#'   `NA` is an error, and so is `NULL` for a graph without a `weight` edge
+#'   attribute.
 #' @param n_iter Integer scalar, the number of iterations to perform.
 #' @param cliques A list of vertex IDs, the graphlet basis to use for the
 #'   projection.

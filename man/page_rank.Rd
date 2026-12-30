@@ -52,7 +52,8 @@ the graph has a \code{weights} edge attribute. If this is \code{NA}, then no
 edge weights are used (even if the graph has a \code{weight} edge attribute.
 This function interprets edge weights as connection strengths. In the
 random surfer model, an edge with a larger weight is more likely to be
-selected by the surfer.}
+selected by the surfer.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{options}{A named list, to override some ARPACK options. See
 \code{\link[=arpack]{arpack()}} for details. This argument is ignored if the PRPACK

@@ -832,6 +832,7 @@ modularity <- function(x, ...) {
 #'   If it is `NULL` (the default) and the graph has a `weight` edge attribute,
 #'   then that attribute is used.
 #'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param resolution The resolution parameter. Must be greater than or equal to
 #'   0. Set it to 1 to use the classical definition of modularity.
 #' @param directed Whether to use the directed or undirected version of
@@ -2993,6 +2994,7 @@ cluster_label_prop0 <- function(
 #'   weights. Set this to `NA` if the graph was a \sQuote{weight} edge
 #'   attribute, but you don't want to use it for community detection. A larger
 #'   edge weight means a stronger connection for this function.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param resolution Optional resolution parameter that allows the user to
 #'   adjust the resolution parameter of the modularity function that the algorithm
 #'   uses internally. Lower values typically yield fewer, larger clusters. The

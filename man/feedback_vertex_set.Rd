@@ -16,7 +16,9 @@ attribute called \sQuote{\code{weight}}, and this argument is
 \code{NULL}, then the vertex attribute is used automatically. The goal of
 the feedback vertex set problem is to find a feedback vertex set with
 the smallest total weight.
-Set this to \code{NA} to ignore the \code{weight} vertex attribute.}
+Set this to \code{NA} to ignore the \code{weight} vertex attribute.
+Unlike in most other functions, these are vertex weights, and the
+\code{weight} edge attribute is not used.}
 
 \item{algorithm}{Specifies the algorithm to use. Currently, \dQuote{\code{exact_ip}},
 which solves the feedback vertex set problem with an exact integer

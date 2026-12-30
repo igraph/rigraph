@@ -13,7 +13,9 @@ diversity(graph, ..., weights = NULL, vertices = NULL)
 
 \item{weights}{\code{NULL}, or the vector of edge weights to use for the
 computation. If \code{NULL}, then the \sQuote{weight} attibute is used. Note
-that this measure is not defined for unweighted graphs.}
+that this measure is not defined for unweighted graphs.
+Unlike in most other functions, \code{NA} is an error, and so is \code{NULL} for a
+graph without a \code{weight} edge attribute.}
 
 \item{vertices}{The vertex IDs for which to calculate the measure.
 The default \code{NULL} selects all vertices.}

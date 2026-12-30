@@ -1477,6 +1477,38 @@ is_named <- function(graph) {
 #' vertices, etc. Check the manual pages of the functions working with weighted
 #' graphs for details.
 #'
+#' @section The `weights` argument:
+#' Most functions that can use edge weights have a `weights` argument,
+#' which accepts one of the following:
+#' \itemize{
+#'   \item a numeric vector with one weight for each edge, in the order of the
+#'     edge IDs, which is used even if the graph has a `weight` edge attribute;
+#'   \item `NULL`, usually the default: the `weight` edge attribute is used if
+#'     the graph has one, otherwise the edges are unweighted;
+#'   \item `NA`: no weights are used, even if the graph has a `weight` edge
+#'     attribute.
+#' }
+#' So to run a function without weights on a weighted graph, pass
+#' `weights = NA` instead of deleting the attribute.
+#'
+#' A few functions deviate from this convention:
+#' \itemize{
+#'   \item [edge_density()] and [subgraph_centrality()] default to
+#'     `weights = NA`, so they ignore the `weight` edge attribute unless
+#'     `weights = NULL` is given.
+#'   \item [local_scan()] uses weights only with `weighted = TRUE`.
+#'   \item [diversity()], [graphlet_basis()], [graphlet_proj()] and
+#'     [graphlets()] require weights, so `weights = NA` is an error.
+#'   \item [feedback_vertex_set()] takes vertex weights, and uses the
+#'     `weight` vertex attribute by default.
+#'   \item [as_adjacency_matrix()], [as_biadjacency_matrix()],
+#'     [alpha_centrality()] and [power_centrality()] also accept the name of
+#'     an edge attribute.
+#'   \item [write_graph()] (formats `"ncol"` and `"lgl"`) takes the name of
+#'     an edge attribute, `"weight"` by default, and `NULL` writes no weights;
+#'     [read_graph()] (same formats) takes `"auto"`, `"yes"` or `"no"`.
+#' }
+#'
 #' @param graph The input graph.
 #' @return A logical scalar.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -1487,7 +1519,13 @@ is_named <- function(graph) {
 #' g <- make_ring(10)
 #' shortest_paths(g, 8, 2)
 #' E(g)$weight <- seq_len(ecount(g))
+#' is_weighted(g)
 #' shortest_paths(g, 8, 2)
+#'
+#' # the weight attribute is used by default, NA ignores it
+#' distances(g, 8, 2)
+#' distances(g, 8, 2, weights = NA)
+#' distances(g, 8, 2, weights = rep(1, ecount(g)))
 #'
 is_weighted <- function(graph) {
   ensure_igraph(graph)
