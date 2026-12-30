@@ -449,6 +449,17 @@ test_that("as_biadjacency_matrix() sums the weights of parallel edges -- dense",
   expect_equal(A_dense, as.matrix(A_sparse))
 })
 
+test_that("as_biadjacency_matrix() treats all-NA weights alike on both paths", {
+  g <- make_graph(c(1, 3, 2, 3), directed = FALSE)
+  V(g)$type <- c(FALSE, FALSE, TRUE)
+  E(g)$weight <- c(NA_real_, NA_real_)
+
+  A_dense <- as_biadjacency_matrix(g, sparse = FALSE)
+  A_sparse <- as_biadjacency_matrix(g, sparse = TRUE)
+  expect_equal(A_dense, as.matrix(A_sparse))
+  expect_equal(unname(A_dense[, 1]), c(1, 1))
+})
+
 test_that("as_biadjacency_matrix() handles a non-bipartite edge with weights -- dense", {
   g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
   V(g)$type <- c(FALSE, FALSE, TRUE)

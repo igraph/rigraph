@@ -73,7 +73,8 @@ graph_incidence_build <- function(
   directed = FALSE,
   mode = "out",
   multiple = FALSE,
-  weighted = NULL
+  weighted = NULL,
+  call = rlang::caller_env()
 ) {
   num_rows <- nrow(incidence)
   num_cols <- ncol(incidence)
@@ -120,7 +121,8 @@ graph_incidence_build <- function(
     if (multiple) {
       if (any(el[, 3] < 0)) {
         cli::cli_abort(
-          "Bipartite adjacency matrix elements should be non-negative, found {min(el[, 3])}."
+          "Bipartite adjacency matrix elements should be non-negative, found {min(el[, 3])}.",
+          call = call
         )
       }
       times <- trunc(el[, 3])
@@ -304,7 +306,8 @@ graph_from_biadjacency_matrix <- function(
     directed = directed,
     mode = mode,
     multiple = multiple,
-    weighted = weighted
+    weighted = weighted,
+    call = rlang::current_env()
   )
 
   ## Add names

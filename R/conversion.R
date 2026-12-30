@@ -1408,7 +1408,12 @@ get.incidence.sparse <- function(
   el[change, ] <- el[change, 2:1]
   el[, 2] <- el[, 2] - n1
 
-  value <- if (length(weights) == 0) rep(1, nrow(el)) else weights
+  # All-NA weights mean unweighted, as in get_biadjacency_impl() on the dense path.
+  value <- if (length(weights) == 0 || all(is.na(weights))) {
+    rep(1, nrow(el))
+  } else {
+    weights
+  }
 
   res <- Matrix::spMatrix(n1, n2, i = el[, 1], j = el[, 2], x = value)
 

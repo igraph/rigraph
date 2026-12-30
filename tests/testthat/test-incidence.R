@@ -322,6 +322,13 @@ test_that("graph_from_biadjacency_matrix(multiple = TRUE) rejects negative spars
     ),
     "non-negative"
   )
+  expect_snapshot(
+    graph_from_biadjacency_matrix(
+      Matrix::Matrix(m, sparse = TRUE),
+      multiple = TRUE
+    ),
+    error = TRUE
+  )
   # Without `multiple`, any non-zero entry is an edge.
   expect_equal(
     ecount(
