@@ -298,6 +298,13 @@ test_that("write_graph() writes LEDA files without a warning by default", {
   expect_true("|{a}|" %in% lines)
   expect_true(any(grepl("|{2.5}|", lines, fixed = TRUE)))
 
+  # Attribute names must be single strings.
+  expect_snapshot(error = TRUE, {
+    write_graph(make_ring(3), file, "leda", vertex.attr = character(0))
+    write_graph(make_ring(3), file, "leda", edge.attr = NA_character_)
+    write_graph(make_ring(3), file, "leda", vertex.attr = c("a", "b"))
+  })
+
   # An attribute requested explicitly but missing still warns.
   expect_warning(
     write_graph(make_ring(3), file, "leda", vertex.attr = "foo"),

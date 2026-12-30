@@ -994,16 +994,14 @@ write.graph.leda <- function(
   vertex.attr = NULL,
   edge.attr = NULL
 ) {
+  check_string(vertex.attr, allow_null = TRUE)
+  check_string(edge.attr, allow_null = TRUE)
   # By default, write "name" and "weight" only if the graph has them,
   # so that graphs without them export without a warning.
-  if (!is.null(vertex.attr)) {
-    vertex.attr <- as.character(vertex.attr)
-  } else if ("name" %in% vertex_attr_names(graph)) {
+  if (is.null(vertex.attr) && "name" %in% vertex_attr_names(graph)) {
     vertex.attr <- "name"
   }
-  if (!is.null(edge.attr)) {
-    edge.attr <- as.character(edge.attr)
-  } else if ("weight" %in% edge_attr_names(graph)) {
+  if (is.null(edge.attr) && "weight" %in% edge_attr_names(graph)) {
     edge.attr <- "weight"
   }
   write_graph_leda_impl(
