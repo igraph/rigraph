@@ -1576,12 +1576,7 @@ local_scan_neighborhood_ecount_impl <- function(
   } else {
     weights <- NULL
   }
-  if (!is.null(neighborhoods) && !is.list(neighborhoods)) {
-    cli::cli_abort(
-      "{.arg neighborhoods} must be a list or NULL",
-      call = rlang::caller_env()
-    )
-  }
+  neighborhoods <- as_igraph_vs_list(graph, neighborhoods, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -1610,12 +1605,7 @@ local_scan_subset_ecount_impl <- function(
   } else {
     weights <- NULL
   }
-  if (!is.null(subsets) && !is.list(subsets)) {
-    cli::cli_abort(
-      "{.arg subsets} must be a list or NULL",
-      call = rlang::caller_env()
-    )
-  }
+  subsets <- as_igraph_vs_list(graph, subsets, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call

@@ -202,6 +202,7 @@ graphlet_proj <- function(
 
   # Argument checks
   ensure_igraph(graph)
+  cliques <- as_igraph_vs_list(graph, cliques, null_ok = FALSE)
   if (is.null(mu)) {
     mu <- rep(1, length(cliques))
   }
@@ -214,6 +215,7 @@ graphlet_proj <- function(
     weights = weights,
     cliques = cliques,
     Muc = mu,
+    startMu = TRUE,
     niter = n_iter
   )
 }

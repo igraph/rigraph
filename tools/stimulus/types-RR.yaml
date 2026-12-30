@@ -484,13 +484,7 @@ ISOMORPHISM_FUNC:
 VERTEXSET_LIST:
     CALL: if (!is.null(%I%)) lapply(%I%, function(.x) .x - 1)
     INCONV:
-        IN: |-
-            if (!is.null(%I%) && !is.list(%I%)) {
-              cli::cli_abort(
-                "{.arg %I%} must be a list or NULL",
-                call = rlang::caller_env()
-              )
-            }
+        IN: '%I% <- as_igraph_vs_list(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
@@ -500,13 +494,7 @@ VERTEXSET_LIST:
 VERTEX_INDICES_LIST:
     CALL: if (!is.null(%I%)) lapply(%I%, function(.x) .x - 1)
     INCONV:
-        IN: |-
-            if (!is.null(%I%) && !is.list(%I%)) {
-              cli::cli_abort(
-                "{.arg %I%} must be a list or NULL",
-                call = rlang::caller_env()
-              )
-            }
+        IN: '%I% <- as_igraph_vs_list(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {

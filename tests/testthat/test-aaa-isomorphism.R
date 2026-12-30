@@ -819,4 +819,25 @@ test_that("subisomorphic_lad_impl errors", {
     induced = FALSE,
     time_limit = 0
   ))
+
+  # domains holds vertices of the target graph, which are range-checked (#3198)
+  expect_snapshot_igraph_error(subisomorphic_lad_impl(
+    pattern = make_ring(2),
+    target = g,
+    domains = list(1, 4),
+    induced = FALSE
+  ))
+})
+
+test_that("subisomorphic_lad_impl checks domains against the target graph", {
+  pattern <- make_graph(~ A - B)
+  target <- make_graph(~ x - y - z)
+  res <- subisomorphic_lad_impl(
+    pattern = pattern,
+    target = target,
+    domains = list("z", c("y", "x")),
+    induced = FALSE
+  )
+  expect_true(res$iso)
+  expect_equal(res$map, c(3, 2))
 })

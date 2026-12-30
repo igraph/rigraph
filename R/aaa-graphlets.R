@@ -81,12 +81,7 @@ graphlets_project_impl <- function(
   } else {
     weights <- NULL
   }
-  if (!is.null(cliques) && !is.list(cliques)) {
-    cli::cli_abort(
-      "{.arg cliques} must be a list or NULL",
-      call = rlang::caller_env()
-    )
-  }
+  cliques <- as_igraph_vs_list(graph, cliques, call = rlang::caller_env())
   Muc <- as.numeric(Muc)
   startMu <- as.logical(startMu)
   niter <- as.numeric(niter)

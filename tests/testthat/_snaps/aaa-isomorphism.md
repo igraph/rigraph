@@ -722,3 +722,13 @@
       Error:
       ! `domains` must be a list or NULL
 
+---
+
+    Code
+      subisomorphic_lad_impl(pattern = make_ring(2), target = g, domains = list(1, 4),
+      induced = FALSE)
+    Condition
+      Error:
+      ! Element 2 of `domains` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 3, and vertex names must exist in the graph.
+

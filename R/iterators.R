@@ -2137,6 +2137,58 @@ as_igraph_single_vs <- function(
   res
 }
 
+# Resolves each element of the list `x` to the IDs of existing vertices of `graph`,
+# for arguments that take a list of vertex sets.
+# Unlike as_igraph_vs(), every ID is range-checked,
+# because some C functions that take such a list do not check it themselves (#3198),
+# and a negative ID is rejected instead of being read as R's "all but" indexing.
+# `NULL` passes through unchanged if `null_ok` is true.
+as_igraph_vs_list <- function(
+  graph,
+  x,
+  null_ok = TRUE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (null_ok && is.null(x)) {
+    return(NULL)
+  }
+  if (!is.list(x)) {
+    if (null_ok) {
+      cli::cli_abort("{.arg {arg}} must be a list or NULL", call = call)
+    }
+    cli::cli_abort(
+      "{.arg {arg}} must be a list of vertex sets, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  n <- vcount(graph)
+  lapply(seq_along(x), function(i) {
+    v <- x[[i]]
+    if (is.numeric(v) && !inherits(v, "igraph.vs")) {
+      res <- as.numeric(v)
+    } else if (is.character(v) || is.logical(v) || inherits(v, "igraph.vs")) {
+      res <- suppressWarnings(as_igraph_vs(graph, v, na.ok = TRUE))
+    } else {
+      cli::cli_abort(
+        "Element {i} of {.arg {arg}} must be a vector of vertex IDs or names, not {.obj_type_friendly {v}}.",
+        call = call
+      )
+    }
+    bad <- is.na(res) | res < 1 | res > n | res != trunc(res)
+    if (any(bad)) {
+      cli::cli_abort(
+        c(
+          "Element {i} of {.arg {arg}} contains invalid vertices.",
+          i = "Vertex IDs must be whole numbers between 1 and {n}, and vertex names must exist in the graph."
+        ),
+        call = call
+      )
+    }
+    res
+  })
+}
+
 as_igraph_es <- function(graph, e) {
   if (inherits(e, "igraph.es") && !is.null(graph) && !warn_version(graph)) {
     if (get_graph_id(graph) != get_es_graph_id(e)) {
