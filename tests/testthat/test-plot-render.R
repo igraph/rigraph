@@ -173,8 +173,8 @@ test_that("as_svg() includes scale legends", {
   g <- make_ring(4)
   svg <- as_svg(
     g,
-    vertex.color = scale_vertex_color(c("a", "b", "a", "b"), name = "Group"),
-    edge.width = scale_edge_width(1:4, name = "Weight")
+    vertex.color = vertex_color_scale(c("a", "b", "a", "b"), name = "Group"),
+    edge.width = edge_width_scale(1:4, name = "Weight")
   )
   expect_match(svg, ">Group</text>", fixed = TRUE)
   expect_match(svg, ">Weight</text>", fixed = TRUE)
