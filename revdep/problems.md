@@ -679,114 +679,6 @@ Run `revdepcheck::revdep_details(, "ECoL")` for more info
        Execution halted
      ```
 
-# epiNEM (1.36.0)
-
-* GitHub: <https://github.com/cbg-ethz/epiNEM>
-* Email: <mailto:martinpirkl@yahoo.de>
-* GitHub mirror: <https://github.com/cran/epiNEM>
-
-Run `revdepcheck::revdep_details(, "epiNEM")` for more info
-
-## Newly broken
-
-*   checking examples ... ERROR
-     ```
-     ...
-     > rownames(data) <- paste("E", 1:100, sep = "_")
-     > res <- epiNEM(data, method = "exhaustive")
-     > plot(res)
-     Warning: `graph.adjacency()` was deprecated in igraph 2.0.0.
-     ℹ Please use `graph_from_adjacency_matrix()` instead.
-     ℹ The deprecated feature was likely used in the epiNEM package.
-       Please report the issue at <https://github.com/cbg-ethz/epiNEM/issues>.
-     Warning: `layout.fruchterman.reingold()` was deprecated in igraph 2.1.0.
-     ℹ Please use `layout_with_fr()` instead.
-     ℹ The deprecated feature was likely used in the igraph package.
-       Please report the issue at <https://github.com/igraph/rigraph/issues>.
-     Error in `plot.igraph()`:
-     ! Invalid length for edge aesthetic arrow.size.
-     ✖ It has length 8, but must be length 1 or 5.
-     ℹ The graph has 5 edges.
-     Backtrace:
-         ▆
-      1. ├─base::plot(res)
-      2. └─epiNEM:::plot.epiNEM(res)
-      3.   └─igraph::plot.igraph(...)
-      4.     └─igraph:::i.check_aes_lengths(...)
-      5.       └─igraph (local) one_scope(edge, ec, "edge", "edges")
-      6.         └─cli::cli_abort(...)
-      7.           └─rlang::abort(...)
-     Execution halted
-     ```
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     <error/rlang_error>
-     Error in `plot.igraph()`:
-     ! Invalid length for edge aesthetic arrow.size.
-     ✖ It has length 8, but must be length 1 or 6.
-     ℹ The graph has 6 edges.
-     ---
-     Backtrace:
-         ▆
-      1. ├─base::plot(res)
-      2. └─epiNEM:::plot.epiNEM(res)
-      3.   └─igraph::plot.igraph(...)
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'epiNEM.Rmd' failed with diagnostics:
-     Invalid length for edge aesthetic arrow.size.
-     ✖ It has length 8, but must be length 1 or 6.
-     ℹ The graph has 6 edges.
-     --- failed re-building ‘epiNEM.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘epiNEM.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-## In both
-
-*   checking foreign function calls ... NOTE
-     ```
-     Foreign function call to a different package:
-       .Call("getTruthTable_R", ..., PACKAGE = "BoolNet")
-     See chapter ‘System and foreign language interfaces’ in the ‘Writing R
-     Extensions’ manual.
-     ```
-
-*   checking R code for possible problems ... NOTE
-     ```
-     SimEpiNEM: no visible global function definition for ‘epiNEM2Bg’
-     SimEpiNEM: no visible global function definition for ‘dummyCNOlist’
-     SimEpiNEM: no visible global function definition for ‘readSIF’
-     SimEpiNEM: no visible global function definition for ‘preprocessing’
-     SimEpiNEM: no visible global function definition for ‘absorption’
-     SimEpiNEM: no visible global function definition for ‘bnem’
-     SimEpiNEM: no visible binding for global variable ‘popSize’
-     SimEpiNEM: no visible global function definition for ‘computeFc’
-     SimEpiNEM: no visible global function definition for
-       ‘simulateStatesRecursive’
-     SimEpiNEM: no visible global function definition for ‘dnf2adj’
-     epiNEM: no visible binding for global variable ‘inference’
-     plot.epiSim: no visible binding for global variable ‘sim’
-     plot.epiSim: no visible global function definition for ‘layout’
-     plot.epiSim: no visible global function definition for ‘boxplot’
-     plot.epiSim: no visible global function definition for ‘abline’
-     plot.epiSim: no visible global function definition for ‘axis’
-     Undefined global functions or variables:
-       abline absorption axis bnem boxplot computeFc dnf2adj dummyCNOlist
-       epiNEM2Bg inference layout popSize preprocessing readSIF sim
-       simulateStatesRecursive
-     Consider adding
-       importFrom("graphics", "abline", "axis", "boxplot", "layout")
-     to your NAMESPACE file.
-     ```
-
 # FELLA (1.32.0)
 
 * Email: <mailto:sergi.picart@upc.edu>
@@ -1192,19 +1084,19 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
 *   checking tests ... ERROR
      ```
      ...
+       `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
+       `expected` is NULL
+       
+       Warning in expression 90 : to_giant(to_undirected(irps_blogs))
+       Backtrace:
+           ▆
+        1. ├─testthat::expect_null(...) at test-tutorials_manynet.R:4:5
         2. │ └─testthat::quasi_label(enquo(object), label)
         3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
         4. └─manynet:::check_tute_functions(tute)
         5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
-       ── Failure ('test-coercion.R:28:7'): coercion from stocnet to other classes is lossless where expected ──
-       Expected `lossless_roundtrip(obj, to)` to be TRUE.
-       Differences:
-       `actual`:   FALSE
-       `expected`: TRUE 
        
-       Lossy coercion: stocnet (obj) → network (obj2)
-       
-       [ FAIL 11 | WARN 4750 | SKIP 127 | PASS 9052 ]
+       [ FAIL 10 | WARN 4586 | SKIP 128 | PASS 9052 ]
        Error:
        ! Test failures.
        Warning messages:
@@ -2476,52 +2368,5 @@ Run `revdepcheck::revdep_details(, "vkR")` for more info
 *   checking dependencies in R code ... WARNING
      ```
      Missing or unexported object: ‘igraph::get.edge’
-     ```
-
-# wdnet (1.2.4)
-
-* Email: <mailto:yelie.yuan@gmail.com>
-* GitHub mirror: <https://github.com/cran/wdnet>
-
-Run `revdepcheck::revdep_details(, "wdnet")` for more info
-
-## Newly broken
-
-*   checking tests ... ERROR
-     ```
-     ...
-       Component "assortcoef": Component "outin": Mean relative difference: 0.07398271
-       Component "assortcoef": Component "inout": Mean relative difference: 0.2124229
-       Component "assortcoef": Component "inin": Mean relative difference: 1.189848
-       Component "netwk": Component "edgelist": Mean relative difference: 0.8303969
-       Backtrace:
-           ▆
-        1. └─wdnet (local) my_expect_true(nstep = nstep, control = control, directed = TRUE) at test-rewire.R:108:3
-        2.   └─testthat::expect_equal(ret1, ret2) at test-rewire.R:98:5
-       ── Failure ('test-rewire.R:100:5'): rewire ─────────────────────────────────────
-       Expected `ret1` to equal `ret4`.
-       Differences:
-       Component "assortcoef": Component "outout": Mean relative difference: 0.04105655
-       Component "assortcoef": Component "outin": Mean relative difference: 0.07398271
-       Component "assortcoef": Component "inout": Mean relative difference: 0.2124229
-       Component "assortcoef": Component "inin": Mean relative difference: 1.189848
-       Component "netwk": Component "edgelist": Mean relative difference: 0.8303969
-       Backtrace:
-           ▆
-        1. └─wdnet (local) my_expect_true(nstep = nstep, control = control, directed = TRUE) at test-rewire.R:108:3
-        2.   └─testthat::expect_equal(ret1, ret4) at test-rewire.R:100:5
-       
-       [ FAIL 3 | WARN 0 | SKIP 0 | PASS 85 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-## In both
-
-*   checking compilation flags used ... NOTE
-     ```
-     Compilation used the following non-portable flag(s):
-       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
