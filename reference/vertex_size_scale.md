@@ -1,15 +1,15 @@
 # Map data to vertex sizes or edge widths with an automatic legend
 
-`scale_vertex_size()` and `scale_edge_width()` linearly map a numeric
+`vertex_size_scale()` and `edge_width_scale()` linearly map a numeric
 data vector to a size range and record the mapping so that
 [`plot.igraph()`](https://r.igraph.org/reference/plot.igraph.md) draws a
 matching legend. Pass the result to `vertex.size` or `edge.width`, e.g.
-`plot(g, vertex.size = scale_vertex_size(degree(g)))`.
+`plot(g, vertex.size = vertex_size_scale(degree(g)))`.
 
 ## Usage
 
 ``` r
-scale_vertex_size(
+vertex_size_scale(
   x,
   ...,
   range = c(2, 15),
@@ -18,7 +18,7 @@ scale_vertex_size(
   trans = NULL
 )
 
-scale_edge_width(
+edge_width_scale(
   x,
   ...,
   range = c(0.5, 6),
@@ -74,14 +74,14 @@ line samples of an edge width legend use the mapped widths directly.
 ## See also
 
 Other scales:
-[`scale_vertex_color()`](https://r.igraph.org/reference/scale_vertex_color.md)
+[`vertex_color_scale()`](https://r.igraph.org/reference/vertex_color_scale.md)
 
 ## Examples
 
 ``` r
 g <- sample_pa(50, m = 2, directed = FALSE)
-plot(g, vertex.size = scale_vertex_size(degree(g)), vertex.label = NA)
+plot(g, vertex.size = vertex_size_scale(degree(g)), vertex.label = NA)
 
 E(g)$weight <- runif(ecount(g))
-plot(g, edge.width = scale_edge_width(E(g)$weight), vertex.label = NA)
+plot(g, edge.width = edge_width_scale(E(g)$weight), vertex.label = NA)
 ```

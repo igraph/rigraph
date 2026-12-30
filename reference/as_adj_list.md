@@ -10,7 +10,7 @@ as_adj_list(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
+  loops = c("twice", "once", "none", "ignore"),
   multiple = TRUE
 )
 
@@ -18,7 +18,7 @@ as_adj_edge_list(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
+  loops = c("twice", "once", "none", "ignore")
 )
 ```
 
@@ -41,10 +41,13 @@ as_adj_edge_list(
 
 - loops:
 
-  Character scalar, one of `"ignore"` (to omit loops), `"twice"` (to
-  include loop edges twice) and `"once"` (to include them once).
-  `"twice"` is not allowed for directed graphs and will be replaced with
-  `"once"`.
+  Character scalar, how to list a loop edge: `"twice"` (the default),
+  `"once"`, or `"none"` to omit loops. `"ignore"` is a synonym of
+  `"none"`. In a directed graph a loop is listed once with
+  `mode = "out"` or `"in"`, and twice with `mode = "all"` unless
+  `loops = "once"`, the same as in
+  [`neighbors()`](https://r.igraph.org/reference/neighbors.md) and
+  [`degree()`](https://r.igraph.org/reference/degree.md).
 
 - multiple:
 
@@ -72,7 +75,6 @@ expensive operation on large graphs.
 
 ## Related documentation in the C library
 
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
@@ -106,84 +108,84 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_ring(10)
 as_adj_list(g)
 #> [[1]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1]  2 10
 #> 
 #> [[2]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 1 3
 #> 
 #> [[3]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 2 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 3 5
 #> 
 #> [[5]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 4 6
 #> 
 #> [[6]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 5 7
 #> 
 #> [[7]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 6 8
 #> 
 #> [[8]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 7 9
 #> 
 #> [[9]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1]  8 10
 #> 
 #> [[10]]
-#> ── <vertex sequence> 2/10 · from 3b2fe94 ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from 6351575 ───────────────────────────────────────
 #> [1] 1 9
 #> 
 as_adj_edge_list(g)
 #> [[1]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 1 ─ 2   1 ─ 10 
 #> 
 #> [[2]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3 
 #> 
 #> [[3]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 2 ─ 3  3 ─ 4 
 #> 
 #> [[4]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 3 ─ 4  4 ─ 5 
 #> 
 #> [[5]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 4 ─ 5  5 ─ 6 
 #> 
 #> [[6]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 5 ─ 6  6 ─ 7 
 #> 
 #> [[7]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 6 ─ 7  7 ─ 8 
 #> 
 #> [[8]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 7 ─ 8  8 ─ 9 
 #> 
 #> [[9]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 8 ─ 9   9 ─ 10 
 #> 
 #> [[10]]
-#> ── <edge sequence> 2/10 · from 3b2fe94 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 6351575 ─────────────────────────────────────────
 #> [1] 1 ─ 10  9 ─ 10 
 #> 
 ```

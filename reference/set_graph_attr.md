@@ -54,7 +54,7 @@ Vertex, edge and graph attributes:
 g <- make_ring(10) %>%
   set_graph_attr("layout", layout_with_fr)
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── c9c9746 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── aa14c36 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

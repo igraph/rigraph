@@ -193,7 +193,7 @@ groups(clu)
 #> [1] 12
 #> 
 largest_component(g)
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── c106f2e ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── a57a4bb ──
 #> ℹ undirected
 #> ℹ 5 vertices · 4 edges
 #> 
