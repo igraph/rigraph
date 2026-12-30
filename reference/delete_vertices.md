@@ -65,7 +65,7 @@ Other functions for manipulating graph structure:
 g <- make_ring(10) %>%
   set_vertex_attr("name", value = LETTERS[1:10])
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── bd8b6f4 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── fd7d5eb ──
 #> ℹ undirected · named
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -76,13 +76,13 @@ g
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #>  [1] A ─ B  B ─ C  C ─ D  D ─ E  E ─ F  F ─ G  G ─ H  H ─ I  I ─ J  A ─ J 
 V(g)
-#> ── <vertex sequence> 10/10 · named · from bd8b6f4 ──────────────────────────────
+#> ── <vertex sequence> 10/10 · named · from fd7d5eb ──────────────────────────────
 #>  [1] A B C D E F G H I J
 
 g2 <- delete_vertices(g, c(1, 5)) %>%
   delete_vertices("B")
 g2
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 2203a6b ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 2c8a666 ──
 #> ℹ undirected · named
 #> ℹ 7 vertices · 5 edges
 #> 
@@ -93,6 +93,6 @@ g2
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #> [1] C ─ D  F ─ G  G ─ H  H ─ I  I ─ J 
 V(g2)
-#> ── <vertex sequence> 7/7 · named · from 2203a6b ────────────────────────────────
+#> ── <vertex sequence> 7/7 · named · from 2c8a666 ────────────────────────────────
 #> [1] C D F G H I J
 ```

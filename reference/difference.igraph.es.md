@@ -57,6 +57,6 @@ Other vertex and edge sequence operations:
 ``` r
 g <- make_(ring(10), with_vertex_(name = LETTERS[1:10]))
 difference(V(g), V(g)[6:10])
-#> ── <vertex sequence> 5/10 · named · from 90cb7c8 ───────────────────────────────
+#> ── <vertex sequence> 5/10 · named · from 9429aad ───────────────────────────────
 #> [1] A B C D E
 ```
