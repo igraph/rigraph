@@ -57,7 +57,8 @@ to supply \code{NULL} here than \code{V(graph)}.}
 
 \item{weights}{Optional weights for weighted transitivity. It is ignored for
 other transitivity measures. If it is \code{NULL} (the default) and the
-graph has a \code{weight} edge attribute, then it is used automatically.}
+graph has a \code{weight} edge attribute, then it is used automatically.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{isolates}{Character scalar, for local versions of transitivity, it
 defines how to treat vertices with degree zero and one.

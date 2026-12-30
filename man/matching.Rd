@@ -29,7 +29,8 @@ are taken from the \sQuote{\code{type}} vertex attribute, if present.}
 attribute called \sQuote{\code{weight}}, and this argument is
 \code{NULL}, then the edge attribute is used automatically.
 In weighted matching, the weights of the edges must match as
-much as possible.}
+much as possible.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{eps}{A small real number used in equality tests in the weighted
 bipartite matching algorithm. Two real numbers are considered equal in

@@ -53,6 +53,7 @@
 #'   embedding. If the graph has a `weight` edge attribute, then this is
 #'   used by default. In a weighted embedding, the edge weights are used instead
 #'   of the binary adjacencny matrix.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param which Which eigenvalues (or singular values, for directed graphs) to
 #'   use. \sQuote{lm} means the ones with the largest magnitude, \sQuote{la} is
 #'   the ones (algebraic) largest, and \sQuote{sa} is the (algebraic) smallest
@@ -271,6 +272,7 @@ dim_select <- function(sv) {
 #'   used by default. For weighted embedding, edge weights are used instead
 #'   of the binary adjacency matrix, and vertex strength (see
 #'   [strength()]) is used instead of the degrees.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param which Which eigenvalues (or singular values, for directed graphs) to
 #'   use. \sQuote{lm} means the ones with the largest magnitude, \sQuote{la} is
 #'   the ones (algebraic) largest, and \sQuote{sa} is the (algebraic) smallest

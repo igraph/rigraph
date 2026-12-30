@@ -54,7 +54,8 @@ vertices.}
 attribute is used by default, if present. If weights are given, then the
 attraction along the edges will be multiplied by the given edge weights.
 This places vertices connected with a highly weighted edge closer to
-each other. Weights must be positive.}
+each other. Weights must be positive.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{minx}{Numeric vector that gives lower boundaries
 for the \sQuote{x} coordinates of the vertices.

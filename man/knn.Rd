@@ -38,7 +38,8 @@ vertex strength (see \code{\link[=strength]{strength()}}) is used instead of ver
 degree. But note that \code{knnk} is still given in the function of the
 normal vertex degree.
 Weights are are used to calculate a weighted degree (also called
-\code{\link[=strength]{strength()}}) instead of the degree.}
+\code{\link[=strength]{strength()}}) instead of the degree.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{vids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }

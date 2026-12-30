@@ -53,7 +53,9 @@ The default \code{NULL} uses the number of vertices.}
 
 \item{weights}{Edge weights, larger values will result in longer edges.
 Note that this is the opposite of \code{\link[=layout_with_fr]{layout_with_fr()}}, which produces
-shorter edges for larger weights. Weights must be positive.}
+shorter edges for larger weights. Weights must be positive.
+The \code{weight} edge attribute is used by default, if present.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{minx}{Numeric vector that gives lower boundaries
 for the \sQuote{x} coordinates of the vertices.

@@ -28,7 +28,8 @@ spectral embedding.}
 \item{weights}{Optional positive weight vector for calculating a weighted
 embedding. If the graph has a \code{weight} edge attribute, then this is
 used by default. In a weighted embedding, the edge weights are used instead
-of the binary adjacencny matrix.}
+of the binary adjacencny matrix.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{which}{Which eigenvalues (or singular values, for directed graphs) to
 use. \sQuote{lm} means the ones with the largest magnitude, \sQuote{la} is

@@ -310,6 +310,7 @@ alpha.centrality <- function(
 #'   betweenness. If the graph has a `weight` edge attribute, then this is
 #'   used by default. Weights are used to calculate weighted shortest paths,
 #'   so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param normalized Logical, whether to normalize the betweenness
 #'   scores. If `TRUE`, then the score of each vertex is divided by the number
 #'   of ordered or unordered pairs of other vertices in directed and undirected
@@ -720,6 +721,7 @@ subset_betweenness_vs <- function(
 #'   closeness. If the graph has a `weight` edge attribute, then this is
 #'   used by default. Weights are used for calculating weighted shortest
 #'   paths, so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param cutoff The maximum path length to consider when calculating the
 #'   closeness. If zero or negative then there is no such limit.
 #' @return Numeric vector with the closeness values of all the vertices in
@@ -2321,6 +2323,7 @@ page_rank <- function(
 #'   harmonic centrality. If the graph has a `weight` edge attribute, then
 #'   this is used by default. Weights are used for calculating weighted shortest
 #'   paths, so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param cutoff The maximum path length to consider when calculating the
 #'   harmonic centrality. There is no such limit when the cutoff is negative. Note that
 #'   zero cutoff means that only paths of at most length 0 are considered.
