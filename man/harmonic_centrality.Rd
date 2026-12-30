@@ -32,7 +32,8 @@ graphs.}
 \item{weights}{Optional positive weight vector for calculating weighted
 harmonic centrality. If the graph has a \code{weight} edge attribute, then
 this is used by default. Weights are used for calculating weighted shortest
-paths, so they are interpreted as distances.}
+paths, so they are interpreted as distances.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{normalized}{Logical, whether to calculate the normalized
 harmonic centrality. If true, the result is the mean inverse path length to

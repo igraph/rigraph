@@ -34,7 +34,8 @@ will be returned.}
 
 \item{weights}{Optional positive weight vector for calculating weighted
 distances. If the graph has a \code{weight} edge attribute, then this is
-used by default.}
+used by default.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 }
 \value{
 A numeric constant for \code{diameter()}, a numeric vector for

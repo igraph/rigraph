@@ -16,7 +16,8 @@ The default \code{NULL} selects all vertices.}
 
 \item{weights}{The weights of the edges. If this is \code{NULL} and there is
 a \code{weight} edge attribute this is used. If there is no such edge
-attribute all edges will have the same weight.}
+attribute all edges will have the same weight.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }

@@ -20,7 +20,8 @@ feedback_arc_set(
 attribute called \sQuote{\code{weight}}, and this argument is
 \code{NULL}, then the edge attribute is used automatically. The goal of
 the feedback arc set problem is to find a feedback arc set with the smallest
-total weight.}
+total weight.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{algorithm}{Specifies the algorithm to use. \dQuote{\code{exact_ip}} solves
 the feedback arc set problem with an exact integer programming algorithm that

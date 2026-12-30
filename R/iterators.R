@@ -2112,6 +2112,31 @@ as_igraph_vs <- function(graph, v, na.ok = FALSE) {
   }
 }
 
+# Resolves `v` to the ID of exactly one vertex, for arguments that take a single vertex.
+# A negative ID is rejected instead of being read as R's "all but" indexing,
+# and several vertices are rejected instead of silently using the first one (#699).
+as_igraph_single_vs <- function(
+  graph,
+  v,
+  arg = rlang::caller_arg(v),
+  call = rlang::caller_env()
+) {
+  if (is.numeric(v) && !inherits(v, "igraph.vs") && any(v < 0, na.rm = TRUE)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a positive vertex ID, not a negative one.",
+      call = call
+    )
+  }
+  res <- as_igraph_vs(graph, v)
+  if (length(res) != 1) {
+    cli::cli_abort(
+      "{.arg {arg}} must specify exactly one vertex, not {length(res)}.",
+      call = call
+    )
+  }
+  res
+}
+
 as_igraph_es <- function(graph, e) {
   if (inherits(e, "igraph.es") && !is.null(graph) && !warn_version(graph)) {
     if (get_graph_id(graph) != get_es_graph_id(e)) {
@@ -2176,13 +2201,6 @@ parse_op_args <- function(..., what, is_fun, as_fun, check_graph = TRUE) {
   graph_id <- sapply(args, get_vs_graph_id) %>%
     unique()
 
-  if (length(graph_id) != 1) {
-    cli::cli_warn(c(
-      "Combining vertex/edge sequences from different graphs.",
-      x = "This will not work in future igraph versions."
-    ))
-  }
-
   graphs <- args %>%
     lapply(get_vs_graph) %>%
     drop_null()
@@ -2191,11 +2209,14 @@ parse_op_args <- function(..., what, is_fun, as_fun, check_graph = TRUE) {
     sapply(function(x) x %&&% address(x)) %>%
     unique()
 
-  if (check_graph && length(addresses) >= 2) {
-    cli::cli_warn(
-      "Combining vertex/edge sequences from different graphs",
+  # Graphs with different IDs usually are different objects too:
+  # warn once, whichever check detects it (#1555).
+  if (length(graph_id) != 1 || (check_graph && length(addresses) >= 2)) {
+    kind <- sub("^an? ", "", what)
+    cli::cli_warn(c(
+      "Combining {kind} sequences from different graphs.",
       x = "This will not work in future igraph versions."
-    )
+    ))
   }
 
   graph <- if (length(graphs)) graphs[[1]]

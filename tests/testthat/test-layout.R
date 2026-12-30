@@ -976,6 +976,12 @@ test_that("layout_with_lgl() calculates its defaults from the area", {
   )
 })
 
+test_that("layout_with_lgl() requires `root` to be a single vertex", {
+  g <- make_ring(5)
+  expect_error(layout_with_lgl(g, root = c(1, 2)), "exactly one vertex, not 2")
+  expect_error(layout_with_lgl(g, root = -1), "must be a positive vertex ID")
+})
+
 test_that("layout_with_lgl() rejects a non-positive area", {
   g <- make_ring(5)
   expect_error(layout_with_lgl(g, area = 0), "must be a single positive number")

@@ -75,6 +75,19 @@
       ! Undirected graph with negative weight. Negative cycle detected while calculating shortest paths
       Source: <file>:<line>
 
+# shortest_paths() requires exactly one, non-negative `from` vertex
+
+    Code
+      shortest_paths(g, from = c(1, 2), to = 3)
+    Condition
+      Error in `shortest_paths()`:
+      ! `from` must specify exactly one vertex, not 2.
+    Code
+      shortest_paths(g, from = -1, to = 3)
+    Condition
+      Error in `shortest_paths()`:
+      ! `from` must be a positive vertex ID, not a negative one.
+
 # laplacian_matrix() works
 
     Code

@@ -3,6 +3,20 @@ test_that("dfs() uses 1-based root vertex index", {
   expect_equal(dfs(g, root = 1)$root, 1)
 })
 
+test_that("dfs() requires exactly one, non-negative root vertex", {
+  g <- make_ring(4)
+  expect_error(dfs(g, root = c(1, 2)), "exactly one vertex, not 2")
+  expect_error(dfs(g, root = integer()), "exactly one vertex, not 0")
+  expect_error(dfs(g, root = -1), "must be a positive vertex ID")
+  # On a two-vertex graph, `-1` would otherwise select vertex 2 alone.
+  expect_error(dfs(make_ring(2), root = -1), "must be a positive vertex ID")
+
+  V(g)$name <- letters[1:4]
+  expect_equal(dfs(g, root = "c")$root, 3)
+  expect_error(dfs(g, root = c("a", "b")), "exactly one vertex")
+  expect_equal(dfs(g, root = V(g)[2])$root, 2)
+})
+
 test_that("dfs() does not pad order", {
   g <- make_star(3, mode = "in")
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
@@ -483,6 +497,26 @@ test_that("shortest_paths() works", {
   s1 <- shortest_paths(g, "s", "t", weights = NA)
 
   expect_true(s1$vpath %in% all1)
+})
+
+test_that("shortest_paths() requires exactly one, non-negative `from` vertex", {
+  g <- make_ring(4)
+  expect_snapshot(error = TRUE, {
+    shortest_paths(g, from = c(1, 2), to = 3)
+    shortest_paths(g, from = -1, to = 3)
+  })
+  expect_error(shortest_paths(g, from = integer(), to = 3), "not 0")
+  expect_error(
+    shortest_paths(make_ring(2), from = -1, to = 1),
+    "must be a positive vertex ID"
+  )
+
+  V(g)$name <- letters[1:4]
+  expect_equal(
+    as.integer(shortest_paths(g, from = "a", to = "c")$vpath[[1]]),
+    c(1L, 2L, 3L)
+  )
+  expect_error(shortest_paths(g, from = c("a", "b"), to = "c"), "not 2")
 })
 
 test_that("distances() and shortest_paths() treat any all-NA `weights` as unweighted", {

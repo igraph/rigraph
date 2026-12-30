@@ -565,6 +565,7 @@ average.path.length <- function(
 #' @param weights Optional positive weight vector for calculating weighted
 #'   distances. If the graph has a `weight` edge attribute, then this is
 #'   used by default.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @return A numeric constant for `diameter()`, a numeric vector for
 #'   `get_diameter()`. `farthest_vertices()` returns a list with two
 #'   entries:
@@ -1662,6 +1663,7 @@ shortest_paths <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
+  from <- as_igraph_single_vs(graph, from)
   if (is.null(to)) {
     to <- V(graph)
   }
@@ -1701,7 +1703,7 @@ shortest_paths <- function(
   res <- .Call(
     Rx_igraph_get_shortest_paths,
     graph,
-    as_igraph_vs(graph, from) - 1,
+    from - 1,
     to,
     as.numeric(mode),
     as.numeric(length(to)),
@@ -2388,6 +2390,7 @@ subgraph.edges <- function(graph, eids, delete.vertices = TRUE) {
 #' @param weights Optional weights for weighted transitivity. It is ignored for
 #'   other transitivity measures. If it is `NULL` (the default) and the
 #'   graph has a `weight` edge attribute, then it is used automatically.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param isolates Character scalar, for local versions of transitivity, it
 #'   defines how to treat vertices with degree zero and one.
 #'   If it is \sQuote{`NaN`} then their local transitivity is
@@ -2636,6 +2639,7 @@ transitivity <- function(
 #' @param weights The weights of the edges. If this is `NULL` and there is
 #'   a `weight` edge attribute this is used. If there is no such edge
 #'   attribute all edges will have the same weight.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @return A numeric vector of constraint scores
 #' @author Jeroen Bruggeman
 #' (<https://sites.google.com/site/jebrug/jeroen-bruggeman-social-science>)
@@ -3637,6 +3641,7 @@ topo_sort <- function(
 #'   `NULL`, then the edge attribute is used automatically. The goal of
 #'   the feedback arc set problem is to find a feedback arc set with the smallest
 #'   total weight.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param algorithm Specifies the algorithm to use. \dQuote{`exact_ip`} solves
 #'   the feedback arc set problem with an exact integer programming algorithm that
 #'   guarantees that the total weight of the removed edges is as small as possible.
@@ -3732,6 +3737,7 @@ feedback_arc_set <- function(
 #'   `NULL`, then the vertex attribute is used automatically. The goal of
 #'   the feedback vertex set problem is to find a feedback vertex set with
 #'   the smallest total weight.
+#'   Set this to `NA` to ignore the `weight` vertex attribute.
 #' @param algorithm Specifies the algorithm to use. Currently, \dQuote{`exact_ip`},
 #'   which solves the feedback vertex set problem with an exact integer
 #'   programming approach, is the only option.
@@ -4590,7 +4596,7 @@ dfs <- function(
     lifecycle::deprecate_stop("2.2.0", "dfs(father = )", "dfs(parent = )")
   }
 
-  root <- as_igraph_vs(graph, root) - 1
+  root <- as_igraph_single_vs(graph, root) - 1
   mode <- switch(
     igraph_match_arg(mode),
     "out" = 1,
@@ -5241,6 +5247,7 @@ laplacian_matrix <- function(
 #'   `NULL`, then the edge attribute is used automatically.
 #'   In weighted matching, the weights of the edges must match as
 #'   much as possible.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param eps A small real number used in equality tests in the weighted
 #'   bipartite matching algorithm. Two real numbers are considered equal in
 #'   the algorithm if their difference is smaller than `eps`. This is
@@ -5570,6 +5577,7 @@ which_mutual <- function(
 #'   normal vertex degree.
 #'   Weights are are used to calculate a weighted degree (also called
 #'   [strength()]) instead of the degree.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @return A list with two members:
 #'   \describe{
 #'     \item{knn}{

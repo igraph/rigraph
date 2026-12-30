@@ -33,7 +33,8 @@ average_local_efficiency(
 
 \item{weights}{The edge weights. All edge weights must be non-negative;
 additionally, no edge weight may be NaN. If it is \code{NULL} (the default)
-and the graph has a \code{weight} edge attribute, then it is used automatically.}
+and the graph has a \code{weight} edge attribute, then it is used automatically.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{directed}{Logical, whether to consider directed paths. Ignored
 for undirected graphs.}

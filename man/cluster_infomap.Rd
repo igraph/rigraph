@@ -22,7 +22,8 @@ cluster_infomap(
 The length must match the number of edges in the graph.  By default (\code{NULL}) the
 \sQuote{\code{weight}} edge attribute is used as weights. If it is not
 present, then all edges are considered to have the same weight.
-Larger edge weights correspond to stronger connections.}
+Larger edge weights correspond to stronger connections.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{vertex_weights}{Numeric vector of vertex
 weights. The length must match the number of vertices in the graph.  By
