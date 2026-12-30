@@ -39,7 +39,7 @@
 #' g <- make_ring(10, directed = TRUE) %u%
 #'   make_star(11, center = 11, mode = "in") + edge(11, 1)
 #'
-#' ec <- eigen_centrality(g, directed = TRUE)$vector
+#' ec <- eigen_centrality(g, mode = "out")$vector
 #' pg <- page_rank(g, damping = 0.999)$vector
 #' w <- random_walk(g, start = 1, steps = 10000)
 #'

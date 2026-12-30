@@ -154,3 +154,16 @@
       The `vids` argument of `closeness()` is deprecated as of igraph 3.0.0.
       i Please use the `vertices` argument instead.
 
+# eigen_centrality() takes `mode`; `directed` maps onto it (#3146)
+
+    Code
+      eigen_centrality(g, mode = "out", directed = TRUE)
+    Condition
+      Error in `eigen_centrality()`:
+      ! Supply only one of `mode` and `directed` to `eigen_centrality()`.
+    Code
+      eigen_centrality(g, directed = NA)
+    Condition
+      Error in `eigen_centrality()`:
+      ! `directed` must be `TRUE` or `FALSE`.
+

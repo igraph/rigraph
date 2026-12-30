@@ -80,6 +80,20 @@ migrations <- list(
     when = "3.0.0"
   ),
 
+  eigen_centrality = list(
+    old = function(graph, directed, scale, weights, options) {},
+    new = function(
+      graph,
+      ...,
+      mode = c("all", "out", "in", "total"),
+      weights = NULL,
+      options = NULL,
+      directed = deprecated(),
+      scale = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+
   harmonic_centrality = list(
     old = function(graph, vids, mode, weights, normalized, cutoff) {},
     new = function(

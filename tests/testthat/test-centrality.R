@@ -1722,3 +1722,27 @@ test_that("diversity(vids = ), harmonic_centrality(vids = ) and alpha_centrality
   )
   expect_identical(res_alpha, alpha_centrality(g, vertices = 1:3))
 })
+
+test_that("eigen_centrality() takes `mode`; `directed` maps onto it (#3146)", {
+  igraph_local_seed(42)
+  g <- make_graph(c(1, 2, 2, 3, 3, 1, 3, 4, 4, 1), directed = TRUE)
+
+  # `directed = TRUE` was `mode = "out"`, `directed = FALSE` was `mode = "all"`.
+  lifecycle::expect_deprecated(old_dir <- eigen_centrality(g, directed = TRUE))
+  expect_equal(old_dir$vector, eigen_centrality(g, mode = "out")$vector)
+  lifecycle::expect_deprecated(
+    old_undir <- eigen_centrality(g, directed = FALSE)
+  )
+  expect_equal(old_undir$vector, eigen_centrality(g, mode = "all")$vector)
+  expect_false(isTRUE(all.equal(old_dir$vector, old_undir$vector)))
+
+  # The default keeps `"all"`, and warns for a directed graph only.
+  lifecycle::expect_deprecated(def <- eigen_centrality(g))
+  expect_equal(def$vector, old_undir$vector)
+  expect_no_warning(eigen_centrality(as_undirected(g)))
+
+  expect_snapshot(error = TRUE, {
+    eigen_centrality(g, mode = "out", directed = TRUE)
+    eigen_centrality(g, directed = NA)
+  })
+})
