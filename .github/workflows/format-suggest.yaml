@@ -3,7 +3,8 @@
 # Checks the formatting of pull requests from forks.
 # Their runs get a read-only token and no secrets,
 # so the job cannot comment on the pull request:
-# it fails and shows the diff in the log and in the job summary.
+# it fails, shows the diff in the log and in the job summary,
+# and uploads it for `commit-suggest.yaml` to post as a comment.
 on:
   pull_request:
 
@@ -61,7 +62,14 @@ jobs:
           {
             echo '## Formatting needed'
             echo
-            echo 'Save the diff to a file that ends with a line break, which copying may drop, and run `git apply` on it from the top of the repository.'
+            echo 'From the top of the repository, run:'
+            echo
+            echo '```bash'
+            echo "gh run download ${GITHUB_RUN_ID} --repo ${GITHUB_REPOSITORY} --name format-diff --dir ../format-diff-${GITHUB_RUN_ID}"
+            echo "git apply ../format-diff-${GITHUB_RUN_ID}/format.diff"
+            echo '```'
+            echo
+            echo 'Without `gh`, save the diff to a file that ends with a line break, which copying may drop, and run `git apply` on that file in the same place.'
             # The same files that make the style action run each formatter
             if [ -f air.toml ]; then
               echo 'For R sources, you can also run `air format .`.'
@@ -88,3 +96,13 @@ jobs:
           echo '::error title=Formatting needed::Apply the diff shown in the log of this job.'
           exit 1
         shell: bash
+
+      # `commit-suggest.yaml` reads this artifact by its name and the name of the file.
+      # There is no file if an earlier step failed.
+      - name: Upload the diff
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: format-diff
+          path: ${{ runner.temp }}/format.diff
+          if-no-files-found: ignore
