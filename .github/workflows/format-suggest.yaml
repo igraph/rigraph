@@ -1,40 +1,14 @@
 # Workflow derived from https://github.com/posit-dev/setup-air/tree/main/examples
 
+# Checks the formatting of pull requests from forks.
+# Their runs get a read-only token and no secrets,
+# so the job cannot comment on the pull request:
+# it fails and shows the diff in the log and in the job summary.
 on:
-  # We keep `pull_request_target` (rather than `pull_request`) so that this job
-  # can post review suggestions on pull requests that come from forks, which is
-  # our main use case. A fork's `pull_request` run only gets a read-only token,
-  # so it cannot comment; `pull_request_target` runs with the base repository's
-  # token and can be granted `pull-requests: write`.
-  #
-  # SECURITY -- this is a classic "pwn request" surface, so the fork's code is
-  # treated strictly as *data to be formatted*, never as code to run:
-  #
-  #   1. The formatter tooling (the `style` action and the air / clang-format
-  #      binaries) is never loaded from the PR checkout. This is the critical
-  #      point. The naive pattern
-  #        - uses: actions/checkout@v7      # ref: fork head
-  #        - uses: ./.github/workflows/style
-  #      resolves `./...style` from the *checked-out fork*, so an attacker only
-  #      has to edit their fork's `style/action.yml` to run arbitrary commands
-  #      with our token and secrets. A `owner/repo/path@ref` reference is
-  #      fetched from that repository instead of from the workspace, so the
-  #      fork controls only the input files, not the code that executes.
-  #   2. air and clang-format merely parse and re-print source; they do not
-  #      evaluate it. No build / install / test step ever runs the fork's code.
-  #   3. The PR is checked out with `persist-credentials: false`, so the token
-  #      is not written to disk alongside untrusted files.
-  #   4. Permissions are reduced to `pull-requests: write` only, and
-  #      `harden-runner` observes (and can block) network egress.
-  #
-  # https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
-  # https://gh.io/securely-using-pull_request_target
-  pull_request_target:
+  pull_request:
 
 name: format-suggest.yaml
 
-# Deny everything by default; the job below opts back into the single scope it
-# needs. This caps the blast radius of the elevated `pull_request_target` token.
 permissions: {}
 
 jobs:
@@ -47,62 +21,70 @@ jobs:
     if: github.event.pull_request.head.repo.full_name != github.repository
 
     permissions:
-      # Required to push suggestion comments to the PR
-      pull-requests: write
+      contents: read
 
     steps:
-      # Defense in depth: block all outbound network traffic except the
-      # endpoints the formatters legitimately need. Even if a formatter ever
-      # mishandled attacker-controlled input, it could not exfiltrate the token
-      # or fetch a second-stage payload.
-      #
-      # The GitHub endpoints below were confirmed from a harden-runner `audit`
-      # run of this workflow (git checkout, setup-air / reviewdog binary
-      # downloads, reviewdog posting via the API). The apt.llvm.org / Ubuntu
-      # archive endpoints are only hit when a package ships a `.clang-format`
-      # file and the `style` action installs clang-format; they are included so
-      # C++ consumers of this template are not broken, even though a pure-R
-      # package never contacts them.
-      #
-      # If a run is ever blocked, harden-runner reports the denied endpoint in
-      # the job's "Harden Runner" step summary (and the StepSecurity insights
-      # for the run) -- add it here and re-run. See the note in the PR for the
-      # audit -> block workflow.
-      - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
-        with:
-          egress-policy: block
-          allowed-endpoints: >
-            github.com:443
-            api.github.com:443
-            release-assets.githubusercontent.com:443
-            objects.githubusercontent.com:443
-            codeload.github.com:443
-            apt.llvm.org:443
-            azure.archive.ubuntu.com:80
-
-      # The untrusted PR code, checked out at the workspace root. It is DATA
-      # only -- nothing below executes it. `allow-unsafe-pr-checkout` is required
-      # by actions/checkout (v6.1.0 and later) for a fork ref under pull_request_target; it is
-      # safe here specifically because the code that runs is fetched from
-      # `cynkra/cynkratemplate`, never from this checkout. See the notes above.
-      - name: Check out PR code (treated as data)
+      # The head of the pull request rather than the merge commit,
+      # so that the diff applies to the contributor's branch.
+      - name: Check out PR code
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
-      # Runs the trusted `style` action against the PR code at the workspace
-      # root. Because the action is fetched from `cynkra/cynkratemplate` rather
-      # than resolved out of the workspace, the fork controls only the files
-      # being formatted, not the code that runs.
+      # By full name: the packages that carry this workflow have no copy of the action.
       - name: Format
         uses: cynkra/cynkratemplate/.github/actions/style@main
 
-      - name: Suggest
-        uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
-        with:
-          level: error
-          fail_level: error
-          tool_name: air-and-clang-format
+      - name: Show the diff and fail if the formatting is off
+        run: |
+          # No line ending warnings: they put file names of the pull request in the log
+          git config core.safecrlf false
+
+          if git diff --quiet; then
+            exit 0
+          fi
+
+          diff="${RUNNER_TEMP}/format.diff"
+          summary="${RUNNER_TEMP}/summary.md"
+          git diff > "${diff}"
+
+          # The diff quotes the pull request, and the runner obeys workflow commands
+          # such as `::add-mask::` or `##[error]` in any step's output.
+          # Stop that while printing, until a token the contributor cannot know.
+          token=$(openssl rand -hex 16)
+          echo "::stop-commands::${token}"
+          cat "${diff}"
+          echo "::${token}::"
+
+          # shellcheck disable=SC2016 # the backticks are Markdown
+          {
+            echo '## Formatting needed'
+            echo
+            echo 'Save the diff to a file that ends with a line break, which copying may drop, and run `git apply` on it from the top of the repository.'
+            # The same files that make the style action run each formatter
+            if [ -f air.toml ]; then
+              echo 'For R sources, you can also run `air format .`.'
+            fi
+            if [ -f .clang-format ]; then
+              echo 'For C and C++ sources, you can also run `clang-format -i` (version 21) on the files in the diff.'
+            fi
+            echo 'If the diff lists files you did not touch or does not apply, update your branch from the base branch and push it, so that this check runs again.'
+            echo
+          } > "${summary}"
+
+          # A fence longer than any run of backticks in the diff
+          longest=$({ grep -ao '`\+' "${diff}" || true; } | awk '{ if (length($0) > n) n = length($0) } END { print n + 0 }')
+          fence=$(printf '`%.0s' $(seq 0 "$((longest > 2 ? longest : 2))"))
+
+          # GitHub drops a job summary larger than 1 MiB
+          if [ "$(($(wc -c < "${summary}") + $(wc -c < "${diff}")))" -lt 1000000 ]; then
+            { echo "${fence}diff"; cat "${diff}"; echo "${fence}"; } >> "${summary}"
+          else
+            echo 'The diff is too large for this summary, see the log of this job.' >> "${summary}"
+          fi
+          cat "${summary}" >> "${GITHUB_STEP_SUMMARY}"
+
+          echo '::error title=Formatting needed::Apply the diff shown in the log of this job.'
+          exit 1
+        shell: bash

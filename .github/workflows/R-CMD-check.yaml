@@ -253,15 +253,13 @@ jobs:
         id: repo-state
         uses: cynkra/cynkratemplate/.github/actions/repo-state@main
 
-      # Styling on foreign PRs works through the format-suggest workflow
+      # The format-suggest workflow checks the formatting of foreign PRs
       - name: Style the R sources
         id: style
         continue-on-error: true
         uses: cynkra/cynkratemplate/.github/actions/style@main
         if: steps.repo-state.outputs.foreign != 'true' || steps.repo-state.outputs.is_pr != 'true'
 
-      # Snapshot tests can't work in a way similar to format-suggests
-      # because it requires running code which is a security risk on pull_request_target workflows
       - name: Update the testthat snapshots
         id: snapshots
         continue-on-error: true
