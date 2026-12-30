@@ -95,6 +95,45 @@ test_that("reading graph in LGL format", {
   expect_snapshot(read_graph(lgl_path, "lgl"))
 })
 
+test_that("writing NCOL, LGL and DIMACS files to a missing directory errors", {
+  missing_dir <- file.path(withr::local_tempdir(), "does-not-exist")
+  g <- make_ring(3)
+
+  expect_error(
+    write_graph(g, file.path(missing_dir, "g.ncol"), format = "ncol"),
+    "Cannot write .ncol file"
+  )
+  expect_error(
+    write_graph(g, file.path(missing_dir, "g.lgl"), format = "lgl"),
+    "Cannot write .lgl file"
+  )
+  expect_error(
+    write_graph(
+      g,
+      file.path(missing_dir, "g.dimacs"),
+      format = "dimacs",
+      source = 1,
+      target = 2,
+      capacity = rep(1, ecount(g))
+    ),
+    "Cannot write edgelist"
+  )
+  expect_false(dir.exists(missing_dir))
+
+  # The writers still work after a failed attempt.
+  lgl_path <- withr::local_tempfile(fileext = ".lgl")
+  write_graph(g, lgl_path, format = "lgl")
+  expect_equal(ecount(read_graph(lgl_path, format = "lgl")), 3)
+})
+
+test_that("reading a missing DIMACS file errors", {
+  missing_file <- file.path(withr::local_tempdir(), "missing.dimacs")
+  expect_error(
+    read_graph(missing_file, format = "dimacs"),
+    "Cannot read edgelist"
+  )
+})
+
 test_that("reading graph, unused argument", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
