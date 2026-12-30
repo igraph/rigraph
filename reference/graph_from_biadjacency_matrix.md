@@ -82,9 +82,9 @@ vertices of the second kind.
 `graph_from_biadjacency_matrix()` can operate in two modes, depending on
 the `multiple` argument. If it is `FALSE` then a single edge is created
 for every non-zero element in the bipartite adjacency matrix. If
-`multiple` is `TRUE`, then the matrix elements are rounded up to the
-closest non-negative integer to get the number of edges to create
-between a pair of vertices.
+`multiple` is `TRUE`, then the matrix elements give the number of edges
+to create between a pair of vertices. They must be non-negative, and
+their fractional part is discarded.
 
 Some authors refer to the bipartite adjacency matrix as the "bipartite
 incidence matrix". igraph 1.6.0 and later does not use this naming to
@@ -124,7 +124,7 @@ inc <- matrix(sample(0:1, 15, repl = TRUE), 3, 5)
 colnames(inc) <- letters[1:5]
 rownames(inc) <- LETTERS[1:3]
 graph_from_biadjacency_matrix(inc)
-#> ── <igraph> ───────────────────────────────────────────────────────── 42cda79 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 512fb42 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 8 vertices · 5 edges
 #> 

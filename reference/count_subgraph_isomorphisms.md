@@ -89,6 +89,9 @@ following extra arguments:
   to ignore these attributes, then supply `NULL` for both of these
   arguments.
 
+`vertex.color1` and `edge.color1` belong to `target`, and
+`vertex.color2` and `edge.color2` to `pattern`.
+
 ## Related documentation in the C library
 
 [`count_subisomorphisms_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_count_subisomorphisms_vf2),

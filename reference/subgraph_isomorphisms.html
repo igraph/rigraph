@@ -105,7 +105,8 @@ mutual edges.</p></dd>
 <dd><p>Optional callback function to call for each subisomorphism found.
 If provided, the function should accept two arguments: <code>map12</code> (integer vector
 mapping vertex IDs from pattern to target, 1-based indexing) and <code>map21</code>
-(integer vector mapping vertex IDs from target to pattern, 1-based indexing).
+(integer vector mapping vertex IDs from target to pattern, 1-based indexing,
+with 0 for target vertices outside the mapped subgraph).
 The function should return <code>FALSE</code> to continue the search or <code>TRUE</code> to stop it.
 If <code>NULL</code> (the default), all subisomorphisms are collected and returned as a list.
 Only supported for <code>algorithm = "vf2"</code>.</p>
@@ -123,8 +124,10 @@ use collector mode (the default) and process results afterward.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>If <code>callback</code> is <code>NULL</code>, returns a list of vertex sequences, corresponding
-to all mappings from the pattern graph to the target graph. If <code>callback</code> is
-provided, returns <code>NULL</code> invisibly.</p>
+to all mappings from the pattern graph to the target graph:
+the <code>i</code>-th element of each is the vertex of <code>target</code> that vertex <code>i</code> of <code>pattern</code> maps to,
+the same mapping as <code>map12</code> in the callback.
+If <code>callback</code> is provided, returns <code>NULL</code> invisibly.</p>
     </div>
     <div class="section level2">
     <h2 id="-lad-method">‘lad’ method<a class="anchor" aria-label="anchor" href="#-lad-method"></a></h2>
@@ -166,10 +169,12 @@ If they are not given, but the graph has a “color” edge attribute, then it w
 If you want to ignore these attributes, then supply <code>NULL</code> for both of these arguments.</p></dd>
 
 
-</dl></div>
+</dl><p><code>vertex.color1</code> and <code>edge.color1</code> belong to <code>target</code>,
+and <code>vertex.color2</code> and <code>edge.color2</code> to <code>pattern</code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2_callback" class="external-link"><code>get_subisomorphisms_vf2_callback()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2" class="external-link"><code>get_subisomorphisms_vf2()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2_callback" class="external-link"><code>get_subisomorphisms_vf2_callback()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2" class="external-link"><code>get_subisomorphisms_vf2()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

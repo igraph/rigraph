@@ -81,11 +81,16 @@ cit_cit_types(
 
 - pref:
 
-  Vector (`sample_last_cit()` and `sample_cit_types()` or matrix
+  Vector (`sample_last_cit()` and `sample_cit_types()`) or matrix
   (`sample_cit_cit_types()`) giving the (unnormalized) citation
   probabilities for the different vertex types. For `sample_last_cit()`,
   it has `agebins + 1` entries: one per age bin of the last citation,
-  then one for vertices never cited. The default `NULL` uses the decay
+  then one for vertices never cited. For `sample_cit_types()`, it has at
+  least `max(types)` entries: the `k`-th is the preference for citing a
+  vertex of type `k`. For `sample_cit_cit_types()`, it is a square
+  matrix with `max(types)` rows and columns; the entry in row `i` and
+  column `j` is the preference of a citing vertex of type `i` for a
+  cited vertex of type `j`. The default `NULL` uses the decay
   \\t^{-3}\\, `(1:(agebins + 1))^-3`, for `sample_last_cit()`, and
   all-one probabilities for the other two.
 
@@ -95,8 +100,8 @@ cit_cit_types(
 
 - types:
 
-  Vector of length ‘`n`’, the types of the vertices. Types are numbered
-  from zero. The default `NULL` gives all vertices type zero.
+  Vector of length ‘`n`’, the types of the vertices. Types are 1-based,
+  numbered from one. The default `NULL` gives all vertices type one.
 
 - attr:
 
