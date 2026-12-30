@@ -1350,6 +1350,31 @@ igraph_error_t Rx_igraph_attribute_gettype(const igraph_t *graph,
   return 0;
 }
 
+/* Element i of an R numeric or integer attribute, as igraph_real_t.
+   NA_integer_ becomes NA_real_, which the writers treat like any NaN. */
+static igraph_real_t Rx_igraph_i_attr_numeric_elt(SEXP x, R_xlen_t i) {
+  if (IS_INTEGER(x)) {
+    int v=INTEGER(x)[i];
+    return v == NA_INTEGER ? NA_REAL : (igraph_real_t) v;
+  }
+  return REAL(x)[i];
+}
+
+/* Element i of an R logical attribute. igraph's boolean type has no
+   missing value, so NA is an error instead of silently becoming TRUE. */
+static igraph_error_t Rx_igraph_i_attr_bool_elt(SEXP x, R_xlen_t i,
+                                                const char *name,
+                                                igraph_bool_t *res) {
+  int v=LOGICAL(x)[i];
+  if (v == NA_LOGICAL) {
+    IGRAPH_ERRORF("Logical attribute '%s' contains NA, which cannot be "
+                  "represented as a boolean. Convert it to numeric or "
+                  "character first.", IGRAPH_EINVAL, name);
+  }
+  *res=v;
+  return IGRAPH_SUCCESS;
+}
+
 /* HELPER: internal C; must use IGRAPH_CHECK */
 igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(const igraph_t *graph,
                                               const char *name,
@@ -1365,11 +1390,7 @@ igraph_error_t Rx_igraph_attribute_get_numeric_graph_attr(const igraph_t *graph,
   }
 
   IGRAPH_CHECK(igraph_vector_resize(value, 1));
-  if (IS_NUMERIC(ga)) {
-    VECTOR(*value)[0]=REAL(ga)[0];
-  } else { /* INTEGER */
-    VECTOR(*value)[0]=INTEGER(ga)[0];
-  }
+  VECTOR(*value)[0]=Rx_igraph_i_attr_numeric_elt(ga, 0);
 
   return 0;
 }
@@ -1389,7 +1410,7 @@ igraph_error_t Rx_igraph_attribute_get_bool_graph_attr(const igraph_t *graph,
   }
 
   IGRAPH_CHECK(igraph_vector_bool_resize(value, 1));
-  VECTOR(*value)[0]=LOGICAL(ga)[0];
+  IGRAPH_CHECK(Rx_igraph_i_attr_bool_elt(ga, 0, name, &VECTOR(*value)[0]));
 
   return 0;
 }
@@ -1421,7 +1442,6 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
                                                igraph_vector_t *value) {
   SEXP val=VECTOR_ELT(graph->attr, 2);
   SEXP va=Rx_igraph_getListElement(val, name);
-  igraph_vector_t newvalue;
 
   if (va == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1430,34 +1450,19 @@ igraph_error_t Rx_igraph_attribute_get_numeric_vertex_attr(const igraph_t *graph
     IGRAPH_ERROR("Attribute not numeric", IGRAPH_EINVAL);
   }
 
-  if (igraph_vs_is_all(&vs)) {
-    Rz_SEXP_to_vector_copy(AS_NUMERIC(va), &newvalue);
-    igraph_vector_destroy(value);
-    *value=newvalue;
-  } else {
-    igraph_vit_t it;
-    igraph_integer_t i=0;
-    IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
-    IGRAPH_FINALLY(igraph_vit_destroy, &it);
-    IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_VIT_SIZE(it)));
-    if (IS_NUMERIC(va)) {
-      while (!IGRAPH_VIT_END(it)) {
-        igraph_integer_t v=IGRAPH_VIT_GET(it);
-        VECTOR(*value)[i]=REAL(va)[v];
-        IGRAPH_VIT_NEXT(it);
-        i++;
-      }
-    } else if (IS_INTEGER(va)) {
-      while (!IGRAPH_VIT_END(it)) {
-        igraph_integer_t v=IGRAPH_VIT_GET(it);
-        VECTOR(*value)[i]=INTEGER(va)[v];
-        IGRAPH_VIT_NEXT(it);
-        i++;
-      }
-    }
-    igraph_vit_destroy(&it);
-    IGRAPH_FINALLY_CLEAN(1);
+  igraph_vit_t it;
+  igraph_integer_t i=0;
+  IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
+  IGRAPH_FINALLY(igraph_vit_destroy, &it);
+  IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_VIT_SIZE(it)));
+  while (!IGRAPH_VIT_END(it)) {
+    igraph_integer_t v=IGRAPH_VIT_GET(it);
+    VECTOR(*value)[i]=Rx_igraph_i_attr_numeric_elt(va, v);
+    IGRAPH_VIT_NEXT(it);
+    i++;
   }
+  igraph_vit_destroy(&it);
+  IGRAPH_FINALLY_CLEAN(1);
 
   return 0;
 }
@@ -1469,7 +1474,6 @@ igraph_error_t Rx_igraph_attribute_get_bool_vertex_attr(const igraph_t *graph,
                                             igraph_vector_bool_t *value) {
   SEXP val=VECTOR_ELT(graph->attr, 2);
   SEXP va=Rx_igraph_getListElement(val, name);
-  igraph_vector_bool_t newvalue;
 
   if (va == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1478,25 +1482,19 @@ igraph_error_t Rx_igraph_attribute_get_bool_vertex_attr(const igraph_t *graph,
     IGRAPH_ERROR("Attribute not logical", IGRAPH_EINVAL);
   }
 
-  if (igraph_vs_is_all(&vs)) {
-    Rz_SEXP_to_vector_bool_copy(va, &newvalue);
-    igraph_vector_bool_destroy(value);
-    *value=newvalue;
-  } else {
-    igraph_vit_t it;
-    igraph_integer_t i=0;
-    IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
-    IGRAPH_FINALLY(igraph_vit_destroy, &it);
-    IGRAPH_CHECK(igraph_vector_bool_resize(value, IGRAPH_VIT_SIZE(it)));
-    while (!IGRAPH_VIT_END(it)) {
-      igraph_integer_t v=IGRAPH_VIT_GET(it);
-      VECTOR(*value)[i]=LOGICAL(va)[v];
-      IGRAPH_VIT_NEXT(it);
-      i++;
-    }
-    igraph_vit_destroy(&it);
-    IGRAPH_FINALLY_CLEAN(1);
+  igraph_vit_t it;
+  igraph_integer_t i=0;
+  IGRAPH_CHECK(igraph_vit_create(graph, vs, &it));
+  IGRAPH_FINALLY(igraph_vit_destroy, &it);
+  IGRAPH_CHECK(igraph_vector_bool_resize(value, IGRAPH_VIT_SIZE(it)));
+  while (!IGRAPH_VIT_END(it)) {
+    igraph_integer_t v=IGRAPH_VIT_GET(it);
+    IGRAPH_CHECK(Rx_igraph_i_attr_bool_elt(va, v, name, &VECTOR(*value)[i]));
+    IGRAPH_VIT_NEXT(it);
+    i++;
   }
+  igraph_vit_destroy(&it);
+  IGRAPH_FINALLY_CLEAN(1);
 
   return 0;
 }
@@ -1546,7 +1544,6 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
                                              igraph_vector_t *value) {
   SEXP eal=VECTOR_ELT(graph->attr, 3);
   SEXP ea=Rx_igraph_getListElement(eal, name);
-  igraph_vector_t newvalue;
 
   if (ea == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1555,34 +1552,19 @@ igraph_error_t Rx_igraph_attribute_get_numeric_edge_attr(const igraph_t *graph,
     IGRAPH_ERROR("Attribute is not numeric", IGRAPH_EINVAL);
   }
 
-  if (igraph_es_is_all(&es)) {
-    Rz_SEXP_to_vector_copy(AS_NUMERIC(ea), &newvalue);
-    igraph_vector_destroy(value);
-    *value=newvalue;
-  } else {
-    igraph_eit_t it;
-    igraph_integer_t i=0;
-    IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
-    IGRAPH_FINALLY(igraph_eit_destroy, &it);
-    IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_EIT_SIZE(it)));
-    if (IS_NUMERIC(ea)) {
-      while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t e=IGRAPH_EIT_GET(it);
-        VECTOR(*value)[i]=REAL(ea)[e];
-        IGRAPH_EIT_NEXT(it);
-        i++;
-      }
-    } else { /* INTEGER */
-      while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t e=IGRAPH_EIT_GET(it);
-        VECTOR(*value)[i]=INTEGER(ea)[e];
-        IGRAPH_EIT_NEXT(it);
-        i++;
-      }
-    }
-    igraph_eit_destroy(&it);
-    IGRAPH_FINALLY_CLEAN(1);
+  igraph_eit_t it;
+  igraph_integer_t i=0;
+  IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
+  IGRAPH_FINALLY(igraph_eit_destroy, &it);
+  IGRAPH_CHECK(igraph_vector_resize(value, IGRAPH_EIT_SIZE(it)));
+  while (!IGRAPH_EIT_END(it)) {
+    igraph_integer_t e=IGRAPH_EIT_GET(it);
+    VECTOR(*value)[i]=Rx_igraph_i_attr_numeric_elt(ea, e);
+    IGRAPH_EIT_NEXT(it);
+    i++;
   }
+  igraph_eit_destroy(&it);
+  IGRAPH_FINALLY_CLEAN(1);
 
   return 0;
 }
@@ -1594,7 +1576,6 @@ igraph_error_t Rx_igraph_attribute_get_bool_edge_attr(const igraph_t *graph,
                                           igraph_vector_bool_t *value) {
   SEXP eal=VECTOR_ELT(graph->attr, 3);
   SEXP ea=Rx_igraph_getListElement(eal, name);
-  igraph_vector_bool_t newvalue;
 
   if (ea == R_NilValue) {
     IGRAPH_ERROR("No such attribute", IGRAPH_EINVAL);
@@ -1603,25 +1584,19 @@ igraph_error_t Rx_igraph_attribute_get_bool_edge_attr(const igraph_t *graph,
     IGRAPH_ERROR("Attribute not logical", IGRAPH_EINVAL);
   }
 
-  if (igraph_es_is_all(&es)) {
-    Rz_SEXP_to_vector_bool_copy(ea, &newvalue);
-    igraph_vector_bool_destroy(value);
-    *value=newvalue;
-  } else {
-    igraph_eit_t it;
-    igraph_integer_t i=0;
-    IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
-    IGRAPH_FINALLY(igraph_eit_destroy, &it);
-    IGRAPH_CHECK(igraph_vector_bool_resize(value, IGRAPH_EIT_SIZE(it)));
-    while (!IGRAPH_EIT_END(it)) {
-      igraph_integer_t e=IGRAPH_EIT_GET(it);
-      VECTOR(*value)[i]=LOGICAL(ea)[e];
-      IGRAPH_EIT_NEXT(it);
-      i++;
-    }
-    igraph_eit_destroy(&it);
-    IGRAPH_FINALLY_CLEAN(1);
+  igraph_eit_t it;
+  igraph_integer_t i=0;
+  IGRAPH_CHECK(igraph_eit_create(graph, es, &it));
+  IGRAPH_FINALLY(igraph_eit_destroy, &it);
+  IGRAPH_CHECK(igraph_vector_bool_resize(value, IGRAPH_EIT_SIZE(it)));
+  while (!IGRAPH_EIT_END(it)) {
+    igraph_integer_t e=IGRAPH_EIT_GET(it);
+    IGRAPH_CHECK(Rx_igraph_i_attr_bool_elt(ea, e, name, &VECTOR(*value)[i]));
+    IGRAPH_EIT_NEXT(it);
+    i++;
   }
+  igraph_eit_destroy(&it);
+  IGRAPH_FINALLY_CLEAN(1);
 
   return 0;
 }
@@ -1726,11 +1701,13 @@ SEXP Rx_igraph_ac_min_numeric(SEXP attr,
   for (igraph_integer_t i=0; i<len; i++) {
     igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
     igraph_integer_t n=igraph_vector_int_size(v);
-    igraph_real_t m= n > 0 ? REAL(attr2)[ VECTOR(*v)[0] ] : NA_REAL;
-    for (igraph_integer_t j=1; j<n; j++) {
+    igraph_real_t m= n > 0 ? REAL(attr2)[VECTOR(*v)[0] ] : NA_REAL;
+    /* Like base R: NA wins over everything, NaN over any number,
+       regardless of their position in the group. */
+    for (igraph_integer_t j=1; j<n && !ISNA(m); j++) {
       igraph_integer_t src = VECTOR(*v)[j];
       igraph_real_t val= REAL(attr2)[src];
-      if (val < m) {
+      if (ISNAN(val) || (!ISNAN(m) && val < m)) {
         m=val;
       }
     }
@@ -1755,10 +1732,12 @@ SEXP Rx_igraph_ac_max_numeric(SEXP attr,
     igraph_vector_int_t *v=igraph_vector_int_list_get_ptr(merges, i);
     igraph_integer_t n=igraph_vector_int_size(v);
     igraph_real_t m= n > 0 ? REAL(attr2)[VECTOR(*v)[0] ] : NA_REAL;
-    for (igraph_integer_t j=1; j<n; j++) {
+    /* Like base R: NA wins over everything, NaN over any number,
+       regardless of their position in the group. */
+    for (igraph_integer_t j=1; j<n && !ISNA(m); j++) {
       igraph_integer_t src = VECTOR(*v)[j];
       igraph_real_t val= REAL(attr2)[src];
-      if (val > m) {
+      if (ISNAN(val) || (!ISNAN(m) && val > m)) {
         m=val;
       }
     }

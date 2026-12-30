@@ -283,3 +283,51 @@ test_that("write_graph() writes LEDA files with boolean attributes", {
     writeLines(readLines(file))
   })
 })
+
+test_that("write_graph() keeps NA in integer attributes", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 1), directed = FALSE)
+  g$ga <- NA_integer_
+  V(g)$a <- c(1L, NA, 3L)
+  E(g)$a <- c(NA, 2L, 3L)
+
+  graphml <- withr::local_tempfile(fileext = ".graphml")
+  write_graph(g, graphml, "graphml")
+  h <- read_graph(graphml, "graphml")
+  expect_identical(V(h)$a, c(1, NaN, 3))
+  expect_identical(E(h)$a, c(NaN, 2, 3))
+  expect_identical(h$ga, NaN)
+
+  gml <- withr::local_tempfile(fileext = ".gml")
+  write_graph(g, gml, "gml")
+  expect_false(any(grepl("-2147483648", readLines(gml), fixed = TRUE)))
+})
+
+test_that("write_graph() errors on NA in logical attributes", {
+  file <- withr::local_tempfile(fileext = ".graphml")
+
+  g <- make_ring(3)
+  V(g)$b <- c(TRUE, NA, FALSE)
+  expect_error(
+    write_graph(g, file, "graphml"),
+    "Logical attribute 'b' contains NA"
+  )
+
+  g <- make_ring(3)
+  E(g)$b <- c(TRUE, FALSE, NA)
+  expect_error(
+    write_graph(g, file, "graphml"),
+    "Logical attribute 'b' contains NA"
+  )
+
+  g <- make_ring(3)
+  g$b <- NA
+  expect_error(
+    write_graph(g, file, "graphml"),
+    "Logical attribute 'b' contains NA"
+  )
+
+  g <- make_ring(3)
+  V(g)$b <- c(TRUE, TRUE, FALSE)
+  write_graph(g, file, "graphml")
+  expect_identical(V(read_graph(file, "graphml"))$b, c(TRUE, TRUE, FALSE))
+})

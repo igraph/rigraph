@@ -218,6 +218,23 @@ test_that("attribute combinations handle errors correctly", {
   )
 })
 
+test_that("min and max attribute combinations return NA wherever it is", {
+  g <- make_graph(c(1, 2, 1, 2), directed = FALSE)
+  combine <- function(w, fun) {
+    E(g)$w <- w
+    E(simplify(g, edge_attr_combine = list(w = fun)))$w
+  }
+
+  for (fun in c("min", "max")) {
+    expect_identical(combine(c(NA, 5), fun), NA_real_)
+    expect_identical(combine(c(5, NA), fun), NA_real_)
+    expect_identical(combine(c(5L, NA), fun), NA_real_)
+    expect_identical(combine(c(5, NaN), fun), NaN)
+    expect_identical(combine(c(NaN, NA), fun), NA_real_)
+    expect_identical(combine(c(3, 5), fun), if (fun == "min") 3 else 5)
+  }
+})
+
 test_that("can change type of attributes", {
   # https://github.com/igraph/rigraph/issues/466
   g <- make_ring(10)
