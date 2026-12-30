@@ -83,21 +83,21 @@ test_that("read_graph() and write_graph() through `~` match a plain path", {
 
 test_that("reading graph in NCOL format", {
   ncol_path <- withr::local_tempfile(pattern = "testfile", fileext = ".ncol")
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   write_graph(g, ncol_path, "ncol")
   expect_snapshot(read_graph(ncol_path, "ncol"))
 })
 
 test_that("reading graph in LGL format", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   write_graph(g, lgl_path, "lgl")
   expect_snapshot(read_graph(lgl_path, "lgl"))
 })
 
 test_that("reading graph, unused argument", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   write_graph(g, lgl_path, "lgl")
   expect_snapshot_igraph_error(read_graph(lgl_path, "lgl", useless = 1))
 })
@@ -107,7 +107,7 @@ test_that("reading graph in unsupported format", {
 })
 
 test_that("writing graph in unsupported format", {
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   file <- withr::local_tempfile()
   expect_snapshot_igraph_error(write_graph(g, file, format = "blop"))
 })

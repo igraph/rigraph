@@ -93,9 +93,9 @@ algorithm, the routine may fail is certain cases.
 \examples{
 
 # The examples from Bonacich's paper
-g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5))
-g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1))
-g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1))
+g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5), directed = TRUE)
+g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1), directed = TRUE)
+g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1), directed = TRUE)
 alpha_centrality(g.1)
 alpha_centrality(g.2)
 alpha_centrality(g.3, alpha = 0.5)

@@ -305,7 +305,7 @@ bipartite_projection_size <- function(graph, types = NULL) {
 #' bipartite_mapping(g)
 #'
 #' ## All star graphs are bipartite
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' bipartite_mapping(g2)
 #'
 #' ## A graph containing a triangle is not bipartite

@@ -1,7 +1,7 @@
 # edge list data frames need two columns (#1827)
 
     Code
-      add_edges(make_empty_graph(4), data.frame(from = 1:3))
+      add_edges(make_empty_graph(4, directed = TRUE), data.frame(from = 1:3))
     Condition
       Error in `add_edges()`:
       ! `edges` must have two columns when supplied as a data frame, not 1.

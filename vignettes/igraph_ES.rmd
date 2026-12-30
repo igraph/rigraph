@@ -47,7 +47,7 @@ Ahora tienes todas las funciones de `igraph` disponibles.
 `igraph` ofrece muchas formas de crear un grafo. La más sencilla es con la función `make_empty_graph()`:
 
 ```{r}
-g <- make_empty_graph()
+g <- make_empty_graph(directed = TRUE)
 ```
 
 La forma más común de crear un grafo es con `make_graph()`, que construye un grafo basado en especificar las aristas. Por ejemplo, Para hacer un grafo con 10 nodos (numerados `1` a `10`) y dos aristas que conecten los nodos `1-2` y `1-5`:

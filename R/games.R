@@ -206,8 +206,8 @@ barabasi.game <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(10000)
-#' degree_distribution(g)
+#' g <- sample_pa(10000, directed = TRUE)
+#' degree_distribution(g, mode = "all")
 #'
 sample_pa <- function(
   n,
@@ -343,6 +343,10 @@ sample_pa <- function(
     "bag" = "bag"
   )
 
+  if (missing(directed)) {
+    warn_directed_default("sample_pa")
+  }
+
   res <- barabasi_game_impl(
     n = n,
     power = power,
@@ -439,6 +443,10 @@ pa <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(directed)) {
+    warn_directed_default("pa")
+  }
+
   constructor_spec(
     sample_pa,
     n,
@@ -489,7 +497,7 @@ pa <- function(
 #' # Random graph with expected mean degree of 2
 #' g <- sample_gnp(1000, 2 / 1000)
 #' mean(degree(g))
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #'
 #' # Pick a simple graph on 6 vertices uniformly at random
 #' plot(sample_gnp(6, 0.5))
@@ -639,7 +647,7 @@ gnp <- function(
 #' @examples
 #'
 #' g <- sample_gnm(1000, 1000)
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 sample_gnm <- function(
   n,
   m,
@@ -795,7 +803,7 @@ gnm <- function(
 #' @examples
 #'
 #' g <- erdos.renyi.game(1000, 1 / 1000)
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #'
 erdos.renyi.game <- function(
   n,
@@ -1213,10 +1221,14 @@ degseq <- function(..., deterministic = FALSE) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_growing(500, citation = FALSE)
-#' g2 <- sample_growing(500, citation = TRUE)
+#' g <- sample_growing(500, citation = FALSE, directed = TRUE)
+#' g2 <- sample_growing(500, citation = TRUE, directed = TRUE)
 #'
 sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("sample_growing")
+  }
+
   check_dots_empty()
   growing_random_game_impl(
     n = n,
@@ -1229,6 +1241,10 @@ sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @rdname sample_growing
 #' @export
 growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("growing")
+  }
+
   check_dots_empty()
   constructor_spec(
     sample_growing,
@@ -1332,12 +1348,12 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @examples
 #'
 #' # The maximum degree for graph with different aging exponents
-#' g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
-#' g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
-#' g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
-#' max(degree(g1))
-#' max(degree(g2))
-#' max(degree(g3))
+#' g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000, directed = TRUE)
+#' g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000, directed = TRUE)
+#' g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000, directed = TRUE)
+#' max(degree(g1, mode = "all"))
+#' max(degree(g2, mode = "all"))
+#' max(degree(g3, mode = "all"))
 sample_pa_age <- function(
   n,
   pa_exp,
@@ -1541,6 +1557,10 @@ sample_pa_age <- function(
     out_seq <- NULL
   }
 
+  if (missing(directed)) {
+    warn_directed_default("sample_pa_age")
+  }
+
   res <- if (is.null(time_window)) {
     barabasi_aging_game_impl(
       nodes = n,
@@ -1723,6 +1743,10 @@ pa_age <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("pa_age")
+  }
 
   constructor_spec(
     sample_pa_age,
@@ -5143,7 +5167,7 @@ chung_lu <- function(
 #'
 #' N <- 10000
 #' g <- sample_fitness(5 * N, sample((1:50)^-2, N, replace = TRUE))
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #' plot(degree_distribution(g, cumulative = TRUE), log = "xy")
 sample_fitness <- function(
   n_edges,

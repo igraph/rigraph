@@ -8,14 +8,14 @@ test_that("is_tree works for non-trees", {
     list(res = FALSE, root = V(g)[1])
   )
 
-  g <- sample_pa(15, m = 3)
+  g <- sample_pa(15, m = 3, directed = TRUE)
   expect_false(is_tree(g))
   expect_false(is_tree(g, details = TRUE)$res)
 })
 
 test_that("is_tree works for undirected trees", {
   # g <- permute(make_tree(7, 2), c(5, 2, 3, 4, 1, 6, 7))
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
   expect_true(is_tree(g))
   expect_equal(
     ignore_attr = TRUE,
@@ -67,11 +67,11 @@ test_that("is_tree works for directed out-trees", {
 })
 
 test_that("the null graph is not a tree", {
-  expect_false(is_tree(make_empty_graph(0)))
+  expect_false(is_tree(make_empty_graph(0, directed = TRUE)))
 })
 
 test_that("a graph with a single vertex and no edges is tree", {
-  expect_true(is_tree(make_empty_graph(1)))
+  expect_true(is_tree(make_empty_graph(1, directed = TRUE)))
 })
 
 test_that("is_forest takes edge directions into account correctly", {
@@ -83,11 +83,11 @@ test_that("is_forest takes edge directions into account correctly", {
 })
 
 test_that("the null graph is a forest", {
-  expect_true(is_forest(make_empty_graph(0)))
+  expect_true(is_forest(make_empty_graph(0, directed = TRUE)))
 })
 
 test_that("a graph with a single vertex and no edges is a forest", {
-  expect_true(is_forest(make_empty_graph(1)))
+  expect_true(is_forest(make_empty_graph(1, directed = TRUE)))
 })
 
 test_that("to_prufer and make_from_prufer works for trees", {

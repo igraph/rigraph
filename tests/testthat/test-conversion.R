@@ -1129,7 +1129,7 @@ test_that("as_adjacency_matrix() comprehensive snapshot tests", {
 
   # Undirected, unweighted, sparse
   g_undir_unwt <- as_undirected(
-    make_graph(c(1, 2, 2, 3, 3, 1)),
+    make_graph(c(1, 2, 2, 3, 3, 1), directed = TRUE),
     mode = "collapse"
   )
   expect_snapshot(as_adjacency_matrix(g_undir_unwt, sparse = TRUE))
@@ -1245,7 +1245,7 @@ test_that("as_adj_list() covers tail args by name and recovers positional calls"
   )
 
   # The positional mode is visible on a directed path.
-  g_dir <- make_graph(c(1, 2, 2, 3))
+  g_dir <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   lifecycle::expect_deprecated(
     res <- as_adj_list(g_dir, "out")
   )
@@ -1265,7 +1265,7 @@ test_that("as_adj_edge_list() covers tail args by name and recovers positional c
   expect_identical(as.numeric(ael_twice[[1]]), c(4, 4, 1, 3))
   expect_identical(as.numeric(ael_ignore[[1]]), c(1, 3))
 
-  g_dir <- make_graph(c(1, 2, 2, 3))
+  g_dir <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   lifecycle::expect_deprecated(
     res <- as_adj_edge_list(g_dir, "out")
   )

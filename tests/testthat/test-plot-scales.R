@@ -140,7 +140,10 @@ test_that("scales handle missing and non-finite data", {
   expect_silent(plot(g, vertex.color = vertex_color_scale(rep(NA_real_, 5))))
   expect_silent(plot(g, vertex.color = vertex_color_scale(c(1, Inf, 2, 3, 4))))
   expect_silent(
-    plot(make_empty_graph(0), vertex.color = vertex_color_scale(character()))
+    plot(
+      make_empty_graph(0, directed = TRUE),
+      vertex.color = vertex_color_scale(character())
+    )
   )
 })
 

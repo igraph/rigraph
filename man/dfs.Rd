@@ -138,7 +138,7 @@ to terminate it. See examples below on how to use the callback functions.
 
 ## A graph with two separate trees
 dfs(
-  graph = make_tree(10) \%du\% make_tree(10),
+  graph = make_tree(10, mode = "out") \%du\% make_tree(10, mode = "out"),
   root = 1, mode = "out",
   unreachable = TRUE,
   order = TRUE,
@@ -156,7 +156,7 @@ f.out <- function(graph, data, extra) {
   FALSE
 }
 tmp <- dfs(
-  graph = make_tree(10),
+  graph = make_tree(10, mode = "out"),
   root = 1, mode = "out",
   in_callback = f.in, out_callback = f.out
 )
@@ -166,7 +166,7 @@ f.out <- function(graph, data, extra) {
   data["vid"] == 1
 }
 tmp <- dfs(
-  graph = make_tree(10) \%du\% make_tree(10),
+  graph = make_tree(10, mode = "out") \%du\% make_tree(10, mode = "out"),
   root = 1,
   out_callback = f.out
 )

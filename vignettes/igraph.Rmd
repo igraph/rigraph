@@ -42,7 +42,7 @@ Now you have all `igraph` functions available.
 `igraph` offers many ways to create a graph. The simplest one is the function `make_empty_graph()`:
 
 ```{r}
-g <- make_empty_graph()
+g <- make_empty_graph(directed = TRUE)
 ```
 
 The most common way to create a graph is `make_graph()`, which constructs a network based on specified edges. For example, to make a graph with 10 nodes (numbered `1` to `10`) and two edges connecting nodes `1-2` and `1-5`:

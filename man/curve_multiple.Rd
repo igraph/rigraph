@@ -36,7 +36,7 @@ plotting a graph with multiple edges, so that all edges are visible.
 g <- make_graph(c(
   0, 1, 1, 0, 1, 2, 1, 3, 1, 3, 1, 3,
   2, 3, 2, 3, 2, 3, 2, 3, 0, 1
-) + 1)
+) + 1, directed = TRUE)
 
 curve_multiple(g)
 

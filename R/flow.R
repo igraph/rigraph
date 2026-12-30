@@ -149,7 +149,7 @@ edge.connectivity <- function(
 #' min_cut(g, capacity = rep(1, vcount(g)))
 #' min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #'
-#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
 #' E(g2)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
 #' min_cut(g2, value_only = FALSE)
 #' @family flow
@@ -325,9 +325,9 @@ min_cut <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100, m = 1)
+#' g <- sample_pa(100, m = 1, directed = TRUE)
 #' g <- delete_edges(g, E(g)[100 %--% 1])
-#' g2 <- sample_pa(100, m = 5)
+#' g2 <- sample_pa(100, m = 5, directed = TRUE)
 #' g2 <- delete_edges(g2, E(g2)[100 %--% 1])
 #' vertex_connectivity(g, 100, 1)
 #' vertex_connectivity(g2, 100, 1)
@@ -335,7 +335,7 @@ min_cut <- function(
 #'
 #' g <- sample_gnp(50, 5 / 50)
 #' g <- as_directed(g)
-#' g <- induced_subgraph(g, subcomponent(g, 1))
+#' g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 #' cohesion(g)
 #'
 vertex_connectivity <- function(
@@ -472,15 +472,15 @@ vertex_connectivity <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100, m = 1)
-#' g2 <- sample_pa(100, m = 5)
+#' g <- sample_pa(100, m = 1, directed = TRUE)
+#' g2 <- sample_pa(100, m = 5, directed = TRUE)
 #' edge_connectivity(g, 100, 1)
 #' edge_connectivity(g2, 100, 1)
 #' edge_disjoint_paths(g2, 100, 1)
 #'
 #' g <- sample_gnp(50, 5 / 50)
 #' g <- as_directed(g)
-#' g <- induced_subgraph(g, subcomponent(g, 1))
+#' g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 #' adhesion(g)
 #'
 edge_connectivity <- function(

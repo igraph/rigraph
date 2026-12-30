@@ -130,7 +130,7 @@ add.edges <- function(graph, edges, ..., attr = list()) {
 #' @family functions for manipulating graph structure
 #'
 #' @examples
-#' g <- make_empty_graph(n = 5) %>%
+#' g <- make_empty_graph(n = 5, directed = TRUE) %>%
 #'   add_edges(c(
 #'     1, 2,
 #'     2, 3,
@@ -198,7 +198,7 @@ add_edges <- function(graph, edges, ..., attr = list()) {
 #'
 #' @export
 #' @examples
-#' g <- make_empty_graph() %>%
+#' g <- make_empty_graph(directed = TRUE) %>%
 #'   add_vertices(3, color = "red") %>%
 #'   add_vertices(2, color = "green") %>%
 #'   add_edges(c(
@@ -930,7 +930,7 @@ el_to_vec <- function(
 #'
 #' ## For multiple edges, a single edge id is returned,
 #' ## as many times as corresponding pairs in the vertex series.
-#' g <- make_graph(rep(c(1, 2), 5))
+#' g <- make_graph(rep(c(1, 2), 5), directed = TRUE)
 #' eis <- get_edge_ids(g, c(1, 2, 1, 2))
 #' eis
 #' E(g)[eis]

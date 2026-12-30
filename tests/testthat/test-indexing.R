@@ -1,6 +1,6 @@
 test_that("[ indexing works", {
   skip_if_not_installed("Matrix", minimum_version = "1.6.0")
-  g <- make_tree(20)
+  g <- make_tree(20, mode = "out")
 
   expect_equal(g[1, 2], 1)
   expect_equal(
@@ -310,7 +310,7 @@ test_that("[[ queries edges with vertex names", {
   )
 })
 test_that("[ handles from and to properly", {
-  g <- make_tree(20)
+  g <- make_tree(20, mode = "out")
   expect_equal(g[from = c(1, 2, 2, 3), to = c(3, 4, 8, 7)], c(1, 1, 0, 1))
 
   V(g)$name <- letters[1:20]
@@ -332,7 +332,7 @@ test_that("[ handles from and to properly", {
 })
 
 test_that("[[ works with from and to", {
-  g <- make_tree(20)
+  g <- make_tree(20, mode = "out")
 
   expect_equal(g[[1, ]], g[[from = 1]], ignore_attr = TRUE)
   expect_equal(g[[, 1]], g[[to = 1]], ignore_attr = TRUE)
@@ -343,7 +343,7 @@ test_that("[[ works with from and to", {
 })
 
 test_that("[[ returns vertex and edges sequences", {
-  g <- make_tree(20)
+  g <- make_tree(20, mode = "out")
   expect_true(is_igraph_vs(g[[1]][[1]]))
   expect_true(is_igraph_es(g[[1, edges = TRUE]][[1]]))
   expect_true(is_igraph_vs(g[[1:3, 2:6]][[1]]))
@@ -351,7 +351,7 @@ test_that("[[ returns vertex and edges sequences", {
 })
 
 test_that("[[ handles from and to properly even if the graph has conflicting vertex attributes", {
-  g <- make_tree(20)
+  g <- make_tree(20, mode = "out")
   V(g)$i <- 200:219
   V(g)$j <- 200:219
   expect_true(is_igraph_vs(g[[1:3, 2:6]][[1]]))
@@ -542,7 +542,7 @@ test_that("[ drops dimensions with sparse = FALSE too", {
 })
 
 test_that("[ can add and delete edges", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   A <- matrix(0, 10, 10)
 
   A[1, 2] <- g[1, 2] <- TRUE
@@ -558,14 +558,14 @@ test_that("[ can add and delete edges", {
   A[1, 2] <- g[1, 2] <- FALSE
   expect_equal(as_unnamed_dense_matrix(g[]), A)
 
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   A <- matrix(0, 10, 10)
   A[-1, 1] <- g[-1, 1] <- 1
   expect_equal(as_unnamed_dense_matrix(g[]), A)
 })
 
 test_that("[ can set weights and delete weighted edges", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   A <- matrix(0, 10, 10)
   g <- set_edge_attr(g, "weight", c(), 1)
   A[1, 2] <- g[1, 2] <- 1
@@ -586,7 +586,7 @@ test_that("[ can set weights and delete weighted edges", {
 })
 
 test_that("[ can add edges and ste weights via vertex names", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   A <- matrix(0, 10, 10)
   V(g)$name <- letters[1:vcount(g)]
   rownames(A) <- colnames(A) <- letters[1:vcount(g)]
@@ -609,7 +609,7 @@ test_that("[ can add edges and ste weights via vertex names", {
 })
 
 test_that("[ and the from-to notation", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   A <- matrix(0, 10, 10)
   V(g)$name <- letters[1:vcount(g)]
   rownames(A) <- colnames(A) <- letters[1:vcount(g)]
@@ -640,7 +640,7 @@ test_that("[ and the from-to notation", {
 })
 
 test_that("[ and from-to with multiple values", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   A <- matrix(0, 10, 10)
   V(g)$name <- letters[1:vcount(g)]
   rownames(A) <- colnames(A) <- letters[1:vcount(g)]

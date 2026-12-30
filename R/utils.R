@@ -139,3 +139,32 @@ warn_mode_default <- function(graph, fn) {
     user_env = caller_env(2)
   )
 }
+
+# Constructors that can build either kind of graph will default to an
+# undirected one in a later 3.x release (#519, #2789).
+# Called as `if (missing(directed)) warn_directed_default("fn")`,
+# or with `arg = "mode"` for constructors that spell directedness as a mode.
+warn_directed_default <- function(
+  fn,
+  arg = "directed",
+  old = "TRUE",
+  new = "FALSE"
+) {
+  lifecycle::deprecate_soft(
+    "3.0.0",
+    I(paste0("Relying on the default `", arg, " = ", old, "` of `", fn, "()`")),
+    details = c(
+      i = paste0(
+        "The default will change to `",
+        arg,
+        " = ",
+        new,
+        "` in a future version."
+      ),
+      i = paste0("Pass `", arg, " = ", old, "` to keep the current behavior.")
+    ),
+    id = paste0("igraph_directed_default_", fn),
+    env = caller_env(),
+    user_env = caller_env(2)
+  )
+}

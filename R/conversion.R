@@ -714,7 +714,7 @@ as_edgelist <- function(
 #'
 #' g <- make_ring(10)
 #' as_directed(g, "mutual")
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' as_undirected(g)
 #'
 #' # Combining edge attributes
@@ -736,7 +736,7 @@ as_edgelist <- function(
 #'   1, 2, 3, 2, 3, 4, 3, 4, 5, 4, 5, 4,
 #'   6, 7, 7, 6, 7, 8, 7, 8, 8, 7, 8, 9, 8, 9,
 #'   9, 8, 9, 8, 9, 9, 10, 10, 10, 10
-#' ))
+#' ), directed = TRUE)
 #' E(g4)$weight <- seq_len(ecount(g4))
 #' ug4 <- as_undirected(g4,
 #'   mode = "mutual",

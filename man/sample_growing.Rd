@@ -44,8 +44,8 @@ When \code{citation} is \code{FALSE}, it may also contain self-loops.
 
 \examples{
 
-g <- sample_growing(500, citation = FALSE)
-g2 <- sample_growing(500, citation = TRUE)
+g <- sample_growing(500, citation = FALSE, directed = TRUE)
+g2 <- sample_growing(500, citation = TRUE, directed = TRUE)
 
 }
 \seealso{

@@ -117,7 +117,7 @@ test_that("permute() accepts integer and integer-valued double permutations", {
 
   expect_equal(as_edgelist(permute(ring, c(2, 1, 3, 4))), expected)
   expect_equal(as_edgelist(permute(ring, c(2L, 1L, 3L, 4L))), expected)
-  expect_vcount(permute(make_empty_graph(0), numeric()), 0)
+  expect_vcount(permute(make_empty_graph(0, directed = TRUE), numeric()), 0)
 })
 
 test_that("permute() validates the permutation", {
@@ -133,8 +133,8 @@ test_that("permute() validates the permutation", {
 })
 
 test_that("isomorphism_class works", {
-  g_iso10 <- graph_from_isomorphism_class(3, 10)
-  g_iso11 <- graph_from_isomorphism_class(3, 11)
+  g_iso10 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+  g_iso11 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
   expect_equal(isomorphism_class(g_iso10), 10)
   expect_equal(isomorphism_class(g_iso11), 11)
 
@@ -465,7 +465,7 @@ test_that("subgraph_isomorphisms, vf2", {
 
 test_that("transitive_closure works for directed graphs", {
   # Simple directed path
-  g <- make_graph(c(1, 2, 2, 3, 3, 4))
+  g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
   tc <- transitive_closure(g)
 
   # Should have edges for all reachable pairs
@@ -511,7 +511,7 @@ test_that("transitive_closure works for undirected graphs", {
 
 test_that("transitive_closure handles graphs with cycles", {
   # Directed cycle
-  g <- make_graph(c(1, 2, 2, 3, 3, 1))
+  g <- make_graph(c(1, 2, 2, 3, 3, 1), directed = TRUE)
   tc <- transitive_closure(g)
 
   # Should be fully connected
@@ -521,7 +521,7 @@ test_that("transitive_closure handles graphs with cycles", {
 
 test_that("transitive_closure preserves isolated vertices", {
   # Graph with isolated vertex
-  g <- make_graph(c(1, 2, 2, 3), n = 5)
+  g <- make_graph(c(1, 2, 2, 3), n = 5, directed = TRUE)
   tc <- transitive_closure(g)
 
   # Isolated vertices should remain

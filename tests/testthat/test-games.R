@@ -320,17 +320,22 @@ test_that("sample_smallworld works", {
 test_that("sample_pa() works", {
   igraph_local_seed(20240209)
 
-  g_pa <- sample_pa(100, m = 2)
+  g_pa <- sample_pa(100, m = 2, directed = TRUE)
   expect_ecount(g_pa, 197)
   expect_vcount(g_pa, 100)
   expect_true(is_simple(g_pa))
 
-  g_pa2 <- sample_pa(100, m = 2, algorithm = "psumtree-multiple")
+  g_pa2 <- sample_pa(
+    100,
+    m = 2,
+    algorithm = "psumtree-multiple",
+    directed = TRUE
+  )
   expect_ecount(g_pa2, 198)
   expect_vcount(g_pa2, 100)
   expect_false(is_simple(g_pa2))
 
-  g_pa3 <- sample_pa(100, m = 2, algorithm = "bag")
+  g_pa3 <- sample_pa(100, m = 2, algorithm = "bag", directed = TRUE)
   expect_ecount(g_pa3, 198)
   expect_vcount(g_pa3, 100)
   expect_false(is_simple(g_pa3))
@@ -349,7 +354,8 @@ test_that("sample_pa can start from a graph", {
     10,
     m = 1,
     algorithm = "bag",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE),
+    directed = TRUE
   )
   expect_ecount(g_pa1, 5)
   expect_vcount(g_pa1, 10)
@@ -365,14 +371,21 @@ test_that("sample_pa can start from a graph", {
   is_degree_two_or_three <- (degree(g_pa1, mode = "all") %in% 2:3)
   expect_true(sum(is_degree_two_or_three) %in% 0:4)
 
-  g_pa2 <- sample_pa(10, m = 1, algorithm = "bag", start_graph = make_star(10))
-  expect_isomorphic(g_pa2, make_star(10))
+  g_pa2 <- sample_pa(
+    10,
+    m = 1,
+    algorithm = "bag",
+    start_graph = make_star(10, mode = "in"),
+    directed = TRUE
+  )
+  expect_isomorphic(g_pa2, make_star(10, mode = "in"))
 
   g_pa3 <- sample_pa(
     10,
     m = 3,
     algorithm = "psumtree-multiple",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE),
+    directed = TRUE
   )
   expect_equal(degree(g_pa3, mode = "out"), c(0, 0, 0, 0, 0, 3, 3, 3, 3, 3))
 
@@ -380,28 +393,45 @@ test_that("sample_pa can start from a graph", {
     10,
     m = 3,
     algorithm = "psumtree-multiple",
-    start_graph = make_star(5)
+    start_graph = make_star(5, mode = "in"),
+    directed = TRUE
   )
   expect_equal(degree(g_pa4, mode = "out"), c(0, 1, 1, 1, 1, 3, 3, 3, 3, 3))
-  expect_isomorphic(induced_subgraph(g_pa4, 1:5), make_star(5))
+  expect_isomorphic(induced_subgraph(g_pa4, 1:5), make_star(5, mode = "in"))
 
   g_pa5 <- sample_pa(
     10,
     m = 3,
     algorithm = "psumtree-multiple",
-    start_graph = make_star(10)
+    start_graph = make_star(10, mode = "in"),
+    directed = TRUE
   )
-  expect_isomorphic(g_pa5, make_star(10))
+  expect_isomorphic(g_pa5, make_star(10, mode = "in"))
 
-  g_pa6 <- sample_pa(10, m = 3, start_graph = make_empty_graph(5))
+  g_pa6 <- sample_pa(
+    10,
+    m = 3,
+    start_graph = make_empty_graph(5, directed = TRUE),
+    directed = TRUE
+  )
   expect_equal(degree(g_pa6, mode = "out"), c(0, 0, 0, 0, 0, 3, 3, 3, 3, 3))
 
-  g_pa7 <- sample_pa(10, m = 3, start_graph = make_star(5))
+  g_pa7 <- sample_pa(
+    10,
+    m = 3,
+    start_graph = make_star(5, mode = "in"),
+    directed = TRUE
+  )
   expect_equal(degree(g_pa7, mode = "out"), c(0, 1, 1, 1, 1, 3, 3, 3, 3, 3))
-  expect_isomorphic(induced_subgraph(g_pa7, 1:5), make_star(5))
+  expect_isomorphic(induced_subgraph(g_pa7, 1:5), make_star(5, mode = "in"))
 
-  g_pa8 <- sample_pa(10, m = 3, start_graph = make_star(10))
-  expect_isomorphic(g_pa8, make_star(10))
+  g_pa8 <- sample_pa(
+    10,
+    m = 3,
+    start_graph = make_star(10, mode = "in"),
+    directed = TRUE
+  )
+  expect_isomorphic(g_pa8, make_star(10, mode = "in"))
 })
 
 test_that("sample_bipartite works -- undirected gnp", {
@@ -932,16 +962,28 @@ test_that("Dot product rng gives warnings", {
 
 test_that("sample_pa() covers tail args by name and recovers positional calls", {
   igraph_local_seed(42)
-  g_pa <- sample_pa(30, power = 1, m = 2, out_pref = TRUE, zero_appeal = 3)
+  g_pa <- sample_pa(
+    30,
+    power = 1,
+    m = 2,
+    out_pref = TRUE,
+    zero_appeal = 3,
+    directed = TRUE
+  )
   expect_vcount(g_pa, 30)
   expect_ecount(g_pa, 57)
   expect_true(is_simple(g_pa))
 
   # The first tail argument of the old signature is out.dist.
   igraph_local_seed(1)
-  lifecycle::expect_deprecated(g_legacy <- sample_pa(8, 1, NULL, rep(1, 3)))
+  lifecycle::expect_deprecated(
+    g_legacy <- sample_pa(8, 1, NULL, rep(1, 3), directed = TRUE)
+  )
   igraph_local_seed(1)
-  expect_identical_graphs(g_legacy, sample_pa(8, 1, NULL, out_dist = rep(1, 3)))
+  expect_identical_graphs(
+    g_legacy,
+    sample_pa(8, 1, NULL, out_dist = rep(1, 3), directed = TRUE)
+  )
 })
 
 test_that("pa() spec twin matches sample_pa()", {
@@ -956,7 +998,7 @@ test_that("pa() spec twin matches sample_pa()", {
     zero_appeal = 2,
     directed = TRUE,
     algorithm = "psumtree-multiple",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE)
   )
   igraph_local_seed(42)
   g_spec <- sample_(pa(
@@ -969,15 +1011,17 @@ test_that("pa() spec twin matches sample_pa()", {
     zero_appeal = 2,
     directed = TRUE,
     algorithm = "psumtree-multiple",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE)
   ))
   expect_identical_graphs(g_spec, g_direct)
 
-  lifecycle::expect_deprecated(spec_legacy <- pa(8, 1, NULL, rep(1, 3)))
+  lifecycle::expect_deprecated(
+    spec_legacy <- pa(8, 1, NULL, rep(1, 3), directed = TRUE)
+  )
   igraph_local_seed(1)
   g_legacy <- sample_(spec_legacy)
   igraph_local_seed(1)
-  g_named <- sample_(pa(8, 1, NULL, out_dist = rep(1, 3)))
+  g_named <- sample_(pa(8, 1, NULL, out_dist = rep(1, 3), directed = TRUE))
   expect_identical_graphs(g_legacy, g_named)
 })
 
@@ -1063,7 +1107,7 @@ test_that("sample_pa_age() covers tail args by name and recovers positional call
   expect_false(is_directed(g_page))
 
   # out_seq and out_dist decide the out-degrees, so m is not needed.
-  g_seq <- sample_pa_age(10, 1, -1, out_seq = c(0, rep(2, 9)))
+  g_seq <- sample_pa_age(10, 1, -1, out_seq = c(0, rep(2, 9)), directed = TRUE)
   expect_vcount(g_seq, 10)
   expect_equal(degree(g_seq, mode = "out"), c(0, rep(2, 9)))
   expect_snapshot(
@@ -1071,17 +1115,26 @@ test_that("sample_pa_age() covers tail args by name and recovers positional call
     error = TRUE
   )
   expect_warning(
-    g_dist <- sample_pa_age(10, 1, -1, m = 1, out_dist = c(0, 1)),
+    g_dist <- sample_pa_age(
+      10,
+      1,
+      -1,
+      m = 1,
+      out_dist = c(0, 1),
+      directed = TRUE
+    ),
     "will be ignored"
   )
   expect_equal(degree(g_dist, mode = "out"), c(0, rep(1, 9)))
 
   igraph_local_seed(1)
-  lifecycle::expect_deprecated(g_legacy <- sample_pa_age(20, 1, -1, 1, 200))
+  lifecycle::expect_deprecated(
+    g_legacy <- sample_pa_age(20, 1, -1, 1, 200, directed = TRUE)
+  )
   igraph_local_seed(1)
   expect_identical_graphs(
     g_legacy,
-    sample_pa_age(20, 1, -1, 1, aging_bin = 200)
+    sample_pa_age(20, 1, -1, 1, aging_bin = 200, directed = TRUE)
   )
 })
 
@@ -1122,11 +1175,13 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
   ))
   expect_identical_graphs(g_spec, g_direct)
 
-  lifecycle::expect_deprecated(spec_legacy <- pa_age(20, 1, -1, 1, 200))
+  lifecycle::expect_deprecated(
+    spec_legacy <- pa_age(20, 1, -1, 1, 200, directed = TRUE)
+  )
   igraph_local_seed(1)
   g_legacy <- sample_(spec_legacy)
   igraph_local_seed(1)
-  g_named <- sample_(pa_age(20, 1, -1, 1, aging_bin = 200))
+  g_named <- sample_(pa_age(20, 1, -1, 1, aging_bin = 200, directed = TRUE))
   expect_identical_graphs(g_legacy, g_named)
 })
 
@@ -1853,6 +1908,12 @@ test_that("sample_pref(nodes = ) and sample_forestfire(nodes = ) are deprecated 
 test_that("snake_case renames in the games recover the legacy dotted names", {
   pm <- matrix(c(0.5, 0.1, 0.1, 0.5), 2)
   sample_spec <- function(spec) function(...) sample_(spec(...))
+  # `directed` goes outside the dots: forwarded through `...`, a named tail
+  # argument next to a head rename is misread as positional by the generated
+  # recovery block.
+  sample_spec_directed <- function(spec) {
+    function(...) sample_(spec(..., directed = TRUE))
+  }
   cases <- list(
     list(
       sample_asym_pref,
@@ -1885,43 +1946,109 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
       "in_weights",
       c(2, 2, 2, 2)
     ),
-    list(sample_pa, list(10), "out.seq", "out_seq", rep(1, 10)),
-    list(sample_pa, list(10), "out.pref", "out_pref", TRUE),
-    list(sample_pa, list(10), "zero.appeal", "zero_appeal", 2),
     list(
       sample_pa,
-      list(10),
+      list(10, directed = TRUE),
+      "out.seq",
+      "out_seq",
+      rep(1, 10)
+    ),
+    list(sample_pa, list(10, directed = TRUE), "out.pref", "out_pref", TRUE),
+    list(sample_pa, list(10, directed = TRUE), "zero.appeal", "zero_appeal", 2),
+    list(
+      sample_pa,
+      list(10, directed = TRUE),
       "start.graph",
       "start_graph",
       make_ring(3, directed = TRUE)
     ),
-    list(sample_pa, list(10), "out.dist", "out_dist", c(0, 1)),
-    list(sample_spec(pa), list(10), "zero.appeal", "zero_appeal", 2),
-    list(sample_pa_age, list(20, 1, 0), "aging.bin", "aging_bin", 10),
-    list(sample_pa_age, list(20, 1, 0), "out.pref", "out_pref", TRUE),
+    list(sample_pa, list(10, directed = TRUE), "out.dist", "out_dist", c(0, 1)),
+    list(
+      sample_spec(pa),
+      list(10, directed = TRUE),
+      "zero.appeal",
+      "zero_appeal",
+      2
+    ),
     list(
       sample_pa_age,
-      list(20, 1, 0),
+      list(20, 1, 0, directed = TRUE),
+      "aging.bin",
+      "aging_bin",
+      10
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "out.pref",
+      "out_pref",
+      TRUE
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
       "zero.deg.appeal",
       "zero_deg_appeal",
       2
     ),
     list(
       sample_pa_age,
-      list(20, 1, 0),
+      list(20, 1, 0, directed = TRUE),
       "zero.age.appeal",
       "zero_age_appeal",
       1
     ),
-    list(sample_pa_age, list(20, 1, 0), "deg.coef", "deg_coef", 2),
-    list(sample_pa_age, list(20, 1, 0), "age.coef", "age_coef", 2),
-    list(sample_pa_age, list(20, 1, 0), "time.window", "time_window", 5),
-    list(sample_pa_age, list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
-    list(sample_pa_age, list(20, pa_exp = 1), "aging.exp", "aging_exp", 0),
-    list(sample_spec(pa_age), list(20, 1, 0), "aging.bin", "aging_bin", 10),
-    list(sample_spec(pa_age), list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "deg.coef",
+      "deg_coef",
+      2
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "age.coef",
+      "age_coef",
+      2
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "time.window",
+      "time_window",
+      5
+    ),
+    list(
+      sample_pa_age,
+      list(20, aging_exp = 0, directed = TRUE),
+      "pa.exp",
+      "pa_exp",
+      1
+    ),
+    list(
+      sample_pa_age,
+      list(20, pa_exp = 1, directed = TRUE),
+      "aging.exp",
+      "aging_exp",
+      0
+    ),
     list(
       sample_spec(pa_age),
+      list(20, 1, 0, directed = TRUE),
+      "aging.bin",
+      "aging_bin",
+      10
+    ),
+    list(
+      sample_spec_directed(pa_age),
+      list(20, aging_exp = 0),
+      "pa.exp",
+      "pa_exp",
+      1
+    ),
+    list(
+      sample_spec_directed(pa_age),
       list(20, pa_exp = 1),
       "aging.exp",
       "aging_exp",
