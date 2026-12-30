@@ -5056,38 +5056,6 @@ SEXP Rx_igraph_es_adj(SEXP graph, SEXP x, SEXP pv, SEXP pmode) {
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_grg_game(SEXP pn, SEXP pradius, SEXP ptorus,
-                       SEXP pcoords) {
-
-  igraph_t g;
-  igraph_integer_t n=(igraph_integer_t) REAL(pn)[0];
-  igraph_real_t radius;
-  IGRAPH_R_CHECK(Rw_get_real_scalar(pradius, 0, &radius));
-  igraph_bool_t torus;
-  IGRAPH_R_CHECK(Rw_get_bool_scalar(ptorus, 0, &torus));
-  igraph_bool_t coords;
-  IGRAPH_R_CHECK(Rw_get_bool_scalar(pcoords, 0, &coords));
-  igraph_vector_t x, y, *px=0, *py=0;
-  SEXP result;
-
-  if (coords) {
-    igraph_vector_init(&x, 0);  px=&x;
-    igraph_vector_init(&y, 0);  py=&y;
-  }
-  IGRAPH_R_CHECK(igraph_grg_game(&g, n, radius, torus, px, py));
-  PROTECT(result=NEW_LIST(3));
-  SET_VECTOR_ELT(result, 0, Ry_igraph_to_SEXP(&g));
-  IGRAPH_I_DESTROY(&g);
-  SET_VECTOR_ELT(result, 1, Ry_igraph_0orvector_to_SEXP(px));
-  if (coords) { igraph_vector_destroy(px); }
-  SET_VECTOR_ELT(result, 2, Ry_igraph_0orvector_to_SEXP(py));
-  if (coords) { igraph_vector_destroy(py); }
-
-  UNPROTECT(1);
-  return result;
-}
-
-/* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_read_graph_dimacs(SEXP pvfile, SEXP pdirected) {
 
   igraph_t g;

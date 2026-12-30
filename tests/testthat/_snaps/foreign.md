@@ -97,3 +97,21 @@
       Warning:
       Logical attribute "e" contains `NA` and is written as numeric.
 
+# write_graph() writes LEDA files without a warning by default
+
+    Code
+      write_graph(make_ring(3), file, "leda", vertex.attr = character(0))
+    Condition
+      Error in `write.graph.leda()`:
+      ! `vertex.attr` must be a single string or `NULL`, not an empty character vector.
+    Code
+      write_graph(make_ring(3), file, "leda", edge.attr = NA_character_)
+    Condition
+      Error in `write.graph.leda()`:
+      ! `edge.attr` must be a single string or `NULL`, not a character `NA`.
+    Code
+      write_graph(make_ring(3), file, "leda", vertex.attr = c("a", "b"))
+    Condition
+      Error in `write.graph.leda()`:
+      ! `vertex.attr` must be a single string or `NULL`, not a character vector.
+
