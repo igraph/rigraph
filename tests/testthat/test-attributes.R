@@ -610,6 +610,21 @@ test_that("attribute accessors with `index = ` are deprecated but still work", {
   expect_snapshot_igraph_error(vertex_attr(g, "name", vertices = 1, index = 2))
 })
 
+test_that("attribute replacement with `index = ` works from compiled code", {
+  # Package code is byte-compiled, and compiled code does not bind the
+  # `*tmp*` of a complex assignment (causaloptim, FCtools, MSCquartets).
+  set_both <- compiler::cmpfun(function(graph) {
+    vertex_attr(graph, "x", index = 1:2) <- 1
+    edge_attr(graph, "y", index = E(graph)[1:2]) <- 2
+    graph
+  })
+  g <- make_ring(4)
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g2 <- set_both(g)
+  expect_equal(V(g2)$x, c(1, 1, NA, NA))
+  expect_equal(E(g2)$y, c(2, 2, NA, NA))
+})
+
 test_that("attribute accessors keep positional selectors", {
   g <- make_ring(5)
   V(g)$name <- letters[1:5]

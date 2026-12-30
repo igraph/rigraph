@@ -1322,6 +1322,16 @@ test_that("harmonic_centrality() covers migrated tail args and positional recove
   expect_identical(res_legacy, harmonic_centrality(path, V(path), mode = "in"))
 })
 
+test_that("page_rank() with a reset vector works on the null graph", {
+  # igraph/igraph@4936580c0: an empty reset vector failed an assertion and
+  # terminated the process.
+  g <- make_empty_graph(0, directed = TRUE)
+  for (algorithm in c("prpack", "arpack")) {
+    res <- page_rank(g, algorithm = algorithm, personalized = numeric())
+    expect_length(res$vector, 0)
+  }
+})
+
 test_that("page_rank() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   star <- make_star(10, mode = "undirected")
