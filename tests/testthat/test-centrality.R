@@ -359,6 +359,28 @@ test_that("betweenness()'s normalization works well", {
 
   b2 <- betweenness(g2, normalized = TRUE)
   expect_equal(b2, c("0" = 0, "1" = 1, "2" = 0))
+
+  # Star centers lie on all shortest paths between other vertices.
+  expect_equal(
+    betweenness(make_star(5, mode = "undirected"), normalized = TRUE)[1],
+    1
+  )
+  expect_equal(
+    betweenness(make_star(5, mode = "mutual"), normalized = TRUE)[1],
+    1
+  )
+})
+
+test_that("betweenness() normalizes to zero in graphs with fewer than three vertices", {
+  expect_equal(betweenness(make_empty_graph(1), normalized = TRUE), 0)
+  expect_equal(
+    betweenness(make_graph(c(1, 2), directed = FALSE), normalized = TRUE),
+    c(0, 0)
+  )
+  expect_equal(
+    betweenness(make_graph(c(1, 2, 2, 1)), normalized = TRUE),
+    c(0, 0)
+  )
 })
 
 test_that("betweenness() -- shortest paths are compared with tolerance when calculating betweenness", {
@@ -1095,6 +1117,16 @@ test_that("harmonic_centrality() covers migrated tail args and positional recove
     res_legacy <- harmonic_centrality(path, V(path), "in")
   )
   expect_identical(res_legacy, harmonic_centrality(path, V(path), mode = "in"))
+})
+
+test_that("page_rank() with a reset vector works on the null graph", {
+  # igraph/igraph@4936580c0: an empty reset vector failed an assertion and
+  # terminated the process.
+  g <- make_empty_graph(0, directed = TRUE)
+  for (algorithm in c("prpack", "arpack")) {
+    res <- page_rank(g, algorithm = algorithm, personalized = numeric())
+    expect_length(res$vector, 0)
+  }
 })
 
 test_that("page_rank() covers migrated tail args and positional recovery", {
