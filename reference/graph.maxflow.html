@@ -94,7 +94,9 @@ consistent API.</p>
 <dt id="arg-capacity">capacity<a class="anchor" aria-label="anchor" href="#arg-capacity"></a></dt>
 <dd><p>Vector giving the capacity of the edges. If this is
 <code>NULL</code> (the default) then the <code>capacity</code> edge attribute is used.
-Note that the <code>weight</code> edge attribute is not used by this function.</p></dd>
+Note that the <code>weight</code> edge attribute is not used by this function.
+Capacities must not be negative or <code>NaN</code>; a vector of only <code>NA</code> values
+means unit capacities.</p></dd>
 
 </dl></div>
     <div class="section level2">

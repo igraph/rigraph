@@ -1,42 +1,78 @@
 # Graph density
 
-The density of a graph is the ratio of the actual number of edges and
-the largest possible number of edges in the graph, assuming that no
-multi-edges are present.
+The density of a graph is the ratio of the actual number of its edges to
+the largest possible number of edges between its vertices, not counting
+multi-edges. `edge_density()` can also compute the density of
+multigraphs and of weighted graphs.
 
 ## Usage
 
 ``` r
-edge_density(graph, ..., loops = FALSE)
+edge_density(graph, ..., weights = NA, loops = FALSE)
 ```
 
 ## Arguments
 
 - graph:
 
-  The input graph.
+  The input graph. It may be directed or undirected, and may have
+  multi-edges.
 
 - ...:
 
   These dots are for future extensions and must be empty.
 
+- weights:
+
+  `NA`, `NULL` or a numeric vector with one weight for each edge. With
+  `NA`, the default, the unweighted density is computed, even if the
+  graph has a `weight` edge attribute. With `NULL`, the `weight` edge
+  attribute is used if the graph has one. Most other functions use this
+  attribute by default. `edge_density()` does not, because density
+  normally refers to the number of edges, and the weighted density is a
+  less common generalization.
+
 - loops:
 
-  Logical, whether loop edges may exist in the graph. This affects the
-  calculation of the largest possible number of edges in the graph. If
-  this parameter is set to FALSE yet the graph contains self-loops, the
-  result will not be meaningful.
+  Logical, whether to assume that self-loops are possible in the graph.
+  This affects only how the number of vertex pairs that could be
+  connected is calculated. Existing self-loops are always counted as
+  edges. Therefore, with `FALSE`, the default, the result is only
+  correct if the graph has no self-loops. This function does not check
+  whether self-loops are present, use
+  [`any_loop()`](https://r.igraph.org/reference/which_multiple.md) to do
+  so.
 
 ## Value
 
-A real constant. This function returns `NaN` (=0.0/0.0) for an empty
-graph with zero vertices.
+A single number, the density of the graph. It is `NaN` when no vertex
+pair is possible: for a graph without vertices, or with one vertex and
+`loops = FALSE`.
 
 ## Details
 
-The concept of density is ill-defined for multigraphs. Note that this
-function does not check whether the graph has multi-edges and will
-return meaningless results for such graphs.
+The density is \\m / M\\, where \\m\\ is the number of edges and \\M\\
+is the number of vertex pairs that could be connected. In a graph with
+\\n\\ vertices, \\M\\ is
+
+- \\n(n-1)/2\\ if the graph is undirected and \\n(n-1)\\ if it is
+  directed, when self-loops are not possible (`loops = FALSE`);
+
+- \\n(n+1)/2\\ if the graph is undirected and \\n^2\\ if it is directed,
+  when self-loops are possible (`loops = TRUE`).
+
+The classic definition of density is for unweighted graphs without
+multi-edges, for which its value is between 0 and 1. This function
+generalizes it in two ways:
+
+- In multigraphs, each parallel edge is counted separately. To count
+  each connected vertex pair only once, eliminate multi-edges with
+  [`simplify()`](https://r.igraph.org/reference/simplify.md) first.
+
+- If `weights` are used, \\m\\ is the sum of all edge weights instead of
+  the number of edges.
+
+In both cases, the density may be larger than 1.
 
 ## Related documentation in the C library
 
@@ -53,10 +89,11 @@ and Applications. Cambridge: Cambridge University Press.
 
 ## See also
 
-[`vcount()`](https://r.igraph.org/reference/gorder.md),
-[`ecount()`](https://r.igraph.org/reference/gsize.md),
-[`simplify()`](https://r.igraph.org/reference/simplify.md) to get rid of
-the multiple and/or loop edges.
+[`ecount()`](https://r.igraph.org/reference/gsize.md) for the number of
+edges, [`mean_degree()`](https://r.igraph.org/reference/degree.md) for
+the average vertex degree,
+[`simplify()`](https://r.igraph.org/reference/simplify.md) to eliminate
+multi-edges and self-loops.
 
 Other structural.properties:
 [`bfs()`](https://r.igraph.org/reference/bfs.md),
@@ -92,19 +129,30 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-edge_density(make_empty_graph(n = 10)) # empty graphs have density 0
+edge_density(make_empty_graph(n = 10)) # graphs without edges have density 0
 #> [1] 0
 edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 #> [1] 1
 edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 #> [1] 0.3921212
 
-# loop edges
-g <- make_graph(c(1, 2, 2, 2, 2, 3)) # graph with a self-loop
-edge_density(g, loops = FALSE) # this is wrong!!!
-#> [1] 0.5
-edge_density(g, loops = TRUE) # this is right!!!
-#> [1] 0.3333333
-edge_density(simplify(g), loops = FALSE) # this is also right, but different
-#> [1] 0.3333333
+# if the graph may have self-loops, use loops = TRUE
+g <- make_full_graph(n = 4, loops = TRUE)
+edge_density(g, loops = TRUE)
+#> [1] 1
+
+# parallel edges are counted separately, unless they are eliminated first
+g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3), directed = FALSE)
+edge_density(g)
+#> [1] 1.333333
+edge_density(simplify(g))
+#> [1] 0.6666667
+
+# edge weights are used only on request
+g <- make_ring(4)
+E(g)$weight <- 1:4
+edge_density(g) # number of edges / number of vertex pairs
+#> [1] 0.6666667
+edge_density(g, weights = NULL) # total edge weight / number of vertex pairs
+#> [1] 1.666667
 ```

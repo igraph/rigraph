@@ -68,13 +68,16 @@ asym_pref(
 
   The distribution of the vertex types, a numeric vector of length
   ‘types’ containing non-negative numbers. The vector will be normed to
-  obtain probabilities. The default `NULL` gives a uniform distribution.
+  obtain probabilities. The default `NULL` gives a uniform distribution,
+  or near-equal group sizes when `fixed_sizes = TRUE`.
 
 - fixed_sizes:
 
   Fix the number of vertices with a given vertex type label. The
   `type_dist` argument gives the group sizes (i.e. number of vertices
-  with the different labels) in this case.
+  with the different labels) in this case; they must be whole numbers
+  summing to `n`. If `type_dist` is `NULL` (the default), the vertices
+  are split into groups whose sizes differ by at most one.
 
 - pref_matrix:
 
