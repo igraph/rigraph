@@ -1143,6 +1143,23 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     wh1 <- structure(seq_along(x), names = names(x))[i]
     wh2 <- structure(seq_along(x), names = attr(x, "vnames"))[i]
     wh <- ifelse(is.na(wh1), wh2, wh1)
+    if (is.character(i) && anyNA(wh)) {
+      # In an undirected graph `"b|a"` names the same edge as `"a|b"`,
+      # but `vnames` stores only one orientation.
+      graph <- get_es_graph(x)
+      if (!is.null(graph) && !is_directed(graph)) {
+        retry <- is.na(wh) & grepl("|", i, fixed = TRUE)
+        reversed <- vapply(
+          strsplit(i[retry], "|", fixed = TRUE),
+          function(p) paste(rev(p), collapse = "|"),
+          character(1)
+        )
+        wh[retry] <- structure(
+          seq_along(x),
+          names = attr(x, "vnames")
+        )[reversed]
+      }
+    }
     res <- unclass(x)[wh]
     names(res) <- names(x)[wh]
     attr(res, "vnames") <- attr(x, "vnames")[wh]
@@ -2153,13 +2170,17 @@ as_igraph_es <- function(graph, e) {
       vv <- strsplit(e[Pairs], "|", fixed = TRUE)
       vl <- lengths(vv)
       if (any(vl != 2)) {
-        cli::cli_abort("Invalid edge name: ", e[Pairs][vl != 2][1])
+        cli::cli_abort("Invalid edge name: {.val {e[Pairs][vl != 2][1]}}.")
       }
       vp <- unlist(vv)
       if (!"name" %in% vertex_attr_names(graph)) {
         vp <- as.numeric(vp)
       }
-      res[Pairs] <- get_edge_ids(graph, vp)
+      # `get_edge_ids()` returns 0 for a pair without an edge; mark it as
+      # missing so that the check below reports it instead of dropping it.
+      ids <- get_edge_ids(graph, vp)
+      ids[ids == 0] <- NA
+      res[Pairs] <- ids
     }
 
     ## Based on edge ids/names
@@ -2167,13 +2188,17 @@ as_igraph_es <- function(graph, e) {
       if ("name" %in% edge_attr_names(graph)) {
         res[Names] <- as.numeric(match(e[Names], edge_attr(graph, "name")))
       } else {
-        res[Names] <- as.numeric(e[Names])
+        # Non-numeric names become `NA` and are reported below.
+        res[Names] <- suppressWarnings(as.numeric(e[Names]))
       }
     }
   } else {
     res <- as.numeric(e)
   }
   if (anyNA(res)) {
+    if (is.character(e)) {
+      cli::cli_abort("Invalid edge names: {.val {e[is.na(res)]}}.")
+    }
     cli::cli_abort("Invalid edge names")
   }
   res
