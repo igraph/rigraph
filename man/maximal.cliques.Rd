@@ -10,10 +10,10 @@ maximal.cliques(graph, min = NULL, max = NULL, subset = NULL, file = NULL)
 \item{graph}{The input graph.}
 
 \item{min}{Numeric constant, lower limit on the size of the cliques to find.
-\code{NULL} means no limit, i.e. it is the same as 0.}
+The default \code{0} means no limit.}
 
 \item{max}{Numeric constant, upper limit on the size of the cliques to find.
-\code{NULL} means no limit.}
+The default \code{Inf} means no limit. \code{NULL} and \code{0} also mean no limit.}
 
 \item{subset}{If not \code{NULL}, then it must be a vector of vertex IDs,
 numeric or symbolic if the graph is named. The algorithm is run from these
