@@ -152,7 +152,7 @@ the motifs is defined by their isomorphism class, see
 <span class="r-in"><span><span class="va">count</span> <span class="op">&lt;-</span> <span class="fl">0</span></span></span>
 <span class="r-in"><span><span class="fu">motifs</span><span class="op">(</span><span class="va">g</span>, <span class="fl">3</span>, callback <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">vids</span>, <span class="va">isoclass</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">count</span> <span class="op">&lt;&lt;-</span> <span class="va">count</span> <span class="op">+</span> <span class="fl">1</span></span></span>
-<span class="r-in"><span>  <span class="va">count</span> <span class="op">&lt;</span> <span class="fl">5</span>  <span class="co"># stop after 5 motifs</span></span></span>
+<span class="r-in"><span>  <span class="va">count</span> <span class="op">&gt;=</span> <span class="fl">5</span> <span class="co"># returning TRUE stops the search</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>

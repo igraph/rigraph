@@ -948,9 +948,8 @@
   [`bonpow()`](https://r.igraph.org/reference/bonpow.md),
   [`clusters()`](https://r.igraph.org/reference/clusters.md),
   [`cutat()`](https://r.igraph.org/reference/cutat.md), `dendPlot()`,
-  [`estimate_betweenness()`](https://r.igraph.org/reference/estimate_betweenness.md),
-  [`estimate_closeness()`](https://r.igraph.org/reference/estimate_closeness.md),
-  [`estimate_edge_betweenness()`](https://r.igraph.org/reference/estimate_edge_betweenness.md),
+  `estimate_betweenness()`, `estimate_closeness()`,
+  `estimate_edge_betweenness()`,
   [`evcent()`](https://r.igraph.org/reference/evcent.md),
   `exportPajek()`,
   [`getIgraphOpt()`](https://r.igraph.org/reference/getIgraphOpt.md),
@@ -2753,10 +2752,8 @@ CRAN release: 2023-08-10
 
 ### Breaking changes
 
-- Breaking change: start deprecation of
-  [`estimate_betweenness()`](https://r.igraph.org/reference/estimate_betweenness.md),
-  [`estimate_edge_betweenness()`](https://r.igraph.org/reference/estimate_edge_betweenness.md),
-  [`estimate_closeness()`](https://r.igraph.org/reference/estimate_closeness.md)
+- Breaking change: start deprecation of `estimate_betweenness()`,
+  `estimate_edge_betweenness()`, `estimate_closeness()`
   ([\#852](https://github.com/igraph/rigraph/issues/852)).
 
 ### Bug fixes
@@ -2805,10 +2802,8 @@ CRAN release: 2023-08-10
 
 ### Refactoring
 
-- Breaking change: start deprecation of
-  [`estimate_betweenness()`](https://r.igraph.org/reference/estimate_betweenness.md),
-  [`estimate_edge_betweenness()`](https://r.igraph.org/reference/estimate_edge_betweenness.md),
-  [`estimate_closeness()`](https://r.igraph.org/reference/estimate_closeness.md)
+- Breaking change: start deprecation of `estimate_betweenness()`,
+  `estimate_edge_betweenness()`, `estimate_closeness()`
   ([\#852](https://github.com/igraph/rigraph/issues/852)).
 
 ## igraph 1.5.0
@@ -3473,16 +3468,13 @@ Changed:
 - [`closeness()`](https://r.igraph.org/reference/closeness.md),
   [`betweenness()`](https://r.igraph.org/reference/betweenness.md) and
   [`edge_betweenness()`](https://r.igraph.org/reference/betweenness.md)
-  now all take a `cutoff` argument on their own.
-  [`estimate_closeness()`](https://r.igraph.org/reference/estimate_closeness.md),
-  [`estimate_betweenness()`](https://r.igraph.org/reference/estimate_betweenness.md)
-  and
-  [`estimate_edge_betweenness()`](https://r.igraph.org/reference/estimate_edge_betweenness.md)
-  became aliases, with identical signature. They are *not* deprecated
-  but their implementation might change in future versions to provide
-  proper estimation schemes instead of a simple cutoff-based
-  approximation. If you explicitly need cutoffs and you want your
-  results to be reproducible with future versions, use
+  now all take a `cutoff` argument on their own. `estimate_closeness()`,
+  `estimate_betweenness()` and `estimate_edge_betweenness()` became
+  aliases, with identical signature. They are *not* deprecated but their
+  implementation might change in future versions to provide proper
+  estimation schemes instead of a simple cutoff-based approximation. If
+  you explicitly need cutoffs and you want your results to be
+  reproducible with future versions, use
   [`closeness()`](https://r.igraph.org/reference/closeness.md),
   [`betweenness()`](https://r.igraph.org/reference/betweenness.md) and
   [`edge_betweenness()`](https://r.igraph.org/reference/betweenness.md)

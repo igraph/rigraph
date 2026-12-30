@@ -71,6 +71,6 @@ g <- make_graph("Zachary")
 n1 <- neighbors(g, 1)
 n34 <- neighbors(g, 34)
 intersection(n1, n34)
-#> ── <vertex sequence> 4/34 · from 3897fe6 ───────────────────────────────────────
+#> ── <vertex sequence> 4/34 · from 9d73838 ───────────────────────────────────────
 #> [1]  9 14 20 32
 ```
