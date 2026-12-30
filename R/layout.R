@@ -2711,6 +2711,10 @@ layout_with_lgl <- function(
   if (is.null(area)) {
     area <- vcount(graph)^2
   }
+  # Checked here, as the defaults below are computed from it
+  if (vcount(graph) > 0 && !(length(area) == 1 && isTRUE(area > 0))) {
+    cli::cli_abort("{.arg area} must be a single positive number.")
+  }
   if (is.null(maxdelta)) {
     maxdelta <- 2 * sqrt(area / vcount(graph))
   }

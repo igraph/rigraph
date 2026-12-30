@@ -976,6 +976,23 @@ test_that("layout_with_lgl() calculates its defaults from the area", {
   )
 })
 
+test_that("layout_with_lgl() rejects a non-positive area", {
+  g <- make_ring(5)
+  expect_error(layout_with_lgl(g, area = 0), "must be a single positive number")
+  expect_error(
+    layout_with_lgl(g, area = -1),
+    "must be a single positive number"
+  )
+  expect_error(
+    layout_with_lgl(g, area = NA),
+    "must be a single positive number"
+  )
+  expect_equal(
+    dim(layout_with_lgl(make_empty_graph(0, directed = FALSE))),
+    c(0, 2)
+  )
+})
+
 test_that("layout_with_sugiyama() covers tail args and recovers positional calls", {
   g <- graph_from_literal(A -+ B:C, B -+ C:D)
 
