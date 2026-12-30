@@ -730,6 +730,42 @@ test_that("layout_with_drl() covers tail args and recovers positional calls", {
   expect_identical(res, ref)
 })
 
+test_that("layout_with_drl() draws a default seed with `dim` columns", {
+  g <- make_ring(10)
+  igraph_local_seed(42)
+
+  l3 <- layout_with_drl(g, use_seed = TRUE, dim = 3)
+  expect_equal(dim(l3), c(10, 3))
+  expect_true(all(is.finite(l3)))
+
+  l2 <- layout_with_drl(g, use_seed = TRUE, dim = 2)
+  expect_equal(dim(l2), c(10, 2))
+})
+
+test_that("layout_with_drl() rejects out-of-range or non-finite seeds", {
+  g <- make_ring(10)
+
+  seed_2d <- matrix(0, nrow = 10, ncol = 2)
+  seed_2d[1, 1] <- 2001
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_2d),
+    "between -2000 and 2000"
+  )
+
+  seed_3d <- matrix(0, nrow = 10, ncol = 3)
+  seed_3d[1, 1] <- 101
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3),
+    "between -100 and 100"
+  )
+
+  seed_3d[1, 1] <- NaN
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3),
+    "between -100 and 100"
+  )
+})
+
 test_that("layout_with_fr() covers the remaining tail args and recovery", {
   g <- make_ring(10)
   coords <- layout_in_circle(g)
@@ -1156,11 +1192,23 @@ test_that("merge_coords() names the unsupported algorithm", {
 })
 
 test_that("layout_with_sugiyama() routes a flipped edge 0 through its own dummy vertices only", {
-  # upstream igraph@0889f1c4d: a flipped edge 0 was encoded as the -1 that ends
-  # the routing list, so it got an extra dummy vertex (patch/0110 fixes it).
+  # igraph/igraph#3129, igraph/igraph@68172ff54: a flipped edge 0 was encoded
+  # as the -1 that ends the routing list, so it got an extra dummy vertex.
   g <- make_graph(c(4, 1, 1, 2, 2, 3, 3, 4))
   l <- layout_with_sugiyama(g)
   expect_vcount(l$extd_graph, 6)
   expect_ecount(l$extd_graph, 6)
   expect_equal(nrow(layout_sugiyama_impl(g)$routing[[1]]), 2)
+  expect_equal(tabulate(E(l$extd_graph)$orig, 4), c(3, 1, 1, 1))
+  expect_equal(nrow(l$layout.dummy), 2)
+})
+
+test_that("layout_with_sugiyama() routes long edges of all components", {
+  # igraph/igraph@68172ff54: with more than one component, control points were
+  # assigned to the wrong edges. Edges 3 (1 -> 3) and 6 (6 -> 4) span two
+  # layers each, and the isolated vertex 7 is alone in the top layer.
+  g <- make_graph(c(1, 2, 2, 3, 1, 3, 4, 5, 5, 6, 6, 4), n = 7, directed = TRUE)
+  res <- layout_with_sugiyama(g, layers = c(2, 3, 4, 3, 4, 5, 1))
+  expect_equal(tabulate(E(res$extd_graph)$orig, 6), c(1, 1, 2, 1, 1, 2))
+  expect_equal(nrow(res$layout.dummy), 2)
 })
