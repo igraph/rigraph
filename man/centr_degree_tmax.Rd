@@ -36,7 +36,7 @@ centrality score for graphs with given order and other parameters.
 See \code{\link[=centralize]{centralize()}} for a summary of graph centralization.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree_tmax}{\code{centralization_degree_tmax()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree_tmax}{\code{centralization_degree_tmax()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{
