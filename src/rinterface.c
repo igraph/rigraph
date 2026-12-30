@@ -3147,7 +3147,6 @@ SEXP R_igraph_k_regular_game(SEXP no_of_nodes, SEXP k, SEXP directed, SEXP multi
 SEXP R_igraph_sbm_game(SEXP pref_matrix, SEXP block_sizes, SEXP directed, SEXP loops) {
                                         /* Declarations */
   igraph_t c_graph;
-
   igraph_matrix_t c_pref_matrix;
   igraph_vector_int_t c_block_sizes;
   igraph_bool_t c_directed;
@@ -11571,7 +11570,7 @@ SEXP R_igraph_community_spinglass_single(SEXP graph, SEXP weights, SEXP vertex, 
   if (!Rf_isNull(weights)) {
     Rz_SEXP_to_vector(weights, &c_weights);
   }
-  c_vertex = (igraph_integer_t) REAL(vertex)[0];
+  c_vertex = Rf_xlength(vertex) == 0 ? -1 : (igraph_integer_t) REAL(vertex)[0];
   IGRAPH_R_CHECK(igraph_vector_int_init(&c_community, 0));
   IGRAPH_FINALLY(igraph_vector_int_destroy, &c_community);
   IGRAPH_R_CHECK_INT(spins);
