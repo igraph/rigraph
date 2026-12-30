@@ -1771,6 +1771,84 @@ test_that("cit_cit_types() spec twin matches sample_cit_cit_types()", {
   expect_identical_graphs(g_legacy, g_named)
 })
 
+test_that("citation type games work with their default types and pref", {
+  igraph_local_seed(42)
+  g <- sample_cit_types(10)
+  expect_vcount(g, 10)
+  expect_ecount(g, 9)
+  expect_identical(V(g)$type, rep(1, 10))
+
+  g <- sample_cit_cit_types(10)
+  expect_vcount(g, 10)
+  expect_ecount(g, 9)
+  expect_identical(V(g)$type, rep(1, 10))
+
+  expect_vcount(sample_(cit_types(10)), 10)
+  expect_vcount(sample_(cit_cit_types(10)), 10)
+
+  # The default pref is sized by the number of types, not by n
+  vertex_types <- rep(1:2, 5)
+  g <- sample_cit_types(10, types = vertex_types)
+  expect_vcount(g, 10)
+  expect_identical(V(g)$type, vertex_types)
+  expect_vcount(sample_cit_cit_types(10, types = vertex_types), 10)
+  expect_vcount(sample_(cit_types(10, types = vertex_types)), 10)
+  expect_vcount(sample_(cit_cit_types(10, types = vertex_types)), 10)
+
+  # Without vertices, the defaults give an empty graph
+  expect_vcount(sample_cit_types(0), 0)
+  expect_vcount(sample_cit_cit_types(0), 0)
+})
+
+test_that("citation type games reject types below one, NA or fractional types", {
+  bad_types <- list(
+    zero = c(1, 0, 1, 1, 1, 1),
+    negative = c(2, -5, 1, -100000, 1, 1),
+    na = c(1, NA, 1, 1, 1, 1),
+    fractional = c(1, 1.5, 1, 1, 1, 1)
+  )
+  for (types in bad_types) {
+    expect_error(
+      sample_cit_types(6, types = types),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_types(6, types = types, pref = c(1, 1)),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_cit_types(6, types = types),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_cit_types(6, types = types, pref = matrix(1, 2, 2)),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_(cit_types(6, types = types, pref = c(1, 1))),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_(cit_cit_types(6, types = types, pref = matrix(1, 2, 2))),
+      "must be positive whole numbers"
+    )
+  }
+})
+
+test_that("sample_cit_cit_types() takes 1-based types with a matching pref matrix", {
+  vertex_types <- rep(1:2, 10)
+  # Rows are the citing type, columns the cited type:
+  # vertices of both types cite only type-1 vertices.
+  pref <- rbind(c(1, 0), c(1, 0))
+  igraph_local_seed(42)
+  g <- sample_cit_cit_types(20, types = vertex_types, pref = pref)
+  expect_vcount(g, 20)
+  expect_ecount(g, 19)
+  # The first vertex has type 1, so every vertex after it can cite a type-1 one
+  edge_ends <- as_edgelist(g, names = FALSE)
+  expect_true(all(vertex_types[edge_ends[, 2]] == 1))
+})
+
 test_that("sample_sbm() recovers positional tail args", {
   # The all-ones preference matrix makes the result deterministic.
   pref_matrix <- matrix(1, 2, 2)
