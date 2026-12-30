@@ -343,7 +343,10 @@ disjoint_union <- function(
   }
   vertex.attributes(res) <- attr
 
-  if ("name" %in% names(attr) && anyDuplicated(attr$name) > 0) {
+  # Vertices from unnamed graphs get NA names, which are not duplicates.
+  if (
+    "name" %in% names(attr) && anyDuplicated(attr$name, incomparables = NA) > 0
+  ) {
     cli::cli_warn("Duplicate vertex names in disjoint union.")
   }
 
