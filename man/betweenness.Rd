@@ -2,8 +2,6 @@
 % Please edit documentation in R/centrality.R
 \name{betweenness}
 \alias{betweenness}
-\alias{betweenness.estimate}
-\alias{edge.betweenness.estimate}
 \alias{edge_betweenness}
 \title{Vertex and edge betweenness centrality}
 \usage{

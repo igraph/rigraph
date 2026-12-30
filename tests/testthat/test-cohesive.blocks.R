@@ -80,3 +80,50 @@ test_that("cohesive blocks are printed correctly for any number of vertices", {
     cohesive_blocks(triangle_with_path(12))
   })
 })
+
+test_that("cohesive_blocks() finds blocks that several separators together split", {
+  # igraph/igraph@a20b8f6d9: removing all minimum separators at once lost
+  # blocks, such as the 4-cycle in a 4-cycle with a pendant vertex on two
+  # opposite vertices.
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 5, 3, 6), directed = FALSE)
+  res <- cohesive_blocks(g)
+  expect_equal(
+    lapply(blocks(res), function(b) sort(as.vector(b))),
+    list(1:6, 1:4)
+  )
+  expect_equal(cohesion(res), c(1, 2))
+  expect_equal(parent(res), c(0, 1))
+})
+
+test_that("cohesive_blocks() gives the expected blocks for the karate club", {
+  # Expected blocks from igraph/igraph@a20b8f6d9 (examples/simple/cohesive_blocks.out),
+  # converted to 1-based vertex IDs. Only parents-first order is guaranteed.
+  res <- cohesive_blocks(make_graph("Zachary"))
+  block_key <- function(vids, k) {
+    paste0(k, ":", paste(sort(as.vector(vids)), collapse = ","))
+  }
+
+  expected_blocks <- list(
+    1:34,
+    c(1:4, 8:10, 13:16, 18:34),
+    c(1, 5:7, 11, 17),
+    c(1:4, 8, 9, 14, 20, 24:26, 28:34),
+    c(1, 5:7, 11),
+    c(1:4, 8, 9, 14, 31, 33, 34)
+  )
+  expected_cohesion <- c(1, 2, 2, 3, 3, 4)
+  expected_parent <- c(NA, 1, 1, 2, 3, 4)
+  expected_keys <- unlist(Map(block_key, expected_blocks, expected_cohesion))
+
+  keys <- unlist(Map(block_key, blocks(res), cohesion(res)))
+  expect_setequal(keys, expected_keys)
+
+  # Each block comes after its parent, and has the expected parent.
+  p <- parent(res)
+  expect_equal(p[[1]], 0)
+  expect_true(all(p[-1] < seq_along(p)[-1]))
+  expect_setequal(
+    paste(keys[-1], keys[p[-1]], sep = " in "),
+    paste(expected_keys[-1], expected_keys[expected_parent[-1]], sep = " in ")
+  )
+})

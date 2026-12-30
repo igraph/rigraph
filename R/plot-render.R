@@ -681,7 +681,7 @@ i.svg_from_record <- function(state, wpx, hpx) {
 #'
 #' Vertices, edges (all styles, with their line types), arrowheads, labels
 #' (with their font family and face), mark groups, pie shapes and the legends
-#' of [scale_vertex_color()] and friends are rendered; `sphere`/`raster` vertex
+#' of [vertex_color_scale()] and friends are rendered; `sphere`/`raster` vertex
 #' shapes are drawn as a placeholder box in this version. Axes, titles and
 #' frames are not included.
 #'
