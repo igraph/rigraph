@@ -39,7 +39,7 @@ self-connections as well if the \code{loops} parameter is \code{TRUE}.
 \examples{
 
 g <- sample_gnm(1000, 1000)
-degree_distribution(g)
+degree_distribution(g, mode = "all")
 }
 \references{
 Erdős, P. and Rényi, A., On random graphs, \emph{Publicationes

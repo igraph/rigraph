@@ -60,7 +60,7 @@ vertex). This argument is used only if both the \code{out_dist} and
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{aging_bin}{The number of bins to use for measuring the age of
-vertices, see details below.}
+vertices. The actual number of bins may be smaller, see details below.}
 
 \item{out_dist}{The discrete distribution to generate the number of edges to
 add in each time step if \code{out_seq} is NULL. See details below.}
@@ -68,7 +68,7 @@ add in each time step if \code{out_seq} is NULL. See details below.}
 \item{out_seq}{The number of edges to add in each time step, a vector
 containing as many elements as the number of vertices. See details below.}
 
-\item{out_pref}{Logical, whether to include edges not initiated by
+\item{out_pref}{Logical, whether to also include edges initiated by
 the vertex as a basis of preferential attachment. See details below.}
 
 \item{directed}{Logical, whether to generate a directed graph. See
@@ -78,17 +78,21 @@ details below.}
 \sQuote{attractiveness} of the vertices with no adjacent edges. See also
 details below.}
 
-\item{zero_age_appeal}{The age-dependent part of the \sQuote{attrativeness}
-of the vertices with age zero. It is usually zero, see details below.}
+\item{zero_age_appeal}{A constant added to the age-dependent part of the
+\sQuote{attractiveness} of every vertex, regardless of its age. It is
+usually zero. It is not supported when \code{time_window} is given. See details
+below.}
 
 \item{deg_coef}{The coefficient of the degree-dependent
-\sQuote{attractiveness}. See details below.}
+\sQuote{attractiveness}. It is not supported when \code{time_window} is given.
+See details below.}
 
 \item{age_coef}{The coefficient of the age-dependent part of the
-\sQuote{attractiveness}. See details below.}
+\sQuote{attractiveness}. It is not supported when \code{time_window} is given.
+See details below.}
 
-\item{time_window}{Integer constant, if NULL only adjacent added in the last
-\code{time.windows} time steps are counted as a basis of the preferential
+\item{time_window}{Integer constant. If not NULL, only edges added in the
+last \code{time_window} time steps are counted as a basis of the preferential
 attachment. See also details below.}
 
 \item{pa.exp}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{pa_exp} instead.}
@@ -113,9 +117,12 @@ probability that an old vertex is connected to is proportional to
 \deqn{P[i] \sim (c\cdot k_i^\alpha+a)(d\cdot l_i^\beta+b)}.
 
 Here \eqn{k_i}{k[i]} is the in-degree of vertex \eqn{i} in the current time
-step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is simply
-defined as the number of time steps passed since the vertex is added, with
-the extension that vertex age is divided to be in \code{aging_bin} bins.
+step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is measured
+in bins, not in single time steps: it is 1 when the vertex is added, and it
+increases by one after every \code{floor(n / aging_bin) + 1} time steps. Because
+of this rounding, vertices may reach fewer than \code{aging_bin} different ages.
+For example, \code{n = 10000} and \code{aging_bin = 1000} give bins of 11 time steps,
+and thus only 910 bins.
 
 \eqn{c}, \eqn{\alpha}{alpha}, \eqn{a}, \eqn{d}, \eqn{\beta}{beta} and
 \eqn{b} are parameters and they can be set via the following arguments:
@@ -133,7 +140,7 @@ and its first element will be ignored. If \code{out_seq} is not given (or
 NULL) and \code{out_dist} is given then it will be used as a discrete
 probability distribution to generate the number of edges. Its first element
 gives the probability that zero edges are added at a time step, the second
-element is the probability that one edge is added, etc. (\code{out_seq}
+element is the probability that one edge is added, etc. (\code{out_dist}
 should contain non-negative numbers, but if they don't sum up to 1, they
 will be normalized to sum up to 1. This behavior is similar to the
 \code{prob} argument of the \code{sample} command.)
@@ -145,7 +152,10 @@ the vertex itself except if \code{out_pref} is set to \code{TRUE}.
 
 If the \code{time_window} argument is given (and not NULL) then
 \eqn{k_i}{k[i]} means only the adjacent edges added in the previous
-\code{time_window} time steps.
+\code{time_window} time steps. In this case the probability is proportional to
+\eqn{(k_i^\alpha+a) l_i^\beta}{(k[i]^alpha + a) l[i]^beta}: the
+\code{zero_age_appeal}, \code{deg_coef} and \code{age_coef} arguments are not supported, and
+they are ignored with a warning if they differ from their default values.
 
 This function might generate graphs with multiple edges.
 }
@@ -156,12 +166,12 @@ This function might generate graphs with multiple edges.
 \examples{
 
 # The maximum degree for graph with different aging exponents
-g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
-g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
-g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
-max(degree(g1))
-max(degree(g2))
-max(degree(g3))
+g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000, directed = TRUE)
+g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000, directed = TRUE)
+g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000, directed = TRUE)
+max(degree(g1, mode = "all"))
+max(degree(g2, mode = "all"))
+max(degree(g3, mode = "all"))
 }
 \seealso{
 Random graph models (games):

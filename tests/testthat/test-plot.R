@@ -123,7 +123,7 @@ test_that("Edges stop at outside of rectangle node", {
   skip_if_not_installed("vdiffr")
 
   rectangle_edges <- function() {
-    g <- make_graph(c(1, 2, 1, 4, 2, 1, 2, 5, 2, 3, 4, 1, 5, 2, 3, 2))
+    g <- make_graph(c(1, 2, 1, 4, 2, 1, 2, 5, 2, 3, 4, 1, 5, 2, 3, 2), directed = TRUE)
     layout <- cbind(
       c(-2.01, -1.16, -1.24, -2.74, -0.13),
       c(1.27, 2.1, 3.14, 0.56, 2.01)
@@ -455,17 +455,17 @@ test_that("scales draw matching legends and colorbars", {
   vdiffr::expect_doppelganger("scale-discrete-color", function() {
     g <- ring10()
     V(g)$grp <- rep(c("alpha", "beta"), 5)
-    plot(g, vertex.color = scale_vertex_color(V(g)$grp), vertex.size = 20)
+    plot(g, vertex.color = vertex_color_scale(V(g)$grp), vertex.size = 20)
   })
 
   vdiffr::expect_doppelganger("scale-continuous-colorbar", function() {
     g <- ring10()
-    plot(g, vertex.color = scale_vertex_color(1:10), vertex.size = 20)
+    plot(g, vertex.color = vertex_color_scale(1:10), vertex.size = 20)
   })
 
   vdiffr::expect_doppelganger("scale-size-legend", function() {
     g <- ring10()
-    plot(g, vertex.size = scale_vertex_size(1:10, range = c(5, 25)))
+    plot(g, vertex.size = vertex_size_scale(1:10, range = c(5, 25)))
   })
 
   vdiffr::expect_doppelganger("scale-color-and-size", function() {
@@ -473,8 +473,8 @@ test_that("scales draw matching legends and colorbars", {
     V(g)$grp <- rep(c("alpha", "beta"), 5)
     plot(
       g,
-      vertex.color = scale_vertex_color(V(g)$grp),
-      vertex.size = scale_vertex_size(1:10, range = c(5, 25))
+      vertex.color = vertex_color_scale(V(g)$grp),
+      vertex.size = vertex_size_scale(1:10, range = c(5, 25))
     )
   })
 
@@ -483,7 +483,7 @@ test_that("scales draw matching legends and colorbars", {
     V(g)$grp <- rep(c("alpha", "beta"), 5)
     plot(
       g,
-      vertex.color = scale_vertex_color(V(g)$grp),
+      vertex.color = vertex_color_scale(V(g)$grp),
       vertex.size = 20,
       legend = "bottom"
     )
@@ -493,7 +493,7 @@ test_that("scales draw matching legends and colorbars", {
     g <- ring10()
     plot(
       g,
-      vertex.color = scale_vertex_color(1:10),
+      vertex.color = vertex_color_scale(1:10),
       vertex.size = 20,
       legend = "top"
     )
@@ -504,7 +504,7 @@ test_that("scales draw matching legends and colorbars", {
     E(g)$type <- rep(c("x", "y"), length.out = ecount(g))
     plot(
       g,
-      edge.color = scale_edge_color(E(g)$type),
+      edge.color = edge_color_scale(E(g)$type),
       edge.width = 2,
       vertex.size = 15
     )
@@ -515,7 +515,7 @@ test_that("vertex.label.repel separates clustered labels", {
   skip_if_not_installed("vdiffr")
 
   vdiffr::expect_doppelganger("label-repel", function() {
-    g <- make_empty_graph(8)
+    g <- make_empty_graph(8, directed = TRUE)
     layout <- cbind(
       c(0, 0.05, 0.1, -0.05, 1, 1.05, 0.95, 1.1),
       c(0, 0.05, -0.05, 0.02, 1, 0.95, 1.05, 1.02)
@@ -537,7 +537,7 @@ test_that("legend = FALSE suppresses the guide", {
     V(g)$grp <- rep(c("alpha", "beta"), 5)
     plot(
       g,
-      vertex.color = scale_vertex_color(V(g)$grp),
+      vertex.color = vertex_color_scale(V(g)$grp),
       vertex.size = 20,
       legend = FALSE
     )
@@ -621,7 +621,7 @@ test_that("edge.style routes edges (elbow / diagonal / mixed / arc)", {
   skip_if_not_installed("vdiffr")
 
   tree <- function() {
-    g <- make_tree(15, children = 2)
+    g <- make_tree(15, children = 2, mode = "out")
     g$layout <- layout_as_tree(g)
     g
   }
@@ -858,7 +858,7 @@ test_that("a legend keeps par(mfrow) and the graph's coordinates", {
   withr::local_par(mfrow = c(1, 2))
   old_mar <- par("mar")
 
-  plot(g, vertex.color = scale_vertex_color(1:5), layout = layout_in_circle(g))
+  plot(g, vertex.color = vertex_color_scale(1:5), layout = layout_in_circle(g))
   expect_identical(par("mfg"), c(1L, 1L, 1L, 2L))
   expect_identical(par("mar"), old_mar)
   # graph coordinates map into the left half of the device (the first panel)

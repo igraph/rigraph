@@ -36,7 +36,7 @@ are in the same connected component.
 \examples{
 
 # Directed graph
-g <- make_graph(c(1, 2, 2, 3, 3, 4))
+g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
 tc <- transitive_closure(g)
 # The closure has edges 1->2, 1->3, 1->4, 2->3, 2->4, 3->4
 print_all(tc)

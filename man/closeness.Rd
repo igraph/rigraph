@@ -2,7 +2,6 @@
 % Please edit documentation in R/centrality.R
 \name{closeness}
 \alias{closeness}
-\alias{closeness.estimate}
 \title{Closeness centrality of vertices}
 \usage{
 closeness(
@@ -80,7 +79,7 @@ graphs, consider using the harmonic centrality with
 \examples{
 
 g <- make_ring(10)
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 closeness(g)
 closeness(g2, mode = "in")
 closeness(g2, mode = "out")

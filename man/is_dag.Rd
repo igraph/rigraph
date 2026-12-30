@@ -27,7 +27,7 @@ the graph is a DAG.
 
 \examples{
 
-g <- make_tree(10)
+g <- make_tree(10, mode = "out")
 is_dag(g)
 g2 <- g + edge(5, 1)
 is_dag(g2)

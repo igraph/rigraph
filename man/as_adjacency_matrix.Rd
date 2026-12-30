@@ -11,6 +11,7 @@ as_adjacency_matrix(
   weights = NULL,
   names = TRUE,
   sparse = NULL,
+  loops = c("twice", "once", "none"),
   edges = deprecated(),
   attr = deprecated()
 )
@@ -36,8 +37,7 @@ directly as edge weights.
 \item A character scalar: the name of an edge attribute whose values are
 used as weights. The attribute must be numeric or logical.
 }
-If multiple edges share endpoints, the value of an arbitrarily chosen edge
-is included in the matrix.}
+If multiple edges share endpoints, their weights are summed.}
 
 \item{names}{Logical, whether to assign row and column names
 to the matrix. These are only assigned if the \code{name} vertex attribute
@@ -46,6 +46,19 @@ is present in the graph.}
 \item{sparse}{Logical, whether to create a sparse matrix. The
 \sQuote{\code{Matrix}} package must be installed for creating sparse
 matrices. The default \code{NULL} uses the \code{sparsematrices} igraph option.}
+
+\item{loops}{Character scalar, how a loop edge enters the diagonal of an
+undirected graph: \code{"twice"} (the default) counts it twice, so that the
+row sums are the degrees that \code{\link[=degree]{degree()}} gives, \code{"once"} counts it once,
+and \code{"none"} leaves it out. A weighted loop contributes twice its weight
+with \code{"twice"}, as in \code{\link[=strength]{strength()}}. In a directed graph and with
+\code{type = "upper"} or \code{"lower"}, a loop is counted once on the diagonal
+unless \code{loops = "none"}. See \code{\link[=graph_from_adjacency_matrix]{graph_from_adjacency_matrix()}} for the
+reverse conversion; with the same \code{loops} it gives back the graph.
+
+Before igraph 3.0.0, a loop was counted once; a warning, given once per
+session, points this out when the result has a loop of an undirected
+graph on its diagonal and \code{loops} is not given.}
 
 \item{edges}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Logical, whether to return the edge IDs in the matrix.
 For non-existant edges zero is returned.}
@@ -70,7 +83,7 @@ defined in the \sQuote{\code{Matrix}} package, if \code{sparse} if
 \code{TRUE}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency}{\code{get_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse}{\code{get_adjacency_sparse()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency}{\code{get_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_adjacency_sparse}{\code{get_adjacency_sparse()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_loop}{\code{has_loop()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
 }
 
 \examples{

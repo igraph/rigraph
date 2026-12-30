@@ -56,7 +56,7 @@ get_edge_ids(g, c(2, 1, 1, 4, 5, 4))
 
 ## For multiple edges, a single edge id is returned,
 ## as many times as corresponding pairs in the vertex series.
-g <- make_graph(rep(c(1, 2), 5))
+g <- make_graph(rep(c(1, 2), 5), directed = TRUE)
 eis <- get_edge_ids(g, c(1, 2, 1, 2))
 eis
 E(g)[eis]

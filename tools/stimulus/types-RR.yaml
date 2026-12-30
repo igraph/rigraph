@@ -98,16 +98,6 @@ NEIMODE:
         TOTAL: c("total", "out", "in", "all")
     INCONV: '%I% <- switch_igraph_arg(%I%, "out" = 1L, "in" = 2L, "all" = 3L, "total" = 3L)'
 
-NEIMODE_DIRECTED:
-    # A logical directed argument, kept where upstream replaced it with an
-    # igraph_neimode_t mode: TRUE follows edge directions as directed = TRUE
-    # did (IGRAPH_OUT), FALSE ignores them (IGRAPH_ALL).
-    DEFAULT:
-        'False': 'FALSE'
-        'True': 'TRUE'
-    INCONV:
-        IN: '%I% <- as.logical(%I%)'
-
 TODIRECTED:
     DEFAULT:
         ARBITRARY: c("arbitrary", "mutual", "random", "acyclic")
@@ -683,18 +673,6 @@ PAGERANKOPT:
 DEPRECATED:
     CALL: {}
     INCONV: if (!missing(%I%)) { warning("Argument `%I%' is deprecated and has no effect") }
-
-BLOCK_SIZES_SUM:
-    # A vertex count that igraph no longer takes because it is the sum of the
-    # block sizes (igraph_sbm_game() since krlmlr/igraph@17177c7): kept in R
-    # and checked against that sum, with the error igraph raised.
-    CALL: {}
-    INCONV: |-
-        if (as.numeric(%I%) != sum(%I1%)) {
-          cli::cli_abort(
-            "Sum of the block sizes ({sum(%I1%)}) must equal the number of vertices ({%I%})."
-          )
-        }
 
 LSETYPE:
     DEFAULT:

@@ -32,6 +32,8 @@ This function does not check whether self-loops are present, use
 }
 \value{
 A single number, the density of the graph.
+It is \code{NaN} when no vertex pair is possible: for a graph without
+vertices, or with one vertex and \code{loops = FALSE}.
 }
 \description{
 The density of a graph is the ratio of the actual number of its edges to the
@@ -69,7 +71,7 @@ In both cases, the density may be larger than 1.
 
 \examples{
 
-edge_density(make_empty_graph(n = 10)) # graphs without edges have density 0
+edge_density(make_empty_graph(n = 10, directed = TRUE)) # graphs without edges have density 0
 edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 

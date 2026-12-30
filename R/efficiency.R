@@ -223,6 +223,10 @@ local_efficiency <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "local_efficiency")
+  }
+
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
@@ -289,6 +293,10 @@ average_local_efficiency <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "average_local_efficiency")
+  }
 
   average_local_efficiency_impl(
     graph = graph,

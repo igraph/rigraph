@@ -83,21 +83,21 @@ test_that("read_graph() and write_graph() through `~` match a plain path", {
 
 test_that("reading graph in NCOL format", {
   ncol_path <- withr::local_tempfile(pattern = "testfile", fileext = ".ncol")
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   write_graph(g, ncol_path, "ncol")
   expect_snapshot(read_graph(ncol_path, "ncol"))
 })
 
 test_that("reading graph in LGL format", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   write_graph(g, lgl_path, "lgl")
   expect_snapshot(read_graph(lgl_path, "lgl"))
 })
 
 test_that("reading graph, unused argument", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   write_graph(g, lgl_path, "lgl")
   expect_snapshot_igraph_error(read_graph(lgl_path, "lgl", useless = 1))
 })
@@ -107,7 +107,7 @@ test_that("reading graph in unsupported format", {
 })
 
 test_that("writing graph in unsupported format", {
-  g <- make_graph(c(1, 2, 2, 3))
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   file <- withr::local_tempfile()
   expect_snapshot_igraph_error(write_graph(g, file, format = "blop"))
 })
@@ -187,4 +187,19 @@ test_that("graph_from_graphdb() wires up legacy positional recovery", {
       regexp = "not a valid prefix"
     )
   )
+})
+
+test_that("write_graph() writes LEDA files with boolean attributes", {
+  # igraph/igraph@f5ab29925: boolean attributes were written incorrectly.
+  # igraph/igraph@acbf979a5: reversal edges are always 0.
+  # igraph/igraph@2615001a3: no comment lines.
+  g <- make_graph(c(3, 1, 1, 2, 2, 1), directed = TRUE)
+  V(g)$vb <- c(TRUE, FALSE, FALSE)
+  E(g)$eb <- c(TRUE, FALSE, TRUE)
+  file <- withr::local_tempfile()
+
+  expect_snapshot({
+    write_graph(g, file, format = "leda", vertex.attr = "vb", edge.attr = "eb")
+    writeLines(readLines(file))
+  })
 })

@@ -162,6 +162,10 @@ similarity <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "similarity")
+  }
+
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
