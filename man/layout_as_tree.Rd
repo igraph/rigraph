@@ -44,7 +44,8 @@ not trees (i.e. they are unconnected and have tree components). It specifies
 the level of the root vertices for every tree in the forest.
 A root with level \code{k} is placed \code{k} levels further from the root side of
 the layout than a root with level zero.
-It is ignored if it is empty or if \code{root} has fewer than two elements;
+It is ignored if it is empty or if \code{root} has fewer than two elements
+(with a warning when \code{root} is empty and \code{rootlevel} is not);
 otherwise it must have the same length as \code{root} and must not contain
 negative values.}
 

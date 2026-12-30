@@ -864,7 +864,8 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #'   the level of the root vertices for every tree in the forest.
 #'   A root with level `k` is placed `k` levels further from the root side of
 #'   the layout than a root with level zero.
-#'   It is ignored if it is empty or if `root` has fewer than two elements;
+#'   It is ignored if it is empty or if `root` has fewer than two elements
+#'   (with a warning when `root` is empty and `rootlevel` is not);
 #'   otherwise it must have the same length as `root` and must not contain
 #'   negative values.
 #' @param mode Specifies which edges to consider when building the tree.  If it

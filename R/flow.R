@@ -114,7 +114,8 @@ edge.connectivity <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
-#'   Capacities must not be negative, `NA` or `NaN`.
+#'   Capacities must not be negative or `NaN`; a vector of only `NA` values
+#'   means unit capacities.
 #' @param value_only Logical, if `TRUE` only the minimum cut value
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.

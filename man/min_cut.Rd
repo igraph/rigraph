@@ -24,7 +24,8 @@ min_cut(
 
 \item{capacity}{Vector giving the capacity of the edges. If this is
 \code{NULL} (the default) then the \code{capacity} edge attribute is used.
-Capacities must not be negative, \code{NA} or \code{NaN}.}
+Capacities must not be negative or \code{NaN}; a vector of only \code{NA} values
+means unit capacities.}
 
 \item{value_only}{Logical, if \code{TRUE} only the minimum cut value
 is returned, if \code{FALSE} the edges in the cut and a the two (or more)
