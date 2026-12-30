@@ -89,7 +89,7 @@ g <- add_layout_(g, with_fr())
 g$layout
 
 # Specifications take the arguments of the layout function they wrap
-layout_(make_star(10), as_star(center = 5))
+layout_(make_star(10, mode = "in"), as_star(center = 5))
 
 # and can be combined with layout modifiers
 layout_(make_ring(10) + make_ring(5), with_fr(), component_wise())

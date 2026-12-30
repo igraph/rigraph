@@ -940,7 +940,7 @@ mean_distance <- function(
 #' @examples
 #'
 #' g <- make_ring(10)
-#' degree(g)
+#' degree(g, mode = "all")
 #' g2 <- sample_gnp(1000, 10 / 1000)
 #' max_degree(g2)
 #' mean_degree(g2)
@@ -1396,7 +1396,7 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
 #'     9, 10, 4
 #'   )
 #' )
-#' g2 <- add_edges(make_empty_graph(10), el[, 1:2], weight = el[, 3])
+#' g2 <- add_edges(make_empty_graph(10, directed = TRUE), el[, 1:2], weight = el[, 3])
 #' distances(g2, mode = "out")
 #'
 distances <- function(
@@ -2887,12 +2887,12 @@ reciprocity <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' edge_density(make_empty_graph(n = 10)) # empty graphs have density 0
+#' edge_density(make_empty_graph(n = 10, directed = TRUE)) # empty graphs have density 0
 #' edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 #' edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 #'
 #' # loop edges
-#' g <- make_graph(c(1, 2, 2, 2, 2, 3)) # graph with a self-loop
+#' g <- make_graph(c(1, 2, 2, 2, 2, 3), directed = TRUE) # graph with a self-loop
 #' edge_density(g, loops = FALSE) # this is wrong!!!
 #' edge_density(g, loops = TRUE) # this is right!!!
 #' edge_density(simplify(g), loops = FALSE) # this is also right, but different
@@ -3541,7 +3541,7 @@ coreness <- function(
 #' @export
 #' @examples
 #'
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' topo_sort(g)
 #'
 #' @examplesIf interactive()
@@ -3821,7 +3821,7 @@ feedback_vertex_set <- function(
 #' @examples
 #'
 #' # No circle in a tree
-#' g <- make_tree(1000, 3)
+#' g <- make_tree(1000, 3, mode = "out")
 #' girth(g)
 #'
 #' # The worst case running time is for a ring
@@ -3934,13 +3934,13 @@ girth <- function(
 #' @examples
 #'
 #' # Loops
-#' g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+#' g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
 #' any_loop(g)
 #' which_loop(g)
 #' count_loops(g)
 #'
 #' # Multiple edges
-#' g <- sample_pa(10, m = 3, algorithm = "bag")
+#' g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 #' any_multiple(g)
 #' which_multiple(g)
 #' count_multiple(g)
@@ -3948,11 +3948,11 @@ girth <- function(
 #' all(count_multiple(simplify(g)) == 1)
 #'
 #' # Direction of the edge is important
-#' which_multiple(make_graph(c(1, 2, 2, 1)))
+#' which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE))
 #' which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE))
 #'
 #' # Remove multiple edges but keep multiplicity
-#' g <- sample_pa(10, m = 3, algorithm = "bag")
+#' g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 #' E(g)$weight <- count_multiple(g)
 #' g <- simplify(g, edge_attr_combine = list(weight = "min"))
 #' any(which_multiple(g))
@@ -4450,7 +4450,7 @@ bfs <- function(
 #'
 #' ## A graph with two separate trees
 #' dfs(
-#'   graph = make_tree(10) %du% make_tree(10),
+#'   graph = make_tree(10, mode = "out") %du% make_tree(10, mode = "out"),
 #'   root = 1, mode = "out",
 #'   unreachable = TRUE,
 #'   order = TRUE,
@@ -4468,7 +4468,7 @@ bfs <- function(
 #'   FALSE
 #' }
 #' tmp <- dfs(
-#'   graph = make_tree(10),
+#'   graph = make_tree(10, mode = "out"),
 #'   root = 1, mode = "out",
 #'   in_callback = f.in, out_callback = f.out
 #' )
@@ -4478,7 +4478,7 @@ bfs <- function(
 #'   data["vid"] == 1
 #' }
 #' tmp <- dfs(
-#'   graph = make_tree(10) %du% make_tree(10),
+#'   graph = make_tree(10, mode = "out") %du% make_tree(10, mode = "out"),
 #'   root = 1,
 #'   out_callback = f.out
 #' )
@@ -5001,12 +5001,12 @@ count_reachable <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(10) %du% make_tree(10)
+#' g <- make_tree(10, mode = "out") %du% make_tree(10, mode = "out")
 #' V(g)$id <- seq_len(vcount(g)) - 1
 #' roots <- sapply(decompose(g), function(x) {
 #'   V(x)$id[topo_sort(x)[1] + 1]
 #' })
-#' tree <- unfold_tree(g, roots = roots)
+#' tree <- unfold_tree(g, roots = roots, mode = "all")
 #'
 unfold_tree <- function(
   graph,
@@ -5572,21 +5572,21 @@ which_mutual <- function(
 #' # Some trivial ones
 #' g <- make_ring(10)
 #' knn(g)
-#' g2 <- make_star(10)
-#' knn(g2)
+#' g2 <- make_star(10, mode = "in")
+#' knn(g2, mode = "all")
 #'
 #' # A scale-free one, try to plot 'knnk'
-#' g3 <- sample_pa(1000, m = 5)
-#' knn(g3)
+#' g3 <- sample_pa(1000, m = 5, directed = TRUE)
+#' knn(g3, mode = "all")
 #'
 #' # A random graph
 #' g4 <- sample_gnp(1000, p = 5 / 1000)
 #' knn(g4)
 #'
 #' # A weighted graph
-#' g5 <- make_star(10)
+#' g5 <- make_star(10, mode = "in")
 #' E(g5)$weight <- seq(ecount(g5))
-#' knn(g5)
+#' knn(g5, mode = "all")
 #' @family structural.properties
 #' @export
 knn <- function(

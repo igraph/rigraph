@@ -27,7 +27,7 @@ A graph with no edges
 }
 
 \examples{
-make_empty_graph(n = 10)
+make_empty_graph(n = 10, directed = TRUE)
 make_empty_graph(n = 5, directed = FALSE)
 }
 \seealso{

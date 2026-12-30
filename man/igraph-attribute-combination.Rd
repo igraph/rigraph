@@ -110,7 +110,7 @@ per-element interpretation when many input values collapse into one.
 
 \examples{
 
-g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4))
+g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4), directed = TRUE)
 E(g)$weight <- 1:5
 
 ## print attribute values with the graph

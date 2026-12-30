@@ -108,8 +108,8 @@ Character constant, the heuristics to use in the BLISS algorithm for \code{graph
 
 \examples{
 # create some non-isomorphic graphs
-g1 <- graph_from_isomorphism_class(3, 10)
-g2 <- graph_from_isomorphism_class(3, 11)
+g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 isomorphic(g1, g2)
 
 # create two isomorphic graphs, by permuting the vertices of the first

@@ -66,7 +66,7 @@ default), then the function calculates the exact harmonic centrality scores.
 \examples{
 
 g <- make_ring(10)
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 harmonic_centrality(g)
 harmonic_centrality(g2, mode = "in")
 harmonic_centrality(g2, mode = "out")
