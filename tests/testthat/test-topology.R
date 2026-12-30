@@ -400,10 +400,10 @@ test_that("isomorphisms", {
     V(g2)[1, 2, 3, 4],
     V(g2)[1, 4, 3, 2],
     V(g2)[2, 1, 4, 3],
-    V(g2)[2, 3, 4, 1],
+    V(g2)[4, 1, 2, 3],
     V(g2)[3, 2, 1, 4],
     V(g2)[3, 4, 1, 2],
-    V(g2)[4, 1, 2, 3],
+    V(g2)[2, 3, 4, 1],
     V(g2)[4, 3, 2, 1]
   )
 
@@ -461,6 +461,244 @@ test_that("subgraph_isomorphisms, vf2", {
 
   g3 <- graph_from_literal(X - Y - Z - X)
   expect_equal(subgraph_isomorphisms(g3, g1, algorithm = "vf2"), list())
+})
+
+# Graphs with a trivial automorphism group, so that each pair of isomorphic
+# graphs has exactly one mapping, and a mapping in the wrong direction shows.
+asymmetric_directed_graph <- function() {
+  make_graph(c(1, 2, 2, 3, 3, 4, 1, 3), directed = TRUE)
+}
+asymmetric_undirected_graph <- function() {
+  make_graph(c(1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 2, 4), directed = FALSE)
+}
+
+maps_preserve_edges <- function(graph1, graph2, map12) {
+  el <- as_edgelist(graph1, names = FALSE)
+  all(
+    get_edge_ids(graph2, as.vector(rbind(map12[el[, 1]], map12[el[, 2]]))) > 0
+  )
+}
+
+test_that("isomorphisms() maps the first graph to the second", {
+  g1 <- asymmetric_directed_graph()
+  # permute() moves vertex i to position perm[i], so perm is the mapping
+  perm <- c(3, 1, 4, 2)
+  g2 <- permute(g1, perm)
+
+  res <- isomorphisms(g1, g2)
+  expect_length(res, 1)
+  expect_equal(as.integer(res[[1]]), perm)
+  expect_true(maps_preserve_edges(g1, g2, as.integer(res[[1]])))
+
+  # Named graphs: the result is a vertex sequence of graph2
+  V(g1)$name <- c("a", "b", "c", "d")
+  V(g2)$name <- c("w", "x", "y", "z")
+  res <- isomorphisms(g1, g2)
+  expect_equal(names(res[[1]]), c("y", "w", "z", "x"))
+})
+
+test_that("isomorphisms() agrees with map12 of the callback", {
+  igraph_local_seed(42)
+  for (directed in c(FALSE, TRUE)) {
+    g1 <- sample_gnp(8, 0.4, directed = directed)
+    g2 <- permute(g1, sample(vcount(g1)))
+    V(g1)$name <- letters[1:8]
+    V(g2)$name <- LETTERS[1:8]
+
+    res <- isomorphisms(g1, g2)
+    expect_gt(length(res), 0)
+    for (m in res) {
+      expect_true(maps_preserve_edges(g1, g2, as.integer(m)))
+    }
+
+    maps12 <- list()
+    maps21 <- list()
+    isomorphisms(g1, g2, callback = function(map12, map21) {
+      maps12[[length(maps12) + 1]] <<- map12
+      maps21[[length(maps21) + 1]] <<- map21
+      FALSE
+    })
+    expect_equal(lapply(res, as.integer), maps12)
+    expect_equal(lapply(maps12, order), maps21)
+  }
+})
+
+test_that("isomorphisms() with a callback handles colors like the collector", {
+  g1 <- make_ring(6)
+  g2 <- make_ring(6)
+  V(g1)$color <- rep(1:2, 3)
+  V(g2)$color <- rep(2:1, 3)
+
+  count_callback <- function(...) {
+    n <- 0
+    isomorphisms(g1, g2, ..., callback = function(map12, map21) {
+      n <<- n + 1
+      FALSE
+    })
+    n
+  }
+
+  expect_equal(count_callback(), length(isomorphisms(g1, g2)))
+  expect_equal(count_callback(), 6)
+  # An explicit NULL ignores the color attributes
+  expect_equal(
+    count_callback(vertex.color1 = NULL, vertex.color2 = NULL),
+    length(isomorphisms(g1, g2, vertex.color1 = NULL, vertex.color2 = NULL))
+  )
+  expect_equal(count_callback(vertex.color1 = NULL, vertex.color2 = NULL), 12)
+})
+
+test_that("callback paths reject unknown arguments", {
+  g <- make_ring(4)
+  cb <- function(map12, map21) FALSE
+  expect_error(
+    isomorphisms(g, g, vertex.colour1 = 1:4, callback = cb),
+    "Unused argument: `vertex.colour1`"
+  )
+  expect_error(
+    isomorphisms(g, g, "vf2", 1:4, callback = cb),
+    "Unused argument"
+  )
+  expect_error(
+    subgraph_isomorphisms(
+      make_ring(3),
+      make_full_graph(4),
+      algorithm = "vf2",
+      vertex.colour1 = 1:4,
+      edge.colour2 = 1:3,
+      callback = cb
+    ),
+    "Unused arguments: `vertex.colour1` and `edge.colour2`"
+  )
+  # Known color arguments still pass
+  expect_null(isomorphisms(g, g, vertex.color1 = NULL, callback = cb))
+})
+
+test_that("isomorphic mappings from vf2 and bliss map the first graph to the second", {
+  perm <- c(5, 3, 6, 1, 2, 4)
+  g1 <- asymmetric_undirected_graph()
+  g2 <- permute(g1, perm)
+
+  res <- graph.isomorphic.vf2(g1, g2)
+  expect_equal(as.integer(res$map12), perm)
+  expect_equal(as.integer(res$map21), order(perm))
+
+  res <- graph.isomorphic.bliss(g1, g2)
+  expect_equal(as.integer(res$map12), perm)
+  expect_equal(as.integer(res$map21), order(perm))
+
+  expect_equal(as.integer(isomorphisms(g1, g2)[[1]]), perm)
+})
+
+test_that("subgraph isomorphisms map the pattern to the target", {
+  target <- permute(asymmetric_directed_graph(), c(3, 1, 4, 2))
+  V(target)$name <- c("w", "x", "y", "z")
+  pattern <- make_graph(c("a", "b", "b", "c"), directed = TRUE)
+
+  vf2 <- subgraph_isomorphisms(pattern, target, algorithm = "vf2")
+  lad <- subgraph_isomorphisms(pattern, target, algorithm = "lad")
+  expected <- list(c("w", "z", "x"), c("y", "w", "z"), c("y", "z", "x"))
+
+  sort_maps <- function(maps) {
+    maps <- lapply(maps, names)
+    maps[order(vapply(maps, paste, "", collapse = ""))]
+  }
+  expect_equal(sort_maps(vf2), expected)
+  expect_equal(sort_maps(lad), expected)
+
+  map <- graph.subisomorphic.vf2(target, pattern)
+  expect_true(maps_preserve_edges(pattern, target, as.integer(map$map21)))
+  map <- graph.subisomorphic.lad(pattern, target, map = TRUE)
+  expect_true(maps_preserve_edges(pattern, target, as.integer(map$map)))
+})
+
+test_that("subgraph_isomorphisms() with a callback finds the same mappings", {
+  pattern <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  target <- permute(asymmetric_directed_graph(), c(3, 1, 4, 2))
+  n_target <- vcount(target)
+
+  maps12 <- list()
+  maps21 <- list()
+  subgraph_isomorphisms(
+    pattern,
+    target,
+    algorithm = "vf2",
+    callback = function(map12, map21) {
+      maps12[[length(maps12) + 1]] <<- map12
+      maps21[[length(maps21) + 1]] <<- map21
+      FALSE
+    }
+  )
+
+  res <- subgraph_isomorphisms(pattern, target, algorithm = "vf2")
+  expect_equal(maps12, lapply(res, as.integer))
+  for (i in seq_along(maps12)) {
+    expected21 <- integer(n_target)
+    expected21[maps12[[i]]] <- seq_along(maps12[[i]])
+    expect_equal(maps21[[i]], expected21)
+  }
+
+  # The issue example: a triangle has 24 mappings into K4
+  n <- 0
+  subgraph_isomorphisms(
+    make_ring(3),
+    make_full_graph(4),
+    algorithm = "vf2",
+    callback = function(map12, map21) {
+      n <<- n + 1
+      FALSE
+    }
+  )
+  expect_equal(n, 24)
+})
+
+test_that("subgraph_isomorphisms() with a callback handles colors like the collector", {
+  pattern <- make_ring(3, circular = FALSE)
+  target <- make_full_graph(4)
+  V(pattern)$color <- c(1, 2, 1)
+  V(target)$color <- c(1, 1, 2, 2)
+
+  count_callback <- function(...) {
+    n <- 0
+    subgraph_isomorphisms(
+      pattern,
+      target,
+      algorithm = "vf2",
+      ...,
+      callback = function(map12, map21) {
+        n <<- n + 1
+        FALSE
+      }
+    )
+    n
+  }
+  count_collector <- function(...) {
+    length(subgraph_isomorphisms(pattern, target, algorithm = "vf2", ...))
+  }
+
+  expect_equal(count_callback(), count_collector())
+  expect_equal(count_callback(), 4)
+  expect_equal(
+    count_collector(),
+    count_subgraph_isomorphisms(pattern, target, algorithm = "vf2")
+  )
+
+  # Colors 1 belong to the target, colors 2 to the pattern
+  expect_equal(
+    count_callback(vertex.color1 = c(1, 2, 2, 2), vertex.color2 = c(2, 1, 2)),
+    count_collector(vertex.color1 = c(1, 2, 2, 2), vertex.color2 = c(2, 1, 2))
+  )
+  expect_equal(
+    count_collector(vertex.color1 = c(1, 2, 2, 2), vertex.color2 = c(2, 1, 2)),
+    6
+  )
+
+  # An explicit NULL ignores the color attributes
+  expect_equal(
+    count_callback(vertex.color1 = NULL, vertex.color2 = NULL),
+    count_collector(vertex.color1 = NULL, vertex.color2 = NULL)
+  )
+  expect_equal(count_callback(vertex.color1 = NULL, vertex.color2 = NULL), 24)
 })
 
 test_that("transitive_closure works for directed graphs", {
@@ -636,8 +874,8 @@ test_that("subisomorphisms works with callback works", {
 
 test_that("subisomorphisms works with callback can stop early", {
   # Find triangles in a complete graph
-  g1 <- make_full_graph(6)
-  g2 <- make_ring(3) # triangle
+  g1 <- make_ring(3) # triangle
+  g2 <- make_full_graph(6)
 
   # Stop after finding 3 subisomorphisms
   count <- 0
@@ -660,8 +898,8 @@ test_that("subisomorphisms works with callback can stop early", {
 })
 
 test_that("subisomorphisms works with callback receives correct arguments", {
-  g1 <- make_full_graph(5)
-  g2 <- make_ring(3)
+  g1 <- make_ring(3)
+  g2 <- make_full_graph(5)
 
   # Extract graph information before callback (cannot call igraph functions from callback)
   n1 <- vcount(g1)
@@ -675,17 +913,15 @@ test_that("subisomorphisms works with callback receives correct arguments", {
     callback = function(map12, map21) {
       expect_type(map12, "integer")
       expect_type(map21, "integer")
+      # map12 maps pattern vertices to target vertices, map21 the other way
       expect_length(map12, n1)
       expect_length(map21, n2)
-      FALSE # stop after first subisomorphism
+      TRUE # stop after first subisomorphism
     }
   )
 })
 
 test_that("subisomorphisms works with callback handles errors in callback", {
-  skip(
-    "FIXME: Errors in callback are silently gobbled, check with v1.0 and report upstream"
-  )
   g1 <- make_ring(3)
   g2 <- make_full_graph(5)
 

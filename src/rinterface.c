@@ -13708,17 +13708,21 @@ SEXP R_igraph_write_graph_leda(SEXP graph, SEXP outstream, SEXP names, SEXP weig
                                         /* Declarations */
   igraph_t c_graph;
   FILE* c_outstream;
-  const char* c_names;
-  const char* c_weights;
+  const char* c_names = 0;
+  const char* c_weights = 0;
 
                                         /* Convert input */
   Rz_SEXP_to_igraph(graph, &c_graph);
   c_outstream = Ry_igraph_fopen_write(outstream);
   IGRAPH_FINALLY(fclose, c_outstream);
-  c_names = Rf_translateCharUTF8(STRING_ELT(names, 0));
-  c_weights = Rf_translateCharUTF8(STRING_ELT(weights, 0));
+  if (!Rf_isNull(names)) {
+    c_names = Rf_translateCharUTF8(STRING_ELT(names, 0));
+  }
+  if (!Rf_isNull(weights)) {
+    c_weights = Rf_translateCharUTF8(STRING_ELT(weights, 0));
+  }
                                         /* Call igraph */
-  IGRAPH_R_CHECK(igraph_write_graph_leda(&c_graph, c_outstream, c_names, c_weights));
+  IGRAPH_R_CHECK(igraph_write_graph_leda(&c_graph, c_outstream, (Rf_isNull(names) ? 0 : c_names), (Rf_isNull(weights) ? 0 : c_weights)));
 
                                         /* Convert output */
 

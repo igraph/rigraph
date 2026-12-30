@@ -1370,6 +1370,15 @@ test_that("subcomponent() needs exactly one vertex", {
   expect_snapshot(error = TRUE, subcomponent(g, integer()))
 })
 
+test_that("subcomponent() rejects a negative vertex ID", {
+  # On a 2-vertex graph, -1 used to select "all but vertex 1" (#3215).
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot(error = TRUE, subcomponent(g, -1, mode = "all"))
+  expect_equal(as.numeric(subcomponent(g, 2, mode = "all")), c(2, 1))
+  V(g)$name <- c("a", "b")
+  expect_equal(as_ids(subcomponent(g, "b", mode = "all")), c("b", "a"))
+})
+
 test_that("subcomponent() tail arguments and legacy positional recovery", {
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
 
@@ -1894,4 +1903,26 @@ test_that("a defaulted `mode` on a directed graph warns about the coming change 
     suppressWarnings(degree_distribution(g, FALSE, V(g), "out")),
     degree_distribution(g, mode = "out")
   )
+})
+
+test_that("degree_distribution() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  expect_equal(degree_distribution(g), numeric())
+  expect_equal(degree_distribution(g, cumulative = TRUE), numeric())
+})
+
+test_that("farthest_vertices() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  res <- farthest_vertices(g)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g))
+  expect_identical(res$distance, NaN)
+})
+
+test_that("farthest_vertices() handles a disconnected graph with unconnected = FALSE", {
+  g <- make_graph(~ a - b, c)
+  res <- farthest_vertices(g, unconnected = FALSE)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g, unconnected = FALSE))
+  expect_identical(res$distance, Inf)
 })

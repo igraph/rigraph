@@ -154,3 +154,28 @@ test_that("sir(no.sim = ) is renamed to `n_sim`", {
   g <- make_ring(10)
   expect_legacy_arg(sir, list(g, beta = 1, gamma = 1), "no.sim", "n_sim", 2)
 })
+
+test_that("sir summaries work when the epidemic dies out at once", {
+  igraph_local_seed(1)
+  res <- sir(make_ring(10), beta = 0, gamma = 1, n_sim = 5)
+
+  expect_length(time_bins(res, middle = FALSE), 2)
+  med <- median(res)
+  expect_named(med, c("NS", "NI", "NR"))
+  expect_equal(as.vector(med$NS), 9)
+  expect_length(quantile(res, "NI", prob = 0.5), 1)
+
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  expect_no_error(plot(res))
+})
+
+test_that("time_bins() handles simulations whose events share one time", {
+  res <- structure(
+    list(list(times = 0, NS = 9, NI = 1, NR = 0)),
+    class = "sir"
+  )
+  expect_equal(time_bins(res, middle = FALSE), c(-0.5, 0.5))
+  expect_equal(time_bins(res), 0)
+  expect_equal(as.vector(median(res)$NI), 1)
+})

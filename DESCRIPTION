@@ -44,7 +44,7 @@ Imports:
     magrittr,
     Matrix,
     pkgconfig (>= 2.0.0),
-    rlang (>= 1.1.0),
+    rlang (>= 1.2.0),
     stats,
     utils,
     vctrs

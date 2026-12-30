@@ -93,3 +93,11 @@
       Error in `graph_from_biadjacency_matrix()`:
       ! Cannot create a graph object because the biadjacency matrix contains NAs.
 
+# graph_from_biadjacency_matrix(multiple = TRUE) rejects negative sparse entries
+
+    Code
+      graph_from_biadjacency_matrix(Matrix::Matrix(m, sparse = TRUE), multiple = TRUE)
+    Condition
+      Error in `graph_from_biadjacency_matrix()`:
+      ! Bipartite adjacency matrix elements should be non-negative, found -1.
+

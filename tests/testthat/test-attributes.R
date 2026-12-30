@@ -218,6 +218,23 @@ test_that("attribute combinations handle errors correctly", {
   )
 })
 
+test_that("min and max attribute combinations return NA wherever it is", {
+  g <- make_graph(c(1, 2, 1, 2), directed = FALSE)
+  combine <- function(w, fun) {
+    E(g)$w <- w
+    E(simplify(g, edge_attr_combine = list(w = fun)))$w
+  }
+
+  for (fun in c("min", "max")) {
+    expect_identical(combine(c(NA, 5), fun), NA_real_)
+    expect_identical(combine(c(5, NA), fun), NA_real_)
+    expect_identical(combine(c(5L, NA), fun), NA_real_)
+    expect_identical(combine(c(5, NaN), fun), NaN)
+    expect_identical(combine(c(NaN, NA), fun), NA_real_)
+    expect_identical(combine(c(3, 5), fun), if (fun == "min") 3 else 5)
+  }
+})
+
 test_that("can change type of attributes", {
   # https://github.com/igraph/rigraph/issues/466
   g <- make_ring(10)
@@ -266,6 +283,18 @@ test_that("setting NULL attributes works and doesn't change the input", {
   expect_identical(set_vertex_attr(g, "foo", 1:3, value = NULL), g)
   expect_identical(set_edge_attr(g, "foo", value = NULL), g)
   expect_identical(set_edge_attr(g, "foo", 1:3, value = NULL), g)
+})
+
+test_that("`g$attr <- NULL` removes the graph attribute", {
+  g <- make_ring(3)
+  g$foo <- "x"
+  g$foo <- NULL
+  expect_false("foo" %in% graph_attr_names(g))
+  expect_identical(graph_attr_names(g), graph_attr_names(make_ring(3)))
+
+  # Removing an attribute that does not exist leaves the graph unchanged.
+  g$bar <- NULL
+  expect_identical(graph_attr_names(g), graph_attr_names(make_ring(3)))
 })
 
 test_that("assert_named_list() works", {
@@ -472,13 +501,12 @@ test_that("with_vertex_() / with_edge_() silently skip NULL values", {
 test_that("with_vertex_() / with_edge_() coerce igraph.vs / igraph.es to numeric", {
   # Storing a vertex/edge iterator as an attribute would retain a stale ref to
   # the source graph; coerce to numeric to match i_set_vertex_attr behavior.
-  # Note: with_vertex_() captures args lazily and evaluates them in a context
-  # that only sees package-level names, so build the iterator inline.
-  g <- make_(ring(3), with_vertex_(foo = V(make_ring(5))[1:3]))
+  g5 <- make_ring(5)
+  g <- make_(ring(3), with_vertex_(foo = V(g5)[1:3]))
   expect_type(V(g)$foo, "double")
   expect_equal(V(g)$foo, c(1, 2, 3))
 
-  g <- make_(ring(3), with_edge_(foo = E(make_ring(5))[1:3]))
+  g <- make_(ring(3), with_edge_(foo = E(g5)[1:3]))
   expect_type(E(g)$foo, "double")
   expect_equal(E(g)$foo, c(1, 2, 3))
 })

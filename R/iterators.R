@@ -1143,6 +1143,23 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     wh1 <- structure(seq_along(x), names = names(x))[i]
     wh2 <- structure(seq_along(x), names = attr(x, "vnames"))[i]
     wh <- ifelse(is.na(wh1), wh2, wh1)
+    if (is.character(i) && anyNA(wh)) {
+      # In an undirected graph `"b|a"` names the same edge as `"a|b"`,
+      # but `vnames` stores only one orientation.
+      graph <- get_es_graph(x)
+      if (!is.null(graph) && !is_directed(graph)) {
+        retry <- is.na(wh) & grepl("|", i, fixed = TRUE)
+        reversed <- vapply(
+          strsplit(i[retry], "|", fixed = TRUE),
+          function(p) paste(rev(p), collapse = "|"),
+          character(1)
+        )
+        wh[retry] <- structure(
+          seq_along(x),
+          names = attr(x, "vnames")
+        )[reversed]
+      }
+    }
     res <- unclass(x)[wh]
     names(res) <- names(x)[wh]
     attr(res, "vnames") <- attr(x, "vnames")[wh]
@@ -2137,6 +2154,66 @@ as_igraph_single_vs <- function(
   res
 }
 
+# Resolves each element of the list `x` to the IDs of existing vertices of `graph`,
+# for arguments that take a list of vertex sets.
+# Unlike as_igraph_vs(), every ID is range-checked,
+# because some C functions that take such a list do not check it themselves (#3198),
+# and a negative ID is rejected instead of being read as R's "all but" indexing.
+# `NULL` is rejected: it would reach C as an uninitialised list.
+# Optional arguments are wrapped in `if (!is.null())` by the generated code.
+as_igraph_vs_list <- function(
+  graph,
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!is.list(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a list of vertex sets, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  n <- vcount(graph)
+  # Computed once: a list such as ego() gives can have one element per vertex.
+  graph_id <- if (warn_version(graph)) NA_character_ else get_graph_id(graph)
+  lapply(seq_along(x), function(i) {
+    v <- x[[i]]
+    if (is.null(v)) {
+      # A NULL element is an empty set.
+      return(numeric())
+    }
+    if (inherits(v, "igraph.vs")) {
+      vs_id <- get_vs_graph_id(v)
+      if (!is.na(graph_id) && !is.null(vs_id) && !identical(vs_id, graph_id)) {
+        cli::cli_abort(
+          "Element {i} of {.arg {arg}} is a vertex sequence from another graph.",
+          call = call
+        )
+      }
+      res <- as.numeric(v)
+    } else if (is.numeric(v)) {
+      res <- as.numeric(v)
+    } else if (is.character(v) || is.logical(v)) {
+      res <- suppressWarnings(as_igraph_vs(graph, v, na.ok = TRUE))
+    } else {
+      cli::cli_abort(
+        "Element {i} of {.arg {arg}} must be a vector of vertex IDs or names, not {.obj_type_friendly {v}}.",
+        call = call
+      )
+    }
+    if (anyNA(res) || any(res < 1) || any(res > n) || any(res != trunc(res))) {
+      cli::cli_abort(
+        c(
+          "Element {i} of {.arg {arg}} contains invalid vertices.",
+          i = "Vertex IDs must be whole numbers between 1 and {n}, and vertex names must exist in the graph."
+        ),
+        call = call
+      )
+    }
+    res
+  })
+}
+
 as_igraph_es <- function(graph, e) {
   if (inherits(e, "igraph.es") && !is.null(graph) && !warn_version(graph)) {
     if (get_graph_id(graph) != get_es_graph_id(e)) {
@@ -2153,13 +2230,17 @@ as_igraph_es <- function(graph, e) {
       vv <- strsplit(e[Pairs], "|", fixed = TRUE)
       vl <- lengths(vv)
       if (any(vl != 2)) {
-        cli::cli_abort("Invalid edge name: ", e[Pairs][vl != 2][1])
+        cli::cli_abort("Invalid edge name: {.val {e[Pairs][vl != 2][1]}}.")
       }
       vp <- unlist(vv)
       if (!"name" %in% vertex_attr_names(graph)) {
         vp <- as.numeric(vp)
       }
-      res[Pairs] <- get_edge_ids(graph, vp)
+      # `get_edge_ids()` returns 0 for a pair without an edge; mark it as
+      # missing so that the check below reports it instead of dropping it.
+      ids <- get_edge_ids(graph, vp)
+      ids[ids == 0] <- NA
+      res[Pairs] <- ids
     }
 
     ## Based on edge ids/names
@@ -2167,13 +2248,17 @@ as_igraph_es <- function(graph, e) {
       if ("name" %in% edge_attr_names(graph)) {
         res[Names] <- as.numeric(match(e[Names], edge_attr(graph, "name")))
       } else {
-        res[Names] <- as.numeric(e[Names])
+        # Non-numeric names become `NA` and are reported below.
+        res[Names] <- suppressWarnings(as.numeric(e[Names]))
       }
     }
   } else {
     res <- as.numeric(e)
   }
   if (anyNA(res)) {
+    if (is.character(e)) {
+      cli::cli_abort("Invalid edge names: {.val {e[is.na(res)]}}.")
+    }
     cli::cli_abort("Invalid edge names")
   }
   res

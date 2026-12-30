@@ -1347,6 +1347,12 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  ensure_igraph(graph)
+  # eigen() rejects the 0 x 0 adjacency matrix of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
+
   # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
   A <- as_adjacency_matrix(graph, weights = weights, loops = "twice")
   if (!diag) {
@@ -3039,6 +3045,12 @@ alpha_centrality <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  ensure_igraph(graph)
+  # The sparse and dense solvers both fail on the 0 x 0 system of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
 
   if (is.null(vertices)) {
     vertices <- V(graph)

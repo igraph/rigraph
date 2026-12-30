@@ -1745,13 +1745,20 @@ NULL
   graph_attr(x, name)
 }
 
-#' @param value New value of the graph attribute.
+#' @param value New value of the graph attribute. `NULL` removes the attribute.
 #'
 #' @method $<- igraph
 #' @name igraph-dollar
 #' @export
 `$<-.igraph` <- function(x, name, value) {
   check_string(name)
+  # Like `V(g)$name <- NULL`, assigning `NULL` removes the attribute.
+  if (is.null(value)) {
+    if (name %in% graph_attr_names(x)) {
+      x <- delete_graph_attr(x, name)
+    }
+    return(x)
+  }
   set_graph_attr(x, name, value)
 }
 

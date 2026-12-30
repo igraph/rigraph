@@ -1278,3 +1278,8 @@ test_that("layout_with_sugiyama() routes long edges of all components", {
   expect_equal(tabulate(E(res$extd_graph)$orig, 6), c(1, 1, 2, 1, 1, 2))
   expect_equal(nrow(res$layout.dummy), 2)
 })
+
+test_that("layout_components() works on the null graph", {
+  l <- layout_components(make_empty_graph(0, directed = FALSE))
+  expect_equal(l, matrix(numeric(), nrow = 0, ncol = 2))
+})
