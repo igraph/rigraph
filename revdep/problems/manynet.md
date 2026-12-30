@@ -11,19 +11,19 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
 *   checking tests ... ERROR
      ```
      ...
-       `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
-       `expected` is NULL
+       Expected `unname(diag(as_matrix(looped)))` to equal `rep(1, 4)`.
+       Differences:
+         `actual`: 2.0 2.0 2.0 2.0
+       `expected`: 1.0 1.0 1.0 1.0
        
-       Warning in expression 90 : to_giant(to_undirected(irps_blogs))
-       Backtrace:
-           ▆
-        1. ├─testthat::expect_null(...) at test-tutorials_manynet.R:4:5
-        2. │ └─testthat::quasi_label(enquo(object), label)
-        3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
-        4. └─manynet:::check_tute_functions(tute)
-        5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
+       ── Failure ('test-modif_influence.R:17:3'): to_influence() keeps self-loops as self-weights ──
+       Expected `W["A", "A"]` to equal `2/3`.
+       Differences:
+         `actual`: 0.80
+       `expected`: 0.67
        
-       [ FAIL 10 | WARN 4586 | SKIP 128 | PASS 9052 ]
+       
+       [ FAIL 15 | WARN 4753 | SKIP 127 | PASS 9048 ]
        Error:
        ! Test failures.
        Warning messages:

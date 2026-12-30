@@ -1,3 +1,208 @@
+# autograph (1.3.1)
+
+* GitHub: <https://github.com/stocnet/autograph>
+* Email: <mailto:james.hollway@graduateinstitute.ch>
+* GitHub mirror: <https://github.com/cran/autograph>
+
+Run `revdepcheck::revdep_details(, "autograph")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+     ...
+         'test-layout_scaling.R:26:3', 'test-layout_scaling.R:40:3',
+         'test-layout_scaling.R:53:3', 'test-layout_scaling.R:62:3',
+         'test-layout_scaling.R:73:3', 'test-layout_scaling.R:83:3',
+         'test-plot_gof.R:27:3', 'test-plot_gof.R:37:3', 'test-plot_gof.R:48:3',
+         'test-plot_gof.R:64:3', 'test-plot_summaries.R:14:3',
+         'test-plot_summaries.R:28:3', 'test-plot_summaries.R:45:3',
+         'test-plot_summaries.R:62:3', 'test-plot_summaries.R:82:3',
+         'test-plot_summaries.R:96:3', 'test-plot_summaries.R:126:3',
+         'test-plot_summaries.R:208:3', 'test-plot_summaries.R:234:3',
+         'test-plot_summaries.R:258:3', 'test-plot_summaries.R:278:3',
+         'test-plot_summaries.R:298:3', 'test-plot_summaries.R:323:3'
+       • {goldfish} is not installed (6): 'test-plot_goldfish.R:258:3',
+         'test-plot_goldfish.R:267:3', 'test-plot_goldfish.R:275:3',
+         'test-plot_goldfish.R:287:3', 'test-plot_goldfish.R:299:3',
+         'test-plot_goldfish.R:312:3'
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Failure ('test-graph_completion.R:193:3'): only a symbol is looked up, and never a call ──
+       Expected `autograph:::.completion_object("net", environment())` to be an S3 object.
+       Actual OO type: none.
+       
+       [ FAIL 1 | WARN 4 | SKIP 208 | PASS 1573 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# BDgraph (2.76)
+
+* Email: <mailto:a.mohammadi@uva.nl>
+* GitHub mirror: <https://github.com/cran/BDgraph>
+
+Run `revdepcheck::revdep_details(, "BDgraph")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+     ...
+       +     stopifnot(!igraph::is_directed(plotted), igraph::ecount(plotted) == 1L,
+       +               setequal(igraph::as_edgelist(plotted), nodes[2:3]))
+       + 
+       +     plotted <- capture_graph(fit, mode = "directed")
+       +     stopifnot(igraph::is_directed(plotted),
+       +               identical(igraph::as_edgelist(plotted), matrix(nodes[2:3], nrow = 1L)))
+       + }
+       > 
+       > check_plot_graph()
+       Error:
+       ! The `diag` argument of `graph_from_adjacency_matrix()` is deprecated
+         as of igraph 3.0.0.
+       ℹ Please use the `loops` argument instead.
+       Backtrace:
+           ▆
+        1. └─global check_plot_graph()
+        2.   └─capture_graph(graph.sim(graph = adjacency), plotter = plot)
+        3.     ├─base (local) plotter(x, layout = layout, ...)
+        4.     └─BDgraph::plot.graph(x, layout = layout, ...)
+        5.       └─BDgraph:::igraph_for_plot(x, cut = cut, mode = mode, diag = diag)
+        6.         └─igraph::graph_from_adjacency_matrix(graph, mode = mode, diag = diag)
+        7.           └─lifecycle::deprecate_soft(...)
+        8.             └─lifecycle:::deprecate_stop0(msg)
+        9.               └─rlang::cnd_signal(...)
+       Execution halted
+     ```
+
+## In both
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
+     ```
+
+# bibliometrix (5.6.0)
+
+* GitHub: <https://github.com/massimoaria/bibliometrix>
+* Email: <mailto:aria@unina.it>
+* GitHub mirror: <https://github.com/cran/bibliometrix>
+
+Run `revdepcheck::revdep_details(, "bibliometrix")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > 
+     > NetMatrix <- biblioNetwork(scientometrics,
+     +   analysis = "co-citation",
+     +   network = "references", sep = ";"
+     + )
+     > 
+     > net <- networkPlot(NetMatrix, n = 30, type = "kamada", Title = "Co-Citation", labelsize = 0.5)
+     Warning in graph_from_adjacency_matrix(NetMatrix, mode = "undirected", weighted = weighted) :
+       `graph_from_adjacency_matrix()` counts a loop of an undirected graph twice on
+     the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once
+     before.
+     ℹ Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops =
+       "once"` the earlier one.
+     This warning is displayed once per session.
+     Error in `graph_from_adjacency_matrix()`:
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     Backtrace:
+         ▆
+      1. └─bibliometrix::networkPlot(...)
+      2.   └─igraph::graph_from_adjacency_matrix(NetMatrix, mode = "undirected", weighted = weighted)
+      3.     └─cli::cli_abort(...)
+      4.       └─rlang::abort(...)
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+            ▆
+         1. ├─testthat::expect_error(...) at test-network.R:237:3
+         2. │ └─testthat:::expect_condition_matching_(...)
+         3. │   └─testthat:::quasi_capture(...)
+         4. │     ├─testthat (local) .capture(...)
+         5. │     │ └─base::withCallingHandlers(...)
+         6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+         7. └─bibliometrix::networkPlot(...)
+         8.   └─igraph::graph_from_adjacency_matrix(NetMatrix, mode = "undirected", weighted = weighted)
+         9.     └─cli::cli_abort(...)
+        10.       └─rlang::abort(...)
+       ── Error ('test-network.R:358:5'): networkPlot degree counts off-diagonal co-occurrences, not the diagonal ──
+       Error in `graph_from_adjacency_matrix(NetMatrix, mode = "undirected", weighted = weighted)`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+       Backtrace:
+           ▆
+        1. └─bibliometrix::networkPlot(...) at test-network.R:358:5
+        2.   └─igraph::graph_from_adjacency_matrix(NetMatrix, mode = "undirected", weighted = weighted)
+        3.     └─cli::cli_abort(...)
+        4.       └─rlang::abort(...)
+       
+       [ FAIL 3 | WARN 6 | SKIP 35 | PASS 857 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# blavaan (0.6-1)
+
+* GitHub: <https://github.com/ecmerkle/blavaan>
+* Email: <mailto:merklee@missouri.edu>
+* GitHub mirror: <https://github.com/cran/blavaan>
+
+Run `revdepcheck::revdep_details(, "blavaan")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     ---
+     Backtrace:
+          ▆
+       1. ├─blavaan::bcfa(...)
+       2. │ └─base::eval(mc, parent.frame())
+       3. │   └─base::eval(mc, parent.frame())
+       4. └─blavaan::blavaan(...)
+       5.   ├─base::try(...)
+       6.   │ └─base::tryCatch(...)
+       7.   │   └─base (local) tryCatchList(expr, classes, parentenv, handlers)
+       8.   │     └─base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
+       9.   │       └─base (local) doTryCatch(return(expr), name, parentenv, handler)
+      10.   └─blavaan:::lav2stanmarg(...)
+      11.     └─blavaan:::block_cov(...)
+      12.       └─base::lapply(freemats, function(x) blkdiag(x, cons, dosam, doblocks))
+      13.         └─blavaan (local) FUN(X[[i]], ...)
+      14.           └─blavaan:::blkdiag(x, cons, dosam, doblocks)
+      15.             └─igraph::graph_from_adjacency_matrix((mat != 0) * 1, mode = "undirected")
+     Error in blavaan(HS.model, data = HolzingerSwineford1939, n.chains = 2,  : 
+       blavaan ERROR: problem with translation from lavaan to MCMC syntax.
+     Calls: bcfa -> eval -> eval -> blavaan
+     Execution halted
+     ```
+
+## In both
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
+     ```
+
 # Boptbd (1.0.7)
 
 * Email: <mailto:diboobayu@gmail.com>
@@ -609,6 +814,105 @@ Run `revdepcheck::revdep_details(, "degreenet")` for more info
        ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
+# DiffCorr (0.4.5)
+
+* Email: <mailto:afukushima@gmail.com>
+* GitHub mirror: <https://github.com/cran/DiffCorr>
+
+Run `revdepcheck::revdep_details(, "DiffCorr")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > library(igraph)
+     > mat <- matrix(runif(100), nr=10)
+     > rownames(mat) <- as.character(1:10)
+     > generate_g(mat)
+     Warning in graph_from_adjacency_matrix((data.cor >= cor.thr | data.cor <  :
+       `graph_from_adjacency_matrix()` counts a loop of an undirected graph twice on
+     the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once
+     before.
+     ℹ Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops =
+       "once"` the earlier one.
+     This warning is displayed once per session.
+     Error in `graph_from_adjacency_matrix()`:
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     Backtrace:
+         ▆
+      1. └─DiffCorr::generate_g(mat)
+      2.   ├─igraph::simplify(...)
+      3.   │ └─igraph:::simplify_impl(...)
+      4.   │   └─igraph:::ensure_igraph(graph)
+      5.   └─igraph::graph_from_adjacency_matrix((data.cor >= cor.thr | data.cor < -cor.thr), mode = "undirected")
+      6.     └─cli::cli_abort(...)
+      7.       └─rlang::abort(...)
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+        1. └─DiffCorr::generate_g(mat) at test-DiffCorr.R:79:5
+        2.   ├─igraph::simplify(...)
+        3.   │ └─igraph:::simplify_impl(...)
+        4.   │   └─igraph:::ensure_igraph(graph)
+        5.   └─igraph::graph_from_adjacency_matrix((data.cor >= cor.thr | data.cor < -cor.thr), mode = "undirected")
+        6.     └─cli::cli_abort(...)
+        7.       └─rlang::abort(...)
+       ── Error ('test-DiffCorr.R:88:5'): get.eigen.molecule.graph() ──────────────────
+       Error in `graph_from_adjacency_matrix((data.cor >= cor.thr | data.cor < -cor.thr), mode = "undirected")`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+       Backtrace:
+           ▆
+        1. └─DiffCorr::get.eigen.molecule.graph(res1) at test-DiffCorr.R:88:5
+        2.   └─DiffCorr::generate_g(mat)
+        3.     ├─igraph::simplify(...)
+        4.     │ └─igraph:::simplify_impl(...)
+        5.     │   └─igraph:::ensure_igraph(graph)
+        6.     └─igraph::graph_from_adjacency_matrix((data.cor >= cor.thr | data.cor < -cor.thr), mode = "undirected")
+        7.       └─cli::cli_abort(...)
+        8.         └─rlang::abort(...)
+       
+       [ FAIL 2 | WARN 1 | SKIP 0 | PASS 45 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     ---
+     Backtrace:
+         ▆
+      1. └─DiffCorr::get.eigen.molecule.graph(res1)
+      2.   └─DiffCorr::generate_g(mat)
+      3.     ├─igraph::simplify(...)
+      4.     │ └─igraph:::simplify_impl(...)
+      5.     │   └─igraph:::ensure_igraph(graph)
+      6.     └─igraph::graph_from_adjacency_matrix((data.cor >= cor.thr | data.cor < -cor.thr), mode = "undirected")
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'DiffCorr.Rmd' failed with diagnostics:
+     The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     --- failed re-building ‘DiffCorr.Rmd’
+     
+     SUMMARY: processing the following file failed:
+       ‘DiffCorr.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
 # ECoL (0.4.4)
 
 * GitHub: <https://github.com/lpfgarcia/ECoL>
@@ -674,6 +978,154 @@ Run `revdepcheck::revdep_details(, "ECoL")` for more info
         13.                   └─rlang::cnd_signal(...)
        
        [ FAIL 3 | WARN 4 | SKIP 0 | PASS 96 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# epiNEM (1.36.0)
+
+* GitHub: <https://github.com/cbg-ethz/epiNEM>
+* Email: <mailto:martinpirkl@yahoo.de>
+* GitHub mirror: <https://github.com/cran/epiNEM>
+
+Run `revdepcheck::revdep_details(, "epiNEM")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > rownames(data) <- paste("E", 1:100, sep = "_")
+     > res <- epiNEM(data, method = "exhaustive")
+     > plot(res)
+     Warning: `graph.adjacency()` was deprecated in igraph 2.0.0.
+     ℹ Please use `graph_from_adjacency_matrix()` instead.
+     ℹ The deprecated feature was likely used in the epiNEM package.
+       Please report the issue at <https://github.com/cbg-ethz/epiNEM/issues>.
+     Warning: `layout.fruchterman.reingold()` was deprecated in igraph 2.1.0.
+     ℹ Please use `layout_with_fr()` instead.
+     ℹ The deprecated feature was likely used in the igraph package.
+       Please report the issue at <https://github.com/igraph/rigraph/issues>.
+     Error in `plot.igraph()`:
+     ! Invalid length for edge aesthetic arrow.size.
+     ✖ It has length 8, but must be length 1 or 5.
+     ℹ The graph has 5 edges.
+     Backtrace:
+         ▆
+      1. ├─base::plot(res)
+      2. └─epiNEM:::plot.epiNEM(res)
+      3.   └─igraph::plot.igraph(...)
+      4.     └─igraph:::i.check_aes_lengths(...)
+      5.       └─igraph (local) one_scope(edge, ec, "edge", "edges")
+      6.         └─cli::cli_abort(...)
+      7.           └─rlang::abort(...)
+     Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     <error/rlang_error>
+     Error in `plot.igraph()`:
+     ! Invalid length for edge aesthetic arrow.size.
+     ✖ It has length 8, but must be length 1 or 5.
+     ℹ The graph has 5 edges.
+     ---
+     Backtrace:
+         ▆
+      1. ├─base::plot(res)
+      2. └─epiNEM:::plot.epiNEM(res)
+      3.   └─igraph::plot.igraph(...)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'epiNEM.Rmd' failed with diagnostics:
+     Invalid length for edge aesthetic arrow.size.
+     ✖ It has length 8, but must be length 1 or 5.
+     ℹ The graph has 5 edges.
+     --- failed re-building ‘epiNEM.Rmd’
+     
+     SUMMARY: processing the following file failed:
+       ‘epiNEM.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+## In both
+
+*   checking foreign function calls ... NOTE
+     ```
+     Foreign function call to a different package:
+       .Call("getTruthTable_R", ..., PACKAGE = "BoolNet")
+     See chapter ‘System and foreign language interfaces’ in the ‘Writing R
+     Extensions’ manual.
+     ```
+
+*   checking R code for possible problems ... NOTE
+     ```
+     SimEpiNEM: no visible global function definition for ‘epiNEM2Bg’
+     SimEpiNEM: no visible global function definition for ‘dummyCNOlist’
+     SimEpiNEM: no visible global function definition for ‘readSIF’
+     SimEpiNEM: no visible global function definition for ‘preprocessing’
+     SimEpiNEM: no visible global function definition for ‘absorption’
+     SimEpiNEM: no visible global function definition for ‘bnem’
+     SimEpiNEM: no visible binding for global variable ‘popSize’
+     SimEpiNEM: no visible global function definition for ‘computeFc’
+     SimEpiNEM: no visible global function definition for
+       ‘simulateStatesRecursive’
+     SimEpiNEM: no visible global function definition for ‘dnf2adj’
+     epiNEM: no visible binding for global variable ‘inference’
+     plot.epiSim: no visible binding for global variable ‘sim’
+     plot.epiSim: no visible global function definition for ‘layout’
+     plot.epiSim: no visible global function definition for ‘boxplot’
+     plot.epiSim: no visible global function definition for ‘abline’
+     plot.epiSim: no visible global function definition for ‘axis’
+     Undefined global functions or variables:
+       abline absorption axis bnem boxplot computeFc dnf2adj dummyCNOlist
+       epiNEM2Bg inference layout popSize preprocessing readSIF sim
+       simulateStatesRecursive
+     Consider adding
+       importFrom("graphics", "abline", "axis", "boxplot", "layout")
+     to your NAMESPACE file.
+     ```
+
+# fastRG (0.4.0)
+
+* GitHub: <https://github.com/RoheLab/fastRG>
+* Email: <mailto:alexpghayes@gmail.com>
+* GitHub mirror: <https://github.com/cran/fastRG>
+
+Run `revdepcheck::revdep_details(, "fastRG")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+     ...
+       
+           equals, is_less_than, not
+       
+       Saving _problems/test-poisson_edges-35.R
+       Saving _problems/test-poisson_edges-40.R
+       [ FAIL 2 | WARN 1 | SKIP 0 | PASS 111 ]
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Failure ('test-poisson_edges.R:35:3'): undirected graphs poisson_edges = FALSE ──
+       Expected `max(as_adjacency_matrix(igraph))` to equal 1.
+       Differences:
+         `actual`: 2.0
+       `expected`: 1.0
+       
+       ── Failure ('test-poisson_edges.R:40:3'): undirected graphs poisson_edges = FALSE ──
+       Expected `max(as_adjacency_matrix(tbl_graph))` to equal 1.
+       Differences:
+         `actual`: 2.0
+       `expected`: 1.0
+       
+       
+       [ FAIL 2 | WARN 1 | SKIP 0 | PASS 111 ]
        Error:
        ! Test failures.
        Execution halted
@@ -1071,6 +1523,131 @@ Run `revdepcheck::revdep_details(, "GoodFitSBM")` for more info
      Execution halted
      ```
 
+# GWnorm (1.1.0)
+
+* Email: <mailto:jack.kuipers@bsse.ethz.ch>
+* GitHub mirror: <https://github.com/cran/GWnorm>
+
+Run `revdepcheck::revdep_details(, "GWnorm")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+     ...
+       > # Learn more about the roles of various files in:
+       > # * https://r-pkgs.org/testing-design.html#sec-tests-files-overview
+       > # * https://testthat.r-lib.org/articles/special-files.html
+       > 
+       > library(testthat)
+       > library(GWnorm)
+       > 
+       > test_check("GWnorm")
+       Saving _problems/test-I_G_IS-90.R
+       [ FAIL 1 | WARN 623 | SKIP 0 | PASS 67 ]
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Error ('test-I_G_IS.R:90:3'): self-loops and multiple edges are ignored ─────
+       Error in `igraph::graph_from_adjacency_matrix(matrix(1, p, p), mode = "max")`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+       Backtrace:
+           ▆
+        1. └─igraph::graph_from_adjacency_matrix(matrix(1, p, p), mode = "max") at test-I_G_IS.R:90:3
+        2.   └─cli::cli_abort(...)
+        3.     └─rlang::abort(...)
+       
+       [ FAIL 1 | WARN 623 | SKIP 0 | PASS 67 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+## In both
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
+     ```
+
+# handwriter (3.3.0)
+
+* GitHub: <https://github.com/CSAFE-ISU/handwriter>
+* Email: <mailto:srein@iastate.edu>
+* GitHub mirror: <https://github.com/cran/handwriter>
+
+Run `revdepcheck::revdep_details(, "handwriter")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     Skeletonizing writing...
+     Splitting document into components...
+     Merging nodes...
+     Finding paths...
+     Warning in igraph::graph_from_adjacency_matrix(unusedAdj, mode = "undirected") :
+       `graph_from_adjacency_matrix()` counts a loop of an undirected graph twice on
+     the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once
+     before.
+     ℹ Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops =
+       "once"` the earlier one.
+     This warning is displayed once per session.
+     Error in `igraph::graph_from_adjacency_matrix()`:
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     Backtrace:
+         ▆
+      1. └─handwriter::processHandwriting(csafe_document$thin, dim(csafe_document$image))
+      2.   └─handwriter:::getPaths(comps = comps, dims = dims)
+      3.     └─handwriter (local) getAllLoops(comps = comps, dims = dims)
+      4.       └─handwriter (local) getLoopsForComponent(...)
+      5.         └─igraph::graph_from_adjacency_matrix(unusedAdj, mode = "undirected")
+      6.           └─cli::cli_abort(...)
+      7.             └─rlang::abort(...)
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+        1. └─handwriter::processDocument(...) at test-process-writing.R:5:3
+        2.   └─handwriter::processHandwriting(doc$thin, dim(doc$image))
+        3.     └─handwriter:::getPaths(comps = comps, dims = dims)
+        4.       └─handwriter (local) getAllLoops(comps = comps, dims = dims)
+        5.         └─handwriter (local) getLoopsForComponent(...)
+        6.           └─igraph::graph_from_adjacency_matrix(unusedAdj, mode = "undirected")
+        7.             └─cli::cli_abort(...)
+        8.               └─rlang::abort(...)
+       ── Error ('test-process-writing.R:31:3'): processHandwriting works on w0016_s01_pLND_r01.png ──
+       Error in `igraph::graph_from_adjacency_matrix(unusedAdj, mode = "undirected")`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+       Backtrace:
+           ▆
+        1. └─handwriter::processHandwriting(actual$thin, dim(actual$image)) at test-process-writing.R:31:3
+        2.   └─handwriter:::getPaths(comps = comps, dims = dims)
+        3.     └─handwriter (local) getAllLoops(comps = comps, dims = dims)
+        4.       └─handwriter (local) getLoopsForComponent(...)
+        5.         └─igraph::graph_from_adjacency_matrix(unusedAdj, mode = "undirected")
+        6.           └─cli::cli_abort(...)
+        7.             └─rlang::abort(...)
+       
+       [ FAIL 2 | WARN 3781 | SKIP 25 | PASS 164 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+## In both
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
+     ```
+
 # manynet (2.5.0)
 
 * GitHub: <https://github.com/stocnet/manynet>
@@ -1084,19 +1661,19 @@ Run `revdepcheck::revdep_details(, "manynet")` for more info
 *   checking tests ... ERROR
      ```
      ...
-       `actual` is an S3 object of class <lifecycle_warning_deprecated/rlang_warning/warning/condition>, a list
-       `expected` is NULL
+       Expected `unname(diag(as_matrix(looped)))` to equal `rep(1, 4)`.
+       Differences:
+         `actual`: 2.0 2.0 2.0 2.0
+       `expected`: 1.0 1.0 1.0 1.0
        
-       Warning in expression 90 : to_giant(to_undirected(irps_blogs))
-       Backtrace:
-           ▆
-        1. ├─testthat::expect_null(...) at test-tutorials_manynet.R:4:5
-        2. │ └─testthat::quasi_label(enquo(object), label)
-        3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
-        4. └─manynet:::check_tute_functions(tute)
-        5.   └─testthat::expect_null(...) at ./helper-manynet.R:233:5
+       ── Failure ('test-modif_influence.R:17:3'): to_influence() keeps self-loops as self-weights ──
+       Expected `W["A", "A"]` to equal `2/3`.
+       Differences:
+         `actual`: 0.80
+       `expected`: 0.67
        
-       [ FAIL 10 | WARN 4586 | SKIP 128 | PASS 9052 ]
+       
+       [ FAIL 15 | WARN 4753 | SKIP 127 | PASS 9048 ]
        Error:
        ! Test failures.
        Warning messages:
@@ -1273,6 +1850,54 @@ Run `revdepcheck::revdep_details(, "MetaNet")` for more info
      Error in deter_role(x["Pi"], x["Zi"], backs) : object 'role' not found
      Calls: zp_analyse -> apply -> FUN -> deter_role
      Execution halted
+     ```
+
+# multilink (0.1.1)
+
+* GitHub: <https://github.com/aleshing/multilink>
+* Email: <mailto:saleshinguendel@gmail.com>
+* GitHub mirror: <https://github.com/cran/multilink>
+
+Run `revdepcheck::revdep_details(, "multilink")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     Beginning iteration 500/1000
+     Beginning iteration 600/1000
+     Beginning iteration 700/1000
+     Beginning iteration 800/1000
+     Beginning iteration 900/1000
+     Beginning iteration 1000/1000
+     [1] "Finished sampling in 0.172892093658447 seconds"
+     Warning in igraph::graph_from_adjacency_matrix(psm, mode = "undirected") :
+       `graph_from_adjacency_matrix()` counts a loop of an undirected graph twice on
+     the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once
+     before.
+     ℹ Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops =
+       "once"` the earlier one.
+     This warning is displayed once per session.
+     Error in `igraph::graph_from_adjacency_matrix()`:
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     Backtrace:
+         ▆
+      1. └─multilink::find_bayes_estimate(...)
+      2.   └─igraph::graph_from_adjacency_matrix(psm, mode = "undirected")
+      3.     └─cli::cli_abort(...)
+      4.       └─rlang::abort(...)
+     Execution halted
+     ```
+
+## In both
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 
 # nat (1.8.26)
@@ -1466,6 +2091,45 @@ Run `revdepcheck::revdep_details(, "netrics")` for more info
         5.   └─testthat::expect_match(...) at ./helper-netrics.R:28:3
        
        [ FAIL 1 | WARN 2762 | SKIP 38 | PASS 5891 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# networktools (1.6.0)
+
+* GitHub: <https://github.com/paytonjjones/networktools>
+* Email: <mailto:paytonjjones@gmail.com>
+* GitHub mirror: <https://github.com/cran/networktools>
+
+Run `revdepcheck::revdep_details(, "networktools")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+       Running ‘testthat.R’
+     Running the tests in ‘tests/testthat.R’ failed.
+     Complete output:
+       > library(testthat)
+       > library(networktools)
+       > 
+       > test_check("networktools")
+       Saving _problems/test-networktools-7.R
+       [ FAIL 1 | WARN 1 | SKIP 0 | PASS 0 ]
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Error ('test-networktools.R:7:1'): (code run outside of `test_that()`) ──────
+       Error in `igraph::graph_from_adjacency_matrix(dep_cor, mode = "undirected")`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+         number of loops.
+       Backtrace:
+           ▆
+        1. └─igraph::graph_from_adjacency_matrix(dep_cor, mode = "undirected") at test-networktools.R:7:1
+        2.   └─cli::cli_abort(...)
+        3.     └─rlang::abort(...)
+       
+       [ FAIL 1 | WARN 1 | SKIP 0 | PASS 0 ]
        Error:
        ! Test failures.
        Execution halted
@@ -1742,6 +2406,76 @@ Run `revdepcheck::revdep_details(, "phyloseq")` for more info
        tree_layout.Rd: data.table, ape-package
      Please provide package anchors for all Rd \link{} targets not in the
      package itself and the base packages.
+     ```
+
+# r4pde (0.2.3)
+
+* GitHub: <https://github.com/emdelponte/r4pde>
+* Email: <mailto:delponte@ufv.br>
+* GitHub mirror: <https://github.com/cran/r4pde>
+
+Run `revdepcheck::revdep_details(, "r4pde")` for more info
+
+## Newly broken
+
+*   checking examples ... ERROR
+     ```
+     ...
+     > set.seed(123)
+     > df <- data.frame(x = sample(1:100, 500, replace = TRUE),
+     +                  y = sample(1:100, 500, replace = TRUE),
+     +                  i = sample(0:1, 500, replace = TRUE, prob = c(0.7, 0.3)))
+     > 
+     > # Perform the AFSD
+     > result <- AFSD(df)
+     Warning in igraph::graph_from_adjacency_matrix(adj_thresholded, mode = "undirected") :
+       `graph_from_adjacency_matrix()` counts a loop of an undirected graph twice on
+     the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once
+     before.
+     ℹ Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops =
+       "once"` the earlier one.
+     This warning is displayed once per session.
+     Error in `igraph::graph_from_adjacency_matrix()`:
+     ! The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+     ℹ A diagonal entry counts each loop twice. Use `loops = "once"` if it is the
+       number of loops.
+     Backtrace:
+         ▆
+      1. └─r4pde::AFSD(df)
+      2.   └─igraph::graph_from_adjacency_matrix(adj_thresholded, mode = "undirected")
+      3.     └─cli::cli_abort(...)
+      4.       └─rlang::abort(...)
+     Execution halted
+     ```
+
+*   checking tests ... ERROR
+     ```
+     ...
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Error ('test-bugfixes.R:7:3'): AFSD summary mean SIF and CIF match the per-focus table ──
+       Error in `igraph::graph_from_adjacency_matrix(adj_thresholded, mode = "undirected")`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+       Backtrace:
+           ▆
+        1. └─r4pde::AFSD(df) at test-bugfixes.R:7:3
+        2.   └─igraph::graph_from_adjacency_matrix(adj_thresholded, mode = "undirected")
+        3.     └─cli::cli_abort(...)
+        4.       └─rlang::abort(...)
+       ── Error ('test-spatial.R:8:3'): AFSD detects foci structure and returns expected components ──
+       Error in `igraph::graph_from_adjacency_matrix(adj_thresholded, mode = "undirected")`: The diagonal of `adjmatrix` must be even with `loops = "twice"`.
+       i A diagonal entry counts each loop twice. Use `loops = "once"` if it is the number of loops.
+       Backtrace:
+           ▆
+        1. └─r4pde::AFSD(df) at test-spatial.R:8:3
+        2.   └─igraph::graph_from_adjacency_matrix(adj_thresholded, mode = "undirected")
+        3.     └─cli::cli_abort(...)
+        4.       └─rlang::abort(...)
+       
+       [ FAIL 2 | WARN 537 | SKIP 2 | PASS 340 ]
+       Error:
+       ! Test failures.
+       Execution halted
      ```
 
 # R6causal (0.8.3)
@@ -2368,5 +3102,52 @@ Run `revdepcheck::revdep_details(, "vkR")` for more info
 *   checking dependencies in R code ... WARNING
      ```
      Missing or unexported object: ‘igraph::get.edge’
+     ```
+
+# wdnet (1.2.4)
+
+* Email: <mailto:yelie.yuan@gmail.com>
+* GitHub mirror: <https://github.com/cran/wdnet>
+
+Run `revdepcheck::revdep_details(, "wdnet")` for more info
+
+## Newly broken
+
+*   checking tests ... ERROR
+     ```
+     ...
+       Component "assortcoef": Component "outin": Mean relative difference: 0.07398271
+       Component "assortcoef": Component "inout": Mean relative difference: 0.2124229
+       Component "assortcoef": Component "inin": Mean relative difference: 1.189848
+       Component "netwk": Component "edgelist": Mean relative difference: 0.8303969
+       Backtrace:
+           ▆
+        1. └─wdnet (local) my_expect_true(nstep = nstep, control = control, directed = TRUE) at test-rewire.R:108:3
+        2.   └─testthat::expect_equal(ret1, ret2) at test-rewire.R:98:5
+       ── Failure ('test-rewire.R:100:5'): rewire ─────────────────────────────────────
+       Expected `ret1` to equal `ret4`.
+       Differences:
+       Component "assortcoef": Component "outout": Mean relative difference: 0.04105655
+       Component "assortcoef": Component "outin": Mean relative difference: 0.07398271
+       Component "assortcoef": Component "inout": Mean relative difference: 0.2124229
+       Component "assortcoef": Component "inin": Mean relative difference: 1.189848
+       Component "netwk": Component "edgelist": Mean relative difference: 0.8303969
+       Backtrace:
+           ▆
+        1. └─wdnet (local) my_expect_true(nstep = nstep, control = control, directed = TRUE) at test-rewire.R:108:3
+        2.   └─testthat::expect_equal(ret1, ret4) at test-rewire.R:100:5
+       
+       [ FAIL 8 | WARN 2 | SKIP 0 | PASS 79 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+## In both
+
+*   checking compilation flags used ... NOTE
+     ```
+     Compilation used the following non-portable flag(s):
+       ‘-Wdate-time’ ‘-Werror=format-security’ ‘-Wformat’
      ```
 

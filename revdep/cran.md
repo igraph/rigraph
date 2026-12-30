@@ -2,159 +2,120 @@
 
 We checked 1042 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
 
- * We saw 35 new problems
- * We failed to check 25 packages
+ * We saw 14 new problems
+ * We failed to check 59 packages
 
 Issues with CRAN packages are summarised below.
 
 ### New problems
 (This reports the first line of each new failure)
 
-* Boptbd
+* autograph
+  checking tests ... ERROR
+
+* BDgraph
+  checking tests ... ERROR
+
+* bibliometrix
+  checking examples ... ERROR
+  checking tests ... ERROR
+
+* blavaan
   checking examples ... ERROR
 
-* c3net
-  checking examples ... ERROR
-
-* CBNplot
+* DiffCorr
   checking examples ... ERROR
   checking tests ... ERROR
   checking re-building of vignette outputs ... ERROR
 
-* cfid
-  checking tests ... ERROR
-
-* comato
-  checking examples ... ERROR
-
-* condiments
-  checking examples ... ERROR
-  checking tests ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
-* cranly
-  checking re-building of vignette outputs ... ERROR
-
-* dci
-  checking examples ... ERROR
-  checking tests ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
-* degreenet
-  checking examples ... ERROR
-
-* ECoL
-  checking examples ... ERROR
-  checking tests ... ERROR
-
-* FELLA
-  checking whether package ‘FELLA’ can be installed ... WARNING
-
-* ggm
-  checking examples ... ERROR
-
-* ggraph
+* epiNEM
   checking examples ... ERROR
   checking re-building of vignette outputs ... ERROR
 
-* glycoTraitR
-  checking examples ... ERROR
-  checking tests ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
-* glymotif
+* fastRG
   checking tests ... ERROR
 
-* GoodFitSBM
+* GWnorm
+  checking tests ... ERROR
+
+* handwriter
   checking examples ... ERROR
+  checking tests ... ERROR
 
 * manynet
   checking tests ... ERROR
 
-* MetaNet
+* multilink
   checking examples ... ERROR
 
-* nat
-  checking examples ... ERROR
-  checking tests ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
-* nethist
+* networktools
   checking tests ... ERROR
 
-* netrics
-  checking tests ... ERROR
-
-* optbdmaeAT
-  checking examples ... ERROR
-
-* optrcdmaeAT
-  checking examples ... ERROR
-
-* PANR
-  checking whether package ‘PANR’ can be installed ... WARNING
-
-* phyloseq
-  checking examples ... ERROR
-
-* R6causal
-  checking whether package ‘R6causal’ can be installed ... WARNING
-
-* scistreer
-  checking examples ... ERROR
-
-* SEMgraph
-  checking examples ... ERROR
-
-* sfclust
-  checking tests ... ERROR
-
-* slingshot
-  checking examples ... ERROR
-  checking tests ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
-* SpaDES.core
-  checking tests ... ERROR
-
-* specr
-  checking tests ... ERROR
-
-* tidygraph
+* r4pde
   checking examples ... ERROR
   checking tests ... ERROR
 
-* TSCAN
-  checking examples ... ERROR
-  checking re-building of vignette outputs ... ERROR
-
-* vkR
-  checking dependencies in R code ... WARNING
+* wdnet
+  checking tests ... ERROR
 
 ### Failed to check
 
 * anansi               (NA)
 * bnma                 (NA)
+* Boptbd               (NA)
+* c3net                (NA)
 * CBN2Path             (NA)
+* CBNplot              (NA)
+* cfid                 (NA)
 * ClustIRR             (NA)
+* comato               (NA)
+* condiments           (NA)
+* cranly               (NA)
+* dci                  (NA)
+* degreenet            (NA)
+* ECoL                 (NA)
 * esATAC               (NA)
+* FELLA                (NA)
 * FLAMES               (NA)
 * gemtc                (NA)
+* ggm                  (NA)
+* ggraph               (NA)
+* glycoTraitR          (NA)
+* glymotif             (NA)
+* GoodFitSBM           (NA)
 * imcRtools            (NA)
 * infercnv             (NA)
 * MBNMAdose            (NA)
 * MBNMAtime            (NA)
 * metainsight          (NA)
+* MetaNet              (NA)
 * mixOmics             (NA)
 * mosbi                (NA)
+* nat                  (NA)
+* nethist              (NA)
+* netrics              (NA)
 * OmnipathR            (NA)
+* optbdmaeAT           (NA)
+* optrcdmaeAT          (NA)
 * pageRank             (NA)
+* PANR                 (NA)
+* phyloseq             (NA)
 * PlackettLuce         (NA)
 * poem                 (NA)
 * postNet              (NA)
+* R6causal             (NA)
 * RcmdrPlugin.RMTCJags (NA)
 * rnmamod              (NA)
 * satdad               (NA)
+* scistreer            (NA)
 * scRepertoire         (NA)
+* SEMgraph             (NA)
+* sfclust              (NA)
 * singleCellTK         (NA)
+* slingshot            (NA)
+* SpaDES.core          (NA)
+* specr                (NA)
 * ssifs                (NA)
+* tidygraph            (NA)
+* TSCAN                (NA)
+* vkR                  (NA)
