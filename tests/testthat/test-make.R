@@ -845,3 +845,69 @@ test_that("a defaulted directedness in constructors warns about the coming chang
   expect_no_warning(make_graph("Zachary"))
   expect_no_warning(make_ring(4))
 })
+
+test_that("with_vertex_(), with_edge_() and with_graph_() see local variables", {
+  f <- function() {
+    lbl <- c("a", "b", "c")
+    w <- 4:6
+    k <- 5
+    make_(
+      ring(3),
+      with_vertex_(name = lbl),
+      with_edge_(weight = w),
+      with_graph_(n = k)
+    )
+  }
+  g <- f()
+  expect_equal(V(g)$name, c("a", "b", "c"))
+  expect_equal(E(g)$weight, 4:6)
+  expect_equal(g$n, 5)
+
+  h <- function() {
+    sz <- 4
+    sample_(gnp(sz, 0), with_vertex_(size = sz), with_graph_(n = sz))
+  }
+  g2 <- h()
+  expect_equal(V(g2)$size, rep(4, 4))
+  expect_equal(g2$n, 4)
+})
+
+test_that("constructor modifiers prefer local over global variables", {
+  assign("modifier_lbl_3204", c("x", "y", "z"), envir = globalenv())
+  withr::defer(rm("modifier_lbl_3204", envir = globalenv()))
+
+  # Globals still resolve.
+  g <- make_(ring(3), with_vertex_(name = modifier_lbl_3204))
+  expect_equal(V(g)$name, c("x", "y", "z"))
+
+  # A local variable wins over a global one of the same name.
+  f <- function() {
+    modifier_lbl_3204 <- c("a", "b", "c")
+    make_(ring(3), with_vertex_(name = modifier_lbl_3204))
+  }
+  expect_equal(V(f())$name, c("a", "b", "c"))
+})
+
+test_that("constructor modifiers reject unnamed attributes", {
+  expect_error(make_(ring(3), with_vertex_("a")))
+  expect_error(make_(ring(3), with_edge_(1, weight = 2)))
+  expect_error(make_(ring(3), with_graph_("a")))
+})
+
+test_that("make_full_bipartite_graph() keeps its graph attributes", {
+  local_igraph_options(add.params = TRUE)
+  g <- make_full_bipartite_graph(2, 3)
+  expect_equal(g$n1, 2)
+  expect_equal(g$n2, 3)
+  expect_equal(g$mode, "all")
+
+  g_in <- make_full_bipartite_graph(2, 3, directed = TRUE, mode = "in")
+  expect_equal(g_in$mode, "in")
+})
+
+test_that("make_wheel() stores a single `mode` graph attribute", {
+  expect_equal(make_wheel(5, mode = "out")$mode, "out")
+  expect_equal(make_wheel(5, mode = "undirected")$mode, "undirected")
+  lifecycle::expect_deprecated(g <- make_wheel(5))
+  expect_equal(g$mode, "in")
+})
