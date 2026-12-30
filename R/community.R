@@ -543,7 +543,7 @@ membership <- function(communities) {
     res <- community.to.membership2(
       communities$merges,
       communities$vcount,
-      which.max(communities$modularity)
+      best_merge_steps(communities)
     )
   } else {
     cli::cli_abort("Cannot calculate community membership")
@@ -553,6 +553,23 @@ membership <- function(communities) {
   }
   class(res) <- "membership"
   res
+}
+
+# Number of merges that leads to the level of highest modularity,
+# breaking ties as the C core does: fast greedy picks the last best level,
+# the other algorithms the first one. `modularity[1]` belongs to the level
+# before any merge. Undefined (all-NaN) modularity, as for graphs without
+# edges or with all-zero weights, gives zero merges, i.e. singletons.
+best_merge_steps <- function(communities) {
+  modularity <- communities$modularity
+  if (all(is.na(modularity))) {
+    return(0)
+  }
+  if (identical(communities$algorithm, "fast greedy")) {
+    length(modularity) - which.max(rev(modularity))
+  } else {
+    which.max(modularity) - 1
+  }
 }
 
 #' @method print membership
@@ -1357,34 +1374,62 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' must be a vertex ID, and the same energy function is used to find the
 #' community of the the given vertex. See also the examples below.
 #'
-#' @param graph The input graph. Edge directions are ignored in directed graphs.
+#' The graph may be disconnected, but it must have at least one edge with a
+#' non-zero weight, unless it has fewer than two vertices.
+#' Graphs with self-loops are not supported: remove them first, for example
+#' with [simplify()].
+#' With the original implementation and when `vertex` is given, parallel
+#' edges are merged into a single edge whose weight is the sum of their
+#' weights. The \sQuote{neg} implementation counts parallel edges with
+#' positive and negative weights separately.
+#'
+#' @param graph The input graph. It must not have self-loops.
+#'   For directed graphs, edge directions are ignored with the original
+#'   implementation and when `vertex` is given: each directed edge is used as
+#'   an undirected one, so a pair of mutual edges counts as one edge with
+#'   double weight.
+#'   The \sQuote{neg} implementation takes directed graphs into account, with
+#'   the directed version of modularity.
 #' @inheritParams rlang::args_dots_empty
-#' @param weights The weights of the edges. It must be a positive numeric vector,
-#'   `NULL` or `NA`. If it is `NULL` and the input graph has a
+#' @param weights The weights of the edges. It must be a numeric vector of
+#'   finite values, `NULL` or `NA`. If it is `NULL` and the input graph has a
 #'   \sQuote{weight} edge attribute, then that attribute will be used. If
 #'   `NULL` and no such attribute is present, then the edges will have equal
 #'   weights. Set this to `NA` if the graph was a \sQuote{weight} edge
 #'   attribute, but you don't want to use it for community detection. A larger
 #'   edge weight means a stronger connection for this function.
+#'   Negative weights are only allowed with the \sQuote{neg} implementation,
+#'   and not when `vertex` is given.
 #' @param vertex This parameter can be used to calculate the community of a
-#'   given vertex without calculating all communities. Note that if this argument
+#'   given vertex without calculating all communities. It must be a single
+#'   vertex, given by its ID or name. Note that if this argument
 #'   is present then some other arguments are ignored.
+#'   The given vertex is always part of the returned community.
 #' @param spins Integer constant, the number of spins to use. This is the upper
-#'   limit for the number of communities. It is not a problem to supply a
-#'   (reasonably) big number here, in which case some spin states will be
-#'   unpopulated.
+#'   limit for the number of communities. It must be at least 2. It is not a
+#'   problem to supply a (reasonably) big number here, in which case some spin
+#'   states will be unpopulated, but the running time grows with the number of
+#'   spins. When `vertex` is given, it does not affect the result.
 #' @param parupdate Logical, whether to update the spins of the
 #'   vertices in parallel (synchronously) or not. This argument is ignored if the
 #'   second form of the function is used (i.e. the \sQuote{`vertex`} argument
-#'   is present). It is also not implemented in the \dQuote{neg} implementation.
-#' @param start_temp Real constant, the start temperature.  This argument is
+#'   is present). It is not implemented in the \dQuote{neg} implementation,
+#'   where `TRUE` is an error. Parallel updating is not recommended: the annealing may stop prematurely
+#'   and return a poor result.
+#' @param start_temp Real constant, the start temperature. It must be larger
+#'   than `stop_temp`. With the original implementation, `start_temp` and
+#'   `stop_temp` may both be zero instead.  This argument is
 #'   ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
 #' @param stop_temp Real constant, the stop temperature. The simulation
-#'   terminates if the temperature lowers below this level.  This argument is
+#'   terminates if the temperature lowers below this level. It must be
+#'   positive, unless both `start_temp` and `stop_temp` are zero with the
+#'   original implementation.  This argument is
 #'   ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
-#' @param cool_fact Cooling factor for the simulated annealing.  This argument
+#' @param cool_fact Cooling factor for the simulated annealing. It must be
+#'   strictly between 0 and 1. With the original implementation, it may be
+#'   zero when `start_temp` and `stop_temp` are both zero.  This argument
 #'   is ignored if the second form of the function is used (i.e. the
 #'   \sQuote{`vertex`} argument is present).
 #' @param update_rule Character constant giving the \sQuote{null-model} of the
@@ -1392,17 +1437,21 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   \dQuote{simple} uses a random graph with the same number of edges as the
 #'   baseline probability and \dQuote{config} uses a random graph with the same
 #'   vertex degrees as the input graph.
+#'   \dQuote{random} is the same as \dQuote{simple}.
+#'   \dQuote{simple} is only supported by the original implementation, and
+#'   not when `vertex` is given.
 #' @param gamma Real constant, the gamma argument of the algorithm. This
 #'   specifies the balance between the importance of present and non-present
 #'   edges in a community. Roughly, a comunity is a set of vertices having many
 #'   edges inside the community and few edges outside the community. The default
 #'   1.0 value makes existing and non-existing links equally important. Smaller
 #'   values make the existing links, greater values the missing links more
-#'   important.
+#'   important. It must be non-negative and finite.
 #' @param algorithm Character scalar. Currently igraph contains two
 #'   implementations for the Spin-glass community finding algorithm. The faster
 #'   original implementation is the default. The other implementation, that takes
-#'   into account negative weights, can be chosen by supplying \sQuote{neg} here.
+#'   into account negative weights and edge directions, can be chosen by
+#'   supplying \sQuote{neg} here.
 #' @param gamma_minus Real constant, the gamma.minus parameter of the
 #'   algorithm. This specifies the balance between the importance of present and
 #'   non-present negative weighted edges in a community. Smaller values of
@@ -1410,9 +1459,16 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   If this argument is set to zero, the algorithm reduces to a graph coloring
 #'   algorithm, using the number of spins as the number of colors. This argument
 #'   is ignored if the \sQuote{orig} implementation is chosen.
+#'   It must be non-negative and finite.
 #' @return If the `vertex` argument is not given, i.e. the first form is
 #'   used then a [cluster_spinglass()] returns a
-#'   [communities()] object.
+#'   [communities()] object. Its `quality` component is the value of the
+#'   objective function for the returned partition. It is not the modularity
+#'   in general, for example when `gamma` is not 1, with
+#'   `update_rule = "simple"`, or when there are negative weights.
+#'   The `modularity` component, which [modularity()] returns, has the same
+#'   value. It is kept for backward compatibility, and will be removed in a
+#'   future version: use `quality` instead.
 #'
 #'   If the `vertex` argument is present, i.e. the second form is used then a
 #'   named list is returned with the following components:
@@ -1427,10 +1483,12 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'       The adhesion score of the result, see references.
 #'     }
 #'     \item{inner.links}{
-#'       The number of edges within the community of `vertex`.
+#'       The number of edges within the community of `vertex`, or the sum of
+#'       their weights.
 #'     }
 #'     \item{outer.links}{
-#'       The number of edges between the community of `vertex` and the rest of the graph.
+#'       The number of edges between the community of `vertex` and the rest of
+#'       the graph, or the sum of their weights.
 #'     }
 #'   }
 #' @author Jorg Reichardt for the original code and Gabor Csardi
@@ -1454,8 +1512,6 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' @examples
 #'
 #' g <- sample_gnp(10, 5 / 10) %du% sample_gnp(9, 5 / 9)
-#' g <- add_edges(g, c(1, 12))
-#' g <- induced_subgraph(g, subcomponent(g, 1))
 #' cluster_spinglass(g, spins = 2)
 #' cluster_spinglass(g, vertex = 1)
 #'
@@ -1543,57 +1599,80 @@ cluster_spinglass <- function(
 
   ensure_igraph(graph)
 
+  # Resolved here, so that the weights stay aligned with the edges of the
+  # undirected copy made below, and `NA` keeps meaning "no weights".
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
     weights <- edge_attr(graph, "weight")
   }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
+  if (is.null(weights)) {
+    weights <- NA
   }
 
   update_rule <- igraph_match_arg(update_rule)
-  update_rule <- switch(update_rule, "simple" = 0, "random" = 0, "config" = 1)
-  algorithm <- switch(
-    igraph_match_arg(algorithm),
-    "orig" = 0,
-    "neg" = 1
-  )
+  # "random" is the old name of the "simple" null model.
+  if (update_rule == "random") {
+    update_rule <- "simple"
+  }
+  algorithm <- igraph_match_arg(algorithm)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  if (is.null(vertex) || length(vertex) == 0) {
-    res <- .Call(
-      Rx_igraph_spinglass_community,
+  single <- !is.null(vertex) && length(vertex) > 0
+  if (single) {
+    # Resolved on the original graph: a vertex sequence of `graph` does not
+    # belong to the undirected copy made below.
+    vertex <- as.numeric(as_igraph_vs(graph, vertex))
+  }
+  # The C core supports directed graphs only with `algorithm = "neg"`.
+  # Elsewhere, edge directions are ignored, as documented: "each" keeps the
+  # edges, and their order, so `weights` still applies.
+  if (is_directed(graph) && (single || algorithm == "orig")) {
+    graph <- as_undirected(graph, mode = "each")
+  }
+
+  if (!single) {
+    res <- community_spinglass_impl(
       graph,
-      weights,
-      as.numeric(spins),
-      as.logical(parupdate),
-      as.numeric(start_temp),
-      as.numeric(stop_temp),
-      as.numeric(cool_fact),
-      as.numeric(update_rule),
-      as.numeric(gamma),
-      as.numeric(algorithm),
-      as.numeric(gamma_minus)
+      weights = weights,
+      spins = spins,
+      parupdate = parupdate,
+      starttemp = start_temp,
+      stoptemp = stop_temp,
+      coolfact = cool_fact,
+      update_rule = update_rule,
+      gamma = gamma,
+      implementation = algorithm,
+      gamma_minus = gamma_minus
     )
-    res$algorithm <- "spinglass"
-    res$vcount <- vcount(graph)
-    res$membership <- res$membership + 1
+    res <- list(
+      membership = res$membership + 1,
+      csize = res$csize,
+      quality = res$quality,
+      temperature = res$temperature,
+      # Kept for compatibility, to be removed in a future version:
+      # the value is the objective function, not the modularity in general.
+      modularity = res$quality,
+      algorithm = "spinglass",
+      vcount = vcount(graph)
+    )
     if (igraph_opt("add.vertex.names") && is_named(graph)) {
       res$names <- vertex_attr(graph, "name")
     }
     class(res) <- "communities"
   } else {
-    res <- .Call(
-      Rx_igraph_spinglass_my_community,
+    res <- community_spinglass_single_impl(
       graph,
-      weights,
-      as_igraph_vs(graph, vertex) - 1,
-      as.numeric(spins),
-      as.numeric(update_rule),
-      as.numeric(gamma)
+      weights = weights,
+      vertex = vertex,
+      spins = spins,
+      update_rule = update_rule,
+      gamma = gamma
     )
-    res$community <- res$community + 1
+    res <- list(
+      community = res$community + 1,
+      cohesion = res$cohesion,
+      adhesion = res$adhesion,
+      inner.links = res$inner_links,
+      outer.links = res$outer_links
+    )
   }
   res
 }
@@ -2294,10 +2373,16 @@ cluster_edge_betweenness <- function(
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "edge betweenness"
-  res$membership <- res$membership + 1
-  res$merges <- res$merges + 1
+  if (!is.null(res$membership)) {
+    res$membership <- res$membership + 1
+  }
+  if (!is.null(res$merges)) {
+    res$merges <- res$merges + 1
+  }
   res$removed.edges <- res$removed.edges + 1
-  res$bridges <- res$bridges + 1
+  if (!is.null(res$bridges)) {
+    res$bridges <- res$bridges + 1
+  }
   class(res) <- "communities"
   res
 }
@@ -2433,8 +2518,12 @@ cluster_fast_greedy <- function(
   }
   res$algorithm <- "fast greedy"
   res$vcount <- vcount(graph)
-  res$membership <- res$membership + 1
-  res$merges <- res$merges + 1
+  if (!is.null(res$membership)) {
+    res$membership <- res$membership + 1
+  }
+  if (!is.null(res$merges)) {
+    res$merges <- res$merges + 1
+  }
   class(res) <- "communities"
   res
 }

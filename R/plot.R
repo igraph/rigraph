@@ -629,7 +629,7 @@ i.r_text_halo <- function(
 #'   of the network. The default loop size is 1. Larger values will produce larger
 #'   loops.
 #' @param legend Controls drawing of legends/colorbars for any aesthetics
-#'   supplied via [scale_vertex_color()] and friends. The guide is drawn in the
+#'   supplied via [vertex_color_scale()] and friends. The guide is drawn in the
 #'   reserved outer margin on one side of the plot: `TRUE` (default) or
 #'   `"right"` places it to the right, `"left"`/`"top"`/`"bottom"` on the
 #'   corresponding side (`"top"`/`"bottom"` arrange entries horizontally);
@@ -2320,7 +2320,7 @@ i.edge_label_pos <- function(x1, y1, x2, y2) {
   phi <- atan2(y1 - y2, x1 - x2)
   r <- sqrt((x1 - x2)^2 + (y1 - y2)^2)
   # unname() the components: when the coordinates carry names (e.g. a named
-  # vertex.size such as scale_vertex_size(degree(g)) propagates names through edge
+  # vertex.size such as vertex_size_scale(degree(g)) propagates names through edge
   # clipping), `c(x = <named>, y = <named>)` would yield names like "x.Alice"
   # instead of "x"/"y", breaking the lab[["x"]] / lab[["y"]] lookups downstream.
   c(

@@ -247,44 +247,6 @@ alpha.centrality <- function(
 #
 ###################################################################
 
-#' Deprecated version of `betweenness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [betweenness()] with the `cutoff` argument instead.
-#' @param vids The vertices for which the vertex betweenness estimation will be
-#'   calculated.
-#' @inheritParams betweenness
-#' @keywords internal
-#' @export
-estimate_betweenness <- function(
-  graph,
-  vids = V(graph),
-  directed = TRUE,
-  cutoff,
-  weights = NULL
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_betweenness()",
-    "betweenness()",
-    details = "with the cutoff argument."
-  )
-
-  betweenness(
-    graph,
-    vertices = vids,
-    directed = directed,
-    cutoff = cutoff,
-    weights = weights
-  )
-}
-
-#' @export
-betweenness.estimate <- estimate_betweenness
-
-
 #' Vertex and edge betweenness centrality
 #'
 #' The vertex and edge betweenness are (roughly) defined by the number of
@@ -316,8 +278,28 @@ betweenness.estimate <- estimate_betweenness
 #' For calculating the betweenness a similar algorithm to the one proposed by
 #' Brandes (see References) is used.
 #'
-#' @aliases betweenness.estimate
-#' @aliases edge.betweenness.estimate
+#' @section Subset betweenness:
+#' If `sources` or `targets` is given, only shortest paths that start at a
+#' vertex in `sources` and end at a vertex in `targets` are counted. Omitting
+#' one of them is the same as passing all vertices, so supplying all vertices
+#' as both sources and targets gives the ordinary betweenness. Paths from
+#' targets back to sources are not counted in directed graphs. When paths are
+#' treated as undirected (undirected graphs or `directed = FALSE`), the result
+#' is half of that for the directed graph in which each edge is replaced by a
+#' mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+#' vertices in both sets counts once, and any other pair counts half.
+#' Subset betweenness has no `cutoff`; combining a finite non-negative `cutoff`
+#' with `sources` or `targets` is an error.
+#'
+#' With `normalized = TRUE`, the subset betweenness of a vertex \eqn{v} is
+#' divided by the number of ordered pairs \eqn{(s, t)} with \eqn{s} in
+#' `sources`, \eqn{t} in `targets`, and \eqn{s}, \eqn{t} and \eqn{v} all
+#' distinct. For edges, the pairs are those with \eqn{s \neq t}{s != t}. In
+#' both cases, the pair count is halved when paths are treated as undirected
+#' (undirected graphs or `directed = FALSE`). Normalized scores lie between 0
+#' and 1. Vertices or
+#' edges for which there are no such pairs get a score of 0.
+#'
 #' @param graph The graph to analyze.
 #' @param vertices The vertices for which the vertex betweenness will be
 #'   calculated. The default `NULL` selects all vertices.
@@ -330,18 +312,33 @@ betweenness.estimate <- estimate_betweenness
 #'   used by default. Weights are used to calculate weighted shortest paths,
 #'   so they are interpreted as distances.
 #' @param normalized Logical, whether to normalize the betweenness
-#'   scores. If `TRUE`, then the results are normalized by the number of ordered
-#'   or unordered vertex pairs in directed and undirected graphs, respectively.
-#'   In an undirected graph,
+#'   scores. If `TRUE`, then the score of each vertex is divided by the number
+#'   of ordered or unordered pairs of other vertices in directed and undirected
+#'   graphs, respectively. In an undirected graph,
 #'   \deqn{B^n=\frac{2B}{(n-1)(n-2)},}{Bnorm=2 B / ((n-1)(n-2)),}
 #'   where
 #'   \eqn{B^n}{Bnorm} is the normalized, \eqn{B} the raw betweenness, and
 #'   \eqn{n} is the number of vertices in the graph. Note that the same
 #'   normalization factor is used even when setting a `cutoff` on the considered
 #'   shortest path lengths, even though the number of vertex pairs reachable
-#'   from each other may be less than \eqn{(n-1)(n-2)/2}.
+#'   from each other may be less than \eqn{(n-1)(n-2)/2}. In graphs with fewer
+#'   than three vertices, there are no such pairs and all normalized scores
+#'   are zero.
+#'
+#'   For `edge_betweenness()`, the score of each edge is divided by the number
+#'   of ordered vertex pairs, \eqn{n(n-1)}, or, when paths are treated as
+#'   undirected (undirected graphs or `directed = FALSE`), by the number of
+#'   unordered vertex pairs, \eqn{n(n-1)/2}. In graphs with a single vertex,
+#'   all normalized scores are zero.
+#'
+#'   See the "Subset betweenness" section for the normalization used with
+#'   `sources` or `targets`.
 #' @param cutoff The maximum shortest path length to consider when calculating
 #'   betweenness. If negative, then there is no such limit.
+#' @param sources,targets The vertices at which the shortest paths start and
+#'   end, respectively. The default `NULL` means all vertices. If either is
+#'   given, subset betweenness is computed, see the "Subset betweenness"
+#'   section. They must not contain duplicate vertices.
 #' @return A numeric vector with the betweenness score for each vertex in
 #'   `vertices` for `betweenness()`.
 #'
@@ -368,6 +365,10 @@ betweenness.estimate <- estimate_betweenness
 #' betweenness(g)
 #' edge_betweenness(g)
 #'
+#' # Only count shortest paths between the first three vertices
+#' betweenness(g, sources = 1:3, targets = 1:3)
+#' edge_betweenness(g, sources = 1:3, targets = 1:3, normalized = TRUE)
+#'
 betweenness <- function(
   graph,
   vertices = NULL,
@@ -376,6 +377,8 @@ betweenness <- function(
   weights = NULL,
   normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   v = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: betweenness, do not edit, see tools/generate-migrations.R
@@ -397,7 +400,7 @@ betweenness <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn betweenness}.")
-    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "sources", "targets", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "sources", "targets", "v"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -470,22 +473,29 @@ betweenness <- function(
     vertices <- V(graph)
   }
 
-  res <- betweenness_cutoff_impl(
+  if (!is.null(sources) || !is.null(targets)) {
+    check_subset_cutoff(cutoff)
+    sources <- subset_betweenness_vs(graph, sources, "sources")
+    targets <- subset_betweenness_vs(graph, targets, "targets")
+    return(betweenness_subset_impl(
+      graph = graph,
+      weights = weights,
+      sources = sources,
+      targets = targets,
+      vids = vertices,
+      directed = directed,
+      normalized = normalized
+    ))
+  }
+
+  betweenness_cutoff_impl(
     graph = graph,
     vids = vertices,
     directed = directed,
     weights = weights,
+    normalized = normalized,
     cutoff = cutoff
   )
-  if (normalized) {
-    vc <- as.numeric(vcount(graph))
-    if (is_directed(graph) && directed) {
-      res <- res / (vc * vc - 3 * vc + 2)
-    } else {
-      res <- 2 * res / (vc * vc - 3 * vc + 2)
-    }
-  }
-  res
 }
 
 #' @rdname betweenness
@@ -500,7 +510,10 @@ edge_betweenness <- function(
   ...,
   directed = TRUE,
   weights = NULL,
+  normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   e = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_betweenness, do not edit, see tools/generate-migrations.R
@@ -521,7 +534,7 @@ edge_betweenness <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_betweenness}.")
-    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "cutoff", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "cutoff", "e"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "normalized", "cutoff", "sources", "targets", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "normalized", "cutoff", "sources", "targets", "e"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn edge_betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -593,48 +606,77 @@ edge_betweenness <- function(
   }
 
   edges <- as_igraph_es(graph, edges)
+
+  if (!is.null(sources) || !is.null(targets)) {
+    check_subset_cutoff(cutoff)
+    sources <- subset_betweenness_vs(graph, sources, "sources")
+    targets <- subset_betweenness_vs(graph, targets, "targets")
+    return(edge_betweenness_subset_impl(
+      graph = graph,
+      weights = weights,
+      sources = sources,
+      targets = targets,
+      eids = edges,
+      directed = directed,
+      normalized = normalized
+    ))
+  }
+
   res <- edge_betweenness_cutoff_impl(
     graph = graph,
     directed = directed,
     weights = weights,
+    normalized = normalized,
     cutoff = cutoff
   )
   res[as.numeric(edges)]
 }
 
-#' Deprecated version of `edge_betweenness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [edge_betweenness()] with the `cutoff` argument instead.
-#' @inheritParams edge_betweenness
-#' @keywords internal
-#' @export
-estimate_edge_betweenness <- function(
-  graph,
-  e = E(graph),
-  directed = TRUE,
-  cutoff,
-  weights = NULL
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_edge_betweenness()",
-    "edge_betweenness()",
-    details = "with the cutoff argument."
-  )
-  edge_betweenness(
-    graph,
-    e,
-    directed = directed,
-    cutoff = cutoff,
-    weights = weights
-  )
+check_subset_cutoff <- function(cutoff, call = rlang::caller_env()) {
+  if (!is.numeric(cutoff) || length(cutoff) != 1 || is.na(cutoff)) {
+    cli::cli_abort(
+      "{.arg cutoff} must be a single number, not {.obj_type_friendly {cutoff}}.",
+      call = call
+    )
+  }
+  if (is.finite(cutoff) && cutoff >= 0) {
+    cli::cli_abort(
+      c(
+        "{.arg cutoff} cannot be combined with {.arg sources} or {.arg targets}.",
+        i = "Subset betweenness considers shortest paths of any length."
+      ),
+      call = call
+    )
+  }
 }
 
-#' @export
-edge.betweenness.estimate <- estimate_edge_betweenness
+# Resolves `sources` or `targets` of subset betweenness, `NULL` meaning all
+# vertices, and rejects duplicates, which the C core would report by
+# zero-based vertex ID.
+subset_betweenness_vs <- function(
+  graph,
+  vs,
+  arg,
+  call = rlang::caller_env()
+) {
+  if (is.null(vs)) {
+    return(V(graph))
+  }
+  vs <- as_igraph_vs(graph, vs)
+  dup <- anyDuplicated(vs)
+  if (dup > 0) {
+    vertex <- if (is_named(graph)) {
+      V(graph)$name[vs[dup]]
+    } else {
+      as.numeric(vs[dup])
+    }
+    cli::cli_abort(
+      "{.arg {arg}} must not contain duplicate vertices, found {.val {vertex}} more than once.",
+      call = call
+    )
+  }
+  vs
+}
 
 #' Closeness centrality of vertices
 #'
@@ -661,7 +703,6 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #' graphs, consider using the harmonic centrality with
 #' [harmonic_centrality()]
 #'
-#' @aliases closeness.estimate
 #' @param graph The graph to analyze.
 #' @param vertices The vertices for which closeness will be calculated.
 #'   The default `NULL` selects all vertices.
@@ -813,42 +854,6 @@ closeness <- function(
   )$res
 }
 
-#' Deprecated version of `closeness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [closeness()] with the `cutoff` argument instead.
-#' @inheritParams closeness
-#' @keywords internal
-#' @export
-estimate_closeness <- function(
-  graph,
-  vids = V(graph),
-  mode = c("out", "in", "all", "total"),
-  cutoff,
-  weights = NULL,
-  normalized = FALSE
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_closeness()",
-    "closeness()",
-    details = "with the cutoff argument."
-  )
-
-  closeness(
-    graph,
-    vids,
-    mode = mode,
-    weights = weights,
-    normalized = normalized,
-    cutoff = cutoff
-  )
-}
-
-#' @export
-closeness.estimate <- estimate_closeness
 #' @rdname arpack
 #' @family arpack
 #' @export
@@ -1271,7 +1276,8 @@ arpack.unpack.complex <- function(vectors, values, nev) {
 #' @inheritParams rlang::args_dots_empty
 #' @param diag Logical, whether to include the diagonal of the adjacency
 #'   matrix in the analysis. Giving `FALSE` here effectively eliminates the
-#'   loops edges from the graph before the calculation.
+#'   loops edges from the graph before the calculation. With `TRUE`, a loop
+#'   counts twice on the diagonal, as in [as_adjacency_matrix()].
 #' @return A numeric vector, the subgraph centrality scores of the vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com} based on the Matlab
 #' code by Ernesto Estrada
@@ -1332,7 +1338,8 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  A <- as_adjacency_matrix(graph)
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  A <- as_adjacency_matrix(graph, loops = "twice")
   if (!diag) {
     diag(A) <- 0
   }
@@ -2387,7 +2394,13 @@ bonpow.dense <- function(
 ) {
   ensure_igraph(graph)
 
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = FALSE)
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "twice"
+  )
   if (!loops) {
     diag(d) <- 0
   }
@@ -2422,7 +2435,12 @@ bonpow.sparse <- function(
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = TRUE)
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "twice"
+  )
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2500,7 +2518,9 @@ bonpow.sparse <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param loops Logical indicating whether or not the diagonal should be
 #'   treated as valid data.  Set this true if and only if the data can contain
-#'   loops.  `loops` is `FALSE` by default.
+#'   loops.  `loops` is `FALSE` by default. With `TRUE`, a loop of an
+#'   undirected graph counts twice on the diagonal, as in
+#'   [as_adjacency_matrix()].
 #' @param exponent exponent (decay rate) for the Bonacich power centrality
 #'   score; can be negative
 #' @param normalized if true, centrality scores are rescaled such that they sum to
@@ -2715,7 +2735,13 @@ alpha.centrality.dense <- function(
   exo <- rep(exo, length.out = vcount(graph))
   exo <- matrix(exo, ncol = 1)
 
-  d <- t(as_adjacency_matrix(graph, weights = weights, sparse = FALSE))
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  d <- t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "twice"
+  ))
   if (!loops) {
     diag(d) <- 0
   }
@@ -2744,7 +2770,12 @@ alpha.centrality.sparse <- function(
     graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
   }
 
-  M <- Matrix::t(as_adjacency_matrix(graph, weights = weights, sparse = TRUE))
+  M <- Matrix::t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "twice"
+  ))
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(
@@ -2791,8 +2822,9 @@ alpha.centrality.sparse <- function(
 #' @param alpha Parameter specifying the relative importance of endogenous
 #'   versus exogenous factors in the determination of centrality. See details
 #'   below.
-#' @param loops Whether to eliminate loop edges from the graph before the
-#'   calculation.
+#' @param loops Whether to keep loop edges in the calculation; `FALSE`
+#'   eliminates them first. A loop of an undirected graph counts twice on the
+#'   diagonal, as in [as_adjacency_matrix()].
 #' @param exo The exogenous factors, in most cases this is either a constant --
 #'   the same factor for every node, or a vector giving the factor for every
 #'   vertex. Note that too long vectors will be truncated and too short vectors

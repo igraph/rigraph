@@ -5634,108 +5634,6 @@ SEXP Rx_igraph_write_graph_dimacs(SEXP graph, SEXP file,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_spinglass_community(SEXP graph, SEXP weights,
-                                  SEXP pspins, SEXP pparupdate,
-                                  SEXP pstarttemp, SEXP pstoptemp,
-                                  SEXP pcoolfact, SEXP pupdate_rule,
-                                  SEXP pgamma, SEXP pimplementation,
-                                  SEXP plambda) {
-  igraph_t g;
-  igraph_vector_t v_weights, *pweights=0;
-  igraph_integer_t spins=(igraph_integer_t) REAL(pspins)[0];
-  igraph_bool_t parupdate=LOGICAL(pparupdate)[0];
-  igraph_real_t starttemp=REAL(pstarttemp)[0];
-  igraph_real_t stoptemp=REAL(pstoptemp)[0];
-  igraph_real_t coolfact=REAL(pcoolfact)[0];
-  igraph_spincomm_update_t update_rule=REAL(pupdate_rule)[0];
-  igraph_real_t gamma=REAL(pgamma)[0];
-  igraph_real_t implementation=REAL(pimplementation)[0];
-  igraph_real_t lambda=REAL(plambda)[0];
-  igraph_real_t modularity;
-  igraph_real_t temperature;
-  igraph_vector_int_t membership;
-  igraph_vector_int_t csize;
-  SEXP result, names;
-
-  Rz_SEXP_to_igraph(graph, &g);
-  if (!Rf_isNull(weights)) {
-    pweights=&v_weights; Rz_SEXP_to_vector(weights, &v_weights);
-  }
-  igraph_vector_int_init(&membership, 0);
-  igraph_vector_int_init(&csize, 0);
-  IGRAPH_R_CHECK(igraph_community_spinglass(&g, pweights, &modularity, &temperature, &membership, &csize, spins, parupdate, starttemp, stoptemp, coolfact, update_rule, gamma, implementation, lambda));
-
-  PROTECT(result=NEW_LIST(4));
-  PROTECT(names=NEW_CHARACTER(4));
-  SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&membership));
-  SET_VECTOR_ELT(result, 1, Ry_igraph_vector_int_to_SEXP(&csize));
-  SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1));
-  SET_VECTOR_ELT(result, 3, NEW_NUMERIC(1));
-  SET_STRING_ELT(names, 0, Rf_mkChar("membership"));
-  SET_STRING_ELT(names, 1, Rf_mkChar("csize"));
-  SET_STRING_ELT(names, 2, Rf_mkChar("modularity"));
-  SET_STRING_ELT(names, 3, Rf_mkChar("temperature"));
-  SET_NAMES(result, names);
-  REAL(VECTOR_ELT(result, 2))[0]=modularity;
-  REAL(VECTOR_ELT(result, 3))[0]=temperature;
-
-  igraph_vector_int_destroy(&membership);
-  igraph_vector_int_destroy(&csize);
-
-  UNPROTECT(2);
-  return result;
-}
-
-/* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_spinglass_my_community(SEXP graph, SEXP weights,
-                                     SEXP pvertex, SEXP pspins,
-                                     SEXP pupdate_rule, SEXP pgamma) {
-  igraph_t g;
-  igraph_vector_t v_weights, *pweights=0;
-  igraph_integer_t vertex=(igraph_integer_t) REAL(pvertex)[0];
-  igraph_integer_t spins=(igraph_integer_t) REAL(pspins)[0];
-  igraph_spincomm_update_t update_rule=REAL(pupdate_rule)[0];
-  igraph_real_t gamma=REAL(pgamma)[0];
-  igraph_vector_int_t community;
-  igraph_real_t cohesion;
-  igraph_real_t adhesion;
-  igraph_real_t inner_links;
-  igraph_real_t outer_links;
-
-  SEXP result, names;
-
-  Rz_SEXP_to_igraph(graph, &g);
-  if (!Rf_isNull(weights)) {
-    pweights=&v_weights; Rz_SEXP_to_vector(weights, &v_weights);
-  }
-  igraph_vector_int_init(&community, 0);
-  IGRAPH_R_CHECK(igraph_community_spinglass_single(&g, pweights, vertex, &community, &cohesion, &adhesion, &inner_links, &outer_links, spins, update_rule, gamma));
-
-  PROTECT(result=NEW_LIST(5));
-  PROTECT(names=NEW_CHARACTER(5));
-  SET_VECTOR_ELT(result, 0, Ry_igraph_vector_int_to_SEXP(&community));
-  SET_VECTOR_ELT(result, 1, NEW_NUMERIC(1));
-  SET_VECTOR_ELT(result, 2, NEW_NUMERIC(1));
-  SET_VECTOR_ELT(result, 3, NEW_NUMERIC(1));
-  SET_VECTOR_ELT(result, 4, NEW_NUMERIC(1));
-  SET_STRING_ELT(names, 0, Rf_mkChar("community"));
-  SET_STRING_ELT(names, 1, Rf_mkChar("cohesion"));
-  SET_STRING_ELT(names, 2, Rf_mkChar("adhesion"));
-  SET_STRING_ELT(names, 3, Rf_mkChar("inner.links"));
-  SET_STRING_ELT(names, 4, Rf_mkChar("outer.links"));
-  SET_NAMES(result, names);
-  REAL(VECTOR_ELT(result, 1))[0] = cohesion;
-  REAL(VECTOR_ELT(result, 2))[0] = adhesion;
-  REAL(VECTOR_ELT(result, 3))[0] = inner_links;
-  REAL(VECTOR_ELT(result, 4))[0] = outer_links;
-
-  igraph_vector_int_destroy(&community);
-
-  UNPROTECT(2);
-  return result;
-}
-
-/* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP Rx_igraph_no_components(SEXP graph, SEXP pmode) {
 
   igraph_t g;
@@ -6170,26 +6068,33 @@ SEXP Rx_igraph_community_to_membership2(SEXP pmerges, SEXP pvcount,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_girth(SEXP graph, SEXP pcircle) {
+SEXP Rx_igraph_girth(SEXP graph, SEXP pcycle) {
 
   igraph_t g;
-  igraph_vector_int_t circle, *ppcircle=0;
+  igraph_vector_int_t cycle, *ppcycle=NULL;
   igraph_real_t girth;
   SEXP result, names;
 
   Rz_SEXP_to_igraph(graph, &g);
-  if (LOGICAL(pcircle)[0]) { igraph_vector_int_init(&circle, 0); ppcircle=&circle; }
+  if (LOGICAL(pcycle)[0]) {
+    IGRAPH_R_CHECK(igraph_vector_int_init(&cycle, 0));
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &cycle);
+    ppcycle=&cycle;
+  }
 
-  IGRAPH_R_CHECK(igraph_girth(&g, &girth, ppcircle));
+  IGRAPH_R_CHECK(igraph_girth(&g, &girth, ppcycle));
 
   PROTECT(result=NEW_LIST(2));
   SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1));
   REAL(VECTOR_ELT(result, 0))[0]=girth;
-  SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_to_SEXPp1(ppcircle));
-  if (ppcircle) { igraph_vector_int_destroy(ppcircle); }
+  SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_to_SEXPp1(ppcycle));
+  if (ppcycle) {
+    igraph_vector_int_destroy(&cycle);
+    IGRAPH_FINALLY_CLEAN(1);
+  }
   PROTECT(names=NEW_CHARACTER(2));
   SET_STRING_ELT(names, 0, Rf_mkChar("girth"));
-  SET_STRING_ELT(names, 1, Rf_mkChar("circle"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("cycle"));
   SET_NAMES(result, names);
 
   UNPROTECT(2);
