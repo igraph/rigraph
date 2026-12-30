@@ -395,6 +395,24 @@ test_that("disjoint union gives warning for non-unique vertex names", {
 })
 
 
+test_that("disjoint union of named and unnamed graphs does not warn (#1946)", {
+  g1 <- make_ring(3)
+  V(g1)$name <- letters[1:3]
+  g2 <- make_ring(2)
+
+  expect_no_warning(res <- disjoint_union(g1, g2))
+  expect_equal(V(res)$name, c(letters[1:3], NA, NA))
+  expect_no_warning(res <- disjoint_union(g2, g1, g2))
+  expect_equal(V(res)$name, c(NA, NA, letters[1:3], NA, NA))
+
+  g3 <- make_ring(2)
+  V(g3)$name <- c("c", "d")
+  expect_warning(
+    disjoint_union(g1, g2, g3),
+    "Duplicate vertex names in disjoint union"
+  )
+})
+
 test_that("union of unnamed graphs works", {
   g1 <- make_ring(10)
   g2 <- make_ring(13)
