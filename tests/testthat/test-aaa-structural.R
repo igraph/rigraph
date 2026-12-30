@@ -2043,6 +2043,18 @@ test_that("local_scan_neighborhood_ecount_impl errors", {
       neighborhoods = list(1:2, 2:3)
     )
   )
+  # Vertex IDs are range-checked in R (#3198)
+  g <- path_graph_impl(n = 4)
+  expect_snapshot_igraph_error(
+    local_scan_neighborhood_ecount_impl(
+      graph = g,
+      neighborhoods = list(1:2, 2:3, c(3, 99), 4)
+    )
+  )
+  # NULL used to reach C as an uninitialised list (#3198)
+  expect_snapshot_igraph_error(
+    local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = NULL)
+  )
 })
 
 # 257. local_scan_subset_ecount_impl
@@ -2081,6 +2093,12 @@ test_that("local_scan_subset_ecount_impl errors", {
     local_scan_subset_ecount_impl(
       graph = g,
       subsets = list(1:2, letters[2:3])
+    )
+  )
+  expect_snapshot_igraph_error(
+    local_scan_subset_ecount_impl(
+      graph = g,
+      subsets = list(c(0, 1), c(2, 3))
     )
   )
 })

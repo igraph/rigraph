@@ -194,3 +194,75 @@ test_that("graphlet_proj() does not use the `weight` attribute with `weights = N
     "require weighted graphs"
   )
 })
+
+test_that("graphlet_proj() rejects invalid vertices in `cliques` before reaching C", {
+  # Each of these used to crash R or read out of bounds in C (#3198).
+  g <- make_full_graph(5)
+  E(g)$weight <- 1
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(c(1, 2, 99))))
+  expect_snapshot_igraph_error(graphlet_proj(
+    g,
+    cliques = list(1:3, c(1, 2, 6))
+  ))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(c(0, 1, 2))))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(c(1, 2, NA))))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(c(-1, 2, 3))))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(c(1, 2, 2.5))))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(c("a", "b"))))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(list(1, 2))))
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = 1:3))
+})
+
+test_that("graphlet_proj() rejects `cliques = NULL`", {
+  g <- make_full_graph(5)
+  E(g)$weight <- 1
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = NULL))
+})
+
+test_that("graphlet_proj() accepts vertex names and vertex sequences in `cliques`", {
+  g <- make_full_graph(4)
+  E(g)$weight <- 1
+  cl <- list(c(1, 2, 3), c(2, 3, 4))
+  res <- graphlet_proj(g, cliques = cl, n_iter = 10)
+
+  V(g)$name <- c("a", "b", "c", "d")
+  expect_equal(
+    graphlet_proj(
+      g,
+      cliques = list(c("a", "b", "c"), c("b", "c", "d")),
+      n_iter = 10
+    ),
+    res
+  )
+  expect_equal(
+    graphlet_proj(g, cliques = list(V(g)[1:3], V(g)[2:4]), n_iter = 10),
+    res
+  )
+})
+
+test_that("graphlet_proj() treats a NULL element of `cliques` as an empty set", {
+  g <- make_full_graph(4)
+  E(g)$weight <- 1
+  expect_equal(
+    graphlet_proj(g, cliques = list(1:3, NULL), n_iter = 10),
+    graphlet_proj(g, cliques = list(1:3, integer()), n_iter = 10)
+  )
+})
+
+test_that("graphlet_proj() rejects a vertex sequence from another graph", {
+  g <- make_full_graph(4)
+  E(g)$weight <- 1
+  g2 <- make_full_graph(4)
+  expect_snapshot_igraph_error(graphlet_proj(g, cliques = list(V(g2)[1:3])))
+})
+
+test_that("graphlet_proj() starts from the given `mu`", {
+  g <- make_full_graph(4)
+  E(g)$weight <- 1
+  cl <- list(c(1, 2, 3), c(2, 3, 4))
+  expect_equal(graphlet_proj(g, cliques = cl, n_iter = 0), c(1, 1))
+  expect_equal(
+    graphlet_proj(g, cliques = cl, n_iter = 0, mu = c(100, 7)),
+    c(100, 7)
+  )
+})
