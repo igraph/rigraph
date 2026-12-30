@@ -12278,12 +12278,12 @@ SEXP R_igraph_community_optimal_modularity(SEXP graph, SEXP weights, SEXP resolu
 /*-------------------------------------------/
 / igraph_community_leiden                    /
 /-------------------------------------------*/
-SEXP R_igraph_community_leiden(SEXP graph, SEXP weights, SEXP vertex_out_weights, SEXP resolution, SEXP beta, SEXP start, SEXP n_iterations, SEXP membership) {
+SEXP R_igraph_community_leiden(SEXP graph, SEXP weights, SEXP vertex_out_weights, SEXP vertex_in_weights, SEXP resolution, SEXP beta, SEXP start, SEXP n_iterations, SEXP membership) {
                                         /* Declarations */
   igraph_t c_graph;
   igraph_vector_t c_weights;
   igraph_vector_t c_vertex_out_weights;
-
+  igraph_vector_t c_vertex_in_weights;
   igraph_real_t c_resolution;
   igraph_real_t c_beta;
   igraph_bool_t c_start;
@@ -12303,6 +12303,9 @@ SEXP R_igraph_community_leiden(SEXP graph, SEXP weights, SEXP vertex_out_weights
   if (!Rf_isNull(vertex_out_weights)) {
     Rz_SEXP_to_vector(vertex_out_weights, &c_vertex_out_weights);
   }
+  if (!Rf_isNull(vertex_in_weights)) {
+    Rz_SEXP_to_vector(vertex_in_weights, &c_vertex_in_weights);
+  }
   IGRAPH_R_CHECK_REAL(resolution);
   c_resolution = REAL(resolution)[0];
   IGRAPH_R_CHECK_REAL(beta);
@@ -12320,7 +12323,7 @@ SEXP R_igraph_community_leiden(SEXP graph, SEXP weights, SEXP vertex_out_weights
   }
   c_nb_clusters=0;
                                         /* Call igraph */
-  IGRAPH_R_CHECK(igraph_community_leiden(&c_graph, (Rf_isNull(weights) ? 0 : &c_weights), (Rf_isNull(vertex_out_weights) ? 0 : &c_vertex_out_weights), 0, c_resolution, c_beta, c_start, c_n_iterations, &c_membership, &c_nb_clusters, &c_quality));
+  IGRAPH_R_CHECK(igraph_community_leiden(&c_graph, (Rf_isNull(weights) ? 0 : &c_weights), (Rf_isNull(vertex_out_weights) ? 0 : &c_vertex_out_weights), (Rf_isNull(vertex_in_weights) ? 0 : &c_vertex_in_weights), c_resolution, c_beta, c_start, c_n_iterations, &c_membership, &c_nb_clusters, &c_quality));
 
                                         /* Convert output */
   PROTECT(r_result=NEW_LIST(3));
