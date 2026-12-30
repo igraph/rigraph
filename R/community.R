@@ -543,7 +543,7 @@ membership <- function(communities) {
     res <- community.to.membership2(
       communities$merges,
       communities$vcount,
-      which.max(communities$modularity)
+      best_merge_steps(communities)
     )
   } else {
     cli::cli_abort("Cannot calculate community membership")
@@ -553,6 +553,23 @@ membership <- function(communities) {
   }
   class(res) <- "membership"
   res
+}
+
+# Number of merges that leads to the level of highest modularity,
+# breaking ties as the C core does: fast greedy picks the last best level,
+# the other algorithms the first one. `modularity[1]` belongs to the level
+# before any merge. Undefined (all-NaN) modularity, as for graphs without
+# edges or with all-zero weights, gives zero merges, i.e. singletons.
+best_merge_steps <- function(communities) {
+  modularity <- communities$modularity
+  if (all(is.na(modularity))) {
+    return(0)
+  }
+  if (identical(communities$algorithm, "fast greedy")) {
+    length(modularity) - which.max(rev(modularity))
+  } else {
+    which.max(modularity) - 1
+  }
 }
 
 #' @method print membership
@@ -2294,10 +2311,16 @@ cluster_edge_betweenness <- function(
   }
   res$vcount <- vcount(graph)
   res$algorithm <- "edge betweenness"
-  res$membership <- res$membership + 1
-  res$merges <- res$merges + 1
+  if (!is.null(res$membership)) {
+    res$membership <- res$membership + 1
+  }
+  if (!is.null(res$merges)) {
+    res$merges <- res$merges + 1
+  }
   res$removed.edges <- res$removed.edges + 1
-  res$bridges <- res$bridges + 1
+  if (!is.null(res$bridges)) {
+    res$bridges <- res$bridges + 1
+  }
   class(res) <- "communities"
   res
 }
@@ -2433,8 +2456,12 @@ cluster_fast_greedy <- function(
   }
   res$algorithm <- "fast greedy"
   res$vcount <- vcount(graph)
-  res$membership <- res$membership + 1
-  res$merges <- res$merges + 1
+  if (!is.null(res$membership)) {
+    res$membership <- res$membership + 1
+  }
+  if (!is.null(res$merges)) {
+    res$merges <- res$merges + 1
+  }
   class(res) <- "communities"
   res
 }

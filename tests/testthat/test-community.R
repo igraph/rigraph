@@ -1213,3 +1213,66 @@ test_that("cluster_infomap() code length on the karate graph", {
   res <- cluster_infomap(karate, n_trials = 1)
   expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
 })
+
+test_that("membership() of a result without membership picks the best level", {
+  karate <- make_graph("Zachary")
+
+  wt <- cluster_walktrap(karate)
+  wt_nomemb <- cluster_walktrap(karate, membership = FALSE)
+  expect_null(wt_nomemb$membership)
+  expect_equal(membership(wt_nomemb), membership(wt))
+
+  fg <- cluster_fast_greedy(karate)
+  fg_nomemb <- cluster_fast_greedy(karate, membership = FALSE)
+  expect_null(fg_nomemb$membership)
+  expect_equal(membership(fg_nomemb), membership(fg))
+
+  eb <- cluster_edge_betweenness(karate)
+  eb_nomemb <- cluster_edge_betweenness(karate, membership = FALSE)
+  expect_null(eb_nomemb$membership)
+  # Same partition; the C core numbers the communities differently.
+  canonical <- function(x) match(x, unique(x))
+  expect_equal(
+    canonical(membership(eb_nomemb)),
+    canonical(membership(eb))
+  )
+})
+
+test_that("cluster_edge_betweenness() leaves skipped components NULL", {
+  karate <- make_graph("Zachary")
+  eb <- cluster_edge_betweenness(
+    karate,
+    merges = FALSE,
+    bridges = FALSE,
+    membership = FALSE
+  )
+  expect_null(eb$merges)
+  expect_null(eb$bridges)
+  expect_null(eb$membership)
+})
+
+test_that("cluster_fast_greedy() finds a single community in a triangle", {
+  triangle <- make_ring(3)
+
+  fg <- cluster_fast_greedy(triangle)
+  expect_equal(as.vector(membership(fg)), c(1, 1, 1))
+  expect_equal(modularity(fg), 0)
+
+  fg_nomemb <- cluster_fast_greedy(triangle, membership = FALSE)
+  expect_equal(membership(fg_nomemb), membership(fg))
+})
+
+test_that("cluster_fast_greedy() with all-zero weights has NaN modularity", {
+  g <- make_ring(5)
+
+  fg <- cluster_fast_greedy(g, weights = rep(0, ecount(g)))
+  expect_true(all(is.nan(fg$modularity)))
+  expect_equal(as.vector(membership(fg)), 1:5)
+
+  fg_nomemb <- cluster_fast_greedy(
+    g,
+    weights = rep(0, ecount(g)),
+    membership = FALSE
+  )
+  expect_equal(membership(fg_nomemb), membership(fg))
+})
