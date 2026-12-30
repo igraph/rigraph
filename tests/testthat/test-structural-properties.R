@@ -1066,7 +1066,7 @@ test_that("edge_density works", {
   expect_equal(gd, gd2)
 })
 
-test_that("edge_density() ignores edge weights", {
+test_that("edge_density() ignores edge weights by default", {
   g <- make_ring(4)
   unweighted <- edge_density(g)
   E(g)$weight <- 2
@@ -1075,6 +1075,25 @@ test_that("edge_density() ignores edge weights", {
     edge_density(g, loops = TRUE),
     edge_density(make_ring(4), loops = TRUE)
   )
+})
+
+test_that("edge_density() uses edge weights on request", {
+  g <- make_ring(4)
+  expect_equal(edge_density(g, weights = NULL), 4 / 6)
+  expect_equal(edge_density(g, weights = 1:4), 10 / 6)
+
+  E(g)$weight <- c(0.5, 1, 1.5, 2)
+  expect_equal(edge_density(g, weights = NULL), 5 / 6)
+  expect_equal(edge_density(g, weights = NULL, loops = TRUE), 5 / 10)
+  # Explicit weights take precedence over the attribute.
+  expect_equal(edge_density(g, weights = 1:4), 10 / 6)
+  expect_equal(edge_density(g, weights = NA), 4 / 6)
+
+  dg <- make_ring(4, directed = TRUE)
+  expect_equal(edge_density(dg, weights = 1:4), 10 / 12)
+  expect_equal(edge_density(dg, weights = 1:4, loops = TRUE), 10 / 16)
+
+  expect_error(edge_density(g, weights = 1:3), "Weight vector length")
 })
 
 test_that("knn works", {
