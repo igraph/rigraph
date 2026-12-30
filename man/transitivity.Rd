@@ -57,7 +57,8 @@ to supply \code{NULL} here than \code{V(graph)}.}
 
 \item{weights}{Optional weights for weighted transitivity. It is ignored for
 other transitivity measures. If it is \code{NULL} (the default) and the
-graph has a \code{weight} edge attribute, then it is used automatically.}
+graph has a \code{weight} edge attribute, then it is used automatically.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{isolates}{Character scalar, for local versions of transitivity, it
 defines how to treat vertices with degree zero and one.
@@ -106,7 +107,7 @@ multiple and/or loop edges. If you want to calculate it for a directed
 graph, call \code{\link[=as_undirected]{as_undirected()}} with the \code{collapse} mode first.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitivity_avglocal_undirected}{\code{transitivity_avglocal_undirected()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitivity_barrat}{\code{transitivity_barrat()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitivity_local_undirected}{\code{transitivity_local_undirected()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitivity_undirected}{\code{transitivity_undirected()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_transitivity_avglocal_undirected}{\code{transitivity_avglocal_undirected()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_transitivity_barrat}{\code{transitivity_barrat()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_transitivity_local_undirected}{\code{transitivity_local_undirected()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_transitivity_undirected}{\code{transitivity_undirected()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{

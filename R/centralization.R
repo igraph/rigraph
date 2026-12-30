@@ -1,53 +1,3 @@
-#' Centralization of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralize.scores()` was renamed to [centralize()] to create a more
-#' consistent API.
-#' @inheritParams centralize
-#' @keywords internal
-#' @export
-centralize.scores <- function(scores, theoretical.max = 0, normalized = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "centralize.scores()", "centralize()")
-  centralize(
-    scores = scores,
-    theoretical.max = theoretical.max,
-    normalized = normalized
-  )
-} # nocov end
-
-#' Theoretical maximum for betweenness centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.evcent.tmax()` was renamed to [centr_eigen_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_eigen_tmax
-#' @keywords internal
-#' @export
-centralization.evcent.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  directed = FALSE,
-  scale = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.evcent.tmax()",
-    "centr_eigen_tmax()"
-  )
-  centr_eigen_tmax(
-    graph = graph,
-    n = nodes,
-    directed = directed,
-    scale = scale
-  )
-} # nocov end
-
 #' Centralize a graph according to the eigenvector centrality of vertices
 #'
 #' @description
@@ -70,35 +20,9 @@ centralization.evcent <- function(
   centr_eigen(
     graph = graph,
     directed = directed,
-    scale = scale,
     options = options,
     normalized = normalized
   )
-} # nocov end
-
-#' Theoretical maximum for degree centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.degree.tmax()` was renamed to [centr_degree_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_degree_tmax
-#' @keywords internal
-#' @export
-centralization.degree.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  mode = c("all", "out", "in", "total"),
-  loops = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.degree.tmax()",
-    "centr_degree_tmax()"
-  )
-  centr_degree_tmax(graph = graph, n = nodes, mode = mode, loops = loops)
 } # nocov end
 
 #' Centralize a graph according to the degrees of vertices
@@ -131,30 +55,6 @@ centralization.degree <- function(
   )
 } # nocov end
 
-#' Theoretical maximum for closeness centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.closeness.tmax()` was renamed to [centr_clo_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_clo_tmax
-#' @keywords internal
-#' @export
-centralization.closeness.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  mode = c("out", "in", "all", "total")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.closeness.tmax()",
-    "centr_clo_tmax()"
-  )
-  centr_clo_tmax(graph = graph, n = nodes, mode = mode)
-} # nocov end
-
 #' Centralize a graph according to the closeness of vertices
 #'
 #' @description
@@ -177,30 +77,6 @@ centralization.closeness <- function(
     "centr_clo()"
   )
   centr_clo(graph = graph, mode = mode, normalized = normalized)
-} # nocov end
-
-#' Theoretical maximum for betweenness centralization
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `centralization.betweenness.tmax()` was renamed to [centr_betw_tmax()] to create a more
-#' consistent API.
-#' @inheritParams centr_betw_tmax
-#' @keywords internal
-#' @export
-centralization.betweenness.tmax <- function(
-  graph = NULL,
-  nodes = 0,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "centralization.betweenness.tmax()",
-    "centr_betw_tmax()"
-  )
-  centr_betw_tmax(graph = graph, n = nodes, directed = directed)
 } # nocov end
 
 #' Centralize a graph according to the betweenness of vertices
@@ -300,14 +176,14 @@ NULL
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
-#' centr_eigen(g, directed = FALSE)$centralization
+#' centr_eigen(g, mode = "all")$centralization
 #'
 #' # Calculate centralization from pre-computed scores
-#' deg <- degree(g)
-#' tmax <- centr_degree_tmax(g, loops = FALSE)
+#' deg <- degree(g, mode = "all")
+#' tmax <- centr_degree_tmax(g, loops = FALSE, mode = "all")
 #' centralize(deg, tmax)
 #'
 #' # The most centralized graph according to eigenvector centrality
@@ -408,11 +284,11 @@ centralize <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
-#' centr_eigen(g, directed = FALSE)$centralization
+#' centr_eigen(g, mode = "all")$centralization
 centr_degree <- function(
   graph,
   ...,
@@ -464,6 +340,10 @@ centr_degree <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "centr_degree")
+  }
+
   centralization_degree_impl(
     graph = graph,
     mode = mode,
@@ -492,10 +372,10 @@ centr_degree <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g, normalized = FALSE)$centralization %>%
-#'   `/`(centr_degree_tmax(g, loops = FALSE))
-#' centr_degree(g, normalized = TRUE)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, normalized = FALSE, mode = "all")$centralization %>%
+#'   `/`(centr_degree_tmax(g, loops = FALSE, mode = "all"))
+#' centr_degree(g, normalized = TRUE, mode = "all")$centralization
 centr_degree_tmax <- function(
   graph = NULL,
   n = 0,
@@ -586,12 +466,8 @@ centr_degree_tmax <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (!lifecycle::is_present(loops)) {
-    lifecycle::deprecate_stop(
-      when = "2.0.0",
-      what = "centr_degree_tmax(loops = 'must be explicit')",
-      details = "The default value (currently `FALSE`) will be dropped in the next release. Add an explicit value for the `loops` argument."
-    )
+  if (missing(mode)) {
+    warn_mode_default(graph, "centr_degree_tmax")
   }
 
   # Argument checks
@@ -645,11 +521,11 @@ centr_degree_tmax <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
-#' centr_eigen(g, directed = FALSE)$centralization
+#' centr_eigen(g, mode = "all")$centralization
 centr_betw <- function(
   graph,
   ...,
@@ -737,7 +613,7 @@ centr_betw <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
 #' centr_betw(g, normalized = FALSE)$centralization %>%
 #'   `/`(centr_betw_tmax(g))
 #' centr_betw(g, normalized = TRUE)$centralization
@@ -866,11 +742,11 @@ centr_betw_tmax <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
-#' centr_eigen(g, directed = FALSE)$centralization
+#' centr_eigen(g, mode = "all")$centralization
 centr_clo <- function(
   graph,
   ...,
@@ -948,7 +824,7 @@ centr_clo <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
 #' centr_clo(g, normalized = FALSE)$centralization %>%
 #'   `/`(centr_clo_tmax(g))
 #' centr_clo(g, normalized = TRUE)$centralization
@@ -1050,12 +926,16 @@ centr_clo_tmax <- function(
 #' See [centralize()] for a summary of graph centralization.
 #'
 #' @param graph The input graph.
-#' @param directed Logical, whether to use directed shortest paths for
-#'   calculating eigenvector centrality.
-#' @param scale `r lifecycle::badge("deprecated")` Ignored. Computing
+#' @inheritParams rlang::args_dots_empty
+#' @param mode How to treat edge directions in directed graphs,
+#'   see [eigen_centrality()].
+#'   The default `"all"` will change to `"out"` in a later release.
+#' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
+#'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
+#' @param scale `r lifecycle::badge("defunct")` Passing it is an error. Computing
 #' eigenvector centralization requires normalized eigenvector centrality scores.
 #' @param options This is passed to [eigen_centrality()], the options
-#'   for the ARPACK eigensolver.
+#'   for the ARPACK eigensolver. `NULL` means [arpack_defaults()].
 #' @inheritParams centr_degree
 #' @return A named list with the following components:
 #'   \describe{
@@ -1083,11 +963,11 @@ centr_clo_tmax <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_degree(g)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_degree(g, mode = "all")$centralization
 #' centr_clo(g, mode = "all")$centralization
 #' centr_betw(g, directed = FALSE)$centralization
-#' centr_eigen(g, directed = FALSE)$centralization
+#' centr_eigen(g, mode = "all")$centralization
 #'
 #' # The most centralized graph according to eigenvector centrality
 #' g0 <- make_graph(c(2, 1), n = 10, dir = FALSE)
@@ -1096,24 +976,79 @@ centr_clo_tmax <- function(
 #' centr_eigen(g1)$centralization
 centr_eigen <- function(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
-  options = arpack_defaults(),
-  normalized = TRUE
+  ...,
+  mode = c("all", "out", "in", "total"),
+  options = NULL,
+  normalized = TRUE,
+  directed = deprecated(),
+  scale = deprecated()
 ) {
-  if (lifecycle::is_present(scale)) {
-    lifecycle::deprecate_warn(
-      "2.2.0",
-      "centr_eigen(scale = )",
-      details = "The function always behaves as if `scale = TRUE`.
-      The argument will be removed in the future."
+  # BEGIN GENERATED ARG_HANDLE: centr_eigen, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: centr_eigen(graph, directed, scale, options, normalized)
+    .old_signature <- function(directed, scale, options, normalized, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn centr_eigen}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn centr_eigen}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(scale)) base::c(scale = "scale"),
+        if (!base::missing(options)) base::c(options = "options"),
+        if (!base::missing(normalized)) base::c(normalized = "normalized")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(scale)) "scale",
+      if (!base::missing(options)) "options",
+      if (!base::missing(normalized)) "normalized"
     )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "scale", "options", "normalized")[base::pmatch(.arg_tags, base::c("directed", "scale", "options", "normalized"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `centr_eigen()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  centr_eigen(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    centr_eigen(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(options)) {
+    options <- arpack_defaults()
+  }
+  if (lifecycle::is_present(scale)) {
+    lifecycle::deprecate_stop(
+      "3.0.0",
+      "centr_eigen(scale = )",
+      details = "Scores are always scaled so that the largest one is 1."
+    )
+  }
+
+  if (lifecycle::is_present(directed)) {
+    mode <- directed_to_mode("centr_eigen", directed, missing(mode))
+  } else if (missing(mode)) {
+    warn_mode_default(graph, "centr_eigen")
   }
 
   centralization_eigenvector_centrality_impl(
     graph = graph,
-    directed = directed,
-    scale = TRUE,
+    mode = mode,
     options = options,
     normalized = normalized
   )
@@ -1129,9 +1064,12 @@ centr_eigen <- function(
 #'   given.
 #' @param nodes `r lifecycle::badge("deprecated")` Use `n` instead.
 #' @inheritParams rlang::args_dots_empty
-#' @param directed Logical, whether to consider edge directions
-#'   during the calculation. Ignored in undirected graphs.
-#' @param scale `r lifecycle::badge("deprecated")` Ignored. Computing
+#' @param mode How to treat edge directions in directed graphs,
+#'   see [eigen_centrality()].
+#'   The default `"all"` will change to `"out"` in a later release.
+#' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
+#'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
+#' @param scale `r lifecycle::badge("defunct")` Passing it is an error. Computing
 #' eigenvector centralization requires normalized eigenvector centrality scores.
 #' @return Real scalar, the theoretical maximum (unnormalized) graph
 #'   eigenvector centrality score for graphs with given vertex count and
@@ -1143,15 +1081,16 @@ centr_eigen <- function(
 #'
 #' @examples
 #' # A BA graph is quite centralized
-#' g <- sample_pa(1000, m = 4)
-#' centr_eigen(g, normalized = FALSE)$centralization %>%
-#'   `/`(centr_eigen_tmax(g))
-#' centr_eigen(g, normalized = TRUE)$centralization
+#' g <- sample_pa(1000, m = 4, directed = TRUE)
+#' centr_eigen(g, normalized = FALSE, mode = "all")$centralization %>%
+#'   `/`(centr_eigen_tmax(g, mode = "all"))
+#' centr_eigen(g, normalized = TRUE, mode = "all")$centralization
 centr_eigen_tmax <- function(
   graph = NULL,
   n = 0,
   ...,
-  directed = FALSE,
+  mode = c("all", "out", "in", "total"),
+  directed = deprecated(),
   scale = deprecated(),
   nodes = deprecated()
 ) {
@@ -1172,7 +1111,7 @@ centr_eigen_tmax <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn centr_eigen_tmax}.")
-    .arg_explicit <- base::c("graph", "n", "directed", "scale", "nodes")[base::pmatch(.arg_extra, base::c("graph", "n", "directed", "scale", "nodes"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "n", "mode", "directed", "scale", "nodes")[base::pmatch(.arg_extra, base::c("graph", "n", "mode", "directed", "scale", "nodes"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn centr_eigen_tmax}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -1238,18 +1177,22 @@ centr_eigen_tmax <- function(
   # END GENERATED ARG_HANDLE
 
   if (lifecycle::is_present(scale)) {
-    lifecycle::deprecate_warn(
-      "2.2.0",
+    lifecycle::deprecate_stop(
+      "3.0.0",
       "centr_eigen_tmax(scale = )",
-      details = "The function always behaves as if `scale = TRUE`.
-      The argument will be removed in the future."
+      details = "Scores are always scaled so that the largest one is 1."
     )
+  }
+
+  if (lifecycle::is_present(directed)) {
+    mode <- directed_to_mode("centr_eigen_tmax", directed, missing(mode))
+  } else if (missing(mode)) {
+    warn_mode_default(graph, "centr_eigen_tmax")
   }
 
   centralization_eigenvector_centrality_tmax_impl(
     graph = graph,
     nodes = n,
-    directed = directed,
-    scale = TRUE
+    mode = mode
   )
 }

@@ -15,14 +15,14 @@ centralization.evcent(
 \arguments{
 \item{graph}{The input graph.}
 
-\item{directed}{Logical, whether to use directed shortest paths for
-calculating eigenvector centrality.}
+\item{directed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mode} instead:
+\code{directed = TRUE} is \code{mode = "out"}, \code{directed = FALSE} is \code{mode = "all"}.}
 
-\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored. Computing
+\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#defunct}{\figure{lifecycle-defunct.svg}{options: alt='[Defunct]'}}}{\strong{[Defunct]}} Passing it is an error. Computing
 eigenvector centralization requires normalized eigenvector centrality scores.}
 
 \item{options}{This is passed to \code{\link[=eigen_centrality]{eigen_centrality()}}, the options
-for the ARPACK eigensolver.}
+for the ARPACK eigensolver. \code{NULL} means \code{\link[=arpack_defaults]{arpack_defaults()}}.}
 
 \item{normalized}{Logical. Whether to normalize the graph level
 centrality score by dividing by the theoretical maximum.}
@@ -34,7 +34,7 @@ centrality score by dividing by the theoretical maximum.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization_eigenvector_centrality}{\code{centralization_eigenvector_centrality()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality}{\code{centralization_eigenvector_centrality()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \keyword{internal}

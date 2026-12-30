@@ -1,48 +1,3 @@
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximal.independent.vertex.sets()` was renamed to [max_ivs()] to create a more
-#' consistent API.
-#' @inheritParams max_ivs
-#' @keywords internal
-#' @export
-maximal.independent.vertex.sets <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximal.independent.vertex.sets()",
-    "max_ivs()"
-  )
-  max_ivs(graph = graph)
-} # nocov end
-
-#' Functions to find cliques, i.e. complete subgraphs in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximal.cliques.count()` was renamed to [count_max_cliques()] to create a more
-#' consistent API.
-#' @inheritParams count_max_cliques
-#' @keywords internal
-#' @export
-maximal.cliques.count <- function(
-  graph,
-  min = NULL,
-  max = NULL,
-  subset = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximal.cliques.count()",
-    "count_max_cliques()"
-  )
-  count_max_cliques(graph = graph, min = min, max = max, subset = subset)
-} # nocov end
-
 #' Functions to find cliques, i.e. complete subgraphs in a graph
 #'
 #' @description
@@ -65,26 +20,6 @@ maximal.cliques <- function(
   max_cliques(graph = graph, min = min, max = max, subset = subset, file = file)
 } # nocov end
 
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `largest.independent.vertex.sets()` was renamed to [largest_ivs()] to create a more
-#' consistent API.
-#' @inheritParams largest_ivs
-#' @keywords internal
-#' @export
-largest.independent.vertex.sets <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "largest.independent.vertex.sets()",
-    "largest_ivs()"
-  )
-  largest_ivs(graph = graph)
-} # nocov end
-
 #' Functions to find cliques, i.e. complete subgraphs in a graph
 #'
 #' @description
@@ -101,53 +36,6 @@ largest.cliques <- function(graph) {
   largest_cliques(graph = graph)
 } # nocov end
 
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `independent.vertex.sets()` was renamed to [ivs()] to create a more
-#' consistent API.
-#' @inheritParams ivs
-#' @keywords internal
-#' @export
-independent.vertex.sets <- function(graph, min = NULL, max = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "independent.vertex.sets()", "ivs()")
-  ivs(graph = graph, min = min, max = max)
-} # nocov end
-
-#' Independent vertex sets
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `independence.number()` was renamed to [ivs_size()] to create a more
-#' consistent API.
-#' @inheritParams ivs_size
-#' @keywords internal
-#' @export
-independence.number <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "independence.number()", "ivs_size()")
-  ivs_size(graph = graph)
-} # nocov end
-
-#' Functions to find cliques, i.e. complete subgraphs in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `clique.number()` was renamed to [clique_num()] to create a more
-#' consistent API.
-#' @inheritParams clique_num
-#' @keywords internal
-#' @export
-clique.number <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "clique.number()", "clique_num()")
-  clique_num(graph = graph)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -198,9 +86,9 @@ clique.number <- function(graph) {
 #' @param graph The input graph, directed graphs will be considered as
 #'   undirected ones, multiple edges and loops are ignored.
 #' @param min Numeric constant, lower limit on the size of the cliques to find.
-#'   `NULL` means no limit, i.e. it is the same as 0.
+#'   The default `0` means no limit.
 #' @param max Numeric constant, upper limit on the size of the cliques to find.
-#'   `NULL` means no limit.
+#'   The default `Inf` means no limit. `NULL` and `0` also mean no limit.
 #' @param ... These dots are for future extensions and must be empty.
 #' @param callback Optional function to call for each clique found. If provided,
 #'   the function should accept one argument: `clique` (integer vector of vertex
@@ -254,7 +142,7 @@ clique.number <- function(graph) {
 #'
 #' # Check that all returned vertex sets are indeed cliques
 #' all(sapply(max_cliques(g), function (c) is_clique(g, c)))
-cliques <- function(graph, min = NULL, max = NULL, ..., callback = NULL) {
+cliques <- function(graph, min = 0, max = Inf, ..., callback = NULL) {
   ensure_igraph(graph)
   check_dots_empty()
 
@@ -262,15 +150,15 @@ cliques <- function(graph, min = NULL, max = NULL, ..., callback = NULL) {
     # Collector mode: use original implementation
     cliques_impl(
       graph = graph,
-      min = min %||% 0,
-      max = max %||% 0
+      min = clique_bound(min),
+      max = clique_bound(max, upper = TRUE)
     )
   } else {
     # Callback mode: call user function
     cliques_callback_closure_impl(
       graph = graph,
-      min_size = min %||% 0,
-      max_size = max %||% 0,
+      min_size = clique_bound(min),
+      max_size = clique_bound(max, upper = TRUE),
       callback = callback
     )
     invisible(NULL)
@@ -295,12 +183,12 @@ largest_cliques <- function(graph) {
 #'   character scalar. The output of the algorithm is written to this file. (If
 #'   it exists, then it will be overwritten.) Each clique will be a separate line
 #'   in the file, given with the numeric IDs of its vertices, separated by
-#'   whitespace.
+#'   whitespace. Vertex IDs in the file start from zero, not one.
 #' @export
 max_cliques <- function(
   graph,
-  min = NULL,
-  max = NULL,
+  min = 0,
+  max = Inf,
   subset = NULL,
   file = NULL,
   ...,
@@ -308,6 +196,12 @@ max_cliques <- function(
 ) {
   ensure_igraph(graph)
   check_dots_empty()
+
+  if (is.null(subset)) {
+    subset_arg <- NULL
+  } else {
+    subset_arg <- as.numeric(as_igraph_vs(graph, subset) - 1)
+  }
 
   # Handle file and subset modes (original functionality)
   if (!is.null(file)) {
@@ -326,10 +220,10 @@ max_cliques <- function(
     res <- .Call(
       Rx_igraph_maximal_cliques_file,
       graph,
-      subset,
+      subset_arg,
       file,
-      as.numeric(min %||% 0),
-      as.numeric(max %||% 0)
+      clique_bound(min),
+      clique_bound(max, upper = TRUE)
     )
     if (tmpfile) {
       buffer <- read.graph.toraw(file)
@@ -341,19 +235,13 @@ max_cliques <- function(
   # Collector or callback mode
   if (is.null(callback)) {
     # Collector mode: use original implementation
-    if (is.null(subset)) {
-      subset_arg <- NULL
-    } else {
-      subset_arg <- as.numeric(as_igraph_vs(graph, subset) - 1)
-    }
-
     on.exit(.Call(Rx_igraph_finalizer))
     res <- .Call(
       Rx_igraph_maximal_cliques,
       graph,
       subset_arg,
-      as.numeric(min %||% 0),
-      as.numeric(max %||% 0)
+      clique_bound(min),
+      clique_bound(max, upper = TRUE)
     )
     res <- lapply(res, function(x) x + 1)
 
@@ -372,8 +260,8 @@ max_cliques <- function(
 
     maximal_cliques_callback_closure_impl(
       graph = graph,
-      min_size = min %||% 0,
-      max_size = max %||% 0,
+      min_size = clique_bound(min),
+      max_size = clique_bound(max, upper = TRUE),
       callback = callback
     )
     invisible(NULL)
@@ -384,8 +272,8 @@ max_cliques <- function(
 #' @export
 count_max_cliques <- function(
   graph,
-  min = NULL,
-  max = NULL,
+  min = 0,
+  max = Inf,
   ...,
   subset = NULL
 ) {
@@ -432,21 +320,16 @@ count_max_cliques <- function(
   # Argument checks
   ensure_igraph(graph)
 
-  if (is.null(min)) {
-    min <- 0
-  }
-  if (is.null(max)) {
-    max <- 0
-  }
-  min <- as.numeric(min)
-  max <- as.numeric(max)
+  min <- clique_bound(min)
+  max <- clique_bound(max, upper = TRUE)
 
   if (!is.null(subset)) {
     subset <- as.numeric(as_igraph_vs(graph, subset) - 1)
   }
 
+  # maximal_cliques_count_impl() takes no subset, and
+  # maximal_cliques_subset_impl() stores all cliques to count them
   on.exit(.Call(Rx_igraph_finalizer))
-  # Function call
   res <- .Call(Rx_igraph_maximal_cliques_count, graph, subset, min, max)
 
   res
@@ -480,9 +363,9 @@ clique_num <- function(graph) {
 #' @param graph The input graph, directed graphs will be considered as
 #'   undirected ones, multiple edges and loops are ignored.
 #' @param min_weight Numeric constant, lower limit on the weight of the cliques to find.
-#'   `NULL` means no limit, i.e. it is the same as 0.
+#'   The default `0` means no limit.
 #' @param max_weight Numeric constant, upper limit on the weight of the cliques to find.
-#'   `NULL` means no limit.
+#'   The default `Inf` means no limit. `NULL` and `0` also mean no limit.
 #' @inheritParams rlang::args_dots_empty
 #' @param vertex_weights Vertex weight vector. If the graph has a `weight`
 #'   vertex attribute, then this is used by default. If the graph does not have a
@@ -516,7 +399,7 @@ weighted_cliques <- function(
   ...,
   vertex_weights = NULL,
   min_weight = 0,
-  max_weight = 0,
+  max_weight = Inf,
   maximal = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: weighted_cliques, do not edit, see tools/generate-migrations.R
@@ -573,8 +456,8 @@ weighted_cliques <- function(
   weighted_cliques_impl(
     graph = graph,
     vertex_weights = vertex_weights,
-    min_weight = min_weight,
-    max_weight = max_weight,
+    min_weight = clique_bound(min_weight),
+    max_weight = clique_bound(max_weight, upper = TRUE),
     maximal = maximal
   )
 }
@@ -717,9 +600,10 @@ weighted_clique_num <- function(
 #' @param graph The input graph, directed graphs are considered as undirected,
 #'   loop edges and multiple edges are ignored.
 #' @param min Numeric constant, limit for the minimum size of the independent
-#'   vertex sets to find. `NULL` means no limit.
+#'   vertex sets to find. The default `0` means no limit.
 #' @param max Numeric constant, limit for the maximum size of the independent
-#'   vertex sets to find. `NULL` means no limit.
+#'   vertex sets to find. The default `Inf` means no limit.
+#'   `NULL` and `0` also mean no limit.
 #' @return `ivs()`,
 #'   `largest_ivs()` and
 #'   `max_ivs()` return a list containing numeric
@@ -750,31 +634,14 @@ weighted_clique_num <- function(
 #' induced_subgraph(g, largest_ivs(g)[[1]])
 #'
 #' length(max_ivs(g))
-ivs <- function(graph, min = NULL, max = NULL) {
+ivs <- function(graph, min = 0, max = Inf) {
   ensure_igraph(graph)
 
-  if (is.null(min)) {
-    min <- 0
-  }
-
-  if (is.null(max)) {
-    max <- 0
-  }
-
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_independent_vertex_sets,
-    graph,
-    as.numeric(min),
-    as.numeric(max)
+  independent_vertex_sets_impl(
+    graph = graph,
+    min_size = clique_bound(min),
+    max_size = clique_bound(max, upper = TRUE)
   )
-  res <- lapply(res, `+`, 1)
-
-  if (igraph_opt("return.vs.es")) {
-    res <- create_vs_list(graph, res)
-  }
-
-  res
 }
 
 #' @rdname ivs
@@ -791,21 +658,6 @@ max_ivs <- function(graph) {
   maximal_independent_vertex_sets_impl(
     graph = graph
   )
-}
-
-#' Maximal independent vertex sets in the graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximal_ivs()` was renamed to [max_ivs()] to create a more
-#' consistent API.
-#' @export
-#' @inheritParams max_ivs
-#' @keywords internal
-maximal_ivs <- function(graph) {
-  lifecycle::deprecate_warn("2.1.0", "maximal_ivs()", "max_ivs()")
-  max_ivs(graph)
 }
 
 #' @rdname ivs
@@ -826,7 +678,7 @@ clique_size_counts <- function(
   graph,
   ...,
   min = 0,
-  max = 0,
+  max = Inf,
   maximal = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: clique_size_counts, do not edit, see tools/generate-migrations.R
@@ -878,14 +730,14 @@ clique_size_counts <- function(
   if (maximal) {
     maximal_cliques_hist_impl(
       graph = graph,
-      min_size = min,
-      max_size = max
+      min_size = clique_bound(min),
+      max_size = clique_bound(max, upper = TRUE)
     )
   } else {
     clique_size_hist_impl(
       graph = graph,
-      min_size = min,
-      max_size = max
+      min_size = clique_bound(min),
+      max_size = clique_bound(max, upper = TRUE)
     )
   }
 }
@@ -995,4 +847,15 @@ is_ivs <- function(graph, candidate) {
     graph = graph,
     candidate = candidate
   )
+}
+
+# `0` and `Inf` mean "no bound"; the C core spells both as `0`.
+# `NULL` is still accepted from pre-3.0.0 calls and the deprecated aliases.
+# `Inf` means no limit only for an upper bound; a lower bound of `Inf` is
+# rejected by the C core rather than silently treated as no bound.
+clique_bound <- function(x, upper = FALSE) {
+  if (is.null(x) || (upper && identical(as.numeric(x), Inf))) {
+    return(0)
+  }
+  as.numeric(x)
 }

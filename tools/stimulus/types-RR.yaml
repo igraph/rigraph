@@ -13,6 +13,8 @@ OUTFILE:
 INTEGER:
     DEFAULT:
         FINEITER: max(10, log2(vcount(graph)))
+        # IGRAPH_UNLIMITED: a negative bound means no bound.
+        UNLIMITED: -1
     INCONV:
         IN: '%I% <- as.numeric(%I%)'
 
@@ -20,8 +22,15 @@ REAL:
     DEFAULT:
         ECROSSW: 1.0 - sqrt(edge_density(graph))
         ELENW: edge_density(graph) / 10
+        # Defaults of igraph_layout_lgl(). All but LGL_AREA follow its `area` argument.
+        LGL_AREA: vcount(graph)^2
+        LGL_CELLSIZE: 1.5 * sqrt(area / vcount(graph))
+        LGL_MAXDELTA: 2 * sqrt(area / vcount(graph))
+        LGL_REPULSERAD: area * vcount(graph)
         NEDISTW: 0.2 * (1 - edge_density(graph))
         VCOUNT: vcount
+        # IGRAPH_UNLIMITED: a negative bound means no bound.
+        UNLIMITED: -1
     INCONV:
         IN: '%I% <- as.numeric(%I%)'
 
@@ -194,14 +203,7 @@ INT:
 
 VERTEX:
     CALL: '%I% - 1'
-    INCONV: |-
-        %I% <- as_igraph_vs(%I1%, %I%)
-        if (length(%I%) != 1) {
-          cli::cli_abort(
-            "{.arg %I%} must specify exactly one vertex",
-            call = rlang::caller_env()
-          )
-        }
+    INCONV: '%I% <- as_igraph_single_vs(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
@@ -227,14 +229,7 @@ EDGE:
 
 VERTEX_ROOT:
     CALL: '%I% - 1'
-    INCONV: |-
-        %I% <- as_igraph_vs(%I1%, %I%)
-        if (length(%I%) != 1) {
-          cli::cli_abort(
-            "{.arg %I%} must specify exactly one vertex",
-            call = rlang::caller_env()
-          )
-        }
+    INCONV: '%I% <- as_igraph_single_vs(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es") && vcount(%I1%) != 0) {
@@ -251,6 +246,14 @@ VERTEX_SELECTOR:
             if (igraph_opt("return.vs.es")) {
               %I% <- create_vs(%I1%, %I%)
             }
+
+VERTEX_SELECTOR_FROM_TO:
+    # A vids argument, kept where upstream replaced it with a from and a to
+    # vertex set: the one set is passed as both.
+    CALL: '%I% - 1'
+    DEFAULT:
+        ALL: V(%I1%)
+    INCONV: '%I% <- as_igraph_vs(%I1%, %I%)'
 
 VERTEX_INDICES:
     CALL: '%I%'
@@ -309,7 +312,7 @@ EDGE_SELECTOR:
               %I% <- create_es(%I1%, %I%)
             }
 
-EDGEWEIGHTS:
+EDGE_WEIGHTS:
     INCONV: |-
         if (is.null(%I%) && "weight" %in% edge_attr_names(%I1%)) {
           %I% <- edge_attr(%I1%, "weight")
@@ -321,7 +324,7 @@ EDGEWEIGHTS:
         }
 
 EDGE_LENGTHS:
-    # Edge lengths vector - no automatic attribute lookup (unlike EDGEWEIGHTS which checks for "weight" attribute)
+    # Edge lengths vector - no automatic attribute lookup (unlike EDGE_WEIGHTS which checks for "weight" attribute)
     INCONV: |-
         if (!is.null(%I%) && !all(is.na(%I%))) {
           %I% <- as.numeric(%I%)
@@ -329,7 +332,7 @@ EDGE_LENGTHS:
           %I% <- NULL
         }
 
-VERTEXWEIGHTS:
+VERTEX_WEIGHTS:
     INCONV: |-
         if (is.null(%I%) && "weight" %in% vertex_attr_names(%I1%)) {
           %I% <- vertex_attr(%I1%, "weight")
@@ -340,7 +343,7 @@ VERTEXWEIGHTS:
           %I% <- NULL
         }
 
-EDGE_CAPACITY:
+EDGE_CAPACITIES:
     INCONV: |-
         if (is.null(%I%) && "capacity" %in% edge_attr_names(%I1%)) {
           %I% <- edge_attr(%I1%, "capacity")
@@ -371,7 +374,7 @@ ALL_BIPARTITE_TYPES:
 
 BIPARTITE_TYPES_UNNAMED:
 
-VERTEX_COLOR:
+VERTEX_COLORS:
     INCONV: |-
         if (is_missing(%I%)) {
           if ("color" %in% vertex_attr_names(%I1%)) {
@@ -390,7 +393,7 @@ VERTEX_COLOR:
               names(%I%) <- vertex_attr(%I1%, "name")
             }
 
-EDGE_COLOR:
+EDGE_COLORS:
     INCONV: |-
         if (is_missing(%I%)) {
           if ("color" %in% edge_attr_names(%I1%)) {
@@ -407,6 +410,11 @@ EDGE_COLOR:
             %I% <- %I% + 1
 
 'NULL':
+    CALL: {}
+    HEADER: ~
+
+RNG_DEFAULT:
+    # The default RNG, R's own: no R argument; see types-RC.yaml.
     CALL: {}
     HEADER: ~
 
@@ -462,20 +470,24 @@ ISOMORPHISM_FUNC:
 VERTEXSET_LIST:
     CALL: if (!is.null(%I%)) lapply(%I%, function(.x) .x - 1)
     INCONV:
-        IN: |-
-            if (!is.null(%I%) && !is.list(%I%)) {
-              cli::cli_abort(
-                "{.arg %I%} must be a list or NULL",
-                call = rlang::caller_env()
-              )
-            }
+        IN: '%I% <- as_igraph_vs_list(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
               %I% <- create_vs_list(%I1%, %I%)
             }
 
-EDGESET_LIST:
+VERTEX_INDICES_LIST:
+    CALL: if (!is.null(%I%)) lapply(%I%, function(.x) .x - 1)
+    INCONV:
+        IN: '%I% <- as_igraph_vs_list(%I1%, %I%, call = rlang::caller_env())'
+    OUTCONV:
+        OUT: |-
+            if (igraph_opt("return.vs.es")) {
+              %I% <- create_vs_list(%I1%, %I%)
+            }
+
+EDGE_INDICES_LIST:
     CALL: lapply(%I%, function(.x) .x - 1)
     OUTCONV:
         OUT: |-
@@ -483,17 +495,17 @@ EDGESET_LIST:
               %I% <- lapply(%I%, unsafe_create_es, graph = %I1%, es = E(%I1%))
             }
 
-'ARPACKSTORAGE':
+'ARPACK_STORAGE':
     CALL: {}
     HEADER: ~
 
-ARPACKFUNC:
+ARPACK_FUNC:
     CALL: {}
 
 ASTAR_HEURISTIC_FUNC:
     CALL: {}
 
-ARPACKOPT:
+ARPACK_OPTIONS:
     DEFAULT:
         ARPACK_DEFAULTS: arpack_defaults()
     INCONV:
@@ -607,7 +619,15 @@ LAPLACIAN_NORMALIZATION:
 LOOPS:
     DEFAULT:
         ONCE: c("once", "none", "twice")
-    INCONV: '%I% <- switch_igraph_arg(%I%, "none" = 0L, "twice" = 1L, "once" = 2L)'
+        TWICE: c("twice", "none", "once")
+    # A logical is what callers passed while upstream took a boolean here
+    # (igraph_degree() and four more until krlmlr/igraph@e6da4d7):
+    # TRUE counts loops, as "twice" does, and FALSE ignores them.
+    INCONV: |-
+        if (is.logical(%I%)) {
+          %I% <- if (%I%) "twice" else "none"
+        }
+        %I% <- switch_igraph_arg(%I%, "none" = 0L, "twice" = 1L, "once" = 2L)
 
 SIRLIST: {}
 
@@ -647,6 +667,17 @@ RWSTUCK:
         RETURN: c("return", "error")
     INCONV: '%I% <- switch_igraph_arg(%I%, "error" = 0L, "return" = 1L)'
 
+EDGE_TYPE_SW_MULTIPLE:
+    # A logical multiple argument, kept where upstream replaced loops and
+    # multiple with one igraph_edge_type_sw_t allowed_edge_types: it depends on
+    # the EDGE_TYPE_SW_LOOPS loops argument, and TRUE adds multi-edges
+    # (IGRAPH_MULTI_SW) to what loops allows.
+    DEFAULT:
+        'False': 'FALSE'
+        'True': 'TRUE'
+    INCONV:
+        IN: '%I% <- as.logical(%I%)'
+
 EDGE_TYPE_SW:
     DEFAULT:
         SIMPLE: c("simple", "loops", "multi", "all")
@@ -656,6 +687,17 @@ EDGE_TYPE_SW:
     INCONV: |-
         %I% <- switch_igraph_arg(%I%,
           "simple" = 0L, "loop" = 1L, "loops" = 1L, "multi" = 6L, "multiple" = 6L, "all" = 7L)
+
+EDGE_TYPE_SW_LOOPS:
+    # A logical loops argument, kept where upstream replaced it with an
+    # igraph_edge_type_sw_t allowed_edge_types: TRUE allows self-loops
+    # (IGRAPH_LOOPS_SW), FALSE allows neither self-loops nor multi-edges
+    # (IGRAPH_SIMPLE_SW).
+    DEFAULT:
+        'False': 'FALSE'
+        'True': 'TRUE'
+    INCONV:
+        IN: '%I% <- as.logical(%I%)'
 
 WRITE_GML_SW:
     DEFAULT:
@@ -678,6 +720,22 @@ RANDOM_TREE_METHOD:
         LERW: c("lerw", "prufer")
     INCONV: |-
         %I% <- switch_igraph_arg(%I%, "prufer" = 0L, "lerw" = 1L)
+
+LPA_VARIANT:
+    DEFAULT:
+        DOMINANCE: c("dominance", "retention", "fast")
+        RETENTION: c("retention", "dominance", "fast")
+        FAST: c("fast", "dominance", "retention")
+    INCONV: |-
+        %I% <- switch_igraph_arg(%I%, "dominance" = 0L, "retention" = 1L, "fast" = 2L)
+
+LEIDEN_OBJECTIVE:
+    DEFAULT:
+        MODULARITY: c("modularity", "cpm", "er")
+        CPM: c("cpm", "modularity", "er")
+        ER: c("er", "modularity", "cpm")
+    INCONV: |-
+        %I% <- switch_igraph_arg(%I%, "modularity" = 0L, "cpm" = 1L, "er" = 2L)
 
 GREEDY_COLORING_HEURISTIC:
     DEFAULT:
@@ -705,6 +763,15 @@ FVS_ALGORITHM:
         EXACT_IP: c("exact_ip")
     INCONV: |-
         %I% <- switch_igraph_arg(%I%, "exact_ip" = 0L)
+
+MSTALGORITHM:
+    DEFAULT:
+        AUTOMATIC: c("automatic", "unweighted", "prim", "kruskal")
+        UNWEIGHTED: c("unweighted", "automatic", "prim", "kruskal")
+        PRIM: c("prim", "automatic", "unweighted", "kruskal")
+        KRUSKAL: c("kruskal", "automatic", "unweighted", "prim")
+    INCONV: |-
+        %I% <- switch_igraph_arg(%I%, "automatic" = 0L, "unweighted" = 1L, "prim" = 2L, "kruskal" = 3L)
 
 WHEEL_MODE:
     DEFAULT:

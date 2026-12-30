@@ -28,26 +28,6 @@ assortativity.nominal <- function(
   )
 } # nocov end
 
-#' Assortativity coefficient
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `assortativity.degree()` was renamed to [assortativity_degree()] to create a more
-#' consistent API.
-#' @inheritParams assortativity_degree
-#' @keywords internal
-#' @export
-assortativity.degree <- function(graph, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "assortativity.degree()",
-    "assortativity_degree()"
-  )
-  assortativity_degree(graph = graph, directed = directed)
-} # nocov end
-
 ## -----------------------------------------------------------------------
 ##
 ##   IGraph R package
@@ -160,7 +140,7 @@ assortativity.degree <- function(graph, directed = TRUE) {
 #' assortativity_degree(sample_gnp(10000, 3 / 10000))
 #'
 #' # BA model, tends to be dissortative
-#' assortativity_degree(sample_pa(10000, m = 4))
+#' assortativity_degree(sample_pa(10000, m = 4, directed = TRUE))
 assortativity <- function(
   graph,
   values,
@@ -188,66 +168,38 @@ assortativity <- function(
   }
 
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(... =)",
       details = "Arguments `values` and `values.in` must be named."
     )
-    dots <- list(...)
-    dots[["graph"]] <- graph
-    if (!missing(types2)) {
-      dots[["types2"]] <- types2
-    }
-    if (!missing(directed)) {
-      dots[["directed"]] <- directed
-    }
-    if (missing(values)) {
-      dots[["types1"]] <- types1
-    } else {
-      dots[["types1"]] <- values
-    }
-    return(inject(assortativity_legacy(!!!dots)))
   }
 
-  if (missing(values)) {
-    lifecycle::deprecate_warn(
+  if (!is.null(types1)) {
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(types1 =)",
       "assortativity(values =)"
     )
-    values <- types1
   }
 
   if (!is.null(types2)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "assortativity(types2 =)",
       "assortativity(values.in =)"
     )
-    stopifnot(is.null(values_in))
-    values_in <- types2
   }
 
+  # Upstream can weigh assortativity by edge weights (krlmlr/igraph@610a8ab),
+  # which the impl takes from the weight attribute: NA ignores them.
   assortativity_impl(
     graph = graph,
+    weights = NA,
     values = values,
     values_in = values_in,
     directed = directed,
     normalized = normalized
-  )
-}
-
-assortativity_legacy <- function(
-  graph,
-  types1,
-  types2 = NULL,
-  directed = TRUE
-) {
-  assortativity_impl(
-    graph = graph,
-    values = types1,
-    values_in = types2,
-    directed = directed
   )
 }
 
@@ -312,8 +264,11 @@ assortativity_nominal <- function(
     types <- as.integer(as.factor(types))
   }
 
+  # Upstream can weigh assortativity by edge weights (krlmlr/igraph@610a8ab),
+  # which the impl takes from the weight attribute: NA ignores them.
   assortativity_nominal_impl(
     graph = graph,
+    weights = NA,
     types = types,
     directed = directed,
     normalized = normalized

@@ -10,8 +10,8 @@ without_multiples()
 Constructor modifier to drop multiple edges
 }
 \examples{
-sample_(pa(10, m = 3, algorithm = "bag"))
-sample_(pa(10, m = 3, algorithm = "bag"), without_multiples())
+sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), without_multiples())
 }
 \seealso{
 Constructor modifiers (and related functions):

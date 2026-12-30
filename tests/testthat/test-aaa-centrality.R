@@ -345,7 +345,7 @@ test_that("eigenvector_centrality_impl basic", {
   ))
   expect_snapshot(eigenvector_centrality_impl(
     graph = g,
-    directed = TRUE,
+    mode = "out",
     scale = FALSE
   ))
 
@@ -368,10 +368,10 @@ test_that("eigenvector_centrality_impl errors", {
 test_that("hub_and_authority_scores_impl basic", {
   igraph_local_seed(20250909)
   g <- make_full_graph(5)
-  expect_snapshot(hub_and_authority_scores_impl(
+  expect_snapshot_igraph(hub_and_authority_scores_impl(
     graph = g
   ))
-  expect_snapshot(hub_and_authority_scores_impl(
+  expect_snapshot_igraph(hub_and_authority_scores_impl(
     graph = g,
     scale = FALSE
   ))
@@ -644,7 +644,7 @@ test_that("centralization_eigenvector_centrality_impl basic", {
   ))
   expect_snapshot(centralization_eigenvector_centrality_impl(
     graph = g,
-    directed = TRUE,
+    mode = "out",
     normalized = FALSE
   ))
 
@@ -673,7 +673,7 @@ test_that("centralization_eigenvector_centrality_tmax_impl basic", {
   ))
   expect_snapshot(centralization_eigenvector_centrality_tmax_impl(
     nodes = 3,
-    directed = TRUE
+    mode = "out"
   ))
 
   # Structured tests
@@ -749,27 +749,8 @@ test_that("pagerank_impl basic", {
   ))
 })
 
-test_that("hub_score_impl basic", {
-  igraph_local_seed(20250909)
-  g <- make_star(5, mode = "undirected")
-  out <- hub_score_impl(graph = g, scale = TRUE, weights = NULL)
-  # FIXME: out$vector unstable despite random seed
-  expect_length(out$vector, 5)
-  expect_type(out$vector, "double")
-  out$vector <- NULL
-  expect_snapshot(out)
-})
-
-test_that("authority_score_impl basic", {
-  igraph_local_seed(20250909)
-  g <- make_star(5, mode = "undirected")
-  out <- authority_score_impl(graph = g, scale = TRUE, weights = NULL)
-  # FIXME: out$vector unstable despite random seed
-  expect_length(out$vector, 5)
-  expect_type(out$vector, "double")
-  out$vector <- NULL
-  expect_snapshot(out)
-})
+# upstream igraph@03776a4: igraph_hub_score() and igraph_authority_score()
+# are removed; hub_and_authority_scores_impl() is tested above.
 
 # Additional centrality
 

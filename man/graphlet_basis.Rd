@@ -20,7 +20,10 @@ graphlets(graph, ..., weights = NULL, n_iter = 1000)
 
 \item{weights}{Edge weights. If the graph has a \code{weight} edge attribute
 and this argument is \code{NULL} (the default), then the \code{weight} edge
-attribute is used.}
+attribute is used.
+The graphlet functions require weights: unlike in most other functions,
+\code{NA} is an error, and so is \code{NULL} for a graph without a \code{weight} edge
+attribute.}
 
 \item{cliques}{A list of vertex IDs, the graphlet basis to use for the
 projection.}
@@ -73,7 +76,7 @@ the algorithm, and they are useful if the user wishes to perform them
 individually: \code{graphlet_basis()} and \code{graphlet_proj()}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Graphlets.html#igraph_graphlets_candidate_basis}{\code{graphlets_candidate_basis()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Graphlets.html#igraph_graphlets_project}{\code{graphlets_project()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Graphlets.html#igraph_graphlets}{\code{graphlets()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets_candidate_basis}{\code{graphlets_candidate_basis()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets_project}{\code{graphlets_project()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Graphlets.html#igraph_graphlets}{\code{graphlets()}}
 }
 
 \examples{
@@ -87,7 +90,7 @@ D2[3:5, 3:5] <- 3
 D3[2:5, 2:5] <- 1
 
 g <- simplify(graph_from_adjacency_matrix(D1 + D2 + D3,
-  mode = "undirected", weighted = TRUE
+  mode = "undirected", weighted = TRUE, loops = "none"
 ))
 V(g)$color <- "white"
 E(g)$label <- E(g)$weight

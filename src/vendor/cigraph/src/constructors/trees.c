@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2022 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -25,8 +25,6 @@
 /**
  * \function igraph_tree_from_parent_vector
  * \brief Constructs a tree or forest from a vector encoding the parent of each vertex.
- *
- * \experimental
  *
  * Rooted trees and forests are conveniently represented using a \p parents
  * vector where the ID of the parent of vertex \c v is stored in <code>parents[v]</code>.
@@ -74,7 +72,7 @@ igraph_error_t igraph_tree_from_parent_vector(
         const igraph_vector_int_t *parents,
         igraph_tree_mode_t type) {
 
-    const igraph_integer_t no_of_nodes = igraph_vector_int_size(parents);
+    const igraph_int_t no_of_nodes = igraph_vector_int_size(parents);
     igraph_vector_int_t seen;
     igraph_vector_int_t edges;
     igraph_bool_t directed, intree;
@@ -95,23 +93,24 @@ igraph_error_t igraph_tree_from_parent_vector(
         return igraph_empty(graph, 0, directed);
     }
 
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&seen, no_of_nodes);
-
     /* A tree has no_of_nodes - 1 edges but a forest has fewer. In order to support
      * the use case of extracting small sub-trees of large graphs, we only reserve
      * the full amount of memory needed for a tree when the graph is small.
-     * This also eliminates the need to check for integer overflow. */
+     * This also eliminates the need to check for integer overflow.
+     * 'edges' must be on the finally stack below 'seen', as 'seen' is destroyed first. */
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, no_of_nodes > 1024 ? 2048 : 2*(no_of_nodes-1));
     igraph_vector_int_clear(&edges);
 
-    igraph_integer_t c=1;
-    for (igraph_integer_t i=0; i < no_of_nodes; i++) {
-        igraph_integer_t v = i;
+    IGRAPH_VECTOR_INT_INIT_FINALLY(&seen, no_of_nodes);
+
+    igraph_int_t c=1;
+    for (igraph_int_t i=0; i < no_of_nodes; i++) {
+        igraph_int_t v = i;
 
         if (VECTOR(seen)[v]) continue;
 
         while (true) {
-            igraph_integer_t u;
+            igraph_int_t u;
 
             VECTOR(seen)[v] = c; /* mark v as seen in the current round */
             u = VECTOR(*parents)[v];

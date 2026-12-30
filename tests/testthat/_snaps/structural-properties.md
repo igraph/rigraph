@@ -66,6 +66,39 @@
       ! The `neimode` argument of `bfs()` was deprecated in igraph 1.3.0 and is now defunct.
       i Please use the `mode` argument instead.
 
+# distances() with Johnson's algorithm supports all modes
+
+    Code
+      distances(g, mode = "all", algorithm = "johnson")
+    Condition
+      Error in `distances()`:
+      ! Undirected graph with negative weight. Negative cycle detected while calculating shortest paths
+      Source: <file>:<line>
+
+# shortest_paths() requires exactly one, non-negative `from` vertex
+
+    Code
+      shortest_paths(g, from = c(1, 2), to = 3)
+    Condition
+      Error in `shortest_paths()`:
+      ! `from` must specify exactly one vertex, not 2.
+    Code
+      shortest_paths(g, from = -1, to = 3)
+    Condition
+      Error in `shortest_paths()`:
+      ! `from` must be a positive vertex ID, not a negative one.
+
+# k_shortest_paths() rejects arguments in `...` (#3206)
+
+    Code
+      k_shortest_paths(g, 1, 5, k = 1, rep(1, 5))
+    Condition
+      Error in `k_shortest_paths()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = rep(1, 5)
+      i Did you forget to name an argument?
+
 # laplacian_matrix() works
 
     Code
@@ -76,15 +109,6 @@
       [1,]  410 -210 -200
       [2,] -210  590 -380
       [3,] -200 -380  580
-
-# laplacian_matrix(normalized =) is deprecated but still works
-
-    Code
-      L <- laplacian_matrix(g, normalized = TRUE, sparse = FALSE)
-    Condition
-      Warning:
-      The `normalized` argument of `laplacian_matrix()` is deprecated as of igraph 2.0.3.
-      i Please use the `normalization` argument instead.
 
 # shortest_paths() returns inbound edges as an edge sequence
 
@@ -101,6 +125,30 @@
     Output
       -- <edge sequence> 5/5 ---------------------------------------------------------
       [1] NA      1 -> 2  2 -> 3  NA      NA     
+
+# subcomponent() needs exactly one vertex
+
+    Code
+      subcomponent(g, 1:2)
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must specify exactly one vertex, not 2.
+
+---
+
+    Code
+      subcomponent(g, integer())
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must specify exactly one vertex, not 0.
+
+# subcomponent() rejects a negative vertex ID
+
+    Code
+      subcomponent(g, -1, mode = "all")
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must be a positive vertex ID, not a negative one.
 
 # degree(v = ) is deprecated but still works
 
@@ -128,4 +176,16 @@
       Warning:
       The `eids` argument of `which_multiple()` is deprecated as of igraph 3.0.0.
       i Please use the `edges` argument instead.
+
+# a defaulted `mode` on a directed graph warns about the coming change (#622)
+
+    Code
+      degree(g)
+    Condition
+      Warning:
+      Relying on the default `mode = "all"` of `degree()` for a directed graph was deprecated in igraph 3.0.0.
+      i The default will change to `mode = "out"` in a future version.
+      i Pass `mode = "all"` to keep the current behavior.
+    Output
+      [1] 2 2 2 2 2
 

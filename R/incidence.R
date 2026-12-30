@@ -73,7 +73,8 @@ graph_incidence_build <- function(
   directed = FALSE,
   mode = "out",
   multiple = FALSE,
-  weighted = NULL
+  weighted = NULL,
+  call = rlang::caller_env()
 ) {
   num_rows <- nrow(incidence)
   num_cols <- ncol(incidence)
@@ -113,8 +114,22 @@ graph_incidence_build <- function(
       attr = weight_attr
     )
   } else {
-    # Handle unweighted edges, replicating rows for multiple edges
-    el <- el[rep(seq_len(nrow(el)), times = el[, 3]), 1:2]
+    # Handle unweighted edges, replicating rows for multiple edges.
+    # Like the dense path in C, `multiple = TRUE` drops the fractional part
+    # and rejects negative entries, and `multiple = FALSE` creates
+    # one edge per non-zero entry.
+    if (multiple) {
+      if (any(el[, 3] < 0)) {
+        cli::cli_abort(
+          "Bipartite adjacency matrix elements should be non-negative, found {min(el[, 3])}.",
+          call = call
+        )
+      }
+      times <- trunc(el[, 3])
+    } else {
+      times <- as.numeric(el[, 3] != 0)
+    }
+    el <- el[rep(seq_len(nrow(el)), times = times), 1:2, drop = FALSE]
     res <- make_graph(
       n = num_rows + num_cols,
       edgelist_to_vertex_pairs(el),
@@ -142,9 +157,9 @@ graph_incidence_build <- function(
 #' `graph_from_biadjacency_matrix()` can operate in two modes, depending on the
 #' `multiple` argument. If it is `FALSE` then a single edge is
 #' created for every non-zero element in the bipartite adjacency matrix. If
-#' `multiple` is `TRUE`, then the matrix elements are rounded up to
-#' the closest non-negative integer to get the number of edges to create
-#' between a pair of vertices.
+#' `multiple` is `TRUE`, then the matrix elements give the number of edges
+#' to create between a pair of vertices.
+#' They must be non-negative, and their fractional part is discarded.
 #'
 #' @param incidence The input bipartite adjacency matrix. It can also be a sparse matrix
 #'   from the `Matrix` package.
@@ -291,7 +306,8 @@ graph_from_biadjacency_matrix <- function(
     directed = directed,
     mode = mode,
     multiple = multiple,
-    weighted = weighted
+    weighted = weighted,
+    call = rlang::current_env()
   )
 
   ## Add names
@@ -318,29 +334,6 @@ graph_from_biadjacency_matrix <- function(
   }
   res
 }
-#' Graph from incidence matrix
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph_from_incidence_matrix()` was renamed to [graph_from_biadjacency_matrix()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_biadjacency_matrix
-#' @keywords internal
-#' @details
-#' Some authors refer to the bipartite adjacency matrix as the
-#' "bipartite incidence matrix". igraph 1.6.0 and later does not use
-#' this naming to avoid confusion with the edge-vertex incidence matrix.
-#' @export
-from_incidence_matrix <- function(...) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "graph_from_incidence_matrix()",
-    "graph_from_biadjacency_matrix()"
-  )
-  graph_from_biadjacency_matrix(...)
-} # nocov end
 #' From incidence matrix
 #'
 #' @description

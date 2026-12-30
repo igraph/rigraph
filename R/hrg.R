@@ -1,120 +1,3 @@
-#' Predict edges based on a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.predict()` was renamed to [predict_edges()] to create a more
-#' consistent API.
-#' @inheritParams predict_edges
-#' @keywords internal
-#' @export
-hrg.predict <- function(
-  graph,
-  hrg = NULL,
-  start = FALSE,
-  num.samples = 10000,
-  num.bins = 25
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.predict()", "predict_edges()")
-  predict_edges(
-    graph = graph,
-    hrg = hrg,
-    start = start,
-    num.samples = num.samples,
-    num.bins = num.bins
-  )
-} # nocov end
-
-#' Fit a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.fit()` was renamed to [fit_hrg()] to create a more
-#' consistent API.
-#' @inheritParams fit_hrg
-#' @keywords internal
-#' @export
-hrg.fit <- function(graph, hrg = NULL, start = FALSE, steps = 0) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.fit()", "fit_hrg()")
-  fit_hrg(graph = graph, hrg = hrg, start = start, steps = steps)
-} # nocov end
-
-#' Sample from a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.game()` was renamed to [sample_hrg()] to create a more
-#' consistent API.
-#' @inheritParams sample_hrg
-#' @keywords internal
-#' @export
-hrg.game <- function(hrg) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.game()", "sample_hrg()")
-  sample_hrg(hrg = hrg)
-} # nocov end
-
-#' Create an igraph graph from a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.dendrogram()` was renamed to [hrg_tree()] to create a more
-#' consistent API.
-#' @inheritParams hrg_tree
-#' @keywords internal
-#' @export
-hrg.dendrogram <- function(hrg) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.dendrogram()", "hrg_tree()")
-  hrg_tree(hrg = hrg)
-} # nocov end
-
-#' Create a hierarchical random graph from an igraph graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.create()` was renamed to [hrg()] to create a more
-#' consistent API.
-#' @inheritParams hrg
-#' @keywords internal
-#' @export
-hrg.create <- function(graph, prob) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.create()", "hrg()")
-  hrg(graph = graph, prob = prob)
-} # nocov end
-
-#' Create a consensus tree from several hierarchical random graph models
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.consensus()` was renamed to [consensus_tree()] to create a more
-#' consistent API.
-#' @inheritParams consensus_tree
-#' @keywords internal
-#' @export
-hrg.consensus <- function(
-  graph,
-  hrg = NULL,
-  start = FALSE,
-  num.samples = 10000
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.consensus()", "consensus_tree()")
-  consensus_tree(
-    graph = graph,
-    hrg = hrg,
-    start = start,
-    num.samples = num.samples
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2011-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -355,6 +238,14 @@ fit_hrg <- function(
 #'     }
 #'   }
 #' @family hierarchical random graph functions
+#' @examples
+#' # A graph with two dense groups
+#' g <- sample_gnp(10, p = 1 / 2) + sample_gnp(10, p = 1 / 2)
+#' hrg <- fit_hrg(g)
+#' hrg
+#'
+#' # The consensus tree for it
+#' consensus_tree(g, hrg = hrg, start = TRUE, n_samples = 100)
 #' @export
 consensus_tree <- function(
   graph,
@@ -648,7 +539,7 @@ as.igraph.igraphHRG <- function(x, ...) {
   ll <- ifelse(x$left < 0, -x$left + ovc, x$left + 1)
   rr <- ifelse(x$right < 0, -x$right + ovc, x$right + 1)
   edges <- c(rbind(seq_len(ivc) + ovc, ll), rbind(seq_len(ivc) + ovc, rr))
-  res <- make_graph(edges)
+  res <- make_graph(edges, directed = TRUE)
 
   V(res)$name <- c(
     if (!is.null(x$names)) x$names else as.character(1:ovc),

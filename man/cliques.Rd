@@ -12,21 +12,21 @@
 \alias{is_clique}
 \title{Functions to find cliques, i.e. complete subgraphs in a graph}
 \usage{
-cliques(graph, min = NULL, max = NULL, ..., callback = NULL)
+cliques(graph, min = 0, max = Inf, ..., callback = NULL)
 
 largest_cliques(graph)
 
 max_cliques(
   graph,
-  min = NULL,
-  max = NULL,
+  min = 0,
+  max = Inf,
   subset = NULL,
   file = NULL,
   ...,
   callback = NULL
 )
 
-count_max_cliques(graph, min = NULL, max = NULL, ..., subset = NULL)
+count_max_cliques(graph, min = 0, max = Inf, ..., subset = NULL)
 
 clique_num(graph)
 
@@ -34,7 +34,7 @@ largest_weighted_cliques(graph, ..., vertex_weights = NULL)
 
 weighted_clique_num(graph, ..., vertex_weights = NULL)
 
-clique_size_counts(graph, ..., min = 0, max = 0, maximal = FALSE)
+clique_size_counts(graph, ..., min = 0, max = Inf, maximal = FALSE)
 
 is_clique(graph, candidate, ..., directed = FALSE)
 }
@@ -42,10 +42,10 @@ is_clique(graph, candidate, ..., directed = FALSE)
 \item{graph}{The input graph.}
 
 \item{min}{Numeric constant, lower limit on the size of the cliques to find.
-\code{NULL} means no limit, i.e. it is the same as 0.}
+The default \code{0} means no limit.}
 
 \item{max}{Numeric constant, upper limit on the size of the cliques to find.
-\code{NULL} means no limit.}
+The default \code{Inf} means no limit. \code{NULL} and \code{0} also mean no limit.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
@@ -71,7 +71,7 @@ parallelize the finding of maximal cliques.}
 character scalar. The output of the algorithm is written to this file. (If
 it exists, then it will be overwritten.) Each clique will be a separate line
 in the file, given with the numeric IDs of its vertices, separated by
-whitespace.}
+whitespace. Vertex IDs in the file start from zero, not one.}
 
 \item{vertex_weights}{Vertex weight vector. If the graph has a \code{weight}
 vertex attribute, then this is used by default. If the graph does not have a
@@ -138,7 +138,7 @@ of clique sizes, between the given minimum and maximum clique size.
 \code{is_clique()} tests whether all pairs within a vertex set are connected.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_cliques_callback}{\code{cliques_callback()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_cliques}{\code{cliques()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_largest_cliques}{\code{largest_cliques()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_maximal_cliques_callback}{\code{maximal_cliques_callback()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_clique_number}{\code{clique_number()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_largest_weighted_cliques}{\code{largest_weighted_cliques()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_weighted_clique_number}{\code{weighted_clique_number()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_clique_size_hist}{\code{clique_size_hist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_maximal_cliques_hist}{\code{maximal_cliques_hist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_is_clique}{\code{is_clique()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_cliques_callback}{\code{cliques_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_cliques}{\code{cliques()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_largest_cliques}{\code{largest_cliques()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_maximal_cliques_callback}{\code{maximal_cliques_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_clique_number}{\code{clique_number()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_largest_weighted_cliques}{\code{largest_weighted_cliques()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_weighted_clique_number}{\code{weighted_clique_number()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_clique_size_hist}{\code{clique_size_hist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_maximal_cliques_hist}{\code{maximal_cliques_hist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_is_clique}{\code{is_clique()}}
 }
 
 \examples{

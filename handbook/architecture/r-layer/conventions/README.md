@@ -19,7 +19,7 @@ A function touched for any reason has its remaining `.Call()` sites replaced in 
 The package's own name is never written into the code: it is read at run time, so that the `igraph.dev` flavor works unchanged
 ([`branches/flavors/`](/handbook/branches/flavors/README.md)), and a test guards it ([`testing/guards/`](/handbook/testing/guards/README.md)).
 
-**Deprecations.** A deprecated function is not changed.
+**Deprecations.** A deprecated function is not changed, and keeps its old defaults when its replacement's defaults change.
 The deprecation tooling under `tools/` (`tools/migrations/`, `tools/*lifecycle*.R`) generates and checks the migration table.
 
 *To deepen: absorb `CONTRIBUTING.md` § Writing igraph Code, and say what the lifecycle tooling under `tools/` generates and which CI step checks it.*

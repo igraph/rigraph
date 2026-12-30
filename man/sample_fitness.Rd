@@ -75,14 +75,14 @@ distribution. Alternatively, you may use \code{\link[=sample_fitness_pl]{sample_
 which generates the fitnesses for you with a given exponent.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_static_fitness_game}{\code{static_fitness_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_static_fitness_game}{\code{static_fitness_game()}}
 }
 
 \examples{
 
 N <- 10000
 g <- sample_fitness(5 * N, sample((1:50)^-2, N, replace = TRUE))
-degree_distribution(g)
+degree_distribution(g, mode = "all")
 plot(degree_distribution(g, cumulative = TRUE), log = "xy")
 }
 \references{

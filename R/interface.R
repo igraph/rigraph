@@ -130,7 +130,7 @@ add.edges <- function(graph, edges, ..., attr = list()) {
 #' @family functions for manipulating graph structure
 #'
 #' @examples
-#' g <- make_empty_graph(n = 5) %>%
+#' g <- make_empty_graph(n = 5, directed = TRUE) %>%
 #'   add_edges(c(
 #'     1, 2,
 #'     2, 3,
@@ -154,11 +154,9 @@ add_edges <- function(graph, edges, ..., attr = list()) {
   edges <- edge_pairs_arg(edges, arg = "edges", fn = "add_edges")
 
   edges.orig <- ecount(graph)
-  on.exit(.Call(Rx_igraph_finalizer))
-  graph <- .Call(
-    Rx_igraph_add_edges_manual,
-    graph,
-    as_igraph_vs(graph, edges) - 1
+  graph <- add_edges_impl(
+    graph = graph,
+    edges = edges
   )
   edges.new <- ecount(graph)
 
@@ -198,7 +196,7 @@ add_edges <- function(graph, edges, ..., attr = list()) {
 #'
 #' @export
 #' @examples
-#' g <- make_empty_graph() %>%
+#' g <- make_empty_graph(directed = TRUE) %>%
 #'   add_vertices(3, color = "red") %>%
 #'   add_vertices(2, color = "green") %>%
 #'   add_edges(c(
@@ -249,7 +247,9 @@ add_vertices <- function(graph, nv, ..., attr = list()) {
 #' @param edges The edges to remove, specified as an edge sequence. Typically
 #'   this is either a numeric vector containing edge IDs, or a character vector
 #'   containing the IDs or names of the source and target vertices, separated by
-#'   `|`. A two-column matrix or data frame is also accepted, each row giving the
+#'   `|`. Among multiple edges between the same two vertices, `"a|b"` removes
+#'   the one with the lowest edge ID.
+#'   A two-column matrix or data frame is also accepted, each row giving the
 #'   two endpoints of an edge to remove.
 #' @return The graph, with the edges removed.
 #'
@@ -468,10 +468,7 @@ neighbors <- function(
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
-  vertex <- as_igraph_vs(graph, vertex)
-  if (length(vertex) == 0) {
-    cli::cli_abort("{.arg vertex} must specify at least one vertex.")
-  }
+  vertex <- as_igraph_single_vs(graph, vertex)
 
   neighbors_impl(
     graph = graph,
@@ -582,12 +579,17 @@ incident <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "incident")
+  }
+
   # For undirected graphs, mode doesn't matter, use "all"
   if (!is_directed(graph)) {
     mode <- "all"
   } else {
     mode <- igraph_match_arg(mode)
   }
+  vertex <- as_igraph_single_vs(graph, vertex)
 
   incident_impl(
     graph = graph,
@@ -926,7 +928,7 @@ el_to_vec <- function(
 #'
 #' ## For multiple edges, a single edge id is returned,
 #' ## as many times as corresponding pairs in the vertex series.
-#' g <- make_graph(rep(c(1, 2), 5))
+#' g <- make_graph(rep(c(1, 2), 5), directed = TRUE)
 #' eis <- get_edge_ids(g, c(1, 2, 1, 2))
 #' eis
 #' E(g)[eis]

@@ -50,19 +50,19 @@ with a single edge (and potentially many isolates).
 a graph-level score from vertex-level scores.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization}{\code{centralization()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization}{\code{centralization()}}
 }
 
 \examples{
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, mode = "all")$centralization
 centr_clo(g, mode = "all")$centralization
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 
 # Calculate centralization from pre-computed scores
-deg <- degree(g)
-tmax <- centr_degree_tmax(g, loops = FALSE)
+deg <- degree(g, mode = "all")
+tmax <- centr_degree_tmax(g, loops = FALSE, mode = "all")
 centralize(deg, tmax)
 
 # The most centralized graph according to eigenvector centrality

@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -49,8 +48,8 @@
 /**
  * \section igraph_dqueue
  * <para>
- * This is the classic data type of the double ended queue. Most of
- * the time it is used if a First-In-First-Out (FIFO) behavior is
+ * This is the classic data type of the double-ended queue. Most of
+ * the time it is used if a first-in-first-out (FIFO) behavior is
  * needed. See the operations below.
  * </para>
  *
@@ -62,9 +61,9 @@
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_init
- * \brief Initialize a double ended queue (deque).
+ * \brief Initializes a double-ended queue (deque).
  *
- * The queue will be always empty.
+ * The queue will always be empty.
  *
  * \param q Pointer to an uninitialized deque.
  * \param capacity How many elements to allocate memory for.
@@ -73,7 +72,7 @@
  * Time complexity: O(\p capacity).
  */
 
-igraph_error_t FUNCTION(igraph_dqueue, init)(TYPE(igraph_dqueue)* q, igraph_integer_t capacity) {
+igraph_error_t FUNCTION(igraph_dqueue, init)(TYPE(igraph_dqueue)* q, igraph_int_t capacity) {
     IGRAPH_ASSERT(q != NULL);
     IGRAPH_ASSERT(capacity >= 0);
 
@@ -91,7 +90,7 @@ igraph_error_t FUNCTION(igraph_dqueue, init)(TYPE(igraph_dqueue)* q, igraph_inte
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_destroy
- * \brief Destroy a double ended queue.
+ * \brief Destroys a double-ended queue.
  *
  * \param q The queue to destroy.
  *
@@ -106,7 +105,7 @@ void FUNCTION(igraph_dqueue, destroy)(TYPE(igraph_dqueue)* q) {
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_empty
- * \brief Decide whether the queue is empty.
+ * \brief Decides whether the queue is empty.
  *
  * \param q The queue.
  * \return Boolean, true if \p q contains at least one element,
@@ -124,7 +123,7 @@ igraph_bool_t FUNCTION(igraph_dqueue, empty)(const TYPE(igraph_dqueue)* q) {
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_clear
- * \brief Remove all elements from the queue.
+ * \brief Removes all elements from the queue.
  *
  * \param q The queue.
  *
@@ -141,7 +140,7 @@ void FUNCTION(igraph_dqueue, clear)(TYPE(igraph_dqueue)* q) {
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_full
- * \brief Check whether the queue is full.
+ * \brief Checks whether the queue is full.
  *
  * If a queue is full the next \ref igraph_dqueue_push() operation will allocate
  * more memory.
@@ -149,7 +148,7 @@ void FUNCTION(igraph_dqueue, clear)(TYPE(igraph_dqueue)* q) {
  * \param q The queue.
  * \return \c true if \p q is full, \c false otherwise.
  *
- * Time complecity: O(1).
+ * Time complexity: O(1).
  */
 
 igraph_bool_t FUNCTION(igraph_dqueue, full)(TYPE(igraph_dqueue)* q) {
@@ -169,7 +168,7 @@ igraph_bool_t FUNCTION(igraph_dqueue, full)(TYPE(igraph_dqueue)* q) {
  * Time complexity: O(1).
  */
 
-igraph_integer_t FUNCTION(igraph_dqueue, size)(const TYPE(igraph_dqueue)* q) {
+igraph_int_t FUNCTION(igraph_dqueue, size)(const TYPE(igraph_dqueue)* q) {
     IGRAPH_ASSERT(q != NULL);
     IGRAPH_ASSERT(q->stor_begin != NULL);
     if (q->end == NULL) {
@@ -197,7 +196,7 @@ igraph_integer_t FUNCTION(igraph_dqueue, size)(const TYPE(igraph_dqueue)* q) {
 BASE FUNCTION(igraph_dqueue, head)(const TYPE(igraph_dqueue)* q) {
     IGRAPH_ASSERT(q != NULL);
     IGRAPH_ASSERT(q->stor_begin != NULL);
-    IGRAPH_ASSERT(q->stor_end != NULL); /* queue is not empty */
+    IGRAPH_ASSERT(q->end != NULL); /* queue is not empty */
     return *(q->begin);
 }
 
@@ -217,7 +216,7 @@ BASE FUNCTION(igraph_dqueue, head)(const TYPE(igraph_dqueue)* q) {
 BASE FUNCTION(igraph_dqueue, back)(const TYPE(igraph_dqueue)* q) {
     IGRAPH_ASSERT(q != NULL);
     IGRAPH_ASSERT(q->stor_begin != NULL);
-    IGRAPH_ASSERT(q->stor_end != NULL); /* queue is not empty */
+    IGRAPH_ASSERT(q->end != NULL); /* queue is not empty */
     if (q->end == q->stor_begin) {
         return *(q->stor_end - 1);
     }
@@ -227,7 +226,7 @@ BASE FUNCTION(igraph_dqueue, back)(const TYPE(igraph_dqueue)* q) {
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_pop
- * \brief Remove the head.
+ * \brief Removes the head.
  *
  * Removes and returns the first element in the queue. The queue must
  * be non-empty.
@@ -241,7 +240,7 @@ BASE FUNCTION(igraph_dqueue, back)(const TYPE(igraph_dqueue)* q) {
 BASE FUNCTION(igraph_dqueue, pop)(TYPE(igraph_dqueue)* q) {
     IGRAPH_ASSERT(q != NULL);
     IGRAPH_ASSERT(q->stor_begin != NULL);
-    IGRAPH_ASSERT(q->stor_end != NULL); /* queue is not empty */
+    IGRAPH_ASSERT(q->end != NULL); /* queue is not empty */
     BASE tmp = *(q->begin);
     (q->begin)++;
     if (q->begin == q->stor_end) {
@@ -272,7 +271,7 @@ BASE FUNCTION(igraph_dqueue, pop_back)(TYPE(igraph_dqueue)* q) {
     BASE tmp;
     IGRAPH_ASSERT(q != NULL);
     IGRAPH_ASSERT(q->stor_begin != NULL);
-    IGRAPH_ASSERT(q->stor_end != NULL); /* queue is not empty */
+    IGRAPH_ASSERT(q->end != NULL); /* queue is not empty */
     if (q->end != q->stor_begin) {
         tmp = *((q->end) - 1);
         q->end = (q->end) - 1;
@@ -322,8 +321,8 @@ igraph_error_t FUNCTION(igraph_dqueue, push)(TYPE(igraph_dqueue)* q, BASE elem) 
         /* full, allocate more storage */
 
         BASE *bigger = NULL, *old = q->stor_begin;
-        igraph_integer_t old_size = q->stor_end - q->stor_begin;
-        igraph_integer_t new_capacity = old_size < IGRAPH_INTEGER_MAX/2 ? old_size * 2 : IGRAPH_INTEGER_MAX;
+        igraph_int_t old_size = q->stor_end - q->stor_begin;
+        igraph_int_t new_capacity = old_size < IGRAPH_INTEGER_MAX/2 ? old_size * 2 : IGRAPH_INTEGER_MAX;
 
         if (old_size == IGRAPH_INTEGER_MAX) {
             IGRAPH_ERROR("Cannot push to dqueue, already at maximum size.", IGRAPH_EOVERFLOW);
@@ -405,7 +404,7 @@ igraph_error_t FUNCTION(igraph_dqueue, fprint)(const TYPE(igraph_dqueue)* q, FIL
 /**
  * \ingroup dqueue
  * \function igraph_dqueue_get
- * \brief Access an element in a queue.
+ * \brief Accesses an element in a queue.
  *
  * \param q The queue.
  * \param idx The index of the element within the queue.
@@ -414,30 +413,10 @@ igraph_error_t FUNCTION(igraph_dqueue, fprint)(const TYPE(igraph_dqueue)* q, FIL
  * Time complexity: O(1).
  */
 
-BASE FUNCTION(igraph_dqueue, get)(const TYPE(igraph_dqueue) *q, igraph_integer_t idx) {
+BASE FUNCTION(igraph_dqueue, get)(const TYPE(igraph_dqueue) *q, igraph_int_t idx) {
     IGRAPH_ASSERT(idx >= 0);
     IGRAPH_ASSERT(idx < FUNCTION(igraph_dqueue, size)(q));
-    if ((q->begin + idx < q->end) ||
-        (q->begin >= q->end && q->begin + idx < q->stor_end)) {
-        return q->begin[idx];
-    } else if (q->begin >= q->end && q->stor_begin + idx < q->end) {
-        idx = idx - (q->stor_end - q->begin);
-        return q->stor_begin[idx];
-    } else {
-        /* The assertions at the top make it impossible to reach here,
-           but omitting this branch would cause compiler warnings. */
-        IGRAPH_FATAL("Out of bounds access in dqueue.");
-    }
-}
-
-/**
- * \ingroup dqueue
- * \function igraph_dqueue_e
- * \brief Access an element in a queue (deprecated alias).
- *
- * \deprecated-by igraph_dqueue_get 0.10.2
- */
-
-BASE FUNCTION(igraph_dqueue, e)(const TYPE(igraph_dqueue) *q, igraph_integer_t idx) {
-    return FUNCTION(igraph_dqueue, get)(q, idx);
+    /* Number of elements from 'begin' to the end of the storage. */
+    const igraph_int_t tail = q->stor_end - q->begin;
+    return idx < tail ? q->begin[idx] : q->stor_begin[idx - tail];
 }

@@ -41,6 +41,7 @@
 #' @param weights The edge weights. All edge weights must be non-negative;
 #'   additionally, no edge weight may be NaN. If it is `NULL` (the default)
 #'   and the graph has a `weight` edge attribute, then it is used automatically.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param vertices The vertex IDs of the vertices for which the calculation will be done.
 #'   Applies to the local efficiency calculation only. The default `NULL`
 #'   selects all vertices.
@@ -223,6 +224,10 @@ local_efficiency <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "local_efficiency")
+  }
+
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
@@ -289,6 +294,10 @@ average_local_efficiency <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "average_local_efficiency")
+  }
 
   average_local_efficiency_impl(
     graph = graph,

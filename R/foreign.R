@@ -59,43 +59,6 @@ read.graph <- function(
   read_graph(file = file, format = format, ...)
 } # nocov end
 
-#' Load a graph from the graph database for testing graph isomorphism.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.graphdb()` was renamed to [graph_from_graphdb()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_graphdb
-#' @param nodes `r lifecycle::badge("deprecated")` Use `n` in
-#'   [graph_from_graphdb()] instead.
-#' @keywords internal
-#' @export
-graph.graphdb <- function(
-  url = NULL,
-  prefix = "iso",
-  type = "r001",
-  nodes = NULL,
-  pair = "A",
-  which = 0,
-  base = "http://cneurocvs.rmki.kfki.hu/graphdb/gzip",
-  compressed = TRUE,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.graphdb()", "graph_from_graphdb()")
-  graph_from_graphdb(
-    url = url,
-    prefix = prefix,
-    type = type,
-    n = nodes,
-    pair = pair,
-    which = which,
-    base = base,
-    compressed = compressed,
-    directed = directed
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -122,11 +85,22 @@ graph.graphdb <- function(
 ###################################################################
 
 read.graph.toraw <- function(filename) {
+  # The connection is read to the end and then closed, even if the caller
+  # opened it.
   if (is.character(filename)) {
     filename <- file(filename, open = "rb")
-  }
-  if (!isOpen(filename)) {
+  } else if (!isOpen(filename)) {
     open(filename, open = "rb")
+  }
+  on.exit(close(filename))
+
+  # readBin() refuses connections opened in text mode.
+  if (identical(summary(filename)$text, "text")) {
+    lines <- readLines(filename, warn = FALSE)
+    if (length(lines) == 0) {
+      return(raw(0))
+    }
+    return(charToRaw(paste0(paste(lines, collapse = "\n"), "\n")))
   }
 
   tmpbufsize <- 20000
@@ -139,27 +113,39 @@ read.graph.toraw <- function(filename) {
       break
     }
   }
-  close(filename)
 
   unlist(chunks, use.names = FALSE)
 }
 
+# igraph's boolean attribute type has no missing value, so the C attribute
+# handler exports a logical attribute containing NA as numeric
+# (TRUE = 1, FALSE = 0, NA = NaN). Say so once per attribute.
+warn_logical_na_attrs <- function(attrs) {
+  for (name in names(attrs)) {
+    value <- attrs[[name]]
+    if (is.logical(value) && anyNA(value)) {
+      cli::cli_warn(
+        "Logical attribute {.val {name}} contains {.code NA} and is written as numeric."
+      )
+    }
+  }
+}
+
 write.graph.fromraw <- function(buffer, file) {
-  closeit <- FALSE
+  # A connection is closed again only if it was opened here.
   if (is.character(file)) {
-    file <- file(file, open = "w+b")
-    closeit <- TRUE
+    file <- file(file, open = "wb")
+    on.exit(close(file))
+  } else if (!isOpen(file)) {
+    open(file, open = "wb")
+    on.exit(close(file))
   }
 
-  if (!isOpen(file)) {
-    file <- open(file)
-    closeit <- TRUE
-  }
-
-  writeBin(buffer, file)
-
-  if (closeit) {
-    close(file)
+  # writeBin() refuses connections opened in text mode.
+  if (identical(summary(file)$text, "text")) {
+    writeLines(rawToChar(buffer), file, sep = "")
+  } else {
+    writeBin(buffer, file)
   }
 
   invisible(NULL)
@@ -220,6 +206,8 @@ write.graph.fromraw <- function(buffer, file) {
 #'       their appearance in the .ncol file.
 #'       If it is not `character(0)` and some unknown vertex names are found
 #'       in the .ncol file then new vertex IDs will be assigned to them.
+#'       Names in `predef` that do not appear in the file become isolated
+#'       vertices.
 #'     }
 #'     \item{names}{
 #'       Logical value, if `TRUE` (the default)
@@ -280,6 +268,7 @@ write.graph.fromraw <- function(buffer, file) {
 #' In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
+#' For MAX problems, the source and target vertices are stored in the `source` and `target` graph attributes, as one-based vertex IDs.
 #' \describe{
 #'   \item{directed}{Logical, whether to create a directed graph. Default is TRUE.}
 #' }
@@ -411,8 +400,8 @@ read_graph <- function(
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
 #' \describe{
-#'   \item{source}{Numeric ID of the source vertex.}
-#'   \item{target}{Numeric ID of the target vertex.}
+#'   \item{source}{Numeric ID of the source vertex (one-based, like all vertex IDs in R).}
+#'   \item{target}{Numeric ID of the target vertex (one-based, like all vertex IDs in R).}
 #'   \item{capacity}{The name of an edge attribute to use for edge capacities,
 #'     or NULL to use the "capacity" attribute if it exists.}
 #' }
@@ -497,6 +486,13 @@ write_graph <- function(
   }
 
   format <- igraph_match_arg(format)
+  if (format %in% c("graphml", "gml", "dot")) {
+    warn_logical_na_attrs(c(
+      graph_attr(graph),
+      vertex_attr(graph),
+      edge_attr(graph)
+    ))
+  }
   res <- switch(
     format,
     "pajek" = write.graph.pajek(graph, file, ...),
@@ -523,12 +519,10 @@ write_graph <- function(
 ################################################################
 
 read.graph.edgelist <- function(file, n = 0, directed = TRUE) {
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_edgelist,
-    file,
-    as.numeric(n),
-    as.logical(directed)
+  read_graph_edgelist_impl(
+    instream = file,
+    n = n,
+    directed = directed
   )
 }
 
@@ -550,20 +544,14 @@ read.graph.ncol <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_ncol,
-    file,
-    as.character(predef),
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  predef <- as.character(predef)
+  read_graph_ncol_impl(
+    instream = file,
+    predefnames = if (length(predef) > 0) predef,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -598,19 +586,12 @@ read.graph.lgl <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_lgl,
-    file,
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  read_graph_lgl_impl(
+    instream = file,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -665,8 +646,9 @@ read.graph.dimacs <- function(file, directed = TRUE) {
   if (res[[1]][1] == "max") {
     graph <- res[[2]]
     graph <- set_graph_attr(graph, "problem", res[[1]])
-    graph <- set_graph_attr(graph, "source", res[[3]])
-    graph <- set_graph_attr(graph, "target", res[[4]])
+    # The C reader returns zero-based vertex IDs
+    graph <- set_graph_attr(graph, "source", res[[3]] + 1)
+    graph <- set_graph_attr(graph, "target", res[[4]] + 1)
     E(graph)$capacity <- res[[5]]
     graph
   } else if (res[[1]][1] == "edge") {
@@ -693,14 +675,35 @@ write.graph.dimacs <- function(
   if (is.null(capacity)) {
     capacity <- edge_attr(graph, "capacity")
   }
+  if (is.null(source) || is.null(target)) {
+    cli::cli_abort(c(
+      "{.arg source} and {.arg target} are required to write a DIMACS file.",
+      i = "Pass them as arguments or set the {.code source} and {.code target} graph attributes."
+    ))
+  }
+  n <- vcount(graph)
+  is_vertex_id <- function(x) {
+    is.numeric(x) &&
+      length(x) == 1 &&
+      !is.na(x) &&
+      x >= 1 &&
+      x <= n &&
+      x == round(x)
+  }
+  if (!is_vertex_id(source) || !is_vertex_id(target)) {
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must each be a single vertex ID between 1 and {n}."
+    )
+  }
 
+  # The C writer expects zero-based vertex IDs
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
     Rx_igraph_write_graph_dimacs,
     graph,
     file,
-    as.numeric(source),
-    as.numeric(target),
+    as.numeric(source) - 1,
+    as.numeric(target) - 1,
     as.numeric(capacity)
   )
 }
@@ -1013,16 +1016,20 @@ write.graph.leda <- function(
   vertex.attr = NULL,
   edge.attr = NULL
 ) {
-  if (!is.null(vertex.attr)) {
-    vertex.attr <- as.character(vertex.attr)
-  } else {
+  check_string(vertex.attr, allow_null = TRUE)
+  check_string(edge.attr, allow_null = TRUE)
+  # By default, write "name" and "weight" only if the graph has them,
+  # so that graphs without them export without a warning.
+  if (is.null(vertex.attr) && "name" %in% vertex_attr_names(graph)) {
     vertex.attr <- "name"
   }
-  if (!is.null(edge.attr)) {
-    edge.attr <- as.character(edge.attr)
-  } else {
+  if (is.null(edge.attr) && "weight" %in% edge_attr_names(graph)) {
     edge.attr <- "weight"
   }
+  warn_logical_na_attrs(c(
+    vertex_attr(graph)[intersect(vertex.attr, vertex_attr_names(graph))],
+    edge_attr(graph)[intersect(edge.attr, edge_attr_names(graph))]
+  ))
   write_graph_leda_impl(
     graph = graph,
     outstream = file,

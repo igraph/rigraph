@@ -294,7 +294,7 @@ test_that("all built-in shapes render correctly", {
 test_that("shapes work with different vertex parameters", {
   skip_if_not_installed("vdiffr")
 
-  g <- make_star(6)
+  g <- make_star(6, mode = "in")
 
   vdiffr::expect_doppelganger(
     "mixed vertex parameters",
@@ -345,11 +345,6 @@ test_that("pie chart vertices work correctly", {
 
 test_that("deprecated functions still work with warnings", {
   # Test deprecated wrapper functions
-  lifecycle::expect_deprecated(
-    result1 <- igraph.shape.noplot(matrix(c(0, 0), nrow = 1))
-  )
-  expect_null(result1)
-
   lifecycle::expect_deprecated(
     result2 <- vertex.shapes()
   )

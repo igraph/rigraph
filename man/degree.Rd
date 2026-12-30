@@ -74,13 +74,13 @@ The degree of a vertex is its most basic structural property, the number of
 its adjacent edges.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_degree}{\code{degree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_maxdegree}{\code{maxdegree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_mean_degree}{\code{mean_degree()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_degree}{\code{degree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maxdegree}{\code{maxdegree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_mean_degree}{\code{mean_degree()}}
 }
 
 \examples{
 
 g <- make_ring(10)
-degree(g)
+degree(g, mode = "all")
 g2 <- sample_gnp(1000, 10 / 1000)
 max_degree(g2)
 mean_degree(g2)

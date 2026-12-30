@@ -1,7 +1,5 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2003-2021 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -36,7 +34,7 @@
  * Currently, this game simply uses \ref igraph_degree_sequence_game with
  * the \c IGRAPH_DEGSEQ_CONFIGURATION or the \c IGRAPH_DEGSEQ_FAST_SIMPLE
  * method and appropriately constructed degree sequences.
- * Thefore, it does not sample uniformly: while it can generate all k-regular
+ * Therefore, it does not sample uniformly: while it can generate all k-regular
  * graphs with the given number of vertices, it does not generate each one with
  * the same probability.
  *
@@ -57,7 +55,7 @@
  * Time complexity: O(|V|+|E|) if \c multiple is true, otherwise not known.
  */
 igraph_error_t igraph_k_regular_game(igraph_t *graph,
-                          igraph_integer_t no_of_nodes, igraph_integer_t k,
+                          igraph_int_t no_of_nodes, igraph_int_t k,
                           igraph_bool_t directed, igraph_bool_t multiple) {
     igraph_vector_int_t degseq;
     igraph_degseq_t mode = multiple ? IGRAPH_DEGSEQ_CONFIGURATION : IGRAPH_DEGSEQ_FAST_HEUR_SIMPLE;

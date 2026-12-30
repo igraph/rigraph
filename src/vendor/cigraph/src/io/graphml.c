@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2023  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -25,7 +25,8 @@
 #include "core/interruption.h"
 #include "core/trie.h"
 #include "graph/attributes.h"
-#include "internal/hacks.h" /* strcasecmp & strdup */
+#include "internal/hacks.h" /* strdup */
+#include "internal/utils.h" /* igraph_i_strncasecmp_ascii */
 #include "io/parse_utils.h"
 
 #include "config.h" /* HAVE_LIBXML */
@@ -38,39 +39,10 @@
 #define GRAPHML_NAMESPACE_URI "http://graphml.graphdrawing.org/xmlns"
 
 #if HAVE_LIBXML == 1
+#include <libxml/entities.h>
 #include <libxml/globals.h>
 #include <libxml/parser.h>
-
-static xmlEntity blankEntity = {
-#ifndef XML_WITHOUT_CORBA
-    NULL, /* _private */
-#endif
-    XML_ENTITY_DECL, /* type */
-    NULL, /* name */
-    NULL, /* children */
-    NULL, /* last */
-    NULL, /* parent */
-    NULL, /* next */
-    NULL, /* prev */
-    NULL, /* doc */
-
-    NULL, /* orig */
-    NULL, /* content */
-    0,    /* length */
-    XML_EXTERNAL_GENERAL_PARSED_ENTITY, /* etype */
-    NULL, /* ExternalID */
-    NULL, /* SystemID */
-
-    NULL, /* nexte */
-    NULL, /* URI */
-    0,    /* owner */
-#if LIBXML_VERSION < 21100   /* Versions < 2.11.0: */
-    1     /* checked */
-#else                        /* Starting with verson 2.11.0: */
-    1,    /* flags */
-    0     /* expandedSize */
-#endif
-};
+#include <libxml/tree.h>
 
 #define toXmlChar(a)   (BAD_CAST(a))
 #define fromXmlChar(a) ((char *)(a)) /* not the most elegant way... */
@@ -88,17 +60,13 @@ static xmlEntity blankEntity = {
     } while (0)
 
 typedef struct igraph_i_graphml_attribute_record_t {
-    const char *id;           /* GraphML id */
+    char *id;           /* GraphML id */
     enum { I_GRAPHML_BOOLEAN, I_GRAPHML_INTEGER, I_GRAPHML_LONG,
            I_GRAPHML_FLOAT, I_GRAPHML_DOUBLE, I_GRAPHML_STRING,
            I_GRAPHML_UNKNOWN_TYPE
          } type; /* GraphML type */
-    union {
-        igraph_real_t as_numeric;
-        igraph_bool_t as_boolean;
-        char *as_string;
-    } default_value;   /* Default value of the attribute, if any */
     igraph_attribute_record_t record;
+    igraph_bool_t record_disowned;  /* true if ownership of the record was taken over */
 } igraph_i_graphml_attribute_record_t;
 
 typedef enum {
@@ -114,7 +82,7 @@ struct igraph_i_graphml_parser_state {
     igraph_vector_int_t edgelist;
     igraph_vector_int_t prev_state_stack;
     unsigned int unknown_depth;
-    igraph_integer_t index;
+    igraph_int_t index;
     igraph_bool_t successful;
     igraph_bool_t edges_directed;
     igraph_trie_t v_attr_ids;
@@ -128,8 +96,13 @@ struct igraph_i_graphml_parser_state {
     igraph_attribute_elemtype_t data_type;
     char *error_message;
     igraph_vector_char_t data_char;
-    igraph_integer_t act_node;
+    igraph_int_t act_node;
     igraph_bool_t ignore_namespaces;
+
+    /* Placeholder entity handed back for unknown/undeclared XML entities.
+     * Created lazily by igraph_i_graphml_sax_handler_get_entity() and
+     * freed in igraph_i_graphml_parser_state_destroy(). */
+    xmlEntityPtr blank_entity;
 };
 
 static void igraph_i_report_unhandled_attribute_target(const char* target,
@@ -162,7 +135,7 @@ static igraph_error_t igraph_i_graphml_parse_numeric(
 static igraph_error_t igraph_i_graphml_parse_boolean(
     const char* char_data, igraph_bool_t* result, igraph_bool_t default_value
 ) {
-    igraph_integer_t value;
+    igraph_int_t value;
     const char* trimmed;
     size_t trimmed_length;
 
@@ -173,28 +146,28 @@ static igraph_error_t igraph_i_graphml_parse_boolean(
 
     igraph_i_trim_whitespace(char_data, strlen(char_data), &trimmed, &trimmed_length);
 
-    if (trimmed_length == 4 && !strncasecmp(trimmed, "true", trimmed_length)) {
+    if (trimmed_length == 4 && !igraph_i_strncasecmp_ascii(trimmed, "true", trimmed_length)) {
         *result = 1;
         return IGRAPH_SUCCESS;
     }
 
-    if (trimmed_length == 3 && !strncasecmp(trimmed, "yes", trimmed_length)) {
+    if (trimmed_length == 3 && !igraph_i_strncasecmp_ascii(trimmed, "yes", trimmed_length)) {
         *result = 1;
         return IGRAPH_SUCCESS;
     }
 
-    if (trimmed_length == 5 && !strncasecmp(trimmed, "false", trimmed_length)) {
+    if (trimmed_length == 5 && !igraph_i_strncasecmp_ascii(trimmed, "false", trimmed_length)) {
         *result = 0;
         return IGRAPH_SUCCESS;
     }
 
-    if (trimmed_length == 2 && !strncasecmp(trimmed, "no", trimmed_length)) {
+    if (trimmed_length == 2 && !igraph_i_strncasecmp_ascii(trimmed, "no", trimmed_length)) {
         *result = 0;
         return IGRAPH_SUCCESS;
     }
 
     if (trimmed_length > 0) {
-        if (isdigit(trimmed[0])) {
+        if (isdigit((unsigned char) trimmed[0])) {
             IGRAPH_CHECK(igraph_i_parse_integer(trimmed, trimmed_length, &value));
         } else {
             IGRAPH_ERRORF("Cannot parse '%.*s' as Boolean value.", IGRAPH_PARSEERROR,
@@ -210,37 +183,19 @@ static igraph_error_t igraph_i_graphml_parse_boolean(
 }
 
 static void igraph_i_graphml_attribute_record_destroy(igraph_i_graphml_attribute_record_t* rec) {
-    if (rec->record.type == IGRAPH_ATTRIBUTE_NUMERIC) {
-        if (rec->record.value != 0) {
-            igraph_vector_destroy((igraph_vector_t*)rec->record.value);
-            IGRAPH_FREE(rec->record.value);
-        }
-    } else if (rec->record.type == IGRAPH_ATTRIBUTE_STRING) {
-        if (rec->record.value != 0) {
-            igraph_strvector_destroy((igraph_strvector_t*)rec->record.value);
-            IGRAPH_FREE(rec->record.value);
-        }
-        if (rec->default_value.as_string != 0) {
-            IGRAPH_FREE(rec->default_value.as_string);
-        }
-    } else if (rec->record.type == IGRAPH_ATTRIBUTE_BOOLEAN) {
-        if (rec->record.value != 0) {
-            igraph_vector_bool_destroy((igraph_vector_bool_t*)rec->record.value);
-            IGRAPH_FREE(rec->record.value);
-        }
-    } else if (rec->record.type == IGRAPH_ATTRIBUTE_UNSPECIFIED) {
-        /* no value was set */
+    if (!rec->record_disowned) {
+        igraph_attribute_record_destroy(&rec->record);
     }
+
     if (rec->id != NULL) {
-        xmlFree((void *) rec->id);
+        igraph_free(rec->id);
         rec->id = NULL;
     }
-    if (rec->record.name != 0) {
-        IGRAPH_FREE(rec->record.name);
-    }
+
+    memset(rec, 0, sizeof(igraph_i_graphml_attribute_record_t));
 }
 
-static igraph_error_t igraph_i_graphml_parser_state_init(struct igraph_i_graphml_parser_state* state, igraph_t* graph, igraph_integer_t index) {
+static igraph_error_t igraph_i_graphml_parser_state_init(struct igraph_i_graphml_parser_state* state, igraph_t* graph, igraph_int_t index) {
     memset(state, 0, sizeof(struct igraph_i_graphml_parser_state));
 
     state->g = graph;
@@ -315,6 +270,20 @@ static void igraph_i_graphml_parser_state_destroy(struct igraph_i_graphml_parser
     if (state->error_message) {
         IGRAPH_FREE(state->error_message);
     }
+
+    if (state->blank_entity) {
+        /* xmlFreeNode() can free an xmlEntityPtr. The structs xmlNode and
+         * xmlEntity have an identical layout at the start, and xmlFreeNode()
+         * uses their type member to determine how to free the structure.
+         * Starting with libxml2 2.13.1, it passes entities to xmlFreeEntity().
+         *
+         * We do not call xmlFreeEntity() directly: it is only available
+         * since libxml2 2.12, so igraph compiled with newer libxml2 headers
+         * could then not be used with an older libxml2 library.
+         */
+        xmlFreeNode((xmlNodePtr) state->blank_entity);
+        state->blank_entity = NULL;
+    }
 }
 
 static void igraph_i_graphml_parser_state_set_error_from_varargs(
@@ -371,10 +340,11 @@ static void igraph_i_graphml_sax_handler_error(void *state0, const char* msg, ..
 
 static xmlEntityPtr igraph_i_graphml_sax_handler_get_entity(void *state0,
         const xmlChar* name) {
+    struct igraph_i_graphml_parser_state *state =
+        (struct igraph_i_graphml_parser_state *) state0;
     xmlEntityPtr predef = xmlGetPredefinedEntity(name);
     const char* entityName;
 
-    IGRAPH_UNUSED(state0);
     if (predef != NULL) {
         return predef;
     }
@@ -382,7 +352,27 @@ static xmlEntityPtr igraph_i_graphml_sax_handler_get_entity(void *state0,
     entityName = fromXmlChar(name);
     IGRAPH_WARNINGF("Unknown XML entity found: '%s'.", entityName);
 
-    return &blankEntity;
+    /* We return a blank placeholder entity for an unresolved reference.
+     * This is allocated lazily here using xmlNewEntity.
+     *
+     * Previous versions of igraph used a global xmlEntity variable.
+     * However, the layout of this struct changed in libxml2 2.11,
+     * and was also patched by several Linux distros including Ubuntu
+     * (see https://bugs.launchpad.net/ubuntu/+source/libxml2/+bug/2141260)
+     * Therefore we cannot rely on knowledge of the struct layout.
+     */
+    if (state->blank_entity == NULL) {
+        state->blank_entity = xmlNewEntity(
+            /* doc = */ NULL,
+            /* name = */ toXmlChar(""),
+            /* type = */ XML_EXTERNAL_GENERAL_PARSED_ENTITY,
+            /* publicID = */ NULL,
+            /* systemID = */ NULL,
+            /* content = */ toXmlChar("")
+        );
+    }
+
+    return state->blank_entity;
 }
 
 static igraph_error_t igraph_i_graphml_handle_unknown_start_tag(struct igraph_i_graphml_parser_state *state) {
@@ -409,166 +399,97 @@ static void igraph_i_graphml_sax_handler_start_document(void *state0) {
 }
 
 static igraph_error_t igraph_i_graphml_parser_state_finish_parsing(struct igraph_i_graphml_parser_state *state) {
-    igraph_integer_t i, l;
-    igraph_attribute_record_t idrec, eidrec;
+    igraph_int_t i;
     const char *idstr = "id";
     igraph_bool_t already_has_vertex_id = false, already_has_edge_id = false;
-    igraph_vector_ptr_t vattr, eattr, gattr;
-    igraph_integer_t esize;
+    igraph_attribute_record_list_t vattr, eattr, gattr;
+    igraph_attribute_record_t *idrec;
 
     IGRAPH_ASSERT(state->successful);
 
     /* check that we have found and parsed the graph the user is interested in */
     IGRAPH_ASSERT(state->index < 0);
 
-    IGRAPH_CHECK(igraph_vector_ptr_init(&vattr, igraph_vector_ptr_size(&state->v_attrs) + 1)); /* +1 for 'id' */
-    IGRAPH_FINALLY(igraph_vector_ptr_destroy, &vattr);
-    igraph_vector_ptr_resize(&vattr, 0); /* will be filled with push_back() */
+    IGRAPH_CHECK(igraph_attribute_record_list_init(&vattr, 0));
+    IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &vattr);
+    IGRAPH_CHECK(igraph_attribute_record_list_init(&eattr, 0));
+    IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &eattr);
+    IGRAPH_CHECK(igraph_attribute_record_list_init(&gattr, 0));
+    IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &gattr);
 
-    esize = igraph_vector_ptr_size(&state->e_attrs);
-    if (igraph_strvector_size(&state->edgeids) != 0) {
-        esize++;
-    }
-    IGRAPH_CHECK(igraph_vector_ptr_init(&eattr, esize));
-    IGRAPH_FINALLY(igraph_vector_ptr_destroy, &eattr);
-    igraph_vector_ptr_resize(&eattr, 0); /* will be filled with push_back() */
-
-    IGRAPH_CHECK(igraph_vector_ptr_init(&gattr, igraph_vector_ptr_size(&state->g_attrs)));
-    IGRAPH_FINALLY(igraph_vector_ptr_destroy, &gattr);
-    igraph_vector_ptr_resize(&gattr, 0); /* will be filled with push_back() */
-
-    for (i = 0; i < igraph_vector_ptr_size(&state->v_attrs); i++) {
+    /* Add default attribute values for vertices where needed */
+    const igraph_int_t vattr_count = igraph_vector_ptr_size(&state->v_attrs);
+    for (i = 0; i < vattr_count; i++) {
         igraph_i_graphml_attribute_record_t *graphmlrec =
             VECTOR(state->v_attrs)[i];
         igraph_attribute_record_t *rec = &graphmlrec->record;
 
         /* Check that the name of the vertex attribute is not 'id'.
          * If it is then we cannot add the complementary 'id' attribute. */
-        if (! strcmp(rec->name, idstr)) {
+        if (!strcmp(rec->name, idstr)) {
             already_has_vertex_id = 1;
         }
 
-        if (rec->type == IGRAPH_ATTRIBUTE_NUMERIC) {
-            igraph_vector_t *vec = (igraph_vector_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_size(vec);
-            igraph_integer_t nodes = igraph_trie_size(&state->node_trie);
-            IGRAPH_CHECK(igraph_vector_resize(vec, nodes));
-            for (l = origsize; l < nodes; l++) {
-                VECTOR(*vec)[l] = graphmlrec->default_value.as_numeric;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_STRING) {
-            igraph_strvector_t *strvec = (igraph_strvector_t*)rec->value;
-            igraph_integer_t origsize = igraph_strvector_size(strvec);
-            igraph_integer_t nodes = igraph_trie_size(&state->node_trie);
-            IGRAPH_CHECK(igraph_strvector_resize(strvec, nodes));
-            for (l = origsize; l < nodes; l++) {
-                IGRAPH_CHECK(igraph_strvector_set(strvec, l, graphmlrec->default_value.as_string));
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_BOOLEAN) {
-            igraph_vector_bool_t *boolvec = (igraph_vector_bool_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_bool_size(boolvec);
-            igraph_integer_t nodes = igraph_trie_size(&state->node_trie);
-            IGRAPH_CHECK(igraph_vector_bool_resize(boolvec, nodes));
-            for (l = origsize; l < nodes; l++) {
-                VECTOR(*boolvec)[l] = graphmlrec->default_value.as_boolean;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_UNSPECIFIED) {
-            continue; /* skipped attribute */
+        if (rec->type != IGRAPH_ATTRIBUTE_UNSPECIFIED) {
+            IGRAPH_CHECK(igraph_attribute_record_resize(rec, igraph_trie_size(&state->node_trie)));
+            IGRAPH_CHECK(igraph_attribute_record_list_push_back(&vattr, rec));
+            graphmlrec->record_disowned = true;
         }
-        igraph_vector_ptr_push_back(&vattr, rec); /* reserved */
-    }
-    if (!already_has_vertex_id) {
-        idrec.name = idstr;
-        idrec.type = IGRAPH_ATTRIBUTE_STRING;
-        idrec.value = igraph_i_trie_borrow_keys(&state->node_trie);
-        igraph_vector_ptr_push_back(&vattr, &idrec); /* reserved */
-    } else {
-        IGRAPH_WARNING("Could not add vertex ids, there is already an 'id' vertex attribute.");
     }
 
-    for (i = 0; i < igraph_vector_ptr_size(&state->e_attrs); i++) {
+    /* Add vertex ID attribute if needed */
+    if (!already_has_vertex_id) {
+        IGRAPH_CHECK(igraph_attribute_record_list_push_back_new(&vattr, &idrec));
+        IGRAPH_CHECK(igraph_attribute_record_set_name(idrec, idstr));
+        IGRAPH_CHECK(igraph_attribute_record_set_type(idrec, IGRAPH_ATTRIBUTE_STRING));
+        IGRAPH_CHECK(igraph_strvector_update(idrec->value.as_strvector, igraph_i_trie_borrow_keys(&state->node_trie)));
+    } else {
+        IGRAPH_WARNING("Could not add vertex IDs, there is already an 'id' vertex attribute.");
+    }
+
+    /* Add default attribute values for edges where needed */
+    const igraph_int_t eattr_count = igraph_vector_ptr_size(&state->e_attrs);
+    for (i = 0; i < eattr_count; i++) {
         igraph_i_graphml_attribute_record_t *graphmlrec =
             VECTOR(state->e_attrs)[i];
         igraph_attribute_record_t *rec = &graphmlrec->record;
 
-        if (! strcmp(rec->name, idstr)) {
+        if (!strcmp(rec->name, idstr)) {
             already_has_edge_id = 1;
         }
 
-        if (rec->type == IGRAPH_ATTRIBUTE_NUMERIC) {
-            igraph_vector_t *vec = (igraph_vector_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_size(vec);
-            igraph_integer_t edges = igraph_vector_int_size(&state->edgelist) / 2;
-            IGRAPH_CHECK(igraph_vector_resize(vec, edges));
-            for (l = origsize; l < edges; l++) {
-                VECTOR(*vec)[l] = graphmlrec->default_value.as_numeric;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_STRING) {
-            igraph_strvector_t *strvec = (igraph_strvector_t*)rec->value;
-            igraph_integer_t origsize = igraph_strvector_size(strvec);
-            igraph_integer_t edges = igraph_vector_int_size(&state->edgelist) / 2;
-            IGRAPH_CHECK(igraph_strvector_resize(strvec, edges));
-            for (l = origsize; l < edges; l++) {
-                IGRAPH_CHECK(igraph_strvector_set(strvec, l, graphmlrec->default_value.as_string));
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_BOOLEAN) {
-            igraph_vector_bool_t *boolvec = (igraph_vector_bool_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_bool_size(boolvec);
-            igraph_integer_t edges = igraph_vector_int_size(&state->edgelist) / 2;
-            IGRAPH_CHECK(igraph_vector_bool_resize(boolvec, edges));
-            for (l = origsize; l < edges; l++) {
-                VECTOR(*boolvec)[l] = graphmlrec->default_value.as_boolean;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_UNSPECIFIED) {
-            continue; /* skipped attribute */
-        }
-        igraph_vector_ptr_push_back(&eattr, rec); /* reserved */
-    }
-    if (igraph_strvector_size(&state->edgeids) != 0) {
-        if (!already_has_edge_id) {
-            igraph_integer_t origsize = igraph_strvector_size(&state->edgeids);
-            eidrec.name = idstr;
-            eidrec.type = IGRAPH_ATTRIBUTE_STRING;
-            IGRAPH_CHECK(igraph_strvector_resize(&state->edgeids, igraph_vector_int_size(&state->edgelist) / 2));
-            for (; origsize < igraph_strvector_size(&state->edgeids); origsize++) {
-                IGRAPH_CHECK(igraph_strvector_set(&state->edgeids, origsize, ""));
-            }
-            eidrec.value = &state->edgeids;
-            igraph_vector_ptr_push_back(&eattr, &eidrec); /* reserved */
-        } else {
-            IGRAPH_WARNING("Could not add edge ids, there is already an 'id' edge attribute.");
+        if (rec->type != IGRAPH_ATTRIBUTE_UNSPECIFIED) {
+            IGRAPH_CHECK(igraph_attribute_record_resize(rec, igraph_vector_int_size(&state->edgelist) / 2));
+            IGRAPH_CHECK(igraph_attribute_record_list_push_back(&eattr, rec));
+            graphmlrec->record_disowned = true;
         }
     }
 
-    for (i = 0; i < igraph_vector_ptr_size(&state->g_attrs); i++) {
+    /* Add edge ID attribute if needed */
+    if (igraph_strvector_size(&state->edgeids) != 0) {
+        if (!already_has_edge_id) {
+            IGRAPH_CHECK(igraph_attribute_record_list_push_back_new(&eattr, &idrec));
+            IGRAPH_CHECK(igraph_attribute_record_set_name(idrec, idstr));
+            IGRAPH_CHECK(igraph_attribute_record_set_type(idrec, IGRAPH_ATTRIBUTE_STRING));
+            IGRAPH_CHECK(igraph_strvector_update(idrec->value.as_strvector, &state->edgeids));
+            IGRAPH_CHECK(igraph_attribute_record_resize(idrec, igraph_vector_int_size(&state->edgelist) / 2));
+        } else {
+            IGRAPH_WARNING("Could not add edge IDs, there is already an 'id' edge attribute.");
+        }
+    }
+
+    /* Add default graph attribute values where needed */
+    const igraph_int_t gattr_count = igraph_vector_ptr_size(&state->g_attrs);
+    for (i = 0; i < gattr_count; i++) {
         igraph_i_graphml_attribute_record_t *graphmlrec =
             VECTOR(state->g_attrs)[i];
         igraph_attribute_record_t *rec = &graphmlrec->record;
-        if (rec->type == IGRAPH_ATTRIBUTE_NUMERIC) {
-            igraph_vector_t *vec = (igraph_vector_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_size(vec);
-            IGRAPH_CHECK(igraph_vector_resize(vec, 1));
-            for (l = origsize; l < 1; l++) {
-                VECTOR(*vec)[l] = graphmlrec->default_value.as_numeric;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_STRING) {
-            igraph_strvector_t *strvec = (igraph_strvector_t*)rec->value;
-            igraph_integer_t origsize = igraph_strvector_size(strvec);
-            IGRAPH_CHECK(igraph_strvector_resize(strvec, 1));
-            for (l = origsize; l < 1; l++) {
-                IGRAPH_CHECK(igraph_strvector_set(strvec, l, graphmlrec->default_value.as_string));
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_BOOLEAN) {
-            igraph_vector_bool_t *boolvec = (igraph_vector_bool_t*)rec->value;
-            igraph_integer_t origsize = igraph_vector_bool_size(boolvec);
-            IGRAPH_CHECK(igraph_vector_bool_resize(boolvec, 1));
-            for (l = origsize; l < 1; l++) {
-                VECTOR(*boolvec)[l] = graphmlrec->default_value.as_boolean;
-            }
-        } else if (rec->type == IGRAPH_ATTRIBUTE_UNSPECIFIED) {
-            continue; /* skipped attribute */
+
+        if (rec->type != IGRAPH_ATTRIBUTE_UNSPECIFIED) {
+            IGRAPH_CHECK(igraph_attribute_record_resize(rec, 1));
+            IGRAPH_CHECK(igraph_attribute_record_list_push_back(&gattr, rec));
+            graphmlrec->record_disowned = true;
         }
-        igraph_vector_ptr_push_back(&gattr, rec); /* reserved */
     }
 
     IGRAPH_CHECK(igraph_empty_attrs(state->g, 0, state->edges_directed, &gattr));
@@ -577,9 +498,9 @@ static igraph_error_t igraph_i_graphml_parser_state_finish_parsing(struct igraph
     IGRAPH_CHECK(igraph_add_edges(state->g, &state->edgelist, &eattr));
     IGRAPH_FINALLY_CLEAN(1); /* graph construction completed successfully */
 
-    igraph_vector_ptr_destroy(&vattr);
-    igraph_vector_ptr_destroy(&eattr);
-    igraph_vector_ptr_destroy(&gattr);
+    igraph_attribute_record_list_destroy(&vattr);
+    igraph_attribute_record_list_destroy(&eattr);
+    igraph_attribute_record_list_destroy(&gattr);
     IGRAPH_FINALLY_CLEAN(3);
 
     return IGRAPH_SUCCESS;
@@ -594,6 +515,34 @@ static igraph_error_t igraph_i_graphml_parser_state_finish_parsing(struct igraph
 #define XML_ATTR_VALUE_LENGTH(it) (size_t)(it[4] - it[3])
 #define XML_ATTR_VALUE(it) it[3], (int)(it[4] - it[3]) /* for use in strnxxx()-style functions that take a char * and a length */
 #define XML_ATTR_VALUE_PF(it) (int)(it[4] - it[3]), it[3] /* for use in printf-style function with "%.*s" */
+
+static igraph_error_t safely_convert_xml_attribute_to_string(xmlChar** it, char** str) {
+    /* This is quite convoluted but we need to go safely from xmlChar*-world
+     * to char*-world */
+    xmlChar *xml_str;
+    char *c_str;
+
+    xml_str = xmlStrndup(XML_ATTR_VALUE(it));
+    IGRAPH_CHECK_OOM(xml_str, "Insufficient memory to duplicate attribute value.");
+    IGRAPH_FINALLY(xmlFree, xml_str);
+
+    c_str = strdup(fromXmlChar(xml_str));
+    IGRAPH_CHECK_OOM(c_str, "Insufficient memory to duplicate attribute value.");
+
+    *str = c_str;
+
+    xmlFree(xml_str);
+    IGRAPH_FINALLY_CLEAN(1);
+
+    return IGRAPH_SUCCESS;
+}
+
+static void safely_free_optional_string(char** str) {
+    if (*str != NULL) {
+        igraph_free(*str);
+        *str = NULL;
+    }
+}
 
 static igraph_bool_t xmlAttrValueEqual(xmlChar** attr, const char* expected) {
     size_t expected_length = strlen(expected);
@@ -623,13 +572,17 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
 
     xmlChar **it;
     xmlChar *localname;
-    xmlChar *xmlStr;
     igraph_trie_t *trie = NULL;
     igraph_vector_ptr_t *ptrvector = NULL;
-    igraph_integer_t i, n;
-    igraph_integer_t id;
+    igraph_int_t i, n;
+    igraph_int_t id;
     igraph_i_graphml_attribute_record_t *rec = NULL;
+    char *attr_name;
+    igraph_attribute_type_t igraph_attr_type;
     igraph_bool_t skip = false;
+
+    attr_name = NULL;
+    IGRAPH_FINALLY(safely_free_optional_string, &attr_name);
 
     if (!state->successful) {
         /* Parser is already in an error state */
@@ -637,13 +590,12 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
     }
 
     rec = IGRAPH_CALLOC(1, igraph_i_graphml_attribute_record_t);
-    if (rec == NULL) {
-        IGRAPH_ERROR("Cannot allocate attribute record.", IGRAPH_ENOMEM); /* LCOV_EXCL_LINE */
-    }
+    IGRAPH_CHECK_OOM(rec, "Insufficient memory to allocate attribute record.");
     IGRAPH_FINALLY(igraph_free, rec);
     IGRAPH_FINALLY(igraph_i_graphml_attribute_record_destroy, rec);
+    memset(rec, 0, sizeof(igraph_i_graphml_attribute_record_t));
 
-    rec->type = I_GRAPHML_UNKNOWN_TYPE;
+    igraph_attr_type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
 
     for (i = 0, it = (xmlChar**)attrs; i < nb_attrs; i++, it += 5) {
         if (XML_ATTR_URI(it) != 0 &&
@@ -654,52 +606,30 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
         localname = XML_ATTR_LOCALNAME(it);
 
         if (xmlStrEqual(localname, toXmlChar("id"))) {
-            xmlStr = xmlStrndup(XML_ATTR_VALUE(it));
-            IGRAPH_CHECK_OOM(xmlStr, "Cannot duplicate value of 'id' attribute.");
-            if (rec->id) {
-                /* may happen if the 'id' attribute is provided multiple times */
-                xmlFree((void *) rec->id);
-                rec->id = NULL;
-            }
-            rec->id = fromXmlChar(xmlStr);
-            xmlStr = NULL;
+            safely_free_optional_string(&rec->id);
+            IGRAPH_CHECK(safely_convert_xml_attribute_to_string(it, &rec->id));
         } else if (xmlStrEqual(localname, toXmlChar("attr.name"))) {
-            xmlStr = xmlStrndup(XML_ATTR_VALUE(it));
-            IGRAPH_CHECK_OOM(xmlStr, "Cannot duplicate value of 'attr.name' attribute.");
-            if (rec->record.name) {
-                /* may happen if the 'attr.name' attribute is provided multiple times */
-                xmlFree((void *) rec->record.name);
-                rec->record.name = NULL;
-            }
-            rec->record.name = fromXmlChar(xmlStr);
-            xmlStr = NULL;
+            safely_free_optional_string(&attr_name);
+            IGRAPH_CHECK(safely_convert_xml_attribute_to_string(it, &attr_name));
         } else if (xmlStrEqual(localname, toXmlChar("attr.type"))) {
             if (xmlAttrValueEqual(it, "boolean")) {
+                igraph_attr_type = IGRAPH_ATTRIBUTE_BOOLEAN;
                 rec->type = I_GRAPHML_BOOLEAN;
-                rec->record.type = IGRAPH_ATTRIBUTE_BOOLEAN;
-                rec->default_value.as_boolean = 0;
             } else if (xmlAttrValueEqual(it, "string")) {
-                char *str = strdup("");
-                IGRAPH_CHECK_OOM(str, "Cannot allocate new empty string.");
+                igraph_attr_type = IGRAPH_ATTRIBUTE_STRING;
                 rec->type = I_GRAPHML_STRING;
-                rec->record.type = IGRAPH_ATTRIBUTE_STRING;
-                rec->default_value.as_string = str;
             } else if (xmlAttrValueEqual(it, "float")) {
+                igraph_attr_type = IGRAPH_ATTRIBUTE_NUMERIC;
                 rec->type = I_GRAPHML_FLOAT;
-                rec->record.type = IGRAPH_ATTRIBUTE_NUMERIC;
-                rec->default_value.as_numeric = IGRAPH_NAN;
             } else if (xmlAttrValueEqual(it, "double")) {
+                igraph_attr_type = IGRAPH_ATTRIBUTE_NUMERIC;
                 rec->type = I_GRAPHML_DOUBLE;
-                rec->record.type = IGRAPH_ATTRIBUTE_NUMERIC;
-                rec->default_value.as_numeric = IGRAPH_NAN;
             } else if (xmlAttrValueEqual(it, "int")) {
+                igraph_attr_type = IGRAPH_ATTRIBUTE_NUMERIC;
                 rec->type = I_GRAPHML_INTEGER;
-                rec->record.type = IGRAPH_ATTRIBUTE_NUMERIC;
-                rec->default_value.as_numeric = IGRAPH_NAN;
             } else if (xmlAttrValueEqual(it, "long")) {
+                igraph_attr_type = IGRAPH_ATTRIBUTE_NUMERIC;
                 rec->type = I_GRAPHML_LONG;
-                rec->record.type = IGRAPH_ATTRIBUTE_NUMERIC;
-                rec->default_value.as_numeric = IGRAPH_NAN;
             } else {
                 IGRAPH_ERRORF("Unknown attribute type '%.*s'.", IGRAPH_PARSEERROR,
                               XML_ATTR_VALUE_PF(it));
@@ -749,9 +679,11 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
     }
 
     /* in case of a missing attr.name attribute, use the id as the attribute name */
-    if (rec->record.name == NULL) {
-        rec->record.name = strdup(rec->id);
-        IGRAPH_CHECK_OOM(rec->record.name, "Cannot duplicate attribute ID as name.");
+    if (attr_name == NULL) {
+        /* Allocation here is protected by safely_free_optional_string(&attr_name),
+         * which is already in the finally stack */
+        attr_name = strdup(rec->id);
+        IGRAPH_CHECK_OOM(attr_name, "Cannot duplicate attribute ID as name.");
     }
 
     /* if the attribute type is missing, ignore the attribute with a warning */
@@ -760,9 +692,10 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
         skip = 1;
     }
 
-    /* if the value of the 'for' attribute was unknown, throw an error */
+    /* if the value of the 'for' attribute was missing, ignore the attribute with a warning */
     if (!skip && trie == 0) {
-        IGRAPH_ERROR("Missing 'for' attribute in a <key> tag.", IGRAPH_PARSEERROR);
+        IGRAPH_WARNINGF("Ignoring <key id=\"%s\"> because of a missing 'for' attribute.", rec->id);
+        skip = 1;
     }
 
     /* If attribute is skipped, proceed according to the type of the associated graph element. */
@@ -780,7 +713,7 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
             /* If the skipped attribute was for a supported graph element, we add it
              * as "UNSPECIFIED" so that we can avoid reporting "unknown attribute" warnings
              * later. */
-            rec->record.type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
+            igraph_attr_type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
         }
     }
 
@@ -794,12 +727,12 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
     n = igraph_vector_ptr_size(ptrvector);
     for (i = 0; i < n; i++) {
         if (!strcmp(
-            rec->record.name,
+            attr_name,
             ((igraph_i_graphml_attribute_record_t*) igraph_vector_ptr_get(ptrvector, i))->record.name
         )) {
             IGRAPH_ERRORF(
                 "Duplicate attribute name found: '%s' (for <key id='%s'>).",
-                IGRAPH_PARSEERROR, rec->record.name, rec->id
+                IGRAPH_PARSEERROR, attr_name, rec->id
             );
         }
     }
@@ -813,42 +746,12 @@ static igraph_error_t igraph_i_graphml_add_attribute_key(
     IGRAPH_FINALLY_CLEAN(2);
 
     /* create the attribute values */
-    switch (rec->record.type) {
-        igraph_vector_t *vec;
-        igraph_vector_bool_t *boolvec;
-        igraph_strvector_t *strvec;
-    case IGRAPH_ATTRIBUTE_BOOLEAN:
-        boolvec = IGRAPH_CALLOC(1, igraph_vector_bool_t);
-        IGRAPH_CHECK_OOM(boolvec, "Cannot allocate value vector for Boolean attribute.");
-        IGRAPH_FINALLY(igraph_free, boolvec);
-        IGRAPH_CHECK(igraph_vector_bool_init(boolvec, 0));
-        rec->record.value = boolvec;
-        IGRAPH_FINALLY_CLEAN(1);
-        break;
-    case IGRAPH_ATTRIBUTE_NUMERIC:
-        vec = IGRAPH_CALLOC(1, igraph_vector_t);
-        IGRAPH_CHECK_OOM(vec, "Cannot allocate value vector for numeric attribute.");
-        IGRAPH_FINALLY(igraph_free, vec);
-        IGRAPH_CHECK(igraph_vector_init(vec, 0));
-        rec->record.value = vec;
-        IGRAPH_FINALLY_CLEAN(1);
-        break;
-    case IGRAPH_ATTRIBUTE_STRING:
-        strvec = IGRAPH_CALLOC(1, igraph_strvector_t);
-        IGRAPH_CHECK_OOM(strvec, "Cannot allocate value vector for string attribute.");
-        IGRAPH_FINALLY(igraph_free, strvec);
-        IGRAPH_CHECK(igraph_strvector_init(strvec, 0));
-        rec->record.value = strvec;
-        IGRAPH_FINALLY_CLEAN(1);
-        break;
-    case IGRAPH_ATTRIBUTE_UNSPECIFIED:
-        rec->record.value = NULL;
-        break;
-    default:
-        IGRAPH_FATAL("Unexpected attribute type.");
-    }
+    IGRAPH_CHECK(igraph_attribute_record_init(&rec->record, attr_name, igraph_attr_type));
 
 exit:
+    safely_free_optional_string(&attr_name);
+    IGRAPH_FINALLY_CLEAN(1);
+
     *record = rec;
     return IGRAPH_SUCCESS;
 }
@@ -876,9 +779,7 @@ static igraph_error_t igraph_i_graphml_attribute_data_setup(
                 state->data_key = NULL;
             }
             state->data_key = xmlStrndup(XML_ATTR_VALUE(it));
-            if (state->data_key == 0) {
-                return IGRAPH_ENOMEM; /* LCOV_EXCL_LINE */
-            }
+            IGRAPH_CHECK_OOM(state->data_key, "Insufficient memory to read GraphML file.");
             igraph_vector_char_clear(&state->data_char);
             state->data_type = type;
         } else {
@@ -892,15 +793,58 @@ static igraph_error_t igraph_i_graphml_attribute_data_setup(
 static igraph_error_t igraph_i_graphml_append_to_data_char(
     struct igraph_i_graphml_parser_state *state, const xmlChar *data, int len
 ) {
+    const igraph_vector_char_t data_vec =
+        igraph_vector_char_view((char *) data, len);
+
     if (!state->successful) {
         return IGRAPH_SUCCESS;
     }
 
-    /* vector_push_back() minimizes reallocations by doubling the size of the buffer,
-     * while vector_append() would only allocate as much additional memory as needed. */
     IGRAPH_STATIC_ASSERT(sizeof(char) == sizeof(xmlChar));
-    for (int i=0; i < len; i++) {
-        IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, data[i]));
+    IGRAPH_CHECK(igraph_vector_char_append(
+        &state->data_char,
+        &data_vec
+    ));
+
+    return IGRAPH_SUCCESS;
+}
+
+/* Geometric capacity growth. Needed because igraph_attribute_record_resize()
+ * reserves the exact size. */
+static igraph_int_t igraph_i_graphml_next_capacity(igraph_int_t capacity, igraph_int_t size) {
+    const igraph_int_t doubled = capacity < IGRAPH_INTEGER_MAX / 2 ? 2 * capacity : IGRAPH_INTEGER_MAX;
+    return size < doubled ? doubled : size;
+}
+
+/* Like expand_if_full() for vectors, but ensures capacity for at least 'size'
+ * elements, as records may be extended by more than one element at a time. */
+static igraph_error_t igraph_i_graphml_attribute_record_expand_if_full(
+        igraph_attribute_record_t *rec, igraph_int_t size) {
+
+    switch (rec->type) {
+    case IGRAPH_ATTRIBUTE_NUMERIC: {
+        const igraph_int_t capacity = igraph_vector_capacity(rec->value.as_vector);
+        if (size > capacity) {
+            IGRAPH_CHECK(igraph_vector_reserve(rec->value.as_vector, igraph_i_graphml_next_capacity(capacity, size)));
+        }
+        break;
+    }
+    case IGRAPH_ATTRIBUTE_BOOLEAN: {
+        const igraph_int_t capacity = igraph_vector_bool_capacity(rec->value.as_vector_bool);
+        if (size > capacity) {
+            IGRAPH_CHECK(igraph_vector_bool_reserve(rec->value.as_vector_bool, igraph_i_graphml_next_capacity(capacity, size)));
+        }
+        break;
+    }
+    case IGRAPH_ATTRIBUTE_STRING: {
+        const igraph_int_t capacity = igraph_strvector_capacity(rec->value.as_strvector);
+        if (size > capacity) {
+            IGRAPH_CHECK(igraph_strvector_reserve(rec->value.as_strvector, igraph_i_graphml_next_capacity(capacity, size)));
+        }
+        break;
+    }
+    default:
+        break;
     }
 
     return IGRAPH_SUCCESS;
@@ -913,7 +857,7 @@ static igraph_error_t igraph_i_graphml_attribute_data_finish(struct igraph_i_gra
     igraph_vector_ptr_t *ptrvector = NULL;
     igraph_i_graphml_attribute_record_t *graphmlrec;
     igraph_attribute_record_t *rec;
-    igraph_integer_t recid, id = 0;
+    igraph_int_t recid, id = 0;
     igraph_error_t result = IGRAPH_SUCCESS;
 
     switch (type) {
@@ -955,66 +899,45 @@ static igraph_error_t igraph_i_graphml_attribute_data_finish(struct igraph_i_gra
     graphmlrec = VECTOR(*ptrvector)[recid];
     rec = &graphmlrec->record;
 
+    if (id >= igraph_attribute_record_size(rec) && rec->type != IGRAPH_ATTRIBUTE_UNSPECIFIED) {
+        IGRAPH_CHECK(igraph_i_graphml_attribute_record_expand_if_full(rec, id + 1));
+        IGRAPH_CHECK(igraph_attribute_record_resize(rec, id + 1));
+    }
+
     switch (rec->type) {
         igraph_vector_bool_t *boolvec;
         igraph_vector_t *vec;
         igraph_strvector_t *strvec;
-        igraph_integer_t s, i;
         const char* strvalue;
 
     case IGRAPH_ATTRIBUTE_BOOLEAN:
-        boolvec = (igraph_vector_bool_t *)rec->value;
-        s = igraph_vector_bool_size(boolvec);
-        if (id >= s) {
-            IGRAPH_CHECK(igraph_vector_bool_resize(boolvec, id + 1));
-            for (i = s; i < id; i++) {
-                VECTOR(*boolvec)[i] = graphmlrec->default_value.as_boolean;
-            }
-        }
-
         /* Add null terminator */
         IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, '\x00'));
+        boolvec = rec->value.as_vector_bool;
         IGRAPH_CHECK(igraph_i_graphml_parse_boolean(
-            VECTOR(state->data_char), VECTOR(*boolvec) + id,  graphmlrec->default_value.as_boolean
+            VECTOR(state->data_char), VECTOR(*boolvec) + id, rec->default_value.boolean
         ));
         break;
 
     case IGRAPH_ATTRIBUTE_NUMERIC:
-        vec = (igraph_vector_t *)rec->value;
-        s = igraph_vector_size(vec);
-        if (id >= s) {
-            IGRAPH_CHECK(igraph_vector_resize(vec, id + 1));
-            for (i = s; i < id; i++) {
-                VECTOR(*vec)[i] = graphmlrec->default_value.as_numeric;
-            }
-        }
-
         /* Add null terminator */
         IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, '\x00'));
+        vec = rec->value.as_vector;
         IGRAPH_CHECK(igraph_i_graphml_parse_numeric(
-            VECTOR(state->data_char), VECTOR(*vec) + id,
-            graphmlrec->default_value.as_numeric
+            VECTOR(state->data_char), VECTOR(*vec) + id, rec->default_value.numeric
         ));
         break;
 
     case IGRAPH_ATTRIBUTE_STRING:
-        strvec = (igraph_strvector_t *)rec->value;
-        s = igraph_strvector_size(strvec);
-        if (id >= s) {
-            IGRAPH_CHECK(igraph_strvector_resize(strvec, id + 1));
-            strvalue = graphmlrec->default_value.as_string;
-            for (i = s; i < id; i++) {
-                IGRAPH_CHECK(igraph_strvector_set(strvec, i, strvalue));
-            }
-        }
+        /* Ensure that the vector ends with a null terminator */
+        strvec = rec->value.as_strvector;
         if (igraph_vector_char_size(&state->data_char) > 0) {
-            /* Ensure that the vector ends with a null terminator */
             IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, '\x00'));
             strvalue = VECTOR(state->data_char);
         } else {
-            strvalue = graphmlrec->default_value.as_string;
+            strvalue = rec->default_value.string;
         }
-        IGRAPH_CHECK(igraph_strvector_set(strvec, id, strvalue));
+        IGRAPH_CHECK(igraph_strvector_set(strvec, id, strvalue ? strvalue : ""));
         break;
 
     case IGRAPH_ATTRIBUTE_UNSPECIFIED:
@@ -1032,8 +955,10 @@ exit:
 
 static igraph_error_t igraph_i_graphml_attribute_default_value_finish(struct igraph_i_graphml_parser_state *state) {
     igraph_i_graphml_attribute_record_t *graphmlrec = state->current_attr_record;
+    igraph_attribute_record_t *rec;
     igraph_error_t result = IGRAPH_SUCCESS;
-    char* str = 0;
+    igraph_real_t default_num;
+    igraph_bool_t default_bool;
 
     IGRAPH_ASSERT(state->current_attr_record != NULL);
 
@@ -1041,32 +966,25 @@ static igraph_error_t igraph_i_graphml_attribute_default_value_finish(struct igr
         return IGRAPH_SUCCESS;
     }
 
-    switch (graphmlrec->record.type) {
+    rec = &graphmlrec->record;
+
+    switch (rec->type) {
     case IGRAPH_ATTRIBUTE_BOOLEAN:
         /* Add null terminator */
         IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, '\x00'));
-        IGRAPH_CHECK(igraph_i_graphml_parse_boolean(
-            VECTOR(state->data_char), &graphmlrec->default_value.as_boolean, 0
-        ));
+        IGRAPH_CHECK(igraph_i_graphml_parse_boolean(VECTOR(state->data_char), &default_bool, false));
+        IGRAPH_CHECK(igraph_attribute_record_set_default_boolean(rec, default_bool));
         break;
     case IGRAPH_ATTRIBUTE_NUMERIC:
         /* Add null terminator */
         IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, '\x00'));
-        IGRAPH_CHECK(igraph_i_graphml_parse_numeric(
-            VECTOR(state->data_char), &graphmlrec->default_value.as_numeric, IGRAPH_NAN
-        ));
+        IGRAPH_CHECK(igraph_i_graphml_parse_numeric(VECTOR(state->data_char), &default_num, IGRAPH_NAN));
+        IGRAPH_CHECK(igraph_attribute_record_set_default_numeric(rec, default_num));
         break;
     case IGRAPH_ATTRIBUTE_STRING:
         /* Add null terminator */
         IGRAPH_CHECK(igraph_vector_char_push_back(&state->data_char, '\x00'));
-        str = strdup(VECTOR(state->data_char));
-        IGRAPH_CHECK_OOM(str, "Cannot allocate memory for string attribute.");
-
-        if (graphmlrec->default_value.as_string != 0) {
-            IGRAPH_FREE(graphmlrec->default_value.as_string);
-        }
-        graphmlrec->default_value.as_string = str;
-        str = NULL;
+        IGRAPH_CHECK(igraph_attribute_record_set_default_string(rec, VECTOR(state->data_char)));
         break;
     case IGRAPH_ATTRIBUTE_UNSPECIFIED:
         break;
@@ -1085,7 +1003,7 @@ static igraph_error_t igraph_i_graphml_sax_handler_start_element_ns_inner(
         int nb_attributes, int nb_defaulted, const xmlChar** attributes) {
     xmlChar** it;
     xmlChar* attr_value = 0;
-    igraph_integer_t id1, id2;
+    igraph_int_t id1, id2;
     int i;
     igraph_bool_t tag_is_unknown = false;
 
@@ -1219,8 +1137,8 @@ static igraph_error_t igraph_i_graphml_sax_handler_start_element_ns_inner(
                     xmlFree(attr_value); attr_value = NULL;
                     IGRAPH_FINALLY_CLEAN(1);
                 } else if (xmlStrEqual(*it, toXmlChar("id"))) {
-                    igraph_integer_t edges = igraph_vector_int_size(&state->edgelist) / 2 + 1;
-                    igraph_integer_t origsize = igraph_strvector_size(&state->edgeids);
+                    igraph_int_t edges = igraph_vector_int_size(&state->edgelist) / 2 + 1;
+                    igraph_int_t origsize = igraph_strvector_size(&state->edgeids);
 
                     attr_value = xmlStrndup(XML_ATTR_VALUE(it));
                     if (attr_value == 0) {
@@ -1228,13 +1146,17 @@ static igraph_error_t igraph_i_graphml_sax_handler_start_element_ns_inner(
                     }
                     IGRAPH_FINALLY(xmlFree, attr_value);
 
-                    IGRAPH_CHECK(igraph_strvector_resize(&state->edgeids, edges));
-
-                    for (; origsize < edges - 1; origsize++) {
-                        IGRAPH_CHECK(igraph_strvector_set(&state->edgeids, origsize, ""));
+                    if (origsize >= edges) {
+                        /* This edge already has an ID, e.g. both 'id' and a
+                         * namespaced 'id' were given. The last one wins. */
+                        IGRAPH_CHECK(igraph_strvector_set(&state->edgeids, edges - 1, fromXmlChar(attr_value)));
+                    } else {
+                        /* Push back to grow geometrically. */
+                        for (; origsize < edges - 1; origsize++) {
+                            IGRAPH_CHECK(igraph_strvector_push_back(&state->edgeids, ""));
+                        }
+                        IGRAPH_CHECK(igraph_strvector_push_back(&state->edgeids, fromXmlChar(attr_value)));
                     }
-
-                    IGRAPH_CHECK(igraph_strvector_set(&state->edgeids, edges - 1, fromXmlChar(attr_value)));
 
                     xmlFree(attr_value); attr_value = NULL;
                     IGRAPH_FINALLY_CLEAN(1);
@@ -1508,7 +1430,7 @@ static xmlSAXHandler igraph_i_graphml_sax_handler = {
  * \return Error code.
  */
 static igraph_error_t igraph_i_xml_escape(const char *src, char **dest, const char *what) {
-    igraph_integer_t destlen = 0;
+    igraph_int_t destlen = 0;
     const char *s;
     char *d;
     unsigned char ch;
@@ -1531,7 +1453,7 @@ static igraph_error_t igraph_i_xml_escape(const char *src, char **dest, const ch
         }
     }
     *dest = IGRAPH_CALLOC(destlen + 1, char);
-    IGRAPH_CHECK_OOM(dest, "Insufficient memory to write GraphML file.");
+    IGRAPH_CHECK_OOM(*dest, "Insufficient memory to write GraphML file.");
     for (s = src, d = *dest; *s; s++, d++) {
         ch = (unsigned char)(*s);
         switch (ch) {
@@ -1582,7 +1504,7 @@ static void igraph_i_libxml_structured_error_handler(void* ctx, const xmlError *
  * graphs. Currently only the most basic import functionality is implemented
  * in igraph: it can read GraphML files without nested graphs and hyperedges.
  * Attributes of the graph are loaded only if an attribute interface
- * is attached, see \ref igraph_set_attribute_table(). String attrribute values
+ * is attached, see \ref igraph_set_attribute_table(). String attribute values
  * are returned in UTF-8 encoding.
  *
  * </para><para>
@@ -1607,7 +1529,7 @@ static void igraph_i_libxml_structured_error_handler(void* ctx, const xmlError *
  *
  * \example examples/simple/graphml.c
  */
-igraph_error_t igraph_read_graph_graphml(igraph_t *graph, FILE *instream, igraph_integer_t index) {
+igraph_error_t igraph_read_graph_graphml(igraph_t *graph, FILE *instream, igraph_int_t index) {
 
 #if HAVE_LIBXML == 1
     xmlParserCtxtPtr ctxt;
@@ -1787,11 +1709,12 @@ igraph_error_t igraph_read_graph_graphml(igraph_t *graph, FILE *instream, igraph
 igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream,
                                igraph_bool_t prefixattr) {
     int ret;
-    igraph_integer_t l, vc;
+    igraph_int_t l, vc;
     igraph_eit_t it;
     igraph_strvector_t gnames, vnames, enames;
     igraph_vector_int_t gtypes, vtypes, etypes;
-    igraph_integer_t i;
+    igraph_int_t gattr_count, vattr_count, eattr_count;
+    igraph_int_t i;
     igraph_vector_t numv;
     igraph_strvector_t strv;
     igraph_vector_bool_t boolv;
@@ -1837,13 +1760,16 @@ igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream
     IGRAPH_VECTOR_INT_INIT_FINALLY(&gtypes, 0);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&vtypes, 0);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&etypes, 0);
-    igraph_i_attribute_get_info(graph,
+    IGRAPH_CHECK(igraph_i_attribute_get_info(graph,
                                 &gnames, &gtypes,
                                 &vnames, &vtypes,
-                                &enames, &etypes);
+                                &enames, &etypes));
+    gattr_count = igraph_vector_int_size(&gtypes);
+    vattr_count = igraph_vector_int_size(&vtypes);
+    eattr_count = igraph_vector_int_size(&etypes);
 
     /* graph attributes */
-    for (i = 0; i < igraph_vector_int_size(&gtypes); i++) {
+    for (i = 0; i < gattr_count; i++) {
         const char *name; char *name_escaped;
         name = igraph_strvector_get(&gnames, i);
         IGRAPH_CHECK(igraph_i_xml_escape(name, &name_escaped, "graph attribute name"));
@@ -1869,7 +1795,7 @@ igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream
     }
 
     /* vertex attributes */
-    for (i = 0; i < igraph_vector_int_size(&vtypes); i++) {
+    for (i = 0; i < vattr_count; i++) {
         const char *name; char *name_escaped;
         name = igraph_strvector_get(&vnames, i);
         IGRAPH_CHECK(igraph_i_xml_escape(name, &name_escaped, "vertex attribute name"));
@@ -1895,7 +1821,7 @@ igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream
     }
 
     /* edge attributes */
-    for (i = 0; i < igraph_vector_int_size(&etypes); i++) {
+    for (i = 0; i < eattr_count; i++) {
         const char *name; char *name_escaped;
         name = igraph_strvector_get(&enames, i);
         IGRAPH_CHECK(igraph_i_xml_escape(name, &name_escaped, "edge attribute name"));
@@ -1927,7 +1853,7 @@ igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream
 
     /* Write the graph atributes before anything else */
 
-    for (i = 0; i < igraph_vector_int_size(&gtypes); i++) {
+    for (i = 0; i < gattr_count; i++) {
         const char *name; char *name_escaped;
         if (VECTOR(gtypes)[i] == IGRAPH_ATTRIBUTE_NUMERIC) {
             name = igraph_strvector_get(&gnames, i);
@@ -1995,7 +1921,7 @@ igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream
             IGRAPH_ERROR("Write failed.", IGRAPH_EFILE);
         }
 
-        for (i = 0; i < igraph_vector_int_size(&vtypes); i++) {
+        for (i = 0; i < vattr_count; i++) {
             if (VECTOR(vtypes)[i] == IGRAPH_ATTRIBUTE_NUMERIC) {
                 name = igraph_strvector_get(&vnames, i);
                 IGRAPH_CHECK(igraph_i_attribute_get_numeric_vertex_attr(graph, name,
@@ -2065,17 +1991,18 @@ igraph_error_t igraph_write_graph_graphml(const igraph_t *graph, FILE *outstream
     IGRAPH_CHECK(igraph_eit_create(graph, igraph_ess_all(IGRAPH_EDGEORDER_ID), &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
     while (!IGRAPH_EIT_END(it)) {
-        igraph_integer_t from, to;
+        igraph_int_t from, to;
         const char *name; char *name_escaped;
-        igraph_integer_t edge = IGRAPH_EIT_GET(it);
-        igraph_edge(graph, edge, &from, &to);
+        igraph_int_t edge = IGRAPH_EIT_GET(it);
+
+        IGRAPH_CHECK(igraph_edge(graph, edge, &from, &to));
         ret = fprintf(outstream, "    <edge source=\"n%" IGRAPH_PRId "\" target=\"n%" IGRAPH_PRId "\">\n",
                       from, to);
         if (ret < 0) {
             IGRAPH_ERROR("Write failed.", IGRAPH_EFILE);
         }
 
-        for (i = 0; i < igraph_vector_int_size(&etypes); i++) {
+        for (i = 0; i < eattr_count; i++) {
             if (VECTOR(etypes)[i] == IGRAPH_ATTRIBUTE_NUMERIC) {
                 name = igraph_strvector_get(&enames, i);
                 IGRAPH_CHECK(igraph_i_attribute_get_numeric_edge_attr(graph, name,

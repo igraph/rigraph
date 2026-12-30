@@ -1,7 +1,7 @@
 # make_graph() warning for legacy matrices
 
     Code
-      . <- make_graph(t(cbind(1, 2:4)))
+      . <- make_graph(t(cbind(1, 2:4)), directed = TRUE)
     Condition
       Warning:
       The `edges` argument of `make_graph()` should be an n times 2 matrix with one edge per row as of igraph 3.0.0.
@@ -19,21 +19,6 @@
     Condition
       Error in `.extract_constructor_and_modifiers()`:
       ! Don't know how to make_, nothing given
-    Code
-      graph_()
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, nothing given
-    Code
-      graph_(1:10)
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, nothing given
-    Code
-      graph_(directed_graph(), directed_graph())
-    Condition
-      Error in `.extract_constructor_and_modifiers()`:
-      ! Don't know how to graph_, multiple constructors given
     Code
       sample_()
     Condition
@@ -158,6 +143,24 @@
       + edges (vertex names):
       [1] 1--1 1--2 1--2
 
+# make_graph() rejects unknown extra arguments for numeric edges (#2790)
+
+    Code
+      make_graph(c(1, 2), foo = 1)
+    Condition
+      Error in `make_graph()`:
+      ! Unexpected argument passed to `make_graph()`: `foo`.
+    Code
+      make_graph(c(1, 2), 3, TRUE, 4)
+    Condition
+      Error in `make_graph()`:
+      ! Too many arguments passed to `make_graph()`.
+    Code
+      make_graph(c(1, 2), 3, n = 3)
+    Condition
+      Error in `make_graph()`:
+      ! `n` of `make_graph()` was supplied more than once.
+
 # make_empty_graph gives an error for invalid arguments
 
     Code
@@ -181,4 +184,37 @@
     Condition
       Error in `make_empty_graph()`:
       ! `directed` must be a logical, not a string.
+
+# a defaulted directedness in constructors warns about the coming change (#519)
+
+    Code
+      . <- make_tree(7)
+    Condition
+      Warning:
+      Relying on the default `mode = "out"` of `make_tree()` was deprecated in igraph 3.0.0.
+      i The default will change to `mode = "undirected"` in a future version.
+      i Pass `mode = "out"` to keep the current behavior.
+    Code
+      . <- make_graph(c(1, 2))
+    Condition
+      Warning:
+      Relying on the default `directed = TRUE` of `make_graph()` was deprecated in igraph 3.0.0.
+      i The default will change to `directed = FALSE` in a future version.
+      i Pass `directed = TRUE` to keep the current behavior.
+
+# constructor modifiers reject unnamed attributes
+
+    Code
+      make_(ring(3), with_vertex_("a"))
+    Condition
+      Error in `make_()`:
+      ! All arguments of `with_vertex_()` must be named.
+
+---
+
+    Code
+      sample_(gnp(3, 0), with_edge_(1, weight = 2))
+    Condition
+      Error in `sample_()`:
+      ! All arguments of `with_edge_()` must be named.
 

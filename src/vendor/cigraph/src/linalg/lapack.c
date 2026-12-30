@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -23,6 +22,7 @@
 
 #include "igraph_lapack.h"
 #include "linalg/lapack_internal.h"
+#include "linalg/linalg_common.h"
 
 #include <limits.h>
 
@@ -30,7 +30,7 @@
 #include "igraph_pmt.h"
 #include "igraph_vector_type.h"
 #include "igraph_vector_pmt.h"
-#include "../core/vector.pmt"
+#include "core/vector.pmt"
 #include "igraph_pmt_off.h"
 #undef BASE_FORTRAN_INT
 
@@ -38,11 +38,11 @@
 static igraph_error_t igraph_vector_int_update_from_fortran(
     igraph_vector_int_t* vec, const igraph_vector_fortran_int_t* fortran_vec
 ) {
-    igraph_integer_t size = igraph_vector_fortran_int_size(fortran_vec);
+    igraph_int_t size = igraph_vector_fortran_int_size(fortran_vec);
 
     IGRAPH_CHECK(igraph_vector_int_resize(vec, size));
 
-    for (igraph_integer_t i = 0; i < size; i++) {
+    for (igraph_int_t i = 0; i < size; i++) {
         VECTOR(*vec)[i] = VECTOR(*fortran_vec)[i];
     }
 
@@ -53,7 +53,7 @@ static igraph_error_t igraph_vector_int_update_from_fortran(
 static igraph_error_t igraph_vector_int_copy_to_fortran(
     const igraph_vector_int_t* vec, igraph_vector_fortran_int_t* fortran_vec
 ) {
-    igraph_integer_t i, size = igraph_vector_int_size(vec);
+    igraph_int_t i, size = igraph_vector_int_size(vec);
 
     IGRAPH_CHECK(igraph_vector_fortran_int_resize(fortran_vec, size));
 
@@ -106,12 +106,10 @@ igraph_error_t igraph_lapack_dgetrf(igraph_matrix_t *a, igraph_vector_int_t *ipi
     int lda;
     igraph_vector_fortran_int_t vipiv;
 
-    if (igraph_matrix_nrow(a) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
-    if (igraph_matrix_ncol(a) > INT_MAX) {
-        IGRAPH_ERROR("Number of columns in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(a), igraph_matrix_ncol(a), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(a), igraph_matrix_ncol(a), "LAPACK");
+#endif
 
     m = (int) igraph_matrix_nrow(a);
     n = (int) igraph_matrix_ncol(a);
@@ -128,25 +126,25 @@ igraph_error_t igraph_lapack_dgetrf(igraph_matrix_t *a, igraph_vector_int_t *ipi
     } else if (*info < 0) {
         switch (*info) {
         case -1:
-            IGRAPH_ERROR("Invalid number of rows.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid number of rows.", IGRAPH_FAILURE);
             break;
         case -2:
-            IGRAPH_ERROR("Invalid number of columns.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid number of columns.", IGRAPH_FAILURE);
             break;
         case -3:
-            IGRAPH_ERROR("Invalid input matrix.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid input matrix.", IGRAPH_FAILURE);
             break;
         case -4:
-            IGRAPH_ERROR("Invalid LDA parameter.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid LDA parameter.", IGRAPH_FAILURE);
             break;
         case -5:
-            IGRAPH_ERROR("Invalid pivot vector.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid pivot vector.", IGRAPH_FAILURE);
             break;
         case -6:
-            IGRAPH_ERROR("Invalid info argument.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid info argument.", IGRAPH_FAILURE);
             break;
         default:
-            IGRAPH_ERROR("Unknown LAPACK error.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Unknown LAPACK error.", IGRAPH_FAILURE);
             break;
         }
     }
@@ -172,13 +170,13 @@ igraph_error_t igraph_lapack_dgetrf(igraph_matrix_t *a, igraph_vector_int_t *ipi
  * \param transpose Boolean, whether to transpose the input
  *      matrix.
  * \param a A matrix containing the L and U factors from the
- *      factorization A = P*L*U. L is expected to be unitriangular,
+ *      factorization A = P*L*U. L is expected to be unit triangular,
  *      diagonal entries are those of U. If A is singular, no warning or
- *      error wil be given and random output will be returned.
+ *      error will be given and random output will be returned.
  * \param ipiv An integer vector, the pivot indices from
  *      \ref igraph_lapack_dgetrf() must be given here. Row \c i of A was
  *      interchanged with row <code>ipiv[i]</code>.
- * \param b The right hand side matrix must be given here. The solution
+ * \param b The right-hand side matrix must be given here. The solution
             will also be placed here.
  * \return Error code.
  *
@@ -195,12 +193,12 @@ igraph_error_t igraph_lapack_dgetrs(igraph_bool_t transpose, const igraph_matrix
     int info;
     igraph_vector_fortran_int_t vipiv;
 
-    if (igraph_matrix_nrow(a) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
-    if (igraph_matrix_ncol(a) > INT_MAX) {
-        IGRAPH_ERROR("Number of columns in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(a), igraph_matrix_ncol(a), "LAPACK");
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(b), igraph_matrix_ncol(b), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(a), igraph_matrix_ncol(a), "LAPACK");
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(b), igraph_matrix_ncol(b), "LAPACK");
+#endif
 
     n = (int) igraph_matrix_nrow(a);
     nrhs = (int) igraph_matrix_ncol(b);
@@ -208,7 +206,7 @@ igraph_error_t igraph_lapack_dgetrs(igraph_bool_t transpose, const igraph_matrix
     ldb = n > 0 ? n : 1;
 
     if (n != igraph_matrix_ncol(a)) {
-        IGRAPH_ERROR("Cannot LU solve matrix.", IGRAPH_NONSQUARE);
+        IGRAPH_ERROR("Cannot LU solve non-square matrix.", IGRAPH_EINVAL);
     }
     if (n != igraph_matrix_nrow(b)) {
         IGRAPH_ERROR("Cannot LU solve matrix, RHS of wrong size.", IGRAPH_EINVAL);
@@ -233,34 +231,34 @@ igraph_error_t igraph_lapack_dgetrs(igraph_bool_t transpose, const igraph_matrix
     if (info < 0) {
         switch (info) {
         case -1:
-            IGRAPH_ERROR("Invalid transpose argument.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid transpose argument.", IGRAPH_FAILURE);
             break;
         case -2:
-            IGRAPH_ERROR("Invalid number of rows/columns.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid number of rows/columns.", IGRAPH_FAILURE);
             break;
         case -3:
-            IGRAPH_ERROR("Invalid number of RHS vectors.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid number of RHS vectors.", IGRAPH_FAILURE);
             break;
         case -4:
-            IGRAPH_ERROR("Invalid LU matrix.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid LU matrix.", IGRAPH_FAILURE);
             break;
         case -5:
-            IGRAPH_ERROR("Invalid LDA parameter.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid LDA parameter.", IGRAPH_FAILURE);
             break;
         case -6:
-            IGRAPH_ERROR("Invalid pivot vector.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid pivot vector.", IGRAPH_FAILURE);
             break;
         case -7:
-            IGRAPH_ERROR("Invalid RHS matrix.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid RHS matrix.", IGRAPH_FAILURE);
             break;
         case -8:
-            IGRAPH_ERROR("Invalid LDB parameter.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid LDB parameter.", IGRAPH_FAILURE);
             break;
         case -9:
-            IGRAPH_ERROR("Invalid info argument.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid info argument.", IGRAPH_FAILURE);
             break;
         default:
-            IGRAPH_ERROR("Unknown LAPACK error.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Unknown LAPACK error.", IGRAPH_FAILURE);
             break;
         }
     }
@@ -290,7 +288,7 @@ igraph_error_t igraph_lapack_dgetrs(igraph_bool_t transpose, const igraph_matrix
  *        pointer, then the pivot indices that define the permutation
  *        matrix P, are stored here. Row i of the matrix was
  *        interchanged with row IPIV(i).
- * \param b Matrix, on entry the right hand side matrix should be
+ * \param b Matrix, on entry the right-hand side matrix should be
  *        stored here. On exit, if there was no error, and the info
  *        argument is zero, then it contains the solution matrix X.
  * \param info The LAPACK info code. If it is positive, then
@@ -307,12 +305,12 @@ igraph_error_t igraph_lapack_dgetrs(igraph_bool_t transpose, const igraph_matrix
 igraph_error_t igraph_lapack_dgesv(igraph_matrix_t *a, igraph_vector_int_t *ipiv,
                                    igraph_matrix_t *b, int *info) {
 
-    if (igraph_matrix_nrow(a) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
-    if (igraph_matrix_ncol(a) > INT_MAX) {
-        IGRAPH_ERROR("Number of columns in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(a), igraph_matrix_ncol(a), "LAPACK");
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(b), igraph_matrix_ncol(b), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(a), igraph_matrix_ncol(a), "LAPACK");
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(b), igraph_matrix_ncol(b), "LAPACK");
+#endif
     int n = (int) igraph_matrix_nrow(a);
     int nrhs = (int) igraph_matrix_ncol(b);
     int lda = n > 0 ? n : 1;
@@ -320,7 +318,7 @@ igraph_error_t igraph_lapack_dgesv(igraph_matrix_t *a, igraph_vector_int_t *ipiv
     igraph_vector_fortran_int_t vipiv;
 
     if (n != igraph_matrix_ncol(a)) {
-        IGRAPH_ERROR("Cannot LU solve matrix.", IGRAPH_NONSQUARE);
+        IGRAPH_ERROR("Cannot LU solve non-square matrix.", IGRAPH_EINVAL);
     }
     if (n != igraph_matrix_nrow(b)) {
         IGRAPH_ERROR("Cannot LU solve matrix, RHS of wrong size.", IGRAPH_EINVAL);
@@ -337,31 +335,31 @@ igraph_error_t igraph_lapack_dgesv(igraph_matrix_t *a, igraph_vector_int_t *ipiv
     } else if (*info < 0) {
         switch (*info) {
         case -1:
-            IGRAPH_ERROR("Invalid number of rows/column.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid number of rows/columns.", IGRAPH_FAILURE);
             break;
         case -2:
-            IGRAPH_ERROR("Invalid number of RHS vectors.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid number of RHS vectors.", IGRAPH_FAILURE);
             break;
         case -3:
-            IGRAPH_ERROR("Invalid input matrix.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid input matrix.", IGRAPH_FAILURE);
             break;
         case -4:
-            IGRAPH_ERROR("Invalid LDA parameter.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid LDA parameter.", IGRAPH_FAILURE);
             break;
         case -5:
-            IGRAPH_ERROR("Invalid pivot vector.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid pivot vector.", IGRAPH_FAILURE);
             break;
         case -6:
-            IGRAPH_ERROR("Invalid RHS matrix.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid RHS matrix.", IGRAPH_FAILURE);
             break;
         case -7:
-            IGRAPH_ERROR("Invalid LDB parameter.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid LDB parameter.", IGRAPH_FAILURE);
             break;
         case -8:
-            IGRAPH_ERROR("Invalid info argument.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Invalid info argument.", IGRAPH_FAILURE);
             break;
         default:
-            IGRAPH_ERROR("Unknown LAPACK error.", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Unknown LAPACK error.", IGRAPH_FAILURE);
             break;
         }
     }
@@ -411,9 +409,9 @@ igraph_error_t igraph_lapack_dgesv(igraph_matrix_t *a, igraph_vector_int_t *ipiv
  *        upper bound must be correct.
  * \param il The index of the smallest eigenvalue to return, if \p
  *        which is \c IGRAPH_LAPACK_DSYEV_SELECT.
- * \param iu The index of the largets eigenvalue to return, if \p
+ * \param iu The index of the largest eigenvalue to return, if \p
  *        which is \c IGRAPH_LAPACK_DSYEV_SELECT.
- * \param abstol The absolute error tolerance for the eigevalues. An
+ * \param abstol The absolute error tolerance for the eigenvalues. An
  *        approximate eigenvalue is accepted as converged when it is
  *        determined to lie in an interval <code>[a,b]</code> of width
  *        less than or equal to <code>abstol + EPS * max(|a|,|b|)</code>,
@@ -425,7 +423,7 @@ igraph_error_t igraph_lapack_dgesv(igraph_matrix_t *a, igraph_vector_int_t *ipiv
  *        are stored in its columns, unless it is a null pointer. It will be
  *        resized as needed.
  * \param support An integer vector. If not a null pointer, then it
- *        will be resized to (2*max(1,M)) (M is a the total number of
+ *        will be resized to (2*max(1,M)) (M is the total number of
  *        eigenvalues found). Then the support of the eigenvectors in
  *        \p vectors is stored here, i.e., the indices
  *        indicating the nonzero elements in \p vectors.
@@ -447,9 +445,10 @@ igraph_error_t igraph_lapack_dsyevr(const igraph_matrix_t *A,
 
     igraph_matrix_t Acopy;
     char jobz = vectors ? 'V' : 'N', range, uplo = 'U';
-    if (igraph_matrix_nrow(A) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#endif
     int n = (int) igraph_matrix_nrow(A), lda = n, ldz = n;
     int m, info;
     igraph_vector_t *myvalues = values, vvalues;
@@ -459,7 +458,7 @@ igraph_error_t igraph_lapack_dsyevr(const igraph_matrix_t *A,
     int lwork = -1, liwork = -1;
 
     if (n != igraph_matrix_ncol(A)) {
-        IGRAPH_ERROR("Cannot find eigenvalues/vectors.", IGRAPH_NONSQUARE);
+        IGRAPH_ERROR("Cannot find eigenvalues/vectors of non-square matrix.", IGRAPH_EINVAL);
     }
     if (which == IGRAPH_LAPACK_DSYEV_INTERVAL &&
         (vestimate < 1 || vestimate > n)) {
@@ -516,9 +515,13 @@ igraph_error_t igraph_lapack_dsyevr(const igraph_matrix_t *A,
                   vectors ? &MATRIX(*vectors, 0, 0) : 0, &ldz, VECTOR(mysupport),
                   VECTOR(work), &lwork, VECTOR(iwork), &liwork, &info);
 
-    if (info != 0) {
-        IGRAPH_ERROR("Invalid argument to dsyevr in workspace query.", IGRAPH_EINVAL);
+    if (info < 0) {
+        IGRAPH_ERRORF("Invalid argument %d to dsyevr in workspace query.",
+                      IGRAPH_EINVAL, -info);
+    } else if (info >0) {
+        IGRAPH_ERROR("Internal error in dsyevr in workspace query.", IGRAPH_FAILURE);
     }
+    /* info == 0 indicates success */
 
     lwork = (int) VECTOR(work)[0];
     liwork = VECTOR(iwork)[0];
@@ -530,9 +533,13 @@ igraph_error_t igraph_lapack_dsyevr(const igraph_matrix_t *A,
                   vectors ? &MATRIX(*vectors, 0, 0) : 0, &ldz, VECTOR(mysupport),
                   VECTOR(work), &lwork, VECTOR(iwork), &liwork, &info);
 
-    if (info != 0) {
-        IGRAPH_ERROR("Invalid argument to dsyevr in calculation.", IGRAPH_EINVAL);
+    if (info < 0) {
+        IGRAPH_ERRORF("Invalid argument %d to dsyevr in calculation.",
+                      IGRAPH_EINVAL, -info);
+    } else if (info >0) {
+        IGRAPH_ERROR("Internal error in dsyevr in calculation.", IGRAPH_FAILURE);
     }
+    /* info == 0 indicates success */
 
     if (values) {
         IGRAPH_CHECK(igraph_vector_resize(values, m));
@@ -605,9 +612,9 @@ igraph_error_t igraph_lapack_dsyevr(const igraph_matrix_t *A,
  *        generated, otherwise only a warning is given.
  *        On exit it contains the LAPACK error code.
  *        Zero means successful exit.
- *        A negative values means that some of the arguments had an
- *        illegal value, this always triggers an igraph error. An i
- *        positive  value means that the QR algorithm failed to
+ *        A negative value means that some of the arguments had an
+ *        illegal value, this always triggers an igraph error. A positive
+ *        value i means that the QR algorithm failed to
  *        compute all the eigenvalues, and no eigenvectors have been
  *        computed; element i+1:N of \p valuesreal and \p valuesimag
  *        contain eigenvalues which have converged. This case only
@@ -630,9 +637,10 @@ igraph_error_t igraph_lapack_dgeev(const igraph_matrix_t *A,
     char jobvr = vectorsright ? 'V' : 'N';
     igraph_real_t dummy;   /* to prevent some Clang sanitizer warnings */
 
-    if (igraph_matrix_nrow(A) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#endif
     int n = (int) igraph_matrix_nrow(A);
     int lda = n, ldvl = n, ldvr = n, lwork = -1;
     igraph_vector_t work;
@@ -641,7 +649,7 @@ igraph_error_t igraph_lapack_dgeev(const igraph_matrix_t *A,
     int error = *info;
 
     if (igraph_matrix_ncol(A) != n) {
-        IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_NONSQUARE);
+        IGRAPH_ERROR("Cannot calculate eigenvalues of non-square matrix.", IGRAPH_EINVAL);
     }
 
     IGRAPH_CHECK(igraph_matrix_init_copy(&Acopy, A));
@@ -684,10 +692,10 @@ igraph_error_t igraph_lapack_dgeev(const igraph_matrix_t *A,
                  VECTOR(work), &lwork, info);
 
     if (*info < 0) {
-        IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_ELAPACK);
+        IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_FAILURE);
     } else if (*info > 0) {
         if (error) {
-            IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_FAILURE);
         } else {
             IGRAPH_WARNING("Cannot calculate eigenvalues (dgeev).");
         }
@@ -752,7 +760,7 @@ igraph_error_t igraph_lapack_dgeev(const igraph_matrix_t *A,
  *   Possible values:
  *   \clist
  *     \cli IGRAPH_LAPACK_DGEEVX_BALANCE_NONE
- *          no not diagonally scale or permute.
+ *          do not diagonally scale or permute.
  *     \cli IGRAPH_LAPACK_DGEEVX_BALANCE_PERM
  *          perform permutations to make the matrix more nearly upper
  *          triangular. Do not diagonally scale.
@@ -816,13 +824,13 @@ igraph_error_t igraph_lapack_dgeev(const igraph_matrix_t *A,
  *        generated, otherwise only a warning is given.
  *        On exit it contains the LAPACK error code.
  *        Zero means successful exit.
- *        A negative values means that some of the arguments had an
- *        illegal value, this always triggers an igraph error. An i
- *        positive  value means that the QR algorithm failed to
+ *        A negative value means that some of the arguments had an
+ *        illegal value, this always triggers an igraph error. A positive
+ *        value i means that the QR algorithm failed to
  *        compute all the eigenvalues, and no eigenvectors have been
  *        computed; element i+1:N of \p valuesreal and \p valuesimag
  *        contain eigenvalues which have converged. This case only
- *        generated an igraph error, if \p info was non-zero on entry.
+ *        generates an igraph error, if \p info was non-zero on entry.
  * \return Error code.
  *
  * Time complexity: TODO
@@ -846,9 +854,10 @@ igraph_error_t igraph_lapack_dgeevx(igraph_lapack_dgeevx_balance_t balance,
     char jobvl = vectorsleft  ? 'V' : 'N';
     char jobvr = vectorsright ? 'V' : 'N';
     char sense;
-    if (igraph_matrix_nrow(A) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#endif
     int n = (int) igraph_matrix_nrow(A);
     int lda = n, ldvl = n, ldvr = n, lwork = -1;
     igraph_vector_t work;
@@ -868,7 +877,7 @@ igraph_error_t igraph_lapack_dgeevx(igraph_lapack_dgeevx_balance_t balance,
         ihi = &ihi_dummy;
     }
     if (igraph_matrix_ncol(A) != n) {
-        IGRAPH_ERROR("Cannot calculate eigenvalues (dgeevx).", IGRAPH_NONSQUARE);
+        IGRAPH_ERROR("Cannot calculate eigenvalues of non-square matrix.", IGRAPH_EINVAL);
     }
 
     switch (balance) {
@@ -897,6 +906,14 @@ igraph_error_t igraph_lapack_dgeevx(igraph_lapack_dgeevx_balance_t balance,
         sense = 'V';
     } else {
         sense = 'B';
+    }
+
+    /* With sense 'V' or 'B', dgeevx needs n * (n + 6) workspace elements, a
+     * count that must fit into an int. */
+    if (rcondv && (int64_t) n * ((int64_t) n + 6) > INT_MAX) {
+        IGRAPH_ERRORF("Matrix of size %d by %d is too large for computing "
+                      "eigenvector condition numbers with LAPACK.",
+                      IGRAPH_EOVERFLOW, n, n);
     }
 
     IGRAPH_CHECK(igraph_matrix_init_copy(&Acopy, A));
@@ -953,10 +970,10 @@ igraph_error_t igraph_lapack_dgeevx(igraph_lapack_dgeevx_balance_t balance,
                   VECTOR(work), &lwork, VECTOR(iwork), info);
 
     if (*info < 0) {
-        IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_ELAPACK);
+        IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_FAILURE);
     } else if (*info > 0) {
         if (error) {
-            IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_ELAPACK);
+            IGRAPH_ERROR("Cannot calculate eigenvalues (dgeev).", IGRAPH_FAILURE);
         } else {
             IGRAPH_WARNING("Cannot calculate eigenvalues (dgeev).");
         }
@@ -989,9 +1006,10 @@ igraph_error_t igraph_lapack_dgehrd(const igraph_matrix_t *A,
                          int ilo, int ihi,
                          igraph_matrix_t *result) {
 
-    if (igraph_matrix_nrow(A) > INT_MAX) {
-        IGRAPH_ERROR("Number of rows in matrix too large for LAPACK.", IGRAPH_EOVERFLOW);
-    }
+    IGRAPH_I_LINALG_CHECK_MATRIX(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#ifdef INTERNAL_LAPACK
+    IGRAPH_I_LINALG_CHECK_MATRIX_SIZE(igraph_matrix_nrow(A), igraph_matrix_ncol(A), "LAPACK");
+#endif
     int n = (int) igraph_matrix_nrow(A);
     int lda = n;
     int lwork = -1;
@@ -1003,7 +1021,7 @@ igraph_error_t igraph_lapack_dgehrd(const igraph_matrix_t *A,
     int i;
 
     if (igraph_matrix_ncol(A) != n) {
-        IGRAPH_ERROR("Hessenberg reduction failed.", IGRAPH_NONSQUARE);
+        IGRAPH_ERROR("Hessenberg reduction failed on non-square matrix.", IGRAPH_EINVAL);
     }
 
     if (ilo < 1 || ihi > n || ilo > ihi) {

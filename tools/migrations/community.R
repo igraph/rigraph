@@ -18,6 +18,7 @@ migrations <- list(
       graph,
       ...,
       weights = NULL,
+      lengths = NULL,
       directed = TRUE,
       edge_betweenness = TRUE,
       merges = TRUE,
@@ -73,7 +74,7 @@ migrations <- list(
     ) {},
     new = function(
       graph,
-      objective_function = c("CPM", "modularity"),
+      objective_function = c("CPM", "modularity", "ER"),
       ...,
       weights = NULL,
       resolution = 1,
@@ -81,7 +82,8 @@ migrations <- list(
       beta = 0.01,
       initial_membership = NULL,
       n_iter = 2,
-      vertex_weights = NULL
+      vertex_weights = NULL,
+      vertex_in_weights = NULL
     ) {},
     when = "3.0.0"
   ),

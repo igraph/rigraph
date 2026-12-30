@@ -1,6 +1,6 @@
 test_that("rewire(each_edge(mode='in')) keeps the in-degree distribution", {
   igraph_local_seed(42)
-  g <- sample_pa(1000)
+  g <- sample_pa(1000, directed = TRUE)
 
   g2 <- g %>% rewire(each_edge(mode = "in", multiple = T, prob = 0.2))
   expect_equal(degree(g, mode = "in"), degree(g2, mode = "in"))
@@ -9,7 +9,7 @@ test_that("rewire(each_edge(mode='in')) keeps the in-degree distribution", {
 
 test_that("rewire(each_edge(mode='out')) keeps the out-degree distribution", {
   igraph_local_seed(42)
-  g <- sample_pa(1000)
+  g <- sample_pa(1000, directed = TRUE)
 
   g2 <- g %>% rewire(each_edge(mode = "out", multiple = T, prob = 0.2))
   expect_equal(degree(g, mode = "out"), degree(g2, mode = "out"))
@@ -18,7 +18,7 @@ test_that("rewire(each_edge(mode='out')) keeps the out-degree distribution", {
 
 test_that("rewire() with zero probability does not do anything", {
   igraph_local_seed(42)
-  g <- sample_pa(100)
+  g <- sample_pa(100, directed = TRUE)
   g2 <- g %>% rewire(each_edge(prob = 0))
   expect_identical_graphs(g, g2)
 })
@@ -27,7 +27,7 @@ test_that("rewire() with zero probability does not do anything", {
 
 test_that("each_edge() takes all tail arguments by name", {
   igraph_local_seed(42)
-  g <- sample_pa(100)
+  g <- sample_pa(100, directed = TRUE)
 
   g2 <- g %>%
     rewire(each_edge(prob = 1, loops = TRUE, multiple = TRUE, mode = "out"))
@@ -38,7 +38,7 @@ test_that("each_edge() takes all tail arguments by name", {
   expect_true(any(which_loop(g2)))
 
   # On a single-vertex graph the rewired edge can only stay a loop.
-  g_loop <- make_graph(c(1, 1))
+  g_loop <- make_graph(c(1, 1), directed = TRUE)
   expect_identical_graphs(
     rewire(g_loop, each_edge(prob = 1, loops = TRUE, multiple = TRUE)),
     g_loop

@@ -411,12 +411,10 @@ test_that("k_regular_game_impl errors", {
 test_that("sbm_game_impl basic", {
   igraph_local_seed(20250909)
   expect_snapshot(sbm_game_impl(
-    n = 5,
     pref_matrix = matrix(0.5, 2, 2),
     block_sizes = c(2, 3)
   ))
   expect_snapshot(sbm_game_impl(
-    n = 5,
     pref_matrix = matrix(0.5, 2, 2),
     block_sizes = c(2, 3),
     directed = TRUE,
@@ -425,7 +423,6 @@ test_that("sbm_game_impl basic", {
 
   # Structured tests
   result <- sbm_game_impl(
-    n = 5,
     pref_matrix = matrix(0.5, 2, 2),
     block_sizes = c(2, 3)
   )
@@ -435,8 +432,7 @@ test_that("sbm_game_impl basic", {
 test_that("sbm_game_impl errors", {
   igraph_local_seed(20250909)
   expect_snapshot_igraph_error(sbm_game_impl(
-    n = -1,
-    pref_matrix = matrix(0.5, 2, 2),
+    pref_matrix = matrix(0.5, 2, 3),
     block_sizes = c(2, 3)
   ))
 })
@@ -495,11 +491,13 @@ test_that("hsbm_list_game_impl basic", {
     ),
     nrow = 3
   )
+  # upstream igraph@b366086ae: the lists must have the same length, so give
+  # every block its own rho and C, as sample_hierarchical_sbm() does.
   expect_snapshot(hsbm_list_game_impl(
     n = 100,
     mlist = list(50, 50),
-    rholist = list(c(3, 3, 4) / 10),
-    Clist = list(C),
+    rholist = list(c(3, 3, 4) / 10, c(3, 3, 4) / 10),
+    Clist = list(C, C),
     p = 1 / 20
   ))
 
@@ -507,8 +505,8 @@ test_that("hsbm_list_game_impl basic", {
   result <- hsbm_list_game_impl(
     n = 100,
     mlist = list(50, 50),
-    rholist = list(c(3, 3, 4) / 10),
-    Clist = list(C),
+    rholist = list(c(3, 3, 4) / 10, c(3, 3, 4) / 10),
+    Clist = list(C, C),
     p = 1 / 20
   )
   expect_s3_class(result, "igraph")

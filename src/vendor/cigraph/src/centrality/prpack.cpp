@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2021  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -41,16 +40,17 @@ igraph_error_t igraph_i_personalized_pagerank_prpack(const igraph_t *graph, igra
                                           const igraph_vector_t *weights) {
     IGRAPH_HANDLE_EXCEPTIONS_BEGIN;
 
-    igraph_integer_t i, no_of_nodes = igraph_vcount(graph);
+    igraph_int_t i, no_of_nodes = igraph_vcount(graph);
 
     double *u = nullptr;
     std::unique_ptr<double[]> v;
 
-    if (reset) {
-        if (igraph_vector_size(reset) != no_of_nodes) {
-            IGRAPH_ERROR("Invalid length of reset vector when calculating personalized PageRank scores.", IGRAPH_EINVAL);
-        }
+    if (reset && igraph_vector_size(reset) != no_of_nodes) {
+        IGRAPH_ERROR("Invalid length of reset vector when calculating personalized PageRank scores.", IGRAPH_EINVAL);
+    }
 
+    /* The reset vector of the null graph is empty. Ignore it, as there is nothing to personalize. */
+    if (reset && no_of_nodes > 0) {
         /* Normalize reset vector so the sum is 1 */
         double reset_min = igraph_vector_min(reset);
         if (reset_min < 0) {
@@ -79,7 +79,7 @@ igraph_error_t igraph_i_personalized_pagerank_prpack(const igraph_t *graph, igra
     }
 
     // Since PRPACK uses the algebraic method to solve PageRank, damping factors very close to 1.0
-    // may lead to numerical instability, the apperance of non-finite values, or the iteration
+    // may lead to numerical instability, the appearance of non-finite values, or the iteration
     // never terminating.
     if (damping > 0.999) {
         IGRAPH_WARNINGF(
@@ -113,7 +113,7 @@ igraph_error_t igraph_i_personalized_pagerank_prpack(const igraph_t *graph, igra
         igraph_vit_t vit;
         IGRAPH_CHECK(igraph_vit_create(graph, vids, &vit));
         IGRAPH_FINALLY(igraph_vit_destroy, &vit);
-        igraph_integer_t nodes_to_calc = IGRAPH_VIT_SIZE(vit);
+        igraph_int_t nodes_to_calc = IGRAPH_VIT_SIZE(vit);
         IGRAPH_CHECK(igraph_vector_resize(vector, nodes_to_calc));
         for (IGRAPH_VIT_RESET(vit), i = 0; !IGRAPH_VIT_END(vit);
              IGRAPH_VIT_NEXT(vit), i++) {

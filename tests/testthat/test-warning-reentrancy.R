@@ -19,7 +19,7 @@ test_that("a warning handler that calls igraph does not corrupt the call", {
 })
 
 test_that("a logging handler can look at the graph that warned", {
-  graphs <- list(make_ring(4), make_star(5))
+  graphs <- list(make_ring(4), make_star(5, mode = "in"))
   log <- character()
 
   census <- lapply(graphs, function(g) {

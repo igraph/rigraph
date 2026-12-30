@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -41,7 +40,7 @@
  * \brief Write a graph in LEDA native graph format.
  *
  * This function writes a graph to an output stream in LEDA format.
- * See http://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html
+ * See https://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html
  *
  * </para><para>
  * The support for the LEDA format is very basic at the moment; igraph
@@ -65,13 +64,13 @@
 igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
                                        const char *vertex_attr_name,
                                        const char *edge_attr_name) {
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
     igraph_eit_t it;
-    igraph_integer_t i = 0;
+    igraph_int_t i = 0;
     igraph_attribute_type_t vertex_attr_type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
     igraph_attribute_type_t edge_attr_type = IGRAPH_ATTRIBUTE_UNSPECIFIED;
-    igraph_integer_t from, to, rev;
+    igraph_int_t from, to;
 
     IGRAPH_CHECK(igraph_eit_create(graph, igraph_ess_all(IGRAPH_EDGEORDER_FROM), &it));
     IGRAPH_FINALLY(igraph_eit_destroy, &it);
@@ -84,7 +83,7 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         vertex_attr_name = NULL;
     }
     if (vertex_attr_name) {
-        IGRAPH_CHECK(igraph_i_attribute_gettype(graph, &vertex_attr_type,
+        IGRAPH_CHECK(igraph_i_attribute_get_type(graph, &vertex_attr_type,
                                                 IGRAPH_ATTRIBUTE_VERTEX, vertex_attr_name));
         if (vertex_attr_type != IGRAPH_ATTRIBUTE_NUMERIC &&
             vertex_attr_type != IGRAPH_ATTRIBUTE_STRING &&
@@ -104,7 +103,7 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         edge_attr_name = NULL;
     }
     if (edge_attr_name) {
-        IGRAPH_CHECK(igraph_i_attribute_gettype(graph, &edge_attr_type,
+        IGRAPH_CHECK(igraph_i_attribute_get_type(graph, &edge_attr_type,
                                                 IGRAPH_ATTRIBUTE_EDGE, edge_attr_name));
         if (edge_attr_type != IGRAPH_ATTRIBUTE_NUMERIC &&
             edge_attr_type != IGRAPH_ATTRIBUTE_STRING &&
@@ -150,7 +149,6 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
     CHECK(fprintf(outstream, "%d\n", (igraph_is_directed(graph) ? -1 : -2)));
 
     /* Start writing vertices */
-    CHECK(fprintf(outstream, "# Vertices\n"));
     CHECK(fprintf(outstream, "%" IGRAPH_PRId "\n", no_of_nodes));
 
     if (vertex_attr_type == IGRAPH_ATTRIBUTE_NUMERIC) {
@@ -199,7 +197,7 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
                          graph, vertex_attr_name, igraph_vss_all(), &values));
 
         for (i = 0; i < no_of_nodes; i++) {
-            CHECK(fprintf(outstream, "|{%s|}\n", VECTOR(values)[i] ? "true" : "false"));
+            CHECK(fprintf(outstream, "|{%s}|\n", VECTOR(values)[i] ? "true" : "false"));
         }
 
         igraph_vector_bool_destroy(&values);
@@ -211,8 +209,11 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         }
     }
 
-    CHECK(fprintf(outstream, "# Edges\n"));
     CHECK(fprintf(outstream, "%" IGRAPH_PRId "\n", no_of_edges));
+
+    /* The third field of each edge line is the number of the edge's reversal,
+     * an explicit link between two edges in LEDA. igraph has no such concept,
+     * so we always write 0, meaning that no reversal is set. */
 
     if (edge_attr_type == IGRAPH_ATTRIBUTE_NUMERIC) {
         /* Edges with numeric attributes */
@@ -221,15 +222,10 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         IGRAPH_CHECK(igraph_i_attribute_get_numeric_edge_attr(
                          graph, edge_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
         while (!IGRAPH_EIT_END(it)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(it);
-            igraph_edge(graph, eid, &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
-            if (rev == IGRAPH_EIT_GET(it)) {
-                rev = -1;
-            }
-            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " %" IGRAPH_PRId " |{",
-                          from + 1, to + 1,
-                          rev + 1));
+            igraph_int_t eid = IGRAPH_EIT_GET(it);
+            IGRAPH_CHECK(igraph_edge(graph, eid, &from, &to));
+            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " 0 |{",
+                          from + 1, to + 1));
             CHECK(igraph_real_fprintf_precise(outstream, VECTOR(values)[eid]));
             CHECK(fprintf(outstream, "}|\n"));
             IGRAPH_EIT_NEXT(it);
@@ -244,42 +240,32 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
         IGRAPH_CHECK(igraph_i_attribute_get_string_edge_attr(
                          graph, edge_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
         while (!IGRAPH_EIT_END(it)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(it);
+            igraph_int_t eid = IGRAPH_EIT_GET(it);
             const char *str = igraph_strvector_get(&values, eid);
-            igraph_edge(graph, eid, &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
-            if (rev == IGRAPH_EIT_GET(it)) {
-                rev = -1;
-            }
+            IGRAPH_CHECK(igraph_edge(graph, eid, &from, &to));
             if (strchr(str, '\n') != 0) {
                 IGRAPH_ERROR("Edge attribute values cannot contain newline characters.",
                              IGRAPH_EINVAL);
             }
-            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " %" IGRAPH_PRId " |{%s}|\n",
-                          from + 1, to + 1,
-                          rev + 1, str));
+            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " 0 |{%s}|\n",
+                          from + 1, to + 1, str));
             IGRAPH_EIT_NEXT(it);
         }
         igraph_strvector_destroy(&values);
         IGRAPH_FINALLY_CLEAN(1);
-    } else if (vertex_attr_type == IGRAPH_ATTRIBUTE_BOOLEAN) {
+    } else if (edge_attr_type == IGRAPH_ATTRIBUTE_BOOLEAN) {
         /* Edges with boolean attributes */
         igraph_vector_bool_t values;
 
         IGRAPH_VECTOR_BOOL_INIT_FINALLY(&values, no_of_edges);
         IGRAPH_CHECK(igraph_i_attribute_get_bool_edge_attr(
-                         graph, vertex_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
+                         graph, edge_attr_name, igraph_ess_all(IGRAPH_EDGEORDER_ID), &values));
 
         while (!IGRAPH_EIT_END(it)) {
-            igraph_integer_t eid = IGRAPH_EIT_GET(it);
-            igraph_edge(graph, eid, &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
-            if (rev == IGRAPH_EIT_GET(it)) {
-                rev = -1;
-            }
-            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " %" IGRAPH_PRId " |{%s}|\n",
+            igraph_int_t eid = IGRAPH_EIT_GET(it);
+            IGRAPH_CHECK(igraph_edge(graph, eid, &from, &to));
+            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " 0 |{%s}|\n",
                           from + 1, to + 1,
-                          rev + 1,
                           VECTOR(values)[eid] ? "true" : "false"));
             IGRAPH_EIT_NEXT(it);
         }
@@ -289,14 +275,9 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
     } else {
         /* Edges with no attributes */
         while (!IGRAPH_EIT_END(it)) {
-            igraph_edge(graph, IGRAPH_EIT_GET(it), &from, &to);
-            igraph_get_eid(graph, &rev, to, from, IGRAPH_DIRECTED, false);
-            if (rev == IGRAPH_EIT_GET(it)) {
-                rev = -1;
-            }
-            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " %" IGRAPH_PRId " |{}|\n",
-                          from + 1, to + 1,
-                          rev + 1));
+            IGRAPH_CHECK(igraph_edge(graph, IGRAPH_EIT_GET(it), &from, &to));
+            CHECK(fprintf(outstream, "%" IGRAPH_PRId " %" IGRAPH_PRId " 0 |{}|\n",
+                          from + 1, to + 1));
             IGRAPH_EIT_NEXT(it);
         }
     }

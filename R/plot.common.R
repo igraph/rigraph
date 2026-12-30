@@ -438,6 +438,8 @@
 #'       it is a numeric vector of length four.
 #'       Usually values between 0 and 0.5 are meaningful, but negative values are also possible,
 #'       that will make the plot zoom in to a part of the graph.
+#'       With a non-negative margin, the plot is extended further where a self-loop would not fit,
+#'       unless `xlim` or `ylim` is given.
 #'       If it is shorter than four then it is recycled.
 #'       [rglplot()] does not support this parameter, as it can zoom in and out the graph in a more flexible way.
 #'       Its default value is 0.
@@ -523,8 +525,8 @@
 #'
 #' # draw a bunch of trees, fix layout
 #' igraph_options(plot.layout = layout_as_tree)
-#' plot(make_tree(20, 2))
-#' plot(make_tree(50, 3), vertex.size = 3, vertex.label = NA)
+#' plot(make_tree(20, 2, mode = "out"))
+#' plot(make_tree(50, 3, mode = "out"), vertex.size = 3, vertex.label = NA)
 #' tkplot(make_tree(50, 2, mode = "undirected"),
 #'   vertex.size = 10,
 #'   vertex.color = "green"
@@ -797,7 +799,7 @@ i.postprocess.layout <- function(maybe_layout) {
 #' g <- make_graph(c(
 #'   0, 1, 1, 0, 1, 2, 1, 3, 1, 3, 1, 3,
 #'   2, 3, 2, 3, 2, 3, 2, 3, 0, 1
-#' ) + 1)
+#' ) + 1, directed = TRUE)
 #'
 #' curve_multiple(g)
 #'

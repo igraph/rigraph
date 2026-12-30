@@ -299,87 +299,6 @@ graph.ring <- function(n, directed = FALSE, mutual = FALSE, circular = TRUE) {
   res
 } # nocov end
 
-#' Create tree graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.tree()` was renamed to [make_tree()] to create a more
-#' consistent API.
-#' @inheritParams make_tree
-#' @keywords internal
-#' @export
-graph.tree <- function(n, children = 2, mode = c("out", "in", "undirected")) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.tree()", "make_tree()")
-  mode <- igraph_match_arg(mode)
-
-  res <- kary_tree_impl(
-    n,
-    children,
-    mode
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- "Tree"
-    res$children <- children
-    res$mode <- mode
-  }
-  res
-} # nocov end
-
-#' Create a star graph, a tree with n vertices and n - 1 leaves
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.star()` was renamed to [make_star()] to create a more
-#' consistent API.
-#' @inheritParams make_star
-#' @keywords internal
-#' @export
-graph.star <- function(
-  n,
-  mode = c("in", "out", "mutual", "undirected"),
-  center = 1
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.star()", "make_star()")
-  mode <- igraph_match_arg(mode)
-
-  res <- star_impl(
-    n,
-    mode,
-    center - 1
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- switch(mode, "in" = "In-star", "out" = "Out-star", "Star")
-    res$mode <- mode
-    res$center <- center
-  }
-  res
-} # nocov end
-
-#' Creating a graph from LCF notation
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.lcf()` was renamed to [graph_from_lcf()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_lcf
-#' @keywords internal
-#' @export
-graph.lcf <- function(n, shifts, repeats = 1) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.lcf()", "graph_from_lcf()")
-  # Use the _impl function
-  lcf_vector_impl(
-    n = n,
-    shifts = shifts,
-    repeats = repeats
-  )
-} # nocov end
-
 #' Create a lattice graph
 #'
 #' @description
@@ -447,99 +366,6 @@ graph.lattice <- function(
   res
 } # nocov end
 
-#' Kautz graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.kautz()` was renamed to [make_kautz_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_kautz_graph
-#' @keywords internal
-#' @export
-graph.kautz <- function(m, n) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.kautz()", "make_kautz_graph()")
-  res <- kautz_impl(
-    m = m,
-    n = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("Kautz graph %i-%i", m, n)
-    res$m <- m
-    res$n <- n
-  }
-  res
-} # nocov end
-
-#' Create a complete (full) citation graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.full.citation()` was renamed to [make_full_citation_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_full_citation_graph
-#' @keywords internal
-#' @export
-graph.full.citation <- function(n, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.full.citation()",
-    "make_full_citation_graph()"
-  )
-  # Function call
-  res <- full_citation_impl(
-    n = n,
-    directed = directed
-  )
-
-  res <- set_graph_attr(res, "name", "Full citation graph")
-  res
-} # nocov end
-
-#' Create a full bipartite graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.full.bipartite()` was renamed to [make_full_bipartite_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_full_bipartite_graph
-#' @keywords internal
-#' @export
-graph.full.bipartite <- function(
-  n1,
-  n2,
-  directed = FALSE,
-  mode = c("all", "out", "in")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.full.bipartite()",
-    "make_full_bipartite_graph()"
-  )
-  n1 <- as.numeric(n1)
-  n2 <- as.numeric(n2)
-  directed <- as.logical(directed)
-
-  res <- full_bipartite_impl(
-    n1 = n1,
-    n2 = n2,
-    directed = directed,
-    mode = mode
-  )
-  if (igraph_opt("add.params")) {
-    res$graph$name <- "Full bipartite graph"
-    res$n1 <- n1
-    res$n2 <- n2
-    res$mode <- mode
-  }
-  set_vertex_attr(res$graph, "type", value = res$types)
-} # nocov end
-
 #' Create a full graph
 #'
 #' @description
@@ -582,35 +408,6 @@ graph.formula <- function(..., simplify = TRUE) {
   graph_from_literal_i(mf)
 } # nocov end
 
-#' Create an extended chordal ring graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.extended.chordal.ring()` was renamed to [make_chordal_ring()] to create a more
-#' consistent API.
-#' @inheritParams make_chordal_ring
-#' @keywords internal
-#' @export
-graph.extended.chordal.ring <- function(n, w, directed = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.extended.chordal.ring()",
-    "make_chordal_ring()"
-  )
-  res <- extended_chordal_ring_impl(
-    nodes = n,
-    W = as.matrix(w),
-    directed = directed
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- "Extended chordal ring"
-    res$w <- w
-  }
-  res
-} # nocov end
-
 #' A graph with no edges
 #'
 #' @description
@@ -630,35 +427,6 @@ graph.empty <- function(n = 0, directed = TRUE) {
     directed = directed
   )
 
-  res
-} # nocov end
-
-#' De Bruijn graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.de.bruijn()` was renamed to [make_de_bruijn_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_de_bruijn_graph
-#' @keywords internal
-#' @export
-graph.de.bruijn <- function(m, n) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.de.bruijn()",
-    "make_de_bruijn_graph()"
-  )
-  res <- de_bruijn_impl(
-    m = m,
-    n = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("De-Bruijn graph %i-%i", m, n)
-    res$m <- m
-    res$n <- n
-  }
   res
 } # nocov end
 
@@ -710,29 +478,6 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
     res <- set_vertex_attr(res, "name", value = vertex.names)
   }
 
-  res
-} # nocov end
-
-#' Create a graph from the Graph Atlas
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.atlas()` was renamed to [graph_from_atlas()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_atlas
-#' @keywords internal
-#' @export
-graph.atlas <- function(n) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.atlas()", "graph_from_atlas()")
-  res <- atlas_impl(
-    number = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("Graph from the Atlas #%i", n)
-    res$n <- n
-  }
   res
 } # nocov end
 
@@ -847,8 +592,13 @@ graph.atlas <- function(n) {
     } else if (m$id == "simplified") {
       graph <- simplify(graph)
     } else if (m$id == "with_vertex_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       vattrs <- vertex.attributes(graph)
       n <- vcount(graph)
       for (nm in names(m$args)) {
@@ -872,8 +622,13 @@ graph.atlas <- function(n) {
       }
       vertex.attributes(graph) <- vattrs
     } else if (m$id == "with_edge_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       eattrs <- edge.attributes(graph)
       n <- ecount(graph)
       for (nm in names(m$args)) {
@@ -897,8 +652,13 @@ graph.atlas <- function(n) {
       }
       edge.attributes(graph) <- eattrs
     } else if (m$id == "with_graph_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       graph.attributes(graph) <- modify_list(graph.attributes(graph), m$args)
     }
   }
@@ -1018,50 +778,8 @@ sample_ <- function(...) {
   .apply_modifiers(res, extracted$mods)
 }
 
-#' Convert object to a graph
-#'
-#' This is a generic function to convert R objects to igraph graphs.
-#'
-#' @details
-#' TODO
-#'
-#' @param ... Parameters, see details below.
-#'
-#' @export
-#' @examples
-#' ## These are equivalent
-#' graph_(cbind(1:5, 2:6), from_edgelist(directed = FALSE))
-#' graph_(cbind(1:5, 2:6), from_edgelist(), directed = FALSE)
-graph_ <- function(...) {
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph_()",
-    details = c(
-      "Please use constructors directly, for instance graph_from_edgelist().",
-      "graph_() will be removed in a future version of igraph."
-    )
-  )
-  me <- attr(sys.function(), "name") %||% "construct"
-  extracted <- .extract_constructor_and_modifiers(
-    ...,
-    .operation = me,
-    .variant = "graph"
-  )
-  cons <- extracted$cons
-
-  if (cons$lazy) {
-    cons_args <- lapply(cons$args, rlang::quo_get_expr)
-  } else {
-    cons_args <- lapply(cons$args, rlang::eval_tidy)
-  }
-
-  res <- do_call(cons$fun, cons_args, extracted$args)
-  .apply_modifiers(res, extracted$mods)
-}
-
 attr(make_, "name") <- "make_"
 attr(sample_, "name") <- "sample_"
-attr(graph_, "name") <- "graph_"
 
 constructor_spec <- function(fun, ..., .lazy = FALSE) {
   structure(
@@ -1126,8 +844,8 @@ without_loops <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), without_multiples())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), without_multiples())
 without_multiples <- function() {
   constructor_modifier(
     id = "without_multiples"
@@ -1141,8 +859,8 @@ without_multiples <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), simplified())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), simplified())
 simplified <- function() {
   constructor_modifier(
     id = "simplified"
@@ -1168,7 +886,7 @@ simplified <- function() {
 #' ) %>%
 #'   plot()
 with_vertex_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_vertex_",
@@ -1194,7 +912,7 @@ with_vertex_ <- function(...) {
 #' ) %>%
 #'   plot()
 with_edge_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_edge_",
@@ -1213,7 +931,7 @@ with_edge_ <- function(...) {
 #' @examples
 #' make_(ring(10), with_graph_(name = "10-ring"))
 with_graph_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_graph_",
@@ -1500,26 +1218,45 @@ make_graph <- function(
         cli::cli_warn("{.arg isolates} ignored for numeric edge list.")
       }
 
-      old_graph <- function(edges, n = max(edges), directed = TRUE) {
-        if (missing(n) && (is.null(edges) || length(edges) == 0)) {
-          n <- 0
+      # Pre-3.0.0 calls could pass `n` and `directed` by position.
+      extra <- list(...)
+      if (length(extra) > 0) {
+        if (any(nzchar(names2(extra)))) {
+          cli::cli_abort(
+            "Unexpected argument passed to {.fn make_graph}: {.arg {names2(extra)[nzchar(names2(extra))]}}."
+          )
         }
-        create_impl(
-          edges - 1,
-          n,
-          directed
+        if (length(extra) > 2) {
+          cli::cli_abort("Too many arguments passed to {.fn make_graph}.")
+        }
+        if (!is.null(n)) {
+          cli::cli_abort(
+            "{.arg n} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        if (length(extra) == 2 && !missing(directed)) {
+          cli::cli_abort(
+            "{.arg directed} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        lifecycle::deprecate_soft(
+          "3.0.0",
+          I("Passing `n` and `directed` to `make_graph()` by position"),
+          details = "Use `n = ` and `directed = ` instead."
         )
+        n <- extra[[1]]
+        if (length(extra) == 2) {
+          directed <- extra[[2]]
+        }
       }
 
-      args <- list(edges, ...)
-      if (!is.null(n)) {
-        args <- c(args, list(n = n))
+      if (is.null(n)) {
+        n <- if (length(edges) == 0) 0 else max(edges)
       }
-      if (!missing(directed)) {
-        args <- c(args, list(directed = directed))
+      if (missing(directed) && is.null(dir) && length(extra) < 2) {
+        warn_directed_default("make_graph")
       }
-
-      do.call(old_graph, args)
+      create_impl(edges - 1, n, directed)
     } else if (is.character(edges)) {
       if (!is.null(n)) {
         cli::cli_warn("{.arg n} is ignored for edge list with vertex names.")
@@ -1528,6 +1265,9 @@ make_graph <- function(
         cli::cli_abort("Extra arguments in make_graph")
       }
 
+      if (missing(directed) && is.null(dir)) {
+        warn_directed_default("make_graph")
+      }
       el <- matrix(edges, ncol = 2, byrow = TRUE)
       res <- graph_from_edgelist(el, directed = directed)
       if (!is.null(isolates)) {
@@ -1597,7 +1337,7 @@ undirected_graph <- function(...) constructor_spec(make_undirected_graph, ...)
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_empty_graph(n = 10)
+#' make_empty_graph(n = 10, directed = TRUE)
 #' make_empty_graph(n = 5, directed = FALSE)
 make_empty_graph <- function(
   n = 0,
@@ -1652,6 +1392,9 @@ make_empty_graph <- function(
       "{.arg directed} must be a logical, not {.obj_type_friendly {directed}}."
     )
   }
+  if (missing(directed)) {
+    warn_directed_default("make_empty_graph")
+  }
   empty_impl(
     n = n,
     directed = directed
@@ -1705,6 +1448,10 @@ empty_graph <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("empty_graph")
+  }
 
   constructor_spec(make_empty_graph, n = n, directed = directed)
 }
@@ -2020,6 +1767,10 @@ make_star <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_directed_default("make_star", "mode", '"in"', '"undirected"')
+  }
+
   mode <- igraph_match_arg(mode)
 
   res <- star_impl(
@@ -2085,6 +1836,10 @@ star <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("star", "mode", '"in"', '"undirected"')
+  }
 
   constructor_spec(make_star, n = n, mode = mode, center = center)
 }
@@ -2262,12 +2017,11 @@ make_lattice <- function(
   circular = deprecated()
 ) {
   if (lifecycle::is_present(circular)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.0.3",
       "make_lattice(circular = 'use periodic argument instead')",
       details = c("`circular` is now deprecated, use `periodic` instead.")
     )
-    periodic <- circular
   }
 
   if (is.numeric(length) && length != floor(length)) {
@@ -2515,7 +2269,12 @@ make_wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("make_wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
+  mode <- igraph_match_arg(mode)
   res <- wheel_impl(
     n = n,
     mode = mode,
@@ -2523,7 +2282,7 @@ make_wheel <- function(
   )
   if (igraph_opt("add.params")) {
     res$name <- switch(
-      igraph_match_arg(mode),
+      mode,
       "in" = "In-wheel",
       "out" = "Out-wheel",
       "Wheel"
@@ -2542,6 +2301,10 @@ wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
   constructor_spec(make_wheel, n, mode = mode, center = center)
 }
@@ -2570,7 +2333,7 @@ wheel <- function(
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_tree(10, 2)
+#' make_tree(10, 2, mode = "out")
 #' make_tree(10, 3, mode = "undirected")
 make_tree <- function(
   n,
@@ -2617,6 +2380,10 @@ make_tree <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("make_tree", "mode", '"out"', '"undirected"')
+  }
 
   mode <- igraph_match_arg(mode)
 
@@ -2745,7 +2512,7 @@ tree <- function(...) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #' @family trees
 #' @export
@@ -3312,6 +3079,11 @@ make_full_bipartite_graph <- function(
   n1 <- as.numeric(n1)
   n2 <- as.numeric(n2)
   directed <- as.logical(directed)
+  # full_bipartite_impl() accepts "total" as a synonym of "all".
+  if (is.character(mode) && length(mode) == 1 && tolower(mode) == "total") {
+    mode <- "all"
+  }
+  mode <- igraph_match_arg(mode)
 
   res <- full_bipartite_impl(
     n1 = n1,
@@ -3321,9 +3093,9 @@ make_full_bipartite_graph <- function(
   )
   if (igraph_opt("add.params")) {
     res$graph$name <- "Full bipartite graph"
-    res$n1 <- n1
-    res$n2 <- n2
-    res$mode <- mode
+    res$graph$n1 <- n1
+    res$graph$n2 <- n2
+    res$graph$mode <- mode
   }
   set_vertex_attr(res$graph, "type", value = res$types)
 }
@@ -4039,7 +3811,7 @@ graph_from_lcf <- function(
 #' @examples
 #'
 #' g <- realize_degseq(rep(2, 100))
-#' degree(g)
+#' degree(g, mode = "all")
 #' is_simple(g)
 #'
 #' ## Exponential degree distribution, with high positive assortativity.
@@ -4202,7 +3974,9 @@ realize_degseq <- function(
 #'
 #' The \dQuote{index} method selects the vertices in order of their index.
 #'
-#' @return The new graph object.
+#' @return The new graph object. Its `type` vertex attribute is `FALSE` for
+#'   the vertices of the first partition and `TRUE` for the second, as in
+#'   [make_bipartite_graph()].
 #' @param degrees1 The degrees of the first partition.
 #' @param degrees2 The degrees of the second partition.
 #' @param allowed_edge_types Character, specifies the types of allowed edges.
@@ -4217,7 +3991,7 @@ realize_degseq <- function(
 #' @keywords graphs
 #' @examples
 #' g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-#' degree(g)
+#' degree(g, mode = "all")
 realize_bipartite_degseq <- function(
   degrees1,
   degrees2,
@@ -4272,6 +4046,6 @@ realize_bipartite_degseq <- function(
     g$allowed.edge.types <- g$allowed_edge_types
   }
 
-  V(g)$type <- c(rep(TRUE, length(degrees1)), rep(FALSE, length(degrees2)))
+  V(g)$type <- c(rep(FALSE, length(degrees1)), rep(TRUE, length(degrees2)))
   g
 }

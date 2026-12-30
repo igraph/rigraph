@@ -57,7 +57,7 @@ self_deprecations <- function(expr, fn) {
 code <- function(x) paste0("`", x, "`")
 
 # What to call instead: `with`, or the `details` string where it names the
-# replacement more precisely, as similarity.dice()'s does.
+# replacement more precisely.
 replacement <- function(calls) {
   with <- unique(unlist(lapply(calls, `[[`, "with")))
   details <- unique(unlist(lapply(calls, function(x) {

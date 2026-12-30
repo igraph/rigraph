@@ -30,11 +30,11 @@ structure.  These functions search a graph for various motifs.
 size in graph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_no}{\code{motifs_randesu_no()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_no}{\code{motifs_randesu_no()}}
 }
 
 \examples{
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 motifs(g, 3)
 count_motifs(g, 3)
 sample_motifs(g, 3)

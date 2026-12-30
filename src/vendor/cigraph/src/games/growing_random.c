@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
-   Copyright (C) 2003-2021 The igraph development team
+   igraph library.
+   Copyright (C) 2003-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -23,7 +21,7 @@
 
 #include "igraph_games.h"
 
-#include "igraph_constructors.h"
+#include "igraph_interface.h"
 #include "igraph_random.h"
 
 #include "math/safe_intop.h"
@@ -38,6 +36,10 @@
  * edges are also added. These graphs are known to be different
  * from standard (not growing) random graphs.
  *
+ * </para><para>
+ * The generated graph may contain multi-edges. When \p citation is \c false,
+ * it may also contain self-loops.
+ *
  * \param graph Uninitialized graph object.
  * \param n The number of vertices in the graph.
  * \param m The number of edges to add in a time step (i.e. after
@@ -45,7 +47,9 @@
  * \param directed Boolean, whether to generate a directed graph.
  * \param citation Boolean, if \c true, the edges always
  *        originate from the most recently added vertex and are
- *        connected to a previous vertex.
+ *        connected to a previous vertex. If \c false, both endpoints
+ *        of each edge are chosen uniformly at random from the vertices
+ *        present in the given time step, including the new one.
  * \return Error code:
  *          \c IGRAPH_EINVAL: invalid
  *          \p n or \p m
@@ -54,16 +58,16 @@
  * Time complexity: O(|V|+|E|), the
  * number of vertices plus the number of edges.
  */
-igraph_error_t igraph_growing_random_game(igraph_t *graph, igraph_integer_t n,
-                               igraph_integer_t m, igraph_bool_t directed,
+igraph_error_t igraph_growing_random_game(igraph_t *graph, igraph_int_t n,
+                               igraph_int_t m, igraph_bool_t directed,
                                igraph_bool_t citation) {
 
-    igraph_integer_t no_of_nodes = n;
-    igraph_integer_t no_of_neighbors = m;
-    igraph_integer_t no_of_edges;
+    igraph_int_t no_of_nodes = n;
+    igraph_int_t no_of_neighbors = m;
+    igraph_int_t no_of_edges;
     igraph_vector_int_t edges = IGRAPH_VECTOR_NULL;
 
-    igraph_integer_t resp = 0;
+    igraph_int_t resp = 0;
 
     if (n < 0) {
         IGRAPH_ERROR("Invalid number of vertices.", IGRAPH_EINVAL);
@@ -84,24 +88,20 @@ igraph_error_t igraph_growing_random_game(igraph_t *graph, igraph_integer_t n,
 
     IGRAPH_VECTOR_INT_INIT_FINALLY(&edges, no_of_edges * 2);
 
-    RNG_BEGIN();
-
-    for (igraph_integer_t i = 1; i < no_of_nodes; i++) {
-        for (igraph_integer_t j = 0; j < no_of_neighbors; j++) {
+    for (igraph_int_t i = 1; i < no_of_nodes; i++) {
+        for (igraph_int_t j = 0; j < no_of_neighbors; j++) {
             if (citation) {
-                igraph_integer_t to = RNG_INTEGER(0, i - 1);
+                igraph_int_t to = RNG_INTEGER(0, i - 1);
                 VECTOR(edges)[resp++] = i;
                 VECTOR(edges)[resp++] = to;
             } else {
-                igraph_integer_t from = RNG_INTEGER(0, i);
-                igraph_integer_t to = RNG_INTEGER(1, i);
+                igraph_int_t from = RNG_INTEGER(0, i);
+                igraph_int_t to = RNG_INTEGER(0, i);
                 VECTOR(edges)[resp++] = from;
                 VECTOR(edges)[resp++] = to;
             }
         }
     }
-
-    RNG_END();
 
     IGRAPH_CHECK(igraph_create(graph, &edges, n, directed));
     igraph_vector_int_destroy(&edges);

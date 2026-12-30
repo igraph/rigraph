@@ -248,7 +248,7 @@
       [1] 0 0 0
       
       $codelength
-      [1] 1.512987
+      [1] 1.5
       
 
 ---
@@ -261,7 +261,7 @@
       [1] 0 0 0
       
       $codelength
-      [1] 1.462254
+      [1] 1.459148
       
 
 # community_infomap_impl errors
@@ -410,7 +410,7 @@
       community_leading_eigenvector_callback_closure_impl(graph = g, start = TRUE)
     Condition
       Error in `community_leading_eigenvector_callback_closure_impl()`:
-      ! Supplied memberhsip vector length does not match number of vertices. Invalid value
+      ! Supplied membership vector length does not match number of vertices. Invalid value
       Source: <file>:<line>
 
 # community_voronoi_impl basic

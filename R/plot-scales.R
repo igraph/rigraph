@@ -1,7 +1,7 @@
 # Scales: map a data vector to a plotting aesthetic (colour or size) AND record
 # a "guide" describing the mapping, so that plot.igraph() can
 # draw a matching legend or colorbar. A scale is passed to an existing argument,
-# e.g. plot(g, vertex.color = scale_vertex_color(V(g)$type)). A scale records
+# e.g. plot(g, vertex.color = vertex_color_scale(V(g)$type)). A scale records
 # whether it is meant for a vertex or an edge argument (`target`) and the
 # function that made it (`fn`, for messages).
 
@@ -16,11 +16,11 @@ is_igraph_scale <- function(x) inherits(x, "igraph_scale")
 
 #' Map data to vertex or edge colours with an automatic legend
 #'
-#' `scale_vertex_color()` and `scale_edge_color()` map a data vector to
+#' `vertex_color_scale()` and `edge_color_scale()` map a data vector to
 #' colours and record the mapping so that [plot.igraph()] draws a matching
 #' guide. Pass the result to a colour argument of the matching kind, e.g.
-#' `plot(g, vertex.color = scale_vertex_color(V(g)$group))` or
-#' `plot(g, edge.color = scale_edge_color(E(g)$type))`.
+#' `plot(g, vertex.color = vertex_color_scale(V(g)$group))` or
+#' `plot(g, edge.color = edge_color_scale(E(g)$type))`.
 #'
 #' A non-numeric `x` (factor, character, logical) produces a discrete mapping
 #' and a categorical legend; a numeric `x` produces a continuous mapping (a
@@ -42,9 +42,9 @@ is_igraph_scale <- function(x) inherits(x, "igraph_scale")
 #' @examples
 #' g <- make_graph("Zachary")
 #' V(g)$faction <- ifelse(seq_len(vcount(g)) <= 17, "A", "B")
-#' plot(g, vertex.color = scale_vertex_color(V(g)$faction))
-#' plot(g, vertex.color = scale_vertex_color(degree(g), name = "Degree"))
-scale_vertex_color <- function(
+#' plot(g, vertex.color = vertex_color_scale(V(g)$faction))
+#' plot(g, vertex.color = vertex_color_scale(degree(g), name = "Degree"))
+vertex_color_scale <- function(
   x,
   ...,
   palette = NULL,
@@ -52,12 +52,12 @@ scale_vertex_color <- function(
   name = NULL
 ) {
   rlang::check_dots_empty()
-  i.scale_color(x, palette, na_value, name, "vertex", "scale_vertex_color")
+  i.scale_color(x, palette, na_value, name, "vertex", "vertex_color_scale")
 }
 
-#' @rdname scale_vertex_color
+#' @rdname vertex_color_scale
 #' @export
-scale_edge_color <- function(
+edge_color_scale <- function(
   x,
   ...,
   palette = NULL,
@@ -65,7 +65,7 @@ scale_edge_color <- function(
   name = NULL
 ) {
   rlang::check_dots_empty()
-  i.scale_color(x, palette, na_value, name, "edge", "scale_edge_color")
+  i.scale_color(x, palette, na_value, name, "edge", "edge_color_scale")
 }
 
 i.scale_color <- function(x, palette, na_value, name, target, fn) {
@@ -129,10 +129,10 @@ i.scale_color <- function(x, palette, na_value, name, target, fn) {
 
 #' Map data to vertex sizes or edge widths with an automatic legend
 #'
-#' `scale_vertex_size()` and `scale_edge_width()` linearly map a numeric data
+#' `vertex_size_scale()` and `edge_width_scale()` linearly map a numeric data
 #' vector to a size range and record the mapping so that [plot.igraph()] draws a
 #' matching legend. Pass the result to `vertex.size` or `edge.width`, e.g.
-#' `plot(g, vertex.size = scale_vertex_size(degree(g)))`.
+#' `plot(g, vertex.size = vertex_size_scale(degree(g)))`.
 #'
 #' The keys of a vertex size legend are proportional to one another but are
 #' not drawn at the size of the plotted vertices, which depends on the device
@@ -156,10 +156,10 @@ i.scale_color <- function(x, palette, na_value, name, target, fn) {
 #' @export
 #' @examples
 #' g <- sample_pa(50, m = 2, directed = FALSE)
-#' plot(g, vertex.size = scale_vertex_size(degree(g)), vertex.label = NA)
+#' plot(g, vertex.size = vertex_size_scale(degree(g)), vertex.label = NA)
 #' E(g)$weight <- runif(ecount(g))
-#' plot(g, edge.width = scale_edge_width(E(g)$weight), vertex.label = NA)
-scale_vertex_size <- function(
+#' plot(g, edge.width = edge_width_scale(E(g)$weight), vertex.label = NA)
+vertex_size_scale <- function(
   x,
   ...,
   range = c(2, 15),
@@ -168,12 +168,12 @@ scale_vertex_size <- function(
   trans = NULL
 ) {
   rlang::check_dots_empty()
-  i.scale_size(x, range, na_value, name, trans, "vertex", "scale_vertex_size")
+  i.scale_size(x, range, na_value, name, trans, "vertex", "vertex_size_scale")
 }
 
-#' @rdname scale_vertex_size
+#' @rdname vertex_size_scale
 #' @export
-scale_edge_width <- function(
+edge_width_scale <- function(
   x,
   ...,
   range = c(0.5, 6),
@@ -182,7 +182,7 @@ scale_edge_width <- function(
   trans = NULL
 ) {
   rlang::check_dots_empty()
-  i.scale_size(x, range, na_value, name, trans, "edge", "scale_edge_width")
+  i.scale_size(x, range, na_value, name, trans, "edge", "edge_width_scale")
 }
 
 i.scale_size <- function(x, range, na_value, name, trans, target, fn) {

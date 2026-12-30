@@ -51,11 +51,11 @@ the motifs is defined by their isomorphism class, see
 \code{\link[=isomorphism_class]{isomorphism_class()}}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_callback}{\code{motifs_randesu_callback()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu}{\code{motifs_randesu()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_callback}{\code{motifs_randesu_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu}{\code{motifs_randesu()}}
 }
 
 \examples{
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 motifs(g, 3)
 count_motifs(g, 3)
 sample_motifs(g, 3)
@@ -64,7 +64,7 @@ sample_motifs(g, 3)
 count <- 0
 motifs(g, 3, callback = function(vids, isoclass) {
   count <<- count + 1
-  count < 5  # stop after 5 motifs
+  count >= 5 # returning TRUE stops the search
 })
 }
 \seealso{
