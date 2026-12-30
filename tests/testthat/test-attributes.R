@@ -285,6 +285,18 @@ test_that("setting NULL attributes works and doesn't change the input", {
   expect_identical(set_edge_attr(g, "foo", 1:3, value = NULL), g)
 })
 
+test_that("`g$attr <- NULL` removes the graph attribute", {
+  g <- make_ring(3)
+  g$foo <- "x"
+  g$foo <- NULL
+  expect_false("foo" %in% graph_attr_names(g))
+  expect_identical(graph_attr_names(g), graph_attr_names(make_ring(3)))
+
+  # Removing an attribute that does not exist leaves the graph unchanged.
+  g$bar <- NULL
+  expect_identical(graph_attr_names(g), graph_attr_names(make_ring(3)))
+})
+
 test_that("assert_named_list() works", {
   not_list <- 1:10
   expect_error(assert_named_list(not_list), "named list")

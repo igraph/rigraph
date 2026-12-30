@@ -187,3 +187,27 @@ test_that("classic: es printing, complex attributes", {
     E(g)[[2:3]]
   })
 })
+
+test_that("classic: edge attributes print with `NA` vertex names", {
+  g <- make_ring(3)
+  V(g)$name <- c("a", NA, "c")
+  E(g)$w <- 1:3
+  expect_snapshot(print(g, full = TRUE, edge.attributes = TRUE))
+})
+
+test_that("classic: edge attributes are truncated at `max.print`", {
+  withr::local_options(max.print = 5)
+  g <- make_ring(10)
+  E(g)$w <- 1:10
+  E(g)$name <- letters[1:10]
+  expect_snapshot(print(g, full = TRUE, edge.attributes = TRUE))
+})
+
+test_that("classic: a graph without vertices prints no vertex attribute rows", {
+  g <- set_vertex_attr(
+    make_empty_graph(0, directed = TRUE),
+    "x",
+    value = numeric()
+  )
+  expect_snapshot(print(g, full = TRUE, vertex.attributes = TRUE))
+})
