@@ -1923,10 +1923,7 @@ layout_with_fr <- function(
     lifecycle::deprecate_stop("0.8.0", "layout_with_fr(repulserad = )")
   }
 
-  # The _impl functions mishandle `coords = NULL`; an empty matrix with
-  # `use_seed = FALSE` asks for the same random start.
   use_seed <- !is.null(coords)
-  coords <- coords %||% matrix(numeric(), 0, 0)
   if (dim == 2) {
     res <- layout_fruchterman_reingold_impl(
       graph = graph,

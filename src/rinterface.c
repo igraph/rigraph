@@ -10123,6 +10123,9 @@ SEXP R_igraph_layout_fruchterman_reingold(SEXP graph, SEXP coords, SEXP use_seed
   if (!Rf_isNull(coords)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
     IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
+    IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   }
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10475,6 +10478,9 @@ SEXP R_igraph_layout_fruchterman_reingold_3d(SEXP graph, SEXP coords, SEXP use_s
   Rz_SEXP_to_igraph(graph, &c_graph);
   if (!Rf_isNull(coords)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
+    IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
     IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   }
   IGRAPH_R_CHECK_BOOL(use_seed);

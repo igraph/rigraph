@@ -21,8 +21,21 @@ from .utils import create_indentation_function
 
 indent = create_indentation_function("  ")
 
+# An optional argument converted under `if (!Rf_isNull(...))` gets an
+# `else` branch from here that leaves the C variable in the same state as the
+# conversion would: initialized and on the finally stack. This is needed when
+# the C variable is passed to igraph and destroyed regardless of `NULL`, as for
+# the output side of an INOUT argument. Keyed by C type, then by mode, because
+# the IN conversion of some types (MATRIX) is a non-owning view that is never
+# destroyed.
 init_functions = {
-    "igraph_vector_int_t": "IGRAPH_R_CHECK(igraph_vector_int_init(&%C%, 0));\nIGRAPH_FINALLY(igraph_vector_int_destroy, &%C%);"
+    "igraph_vector_int_t": {
+        "IN": "IGRAPH_R_CHECK(igraph_vector_int_init(&%C%, 0));\nIGRAPH_FINALLY(igraph_vector_int_destroy, &%C%);",
+        "INOUT": "IGRAPH_R_CHECK(igraph_vector_int_init(&%C%, 0));\nIGRAPH_FINALLY(igraph_vector_int_destroy, &%C%);",
+    },
+    "igraph_matrix_t": {
+        "INOUT": "IGRAPH_R_CHECK(igraph_matrix_init(&%C%, 0, 0));\nIGRAPH_FINALLY(igraph_matrix_destroy, &%C%);",
+    },
 }
 
 
@@ -32,7 +45,7 @@ def get_r_parameter_name(param: ParamSpec) -> str:
     return result
 
 
-def optional_wrapper_c(conv: str, c_type: str) -> str:
+def optional_wrapper_c(conv: str, c_type: str, mode: str) -> str:
     # Workaround for legacy types in R which have Rf_isNull
     # TODO: refactoring types in R
     if "Rf_isNull" in conv:
@@ -40,8 +53,9 @@ def optional_wrapper_c(conv: str, c_type: str) -> str:
     result = ""
     optional_template = ["if (!Rf_isNull(%I%)) {\n", indent(conv), "\n}"]
 
-    if c_type in init_functions:
-        optional_template += [" else {\n", indent(init_functions[c_type]), "\n}"]
+    init = init_functions.get(c_type, {}).get(mode)
+    if init:
+        optional_template += [" else {\n", indent(init), "\n}"]
 
     return result.join(optional_template)
 
@@ -598,7 +612,7 @@ class RCCodeGenerator(SingleBlockCodeGenerator):
                     inconv = f"%C% = ({c_type}) Rf_asInteger(%I%);"
 
             if param.is_optional and param.is_input and inconv:
-                inconv = optional_wrapper_c(inconv, c_type)
+                inconv = optional_wrapper_c(inconv, c_type, param.mode_str)
 
             # Replace the tokens in the type specification
             for i, dep in enumerate(param.dependencies):
