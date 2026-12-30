@@ -153,6 +153,7 @@ Arc lines start with a and have three fields: the source vertex, the target vert
 In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 integer node label. Nodes for which no explicit label was specified will use their index as label.
 In EDGE problems, each edge is specified as an edge line (e).
+For MAX problems, the source and target vertices are stored in the \code{source} and \code{target} graph attributes, as one-based vertex IDs.
 \describe{
 \item{directed}{Logical, whether to create a directed graph. Default is TRUE.}
 }

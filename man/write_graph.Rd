@@ -91,8 +91,8 @@ In EDGE problems, there may be a node line (n) for each node. It specifies the n
 integer node label. Nodes for which no explicit label was specified will use their index as label.
 In EDGE problems, each edge is specified as an edge line (e).
 \describe{
-\item{source}{Numeric ID of the source vertex.}
-\item{target}{Numeric ID of the target vertex.}
+\item{source}{Numeric ID of the source vertex (one-based, like all vertex IDs in R).}
+\item{target}{Numeric ID of the target vertex (one-based, like all vertex IDs in R).}
 \item{capacity}{The name of an edge attribute to use for edge capacities,
 or NULL to use the "capacity" attribute if it exists.}
 }

@@ -41,6 +41,8 @@ A named list with two components:
 \describe{
 \item{membership}{
 numeric vector giving the cluster ID to which each vertex belongs.
+Cluster \code{i} belongs to the \code{i}-th generator vertex. Vertices that
+cannot be reached from any generator get \code{NA}.
 }
 \item{distances}{
 numeric vector giving the distance of each vertex from its generator
