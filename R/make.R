@@ -829,8 +829,8 @@ without_loops <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), without_multiples())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), without_multiples())
 without_multiples <- function() {
   constructor_modifier(
     id = "without_multiples"
@@ -844,8 +844,8 @@ without_multiples <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), simplified())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), simplified())
 simplified <- function() {
   constructor_modifier(
     id = "simplified"
@@ -1322,7 +1322,7 @@ undirected_graph <- function(...) constructor_spec(make_undirected_graph, ...)
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_empty_graph(n = 10)
+#' make_empty_graph(n = 10, directed = TRUE)
 #' make_empty_graph(n = 5, directed = FALSE)
 make_empty_graph <- function(
   n = 0,
@@ -2317,7 +2317,7 @@ wheel <- function(
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_tree(10, 2)
+#' make_tree(10, 2, mode = "out")
 #' make_tree(10, 3, mode = "undirected")
 make_tree <- function(
   n,
@@ -2496,7 +2496,7 @@ tree <- function(...) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #' @family trees
 #' @export
@@ -3790,7 +3790,7 @@ graph_from_lcf <- function(
 #' @examples
 #'
 #' g <- realize_degseq(rep(2, 100))
-#' degree(g)
+#' degree(g, mode = "all")
 #' is_simple(g)
 #'
 #' ## Exponential degree distribution, with high positive assortativity.
@@ -3968,7 +3968,7 @@ realize_degseq <- function(
 #' @keywords graphs
 #' @examples
 #' g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-#' degree(g)
+#' degree(g, mode = "all")
 realize_bipartite_degseq <- function(
   degrees1,
   degrees2,

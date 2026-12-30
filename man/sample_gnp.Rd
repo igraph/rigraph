@@ -47,7 +47,7 @@ graph is directed or undirected and whether self-loops are allowed.
 # Random graph with expected mean degree of 2
 g <- sample_gnp(1000, 2 / 1000)
 mean(degree(g))
-degree_distribution(g)
+degree_distribution(g, mode = "all")
 
 # Pick a simple graph on 6 vertices uniformly at random
 plot(sample_gnp(6, 0.5))

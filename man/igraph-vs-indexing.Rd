@@ -121,7 +121,7 @@ plot(g)
 
 # -----------------------------------------------------------------
 # nei() special function
-g <- make_graph(c(1, 2, 2, 3, 2, 4, 4, 2))
+g <- make_graph(c(1, 2, 2, 3, 2, 4, 4, 2), directed = TRUE)
 V(g)[.nei(c(2, 4))]
 V(g)[.nei(c(2, 4), "in")]
 V(g)[.nei(c(2, 4), "out")]

@@ -693,7 +693,7 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #' @examples
 #'
 #' g <- make_ring(10)
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' closeness(g)
 #' closeness(g2, mode = "in")
 #' closeness(g2, mode = "out")
@@ -1622,15 +1622,15 @@ eigen_centrality <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_star(10)
+#' g <- make_star(10, mode = "in")
 #' E(g)$weight <- seq(ecount(g))
-#' strength(g)
+#' strength(g, mode = "all")
 #' strength(g, mode = "out")
 #' strength(g, mode = "in")
 #'
 #' # No weights
 #' g <- make_ring(10)
-#' strength(g)
+#' strength(g, mode = "all")
 #' @family centrality
 #' @export
 strength <- function(
@@ -1905,7 +1905,7 @@ diversity <- function(
 #' @export
 #' @examples
 #' ## An in-star
-#' g <- make_star(10)
+#' g <- make_star(10, mode = "in")
 #' hits_scores(g)
 #'
 #' ## A ring
@@ -2119,7 +2119,7 @@ hub_score <- function(
 #' g <- sample_gnp(20, 5 / 20, directed = TRUE)
 #' page_rank(g)$vector
 #'
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' page_rank(g2)$vector
 #'
 #' # Personalized PageRank
@@ -2255,7 +2255,7 @@ page_rank <- function(
 #' @examples
 #'
 #' g <- make_ring(10)
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' harmonic_centrality(g)
 #' harmonic_centrality(g2, mode = "in")
 #' harmonic_centrality(g2, mode = "out")
@@ -2818,9 +2818,9 @@ alpha.centrality.sparse <- function(
 #' @examples
 #'
 #' # The examples from Bonacich's paper
-#' g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5))
-#' g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1))
-#' g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1))
+#' g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5), directed = TRUE)
+#' g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1), directed = TRUE)
+#' g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1), directed = TRUE)
 #' alpha_centrality(g.1)
 #' alpha_centrality(g.2)
 #' alpha_centrality(g.3, alpha = 0.5)

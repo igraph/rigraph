@@ -45,7 +45,7 @@ this function was done by Keith Briggs, thanks Keith.
 \examples{
 
 # No circle in a tree
-g <- make_tree(1000, 3)
+g <- make_tree(1000, 3, mode = "out")
 girth(g)
 
 # The worst case running time is for a ring

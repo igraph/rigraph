@@ -70,13 +70,13 @@ original multiplicity as an edge attribute.
 \examples{
 
 # Loops
-g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
 any_loop(g)
 which_loop(g)
 count_loops(g)
 
 # Multiple edges
-g <- sample_pa(10, m = 3, algorithm = "bag")
+g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 any_multiple(g)
 which_multiple(g)
 count_multiple(g)
@@ -84,11 +84,11 @@ which_multiple(simplify(g))
 all(count_multiple(simplify(g)) == 1)
 
 # Direction of the edge is important
-which_multiple(make_graph(c(1, 2, 2, 1)))
+which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE))
 which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE))
 
 # Remove multiple edges but keep multiplicity
-g <- sample_pa(10, m = 3, algorithm = "bag")
+g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 E(g)$weight <- count_multiple(g)
 g <- simplify(g, edge_attr_combine = list(weight = "min"))
 any(which_multiple(g))
