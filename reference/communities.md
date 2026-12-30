@@ -242,7 +242,14 @@ message, if called with a non-hierarchical method.
 hierarchical community structure to a `dendrogram` object. It only works
 for hierarchical methods, and gives an error message to others. See
 [`stats::dendrogram()`](https://rdrr.io/r/stats/dendrogram.html) for
-details.
+details. It also gives an error for
+[`cluster_leading_eigen()`](https://r.igraph.org/reference/cluster_leading_eigen.md)
+results: their merges join communities rather than vertices, so they
+cannot be drawn as a vertex dendrogram; use `membership()` or `cut_at()`
+for those. The same holds for
+[`stats::as.hclust()`](https://rdrr.io/r/stats/as.hclust.html),
+[`ape::as.phylo()`](https://rdrr.io/pkg/ape/man/as.phylo.html) and
+[`plot_dendrogram()`](https://r.igraph.org/reference/plot_dendrogram.communities.md).
 
 [`stats::as.hclust()`](https://rdrr.io/r/stats/as.hclust.html) is
 similar to [`as.dendrogram()`](https://rdrr.io/r/stats/dendrogram.html),

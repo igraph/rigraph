@@ -276,7 +276,12 @@ steps to make. The function gives an error message, if called with a
 non-hierarchical method.</p>
 <p><code><a href="https://rdrr.io/r/stats/dendrogram.html" class="external-link">as.dendrogram()</a></code> converts a hierarchical community structure to a
 <code>dendrogram</code> object. It only works for hierarchical methods, and gives
-an error message to others. See <code><a href="https://rdrr.io/r/stats/dendrogram.html" class="external-link">stats::dendrogram()</a></code> for details.</p>
+an error message to others. See <code><a href="https://rdrr.io/r/stats/dendrogram.html" class="external-link">stats::dendrogram()</a></code> for details.
+It also gives an error for <code><a href="cluster_leading_eigen.html">cluster_leading_eigen()</a></code> results:
+their merges join communities rather than vertices,
+so they cannot be drawn as a vertex dendrogram;
+use <code>membership()</code> or <code>cut_at()</code> for those.
+The same holds for <code><a href="https://rdrr.io/r/stats/as.hclust.html" class="external-link">stats::as.hclust()</a></code>, <code><a href="https://rdrr.io/pkg/ape/man/as.phylo.html" class="external-link">ape::as.phylo()</a></code> and <code><a href="plot_dendrogram.communities.html">plot_dendrogram()</a></code>.</p>
 <p><code><a href="https://rdrr.io/r/stats/as.hclust.html" class="external-link">stats::as.hclust()</a></code> is similar to <code><a href="https://rdrr.io/r/stats/dendrogram.html" class="external-link">as.dendrogram()</a></code>, but converts a
 hierarchical community structure to a <code>hclust</code> object.</p>
 <p><code><a href="https://rdrr.io/pkg/ape/man/as.phylo.html" class="external-link">ape::as.phylo()</a></code> converts a hierarchical community structure to a <code>phylo</code>
