@@ -3466,17 +3466,22 @@ smallworld <- function(
 #'   The default `NULL` takes `length(pref) - 1` when `pref` is given,
 #'   and `max(1, round(n / 7100))` otherwise.
 #'   Choosing `agebins` and `pref` explicitly is recommended.
-#' @param pref Vector (`sample_last_cit()` and `sample_cit_types()` or
+#' @param pref Vector (`sample_last_cit()` and `sample_cit_types()`) or
 #'   matrix (`sample_cit_cit_types()`) giving the (unnormalized) citation
 #'   probabilities for the different vertex types.
 #'   For `sample_last_cit()`, it has `agebins + 1` entries:
 #'   one per age bin of the last citation, then one for vertices never cited.
+#'   For `sample_cit_types()`, it has at least `max(types)` entries:
+#'   the `k`-th is the preference for citing a vertex of type `k`.
+#'   For `sample_cit_cit_types()`, it is a square matrix with `max(types)` rows and columns;
+#'   the entry in row `i` and column `j` is the preference of a citing vertex of type `i`
+#'   for a cited vertex of type `j`.
 #'   The default `NULL` uses the decay \eqn{t^{-3}}, `(1:(agebins + 1))^-3`,
 #'   for `sample_last_cit()`, and all-one probabilities for the other two.
 #' @param directed Logical, whether to generate directed networks.
 #' @param types Vector of length \sQuote{`n`}, the types of the vertices.
-#'   Types are numbered from zero. The default `NULL` gives all vertices
-#'   type zero.
+#'   Types are 1-based, numbered from one.
+#'   The default `NULL` gives all vertices type one.
 #' @param attr Logical, whether to add the vertex types to the generated
 #'   graph as a vertex attribute called \sQuote{`type`}.
 #' @return A new graph.
@@ -3680,10 +3685,10 @@ sample_cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
   if (is.null(pref)) {
-    pref <- rep(1, length(types))
+    pref <- rep(1, max(0, types))
   }
 
   res <- cited_type_game_impl(
@@ -3760,10 +3765,10 @@ cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
   if (is.null(pref)) {
-    pref <- rep(1, length(types))
+    pref <- rep(1, max(0, types))
   }
 
   constructor_spec(
@@ -3834,10 +3839,11 @@ sample_cit_cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
   if (is.null(pref)) {
-    pref <- matrix(1, nrow = length(types), ncol = length(types))
+    n_types <- max(0, types)
+    pref <- matrix(1, nrow = n_types, ncol = n_types)
   }
 
   pref[] <- as.numeric(pref)
@@ -3915,10 +3921,11 @@ cit_cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
   if (is.null(pref)) {
-    pref <- matrix(1, nrow = length(types), ncol = length(types))
+    n_types <- max(0, types)
+    pref <- matrix(1, nrow = n_types, ncol = n_types)
   }
 
   constructor_spec(
