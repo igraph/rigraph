@@ -6525,7 +6525,7 @@ SEXP R_igraph_girth(SEXP graph) {
   SET_VECTOR_ELT(r_result, 0, girth);
   SET_VECTOR_ELT(r_result, 1, cycle);
   SET_STRING_ELT(r_names, 0, Rf_mkChar("girth"));
-  SET_STRING_ELT(r_names, 1, Rf_mkChar("circle"));
+  SET_STRING_ELT(r_names, 1, Rf_mkChar("cycle"));
   SET_NAMES(r_result, r_names);
   UNPROTECT(3);
 

@@ -6170,26 +6170,33 @@ SEXP Rx_igraph_community_to_membership2(SEXP pmerges, SEXP pvcount,
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
-SEXP Rx_igraph_girth(SEXP graph, SEXP pcircle) {
+SEXP Rx_igraph_girth(SEXP graph, SEXP pcycle) {
 
   igraph_t g;
-  igraph_vector_int_t circle, *ppcircle=0;
+  igraph_vector_int_t cycle, *ppcycle=NULL;
   igraph_real_t girth;
   SEXP result, names;
 
   Rz_SEXP_to_igraph(graph, &g);
-  if (LOGICAL(pcircle)[0]) { igraph_vector_int_init(&circle, 0); ppcircle=&circle; }
+  if (LOGICAL(pcycle)[0]) {
+    IGRAPH_R_CHECK(igraph_vector_int_init(&cycle, 0));
+    IGRAPH_FINALLY_PV(igraph_vector_int_destroy, &cycle);
+    ppcycle=&cycle;
+  }
 
-  IGRAPH_R_CHECK(igraph_girth(&g, &girth, ppcircle));
+  IGRAPH_R_CHECK(igraph_girth(&g, &girth, ppcycle));
 
   PROTECT(result=NEW_LIST(2));
   SET_VECTOR_ELT(result, 0, NEW_NUMERIC(1));
   REAL(VECTOR_ELT(result, 0))[0]=girth;
-  SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_to_SEXPp1(ppcircle));
-  if (ppcircle) { igraph_vector_int_destroy(ppcircle); }
+  SET_VECTOR_ELT(result, 1, Rx_igraph_0orvector_int_to_SEXPp1(ppcycle));
+  if (ppcycle) {
+    igraph_vector_int_destroy(&cycle);
+    IGRAPH_FINALLY_CLEAN(1);
+  }
   PROTECT(names=NEW_CHARACTER(2));
   SET_STRING_ELT(names, 0, Rf_mkChar("girth"));
-  SET_STRING_ELT(names, 1, Rf_mkChar("circle"));
+  SET_STRING_ELT(names, 1, Rf_mkChar("cycle"));
   SET_NAMES(result, names);
 
   UNPROTECT(2);
