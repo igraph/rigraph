@@ -60,7 +60,7 @@ are supported."><meta property="og:image" content="https://r.igraph.org/logo.png
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Reading foreign file formats</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/foreign.R" class="external-link"><code>R/foreign.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-convention/R/foreign.R" class="external-link"><code>R/foreign.R</code></a></small>
       <div class="d-none name"><code>read_graph.Rd</code></div>
     </div>
 
@@ -225,7 +225,8 @@ These have two fields: the ID of the vertex and the type of the vertex, either s
 Arc lines start with a and have three fields: the source vertex, the target vertex and the edge capacity.
 In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 integer node label. Nodes for which no explicit label was specified will use their index as label.
-In EDGE problems, each edge is specified as an edge line (e).</p><dl><dt>directed</dt>
+In EDGE problems, each edge is specified as an edge line (e).
+For MAX problems, the source and target vertices are stored in the <code>source</code> and <code>target</code> graph attributes, as one-based vertex IDs.</p><dl><dt>directed</dt>
 <dd><p>Logical, whether to create a directed graph. Default is TRUE.</p></dd>
 
 

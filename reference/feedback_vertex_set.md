@@ -90,6 +90,6 @@ Graph cycles:
 
 g <- make_lattice(c(3,3))
 feedback_vertex_set(g)
-#> ── <vertex sequence> 2/9 · from 3ce88a0 ────────────────────────────────────────
+#> ── <vertex sequence> 2/9 · from 8e5f578 ────────────────────────────────────────
 #> [1] 2 8
 ```
