@@ -15,7 +15,8 @@ graph_center(graph, ..., weights = NULL, mode = c("all", "out", "in", "total"))
 \code{NULL} and the graph has a \code{weight} edge attribute, then the
 attribute is used. If this is \code{NA} then no weights are used (even if
 the graph has a \code{weight} attribute). In a weighted graph, the length
-of a path is the sum of the weights of its constituent edges.}
+of a path is the sum of the weights of its constituent edges.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{mode}{Character constant, gives whether the shortest paths to or from
 the given vertices should be calculated for directed graphs. If \code{out}

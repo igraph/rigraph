@@ -38,7 +38,7 @@ argument is ignored if \code{k} is zero.}
 
 \item{weighted}{Logical, TRUE if the edge weights should be used
 for computation of the scan statistic. If TRUE, the graph should be
-weighted.  Note that this argument is ignored if \code{FUN} is not
+weighted, or \code{weights} must be given.  Note that this argument is ignored if \code{FUN} is not
 \code{NULL}, \code{"ecount"} and \code{"sumweights"}.}
 
 \item{mode}{Character scalar, the kind of neighborhoods to use for the
@@ -56,7 +56,14 @@ calculated on \code{graph_us} and used with multiple graphs. In
 practice, this is currently slower than simply using \code{graph_them}
 multiple times.}
 
-\item{weights}{Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If \code{NULL} (the default) the edge weight attribute is used.}
+\item{weights}{Numeric vector, edge weights to use for the scan instead of
+the \code{weight} edge attribute.
+Unlike in most other functions, weights are used only with
+\code{weighted = TRUE}, and ignored otherwise.
+If \code{NULL} (the default) the \code{weight} edge attribute is used.
+If \code{NA}, the weights are ignored, and the scan is unweighted even if
+\code{weighted = TRUE}.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{\dots}{Arguments passed to \code{FUN}, the function that computes
 the local statistics.}
