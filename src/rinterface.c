@@ -3147,7 +3147,6 @@ SEXP R_igraph_k_regular_game(SEXP no_of_nodes, SEXP k, SEXP directed, SEXP multi
 SEXP R_igraph_sbm_game(SEXP pref_matrix, SEXP block_sizes, SEXP directed, SEXP loops) {
                                         /* Declarations */
   igraph_t c_graph;
-
   igraph_matrix_t c_pref_matrix;
   igraph_vector_int_t c_block_sizes;
   igraph_bool_t c_directed;
@@ -10123,6 +10122,9 @@ SEXP R_igraph_layout_fruchterman_reingold(SEXP graph, SEXP coords, SEXP use_seed
   if (!Rf_isNull(coords)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
     IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
+    IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   }
   IGRAPH_R_CHECK_BOOL(use_seed);
   c_use_seed = LOGICAL(use_seed)[0];
@@ -10475,6 +10477,9 @@ SEXP R_igraph_layout_fruchterman_reingold_3d(SEXP graph, SEXP coords, SEXP use_s
   Rz_SEXP_to_igraph(graph, &c_graph);
   if (!Rf_isNull(coords)) {
     IGRAPH_R_CHECK(Rz_SEXP_to_igraph_matrix_copy(coords, &c_coords));
+    IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
+  } else {
+    IGRAPH_R_CHECK(igraph_matrix_init(&c_coords, 0, 0));
     IGRAPH_FINALLY(igraph_matrix_destroy, &c_coords);
   }
   IGRAPH_R_CHECK_BOOL(use_seed);
@@ -11565,7 +11570,7 @@ SEXP R_igraph_community_spinglass_single(SEXP graph, SEXP weights, SEXP vertex, 
   if (!Rf_isNull(weights)) {
     Rz_SEXP_to_vector(weights, &c_weights);
   }
-  c_vertex = (igraph_integer_t) REAL(vertex)[0];
+  c_vertex = Rf_xlength(vertex) == 0 ? -1 : (igraph_integer_t) REAL(vertex)[0];
   IGRAPH_R_CHECK(igraph_vector_int_init(&c_community, 0));
   IGRAPH_FINALLY(igraph_vector_int_destroy, &c_community);
   IGRAPH_R_CHECK_INT(spins);
