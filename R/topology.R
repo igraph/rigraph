@@ -1043,6 +1043,18 @@ graph.count.subisomorphisms.vf2 <- function(
   )
 }
 
+# The callback paths of isomorphisms() and subgraph_isomorphisms() take the
+# colors from `...`; reject anything else, as the collector paths do.
+check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
+  known <- c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")
+  dot_names <- rlang::names2(dots)
+  dot_names[dot_names == ""] <- "<unnamed>"
+  bad <- setdiff(dot_names, known)
+  if (length(bad) > 0) {
+    cli::cli_abort("Unused argument{?s}: {.arg {bad}}.", call = call)
+  }
+}
+
 #' Calculate all isomorphic mappings between the vertices of two graphs
 #'
 #' @param graph1 The first graph.
@@ -1115,6 +1127,7 @@ isomorphisms <- function(
     # _impl() function, and an explicit `NULL` ignores them, as in the
     # collector path.
     dots <- list(...)
+    check_vf2_color_dots(dots)
     color_arg <- function(name) {
       if (name %in% names(dots)) dots[[name]] else missing_arg()
     }
@@ -1256,6 +1269,7 @@ subgraph_isomorphisms <- function(
       # Colors not given fall back to the "color" attributes in the
       # _impl() function, and an explicit `NULL` ignores them.
       dots <- list(...)
+      check_vf2_color_dots(dots)
       color_arg <- function(name) {
         if (name %in% names(dots)) dots[[name]] else missing_arg()
       }

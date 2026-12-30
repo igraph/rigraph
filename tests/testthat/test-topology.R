@@ -548,6 +548,32 @@ test_that("isomorphisms() with a callback handles colors like the collector", {
   expect_equal(count_callback(vertex.color1 = NULL, vertex.color2 = NULL), 12)
 })
 
+test_that("callback paths reject unknown arguments", {
+  g <- make_ring(4)
+  cb <- function(map12, map21) FALSE
+  expect_error(
+    isomorphisms(g, g, vertex.colour1 = 1:4, callback = cb),
+    "Unused argument: `vertex.colour1`"
+  )
+  expect_error(
+    isomorphisms(g, g, "vf2", 1:4, callback = cb),
+    "Unused argument"
+  )
+  expect_error(
+    subgraph_isomorphisms(
+      make_ring(3),
+      make_full_graph(4),
+      algorithm = "vf2",
+      vertex.colour1 = 1:4,
+      edge.colour2 = 1:3,
+      callback = cb
+    ),
+    "Unused arguments: `vertex.colour1` and `edge.colour2`"
+  )
+  # Known color arguments still pass
+  expect_null(isomorphisms(g, g, vertex.color1 = NULL, callback = cb))
+})
+
 test_that("isomorphic mappings from vf2 and bliss map the first graph to the second", {
   perm <- c(5, 3, 6, 1, 2, 4)
   g1 <- asymmetric_undirected_graph()
