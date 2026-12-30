@@ -746,6 +746,19 @@ test_that("a replacement function called from compiled code finds its target", {
   expect_equal(x$a, list(vertices = 2, value = 9))
 })
 
+test_that("a replacement function called directly evaluates its target once", {
+  n <- 0
+  make <- function() {
+    n <<- n + 1
+    list()
+  }
+  lifecycle::expect_deprecated(
+    x <- `migration_fixture_rename<-`(make(), "a", index = 2, value = 9)
+  )
+  expect_equal(n, 1)
+  expect_equal(x$a, list(vertices = 2, value = 9))
+})
+
 test_that("a function that passes `...` on keeps it next to an old head name", {
   lifecycle::expect_deprecated(
     res <- migration_fixture_passthrough(1, from = 2, 3, extra = 4)

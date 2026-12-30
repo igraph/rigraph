@@ -782,10 +782,15 @@ render_legacy_call <- function(entry) {
       # In a complex assignment the call names its target `*tmp*`, which
       # byte-compiled callers never bind: hand over the value already bound to
       # the first formal instead.
-      paste0(
-        "  .arg_call[base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name(\"*tmp*\"))] <- base::list(",
-        entry$new_args[[1L]],
-        ")"
+      # Only then: a direct call such as `f<-`(make(), ...) must not
+      # evaluate its first argument a second time.
+      c(
+        "  .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name(\"*tmp*\"))",
+        paste0(
+          "  if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(",
+          entry$new_args[[1L]],
+          ")"
+        )
       )
     },
     "  .arg_handle <- base::eval(.arg_call, base::parent.frame())",

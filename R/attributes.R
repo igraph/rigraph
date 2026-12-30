@@ -523,7 +523,8 @@ vertex_attr <- function(graph, name, vertices = NULL, index = deprecated()) {
     }
     .arg_call <- base::sys.call()
     .arg_call[[1L]] <- .legacy_signature
-    .arg_call[base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))] <- base::list(graph)
+    .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))
+    if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(graph)
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn vertex_attr<-}.")
@@ -969,7 +970,8 @@ edge_attr <- function(graph, name, edges = NULL, index = deprecated()) {
     }
     .arg_call <- base::sys.call()
     .arg_call[[1L]] <- .legacy_signature
-    .arg_call[base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))] <- base::list(graph)
+    .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))
+    if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(graph)
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_attr<-}.")
