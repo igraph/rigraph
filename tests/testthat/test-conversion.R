@@ -435,6 +435,44 @@ test_that("as_biadjacency_matrix() works -- dense + weights", {
   expect_equal(as_unnamed_dense_matrix(A), as_unnamed_dense_matrix(mat))
 })
 
+test_that("as_biadjacency_matrix() sums the weights of parallel edges -- dense", {
+  g <- make_graph(c(1, 3, 1, 3, 2, 3), directed = FALSE)
+  V(g)$type <- c(FALSE, FALSE, TRUE)
+  E(g)$weight <- c(1, 2, 5)
+
+  A_dense <- as_biadjacency_matrix(g, sparse = FALSE)
+  A_sparse <- as_biadjacency_matrix(g, sparse = TRUE)
+  expect_equal(
+    A_dense,
+    matrix(c(3, 5), ncol = 1, dimnames = list(c("1", "2"), "3"))
+  )
+  expect_equal(A_dense, as.matrix(A_sparse))
+})
+
+test_that("as_biadjacency_matrix() handles a non-bipartite edge with weights -- dense", {
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  V(g)$type <- c(FALSE, FALSE, TRUE)
+  E(g)$weight <- 7:8
+
+  # Like the unweighted dense matrix, the edge within a partition is ignored.
+  expect_warning(
+    A <- as_biadjacency_matrix(g, sparse = FALSE),
+    "ignored"
+  )
+  expect_equal(
+    A,
+    matrix(c(0, 8), ncol = 1, dimnames = list(c("1", "2"), "3"))
+  )
+  expect_warning(
+    as_biadjacency_matrix(g, weights = NA, sparse = FALSE),
+    "ignored"
+  )
+  expect_error(
+    as_biadjacency_matrix(g, sparse = TRUE),
+    "not a bipartite graph"
+  )
+})
+
 # --- weights parameter: the four input modes -------------------------------
 
 test_that("as_adjacency_matrix() picks up `weight` attribute by default", {

@@ -1356,60 +1356,23 @@ get.incidence.dense <- function(
   names,
   weights = numeric()
 ) {
-  if (length(weights) == 0) {
-    # Upstream can weigh the matrix by edge weights (krlmlr/igraph@829b348),
-    # which get_biadjacency_impl() takes from the weight attribute:
-    # NA ignores them here, and the weighted matrix is built below.
-    res <- get_biadjacency_impl(
-      graph = graph,
-      types = types,
-      weights = NA
-    )
-
-    if (names && "name" %in% vertex_attr_names(graph)) {
-      rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
-      colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
-    } else {
-      rownames(res$res) <- res$row_ids
-      colnames(res$res) <- res$col_ids
-    }
-    return(res$res)
-  }
-
-  types <- handle_vertex_type_arg(types, graph)
-
-  vc <- vcount(graph)
-  n1 <- sum(!types)
-  n2 <- vc - n1
-  res <- matrix(0, n1, n2)
-
-  recode <- numeric(vc)
-  # move from 1..n indexing to 1..n1 row indices for type == FALSE
-  # and 1..n2 col indices for type == TRUE
-  # recode holds the mapping [1..n] -> [1..n1,1..n2]
-  recode[!types] <- seq_len(n1)
-  recode[types] <- seq_len(n2)
-
-  el <- as_edgelist(graph, names = FALSE)
-  idx <- types[el[, 1]]
-  el[] <- recode[el]
-
-  # switch order of source/target such that nodes with
-  # type == FALSE are in el[ ,1]
-  el[idx, ] <- el[idx, 2:1]
-  # el[ ,1] only holds values 1..n1 and el[ ,2] values 1..n2
-  # and we can populate the matrix
-  res[el] <- weights
+  # get_biadjacency_impl() falls back to the `weight` edge attribute
+  # when `weights` is NULL; NA switches that off for the unweighted matrix.
+  # With weights, it sums those of parallel edges.
+  res <- get_biadjacency_impl(
+    graph = graph,
+    types = types,
+    weights = if (length(weights) == 0) NA else weights
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    rownames(res) <- vertex_attr(graph, "name")[which(!types)]
-    colnames(res) <- vertex_attr(graph, "name")[which(types)]
+    rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
+    colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
   } else {
-    rownames(res) <- which(!types)
-    colnames(res) <- which(types)
+    rownames(res$res) <- res$row_ids
+    colnames(res$res) <- res$col_ids
   }
-
-  res
+  res$res
 }
 
 get.incidence.sparse <- function(
