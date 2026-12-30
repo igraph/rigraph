@@ -542,7 +542,6 @@ extern SEXP Rx_igraph_get_diameter(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_get_graph_id(SEXP);
 extern SEXP Rx_igraph_get_shortest_paths(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_graph_version(SEXP);
-extern SEXP Rx_igraph_grg_game(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_identical_graphs(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_incident_edges(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_intersection(SEXP, SEXP);
@@ -1097,7 +1096,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_get_graph_id",                                  (DL_FUNC) &Rx_igraph_get_graph_id,                                   1},
     {"Rx_igraph_get_shortest_paths",                            (DL_FUNC) &Rx_igraph_get_shortest_paths,                            10},
     {"Rx_igraph_graph_version",                                 (DL_FUNC) &Rx_igraph_graph_version,                                  1},
-    {"Rx_igraph_grg_game",                                      (DL_FUNC) &Rx_igraph_grg_game,                                       4},
     {"Rx_igraph_identical_graphs",                              (DL_FUNC) &Rx_igraph_identical_graphs,                               3},
     {"Rx_igraph_incident_edges",                                (DL_FUNC) &Rx_igraph_incident_edges,                                 3},
     {"Rx_igraph_intersection",                                  (DL_FUNC) &Rx_igraph_intersection,                                   2},
