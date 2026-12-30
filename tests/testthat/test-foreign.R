@@ -130,41 +130,59 @@ test_that("writing DIMACS without a valid source or target errors", {
   g <- make_ring(3)
   path <- withr::local_tempfile(fileext = ".dimacs")
   cap <- rep(1, ecount(g))
+  msg <- "vertex ID between 1 and 3"
 
   expect_error(
     write_graph(g, path, format = "dimacs", capacity = cap),
     "are required"
   )
   expect_error(
-    write_graph(g, path, format = "dimacs", source = 0, capacity = cap),
+    write_graph(g, path, format = "dimacs", source = 1, capacity = cap),
     "are required"
   )
   expect_error(
     write_graph(g, path, "dimacs", source = NA, target = 2, capacity = cap),
-    "zero-based vertex ID between 0 and 2"
+    msg
   )
   expect_error(
-    write_graph(g, path, "dimacs", source = 0:1, target = 2, capacity = cap),
-    "zero-based vertex ID between 0 and 2"
+    write_graph(g, path, "dimacs", source = 1:2, target = 3, capacity = cap),
+    msg
   )
   expect_error(
-    write_graph(g, path, "dimacs", source = 0.5, target = 2, capacity = cap),
-    "zero-based vertex ID between 0 and 2"
+    write_graph(g, path, "dimacs", source = 1.5, target = 3, capacity = cap),
+    msg
   )
-
   expect_error(
     write_graph(g, path, "dimacs", source = 0, target = 3, capacity = cap),
-    "zero-based vertex ID between 0 and 2"
+    msg
   )
+  expect_error(
+    write_graph(g, path, "dimacs", source = 1, target = 4, capacity = cap),
+    msg
+  )
+})
 
-  # Valid zero-based IDs, or graph attributes, still work.
-  write_graph(g, path, "dimacs", source = 0, target = 2, capacity = cap)
-  expect_true(file.exists(path))
-  g$source <- 0
-  g$target <- 2
-  E(g)$capacity <- cap
-  write_graph(g, path, format = "dimacs")
-  expect_equal(read_graph(path, format = "dimacs")$target, 2)
+test_that("DIMACS source and target are one-based and round-trip", {
+  g <- make_graph(c(1, 2, 2, 3, 1, 3), directed = TRUE)
+  path <- withr::local_tempfile(fileext = ".dimacs")
+  cap <- 5:7
+
+  write_graph(g, path, "dimacs", source = 1, target = 3, capacity = cap)
+  lines <- readLines(path)
+  expect_true("n 1 s" %in% lines)
+  expect_true("n 3 t" %in% lines)
+
+  h <- read_graph(path, format = "dimacs")
+  expect_equal(h$source, 1)
+  expect_equal(h$target, 3)
+  expect_equal(E(h)$capacity, cap)
+  # The attributes can be used directly as vertex IDs
+  expect_equal(max_flow(h, h$source, h$target)$value, 12)
+
+  # Writing a graph read from DIMACS uses its attributes unchanged
+  path2 <- withr::local_tempfile(fileext = ".dimacs")
+  write_graph(h, path2, format = "dimacs")
+  expect_equal(readLines(path2), lines)
 })
 
 test_that("reading a missing DIMACS file errors", {

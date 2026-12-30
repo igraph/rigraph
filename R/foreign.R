@@ -268,6 +268,7 @@ write.graph.fromraw <- function(buffer, file) {
 #' In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
+#' For MAX problems, the source and target vertices are stored in the `source` and `target` graph attributes, as one-based vertex IDs.
 #' \describe{
 #'   \item{directed}{Logical, whether to create a directed graph. Default is TRUE.}
 #' }
@@ -399,8 +400,8 @@ read_graph <- function(
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
 #' \describe{
-#'   \item{source}{Numeric ID of the source vertex.}
-#'   \item{target}{Numeric ID of the target vertex.}
+#'   \item{source}{Numeric ID of the source vertex (one-based, like all vertex IDs in R).}
+#'   \item{target}{Numeric ID of the target vertex (one-based, like all vertex IDs in R).}
 #'   \item{capacity}{The name of an edge attribute to use for edge capacities,
 #'     or NULL to use the "capacity" attribute if it exists.}
 #' }
@@ -645,8 +646,9 @@ read.graph.dimacs <- function(file, directed = TRUE) {
   if (res[[1]][1] == "max") {
     graph <- res[[2]]
     graph <- set_graph_attr(graph, "problem", res[[1]])
-    graph <- set_graph_attr(graph, "source", res[[3]])
-    graph <- set_graph_attr(graph, "target", res[[4]])
+    # The C reader returns zero-based vertex IDs
+    graph <- set_graph_attr(graph, "source", res[[3]] + 1)
+    graph <- set_graph_attr(graph, "target", res[[4]] + 1)
     E(graph)$capacity <- res[[5]]
     graph
   } else if (res[[1]][1] == "edge") {
@@ -684,25 +686,24 @@ write.graph.dimacs <- function(
     is.numeric(x) &&
       length(x) == 1 &&
       !is.na(x) &&
-      x >= 0 &&
-      x < n &&
+      x >= 1 &&
+      x <= n &&
       x == round(x)
   }
   if (!is_vertex_id(source) || !is_vertex_id(target)) {
     cli::cli_abort(
-      "{.arg source} and {.arg target} must each be a single zero-based vertex ID between 0 and {n - 1}."
+      "{.arg source} and {.arg target} must each be a single vertex ID between 1 and {n}."
     )
   }
 
-  # `source` and `target` are zero-based here, as read.graph.dimacs() returns
-  # them; write_graph_dimacs_flow_impl() expects one-based vertex IDs
+  # The C writer expects zero-based vertex IDs
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
     Rx_igraph_write_graph_dimacs,
     graph,
     file,
-    as.numeric(source),
-    as.numeric(target),
+    as.numeric(source) - 1,
+    as.numeric(target) - 1,
     as.numeric(capacity)
   )
 }

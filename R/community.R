@@ -3991,6 +3991,8 @@ contract <- function(
 #'   \describe{
 #'     \item{membership}{
 #'       numeric vector giving the cluster ID to which each vertex belongs.
+#'       Cluster `i` belongs to the `i`-th generator vertex. Vertices that
+#'       cannot be reached from any generator get `NA`.
 #'     }
 #'     \item{distances}{
 #'       numeric vector giving the distance of each vertex from its generator
@@ -4016,11 +4018,16 @@ voronoi_cells <- function(
 ) {
   rlang::check_dots_empty()
 
-  voronoi_impl(
+  res <- voronoi_impl(
     graph = graph,
     generators = generators,
     weights = weights,
     mode = mode,
     tiebreaker = tiebreaker
   )
+  # The C core numbers cells from 0 and marks unreachable vertices with -1
+  membership <- res$membership + 1
+  membership[membership == 0] <- NA
+  res$membership <- membership
+  res
 }

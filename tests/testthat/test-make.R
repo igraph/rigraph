@@ -792,6 +792,13 @@ test_that("realize_degseq() recovers positional tail arguments", {
   )
 })
 
+test_that("realize_bipartite_degseq() gives the first partition type FALSE", {
+  g <- realize_bipartite_degseq(c(2, 2), c(1, 1, 1, 1))
+  expect_equal(V(g)$type, c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE))
+  # The first partition becomes the rows of the biadjacency matrix
+  expect_equal(dim(as_biadjacency_matrix(g)), c(2, 4))
+})
+
 test_that("snake_case renames in realize_*degseq() recover the legacy dotted names", {
   expect_legacy_arg(realize_degseq, list(), "out.deg", "out_deg", c(2, 2, 2))
   expect_legacy_arg(realize_degseq, list(c(1, 1)), "in.deg", "in_deg", c(1, 1))
