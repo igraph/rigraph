@@ -32,6 +32,8 @@ This function does not check whether self-loops are present, use
 }
 \value{
 A single number, the density of the graph.
+It is \code{NaN} when no vertex pair is possible: for a graph without
+vertices, or with one vertex and \code{loops = FALSE}.
 }
 \description{
 The density of a graph is the ratio of the actual number of its edges to the

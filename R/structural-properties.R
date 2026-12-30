@@ -2883,6 +2883,8 @@ reciprocity <- function(
 #'   This function does not check whether self-loops are present, use
 #'   [any_loop()] to do so.
 #' @return A single number, the density of the graph.
+#'   It is `NaN` when no vertex pair is possible: for a graph without
+#'   vertices, or with one vertex and `loops = FALSE`.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [ecount()] for the number of edges, [mean_degree()] for the average
 #'   vertex degree, [simplify()] to eliminate multi-edges and self-loops.
