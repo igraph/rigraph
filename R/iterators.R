@@ -2112,6 +2112,31 @@ as_igraph_vs <- function(graph, v, na.ok = FALSE) {
   }
 }
 
+# Resolves `v` to the ID of exactly one vertex, for arguments that take a single vertex.
+# A negative ID is rejected instead of being read as R's "all but" indexing,
+# and several vertices are rejected instead of silently using the first one (#699).
+as_igraph_single_vs <- function(
+  graph,
+  v,
+  arg = rlang::caller_arg(v),
+  call = rlang::caller_env()
+) {
+  if (is.numeric(v) && !inherits(v, "igraph.vs") && any(v < 0, na.rm = TRUE)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a positive vertex ID, not a negative one.",
+      call = call
+    )
+  }
+  res <- as_igraph_vs(graph, v)
+  if (length(res) != 1) {
+    cli::cli_abort(
+      "{.arg {arg}} must specify exactly one vertex, not {length(res)}.",
+      call = call
+    )
+  }
+  res
+}
+
 as_igraph_es <- function(graph, e) {
   if (inherits(e, "igraph.es") && !is.null(graph) && !warn_version(graph)) {
     if (get_graph_id(graph) != get_es_graph_id(e)) {

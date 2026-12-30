@@ -56,6 +56,23 @@ test_that("bipartite_projection can calculate only one projection", {
   expect_equal(edge_attr(proj$proj2), edge_attr(proj_true))
 })
 
+test_that("bipartite_projection() requires `probe1` to be a single vertex", {
+  # One vertex of type FALSE, two of type TRUE.
+  g <- make_bipartite_graph(c(FALSE, TRUE, TRUE), c(1, 2, 1, 3))
+  expect_equal(vcount(bipartite_projection(g)$proj1), 1)
+  expect_equal(vcount(bipartite_projection(g, probe1 = 2)$proj1), 2)
+  expect_equal(vcount(bipartite_projection(g, probe1 = integer())$proj1), 1)
+
+  expect_error(
+    bipartite_projection(g, probe1 = c(2, 1)),
+    "exactly one vertex, not 2"
+  )
+  expect_error(
+    bipartite_projection(g, probe1 = -1),
+    "must be a positive vertex ID"
+  )
+})
+
 test_that("bipartite_projection removes 'type' attribute if requested", {
   g <- make_full_bipartite_graph(10, 5)
   proj <- bipartite_projection(g)

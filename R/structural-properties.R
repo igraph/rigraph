@@ -1662,6 +1662,7 @@ shortest_paths <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
+  from <- as_igraph_single_vs(graph, from)
   if (is.null(to)) {
     to <- V(graph)
   }
@@ -1701,7 +1702,7 @@ shortest_paths <- function(
   res <- .Call(
     Rx_igraph_get_shortest_paths,
     graph,
-    as_igraph_vs(graph, from) - 1,
+    from - 1,
     to,
     as.numeric(mode),
     as.numeric(length(to)),
@@ -4590,7 +4591,7 @@ dfs <- function(
     lifecycle::deprecate_stop("2.2.0", "dfs(father = )", "dfs(parent = )")
   }
 
-  root <- as_igraph_vs(graph, root) - 1
+  root <- as_igraph_single_vs(graph, root) - 1
   mode <- switch(
     igraph_match_arg(mode),
     "out" = 1,

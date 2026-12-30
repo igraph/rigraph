@@ -466,10 +466,7 @@ neighbors <- function(
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
-  vertex <- as_igraph_vs(graph, vertex)
-  if (length(vertex) == 0) {
-    cli::cli_abort("{.arg vertex} must specify at least one vertex.")
-  }
+  vertex <- as_igraph_single_vs(graph, vertex)
 
   neighbors_impl(
     graph = graph,
@@ -590,6 +587,7 @@ incident <- function(
   } else {
     mode <- igraph_match_arg(mode)
   }
+  vertex <- as_igraph_single_vs(graph, vertex)
 
   incident_impl(
     graph = graph,

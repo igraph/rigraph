@@ -2728,7 +2728,7 @@ layout_with_lgl <- function(
   if (is.null(root)) {
     root <- -1
   } else {
-    root <- as_igraph_vs(graph, root) - 1
+    root <- as_igraph_single_vs(graph, root) - 1
   }
 
   layout_lgl_impl(
