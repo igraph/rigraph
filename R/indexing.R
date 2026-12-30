@@ -255,16 +255,20 @@ get_cell_edge_ids <- function(x, from, to) {
 #'     matrix of edge IDs. If there are parallel edges, one of their
 #'     IDs is returned; `graph[[v, w, edges = TRUE]]` returns all of them.
 #'   \item Adding one or more edges to a graph. For this the element(s) of
-#'     the imaginary adjacency matrix must be set to a non-zero numeric
-#'     value (or `TRUE`): \preformatted{  graph[1, 2] <- 1
+#'     the imaginary adjacency matrix must be set to a positive whole
+#'     number (or `TRUE`): \preformatted{  graph[1, 2] <- 1
 #' graph[1:3,1] <- 1
 #' graph[from=1:3, to=c(2,3,5)] <- TRUE}
-#'     This does not affect edges that are already present in the graph,
-#'     i.e. no multiple edges are created.
+#'     Without an edge attribute, the value is the number of edges the
+#'     cell gets, as in the adjacency matrix: `graph[1, 2] <- 2` makes
+#'     two parallel edges, and `TRUE` or `1` leaves exactly one edge,
+#'     removing parallel edges. So, without an attribute,
+#'     `graph[i, j] <- graph[i, j]` leaves the graph unchanged. With an attribute it does not, as zero cells add edges
+#'     with value zero.
 #'   \item Adding weighted edges to a graph. The `attr` argument
 #'     contains the name of the edge attribute to set, so it does not
 #'     have to be \sQuote{weight}: \preformatted{  graph[1, 2, attr="weight"]<- 5
-#' graph[from=1:3, to=c(2,3,5)] <- c(1,-1,4)}
+#' graph[from=1:3, to=c(2,3,5), attr="weight"] <- c(1,-1,4)}
 #'     If an edge is already present in the network, then only its
 #'     weights or other attribute are updated. A cell with parallel
 #'     edges is an error, as it is unclear which edge to update; use
@@ -616,9 +620,6 @@ same_values <- function(a, b) {
   ) {
     cli::cli_abort("New value should be NULL, numeric or logical")
   }
-  if (is.null(attr) && !is.null(value) && length(value) != 1) {
-    cli::cli_abort("Logical or numeric value must be of length 1")
-  }
   if (!missing(from)) {
     if ((!is.numeric(from) && !is.character(from)) || anyNA(from)) {
       cli::cli_abort(
@@ -719,12 +720,26 @@ same_values <- function(a, b) {
   set <- !delete
 
   if (is.null(attr)) {
-    if (any(value[set] > 1)) {
-      cli::cli_abort(
-        "{.arg value} greater than one but graph is not weighted and {.arg attr} was not specified."
-      )
+    # The value is the number of edges the cell gets
+    count <- as.numeric(value)
+    if (any(set & (!is.finite(count) | count < 0 | count != round(count)))) {
+      cli::cli_abort(c(
+        "{.arg value} must be a number of edges: a whole number, zero or more.",
+        i = "To set an edge attribute, give its name in {.arg attr}."
+      ))
     }
-    toadd <- set & n_edges == 0
+    count[!set] <- 0
+    surplus <- set & n_edges > count
+    todel <- c(
+      todel,
+      unlist(Map(
+        function(e, k) e[-seq_len(k)],
+        eids[surplus],
+        count[surplus]
+      ))
+    )
+    missing_edges <- pmax(count - n_edges, 0)
+    toadd <- rep(seq_along(from), missing_edges)
     x <- add_edges(x, c(rbind(from[toadd], to[toadd])))
   } else {
     multi <- set & n_edges > 1
