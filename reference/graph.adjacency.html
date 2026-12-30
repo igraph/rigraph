@@ -111,11 +111,9 @@ then a weighted graph is created and the name of the edge attribute will be
 
 
 <dt id="arg-diag">diag<a class="anchor" aria-label="anchor" href="#arg-diag"></a></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#superseded" class="external-link"><img src="figures/lifecycle-superseded.svg" alt="[Superseded]"></a> Use <code>loops</code> instead.
-<code>TRUE</code> is <code>loops = "once"</code>, <code>FALSE</code> is <code>loops = "none"</code>.
-<code>diag</code> still works without a warning, so that code which must also run
-with igraph versions before 3.0.0, where <code>loops</code> does not exist, can pass
-<code>diag = TRUE</code> to keep reading the diagonal as the number of loops.</p></dd>
+<dd><p>Logical, whether to include the diagonal of the matrix in
+the calculation. If this is <code>FALSE</code> then the diagonal is zerod out
+first.</p></dd>
 
 </dl></div>
     <div class="section level2">

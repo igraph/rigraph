@@ -74,10 +74,9 @@ graphs from adjacency matrices.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"directed"</span>, <span class="st">"undirected"</span>, <span class="st">"max"</span>, <span class="st">"min"</span>, <span class="st">"upper"</span>, <span class="st">"lower"</span>, <span class="st">"plus"</span><span class="op">)</span>,</span>
 <span>  weighted <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"twice"</span>, <span class="st">"once"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  diag <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  add_colnames <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  add_rownames <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  diag <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span>  add_rownames <span class="op">=</span> <span class="cn">NA</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">from_adjacency</span><span class="op">(</span></span>
@@ -85,10 +84,9 @@ graphs from adjacency matrices.</p>
 <span>  <span class="va">...</span>,</span>
 <span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"directed"</span>, <span class="st">"undirected"</span>, <span class="st">"max"</span>, <span class="st">"min"</span>, <span class="st">"upper"</span>, <span class="st">"lower"</span>, <span class="st">"plus"</span><span class="op">)</span>,</span>
 <span>  weighted <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"twice"</span>, <span class="st">"once"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  diag <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  add_colnames <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  add_rownames <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>  diag <span class="op">=</span> <span class="fu">deprecated</span><span class="op">(</span><span class="op">)</span></span>
+<span>  add_rownames <span class="op">=</span> <span class="cn">NA</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -124,20 +122,10 @@ then a weighted graph is created and the name of the edge attribute will be
 <code>weight</code>. See also details below.</p></dd>
 
 
-<dt id="arg-loops">loops<a class="anchor" aria-label="anchor" href="#arg-loops"></a></dt>
-<dd><p>Character scalar, how to read the diagonal of the matrix in
-the modes that create an undirected graph from both triangles,
-<code>"undirected"</code>, <code>"max"</code> and <code>"min"</code>: <code>"twice"</code> (the default) reads a
-diagonal entry as twice the number of loops, the convention in which
-the row sums are the degrees, <code>"once"</code> reads it as the number of loops,
-and <code>"none"</code> ignores the diagonal. With <code>"twice"</code>, an odd diagonal entry
-is an error in an unweighted graph, and a weighted loop gets half the
-diagonal entry as its weight. In the other modes, the diagonal entry is
-the number of loops, or their weight, unless <code>loops = "none"</code>.
-<code><a href="as_adjacency_matrix.html">as_adjacency_matrix()</a></code> with the same <code>loops</code> gives the matrix back.</p>
-<p>Before igraph 3.0.0, the diagonal was read as <code>"once"</code>; a warning, given
-once per session, points this out when the matrix has a nonzero diagonal
-in one of these modes and <code>loops</code> is not given.</p></dd>
+<dt id="arg-diag">diag<a class="anchor" aria-label="anchor" href="#arg-diag"></a></dt>
+<dd><p>Logical, whether to include the diagonal of the matrix in
+the calculation. If this is <code>FALSE</code> then the diagonal is zerod out
+first.</p></dd>
 
 
 <dt id="arg-add-colnames">add_colnames<a class="anchor" aria-label="anchor" href="#arg-add-colnames"></a></dt>
@@ -154,14 +142,6 @@ attributes. Possible values the same as the previous argument. By default
 row names are not added. If ‘<code>add_rownames</code>’ and
 ‘<code>add_colnames</code>’ specify the same vertex attribute, then the
 former is ignored.</p></dd>
-
-
-<dt id="arg-diag">diag<a class="anchor" aria-label="anchor" href="#arg-diag"></a></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#superseded" class="external-link"><img src="figures/lifecycle-superseded.svg" alt="[Superseded]"></a> Use <code>loops</code> instead.
-<code>TRUE</code> is <code>loops = "once"</code>, <code>FALSE</code> is <code>loops = "none"</code>.
-<code>diag</code> still works without a warning, so that code which must also run
-with igraph versions before 3.0.0, where <code>loops</code> does not exist, can pass
-<code>diag = TRUE</code> to keep reading the diagonal as the number of loops.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -271,22 +251,19 @@ create graphs.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 3 5 5 3 4 3 1 5 2 4 4 4</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## various modes for weighted graphs, with some tests</span></span></span>
-<span class="r-in"><span><span class="co">## loops = "once": the diagonal holds the loop weights</span></span></span>
 <span class="r-in"><span><span class="va">non_zero_sort</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">x</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">adj_matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">adj_matrix</span><span class="op">[</span><span class="va">adj_matrix</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span></span>
 <span class="r-in"><span><span class="va">g3</span> <span class="op">&lt;-</span> <span class="fu">graph_from_adjacency_matrix</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="op">(</span><span class="va">adj_matrix</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">adj_matrix</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>  weighted <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"undirected"</span>,</span></span>
-<span class="r-in"><span>  loops <span class="op">=</span> <span class="st">"once"</span></span></span>
+<span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"undirected"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g4</span> <span class="op">&lt;-</span> <span class="fu">graph_from_adjacency_matrix</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">adj_matrix</span>,</span></span>
 <span class="r-in"><span>  weighted <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"max"</span>,</span></span>
-<span class="r-in"><span>  loops <span class="op">=</span> <span class="st">"once"</span></span></span>
+<span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"max"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">expected_g4_weights</span> <span class="op">&lt;-</span> <span class="fu">non_zero_sort</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">adj_matrix</span>, <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">adj_matrix</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lower.tri.html" class="external-link">upper.tri</a></span><span class="op">(</span><span class="va">adj_matrix</span>, diag <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">]</span></span></span>
@@ -298,8 +275,7 @@ create graphs.</p></div>
 <span class="r-in"><span><span class="va">g5</span> <span class="op">&lt;-</span> <span class="fu">graph_from_adjacency_matrix</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">adj_matrix</span>,</span></span>
 <span class="r-in"><span>  weighted <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"min"</span>,</span></span>
-<span class="r-in"><span>  loops <span class="op">=</span> <span class="st">"once"</span></span></span>
+<span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"min"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">expected_g5_weights</span> <span class="op">&lt;-</span> <span class="fu">non_zero_sort</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">adj_matrix</span>, <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">adj_matrix</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lower.tri.html" class="external-link">upper.tri</a></span><span class="op">(</span><span class="va">adj_matrix</span>, diag <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">]</span></span></span>
@@ -348,7 +324,7 @@ create graphs.</p></div>
 <span class="r-in"><span>  <span class="va">adj_matrix</span>,</span></span>
 <span class="r-in"><span>  weighted <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  mode <span class="op">=</span> <span class="st">"plus"</span>,</span></span>
-<span class="r-in"><span>  loops <span class="op">=</span> <span class="st">"none"</span></span></span>
+<span class="r-in"><span>  diag <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">zero_diag</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span></span></span>
@@ -356,21 +332,6 @@ create graphs.</p></div>
 <span class="r-in"><span><span class="va">expected_g9_weights</span> <span class="op">&lt;-</span> <span class="fu">non_zero_sort</span><span class="op">(</span><span class="op">(</span><span class="fu">zero_diag</span><span class="op">(</span><span class="va">adj_matrix</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">adj_matrix</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lower.tri.html" class="external-link">lower.tri</a></span><span class="op">(</span><span class="va">adj_matrix</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">actual_g9_weights</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g9</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">expected_g9_weights</span> <span class="op">==</span> <span class="va">actual_g9_weights</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co">## a loop of an undirected graph counts twice on the diagonal, as in degree()</span></span></span>
-<span class="r-in"><span><span class="va">g_loop</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, directed <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="as_adjacency_matrix.html">as_adjacency_matrix</a></span><span class="op">(</span><span class="va">g_loop</span>, sparse <span class="op">=</span> <span class="cn">FALSE</span>, loops <span class="op">=</span> <span class="st">"twice"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">A</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]    2    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]    1    0</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g_loop</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE TRUE</span>
-<span class="r-in"><span><span class="fu"><a href="identical_graphs.html">identical_graphs</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu">graph_from_adjacency_matrix</span><span class="op">(</span><span class="va">A</span>, mode <span class="op">=</span> <span class="st">"undirected"</span>, loops <span class="op">=</span> <span class="st">"twice"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  <span class="va">g_loop</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## row/column names</span></span></span>
@@ -382,7 +343,7 @@ create graphs.</p></div>
 <span class="r-in"><span>  add_rownames <span class="op">=</span> <span class="st">"code"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">g10</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── d554488 ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── c6be3ce ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> directed · named · weighted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 10 vertices · 57 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
