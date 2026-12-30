@@ -307,8 +307,7 @@ disjoint_union <- function(
   )
   lapply(graphs, ensure_igraph)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(Rx_igraph_disjoint_union, graphs)
+  res <- disjoint_union_many_impl(graphs = as.list(graphs))
 
   ## Graph attributes
   graph_attr_combine <- igraph.i.attribute.combination(
@@ -447,6 +446,7 @@ disjoint_union <- function(
       })
     }
 
+    # union_many_impl() and intersection_many_impl() do not return edge maps
     on.exit(.Call(Rx_igraph_finalizer))
     if (call == "union") {
       res <- .Call(Rx_igraph_union, newgraphs, edgemaps)
@@ -492,6 +492,7 @@ disjoint_union <- function(
       })
     }
 
+    # union_many_impl() and intersection_many_impl() do not return edge maps
     on.exit(.Call(Rx_igraph_finalizer))
     if (call == "union") {
       res <- .Call(Rx_igraph_union, graphs, edgemaps)
@@ -1119,6 +1120,7 @@ compose <- function(
     length(edge_attr_names(g2)) != 0)
 
   on.exit(.Call(Rx_igraph_finalizer))
+  # compose_impl() does not return the edge map
   res <- .Call(Rx_igraph_compose, g1, g2, edgemaps)
   maps <- list(res$edge_map1, res$edge_map2)
   res <- res$graph

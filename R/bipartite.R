@@ -220,8 +220,8 @@ bipartite_projection <- function(
     probe1 <- -1
   }
 
+  # bipartite_projection_impl() always computes both projections
   on.exit(.Call(Rx_igraph_finalizer))
-  # Function call
   res <- .Call(
     Rx_igraph_bipartite_projection,
     graph,

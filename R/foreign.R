@@ -488,12 +488,10 @@ write_graph <- function(
 ################################################################
 
 read.graph.edgelist <- function(file, n = 0, directed = TRUE) {
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_edgelist,
-    file,
-    as.numeric(n),
-    as.logical(directed)
+  read_graph_edgelist_impl(
+    instream = file,
+    n = n,
+    directed = directed
   )
 }
 
@@ -515,20 +513,14 @@ read.graph.ncol <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_ncol,
-    file,
-    as.character(predef),
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  predef <- as.character(predef)
+  read_graph_ncol_impl(
+    instream = file,
+    predefnames = if (length(predef) > 0) predef,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -563,19 +555,12 @@ read.graph.lgl <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_lgl,
-    file,
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  read_graph_lgl_impl(
+    instream = file,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -659,6 +644,8 @@ write.graph.dimacs <- function(
     capacity <- edge_attr(graph, "capacity")
   }
 
+  # `source` and `target` are zero-based here, as read.graph.dimacs() returns
+  # them; write_graph_dimacs_flow_impl() expects one-based vertex IDs
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
     Rx_igraph_write_graph_dimacs,

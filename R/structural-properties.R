@@ -2019,23 +2019,17 @@ subcomponent <- function(
   }
 
   ensure_igraph(graph)
-  mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3)
-
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_subcomponent,
-    graph,
-    as_igraph_vs(graph, vertex) - 1,
-    as.numeric(mode)
-  ) +
-    1L
-
-  if (igraph_opt("return.vs.es")) {
-    res <- create_vs(graph, res)
+  vertex <- as_igraph_vs(graph, vertex)
+  if (length(vertex) != 1) {
+    cli::cli_abort("{.arg vertex} must specify exactly one vertex.")
   }
+  mode <- igraph_match_arg(mode)
 
-  res
+  subcomponent_impl(
+    graph = graph,
+    vid = vertex,
+    mode = mode
+  )
 }
 
 #' Subgraph of a graph
@@ -3102,17 +3096,13 @@ ego_size <- function(
     vertices <- V(graph)
   }
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3)
-  mindist <- as.numeric(mindist)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_neighborhood_size,
-    graph,
-    as_igraph_vs(graph, vertices) - 1,
-    as.numeric(order),
-    as.numeric(mode),
-    mindist
+  neighborhood_size_impl(
+    graph = graph,
+    vids = vertices,
+    order = order,
+    mode = mode,
+    mindist = mindist
   )
 }
 
@@ -3313,25 +3303,14 @@ ego <- function(
     vertices <- V(graph)
   }
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3)
-  mindist <- as.numeric(mindist)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_neighborhood,
-    graph,
-    as_igraph_vs(graph, vertices) - 1,
-    as.numeric(order),
-    as.numeric(mode),
-    mindist
+  neighborhood_impl(
+    graph = graph,
+    vids = vertices,
+    order = order,
+    mode = mode,
+    mindist = mindist
   )
-  res <- lapply(res, function(x) x + 1)
-
-  if (igraph_opt("return.vs.es")) {
-    res <- create_vs_list(graph, res)
-  }
-
-  res
 }
 
 #' @export
@@ -3443,19 +3422,14 @@ make_ego_graph <- function(
     vertices <- V(graph)
   }
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "out" = 1L, "in" = 2L, "all" = 3L)
-  mindist <- as.numeric(mindist)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_neighborhood_graphs,
-    graph,
-    as_igraph_vs(graph, vertices) - 1,
-    as.numeric(order),
-    as.integer(mode),
-    mindist
+  neighborhood_graphs_impl(
+    graph = graph,
+    vids = vertices,
+    order = order,
+    mode = mode,
+    mindist = mindist
   )
-  res
 }
 
 #' @export
@@ -3931,13 +3905,12 @@ girth <- function(
 
   ensure_igraph(graph)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(Rx_igraph_girth, graph, as.logical(cycle))
+  res <- girth_impl(graph = graph)
   if (res$girth == 0) {
     res$girth <- Inf
   }
-  if (igraph_opt("return.vs.es") && cycle) {
-    res$cycle <- create_vs(graph, res$cycle)
+  if (!cycle) {
+    res["cycle"] <- list(NULL)
   }
   # Old name of the component, kept for backward compatibility.
   # `list()` keeps the component when it is `NULL`.
@@ -4922,10 +4895,8 @@ count_components <- function(
 
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
-  mode <- switch(mode, "weak" = 1L, "strong" = 2L)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(Rx_igraph_no_components, graph, mode)
+  connected_components_impl(graph = graph, mode = mode, details = TRUE)$no
 }
 
 #' Count reachable vertices

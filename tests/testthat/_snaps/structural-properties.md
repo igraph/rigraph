@@ -102,6 +102,22 @@
       -- <edge sequence> 5/5 ---------------------------------------------------------
       [1] NA      1 -> 2  2 -> 3  NA      NA     
 
+# subcomponent() needs exactly one vertex
+
+    Code
+      subcomponent(g, 1:2)
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must specify exactly one vertex.
+
+---
+
+    Code
+      subcomponent(g, integer())
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must specify exactly one vertex.
+
 # degree(v = ) is deprecated but still works
 
     Code

@@ -26,6 +26,12 @@ test_that("disjoint_union() works", {
   )
 })
 
+test_that("disjoint_union() without graphs returns the empty graph", {
+  g <- disjoint_union()
+  expect_s3_class(g, "igraph")
+  expect_equal(vcount(g), 0)
+})
+
 test_that("disjoint_union() does not convert edge types", {
   # https://github.com/igraph/rigraph/issues/761
 

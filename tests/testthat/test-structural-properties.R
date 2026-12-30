@@ -1330,6 +1330,12 @@ test_that("all_shortest_paths() tail arguments and legacy positional recovery", 
   expect_equal(res2, all_shortest_paths(g, 1, 3, mode = "all"))
 })
 
+test_that("subcomponent() needs exactly one vertex", {
+  g <- make_ring(4)
+  expect_snapshot(error = TRUE, subcomponent(g, 1:2))
+  expect_snapshot(error = TRUE, subcomponent(g, integer()))
+})
+
 test_that("subcomponent() tail arguments and legacy positional recovery", {
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
 

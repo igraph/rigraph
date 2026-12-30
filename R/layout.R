@@ -962,26 +962,20 @@ layout_as_tree <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
-  root <- as_igraph_vs(graph, root) - 1
   circular <- as.logical(circular)
-  rootlevel <- as.double(rootlevel)
-  mode <- switch(
-    igraph_match_arg(mode),
-    "out" = 1,
-    "in" = 2,
-    "all" = 3,
-    "total" = 3
-  )
+  mode <- igraph_match_arg(mode)
   flip_y <- as.logical(flip_y)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_layout_reingold_tilford,
-    graph,
-    root,
-    mode,
-    rootlevel,
-    circular
+  impl <- if (circular) {
+    layout_reingold_tilford_circular_impl
+  } else {
+    layout_reingold_tilford_impl
+  }
+  res <- impl(
+    graph = graph,
+    mode = mode,
+    roots = root,
+    rootlevel = rootlevel
   )
   if (flip_y && vcount(graph) > 0) {
     res[, 2] <- max(res[, 2]) - res[, 2]
@@ -1896,16 +1890,7 @@ layout_with_fr <- function(
   start_temp <- as.numeric(start_temp)
 
   grid <- igraph_match_arg(grid)
-  grid <- switch(grid, "grid" = 0L, "nogrid" = 1L, "auto" = 2L)
 
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   if (!is.null(minx)) {
     minx <- as.numeric(minx)
   }
@@ -1937,35 +1922,38 @@ layout_with_fr <- function(
     lifecycle::deprecate_stop("0.8.0", "layout_with_fr(repulserad = )")
   }
 
-  on.exit(.Call(Rx_igraph_finalizer))
+  # The _impl functions mishandle `coords = NULL`; an empty matrix with
+  # `use_seed = FALSE` asks for the same random start.
+  use_seed <- !is.null(coords)
+  coords <- coords %||% matrix(numeric(), 0, 0)
   if (dim == 2) {
-    res <- .Call(
-      Rx_igraph_layout_fruchterman_reingold,
-      graph,
-      coords,
-      n_iter,
-      start_temp,
-      weights,
-      minx,
-      maxx,
-      miny,
-      maxy,
-      grid
+    res <- layout_fruchterman_reingold_impl(
+      graph = graph,
+      coords = coords,
+      use_seed = use_seed,
+      niter = n_iter,
+      start_temp = start_temp,
+      grid = grid,
+      weights = weights,
+      minx = minx,
+      maxx = maxx,
+      miny = miny,
+      maxy = maxy
     )
   } else {
-    res <- .Call(
-      Rx_igraph_layout_fruchterman_reingold_3d,
-      graph,
-      coords,
-      n_iter,
-      start_temp,
-      weights,
-      minx,
-      maxx,
-      miny,
-      maxy,
-      minz,
-      maxz
+    res <- layout_fruchterman_reingold_3d_impl(
+      graph = graph,
+      coords = coords,
+      use_seed = use_seed,
+      niter = n_iter,
+      start_temp = start_temp,
+      weights = weights,
+      minx = minx,
+      maxx = maxx,
+      miny = miny,
+      maxy = maxy,
+      minz = minz,
+      maxz = maxz
     )
   }
   res
@@ -2255,17 +2243,16 @@ layout_with_graphopt <- function(
   spring_constant <- as.double(spring_constant)
   max_sa_movement <- as.double(max_sa_movement)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_layout_graphopt,
-    graph,
-    n_iter,
-    charge,
-    mass,
-    spring_length,
-    spring_constant,
-    max_sa_movement,
-    start
+  layout_graphopt_impl(
+    graph = graph,
+    res = start %||% matrix(numeric(), 0, 0),
+    niter = n_iter,
+    node_charge = charge,
+    node_mass = mass,
+    spring_length = spring_length,
+    spring_constant = spring_constant,
+    max_sa_movement = max_sa_movement,
+    use_seed = !is.null(start)
   )
 }
 
@@ -2469,14 +2456,6 @@ layout_with_kk <- function(
   max_iter <- as.numeric(max_iter)
   epsilon <- as.numeric(epsilon)
   kkconst <- as.numeric(kkconst)
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   if (!is.null(minx)) {
     minx <- as.numeric(minx)
   }
@@ -2509,37 +2488,37 @@ layout_with_kk <- function(
     lifecycle::deprecate_stop("0.8.0", "layout_with_kk(coolexp = )")
   }
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  # Function call
+  use_seed <- !is.null(coords)
+  coords <- coords %||% matrix(numeric(), 0, 0)
   if (dim == 2) {
-    res <- .Call(
-      Rx_igraph_layout_kamada_kawai,
-      graph,
-      coords,
-      max_iter,
-      epsilon,
-      kkconst,
-      weights,
-      minx,
-      maxx,
-      miny,
-      maxy
+    res <- layout_kamada_kawai_impl(
+      graph = graph,
+      coords = coords,
+      use_seed = use_seed,
+      maxiter = max_iter,
+      epsilon = epsilon,
+      kkconst = kkconst,
+      weights = weights,
+      minx = minx,
+      maxx = maxx,
+      miny = miny,
+      maxy = maxy
     )
   } else {
-    res <- .Call(
-      Rx_igraph_layout_kamada_kawai_3d,
-      graph,
-      coords,
-      max_iter,
-      epsilon,
-      kkconst,
-      weights,
-      minx,
-      maxx,
-      miny,
-      maxy,
-      minz,
-      maxz
+    res <- layout_kamada_kawai_3d_impl(
+      graph = graph,
+      coords = coords,
+      use_seed = use_seed,
+      maxiter = max_iter,
+      epsilon = epsilon,
+      kkconst = kkconst,
+      weights = weights,
+      minx = minx,
+      maxx = maxx,
+      miny = miny,
+      maxy = maxy,
+      minz = minz,
+      maxz = maxz
     )
   }
 
@@ -2691,17 +2670,15 @@ layout_with_lgl <- function(
     root <- as_igraph_vs(graph, root) - 1
   }
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_layout_lgl,
-    graph,
-    as.double(max_iter),
-    as.double(maxdelta),
-    as.double(area),
-    as.double(coolexp),
-    as.double(repulserad),
-    as.double(cellsize),
-    root
+  layout_lgl_impl(
+    graph = graph,
+    maxiter = max_iter,
+    maxdelta = maxdelta,
+    area = area,
+    coolexp = coolexp,
+    repulserad = repulserad,
+    cellsize = cellsize,
+    root = root
   )
 }
 
@@ -3382,11 +3359,9 @@ merge_coords <- function(
     )
   }
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_layout_merge_dla,
-    graphs,
-    layouts
+  layout_merge_dla_impl(
+    graphs = graphs,
+    coords = layouts
   )
 }
 
@@ -3813,27 +3788,15 @@ layout_with_drl <- function(
     weights <- NULL
   }
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  if (dim == 2) {
-    res <- .Call(
-      Rx_igraph_layout_drl,
-      graph,
-      seed,
-      use_seed,
-      options,
-      weights
-    )
-  } else {
-    res <- .Call(
-      Rx_igraph_layout_drl_3d,
-      graph,
-      seed,
-      use_seed,
-      options,
-      weights
-    )
-  }
-  res
+  impl <- if (dim == 2) layout_drl_impl else layout_drl_3d_impl
+  impl(
+    graph = graph,
+    res = seed,
+    use_seed = use_seed,
+    options = options,
+    # `NA`, not `NULL`: the _impl function would pick up the "weight" attribute
+    weights = weights %||% NA
+  )
 }
 
 

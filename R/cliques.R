@@ -327,8 +327,9 @@ count_max_cliques <- function(
     subset <- as.numeric(as_igraph_vs(graph, subset) - 1)
   }
 
+  # maximal_cliques_count_impl() takes no subset, and
+  # maximal_cliques_subset_impl() stores all cliques to count them
   on.exit(.Call(Rx_igraph_finalizer))
-  # Function call
   res <- .Call(Rx_igraph_maximal_cliques_count, graph, subset, min, max)
 
   res
@@ -636,20 +637,11 @@ weighted_clique_num <- function(
 ivs <- function(graph, min = 0, max = Inf) {
   ensure_igraph(graph)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_independent_vertex_sets,
-    graph,
-    clique_bound(min),
-    clique_bound(max, upper = TRUE)
+  independent_vertex_sets_impl(
+    graph = graph,
+    min_size = clique_bound(min),
+    max_size = clique_bound(max, upper = TRUE)
   )
-  res <- lapply(res, `+`, 1)
-
-  if (igraph_opt("return.vs.es")) {
-    res <- create_vs_list(graph, res)
-  }
-
-  res
 }
 
 #' @rdname ivs
