@@ -206,8 +206,8 @@ barabasi.game <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(10000)
-#' degree_distribution(g)
+#' g <- sample_pa(10000, directed = TRUE)
+#' degree_distribution(g, mode = "all")
 #'
 sample_pa <- function(
   n,
@@ -343,6 +343,10 @@ sample_pa <- function(
     "bag" = "bag"
   )
 
+  if (missing(directed)) {
+    warn_directed_default("sample_pa")
+  }
+
   res <- barabasi_game_impl(
     n = n,
     power = power,
@@ -439,6 +443,10 @@ pa <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(directed)) {
+    warn_directed_default("pa")
+  }
+
   constructor_spec(
     sample_pa,
     n,
@@ -489,7 +497,7 @@ pa <- function(
 #' # Random graph with expected mean degree of 2
 #' g <- sample_gnp(1000, 2 / 1000)
 #' mean(degree(g))
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #'
 #' # Pick a simple graph on 6 vertices uniformly at random
 #' plot(sample_gnp(6, 0.5))
@@ -639,7 +647,7 @@ gnp <- function(
 #' @examples
 #'
 #' g <- sample_gnm(1000, 1000)
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 sample_gnm <- function(
   n,
   m,
@@ -795,7 +803,7 @@ gnm <- function(
 #' @examples
 #'
 #' g <- erdos.renyi.game(1000, 1 / 1000)
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #'
 erdos.renyi.game <- function(
   n,
@@ -1192,9 +1200,13 @@ degseq <- function(..., deterministic = FALSE) {
 #'
 #' This is discrete time step model, in each time step a new vertex is added to
 #' the graph and `m` new edges are created. If `citation` is
-#' `FALSE` these edges are connecting two uniformly randomly chosen
-#' vertices, otherwise the edges are connecting new vertex to uniformly
-#' randomly chosen old vertices.
+#' `FALSE`, both endpoints of each edge are chosen uniformly at random from the
+#' vertices present in that time step, including the new one.
+#' Otherwise the edges connect the new vertex to uniformly randomly chosen
+#' old vertices.
+#'
+#' The generated graph may contain multi-edges.
+#' When `citation` is `FALSE`, it may also contain self-loops.
 #'
 #' @param n Numeric constant, number of vertices in the graph.
 #' @param m Numeric constant, number of edges added in each time step.
@@ -1209,10 +1221,14 @@ degseq <- function(..., deterministic = FALSE) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_growing(500, citation = FALSE)
-#' g2 <- sample_growing(500, citation = TRUE)
+#' g <- sample_growing(500, citation = FALSE, directed = TRUE)
+#' g2 <- sample_growing(500, citation = TRUE, directed = TRUE)
 #'
 sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("sample_growing")
+  }
+
   check_dots_empty()
   growing_random_game_impl(
     n = n,
@@ -1225,6 +1241,10 @@ sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @rdname sample_growing
 #' @export
 growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("growing")
+  }
+
   check_dots_empty()
   constructor_spec(
     sample_growing,
@@ -1328,12 +1348,12 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @examples
 #'
 #' # The maximum degree for graph with different aging exponents
-#' g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
-#' g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
-#' g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
-#' max(degree(g1))
-#' max(degree(g2))
-#' max(degree(g3))
+#' g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000, directed = TRUE)
+#' g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000, directed = TRUE)
+#' g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000, directed = TRUE)
+#' max(degree(g1, mode = "all"))
+#' max(degree(g2, mode = "all"))
+#' max(degree(g3, mode = "all"))
 sample_pa_age <- function(
   n,
   pa_exp,
@@ -1537,6 +1557,10 @@ sample_pa_age <- function(
     out_seq <- NULL
   }
 
+  if (missing(directed)) {
+    warn_directed_default("sample_pa_age")
+  }
+
   res <- if (is.null(time_window)) {
     barabasi_aging_game_impl(
       nodes = n,
@@ -1719,6 +1743,10 @@ pa_age <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("pa_age")
+  }
 
   constructor_spec(
     sample_pa_age,
@@ -2567,10 +2595,12 @@ grg <- function(
 #' @param type_dist The distribution of the vertex types, a numeric vector of
 #'   length \sQuote{types} containing non-negative numbers. The vector will be
 #'   normed to obtain probabilities. The default `NULL` gives a uniform
-#'   distribution.
+#'   distribution, or near-equal group sizes when `fixed_sizes = TRUE`.
 #' @param fixed_sizes Fix the number of vertices with a given vertex type
 #'   label. The `type_dist` argument gives the group sizes (i.e. number of
-#'   vertices with the different labels) in this case.
+#'   vertices with the different labels) in this case; they must be whole
+#'   numbers summing to `n`. If `type_dist` is `NULL` (the default), the
+#'   vertices are split into groups whose sizes differ by at most one.
 #' @param type_dist_matrix The joint distribution of the in- and out-vertex
 #'   types. The default `NULL` gives a uniform distribution.
 #' @param pref_matrix A square matrix giving the preferences of the vertex
@@ -2708,7 +2738,12 @@ sample_pref <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(type_dist)) {
-    type_dist <- rep(1, types)
+    if (fixed_sizes) {
+      # Near-equal group sizes summing to `n`, split as the C core does.
+      type_dist <- n %/% types + (seq_len(types) <= n %% types)
+    } else {
+      type_dist <- rep(1, types)
+    }
   }
   if (is.null(pref_matrix)) {
     pref_matrix <- matrix(1, types, types)
@@ -2852,9 +2887,6 @@ pref <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(type_dist)) {
-    type_dist <- rep(1, types)
-  }
   if (is.null(pref_matrix)) {
     pref_matrix <- matrix(1, types, types)
   }
@@ -3185,6 +3217,10 @@ connect <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "connect")
+  }
+
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
@@ -3396,12 +3432,17 @@ smallworld <- function(
 #' @param n Number of vertices.
 #' @param edges Number of edges per step.
 #' @inheritParams rlang::args_dots_empty
-#' @param agebins Number of aging bins. The default `NULL` uses `n / 7100`.
+#' @param agebins Number of aging bins, a whole number of at least one.
+#'   The default `NULL` takes `length(pref) - 1` when `pref` is given,
+#'   and `max(1, round(n / 7100))` otherwise.
+#'   Choosing `agebins` and `pref` explicitly is recommended.
 #' @param pref Vector (`sample_last_cit()` and `sample_cit_types()` or
 #'   matrix (`sample_cit_cit_types()`) giving the (unnormalized) citation
-#'   probabilities for the different vertex types. The default `NULL` uses
-#'   `(1:(agebins + 1))^-3` for `sample_last_cit()` and all-one probabilities
-#'   for the other two.
+#'   probabilities for the different vertex types.
+#'   For `sample_last_cit()`, it has `agebins + 1` entries:
+#'   one per age bin of the last citation, then one for vertices never cited.
+#'   The default `NULL` uses the decay \eqn{t^{-3}}, `(1:(agebins + 1))^-3`,
+#'   for `sample_last_cit()`, and all-one probabilities for the other two.
 #' @param directed Logical, whether to generate directed networks.
 #' @param types Vector of length \sQuote{`n`}, the types of the vertices.
 #'   Types are numbered from zero. The default `NULL` gives all vertices
@@ -3466,7 +3507,7 @@ sample_last_cit <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(agebins)) {
-    agebins <- n / 7100
+    agebins <- if (is.null(pref)) max(1, round(n / 7100)) else length(pref) - 1
   }
   if (is.null(pref)) {
     pref <- (1:(agebins + 1))^-3
@@ -3541,13 +3582,6 @@ last_cit <- function(
     }
   }
   # END GENERATED ARG_HANDLE
-
-  if (is.null(agebins)) {
-    agebins <- n / 7100
-  }
-  if (is.null(pref)) {
-    pref <- (1:(agebins + 1))^-3
-  }
 
   constructor_spec(
     sample_last_cit,
@@ -4119,7 +4153,8 @@ sample_bipartite_gnp <- function(
 #' The order of the vertices in the generated graph corresponds to the
 #' `block_sizes` argument.
 #'
-#' @param n Number of vertices in the graph.
+#' @param n Number of vertices in the graph. `NULL`, the default, means the
+#'   sum of `block_sizes`; otherwise it must equal that sum.
 #' @param pref_matrix The matrix giving the Bernoulli rates.  This is a
 #'   \eqn{K\times K}{KxK} matrix, where \eqn{K} is the number of groups. The
 #'   probability of creating an edge between vertices from groups \eqn{i} and
@@ -4127,7 +4162,7 @@ sample_bipartite_gnp <- function(
 #'   must be symmetric.
 #' @param pref.matrix `r lifecycle::badge("deprecated")` Use `pref_matrix` instead.
 #' @param block_sizes Numeric vector giving the number of vertices in each
-#'   group. The sum of the vector must match the number of vertices.
+#'   group. Its sum is the number of vertices.
 #' @param block.sizes `r lifecycle::badge("deprecated")` Use `block_sizes` instead.
 #' @inheritParams sample_pref
 #' @inheritParams rlang::args_dots_empty
@@ -4140,12 +4175,12 @@ sample_bipartite_gnp <- function(
 #'
 #' ## Two groups with not only few connection between groups
 #' pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
-#' g <- sample_sbm(1000, pref_matrix = pm, block_sizes = c(300, 700))
+#' g <- sample_sbm(pref_matrix = pm, block_sizes = c(300, 700))
 #' g
 #' @family games
 #' @export
 sample_sbm <- function(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -4240,8 +4275,13 @@ sample_sbm <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (!is.null(n) && n != sum(block_sizes)) {
+    cli::cli_abort(
+      "Sum of the block sizes ({sum(block_sizes)}) must equal the number of vertices ({n})."
+    )
+  }
+
   sbm_game_impl(
-    n = n,
     pref_matrix = pref_matrix,
     block_sizes = block_sizes,
     directed = directed,
@@ -4253,7 +4293,7 @@ sample_sbm <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @export
 sbm <- function(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -5012,6 +5052,7 @@ sample_chung_lu <- function(
     if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "sample_chung_lu(in.weights = )", "sample_chung_lu(in_weights = )")
   }
   # END GENERATED ARG_HANDLE
+  check_dots_empty()
 
   chung_lu_game_impl(
     out_weights = out_weights,
@@ -5062,13 +5103,13 @@ chung_lu <- function(
     if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "chung_lu(in.weights = )", "chung_lu(in_weights = )")
   }
   # END GENERATED ARG_HANDLE
+  check_dots_empty()
 
   variant <- rlang::arg_match(variant)
   constructor_spec(
     sample_chung_lu,
     out_weights,
     in_weights,
-    ...,
     loops = loops,
     variant = variant
   )
@@ -5132,7 +5173,7 @@ chung_lu <- function(
 #'
 #' N <- 10000
 #' g <- sample_fitness(5 * N, sample((1:50)^-2, N, replace = TRUE))
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #' plot(degree_distribution(g, cumulative = TRUE), log = "xy")
 sample_fitness <- function(
   n_edges,

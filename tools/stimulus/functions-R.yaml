@@ -173,14 +173,11 @@ igraph_k_regular_game:
       GATTR-PARAM: k
 
 igraph_sbm_game:
-    # Upstream drops n and replaces loops with allowed_edge_types
-    # (krlmlr/igraph@17177c7): the R arguments stay, n checked against the
-    # block sizes and loops a logical.
+    # Upstream replaces loops with allowed_edge_types (krlmlr/igraph@17177c7):
+    # the R argument stays loops, a logical.
     PARAMS: |-
-        OUT GRAPH graph, BLOCK_SIZES_SUM n, MATRIX pref_matrix,
-        VECTOR_INT block_sizes, BOOLEAN directed=False,
-        EDGE_TYPE_SW_LOOPS loops=False
-    DEPS: n ON block_sizes
+        OUT GRAPH graph, MATRIX pref_matrix, VECTOR_INT block_sizes,
+        BOOLEAN directed=False, EDGE_TYPE_SW_LOOPS loops=False
     R:
       GATTR:
         name: Stochastic block model
@@ -307,11 +304,6 @@ igraph_maxdegree:
     PARAM_NAMES:
         vids: v
 
-igraph_girth:
-    # Upstream renamed circle to cycle (krlmlr/igraph@a73d82c): the R name stays.
-    PARAM_NAMES:
-        cycle: circle
-
 igraph_is_loop:
     PARAM_NAMES:
         es: eids
@@ -339,12 +331,11 @@ igraph_eigenvector_centrality:
     # dependencies: the graph and the vertex set, but we only have the graph
     # in the argument list.
     DEPS: weights ON graph, vector ON graph V(graph)
-    # Upstream replaced directed with mode (krlmlr/igraph@1d923ac) and removed
-    # scale (krlmlr/igraph@ab42b6f): the R arguments stay, directed a logical
-    # and scale deprecated and without effect.
+    # Upstream removed scale (krlmlr/igraph@ab42b6f): the R argument stays,
+    # deprecated and without effect.
     PARAMS: |-
         GRAPH graph, OUT ALL_VERTEX_QTY vector, OUT REAL value,
-        NEIMODE_DIRECTED directed=False, DEPRECATED scale=NULL,
+        NEIMODE mode=ALL, DEPRECATED scale=NULL,
         OPTIONAL EDGE_WEIGHTS weights,
         INOUT ARPACK_OPTIONS options=ARPACK_DEFAULTS
 
@@ -366,23 +357,21 @@ igraph_is_mutual:
         es: eids
 
 igraph_centralization_eigenvector_centrality:
-    # Upstream replaced directed with mode (krlmlr/igraph@1d923ac) and removed
-    # scale (krlmlr/igraph@ab42b6f): the R arguments stay, directed a logical
-    # and scale deprecated and without effect.
+    # Upstream removed scale (krlmlr/igraph@ab42b6f): the R argument stays,
+    # deprecated and without effect.
     PARAMS: |-
         GRAPH graph, OUT VECTOR vector, OUT REAL value,
-        NEIMODE_DIRECTED directed=False, DEPRECATED scale=NULL,
+        NEIMODE mode=ALL, DEPRECATED scale=NULL,
         INOUT ARPACK_OPTIONS options=ARPACK_DEFAULTS,
         OUT REAL centralization, OUT REAL theoretical_max,
         BOOLEAN normalized=True
 
 igraph_centralization_eigenvector_centrality_tmax:
-    # Upstream replaced directed with mode (krlmlr/igraph@1d923ac) and removed
-    # scale (krlmlr/igraph@ab42b6f): the R arguments stay, directed a logical
-    # and scale deprecated and without effect.
+    # Upstream removed scale (krlmlr/igraph@ab42b6f): the R argument stays,
+    # deprecated and without effect.
     PARAMS: |-
         OPTIONAL GRAPH graph, INTEGER nodes=0,
-        NEIMODE_DIRECTED directed=False, DEPRECATED scale=NULL,
+        NEIMODE mode=ALL, DEPRECATED scale=NULL,
         OUT REAL res
 
 igraph_eccentricity:
@@ -655,6 +644,17 @@ igraph_community_leiden:
     PARAM_NAMES:
         vertex_out_weights: vertex_weights
 
+igraph_community_spinglass_single:
+    # Upstream declares vertex as INTEGER: R takes it as a VERTEX, so that it
+    # is converted from a 1-based index or a vertex name.
+    PARAMS: |-
+        GRAPH graph, OPTIONAL EDGE_WEIGHTS weights, VERTEX vertex,
+        OUT VECTOR_INT community, OPTIONAL OUT REAL cohesion,
+        OPTIONAL OUT REAL adhesion, OPTIONAL OUT REAL inner_links,
+        OPTIONAL OUT REAL outer_links,
+        INTEGER spins=25, SPINCOMMUPDATE update_rule=CONFIG, REAL gamma=1.0
+    DEPS: weights ON graph, vertex ON graph
+
 #######################################
 # Graphlets
 #######################################
@@ -879,7 +879,7 @@ igraph_from_prufer:
       GATTR-PARAM: prufer
 
 igraph_random_spanning_tree:
-    PARAMS: GRAPH graph, OUT EDGE_INDICES res, OPTIONAL VERTEX vid=0
+    PARAMS: GRAPH graph, OUT EDGE_INDICES res, OPTIONAL VERTEX vid
 
 #######################################
 # Coloring

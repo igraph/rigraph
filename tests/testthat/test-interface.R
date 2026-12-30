@@ -1,5 +1,5 @@
 test_that("add_edges keeps edge id order", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   edges <- c(1, 2, 2, 3, 3, 4, 1, 6, 1, 7, 9, 10)
   g2 <- add_edges(g, edges)
 
@@ -8,7 +8,7 @@ test_that("add_edges keeps edge id order", {
 })
 
 test_that("add_edges adds attributes", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   edges <- c(1, 5, 2, 6, 3, 10, 4, 5)
   weights <- c(1, 2, 1, -1)
   g3 <- add_edges(g, edges, attr = list(weight = weights))
@@ -19,7 +19,7 @@ test_that("add_edges adds attributes", {
 })
 
 test_that("add_edges unknown attributes to NA", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   edges <- c(1, 2, 2, 3, 3, 4, 1, 6, 1, 7, 9, 10)
   g2 <- add_edges(g, edges)
   g4 <- add_edges(g2, c(1, 4, 4, 6, 7, 1), attr = list(weight = c(-1, 1, -2.5)))
@@ -28,7 +28,7 @@ test_that("add_edges unknown attributes to NA", {
 })
 
 test_that("add_edges appends attributes properly", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   edges1 <- c(1, 5, 2, 6, 3, 10, 4, 5)
   weights1 <- c(1, 2, 1, -1)
   g2 <- add_edges(g, edges1, attr = list(weight = weights1))
@@ -45,7 +45,7 @@ test_that("add_edges signals error for zero vertex ids", {
 })
 
 test_that("add_edges accepts a two-column matrix or data frame (#1827)", {
-  g <- make_empty_graph(5)
+  g <- make_empty_graph(5, directed = TRUE)
   mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
   g_mat <- add_edges(g, mat)
   expect_equal(as_edgelist(g_mat), mat)
@@ -67,24 +67,27 @@ test_that("edge list data frames match factor columns by label (#1827)", {
 })
 
 test_that("edge list data frames accept integer and double columns (#1827)", {
-  g <- add_edges(make_empty_graph(4), data.frame(from = 1:3, to = c(2, 3, 4)))
+  g <- add_edges(
+    make_empty_graph(4, directed = TRUE),
+    data.frame(from = 1:3, to = c(2, 3, 4))
+  )
   expect_equal(as_edgelist(g), cbind(1:3, 2:4))
 })
 
 test_that("edge list data frames need two columns (#1827)", {
   expect_snapshot(error = TRUE, {
-    add_edges(make_empty_graph(4), data.frame(from = 1:3))
+    add_edges(make_empty_graph(4, directed = TRUE), data.frame(from = 1:3))
   })
 })
 
 test_that("add_edges still accepts vectors and vertex sequences", {
-  g <- make_empty_graph(5)
+  g <- make_empty_graph(5, directed = TRUE)
   expect_ecount(add_edges(g, c(1, 2, 2, 3)), 2)
   expect_ecount(add_edges(g, V(g)[c(1, 2, 3, 4)]), 2)
 })
 
 test_that("add_edges warns for 2xn and 2x2 matrices and reads them by column (#1827)", {
-  g <- make_empty_graph(5)
+  g <- make_empty_graph(5, directed = TRUE)
   lifecycle::expect_deprecated(
     g2 <- add_edges(g, matrix(c(1, 2, 1, 3, 1, 4), nrow = 2))
   )
@@ -116,7 +119,7 @@ test_that("legacy matrix warnings name the calling package (#1827)", {
   # standing in for a reverse dependency that calls igraph.
   pkg_env <- new.env(parent = asNamespace("stats"))
   pkg_env$m <- matrix(c(1, 2, 1, 3, 1, 4), nrow = 2)
-  pkg_env$g <- make_empty_graph(5)
+  pkg_env$g <- make_empty_graph(5, directed = TRUE)
   pkg_env$ring <- make_ring(5)
   in_other_pkg <- function(f) {
     environment(f) <- pkg_env
@@ -140,7 +143,7 @@ test_that("legacy matrix warnings name the calling package (#1827)", {
 
 test_that("add_edges warning for legacy matrices", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  g <- make_empty_graph(5)
+  g <- make_empty_graph(5, directed = TRUE)
   expect_snapshot_igraph({
     . <- add_edges(g, matrix(c(1, 2, 3, 4), nrow = 2))
     . <- add_edges(g, matrix(c(1, 2, 1, 3, 1, 4), nrow = 2))
@@ -203,7 +206,7 @@ test_that("neighbors works", {
 
 
 test_that("neighbors prints an error for an empty input vector", {
-  g <- make_tree(10)
+  g <- make_tree(10, mode = "out")
   expect_error(neighbors(g, numeric()), "at least one vertex")
 })
 
@@ -319,7 +322,7 @@ test_that("ends works", {
 
 test_that("get.edge.ids() deprecation", {
   rlang::local_options(lifecycle_verbosity = "warning")
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   expect_snapshot_igraph(get.edge.ids(g, 1:2))
   expect_snapshot_igraph_error(get.edge.ids(g, 1:2, multi = TRUE))
 })
@@ -341,7 +344,7 @@ test_that("get_edge_id() works with matrices", {
 
 test_that("get_edge_id() errors correctly for wrong vp", {
   g <- make_full_graph(3, directed = FALSE)
-  el_g <- make_empty_graph()
+  el_g <- make_empty_graph(directed = TRUE)
   expect_snapshot_igraph_error({
     get_edge_ids(g, el_g)
   })
@@ -399,7 +402,7 @@ test_that("get_edge_ids() returns numeric vector, not igraph.es", {
 })
 
 test_that("get_edge_ids() returns 0 for missing edges when error=FALSE", {
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   result <- get_edge_ids(g, c(1, 2), error = FALSE)
   expect_equal(result, 0)
   expect_true(is.numeric(result))
@@ -563,7 +566,7 @@ test_that("graph_from_data_frame() and graph_from_edgelist() work with two edges
 })
 
 test_that("scalar logical arguments reject NA", {
-  g <- make_star(5)
+  g <- make_star(5, mode = "in")
   expect_error(
     betweenness_cutoff_impl(g, normalized = NA, cutoff = -1),
     "received NA"

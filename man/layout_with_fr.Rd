@@ -99,7 +99,7 @@ This function was rewritten from scratch in igraph version 0.8.0.
 \examples{
 
 # Fixing ego
-g <- sample_pa(20, m = 2)
+g <- sample_pa(20, m = 2, directed = TRUE)
 minC <- rep(-Inf, vcount(g))
 maxC <- rep(Inf, vcount(g))
 minC[1] <- maxC[1] <- 0

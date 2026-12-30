@@ -6,7 +6,7 @@ test_that("iterators work", {
   expect_equal(V(ring)[c("A", "C")]$name, c("A", "C"))
 
   igraph_with_seed(42, {
-    g_pa <- sample_pa(100, power = 0.3)
+    g_pa <- sample_pa(100, power = 0.3, directed = TRUE)
   })
 
   expect_equal(as.numeric(E(g_pa)[1:3 %--% 2:6]), 1:4)
@@ -94,7 +94,7 @@ test_that("variable lookup in environment works", {
 })
 
 test_that("V(g) returns complete iterator, completeness is lost with next subsetting", {
-  g <- make_star(4)
+  g <- make_star(4, mode = "in")
   iter <- V(g)
   expect_true(is_complete_iterator(iter))
   expect_false(is_complete_iterator(iter[1]))
@@ -202,7 +202,7 @@ test_that("identical_graphs works", {
 
 test_that("identical_graphs considers attributes", {
   igraph_local_seed(42)
-  g <- sample_pa(10)
+  g <- sample_pa(10, directed = TRUE)
   g2 <- g
 
   expect_identical_graphs(g, g2)

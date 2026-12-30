@@ -285,8 +285,8 @@ graph.subisomorphic.lad <- function(
 #' @family graph isomorphism
 #' @examples
 #' # create some non-isomorphic graphs
-#' g1 <- graph_from_isomorphism_class(3, 10)
-#' g2 <- graph_from_isomorphism_class(3, 11)
+#' g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+#' g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 #' isomorphic(g1, g2)
 #'
 #' # create two isomorphic graphs, by permuting the vertices of the first
@@ -1313,8 +1313,8 @@ subgraph_isomorphisms <- function(
 #' @family graph isomorphism
 #' @examples
 #' # create some non-isomorphic graphs
-#' g1 <- graph_from_isomorphism_class(3, 10)
-#' g2 <- graph_from_isomorphism_class(3, 11)
+#' g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+#' g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 #' isomorphism_class(g1)
 #' isomorphism_class(g2)
 #' isomorphic(g1, g2)
@@ -1410,6 +1410,10 @@ graph_from_isomorphism_class <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("graph_from_isomorphism_class")
+  }
 
   isoclass_create_impl(
     size = size,
@@ -1941,7 +1945,7 @@ automorphism_group <- function(
 #' @examples
 #'
 #' # Directed graph
-#' g <- make_graph(c(1, 2, 2, 3, 3, 4))
+#' g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
 #' tc <- transitive_closure(g)
 #' # The closure has edges 1->2, 1->3, 1->4, 2->3, 2->4, 3->4
 #' print_all(tc)

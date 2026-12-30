@@ -1291,7 +1291,7 @@ vertices <- vertex
 #' @export
 #' @examples
 #' # Create a (directed) wheel
-#' g <- make_star(11, center = 1) + path(2:11, 2)
+#' g <- make_star(11, center = 1, mode = "in") + path(2:11, 2)
 #' plot(g)
 #'
 #' g <- make_empty_graph(directed = FALSE, n = 10) %>%
@@ -1396,7 +1396,7 @@ path <- function(...) {
 #' @export
 #' @examples
 #' # 10 vertices named a,b,c,... and no edges
-#' g <- make_empty_graph() + vertices(letters[1:10])
+#' g <- make_empty_graph(directed = TRUE) + vertices(letters[1:10])
 #'
 #' # Add edges to make it a ring
 #' g <- g + path(letters[1:10], letters[1], color = "grey")

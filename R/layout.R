@@ -364,7 +364,7 @@ layout_ <- function(graph, layout, ...) {
 #' @export
 #' @family graph layouts
 #' @examples
-#' (make_star(11) + make_star(11)) %>%
+#' (make_star(11, mode = "in") + make_star(11, mode = "in")) %>%
 #'   add_layout_(as_star(), component_wise()) %>%
 #'   plot()
 add_layout_ <- function(graph, ..., overwrite = TRUE) {
@@ -712,7 +712,7 @@ layout_as_bipartite <- function(
 #' g$layout
 #'
 #' # Specifications take the arguments of the layout function they wrap
-#' layout_(make_star(10), as_star(center = 5))
+#' layout_(make_star(10, mode = "in"), as_star(center = 5))
 #'
 #' # and can be combined with layout modifiers
 #' layout_(make_ring(10) + make_ring(5), with_fr(), component_wise())
@@ -748,7 +748,7 @@ as_bipartite <- function(...) layout_spec(layout_as_bipartite, ...)
 #' @family graph layouts
 #' @examples
 #'
-#' g <- make_star(10)
+#' g <- make_star(10, mode = "in")
 #' layout_as_star(g)
 #'
 #' ## Alternative form
@@ -843,24 +843,37 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' @inheritParams rlang::args_dots_empty
 #' @param root The index of the root vertex or root vertices.  If this is a
 #'   non-empty vector then the supplied vertex IDs are used as the roots of the
-#'   trees (or a single tree if the graph is connected).  If it is an empty
-#'   vector, then the root vertices are automatically calculated based on
-#'   topological sorting, performed with the opposite mode than the `mode`
-#'   argument. After the vertices have been sorted, one is selected from each
+#'   trees (or a single tree if the graph is connected).
+#'   The roots should be chosen so that every vertex is reachable from one of
+#'   them; in an undirected graph, give one root per component.
+#'   If it is an empty vector, then the roots are selected automatically.
+#'   With `mode = "all"` or an undirected graph, one root is chosen from each
 #'   component.
+#'   Otherwise one root is chosen from each strongly connected component that
+#'   has no incoming edges (no outgoing edges for `mode = "in"`).
+#'   Among the candidates, a vertex with the lowest eccentricity is preferred in
+#'   graphs with fewer than 500 vertices, and a vertex with the highest degree
+#'   in larger graphs, both computed according to `mode`.
+#'   This heuristic may change in future versions; give `root` explicitly for a
+#'   stable layout.
 #' @param circular Logical, whether to plot the tree in a circular
 #'   fashion. Defaults to `FALSE`, so the tree branches are going bottom-up
 #'   (or top-down, see the `flip_y` argument.
 #' @param rootlevel This argument can be useful when drawing forests which are
 #'   not trees (i.e. they are unconnected and have tree components). It specifies
-#'   the level of the root vertices for every tree in the forest. It is only
-#'   considered if the `roots` argument is not an empty vector.
+#'   the level of the root vertices for every tree in the forest.
+#'   A root with level `k` is placed `k` levels further from the root side of
+#'   the layout than a root with level zero.
+#'   It is ignored if it is empty or if `root` has fewer than two elements
+#'   (with a warning when `root` is empty and `rootlevel` is not);
+#'   otherwise it must have the same length as `root` and must not contain
+#'   negative values.
 #' @param mode Specifies which edges to consider when building the tree.  If it
 #'   is \sQuote{out}, then only the outgoing, if it is \sQuote{in}, then only the
 #'   incoming edges of a parent are considered. If it is \sQuote{all} then all
 #'   edges are used (this was the behavior in igraph 0.5 and before). This
 #'   parameter also influences how the root vertices are calculated, if they are
-#'   not given. See the `roots` parameter.
+#'   not given. See the `root` parameter.
 #' @param flip_y Logical, whether to flip the \sQuote{y} coordinates.
 #'   The default is flipping because that puts the root vertex on the top.
 #' @return A numeric matrix with two columns, and one row for each vertex.
@@ -875,12 +888,12 @@ as_star <- function(...) layout_spec(layout_as_star, ...)
 #' @family graph layouts
 #' @examples
 #'
-#' tree <- make_tree(20, 3)
+#' tree <- make_tree(20, 3, mode = "out")
 #' plot(tree, layout = layout_as_tree)
 #' plot(tree, layout = layout_as_tree(tree, flip_y = FALSE))
 #' plot(tree, layout = layout_as_tree(tree, circular = TRUE))
 #'
-#' tree2 <- make_tree(10, 3) + make_tree(10, 2)
+#' tree2 <- make_tree(10, 3, mode = "out") + make_tree(10, 2, mode = "out")
 #' plot(tree2, layout = layout_as_tree)
 #' plot(tree2, layout = layout_as_tree(tree2,
 #'   root = c(1, 11),
@@ -1526,7 +1539,7 @@ layout.random <- function(..., params = list()) {
 #' g_2 <- make_lattice(c(8, 3)) + edges(1, 8, 9, 16, 17, 24)
 #' plot(g_2, layout = layout_with_dh)
 #'
-#' g_3 <- make_empty_graph(n = 70)
+#' g_3 <- make_empty_graph(n = 70, directed = TRUE)
 #' plot(g_3, layout = layout_with_dh)
 #'
 #' g_4 <- make_empty_graph(n = 70, directed = FALSE) + edges(1:70)
@@ -1748,7 +1761,7 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #' @examples
 #'
 #' # Fixing ego
-#' g <- sample_pa(20, m = 2)
+#' g <- sample_pa(20, m = 2, directed = TRUE)
 #' minC <- rep(-Inf, vcount(g))
 #' maxC <- rep(Inf, vcount(g))
 #' minC[1] <- maxC[1] <- 0
@@ -3652,9 +3665,12 @@ layout.fruchterman.reingold.grid <- function(graph, ...) {
 #' @inheritParams rlang::args_dots_empty
 #' @param use_seed Logical, whether to use the coordinates given in the
 #'   `seed` argument as a starting point.
-#' @param seed A matrix with two columns, the starting coordinates for the
-#'   vertices is `use_seed` is `TRUE`. It is ignored otherwise. The default
-#'   `NULL` draws uniformly random starting coordinates.
+#' @param seed A matrix with one row per vertex and `dim` columns (two or
+#'   three), the starting coordinates for the vertices if `use_seed` is `TRUE`.
+#'   It is ignored otherwise. Coordinates must be finite and between -2000 and
+#'   2000 for a two dimensional layout, and between -100 and 100 for a three
+#'   dimensional one; other values are an error. The default `NULL` draws
+#'   uniformly random starting coordinates.
 #' @param options Options for the layout generator, a named list. See details
 #'   below. The default `NULL` uses `drl_defaults$default`.
 #' @param weights The weights of the edges. It must be a positive numeric vector,
@@ -3668,7 +3684,7 @@ layout.fruchterman.reingold.grid <- function(graph, ...) {
 #'   two dimensional or a three dimensional layout. Note that because of the
 #'   nature of the DrL algorithm, the three dimensional layout takes
 #'   significantly longer to compute.
-#' @return A numeric matrix with two columns.
+#' @return A numeric matrix with `dim` columns.
 #' @author Shawn Martin (<https://www.cs.otago.ac.nz/homepages/smartin/>)
 #' and Gabor Csardi \email{csardi.gabor@@gmail.com} for the R/igraph interface
 #' and the three dimensional version.
@@ -3683,7 +3699,7 @@ layout.fruchterman.reingold.grid <- function(graph, ...) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- as_undirected(sample_pa(100, m = 1))
+#' g <- as_undirected(sample_pa(100, m = 1, directed = TRUE))
 #' l <- layout_with_drl(g, options = list(simmer.attraction = 0))
 #' plot(g, layout = l, vertex.size = 3, vertex.label = NA)
 #'
@@ -3749,14 +3765,14 @@ layout_with_drl <- function(
 
   ensure_igraph(graph)
 
+  dim <- as.integer(igraph_match_arg(dim))
+
   if (is.null(seed)) {
-    seed <- matrix(runif(vcount(graph) * 2), ncol = 2)
+    seed <- matrix(runif(vcount(graph) * dim), ncol = dim)
   }
   if (is.null(options)) {
     options <- drl_defaults$default
   }
-
-  dim <- igraph_match_arg(dim)
 
   use_seed <- as.logical(use_seed)
   seed <- as.matrix(seed)

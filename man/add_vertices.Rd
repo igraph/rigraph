@@ -32,7 +32,7 @@ their values for the original vertices of the graph are set to
 }
 
 \examples{
-g <- make_empty_graph() \%>\%
+g <- make_empty_graph(directed = TRUE) \%>\%
   add_vertices(3, color = "red") \%>\%
   add_vertices(2, color = "green") \%>\%
   add_edges(c(

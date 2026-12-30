@@ -52,7 +52,7 @@ not to be a tree.
 
 \examples{
 
-g <- make_tree(7, 2)
+g <- make_tree(7, 2, mode = "out")
 is_tree(g)
 is_tree(g, details = TRUE)
 

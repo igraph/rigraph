@@ -35,7 +35,7 @@
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(7, 2)
+#' g <- make_tree(7, 2, mode = "out")
 #' is_tree(g)
 #' is_tree(g, details = TRUE)
 #'
@@ -138,7 +138,7 @@ is_tree <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(3) + make_tree(5, 3)
+#' g <- make_tree(3, mode = "out") + make_tree(5, 3, mode = "out")
 #' is_forest(g)
 #' is_forest(g, details = TRUE)
 #'
@@ -218,7 +218,7 @@ is_forest <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #'
 #' @family trees
@@ -238,11 +238,13 @@ to_prufer <- function(graph) {
 #'   the graph is directed.
 #' @inheritParams rlang::args_dots_empty
 #' @param vertex When the graph is disconnected, this argument specifies how to
-#'   handle the situation. When the argument is zero (the default), the sampling
+#'   handle the situation. When `NULL` (the default), the sampling
 #'   will be performed component-wise, and the result will be a spanning forest.
-#'   When the argument contains a vertex ID, only the component containing the
+#'   When the argument contains a single vertex, only the component containing the
 #'   given vertex will be processed, and the result will be a spanning tree of the
 #'   component of the graph.
+#'   Before igraph 3.0.0, `0` meant "no vertex"; it is still accepted, with a
+#'   deprecation warning.
 #' @return An edge sequence containing the edges of the spanning tree. Use
 #'   [subgraph_from_edges()] to extract the corresponding subgraph.
 #'
@@ -259,7 +261,7 @@ to_prufer <- function(graph) {
 sample_spanning_tree <- function(
   graph,
   ...,
-  vertex = 0
+  vertex = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: sample_spanning_tree, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -301,6 +303,17 @@ sample_spanning_tree <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (
+    is.numeric(vertex) && length(vertex) == 1 && !is.na(vertex) && vertex == 0
+  ) {
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      I("`sample_spanning_tree(vertex = 0)`"),
+      I("`sample_spanning_tree(vertex = NULL)`")
+    )
+    vertex <- NULL
+  }
 
   random_spanning_tree_impl(
     graph = graph,

@@ -30,7 +30,7 @@ test_that("cli print.igraph: bipartite", {
 test_that("cli print.igraph: empty graph has no edges section", {
   local_igraph_options(print.style = "cli")
   withr::local_options(cli.num_colors = 1, cli.unicode = TRUE, cli.width = 80)
-  expect_snapshot(print(make_empty_graph(0)))
+  expect_snapshot(print(make_empty_graph(0, directed = TRUE)))
   expect_snapshot(print(make_empty_graph(3, directed = FALSE)))
 })
 

@@ -16,6 +16,14 @@
       ! Cannot realize the given degree sequence as an undirected, simple graph. Invalid value
       Source: <file>:<line>
 
+# sample_sbm() rejects a number of vertices that differs from the block sizes
+
+    Code
+      sample_sbm(9, pref_matrix = pm, block_sizes = c(4, 6))
+    Condition
+      Error in `sample_sbm()`:
+      ! Sum of the block sizes (10) must equal the number of vertices (9).
+
 # sample_correlated_gnp() validates the permutation
 
     Code

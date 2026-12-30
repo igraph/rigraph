@@ -145,3 +145,15 @@
       The `eids` argument of `which_multiple()` is deprecated as of igraph 3.0.0.
       i Please use the `edges` argument instead.
 
+# a defaulted `mode` on a directed graph warns about the coming change (#622)
+
+    Code
+      degree(g)
+    Condition
+      Warning:
+      Relying on the default `mode = "all"` of `degree()` for a directed graph was deprecated in igraph 3.0.0.
+      i The default will change to `mode = "out"` in a future version.
+      i Pass `mode = "all"` to keep the current behavior.
+    Output
+      [1] 2 2 2 2 2
+

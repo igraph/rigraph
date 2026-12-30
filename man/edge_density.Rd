@@ -4,31 +4,66 @@
 \alias{edge_density}
 \title{Graph density}
 \usage{
-edge_density(graph, ..., loops = FALSE)
+edge_density(graph, ..., weights = NA, loops = FALSE)
 }
 \arguments{
-\item{graph}{The input graph.}
+\item{graph}{The input graph.
+It may be directed or undirected, and may have multi-edges.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{loops}{Logical, whether loop edges may exist in the graph.
-This affects the calculation of the largest possible number of edges in the
-graph. If this parameter is set to FALSE yet the graph contains self-loops,
-the result will not be meaningful.}
+\item{weights}{\code{NA}, \code{NULL} or a numeric vector with one weight for each edge.
+With \code{NA}, the default, the unweighted density is computed, even if the graph
+has a \code{weight} edge attribute.
+With \code{NULL}, the \code{weight} edge attribute is used if the graph has one.
+Most other functions use this attribute by default.
+\code{edge_density()} does not, because density normally refers to the number of
+edges, and the weighted density is a less common generalization.}
+
+\item{loops}{Logical, whether to assume that self-loops are possible in the
+graph.
+This affects only how the number of vertex pairs that could be connected is
+calculated.
+Existing self-loops are always counted as edges.
+Therefore, with \code{FALSE}, the default, the result is only correct if the graph
+has no self-loops.
+This function does not check whether self-loops are present, use
+\code{\link[=any_loop]{any_loop()}} to do so.}
 }
 \value{
-A real constant. This function returns \code{NaN} (=0.0/0.0) for an
-empty graph with zero vertices.
+A single number, the density of the graph.
+It is \code{NaN} when no vertex pair is possible: for a graph without
+vertices, or with one vertex and \code{loops = FALSE}.
 }
 \description{
-The density of a graph is the ratio of the actual number of edges and the
-largest possible number of edges in the graph, assuming that no multi-edges
-are present.
+The density of a graph is the ratio of the actual number of its edges to the
+largest possible number of edges between its vertices, not counting
+multi-edges.
+\code{edge_density()} can also compute the density of multigraphs and of weighted
+graphs.
 }
 \details{
-The concept of density is ill-defined for multigraphs. Note that this function
-does not check whether the graph has multi-edges and will return meaningless
-results for such graphs.
+The density is \eqn{m / M}, where \eqn{m} is the number of edges and \eqn{M}
+is the number of vertex pairs that could be connected.
+In a graph with \eqn{n} vertices, \eqn{M} is
+\itemize{
+\item \eqn{n(n-1)/2} if the graph is undirected and \eqn{n(n-1)} if it is
+directed, when self-loops are not possible (\code{loops = FALSE});
+\item \eqn{n(n+1)/2} if the graph is undirected and \eqn{n^2} if it is
+directed, when self-loops are possible (\code{loops = TRUE}).
+}
+
+The classic definition of density is for unweighted graphs without
+multi-edges, for which its value is between 0 and 1.
+This function generalizes it in two ways:
+\itemize{
+\item In multigraphs, each parallel edge is counted separately.
+To count each connected vertex pair only once, eliminate multi-edges with
+\code{\link[=simplify]{simplify()}} first.
+\item If \code{weights} are used, \eqn{m} is the sum of all edge weights instead
+of the number of edges.
+}
+In both cases, the density may be larger than 1.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_density}{\code{density()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
@@ -36,15 +71,24 @@ results for such graphs.
 
 \examples{
 
-edge_density(make_empty_graph(n = 10)) # empty graphs have density 0
+edge_density(make_empty_graph(n = 10, directed = TRUE)) # graphs without edges have density 0
 edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 edge_density(sample_gnp(n = 100, p = 0.4)) # density will be close to p
 
-# loop edges
-g <- make_graph(c(1, 2, 2, 2, 2, 3)) # graph with a self-loop
-edge_density(g, loops = FALSE) # this is wrong!!!
-edge_density(g, loops = TRUE) # this is right!!!
-edge_density(simplify(g), loops = FALSE) # this is also right, but different
+# if the graph may have self-loops, use loops = TRUE
+g <- make_full_graph(n = 4, loops = TRUE)
+edge_density(g, loops = TRUE)
+
+# parallel edges are counted separately, unless they are eliminated first
+g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3), directed = FALSE)
+edge_density(g)
+edge_density(simplify(g))
+
+# edge weights are used only on request
+g <- make_ring(4)
+E(g)$weight <- 1:4
+edge_density(g) # number of edges / number of vertex pairs
+edge_density(g, weights = NULL) # total edge weight / number of vertex pairs
 
 }
 \references{
@@ -52,8 +96,8 @@ Wasserman, S., and Faust, K.  (1994).  Social Network Analysis:
 Methods and Applications.  Cambridge: Cambridge University Press.
 }
 \seealso{
-\code{\link[=vcount]{vcount()}}, \code{\link[=ecount]{ecount()}}, \code{\link[=simplify]{simplify()}}
-to get rid of the multiple and/or loop edges.
+\code{\link[=ecount]{ecount()}} for the number of edges, \code{\link[=mean_degree]{mean_degree()}} for the average
+vertex degree, \code{\link[=simplify]{simplify()}} to eliminate multi-edges and self-loops.
 
 Other structural.properties:
 \code{\link[=bfs]{bfs()}},

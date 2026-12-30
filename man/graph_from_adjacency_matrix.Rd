@@ -10,9 +10,10 @@ graph_from_adjacency_matrix(
   ...,
   mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
   weighted = NULL,
-  diag = TRUE,
+  loops = c("twice", "once", "none"),
   add_colnames = NULL,
-  add_rownames = NA
+  add_rownames = NA,
+  diag = deprecated()
 )
 
 from_adjacency(
@@ -20,9 +21,10 @@ from_adjacency(
   ...,
   mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
   weighted = NULL,
-  diag = TRUE,
+  loops = c("twice", "once", "none"),
   add_colnames = NULL,
-  add_rownames = NA
+  add_rownames = NA,
+  diag = deprecated()
 )
 }
 \arguments{
@@ -46,9 +48,20 @@ edge attribute named by the \code{weighted} argument. If it is \code{TRUE}
 then a weighted graph is created and the name of the edge attribute will be
 \code{weight}. See also details below.}
 
-\item{diag}{Logical, whether to include the diagonal of the matrix in
-the calculation. If this is \code{FALSE} then the diagonal is zerod out
-first.}
+\item{loops}{Character scalar, how to read the diagonal of the matrix in
+the modes that create an undirected graph from both triangles,
+\code{"undirected"}, \code{"max"} and \code{"min"}: \code{"twice"} (the default) reads a
+diagonal entry as twice the number of loops, the convention in which
+the row sums are the degrees, \code{"once"} reads it as the number of loops,
+and \code{"none"} ignores the diagonal. With \code{"twice"}, an odd diagonal entry
+is an error in an unweighted graph, and a weighted loop gets half the
+diagonal entry as its weight. In the other modes, the diagonal entry is
+the number of loops, or their weight, unless \code{loops = "none"}.
+\code{\link[=as_adjacency_matrix]{as_adjacency_matrix()}} with the same \code{loops} gives the matrix back.
+
+Before igraph 3.0.0, the diagonal was read as \code{"once"}; a warning, given
+once per session, points this out when the matrix has a nonzero diagonal
+in one of these modes and \code{loops} is not given.}
 
 \item{add_colnames}{Character scalar, whether to add the column names as
 vertex attributes. If it is \code{NULL} (the default) then, if
@@ -61,6 +74,12 @@ attributes. Possible values the same as the previous argument. By default
 row names are not added. If \sQuote{\code{add_rownames}} and
 \sQuote{\code{add_colnames}} specify the same vertex attribute, then the
 former is ignored.}
+
+\item{diag}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} Use \code{loops} instead.
+\code{TRUE} is \code{loops = "once"}, \code{FALSE} is \code{loops = "none"}.
+\code{diag} still works without a warning, so that code which must also run
+with igraph versions before 3.0.0, where \code{loops} does not exist, can pass
+\code{diag = TRUE} to keep reading the diagonal as the number of loops.}
 }
 \value{
 An igraph graph object.
@@ -145,7 +164,7 @@ gives the edge weights.
 }
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency}{\code{adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency}{\code{weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_edges}{\code{add_edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_adjacency}{\code{adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_weighted_adjacency}{\code{weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_sparse_adjacency}{\code{sparse_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_sparse_weighted_adjacency}{\code{sparse_weighted_adjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
@@ -166,19 +185,22 @@ g2 <- sample(
 E(g2)$weight
 
 ## various modes for weighted graphs, with some tests
+## loops = "once": the diagonal holds the loop weights
 non_zero_sort <- function(x) sort(x[x != 0])
 adj_matrix <- matrix(runif(100), 10)
 adj_matrix[adj_matrix < 0.5] <- 0
 g3 <- graph_from_adjacency_matrix(
   (adj_matrix + t(adj_matrix)) / 2,
   weighted = TRUE,
-  mode = "undirected"
+  mode = "undirected",
+  loops = "once"
 )
 
 g4 <- graph_from_adjacency_matrix(
   adj_matrix,
   weighted = TRUE,
-  mode = "max"
+  mode = "max",
+  loops = "once"
 )
 expected_g4_weights <- non_zero_sort(
   pmax(adj_matrix, t(adj_matrix))[upper.tri(adj_matrix, diag = TRUE)]
@@ -189,7 +211,8 @@ all(expected_g4_weights == actual_g4_weights)
 g5 <- graph_from_adjacency_matrix(
   adj_matrix,
   weighted = TRUE,
-  mode = "min"
+  mode = "min",
+  loops = "once"
 )
 expected_g5_weights <- non_zero_sort(
   pmin(adj_matrix, t(adj_matrix))[upper.tri(adj_matrix, diag = TRUE)]
@@ -234,7 +257,7 @@ g9 <- graph_from_adjacency_matrix(
   adj_matrix,
   weighted = TRUE,
   mode = "plus",
-  diag = FALSE
+  loops = "none"
 )
 zero_diag <- function(x) {
   diag(x) <- 0
@@ -242,6 +265,16 @@ zero_diag <- function(x) {
 expected_g9_weights <- non_zero_sort((zero_diag(adj_matrix + t(adj_matrix)))[lower.tri(adj_matrix)])
 actual_g9_weights <- sort(E(g9)$weight)
 all(expected_g9_weights == actual_g9_weights)
+
+## a loop of an undirected graph counts twice on the diagonal, as in degree()
+g_loop <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+A <- as_adjacency_matrix(g_loop, sparse = FALSE, loops = "twice")
+A
+rowSums(A) == degree(g_loop)
+identical_graphs(
+  graph_from_adjacency_matrix(A, mode = "undirected", loops = "twice"),
+  g_loop
+)
 
 ## row/column names
 rownames(adj_matrix) <- sample(letters, nrow(adj_matrix))

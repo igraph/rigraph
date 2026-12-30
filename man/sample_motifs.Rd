@@ -50,7 +50,7 @@ size in a graph based on a sample.
 }
 
 \examples{
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 motifs(g, 3)
 count_motifs(g, 3)
 sample_motifs(g, 3)
