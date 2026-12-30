@@ -1327,6 +1327,22 @@ test_that("pref() spec twin matches sample_pref()", {
   expect_identical_graphs(g_legacy, g_named)
 })
 
+test_that("sample_pref(fixed_sizes = TRUE) splits vertices evenly by default", {
+  igraph_local_seed(42)
+
+  g <- sample_pref(10, 3, fixed_sizes = TRUE)
+  sizes <- as.vector(table(factor(V(g)$type, levels = 1:3)))
+  expect_equal(sum(sizes), 10)
+  expect_lte(max(sizes) - min(sizes), 1)
+
+  g_spec <- sample_(pref(10, 3, fixed_sizes = TRUE))
+  sizes_spec <- as.vector(table(factor(V(g_spec)$type, levels = 1:3)))
+  expect_equal(sizes_spec, sizes)
+
+  g_explicit <- sample_pref(9, 3, fixed_sizes = TRUE, type_dist = c(2, 3, 4))
+  expect_equal(as.vector(table(V(g_explicit)$type)), c(2, 3, 4))
+})
+
 test_that("sample_asym_pref() covers tail args by name and recovers positional calls", {
   igraph_local_seed(42)
   type_dist_matrix <- matrix(c(0, 1, 0, 0), 2, 2)

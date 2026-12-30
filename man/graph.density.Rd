@@ -7,12 +7,18 @@
 graph.density(graph, loops = FALSE)
 }
 \arguments{
-\item{graph}{The input graph.}
+\item{graph}{The input graph.
+It may be directed or undirected, and may have multi-edges.}
 
-\item{loops}{Logical, whether loop edges may exist in the graph.
-This affects the calculation of the largest possible number of edges in the
-graph. If this parameter is set to FALSE yet the graph contains self-loops,
-the result will not be meaningful.}
+\item{loops}{Logical, whether to assume that self-loops are possible in the
+graph.
+This affects only how the number of vertex pairs that could be connected is
+calculated.
+Existing self-loops are always counted as edges.
+Therefore, with \code{FALSE}, the default, the result is only correct if the graph
+has no self-loops.
+This function does not check whether self-loops are present, use
+\code{\link[=any_loop]{any_loop()}} to do so.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
