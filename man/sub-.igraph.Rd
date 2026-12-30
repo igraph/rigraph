@@ -109,13 +109,27 @@ contains the name of the edge attribute to set, so it does not
 have to be \sQuote{weight}: \preformatted{  graph[1, 2, attr="weight"]<- 5
 graph[from=1:3, to=c(2,3,5)] <- c(1,-1,4)}
 If an edge is already present in the network, then only its
-weights or other attribute are updated. If the graph is already
+weights or other attribute are updated. A cell with parallel
+edges is an error, as it is unclear which edge to update; use
+\code{E(graph)[...]$weight <- value} for those.
+A vector of values is recycled over the cells in column-major
+order, as for a matrix. In an undirected graph, the cells
+\verb{[v, w]} and \verb{[w, v]} are the same edges and must get the same
+value. If the graph is already
 weighted, then the \code{attr="weight"} setting is implicit, and
 one does not need to give it explicitly.
 \item Deleting edges. The replacement syntax allow the deletion of
 edges, by specifying \code{FALSE} or \code{NULL} as the
 replacement value: \preformatted{  graph[v, w] <- FALSE}
-removes the edge from vertex \eqn{v} to vertex \eqn{w}.
+removes the edges from vertex \eqn{v} to vertex \eqn{w},
+all of them if there are parallel edges.
+With an edge attribute, \code{0} is a value of the attribute, not a
+deletion: it keeps or adds the edge with value zero.
+\item With \code{graph[i, j] <- value}, the default \code{loops = FALSE} skips
+the diagonal cells when adding edges or setting an attribute, so
+that filling a block adds no loops; \code{loops = TRUE} includes them.
+Deleting removes loops in the block either way.
+The \code{from}/\code{to} form changes the cells it names, loops included.
 As this can be used to delete edges between two sets of vertices,
 either pairwise: \preformatted{  graph[from=v, to=w] <- FALSE}
 or not: \preformatted{  graph[v, w] <- FALSE }
