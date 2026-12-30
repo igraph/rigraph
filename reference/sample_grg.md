@@ -53,6 +53,7 @@ then a unit area torus is used instead of a square.
 
 ## Related documentation in the C library
 
+[`grg_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_grg_game),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also

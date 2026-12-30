@@ -61,7 +61,9 @@ isomorphisms(
 ## Value
 
 If `callback` is `NULL`, returns a list of vertex sequences,
-corresponding to all mappings from the first graph to the second. If
+corresponding to all mappings from the first graph to the second: the
+`i`-th element of each is the vertex of `graph2` that vertex `i` of
+`graph1` maps to, the same mapping as `map12` in the callback. If
 `callback` is provided, returns `NULL` invisibly.
 
 ## Related documentation in the C library
@@ -69,9 +71,9 @@ corresponding to all mappings from the first graph to the second. If
 [`get_isomorphisms_vf2_callback()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_isomorphisms_vf2_callback),
 [`get_isomorphisms_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_isomorphisms_vf2),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## See also
 
