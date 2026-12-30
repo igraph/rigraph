@@ -62,7 +62,7 @@ probability that an old vertex is cited depends on its in-degree
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Generate an evolving random graph with preferential attachment and aging</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/games.R" class="external-link"><code>R/games.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/games.R" class="external-link"><code>R/games.R</code></a></small>
       <div class="d-none name"><code>sample_pa_age.Rd</code></div>
     </div>
 
@@ -145,7 +145,7 @@ vertex). This argument is used only if both the <code>out_dist</code> and
 
 <dt id="arg-aging-bin">aging_bin<a class="anchor" aria-label="anchor" href="#arg-aging-bin"></a></dt>
 <dd><p>The number of bins to use for measuring the age of
-vertices, see details below.</p></dd>
+vertices. The actual number of bins may be smaller, see details below.</p></dd>
 
 
 <dt id="arg-out-dist">out_dist<a class="anchor" aria-label="anchor" href="#arg-out-dist"></a></dt>
@@ -159,7 +159,7 @@ containing as many elements as the number of vertices. See details below.</p></d
 
 
 <dt id="arg-out-pref">out_pref<a class="anchor" aria-label="anchor" href="#arg-out-pref"></a></dt>
-<dd><p>Logical, whether to include edges not initiated by
+<dd><p>Logical, whether to also include edges initiated by
 the vertex as a basis of preferential attachment. See details below.</p></dd>
 
 
@@ -175,23 +175,27 @@ details below.</p></dd>
 
 
 <dt id="arg-zero-age-appeal">zero_age_appeal<a class="anchor" aria-label="anchor" href="#arg-zero-age-appeal"></a></dt>
-<dd><p>The age-dependent part of the ‘attrativeness’
-of the vertices with age zero. It is usually zero, see details below.</p></dd>
+<dd><p>A constant added to the age-dependent part of the
+‘attractiveness’ of every vertex, regardless of its age. It is
+usually zero. It is not supported when <code>time_window</code> is given. See details
+below.</p></dd>
 
 
 <dt id="arg-deg-coef">deg_coef<a class="anchor" aria-label="anchor" href="#arg-deg-coef"></a></dt>
 <dd><p>The coefficient of the degree-dependent
-‘attractiveness’. See details below.</p></dd>
+‘attractiveness’. It is not supported when <code>time_window</code> is given.
+See details below.</p></dd>
 
 
 <dt id="arg-age-coef">age_coef<a class="anchor" aria-label="anchor" href="#arg-age-coef"></a></dt>
 <dd><p>The coefficient of the age-dependent part of the
-‘attractiveness’. See details below.</p></dd>
+‘attractiveness’. It is not supported when <code>time_window</code> is given.
+See details below.</p></dd>
 
 
 <dt id="arg-time-window">time_window<a class="anchor" aria-label="anchor" href="#arg-time-window"></a></dt>
-<dd><p>Integer constant, if NULL only adjacent added in the last
-<code>time.windows</code> time steps are counted as a basis of the preferential
+<dd><p>Integer constant. If not NULL, only edges added in the
+last <code>time_window</code> time steps are counted as a basis of the preferential
 attachment. See also details below.</p></dd>
 
 
@@ -216,9 +220,12 @@ it initiates a number of edges to the old vertices in the network. The
 probability that an old vertex is connected to is proportional to
 $$P[i] \sim (c\cdot k_i^\alpha+a)(d\cdot l_i^\beta+b)$$.</p>
 <p>Here \(k_i\) is the in-degree of vertex \(i\) in the current time
-step and \(l_i\) is the age of vertex \(i\). The age is simply
-defined as the number of time steps passed since the vertex is added, with
-the extension that vertex age is divided to be in <code>aging_bin</code> bins.</p>
+step and \(l_i\) is the age of vertex \(i\). The age is measured
+in bins, not in single time steps: it is 1 when the vertex is added, and it
+increases by one after every <code>floor(n / aging_bin) + 1</code> time steps. Because
+of this rounding, vertices may reach fewer than <code>aging_bin</code> different ages.
+For example, <code>n = 10000</code> and <code>aging_bin = 1000</code> give bins of 11 time steps,
+and thus only 910 bins.</p>
 <p>\(c\), \(\alpha\), \(a\), \(d\), \(\beta\) and
 \(b\) are parameters and they can be set via the following arguments:
 <code>pa_exp</code> (\(\alpha\), mandatory argument), <code>aging_exp</code>
@@ -234,7 +241,7 @@ and its first element will be ignored. If <code>out_seq</code> is not given (or
 NULL) and <code>out_dist</code> is given then it will be used as a discrete
 probability distribution to generate the number of edges. Its first element
 gives the probability that zero edges are added at a time step, the second
-element is the probability that one edge is added, etc. (<code>out_seq</code>
+element is the probability that one edge is added, etc. (<code>out_dist</code>
 should contain non-negative numbers, but if they don't sum up to 1, they
 will be normalized to sum up to 1. This behavior is similar to the
 <code>prob</code> argument of the <code>sample</code> command.)</p>
@@ -244,7 +251,10 @@ generated \(k_i\) denotes only the adjacent edges not initiated by
 the vertex itself except if <code>out_pref</code> is set to <code>TRUE</code>.</p>
 <p>If the <code>time_window</code> argument is given (and not NULL) then
 \(k_i\) means only the adjacent edges added in the previous
-<code>time_window</code> time steps.</p>
+<code>time_window</code> time steps. In this case the probability is proportional to
+\((k_i^\alpha+a) l_i^\beta\): the
+<code>zero_age_appeal</code>, <code>deg_coef</code> and <code>age_coef</code> arguments are not supported, and
+they are ignored with a warning if they differ from their default values.</p>
 <p>This function might generate graphs with multiple edges.</p>
     </div>
     <div class="section level2">
@@ -290,14 +300,14 @@ the vertex itself except if <code>out_pref</code> is set to <code>TRUE</code>.</
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The maximum degree for graph with different aging exponents</span></span></span>
-<span class="r-in"><span><span class="va">g1</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="fl">0</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g3</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="op">-</span><span class="fl">3</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 142</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 20</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g3</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g1</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="fl">0</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g3</span> <span class="op">&lt;-</span> <span class="fu">sample_pa_age</span><span class="op">(</span><span class="fl">10000</span>, pa_exp <span class="op">=</span> <span class="fl">1</span>, aging_exp <span class="op">=</span> <span class="op">-</span><span class="fl">3</span>, aging_bin <span class="op">=</span> <span class="fl">1000</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g1</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 214</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g2</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 22</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g3</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 11</span>
 </code></pre></div>
     </div>

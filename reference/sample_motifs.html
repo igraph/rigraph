@@ -58,7 +58,7 @@ structure.  These functions search a graph for various motifs."><meta property="
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Graph motifs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/motifs.R" class="external-link"><code>R/motifs.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/motifs.R" class="external-link"><code>R/motifs.R</code></a></small>
       <div class="d-none name"><code>sample_motifs.Rd</code></div>
     </div>
 
@@ -139,11 +139,11 @@ size in a graph based on a sample.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">100</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="motifs.html">motifs</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  NA  NA 391  NA  95   0   0   0   0   0   0   0   0   0   0   0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  NA  NA 254  NA  96   0   0   0   0   0   0   0   0   0   0   0</span>
 <span class="r-in"><span><span class="fu"><a href="count_motifs.html">count_motifs</a></span><span class="op">(</span><span class="va">g</span>, <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 486</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 350</span>
 <span class="r-in"><span><span class="fu">sample_motifs</span><span class="op">(</span><span class="va">g</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 50</span>
 </code></pre></div>

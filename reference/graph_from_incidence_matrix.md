@@ -27,6 +27,7 @@ avoid confusion with the edge-vertex incidence matrix.
 ## Related documentation in the C library
 
 [`biadjacency()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_biadjacency),
+[`add_edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_edges),
 [`create()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create),
 [`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),

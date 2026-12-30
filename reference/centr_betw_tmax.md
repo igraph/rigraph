@@ -64,7 +64,7 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
+g <- sample_pa(1000, m = 4, directed = TRUE)
 centr_betw(g, normalized = FALSE)$centralization %>%
   `/`(centr_betw_tmax(g))
 #> [1] 0.0005692495

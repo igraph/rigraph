@@ -139,7 +139,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-g <- make_graph(c(1, 2, 1, 2, 3, 3))
+g <- make_graph(c(1, 2, 1, 2, 3, 3), directed = TRUE)
 is_simple(g)
 #> [1] FALSE
 is_simple(simplify(g, remove_loops = FALSE))

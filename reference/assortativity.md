@@ -151,6 +151,6 @@ assortativity_degree(sample_gnp(10000, 3 / 10000))
 #> [1] 0.0002666471
 
 # BA model, tends to be dissortative
-assortativity_degree(sample_pa(10000, m = 4))
+assortativity_degree(sample_pa(10000, m = 4, directed = TRUE))
 #> [1] -0.02572967
 ```

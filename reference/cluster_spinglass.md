@@ -275,23 +275,23 @@ cluster_spinglass(g, spins = 2)
 #> IGRAPH clustering spinglass, groups: 2, mod: 0.5
 #> + groups:
 #>   $`1`
-#>    [1]  1  2  3  4  5  6  7  8  9 10
+#>   [1] 11 12 13 14 15 16 17 18 19
 #>   
 #>   $`2`
-#>   [1] 11 12 13 14 15 16 17 18 19
+#>    [1]  1  2  3  4  5  6  7  8  9 10
 #>   
 cluster_spinglass(g, vertex = 1)
 #> $community
-#>  [1]  1  2  4  7 10  9  3  8  5  6
+#>  [1]  1  2  3  6  7  8 10  5  4  9
 #> 
 #> $cohesion
-#> [1] 11.74468
+#> [1] 10.5
 #> 
 #> $adhesion
-#> [1] -23.48936
+#> [1] -21
 #> 
 #> $inner.links
-#> [1] 23
+#> [1] 21
 #> 
 #> $outer.links
 #> [1] 0

@@ -100,9 +100,9 @@ Gabor Csardi <csardi.gabor@gmail.com>
 # Random graph with expected mean degree of 2
 g <- sample_gnp(1000, 2 / 1000)
 mean(degree(g))
-#> [1] 2.058
-degree_distribution(g)
-#> [1] 0.127 0.284 0.230 0.202 0.103 0.036 0.012 0.004 0.002
+#> [1] 1.924
+degree_distribution(g, mode = "all")
+#> [1] 0.153 0.285 0.244 0.186 0.087 0.029 0.013 0.002 0.001
 
 # Pick a simple graph on 6 vertices uniformly at random
 plot(sample_gnp(6, 0.5))

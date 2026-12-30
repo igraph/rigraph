@@ -38,6 +38,7 @@ add.edges(graph, edges, ..., attr = list())
 
 ## Related documentation in the C library
 
+[`add_edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_edges),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),

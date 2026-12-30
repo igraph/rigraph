@@ -116,6 +116,7 @@ For directed graphs the embedding is defined as the pair
 [`adjacency_spectral_embedding()`](https://igraph.org/c/html/1.0.1/igraph-Embedding.html#igraph_adjacency_spectral_embedding),
 [`strength()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_strength),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)

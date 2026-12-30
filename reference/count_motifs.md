@@ -54,11 +54,11 @@ Other graph motifs:
 ## Examples
 
 ``` r
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 motifs(g, 3)
-#>  [1]  NA  NA 432  NA  77   0   0   0   0   0   0   0   0   0   0   0
+#>  [1]  NA  NA 288  NA  80   0   0   0   0   0   0   0   0   0   0   0
 count_motifs(g, 3)
-#> [1] 509
+#> [1] 368
 sample_motifs(g, 3)
 #> [1] 30
 ```

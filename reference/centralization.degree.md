@@ -39,4 +39,5 @@ centralization.degree(
 
 ## Related documentation in the C library
 
-[`centralization_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree)
+[`centralization_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)

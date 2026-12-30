@@ -214,7 +214,7 @@ region, controlled by `relative.size`:
 ``` r
 
 plot(
-  make_star(8),
+  make_star(8, mode = "in"),
   vertex.size.scaling = TRUE,
   vertex.relative.size = c(0.02, 0.06)
 )
@@ -356,7 +356,7 @@ grid-like layouts:
 
 ``` r
 
-tree <- make_tree(7, children = 2)
+tree <- make_tree(7, children = 2, mode = "out")
 op <- par(mfrow = c(1, 3), mar = c(1, 1, 2, 1))
 plot(tree, layout = layout_as_tree, edge.style = "arc", main = "arc")
 plot(tree, layout = layout_as_tree, edge.style = "elbow", main = "elbow")

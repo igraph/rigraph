@@ -70,7 +70,7 @@ Other functions for manipulating graph structure:
 ## Examples
 
 ``` r
-g <- make_empty_graph() %>%
+g <- make_empty_graph(directed = TRUE) %>%
   add_vertices(3, color = "red") %>%
   add_vertices(2, color = "green") %>%
   add_edges(c(
@@ -80,7 +80,7 @@ g <- make_empty_graph() %>%
     4, 5
   ))
 g
-#> ── <igraph> ───────────────────────────────────────────────────────── 6eda0fb ──
+#> ── <igraph> ───────────────────────────────────────────────────────── d0255ba ──
 #> ℹ directed
 #> ℹ 5 vertices · 4 edges
 #> 
@@ -90,7 +90,7 @@ g
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 2  2 → 3  3 → 4  4 → 5 
 V(g)[[]]
-#> ── <vertex sequence> 5/5 · from 6eda0fb ────────────────────────────────────────
+#> ── <vertex sequence> 5/5 · from d0255ba ────────────────────────────────────────
 #>   color
 #> 1   red
 #> 2   red

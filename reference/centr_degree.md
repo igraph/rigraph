@@ -60,7 +60,8 @@ A named list with the following components:
 
 ## Related documentation in the C library
 
-[`centralization_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree)
+[`centralization_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 
@@ -78,13 +79,13 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, mode = "all")$centralization
 #> [1] 0.1638375
 centr_clo(g, mode = "all")$centralization
 #> [1] 0.4236249
 centr_betw(g, directed = FALSE)$centralization
 #> [1] 0.2452183
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 #> [1] 0.941744
 ```

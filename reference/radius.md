@@ -53,6 +53,7 @@ components. Isolated vertices have eccentricity zero.
 ## Related documentation in the C library
 
 [`radius()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_radius),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),

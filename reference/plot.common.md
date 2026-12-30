@@ -659,8 +659,8 @@ plot(g, vertex.label.dist = 1.5)
 
 # draw a bunch of trees, fix layout
 igraph_options(plot.layout = layout_as_tree)
-plot(make_tree(20, 2))
-plot(make_tree(50, 3), vertex.size = 3, vertex.label = NA)
+plot(make_tree(20, 2, mode = "out"))
+plot(make_tree(50, 3, mode = "out"), vertex.size = 3, vertex.label = NA)
 tkplot(make_tree(50, 2, mode = "undirected"),
   vertex.size = 10,
   vertex.color = "green"

@@ -125,7 +125,7 @@ Centrality measures:
 
 ``` r
 ## An in-star
-g <- make_star(10)
+g <- make_star(10, mode = "in")
 hits_scores(g)
 #> $hub
 #>  [1] 0 1 1 1 1 1 1 1 1 1
@@ -272,7 +272,7 @@ hits_scores(g2)
 #> [1] 0
 #> 
 #> $options$numreo
-#> [1] 7
+#> [1] 6
 #> 
 #> 
 ```

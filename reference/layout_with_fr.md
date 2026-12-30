@@ -123,6 +123,8 @@ This function was rewritten from scratch in igraph version 0.8.0.
 
 ## Related documentation in the C library
 
+[`layout_fruchterman_reingold_3d()`](https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_fruchterman_reingold_3d),
+[`layout_fruchterman_reingold()`](https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_fruchterman_reingold),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
@@ -175,7 +177,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 # Fixing ego
-g <- sample_pa(20, m = 2)
+g <- sample_pa(20, m = 2, directed = TRUE)
 minC <- rep(-Inf, vcount(g))
 maxC <- rep(Inf, vcount(g))
 minC[1] <- maxC[1] <- 0

@@ -26,12 +26,13 @@ evcent(
 
 - directed:
 
-  Logical, whether to consider direction of the edges in directed
-  graphs. It is ignored for undirected graphs.
+  **\[deprecated\]** Use `mode` instead: `directed = TRUE` is
+  `mode = "out"`, `directed = FALSE` is `mode = "all"`.
 
 - scale:
 
-  **\[deprecated\]** Normalization will always take place.
+  **\[defunct\]** Passing it is an error. Normalization always takes
+  place.
 
 - weights:
 
@@ -51,10 +52,13 @@ evcent(
 
   A named list, to override some ARPACK options. See
   [`arpack()`](https://r.igraph.org/reference/arpack.md) for details.
+  `NULL` means
+  [`arpack_defaults()`](https://r.igraph.org/reference/arpack.md).
 
 ## Related documentation in the C library
 
 [`eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_eigenvector_centrality),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),

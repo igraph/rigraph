@@ -67,6 +67,7 @@ for each component separately. Finally it merges the layouts via calling
 
 ## Related documentation in the C library
 
+[`layout_merge_dla()`](https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_merge_dla),
 [`decompose()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_decompose),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 

@@ -5,15 +5,75 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Finding community structure of a graph using the Leiden algorithm of Traag, van Eck &amp; Waltman. — cluster_leiden"><meta name="description" content="The Leiden algorithm is similar to the Louvain algorithm,
-cluster_louvain(), but it is faster and yields higher quality
-solutions. It can optimize both modularity and the Constant Potts Model,
-which does not suffer from the resolution-limit (see preprint
-https://arxiv.org/abs/1104.3083)."><meta property="og:description" content="The Leiden algorithm is similar to the Louvain algorithm,
-cluster_louvain(), but it is faster and yields higher quality
-solutions. It can optimize both modularity and the Constant Potts Model,
-which does not suffer from the resolution-limit (see preprint
-https://arxiv.org/abs/1104.3083)."><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Finding community structure of a graph using the Leiden algorithm of Traag, van Eck &amp; Waltman. — cluster_leiden"><meta name="description" content="The Leiden algorithm is similar to the Louvain algorithm, cluster_louvain(),
+but it is faster, yields higher quality solutions,
+and guarantees that all communities are connected.
+The algorithm maximizes one of three objective functions,
+selected with objective_function.
+Note that the default is &quot;CPM&quot;,
+which requires choosing a resolution that suits the graph:
+unlike with the other two objective functions,
+the default resolution of 1 is not a good starting point.
+Use objective_function = &quot;modularity&quot; to maximize modularity.
+&quot;modularity&quot;: the modularity of the partition, as computed by modularity().
+Self-loops are taken into account,
+and so are edge directions in directed graphs.
+The default resolution of 1 gives ordinary modularity.
+Edge weights must not be negative.
+&quot;CPM&quot;: the Constant Potts Model.
+Roughly, it looks for communities whose internal edge density is above resolution,
+while the density of edges between communities is below it.
+resolution must therefore be set to suit the graph.
+A good starting point is the weighted density of the graph,
+edge_density(graph, weights = NULL), see edge_density().
+Unlike modularity, CPM does not suffer from the resolution limit.
+Edge weights may be negative.
+Edge directions have no impact on the result.
+&quot;ER&quot;: the same as CPM,
+except that resolution is measured relative to \(p\),
+which is approximately the overall weighted density of the graph;
+its exact value is given in the Details section.
+The default resolution of 1 thus looks for communities that are denser than the graph as a whole.
+This corresponds to using a multigraph Erdős-Rényi \(G(n,p)\) null model
+in place of the one used by modularity.
+Edge weights must not be negative.
+Edge directions have no impact on the result.
+
+"><meta property="og:description" content="The Leiden algorithm is similar to the Louvain algorithm, cluster_louvain(),
+but it is faster, yields higher quality solutions,
+and guarantees that all communities are connected.
+The algorithm maximizes one of three objective functions,
+selected with objective_function.
+Note that the default is &quot;CPM&quot;,
+which requires choosing a resolution that suits the graph:
+unlike with the other two objective functions,
+the default resolution of 1 is not a good starting point.
+Use objective_function = &quot;modularity&quot; to maximize modularity.
+&quot;modularity&quot;: the modularity of the partition, as computed by modularity().
+Self-loops are taken into account,
+and so are edge directions in directed graphs.
+The default resolution of 1 gives ordinary modularity.
+Edge weights must not be negative.
+&quot;CPM&quot;: the Constant Potts Model.
+Roughly, it looks for communities whose internal edge density is above resolution,
+while the density of edges between communities is below it.
+resolution must therefore be set to suit the graph.
+A good starting point is the weighted density of the graph,
+edge_density(graph, weights = NULL), see edge_density().
+Unlike modularity, CPM does not suffer from the resolution limit.
+Edge weights may be negative.
+Edge directions have no impact on the result.
+&quot;ER&quot;: the same as CPM,
+except that resolution is measured relative to \(p\),
+which is approximately the overall weighted density of the graph;
+its exact value is given in the Details section.
+The default resolution of 1 thus looks for communities that are denser than the graph as a whole.
+This corresponds to using a multigraph Erdős-Rényi \(G(n,p)\) null model
+in place of the one used by modularity.
+Edge weights must not be negative.
+Edge directions have no impact on the result.
+
+"><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -64,23 +124,50 @@ https://arxiv.org/abs/1104.3083)."><meta property="og:image" content="https://r.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Finding community structure of a graph using the Leiden algorithm of Traag, van Eck &amp; Waltman.</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/community.R" class="external-link"><code>R/community.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/community.R" class="external-link"><code>R/community.R</code></a></small>
       <div class="d-none name"><code>cluster_leiden.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>The Leiden algorithm is similar to the Louvain algorithm,
-<code><a href="cluster_louvain.html">cluster_louvain()</a></code>, but it is faster and yields higher quality
-solutions. It can optimize both modularity and the Constant Potts Model,
-which does not suffer from the resolution-limit (see preprint
-<a href="https://arxiv.org/abs/1104.3083" class="external-link">https://arxiv.org/abs/1104.3083</a>).</p>
-    </div>
+    <p>The Leiden algorithm is similar to the Louvain algorithm, <code><a href="cluster_louvain.html">cluster_louvain()</a></code>,
+but it is faster, yields higher quality solutions,
+and guarantees that all communities are connected.</p>
+<p>The algorithm maximizes one of three objective functions,
+selected with <code>objective_function</code>.
+Note that the default is <code>"CPM"</code>,
+which requires choosing a <code>resolution</code> that suits the graph:
+unlike with the other two objective functions,
+the default <code>resolution</code> of 1 is not a good starting point.
+Use <code>objective_function = "modularity"</code> to maximize modularity.</p><ul><li><p><code>"modularity"</code>: the modularity of the partition, as computed by <code><a href="modularity.igraph.html">modularity()</a></code>.
+Self-loops are taken into account,
+and so are edge directions in directed graphs.
+The default <code>resolution</code> of 1 gives ordinary modularity.
+Edge weights must not be negative.</p></li>
+<li><p><code>"CPM"</code>: the Constant Potts Model.
+Roughly, it looks for communities whose internal edge density is above <code>resolution</code>,
+while the density of edges between communities is below it.
+<code>resolution</code> must therefore be set to suit the graph.
+A good starting point is the weighted density of the graph,
+<code>edge_density(graph, weights = NULL)</code>, see <code><a href="edge_density.html">edge_density()</a></code>.
+Unlike modularity, CPM does not suffer from the resolution limit.
+Edge weights may be negative.
+Edge directions have no impact on the result.</p></li>
+<li><p><code>"ER"</code>: the same as CPM,
+except that <code>resolution</code> is measured relative to \(p\),
+which is approximately the overall weighted density of the graph;
+its exact value is given in the Details section.
+The default <code>resolution</code> of 1 thus looks for communities that are denser than the graph as a whole.
+This corresponds to using a multigraph Erdős-Rényi \(G(n,p)\) null model
+in place of the one used by modularity.
+Edge weights must not be negative.
+Edge directions have no impact on the result.</p></li>
+</ul></div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cluster_leiden</span><span class="op">(</span></span>
 <span>  <span class="va">graph</span>,</span>
-<span>  objective_function <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CPM"</span>, <span class="st">"modularity"</span><span class="op">)</span>,</span>
+<span>  objective_function <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CPM"</span>, <span class="st">"modularity"</span>, <span class="st">"ER"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  resolution <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -88,7 +175,8 @@ which does not suffer from the resolution-limit (see preprint
 <span>  beta <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  initial_membership <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_iter <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  vertex_weights <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  vertex_weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vertex_in_weights <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -97,12 +185,13 @@ which does not suffer from the resolution-limit (see preprint
 
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
-<dd><p>The input graph. It must be undirected.</p></dd>
+<dd><p>The input graph.
+It may be directed or undirected.</p></dd>
 
 
 <dt id="arg-objective-function">objective_function<a class="anchor" aria-label="anchor" href="#arg-objective-function"></a></dt>
-<dd><p>Whether to use the Constant Potts Model (CPM) or
-modularity. Must be either <code>"CPM"</code> or <code>"modularity"</code>.</p></dd>
+<dd><p>The objective function to maximize:
+<code>"CPM"</code>, <code>"modularity"</code> or <code>"ER"</code>, see the description above.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -110,19 +199,27 @@ modularity. Must be either <code>"CPM"</code> or <code>"modularity"</code>.</p><
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
-<dd><p>The weights of the edges. It must be a positive numeric vector,
+<dd><p>The weights of the edges. It must be a numeric vector,
 <code>NULL</code> or <code>NA</code>. If it is <code>NULL</code> and the input graph has a
 ‘weight’ edge attribute, then that attribute will be used. If
 <code>NULL</code> and no such attribute is present, then the edges will have equal
-weights. Set this to <code>NA</code> if the graph was a ‘weight’ edge
+weights. Set this to <code>NA</code> if the graph has a ‘weight’ edge
 attribute, but you don't want to use it for community detection. A larger
-edge weight means a stronger connection for this function.</p></dd>
+edge weight means a stronger connection for this function.
+NaN and infinite weights are not allowed,
+and negative weights are allowed only with <code>"CPM"</code>,
+or with <code>"modularity"</code> when <code>vertex_weights</code> is given.</p></dd>
 
 
 <dt id="arg-resolution">resolution<a class="anchor" aria-label="anchor" href="#arg-resolution"></a></dt>
-<dd><p>The resolution parameter to use. Higher
-resolutions lead to more smaller communities, while lower resolutions lead
-to fewer larger communities.</p></dd>
+<dd><p>The resolution parameter \(\gamma\) of the objective function.
+Higher resolutions lead to more, smaller communities,
+while lower resolutions lead to fewer, larger communities.
+The default of 1 is a good starting point for <code>"modularity"</code> and <code>"ER"</code>.
+With <code>"CPM"</code>, always specify it:
+the default of 1 is not a good starting point there,
+the weighted density of the graph is.
+A warning is given when it is not specified with <code>"CPM"</code>.</p></dd>
 
 
 <dt id="arg-resolution-parameter">resolution_parameter<a class="anchor" aria-label="anchor" href="#arg-resolution-parameter"></a></dt>
@@ -138,86 +235,118 @@ This affects only the refinement step of the algorithm.</p></dd>
 <dt id="arg-initial-membership">initial_membership<a class="anchor" aria-label="anchor" href="#arg-initial-membership"></a></dt>
 <dd><p>If provided, the Leiden algorithm
 will try to improve this provided membership. If no argument is
-provided, the aglorithm simply starts from the singleton partition.</p></dd>
+provided, the algorithm simply starts from the singleton partition.</p></dd>
 
 
 <dt id="arg-n-iter">n_iter<a class="anchor" aria-label="anchor" href="#arg-n-iter"></a></dt>
-<dd><p>the number of iterations to iterate the Leiden
-algorithm. Each iteration may improve the partition further.</p></dd>
+<dd><p>The number of iterations to iterate the Leiden algorithm.
+Each iteration may improve the partition further.
+With zero or a negative number, the algorithm runs until an iteration
+does not change the partition.
+Note that a later iteration might still find an improvement
+even if a single iteration did not change anything.</p></dd>
 
 
 <dt id="arg-vertex-weights">vertex_weights<a class="anchor" aria-label="anchor" href="#arg-vertex-weights"></a></dt>
-<dd><p>the vertex weights used in the Leiden algorithm.
-If this is not provided, it will be automatically determined on the basis
-of the <code>objective_function</code>. Please see the details of this function
-how to interpret the vertex weights.</p></dd>
+<dd><p>Vertex weights (out-weights for directed graphs)
+to use in place of the ones implied by <code>objective_function</code>.
+Most users do not need this.
+When vertex weights are given,
+the <code>"ER"</code> objective function is not available,
+and the objective function is
+$$Q = \frac{1}{2m} \sum_{ij} \left(A_{ij} - \gamma' n_i n_j\right) \delta(c_i, c_j)$$
+for undirected graphs, where \(n_i\) are the vertex weights.
+Directed graphs use \(n^\mathrm{out}_i n^\mathrm{in}_j\)
+and \(1/m\) instead.
+For <code>"CPM"</code>, \(\gamma' = \gamma\).
+For <code>"modularity"</code>, \(\gamma'\) is \(\gamma\)
+divided by the sum of the vertex (out-)weights.
+When this argument is omitted,
+the weighted (out-)degrees are used for <code>"modularity"</code>
+and all ones for <code>"CPM"</code>.
+Unlike <code>weights</code>, it does not default to a vertex attribute.
+NaN and infinite vertex weights are not allowed.</p></dd>
+
+
+<dt id="arg-vertex-in-weights">vertex_in_weights<a class="anchor" aria-label="anchor" href="#arg-vertex-in-weights"></a></dt>
+<dd><p>Vertex in-weights for directed graphs,
+to be used together with <code>vertex_weights</code>;
+must not be given for undirected graphs.
+When it is omitted but <code>vertex_weights</code> is given,
+the in-weights are taken to be equal to the out-weights,
+which effectively ignores edge directions.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>cluster_leiden()</code> returns a <code><a href="communities.html">communities()</a></code>
-object, please see the <code><a href="communities.html">communities()</a></code> manual page for details.</p>
+object, please see the <code><a href="communities.html">communities()</a></code> manual page for details.
+Its <code>quality</code> element is the value of the objective function
+that the algorithm maximized.
+For the <code>"modularity"</code> objective function,
+it equals the modularity of the partition at the same <code>resolution</code>,
+unless custom vertex weights are used.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The Leiden algorithm consists of three phases: (1) local moving of nodes,
+    <p>The objective functions are defined as follows for undirected graphs:
+
+
+
+
+and for directed graphs:
+
+
+
+
+Here \(A\) is the weighted adjacency matrix,
+\(m\) is the total edge weight,
+\(n\) is the number of vertices,
+\(k_i\) is the weighted degree of vertex \(i\)
+(\(k^\mathrm{out}_i\) and \(k^\mathrm{in}_i\) are its weighted out- and in-degrees),
+\(\gamma\) is the value of <code>resolution</code>,
+and \(\delta(c_i, c_j)\) is 1 if vertices \(i\) and \(j\)
+are in the same community and 0 otherwise.
+The objective functions are equivalent for an undirected graph
+and for the directed graph obtained by replacing each edge,
+including self-loops, with two mutual directed edges.</p>
+<p>The Leiden algorithm consists of three phases: (1) local moving of vertices,
 (2) refinement of the partition and (3) aggregation of the network based on
 the refined partition, using the non-refined partition to create an initial
 partition for the aggregate network. In the local move procedure in the
-Leiden algorithm, only nodes whose neighborhood has changed are visited. The
+Leiden algorithm, only vertices whose neighborhood has changed are visited. The
 refinement is done by restarting from a singleton partition within each
 cluster and gradually merging the subclusters. When aggregating, a single
-cluster may then be represented by several nodes (which are the subclusters
+cluster may then be represented by several vertices (which are the subclusters
 identified in the refinement).</p>
 <p>The Leiden algorithm provides several guarantees. The Leiden algorithm is
 typically iterated: the output of one iteration is used as the input for the
 next iteration. At each iteration all clusters are guaranteed to be
 connected and well-separated. After an iteration in which nothing has
-changed, all nodes and some parts are guaranteed to be locally optimally
+changed, all vertices and some parts are guaranteed to be locally optimally
 assigned. Finally, asymptotically, all subsets of all clusters are
 guaranteed to be locally optimally assigned. For more details, please see
 Traag, Waltman &amp; van Eck (2019).</p>
-<p>The objective function being optimized is</p>
-<p>$$\frac{1}{2m} \sum_{ij} (A_{ij} - \gamma n_i n_j)\delta(\sigma_i, \sigma_j)$$</p>
-<p>where \(m\) is the total edge weight, \(A_{ij}\) is the weight
-of edge \((i, j)\), \(\gamma\) is the so-called resolution
-parameter, \(n_i\) is the node weight of node \(i\), \(\sigma_i\)
-is the cluster of node \(i\) and \(\delta(x, y) = 1\) if and
-only if \(x = y\) and \(0\) otherwise. By setting \(n_i = k_i\), the
-degree of node \(i\), and dividing \(\gamma\) by \(2m\), you
-effectively obtain an expression for modularity.</p>
-<p>Hence, the standard modularity will be optimized when you supply the degrees
-as <code>vertex_weights</code> and by supplying as a resolution parameter
-\(\frac{1}{2m}\), with \(m\) the number of edges. If you do not
-specify any <code>vertex_weights</code>, the correct vertex weights and scaling of
-\(\gamma\) is determined automatically by the
-<code>objective_function</code> argument.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden" class="external-link"><code>community_leiden()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_strength" class="external-link"><code>strength()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden" class="external-link"><code>community_leiden()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_leiden_simple" class="external-link"><code>community_leiden_simple()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Traag, V. A., Waltman, L., &amp; van Eck, N. J. (2019). From Louvain
-to Leiden: guaranteeing well-connected communities. Scientific
-reports, 9(1), 5233. doi: 10.1038/s41598-019-41695-z, arXiv:1810.08473v3 [cs.SI]</p>
+    <p>Traag, V. A., Waltman, L., &amp; van Eck, N. J. (2019).
+From Louvain to Leiden: guaranteeing well-connected communities.
+Scientific Reports, 9(1), 5233.
+<a href="https://doi.org/10.1038/s41598-019-41695-z" class="external-link">doi:10.1038/s41598-019-41695-z</a></p>
+<p>Traag, V. A., Van Dooren, P., &amp; Nesterov, Y. (2011).
+Narrow scope for resolution-limit-free community detection.
+Physical Review E, 84, 016114.
+<a href="https://doi.org/10.1103/PhysRevE.84.016114" class="external-link">doi:10.1103/PhysRevE.84.016114</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>See <code><a href="communities.html">communities()</a></code> for extracting the membership,
 modularity scores, etc. from the results.</p>
-<p>Other community detection algorithms: <code><a href="cluster_walktrap.html">cluster_walktrap()</a></code>,
-<code><a href="cluster_spinglass.html">cluster_spinglass()</a></code>,
-<code><a href="cluster_leading_eigen.html">cluster_leading_eigen()</a></code>,
-<code><a href="cluster_edge_betweenness.html">cluster_edge_betweenness()</a></code>,
-<code><a href="cluster_fast_greedy.html">cluster_fast_greedy()</a></code>,
-<code><a href="cluster_label_prop.html">cluster_label_prop()</a></code>
-<code><a href="cluster_louvain.html">cluster_louvain()</a></code>
-<code><a href="cluster_fluid_communities.html">cluster_fluid_communities()</a></code>
-<code><a href="cluster_infomap.html">cluster_infomap()</a></code>
-<code><a href="cluster_optimal.html">cluster_optimal()</a></code>
-<code><a href="cluster_walktrap.html">cluster_walktrap()</a></code></p>
 <p>Community detection:
 <code><a href="as_membership.html">as_membership()</a></code>,
 <code><a href="cluster_edge_betweenness.html">cluster_edge_betweenness()</a></code>,
@@ -246,23 +375,74 @@ modularity scores, etc. from the results.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="st">"Zachary"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># By default CPM is used</span></span></span>
-<span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="fu"><a href="strength.html">strength</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="gorder.html">gorder</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Set seed for sake of reproducibility</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Zachary's karate club network, with edge weights</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">karate</span>, package <span class="op">=</span> <span class="st">"igraphdata"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Modularity, with the default resolution of 1.</span></span></span>
+<span class="r-in"><span><span class="co"># The "weight" edge attribute is used automatically.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ldc</span> <span class="op">&lt;-</span> <span class="fu">cluster_leiden</span><span class="op">(</span><span class="va">g</span>, resolution <span class="op">=</span> <span class="va">r</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">ldc</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> IGRAPH clustering leiden, groups: 2, mod: NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> + groups:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   $`1`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [1]  1  2  3  4  5  6  7  8 10 11 12 13 14 17 18 20 22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   $`2`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [1]  9 15 16 19 21 23 24 25 26 27 28 29 30 31 32 33 34</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ldc</span>, <span class="va">g</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ldc</span> <span class="op">&lt;-</span> <span class="fu">cluster_leiden</span><span class="op">(</span><span class="va">karate</span>, objective_function <span class="op">=</span> <span class="st">"modularity"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> This graph was created by an old(er) igraph version.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Call `upgrade_graph()` on it to use with the current igraph version.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> For now we convert it on the fly...</span>
+<span class="r-in"><span><span class="fu"><a href="communities.html">sizes</a></span><span class="op">(</span><span class="va">ldc</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Community sizes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1  2  3  4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  5 12  6 </span>
+<span class="r-in"><span><span class="va">ldc</span><span class="op">$</span><span class="va">quality</span> <span class="co"># the modularity of the partition</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4449036</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ldc</span>, <span class="va">karate</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="cluster_leiden-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># CPM needs a resolution that suits the graph.</span></span></span>
+<span class="r-in"><span><span class="co"># The weighted density is a starting point,</span></span></span>
+<span class="r-in"><span><span class="co"># lower values give larger communities.</span></span></span>
+<span class="r-in"><span><span class="va">density</span> <span class="op">&lt;-</span> <span class="fu"><a href="edge_density.html">edge_density</a></span><span class="op">(</span><span class="va">karate</span>, weights <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="communities.html">sizes</a></span><span class="op">(</span><span class="fu">cluster_leiden</span><span class="op">(</span><span class="va">karate</span>, <span class="st">"CPM"</span>, resolution <span class="op">=</span> <span class="va">density</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Community sizes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1  2  3  4  5  6  7  8  9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  9  5 11  1  1  1  1  1  4 </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cpm</span> <span class="op">&lt;-</span> <span class="fu">cluster_leiden</span><span class="op">(</span><span class="va">karate</span>, <span class="st">"CPM"</span>, resolution <span class="op">=</span> <span class="va">density</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># These two communities are the two factions that the club split into</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="communities.html">membership</a></span><span class="op">(</span><span class="va">cpm</span><span class="op">)</span>, <span class="fu"><a href="V.html">V</a></span><span class="op">(</span><span class="va">karate</span><span class="op">)</span><span class="op">$</span><span class="va">Faction</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      1  2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 16  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2  0 18</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># ER measures the resolution relative to the weighted density of the graph</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">er</span> <span class="op">&lt;-</span> <span class="fu">cluster_leiden</span><span class="op">(</span><span class="va">karate</span>, <span class="st">"ER"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="communities.html">sizes</a></span><span class="op">(</span><span class="va">er</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Community sizes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1  2  3  4  5  6  7  8  9 10 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  9  5 13  1  1  1  1  1  1  1 </span>
+<span class="r-in"><span><span class="va">er</span><span class="op">$</span><span class="va">quality</span> <span class="co"># the value of the objective function</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5093021</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A directed graph: a food web, with carbon flows as edge weights.</span></span></span>
+<span class="r-in"><span><span class="co"># Directed modularity takes edge directions into account,</span></span></span>
+<span class="r-in"><span><span class="co"># and finds different communities than when they are ignored.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">foodwebs</span>, package <span class="op">=</span> <span class="st">"igraphdata"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cypress</span> <span class="op">&lt;-</span> <span class="va">foodwebs</span><span class="op">$</span><span class="va">cypwet</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">directed</span> <span class="op">&lt;-</span> <span class="fu">cluster_leiden</span><span class="op">(</span><span class="va">cypress</span>, <span class="st">"modularity"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> This graph was created by an old(er) igraph version.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Call `upgrade_graph()` on it to use with the current igraph version.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> For now we convert it on the fly...</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">undirected</span> <span class="op">&lt;-</span> <span class="fu">cluster_leiden</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="as_directed.html">as_undirected</a></span><span class="op">(</span><span class="va">cypress</span>, mode <span class="op">=</span> <span class="st">"each"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"modularity"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>directed <span class="op">=</span> <span class="fu"><a href="communities.html">membership</a></span><span class="op">(</span><span class="va">directed</span><span class="op">)</span>, undirected <span class="op">=</span> <span class="fu"><a href="communities.html">membership</a></span><span class="op">(</span><span class="va">undirected</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         undirected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> directed  1  2  3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1 46 12  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2  1  8  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        3  0  0  4</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

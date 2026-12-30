@@ -60,7 +60,7 @@ consistent API."><meta property="og:image" content="https://r.igraph.org/logo.pn
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Centralize a graph according to the eigenvector centrality of vertices</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/centralization.R" class="external-link"><code>R/centralization.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/centralization.R" class="external-link"><code>R/centralization.R</code></a></small>
       <div class="d-none name"><code>centralization.evcent.Rd</code></div>
     </div>
 
@@ -90,18 +90,18 @@ consistent API.</p>
 
 
 <dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>
-<dd><p>Logical, whether to use directed shortest paths for
-calculating eigenvector centrality.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>mode</code> instead:
+<code>directed = TRUE</code> is <code>mode = "out"</code>, <code>directed = FALSE</code> is <code>mode = "all"</code>.</p></dd>
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Ignored. Computing
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#defunct" class="external-link"><img src="figures/lifecycle-defunct.svg" alt="[Defunct]"></a> Passing it is an error. Computing
 eigenvector centralization requires normalized eigenvector centrality scores.</p></dd>
 
 
 <dt id="arg-options">options<a class="anchor" aria-label="anchor" href="#arg-options"></a></dt>
 <dd><p>This is passed to <code><a href="eigen_centrality.html">eigen_centrality()</a></code>, the options
-for the ARPACK eigensolver.</p></dd>
+for the ARPACK eigensolver. <code>NULL</code> means <code><a href="arpack.html">arpack_defaults()</a></code>.</p></dd>
 
 
 <dt id="arg-normalized">normalized<a class="anchor" aria-label="anchor" href="#arg-normalized"></a></dt>
@@ -111,7 +111,7 @@ centrality score by dividing by the theoretical maximum.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality" class="external-link"><code>centralization_eigenvector_centrality()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality" class="external-link"><code>centralization_eigenvector_centrality()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a></p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -38,6 +38,9 @@ read.graph(
 
 ## Related documentation in the C library
 
+[`read_graph_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_edgelist),
+[`read_graph_ncol()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_ncol),
+[`read_graph_lgl()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_lgl),
 [`read_graph_pajek()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_pajek),
 [`read_graph_graphml()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_graphml),
 [`read_graph_gml()`](https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_gml),

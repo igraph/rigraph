@@ -62,7 +62,7 @@ Other functions for manipulating graph structure:
 
 ``` r
 # Create a (directed) wheel
-g <- make_star(11, center = 1) + path(2:11, 2)
+g <- make_star(11, center = 1, mode = "in") + path(2:11, 2)
 plot(g)
 
 
@@ -75,7 +75,7 @@ plot(g2)
 
 g3 <- g2 + path("e", "f", "g", weight = 1:2, color = "red")
 E(g3)[[]]
-#> ── <edge sequence> 5/5 · vertex names · from 55d4995 ───────────────────────────
+#> ── <edge sequence> 5/5 · vertex names · from 2cbc2bd ───────────────────────────
 #>   tail head tid hid weight color
 #> 1    a    b   1   2     NA  <NA>
 #> 2    b    c   2   3     NA  <NA>
@@ -85,7 +85,7 @@ E(g3)[[]]
 
 g4 <- g3 + path(c("f", "c", "j", "d"), width = 1:3, color = "green")
 E(g4)[[]]
-#> ── <edge sequence> 8/8 · vertex names · from e0b0904 ───────────────────────────
+#> ── <edge sequence> 8/8 · vertex names · from 8ed7ff5 ───────────────────────────
 #>   tail head tid hid weight color width
 #> 1    a    b   1   2     NA  <NA>    NA
 #> 2    b    c   2   3     NA  <NA>    NA

@@ -5,7 +5,13 @@ Retrieves the stochastic matrix of a graph of class `igraph`.
 ## Usage
 
 ``` r
-stochastic_matrix(graph, ..., column_wise = FALSE, sparse = NULL)
+stochastic_matrix(
+  graph,
+  ...,
+  weights = NULL,
+  column_wise = FALSE,
+  sparse = NULL
+)
 ```
 
 ## Arguments
@@ -17,6 +23,13 @@ stochastic_matrix(graph, ..., column_wise = FALSE, sparse = NULL)
 - ...:
 
   These dots are for future extensions and must be empty.
+
+- weights:
+
+  Numeric vector giving edge weights, `NULL` or `NA`. If it is `NULL`
+  (the default) and the graph has a `weight` edge attribute, then that
+  attribute is used. Set this to `NA` to ignore the `weight` edge
+  attribute. With weights, \\M\\ is the weighted adjacency matrix.
 
 - column_wise:
 

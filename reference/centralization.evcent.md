@@ -26,19 +26,20 @@ centralization.evcent(
 
 - directed:
 
-  Logical, whether to use directed shortest paths for calculating
-  eigenvector centrality.
+  **\[deprecated\]** Use `mode` instead: `directed = TRUE` is
+  `mode = "out"`, `directed = FALSE` is `mode = "all"`.
 
 - scale:
 
-  **\[deprecated\]** Ignored. Computing eigenvector centralization
-  requires normalized eigenvector centrality scores.
+  **\[defunct\]** Passing it is an error. Computing eigenvector
+  centralization requires normalized eigenvector centrality scores.
 
 - options:
 
   This is passed to
   [`eigen_centrality()`](https://r.igraph.org/reference/eigen_centrality.md),
-  the options for the ARPACK eigensolver.
+  the options for the ARPACK eigensolver. `NULL` means
+  [`arpack_defaults()`](https://r.igraph.org/reference/arpack.md).
 
 - normalized:
 
@@ -47,4 +48,5 @@ centralization.evcent(
 
 ## Related documentation in the C library
 
-[`centralization_eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality)
+[`centralization_eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)

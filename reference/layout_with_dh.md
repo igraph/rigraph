@@ -171,7 +171,7 @@ g_2 <- make_lattice(c(8, 3)) + edges(1, 8, 9, 16, 17, 24)
 plot(g_2, layout = layout_with_dh)
 
 
-g_3 <- make_empty_graph(n = 70)
+g_3 <- make_empty_graph(n = 70, directed = TRUE)
 plot(g_3, layout = layout_with_dh)
 
 

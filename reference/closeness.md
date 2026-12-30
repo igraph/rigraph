@@ -127,7 +127,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 g <- make_ring(10)
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 closeness(g)
 #>  [1] 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04 0.04
 closeness(g2, mode = "in")

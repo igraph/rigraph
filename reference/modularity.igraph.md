@@ -32,7 +32,10 @@ modularity_matrix(
 
 - weights:
 
-  Numeric vector giving edge weights. Default: `NULL`.
+  Numeric vector giving edge weights, `NULL` or `NA`. If it is `NULL`
+  (the default) and the graph has a `weight` edge attribute, then that
+  attribute is used. Set this to `NA` to ignore the `weight` edge
+  attribute.
 
 - resolution:
 

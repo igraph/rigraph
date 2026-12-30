@@ -88,6 +88,6 @@ to create a not necessarily bipartite graph.
 
 ``` r
 g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-degree(g)
+degree(g, mode = "all")
 #>  [1] 3 3 2 1 1 2 2 2 2 2
 ```

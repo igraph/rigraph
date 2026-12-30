@@ -76,8 +76,8 @@ pa_age(
 
 - aging_bin:
 
-  The number of bins to use for measuring the age of vertices, see
-  details below.
+  The number of bins to use for measuring the age of vertices. The
+  actual number of bins may be smaller, see details below.
 
 - out_dist:
 
@@ -91,7 +91,7 @@ pa_age(
 
 - out_pref:
 
-  Logical, whether to include edges not initiated by the vertex as a
+  Logical, whether to also include edges initiated by the vertex as a
   basis of preferential attachment. See details below.
 
 - directed:
@@ -105,23 +105,24 @@ pa_age(
 
 - zero_age_appeal:
 
-  The age-dependent part of the ‘attrativeness’ of the vertices with age
-  zero. It is usually zero, see details below.
+  A constant added to the age-dependent part of the ‘attractiveness’ of
+  every vertex, regardless of its age. It is usually zero. It is not
+  supported when `time_window` is given. See details below.
 
 - deg_coef:
 
-  The coefficient of the degree-dependent ‘attractiveness’. See details
-  below.
+  The coefficient of the degree-dependent ‘attractiveness’. It is not
+  supported when `time_window` is given. See details below.
 
 - age_coef:
 
-  The coefficient of the age-dependent part of the ‘attractiveness’. See
-  details below.
+  The coefficient of the age-dependent part of the ‘attractiveness’. It
+  is not supported when `time_window` is given. See details below.
 
 - time_window:
 
-  Integer constant, if NULL only adjacent added in the last
-  `time.windows` time steps are counted as a basis of the preferential
+  Integer constant. If not NULL, only edges added in the last
+  `time_window` time steps are counted as a basis of the preferential
   attachment. See also details below.
 
 - pa.exp:
@@ -147,9 +148,12 @@ proportional to \$\$P\[i\] \sim (c\cdot k_i^\alpha+a)(d\cdot
 l_i^\beta+b)\$\$.
 
 Here \\k_i\\ is the in-degree of vertex \\i\\ in the current time step
-and \\l_i\\ is the age of vertex \\i\\. The age is simply defined as the
-number of time steps passed since the vertex is added, with the
-extension that vertex age is divided to be in `aging_bin` bins.
+and \\l_i\\ is the age of vertex \\i\\. The age is measured in bins, not
+in single time steps: it is 1 when the vertex is added, and it increases
+by one after every `floor(n / aging_bin) + 1` time steps. Because of
+this rounding, vertices may reach fewer than `aging_bin` different ages.
+For example, `n = 10000` and `aging_bin = 1000` give bins of 11 time
+steps, and thus only 910 bins.
 
 \\c\\, \\\alpha\\, \\a\\, \\d\\, \\\beta\\ and \\b\\ are parameters and
 they can be set via the following arguments: `pa_exp` (\\\alpha\\,
@@ -167,7 +171,7 @@ first element will be ignored. If `out_seq` is not given (or NULL) and
 `out_dist` is given then it will be used as a discrete probability
 distribution to generate the number of edges. Its first element gives
 the probability that zero edges are added at a time step, the second
-element is the probability that one edge is added, etc. (`out_seq`
+element is the probability that one edge is added, etc. (`out_dist`
 should contain non-negative numbers, but if they don't sum up to 1, they
 will be normalized to sum up to 1. This behavior is similar to the
 `prob` argument of the `sample` command.)
@@ -179,6 +183,10 @@ vertex itself except if `out_pref` is set to `TRUE`.
 
 If the `time_window` argument is given (and not NULL) then \\k_i\\ means
 only the adjacent edges added in the previous `time_window` time steps.
+In this case the probability is proportional to \\(k_i^\alpha+a)
+l_i^\beta\\: the `zero_age_appeal`, `deg_coef` and `age_coef` arguments
+are not supported, and they are ignored with a warning if they differ
+from their default values.
 
 This function might generate graphs with multiple edges.
 
@@ -226,13 +234,13 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 # The maximum degree for graph with different aging exponents
-g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
-g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
-g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
-max(degree(g1))
-#> [1] 142
-max(degree(g2))
-#> [1] 20
-max(degree(g3))
+g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000, directed = TRUE)
+g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000, directed = TRUE)
+g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000, directed = TRUE)
+max(degree(g1, mode = "all"))
+#> [1] 214
+max(degree(g2, mode = "all"))
+#> [1] 22
+max(degree(g3, mode = "all"))
 #> [1] 11
 ```

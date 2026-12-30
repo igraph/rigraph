@@ -63,6 +63,7 @@ undirected.
 
 ## Related documentation in the C library
 
+[`disjoint_union_many()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_disjoint_union_many),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
@@ -110,7 +111,7 @@ V(g1)$name <- letters[1:10]
 g2 <- make_ring(10)
 V(g2)$name <- letters[11:20]
 print_all(g1 %du% g2)
-#> ── <igraph> ───────────────────────────────────────────────────────── 70df895 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── b913695 ──
 #> ℹ undirected · named
 #> ℹ 20 vertices · 19 edges
 #> 

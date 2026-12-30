@@ -108,6 +108,7 @@ attributes can.
 
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`add_edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_edges),
 [`add_vertices()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_vertices),
 [`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
@@ -169,7 +170,7 @@ relations <- data.frame(
 )
 g <- graph_from_data_frame(relations, directed = TRUE, vertices = actors)
 print(g, e = TRUE, v = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 574a014 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 34bc6fa ──
 #> ℹ directed · named
 #> ℹ 5 vertices · 6 edges
 #> 

@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>The Page Rank algorithm</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/centrality.R" class="external-link"><code>R/centrality.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/centrality.R" class="external-link"><code>R/centrality.R</code></a></small>
       <div class="d-none name"><code>page_rank.Rd</code></div>
     </div>
 
@@ -210,12 +210,12 @@ Conference, Brisbane, Australia, April 1998.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_gnp.html">sample_gnp</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">5</span> <span class="op">/</span> <span class="fl">20</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">page_rank</span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">vector</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0.03605382 0.02104325 0.11077640 0.06184321 0.08101647 0.04547813</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] 0.02425828 0.04130726 0.02604355 0.08312015 0.05936210 0.03962722</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] 0.05252843 0.02530426 0.07126653 0.03375620 0.06371624 0.05482663</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] 0.04368657 0.02498531</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0.02735893 0.05129714 0.04772771 0.03593706 0.08539346 0.04769193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] 0.05386470 0.02327401 0.06149150 0.03968646 0.04458063 0.02513300</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] 0.03027618 0.09144425 0.07467256 0.09108754 0.02350943 0.06360622</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] 0.02234262 0.05962468</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"in"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">page_rank</span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">$</span><span class="va">vector</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 0.49008499 0.05665722 0.05665722 0.05665722 0.05665722 0.05665722</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [7] 0.05665722 0.05665722 0.05665722 0.05665722</span>

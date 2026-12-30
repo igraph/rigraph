@@ -51,7 +51,8 @@ centrality score for graphs with given order and other parameters.
 
 ## Related documentation in the C library
 
-[`centralization_degree_tmax()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree_tmax)
+[`centralization_degree_tmax()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree_tmax),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 
@@ -69,10 +70,10 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g, normalized = FALSE)$centralization %>%
-  `/`(centr_degree_tmax(g, loops = FALSE))
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, normalized = FALSE, mode = "all")$centralization %>%
+  `/`(centr_degree_tmax(g, loops = FALSE, mode = "all"))
 #> [1] 0.1599896
-centr_degree(g, normalized = TRUE)$centralization
+centr_degree(g, normalized = TRUE, mode = "all")$centralization
 #> [1] 0.1598295
 ```

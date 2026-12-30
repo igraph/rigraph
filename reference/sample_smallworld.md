@@ -117,7 +117,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 g <- sample_smallworld(1, 100, 5, 0.05)
 mean_distance(g)
-#> [1] 2.702626
+#> [1] 2.787071
 transitivity(g, type = "average")
-#> [1] 0.4962184
+#> [1] 0.540583
 ```

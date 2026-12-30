@@ -75,7 +75,7 @@ Tamas Nepusz <ntamas@gmail.com> for the C code, Gabor Csardi
 
 ``` r
 
-g <- make_tree(10)
+g <- make_tree(10, mode = "out")
 is_dag(g)
 #> [1] TRUE
 g2 <- g + edge(5, 1)

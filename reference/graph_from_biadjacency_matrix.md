@@ -93,6 +93,7 @@ avoid confusion with the edge-vertex incidence matrix.
 ## Related documentation in the C library
 
 [`biadjacency()`](https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_biadjacency),
+[`add_edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_edges),
 [`create()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create),
 [`empty()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
@@ -123,7 +124,7 @@ inc <- matrix(sample(0:1, 15, repl = TRUE), 3, 5)
 colnames(inc) <- letters[1:5]
 rownames(inc) <- LETTERS[1:3]
 graph_from_biadjacency_matrix(inc)
-#> ── <igraph> ───────────────────────────────────────────────────────── 3a09be6 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 32a8d0f ──
 #> ℹ undirected · named · bipartite
 #> ℹ 8 vertices · 5 edges
 #> 

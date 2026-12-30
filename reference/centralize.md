@@ -85,17 +85,17 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, mode = "all")$centralization
 #> [1] 0.1643385
 centr_clo(g, mode = "all")$centralization
 #> [1] 0.4334008
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 #> [1] 0.9440868
 
 # Calculate centralization from pre-computed scores
-deg <- degree(g)
-tmax <- centr_degree_tmax(g, loops = FALSE)
+deg <- degree(g, mode = "all")
+tmax <- centr_degree_tmax(g, loops = FALSE, mode = "all")
 centralize(deg, tmax)
 #> Warning: Calling `centralize()` with positional, abbreviated or renamed arguments was
 #> deprecated in igraph 3.0.0.

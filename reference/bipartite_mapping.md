@@ -77,7 +77,7 @@ bipartite_mapping(g)
 #> 
 
 ## All star graphs are bipartite
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 bipartite_mapping(g2)
 #> $res
 #> [1] TRUE

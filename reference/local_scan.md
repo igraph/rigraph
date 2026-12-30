@@ -124,7 +124,9 @@ in `graph_them`.
 [`local_scan_k_ecount()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_local_scan_k_ecount),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`induced_subgraph()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_induced_subgraph),
+[`neighborhood_graphs()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_neighborhood_graphs),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 

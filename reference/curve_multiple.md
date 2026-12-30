@@ -60,7 +60,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_graph(c(
   0, 1, 1, 0, 1, 2, 1, 3, 1, 3, 1, 3,
   2, 3, 2, 3, 2, 3, 2, 3, 0, 1
-) + 1)
+) + 1, directed = TRUE)
 
 curve_multiple(g)
 #>  [1] -0.5000000  0.0000000  0.0000000 -0.5000000  0.0000000  0.5000000

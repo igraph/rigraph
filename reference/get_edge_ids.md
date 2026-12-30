@@ -88,7 +88,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_ring(10)
 ei <- get_edge_ids(g, c(1, 2, 4, 5))
 E(g)[ei]
-#> ── <edge sequence> 2/10 · from 6a2cc8f ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from 0880f44 ─────────────────────────────────────────
 #> [1] 1 ─ 2  4 ─ 5 
 
 ## non-existant edge
@@ -97,11 +97,11 @@ get_edge_ids(g, c(2, 1, 1, 4, 5, 4))
 
 ## For multiple edges, a single edge id is returned,
 ## as many times as corresponding pairs in the vertex series.
-g <- make_graph(rep(c(1, 2), 5))
+g <- make_graph(rep(c(1, 2), 5), directed = TRUE)
 eis <- get_edge_ids(g, c(1, 2, 1, 2))
 eis
 #> [1] 5 5
 E(g)[eis]
-#> ── <edge sequence> 2/5 · from 4c1e8f8 ──────────────────────────────────────────
+#> ── <edge sequence> 2/5 · from c62f10d ──────────────────────────────────────────
 #> [1] 1 → 2  1 → 2 
 ```

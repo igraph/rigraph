@@ -88,7 +88,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Plotting graphs</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/vignettes/articles/plotting.Rmd" class="external-link"><code>vignettes/articles/plotting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/vignettes/articles/plotting.Rmd" class="external-link"><code>vignettes/articles/plotting.Rmd</code></a></small>
       <div class="d-none name"><code>plotting.Rmd</code></div>
     </div>
 
@@ -303,7 +303,7 @@ image (defaulting to the igraph logo); supply your own with
 plot region, controlled by <code>relative.size</code>:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/make_star.html">make_star</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/make_star.html">make_star</a></span><span class="op">(</span><span class="fl">8</span>, mode <span class="op">=</span> <span class="st">"in"</span><span class="op">)</span>,</span>
 <span>  vertex.size.scaling <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  vertex.relative.size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.02</span>, <span class="fl">0.06</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -436,7 +436,7 @@ ends</li>
 <p>The orthogonal and diagonal styles are well suited to tree- and
 grid-like layouts:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">7</span>, children <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tree</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">7</span>, children <span class="op">=</span> <span class="fl">2</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span></span>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tree</span>, layout <span class="op">=</span> <span class="va">layout_as_tree</span>, edge.style <span class="op">=</span> <span class="st">"arc"</span>, main <span class="op">=</span> <span class="st">"arc"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tree</span>, layout <span class="op">=</span> <span class="va">layout_as_tree</span>, edge.style <span class="op">=</span> <span class="st">"elbow"</span>, main <span class="op">=</span> <span class="st">"elbow"</span><span class="op">)</span></span>

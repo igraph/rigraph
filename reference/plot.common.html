@@ -58,7 +58,7 @@ tkplot and rglplot are discussed in this manual page."><meta property="og:image"
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Drawing graphs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/plot.common.R" class="external-link"><code>R/plot.common.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/plot.common.R" class="external-link"><code>R/plot.common.R</code></a></small>
       <div class="d-none name"><code>plot.common.Rd</code></div>
     </div>
 
@@ -556,8 +556,8 @@ Only supported by <code>plot</code>.</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># draw a bunch of trees, fix layout</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="igraph_options.html">igraph_options</a></span><span class="op">(</span>plot.layout <span class="op">=</span> <span class="va">layout_as_tree</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">3</span><span class="op">)</span>, vertex.size <span class="op">=</span> <span class="fl">3</span>, vertex.label <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">2</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">3</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span>, vertex.size <span class="op">=</span> <span class="fl">3</span>, vertex.label <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="tkplot.html">tkplot</a></span><span class="op">(</span><span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">2</span>, mode <span class="op">=</span> <span class="st">"undirected"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  vertex.size <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>  vertex.color <span class="op">=</span> <span class="st">"green"</span></span></span>

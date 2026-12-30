@@ -58,7 +58,7 @@ same quantity in the function of vertex degree"><meta property="og:image" conten
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Average nearest neighbor degree</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
       <div class="d-none name"><code>knn.Rd</code></div>
     </div>
 
@@ -151,7 +151,7 @@ and \(k_v\) is the neighbors' degree, specified by <code>neighbor_degree_mode</c
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_avg_nearest_neighbor_degree" class="external-link"><code>avg_nearest_neighbor_degree()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_avg_nearest_neighbor_degree" class="external-link"><code>avg_nearest_neighbor_degree()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -204,8 +204,8 @@ Natl. Acad. Sci. USA 101, 3747 (2004)</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $knnk</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] NaN   2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">knn</span><span class="op">(</span><span class="va">g2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"in"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">knn</span><span class="op">(</span><span class="va">g2</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $knn</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1 9 9 9 9 9 9 9 9 9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -214,8 +214,8 @@ Natl. Acad. Sci. USA 101, 3747 (2004)</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A scale-free one, try to plot 'knnk'</span></span></span>
-<span class="r-in"><span><span class="va">g3</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">1000</span>, m <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">knn</span><span class="op">(</span><span class="va">g3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g3</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">1000</span>, m <span class="op">=</span> <span class="fl">5</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">knn</span><span class="op">(</span><span class="va">g3</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $knn</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    [1]  14.926154  15.804348  13.437500  15.336700  16.507092  15.849817</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    [7]  25.950000  66.230769  16.280423  19.182432  24.094737  49.942857</span>
@@ -597,9 +597,9 @@ Natl. Acad. Sci. USA 101, 3747 (2004)</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A weighted graph</span></span></span>
-<span class="r-in"><span><span class="va">g5</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g5</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_star.html">make_star</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"in"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g5</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="gsize.html">ecount</a></span><span class="op">(</span><span class="va">g5</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">knn</span><span class="op">(</span><span class="va">g5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">knn</span><span class="op">(</span><span class="va">g5</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $knn</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1 9 9 9 9 9 9 9 9 9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

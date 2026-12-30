@@ -10,7 +10,8 @@ centr_eigen_tmax(
   graph = NULL,
   n = 0,
   ...,
-  directed = FALSE,
+  mode = c("all", "out", "in", "total"),
+  directed = deprecated(),
   scale = deprecated(),
   nodes = deprecated()
 )
@@ -30,15 +31,21 @@ centr_eigen_tmax(
 
   These dots are for future extensions and must be empty.
 
+- mode:
+
+  How to treat edge directions in directed graphs, see
+  [`eigen_centrality()`](https://r.igraph.org/reference/eigen_centrality.md).
+  The default `"all"` will change to `"out"` in a later release.
+
 - directed:
 
-  Logical, whether to consider edge directions during the calculation.
-  Ignored in undirected graphs.
+  **\[deprecated\]** Use `mode` instead: `directed = TRUE` is
+  `mode = "out"`, `directed = FALSE` is `mode = "all"`.
 
 - scale:
 
-  **\[deprecated\]** Ignored. Computing eigenvector centralization
-  requires normalized eigenvector centrality scores.
+  **\[defunct\]** Passing it is an error. Computing eigenvector
+  centralization requires normalized eigenvector centrality scores.
 
 - nodes:
 
@@ -52,7 +59,8 @@ parameters.
 
 ## Related documentation in the C library
 
-[`centralization_eigenvector_centrality_tmax()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality_tmax)
+[`centralization_eigenvector_centrality_tmax()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality_tmax),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 
@@ -70,10 +78,10 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_eigen(g, normalized = FALSE)$centralization %>%
-  `/`(centr_eigen_tmax(g))
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_eigen(g, normalized = FALSE, mode = "all")$centralization %>%
+  `/`(centr_eigen_tmax(g, mode = "all"))
 #> [1] 0.9386488
-centr_eigen(g, normalized = TRUE)$centralization
+centr_eigen(g, normalized = TRUE, mode = "all")$centralization
 #> [1] 0.9386488
 ```

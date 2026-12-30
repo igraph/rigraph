@@ -63,7 +63,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 dyad_census(g)
 #> $mut
 #> [1] 0

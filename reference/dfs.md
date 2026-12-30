@@ -222,7 +222,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ## A graph with two separate trees
 dfs(
-  graph = make_tree(10) %du% make_tree(10),
+  graph = make_tree(10, mode = "out") %du% make_tree(10, mode = "out"),
   root = 1, mode = "out",
   unreachable = TRUE,
   order = TRUE,
@@ -236,15 +236,15 @@ dfs(
 #> [1] "out"
 #> 
 #> $order
-#> ── <vertex sequence> 20/20 · from 8d9a62d ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 497e266 ──────────────────────────────────────
 #>  [1]  1  2  4  8  9  5 10  3  6  7 11 12 14 18 19 15 20 13 16 17
 #> 
 #> $order.out
-#> ── <vertex sequence> 20/20 · from 8d9a62d ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 497e266 ──────────────────────────────────────
 #>  [1]  8  9  4 10  5  2  6  7  3  1 18 19 14 20 15 12 16 17 13 11
 #> 
 #> $parent
-#> ── <vertex sequence> 20/20 · from 8d9a62d ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 497e266 ──────────────────────────────────────
 #>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15
 #> 
 #> $dist
@@ -254,7 +254,7 @@ dfs(
 #> [1] "out"
 #> 
 #> $father
-#> ── <vertex sequence> 20/20 · from 8d9a62d ──────────────────────────────────────
+#> ── <vertex sequence> 20/20 · from 497e266 ──────────────────────────────────────
 #>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15
 #> 
 
@@ -268,7 +268,7 @@ f.out <- function(graph, data, extra) {
   FALSE
 }
 tmp <- dfs(
-  graph = make_tree(10),
+  graph = make_tree(10, mode = "out"),
   root = 1, mode = "out",
   in_callback = f.in, out_callback = f.out
 )
@@ -298,7 +298,7 @@ f.out <- function(graph, data, extra) {
   data["vid"] == 1
 }
 tmp <- dfs(
-  graph = make_tree(10) %du% make_tree(10),
+  graph = make_tree(10, mode = "out") %du% make_tree(10, mode = "out"),
   root = 1,
   out_callback = f.out
 )

@@ -124,7 +124,7 @@ g$layout
 #> [10,] -3.2905307 3.745526
 
 # Specifications take the arguments of the layout function they wrap
-layout_(make_star(10), as_star(center = 5))
+layout_(make_star(10, mode = "in"), as_star(center = 5))
 #>             [,1]       [,2]
 #>  [1,]  1.0000000  0.0000000
 #>  [2,]  0.7660444  0.6427876

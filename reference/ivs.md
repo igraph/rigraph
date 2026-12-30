@@ -7,7 +7,7 @@ undirected graphs
 ## Usage
 
 ``` r
-ivs(graph, min = NULL, max = NULL)
+ivs(graph, min = 0, max = Inf)
 
 largest_ivs(graph)
 
@@ -29,12 +29,13 @@ is_ivs(graph, candidate)
 - min:
 
   Numeric constant, limit for the minimum size of the independent vertex
-  sets to find. `NULL` means no limit.
+  sets to find. The default `0` means no limit.
 
 - max:
 
   Numeric constant, limit for the maximum size of the independent vertex
-  sets to find. `NULL` means no limit.
+  sets to find. The default `Inf` means no limit. `NULL` and `0` also
+  mean no limit.
 
 - candidate:
 
@@ -76,6 +77,7 @@ reference below.
 
 ## Related documentation in the C library
 
+[`independent_vertex_sets()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_independent_vertex_sets),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`largest_independent_vertex_sets()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_largest_independent_vertex_sets),
 [`maximal_independent_vertex_sets()`](https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_maximal_independent_vertex_sets),
@@ -113,81 +115,81 @@ ivs_size(g)
 #> [1] 4
 ivs(g, min = ivs_size(g))
 #> [[1]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  7 37 55 56
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  7 55 56 69
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  7 56 69 74
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  8 15 73 80
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  8 15 73 84
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 13 16 37 40
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 21 32 45 61
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 22 55 56 64
 #> 
 #> [[9]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 23 69 75 90
 #> 
 largest_ivs(g)
 #> [[1]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 21 32 45 61
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  7 37 55 56
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  7 55 56 69
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  7 56 69 74
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  8 15 73 80
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1]  8 15 73 84
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 22 55 56 64
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 23 69 75 90
 #> 
 #> [[9]]
-#> ── <vertex sequence> 4/100 · from 34b8931 ──────────────────────────────────────
+#> ── <vertex sequence> 4/100 · from 260ee86 ──────────────────────────────────────
 #> [1] 13 16 37 40
 #> 
 # Empty graph
 induced_subgraph(g, largest_ivs(g)[[1]])
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 0915124 ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 2a52407 ──
 #> ℹ undirected
 #> ℹ 4 vertices · 0 edges
 #> 

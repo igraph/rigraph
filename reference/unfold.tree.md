@@ -33,4 +33,5 @@ unfold.tree(graph, mode = c("all", "out", "in", "total"), roots)
 ## Related documentation in the C library
 
 [`unfold_tree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_unfold_tree),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)

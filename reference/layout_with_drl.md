@@ -213,7 +213,7 @@ dimensional version.
 
 ``` r
 
-g <- as_undirected(sample_pa(100, m = 1))
+g <- as_undirected(sample_pa(100, m = 1, directed = TRUE))
 l <- layout_with_drl(g, options = list(simmer.attraction = 0))
 plot(g, layout = l, vertex.size = 3, vertex.label = NA)
 

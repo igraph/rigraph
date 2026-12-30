@@ -74,15 +74,20 @@ cit_cit_types(
 
 - agebins:
 
-  Number of aging bins. The default `NULL` uses `n / 7100`.
+  Number of aging bins, a whole number of at least one. The default
+  `NULL` takes `length(pref) - 1` when `pref` is given, and
+  `max(1, round(n / 7100))` otherwise. Choosing `agebins` and `pref`
+  explicitly is recommended.
 
 - pref:
 
   Vector (`sample_last_cit()` and `sample_cit_types()` or matrix
   (`sample_cit_cit_types()`) giving the (unnormalized) citation
-  probabilities for the different vertex types. The default `NULL` uses
-  `(1:(agebins + 1))^-3` for `sample_last_cit()` and all-one
-  probabilities for the other two.
+  probabilities for the different vertex types. For `sample_last_cit()`,
+  it has `agebins + 1` entries: one per age bin of the last citation,
+  then one for vertices never cited. The default `NULL` uses the decay
+  \\t^{-3}\\, `(1:(agebins + 1))^-3`, for `sample_last_cit()`, and
+  all-one probabilities for the other two.
 
 - directed:
 

@@ -71,7 +71,7 @@ Other trees: [`is_tree()`](https://r.igraph.org/reference/is_tree.md),
 
 ``` r
 
-g <- make_tree(3) + make_tree(5, 3)
+g <- make_tree(3, mode = "out") + make_tree(5, 3, mode = "out")
 is_forest(g)
 #> [1] TRUE
 is_forest(g, details = TRUE)
@@ -79,7 +79,7 @@ is_forest(g, details = TRUE)
 #> [1] TRUE
 #> 
 #> $roots
-#> ── <vertex sequence> 2/8 · from f03947c ────────────────────────────────────────
+#> ── <vertex sequence> 2/8 · from 1b7cad9 ────────────────────────────────────────
 #> [1] 1 4
 #> 
 ```

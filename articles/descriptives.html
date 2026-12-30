@@ -88,7 +88,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Descriptive Statistics for Graphs</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/vignettes/articles/descriptives.Rmd" class="external-link"><code>vignettes/articles/descriptives.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/vignettes/articles/descriptives.Rmd" class="external-link"><code>vignettes/articles/descriptives.Rmd</code></a></small>
       <div class="d-none name"><code>descriptives.Rmd</code></div>
     </div>
 
@@ -132,7 +132,7 @@ igraph code.</p>
 possible edges that are present. It is 0 for a graph without edges and 1
 for a complete graph.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/edge_density.html">edge_density</a></span><span class="op">(</span><span class="fu"><a href="../reference/make_empty_graph.html">make_empty_graph</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/edge_density.html">edge_density</a></span><span class="op">(</span><span class="fu"><a href="../reference/make_empty_graph.html">make_empty_graph</a></span><span class="op">(</span><span class="fl">10</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
 <span><span class="fu"><a href="../reference/edge_density.html">edge_density</a></span><span class="op">(</span><span class="va">karate</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.1390374</span></span>
@@ -165,7 +165,7 @@ connects them with as few edges as possible. Its length is the
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/distances.html">shortest_paths</a></span><span class="op">(</span><span class="va">karate</span>, from <span class="op">=</span> <span class="fl">1</span>, to <span class="op">=</span> <span class="fl">34</span><span class="op">)</span><span class="op">$</span><span class="va">vpath</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/34 · from 2cfcaef ───────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── &lt;vertex sequence&gt; 3/34 · from 1ba3b08 ───────────────────────────────────────</span></span>
 <span><span class="co">#&gt; [1]  1  9 34</span></span>
 <span><span class="fu"><a href="../reference/distances.html">distances</a></span><span class="op">(</span><span class="va">karate</span>, vertices <span class="op">=</span> <span class="fl">1</span>, to <span class="op">=</span> <span class="fl">34</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      [,1]</span></span>

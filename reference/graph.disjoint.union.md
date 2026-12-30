@@ -20,6 +20,7 @@ graph.disjoint.union(...)
 
 ## Related documentation in the C library
 
+[`disjoint_union_many()`](https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_disjoint_union_many),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),

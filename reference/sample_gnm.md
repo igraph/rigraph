@@ -90,6 +90,6 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 g <- sample_gnm(1000, 1000)
-degree_distribution(g)
-#> [1] 0.140 0.266 0.255 0.202 0.090 0.029 0.014 0.003 0.001
+degree_distribution(g, mode = "all")
+#> [1] 0.139 0.262 0.267 0.195 0.083 0.037 0.017
 ```

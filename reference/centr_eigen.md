@@ -8,10 +8,12 @@ summary of graph centralization.
 ``` r
 centr_eigen(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
-  options = arpack_defaults(),
-  normalized = TRUE
+  ...,
+  mode = c("all", "out", "in", "total"),
+  options = NULL,
+  normalized = TRUE,
+  directed = deprecated(),
+  scale = deprecated()
 )
 ```
 
@@ -21,26 +23,37 @@ centr_eigen(
 
   The input graph.
 
-- directed:
+- ...:
 
-  Logical, whether to use directed shortest paths for calculating
-  eigenvector centrality.
+  These dots are for future extensions and must be empty.
 
-- scale:
+- mode:
 
-  **\[deprecated\]** Ignored. Computing eigenvector centralization
-  requires normalized eigenvector centrality scores.
+  How to treat edge directions in directed graphs, see
+  [`eigen_centrality()`](https://r.igraph.org/reference/eigen_centrality.md).
+  The default `"all"` will change to `"out"` in a later release.
 
 - options:
 
   This is passed to
   [`eigen_centrality()`](https://r.igraph.org/reference/eigen_centrality.md),
-  the options for the ARPACK eigensolver.
+  the options for the ARPACK eigensolver. `NULL` means
+  [`arpack_defaults()`](https://r.igraph.org/reference/arpack.md).
 
 - normalized:
 
   Logical. Whether to normalize the graph level centrality score by
   dividing by the theoretical maximum.
+
+- directed:
+
+  **\[deprecated\]** Use `mode` instead: `directed = TRUE` is
+  `mode = "out"`, `directed = FALSE` is `mode = "all"`.
+
+- scale:
+
+  **\[defunct\]** Passing it is an error. Computing eigenvector
+  centralization requires normalized eigenvector centrality scores.
 
 ## Value
 
@@ -71,7 +84,8 @@ A named list with the following components:
 
 ## Related documentation in the C library
 
-[`centralization_eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality)
+[`centralization_eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 
@@ -89,14 +103,14 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, mode = "all")$centralization
 #> [1] 0.1523145
 centr_clo(g, mode = "all")$centralization
 #> [1] 0.4128655
 centr_betw(g, directed = FALSE)$centralization
 #> [1] 0.2245963
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 #> [1] 0.9418167
 
 # The most centralized graph according to eigenvector centrality

@@ -83,7 +83,8 @@ on the Web. Social Networks, 25(3):211-230, 2003.
 [`similarity_dice()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_similarity_dice),
 [`similarity_inverse_log_weighted()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_similarity_inverse_log_weighted),
 [`similarity_jaccard()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_similarity_jaccard),
-[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## References
 

@@ -6,7 +6,7 @@ vertex participates in, weighting them according to their size.
 ## Usage
 
 ``` r
-subgraph_centrality(graph, ..., diag = FALSE)
+subgraph_centrality(graph, ..., weights = NA, diag = FALSE)
 ```
 
 ## Arguments
@@ -18,6 +18,15 @@ subgraph_centrality(graph, ..., diag = FALSE)
 - ...:
 
   These dots are for future extensions and must be empty.
+
+- weights:
+
+  Numeric vector giving edge weights, `NULL` or `NA`. The default, `NA`,
+  ignores edge weights, unlike in most other functions. If it is `NULL`
+  and the graph has a `weight` edge attribute, then that attribute is
+  used. With weights, the calculation uses the weighted adjacency
+  matrix, so each closed walk counts with the product of the weights of
+  its edges. The vertex ranking is not invariant to scaling the weights.
 
 - diag:
 

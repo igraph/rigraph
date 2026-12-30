@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Permute the vertices of a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/topology.R" class="external-link"><code>R/topology.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/topology.R" class="external-link"><code>R/topology.R</code></a></small>
       <div class="d-none name"><code>permute.Rd</code></div>
     </div>
 
@@ -152,11 +152,11 @@ of a graph.</p>
 <span class="r-in"><span><span class="va">g2</span><span class="op">$</span><span class="va">name</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Random graph, Gnm, 20, 50"</span>
 <span class="r-in"><span><span class="fu"><a href="V.html">V</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">$</span><span class="va">name</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "n" "h" "t" "o" "a" "i" "s" "l" "g" "j" "k" "f" "c" "q" "e" "d" "m" "p" "r"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [20] "b"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "s" "p" "a" "q" "g" "b" "m" "d" "f" "c" "h" "l" "i" "t" "r" "o" "e" "n" "k"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [20] "j"</span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 5 2 3 3 2 3 5 5 4 4 3 3 4 2 5 5 4 2 1 2 4 5 3 3 2 2 3 4 5 1 2 2 2 2 1 5 1 5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [39] 5 2 5 2 2 1 5 3 3 1 4 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 4 5 1 1 5 2 3 1 3 4 3 5 5 3 3 5 1 5 3 4 4 2 3 5 3 5 5 1 4 5 1 1 3 4 4 5 1 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [39] 3 5 4 5 2 2 5 1 3 2 5 2</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 </code></pre></div>

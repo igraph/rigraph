@@ -55,7 +55,7 @@ graph.
 
 ``` r
 
-edge_density(make_empty_graph(10))
+edge_density(make_empty_graph(10, directed = TRUE))
 #> [1] 0
 edge_density(karate)
 #> [1] 0.1390374
@@ -95,7 +95,7 @@ the two vertices.
 
 shortest_paths(karate, from = 1, to = 34)$vpath
 #> [[1]]
-#> ── <vertex sequence> 3/34 · from 2cfcaef ───────────────────────────────────────
+#> ── <vertex sequence> 3/34 · from 1ba3b08 ───────────────────────────────────────
 #> [1]  1  9 34
 distances(karate, vertices = 1, to = 34)
 #>      [,1]

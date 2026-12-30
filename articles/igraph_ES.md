@@ -60,7 +60,7 @@ la función
 
 ``` r
 
-g <- make_empty_graph()
+g <- make_empty_graph(directed = TRUE)
 ```
 
 La forma más común de crear un grafo es con
@@ -100,7 +100,7 @@ aristas:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── d461786 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 6512c64 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -127,7 +127,7 @@ aristas:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── d461786 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 6512c64 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -242,7 +242,7 @@ vértices), `igraph` muestra un error:
 g <- add_edges(g, edges = c(38, 37))
 ```
 
-    ## Error in `add_edges()`:
+    ## Error in `add_edges_impl()`:
     ## ! Out-of-range vertex IDs when adding edges. Invalid vertex ID
     ## Source: graph/type_indexededgelist.c:285
 
@@ -259,7 +259,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── c7340cc ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── 105c8e3 ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -402,7 +402,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(g)
 ```
 
-    ## ── <igraph> Ring graph ────────────────────────────────────────────── 2b9b6c3 ──
+    ## ── <igraph> Ring graph ────────────────────────────────────────────── a551bc7 ──
     ## ℹ undirected
     ## ℹ 5 vertices · 3 edges
     ## 
@@ -436,7 +436,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── cd530ba ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── 81e30a6 ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -517,7 +517,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── aa8645a ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 93ba520 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -601,7 +601,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from aa8645a ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from 93ba520 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 Para eliminar atributos:
@@ -783,7 +783,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from 43983d8 ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from c4251de ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -792,7 +792,7 @@ seq <- seq[1, 3]    # filtrar un conjunto de vértices existente
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from 43983d8 ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from c4251de ───────────────────────────────────────
     ## [1] 2 7
 
 Al seleccionar un vértice que no existe se produce un error:
@@ -802,7 +802,7 @@ Al seleccionar un vértice que no existe se produce un error:
 seq <- V(graph)[2, 3, 7, "foo", 3.5]
 ```
 
-    ## Error in `simple_vs_index()` at rigraph/R/iterators.R:1045:7:
+    ## Error in `simple_vs_index()` at igraph/R/iterators.R:1045:7:
     ## ! Unknown vertex selected.
 
 Los nombres de los atributos también pueden utilizarse tal cual dentro
@@ -882,7 +882,7 @@ Carmina (cuyo ID de vértice es el 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from aa8645a ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 93ba520 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -893,7 +893,7 @@ Por supuesto, también funciona con nombres de vértices:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from aa8645a ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 93ba520 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -920,7 +920,7 @@ vértice es el 6):
 E(g) [ 3:5 %--% 5:6 ]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from aa8645a ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from 93ba520 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 Para que el operador `%--%` funcione con nombres, puedes construir
@@ -956,7 +956,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from aa8645a ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from 93ba520 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 

@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Large Graph Layout</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/layout.R" class="external-link"><code>R/layout.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/layout.R" class="external-link"><code>R/layout.R</code></a></small>
       <div class="d-none name"><code>layout_with_lgl.Rd</code></div>
     </div>
 
@@ -84,7 +84,7 @@
 
 
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
-<dd><p>The input graph</p></dd>
+<dd><p>The input graph.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -92,38 +92,51 @@
 
 
 <dt id="arg-max-iter">max_iter<a class="anchor" aria-label="anchor" href="#arg-max-iter"></a></dt>
-<dd><p>The maximum number of iterations to perform (150).</p></dd>
+<dd><p>The maximum number of iterations in each step (150).
+The running time is roughly proportional to this value.</p></dd>
 
 
 <dt id="arg-maxdelta">maxdelta<a class="anchor" aria-label="anchor" href="#arg-maxdelta"></a></dt>
-<dd><p>The maximum change for a vertex during an iteration. The
-default <code>NULL</code> uses the number of vertices.</p></dd>
+<dd><p>The maximum distance a vertex may move in the first iteration
+of each step.
+The limit then decreases towards zero, at a rate set by <code>coolexp</code>.
+The default <code>NULL</code> uses <code>2 * sqrt(area / vcount(graph))</code>, twice the
+equilibrium edge length.
+Much larger values tend to produce tangled layouts.</p></dd>
 
 
 <dt id="arg-area">area<a class="anchor" aria-label="anchor" href="#arg-area"></a></dt>
-<dd><p>The area of the surface on which the vertices are placed. The
-default <code>NULL</code> uses the square of the number of vertices.</p></dd>
+<dd><p>The nominal area of the layout, which sets its scale.
+Vertices may be placed outside of this area.
+The default <code>NULL</code> uses the square of the number of vertices.</p></dd>
 
 
 <dt id="arg-coolexp">coolexp<a class="anchor" aria-label="anchor" href="#arg-coolexp"></a></dt>
-<dd><p>The cooling exponent of the simulated annealing (1.5).</p></dd>
+<dd><p>The cooling exponent (1.5).
+Must be positive.</p></dd>
 
 
 <dt id="arg-repulserad">repulserad<a class="anchor" aria-label="anchor" href="#arg-repulserad"></a></dt>
-<dd><p>Cancellation radius for the repulsion. The default
-<code>NULL</code> uses the <code>area</code> times the number of vertices.</p></dd>
+<dd><p>The repulsion between two vertices drops to zero at a
+distance equal to the cube root of this value.
+The default <code>NULL</code> uses the <code>area</code> times the number of vertices.
+This parameter usually has little effect, as <code>cellsize</code> limits the
+repulsion to much shorter distances.</p></dd>
 
 
 <dt id="arg-cellsize">cellsize<a class="anchor" aria-label="anchor" href="#arg-cellsize"></a></dt>
-<dd><p>The size of the cells for the grid. When calculating the
-repulsion forces between vertices only vertices in the same or neighboring
-grid cells are taken into account. The default <code>NULL</code> uses the square
-root of the square root of the <code>area</code>.</p></dd>
+<dd><p>The side length of the cells of the grid that is used to speed
+up the calculation of the repulsion.
+Vertices repel each other only if they are closer than this.
+The default <code>NULL</code> uses <code>1.5 * sqrt(area / vcount(graph))</code>, 1.5 times the
+equilibrium edge length.
+Values up to about twice as large can improve the layout of trees, but
+increase the running time.</p></dd>
 
 
 <dt id="arg-root">root<a class="anchor" aria-label="anchor" href="#arg-root"></a></dt>
-<dd><p>The ID of the vertex to place at the middle of the layout. The
-default value is -1 which means that a random vertex is selected.</p></dd>
+<dd><p>The ID of the vertex from which the layout is built up.
+The default <code>NULL</code> selects a random vertex.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -132,13 +145,44 @@ default value is -1 which means that a random vertex is selected.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>layout_with_lgl()</code> is for large connected graphs, it is similar to the layout
+    <p><code>layout_with_lgl()</code> is a force-directed layout, similar to the layout
 generator of the Large Graph Layout software
-(<a href="https://lgl.sourceforge.net/" class="external-link">https://lgl.sourceforge.net/</a>).</p>
+(<a href="https://lgl.sourceforge.net/" class="external-link">https://lgl.sourceforge.net/</a>).
+It works best for large sparse graphs with a tree-like or spatial structure,
+such as trees, meshes, road networks and power grids.
+For dense graphs, and for graphs with many high-degree vertices,
+<code><a href="layout_with_fr.html">layout_with_fr()</a></code> or <code><a href="layout_with_drl.html">layout_with_drl()</a></code> may give better results.</p>
+<p>The graph must be connected.
+Use <code><a href="merge_coords.html">layout_components()</a></code> to lay out the components of a disconnected graph
+separately.</p>
+<p>The layout is built in steps, starting from the <code>root</code> vertex.
+Its neighbors are added in the first step, its second neighbors in the second
+step, and so on.
+In each step, the positions of all vertices placed so far are refined.</p>
+<p>The order in which vertices are added is determined by a spanning tree of the
+graph.
+The original LGL algorithm uses a minimum spanning tree, computed from edge
+weights.
+This function does not use weights, and uses a breadth-first search tree
+starting from the <code>root</code> vertex instead.</p>
+<p>The scale of the layout is set by the equilibrium edge length
+\(k = \sqrt{A / n}\), where \(A\) is the <code>area</code> and
+\(n\) is the number of vertices.
+This is the distance of two connected vertices when no other forces act on them.
+The defaults of <code>maxdelta</code>, <code>repulserad</code> and <code>cellsize</code> are calculated from
+the <code>area</code>, so changing only the <code>area</code> rescales the layout.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_lgl" class="external-link"><code>layout_lgl()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>A. T. Adai, S. V. Date, S. Wieland, and E. M. Marcotte:
+LGL: Creating a Map of Protein Function with an Algorithm for Visualizing
+Very Large Biological Networks.
+<em>Journal of Molecular Biology</em> 340(1), 179–190 (2004).
+<a href="https://doi.org/10.1016/j.jmb.2004.04.047" class="external-link">doi:10.1016/j.jmb.2004.04.047</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -172,6 +216,22 @@ generator of the Large Graph Layout software
     <p>Gabor Csardi <a href="mailto:csardi.gabor@gmail.com">csardi.gabor@gmail.com</a></p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># A road-like network: a square grid with a quarter of its edges removed</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_lattice.html">make_lattice</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="delete_edges.html">delete_edges</a></span><span class="op">(</span><span class="va">g</span>, <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="gsize.html">ecount</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, <span class="fu"><a href="gsize.html">ecount</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="components.html">largest_component</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span>, layout <span class="op">=</span> <span class="fu">layout_with_lgl</span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, vertex.size <span class="op">=</span> <span class="fl">1</span>, vertex.label <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="layout_with_lgl-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A large random tree</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_tree.html">sample_tree</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span>, layout <span class="op">=</span> <span class="fu">layout_with_lgl</span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, vertex.size <span class="op">=</span> <span class="fl">1</span>, vertex.label <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="layout_with_lgl-2.png" alt="" width="700" height="433"></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

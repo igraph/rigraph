@@ -60,7 +60,7 @@ happened."><meta property="og:image" content="https://r.igraph.org/logo.png"></h
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Random citation graphs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/games.R" class="external-link"><code>R/games.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/games.R" class="external-link"><code>R/games.R</code></a></small>
       <div class="d-none name"><code>sample_last_cit.Rd</code></div>
     </div>
 
@@ -141,15 +141,20 @@ happened.</p>
 
 
 <dt id="arg-agebins">agebins<a class="anchor" aria-label="anchor" href="#arg-agebins"></a></dt>
-<dd><p>Number of aging bins. The default <code>NULL</code> uses <code>n / 7100</code>.</p></dd>
+<dd><p>Number of aging bins, a whole number of at least one.
+The default <code>NULL</code> takes <code>length(pref) - 1</code> when <code>pref</code> is given,
+and <code>max(1, round(n / 7100))</code> otherwise.
+Choosing <code>agebins</code> and <code>pref</code> explicitly is recommended.</p></dd>
 
 
 <dt id="arg-pref">pref<a class="anchor" aria-label="anchor" href="#arg-pref"></a></dt>
 <dd><p>Vector (<code>sample_last_cit()</code> and <code>sample_cit_types()</code> or
 matrix (<code>sample_cit_cit_types()</code>) giving the (unnormalized) citation
-probabilities for the different vertex types. The default <code>NULL</code> uses
-<code>(1:(agebins + 1))^-3</code> for <code>sample_last_cit()</code> and all-one probabilities
-for the other two.</p></dd>
+probabilities for the different vertex types.
+For <code>sample_last_cit()</code>, it has <code>agebins + 1</code> entries:
+one per age bin of the last citation, then one for vertices never cited.
+The default <code>NULL</code> uses the decay \(t^{-3}\), <code>(1:(agebins + 1))^-3</code>,
+for <code>sample_last_cit()</code>, and all-one probabilities for the other two.</p></dd>
 
 
 <dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>

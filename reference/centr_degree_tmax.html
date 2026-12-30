@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Theoretical maximum for degree centralization</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/centralization.R" class="external-link"><code>R/centralization.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/centralization.R" class="external-link"><code>R/centralization.R</code></a></small>
       <div class="d-none name"><code>centr_degree_tmax.Rd</code></div>
     </div>
 
@@ -113,7 +113,7 @@ centrality score for graphs with given order and other parameters.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
-    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree_tmax" class="external-link"><code>centralization_degree_tmax()</code></a></p>
+    <p><a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree_tmax" class="external-link"><code>centralization_degree_tmax()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -131,11 +131,11 @@ centrality score for graphs with given order and other parameters.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># A BA graph is quite centralized</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">1000</span>, m <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="centr_degree.html">centr_degree</a></span><span class="op">(</span><span class="va">g</span>, normalized <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">centralization</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu">`/`</span><span class="op">(</span><span class="fu">centr_degree_tmax</span><span class="op">(</span><span class="va">g</span>, loops <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">1000</span>, m <span class="op">=</span> <span class="fl">4</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="centr_degree.html">centr_degree</a></span><span class="op">(</span><span class="va">g</span>, normalized <span class="op">=</span> <span class="cn">FALSE</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">$</span><span class="va">centralization</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
+<span class="r-in"><span>  <span class="fu">`/`</span><span class="op">(</span><span class="fu">centr_degree_tmax</span><span class="op">(</span><span class="va">g</span>, loops <span class="op">=</span> <span class="cn">FALSE</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1599896</span>
-<span class="r-in"><span><span class="fu"><a href="centr_degree.html">centr_degree</a></span><span class="op">(</span><span class="va">g</span>, normalized <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">centralization</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="centr_degree.html">centr_degree</a></span><span class="op">(</span><span class="va">g</span>, normalized <span class="op">=</span> <span class="cn">TRUE</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span><span class="op">$</span><span class="va">centralization</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1598295</span>
 </code></pre></div>
     </div>

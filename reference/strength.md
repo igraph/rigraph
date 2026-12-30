@@ -62,6 +62,7 @@ A numeric vector giving the strength of the vertices.
 
 [`strength()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_strength),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
@@ -99,9 +100,9 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-g <- make_star(10)
+g <- make_star(10, mode = "in")
 E(g)$weight <- seq(ecount(g))
-strength(g)
+strength(g, mode = "all")
 #>  [1] 45  1  2  3  4  5  6  7  8  9
 strength(g, mode = "out")
 #>  [1] 0 1 2 3 4 5 6 7 8 9
@@ -110,6 +111,6 @@ strength(g, mode = "in")
 
 # No weights
 g <- make_ring(10)
-strength(g)
+strength(g, mode = "all")
 #>  [1] 2 2 2 2 2 2 2 2 2 2
 ```

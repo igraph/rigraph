@@ -157,7 +157,7 @@ Other functions for manipulating graph structure:
 
 ``` r
 # 10 vertices named a,b,c,... and no edges
-g <- make_empty_graph() + vertices(letters[1:10])
+g <- make_empty_graph(directed = TRUE) + vertices(letters[1:10])
 
 # Add edges to make it a ring
 g <- g + path(letters[1:10], letters[1], color = "grey")

@@ -54,6 +54,7 @@ in all components of the graph, see the examples below.
 ## Related documentation in the C library
 
 [`unfold_tree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_unfold_tree),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
@@ -92,10 +93,10 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-g <- make_tree(10) %du% make_tree(10)
+g <- make_tree(10, mode = "out") %du% make_tree(10, mode = "out")
 V(g)$id <- seq_len(vcount(g)) - 1
 roots <- sapply(decompose(g), function(x) {
   V(x)$id[topo_sort(x)[1] + 1]
 })
-tree <- unfold_tree(g, roots = roots)
+tree <- unfold_tree(g, roots = roots, mode = "all")
 ```

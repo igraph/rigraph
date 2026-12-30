@@ -6,7 +6,7 @@ Sampling from the stochastic block model of networks
 
 ``` r
 sample_sbm(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -17,7 +17,7 @@ sample_sbm(
 )
 
 sbm(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -32,7 +32,8 @@ sbm(
 
 - n:
 
-  Number of vertices in the graph.
+  Number of vertices in the graph. `NULL`, the default, means the sum of
+  `block_sizes`; otherwise it must equal that sum.
 
 - pref_matrix:
 
@@ -43,8 +44,8 @@ sbm(
 
 - block_sizes:
 
-  Numeric vector giving the number of vertices in each group. The sum of
-  the vector must match the number of vertices.
+  Numeric vector giving the number of vertices in each group. Its sum is
+  the number of vertices.
 
 - ...:
 
@@ -127,25 +128,25 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ## Two groups with not only few connection between groups
 pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
-g <- sample_sbm(1000, pref_matrix = pm, block_sizes = c(300, 700))
+g <- sample_sbm(pref_matrix = pm, block_sizes = c(300, 700))
 g
-#> ── <igraph> Stochastic block model ────────────────────────────────── ff464cc ──
+#> ── <igraph> Stochastic block model ────────────────────────────────── 9eaf8c5 ──
 #> ℹ undirected
-#> ℹ 1000 vertices · 16764 edges
+#> ℹ 1000 vertices · 17053 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, loops <lgl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#>     [1] 2 ─ 3       1 ─ 4       6 ─ 7       2 ─ 8       1 ─ 10      2 ─ 11     
-#>     [7] 3 ─ 11      6 ─ 12      3 ─ 13      10 ─ 13     11 ─ 13     1 ─ 14     
-#>    [13] 3 ─ 14      6 ─ 16      2 ─ 17      6 ─ 17      9 ─ 17      16 ─ 18    
-#>    [19] 11 ─ 19     12 ─ 19     13 ─ 19     16 ─ 20     4 ─ 21      19 ─ 21    
-#>    [25] 1 ─ 22      2 ─ 22      8 ─ 22      11 ─ 22     17 ─ 22     1 ─ 23     
-#>    [31] 14 ─ 23     5 ─ 24      7 ─ 24      9 ─ 24      19 ─ 24     4 ─ 25     
-#>    [37] 10 ─ 25     13 ─ 25     14 ─ 25     1 ─ 26      7 ─ 26      5 ─ 27     
-#>    [43] 8 ─ 27      23 ─ 27     23 ─ 28     8 ─ 29      9 ─ 29      21 ─ 29    
-#>    [49] 22 ─ 29     25 ─ 29     9 ─ 30      11 ─ 30     17 ─ 30     22 ─ 30    
-#>    [55] 25 ─ 30     28 ─ 31     1 ─ 32      9 ─ 32      10 ─ 32     17 ─ 32    
+#>     [1] 1 ─ 2       3 ─ 4       1 ─ 9       2 ─ 9       10 ─ 11     8 ─ 12     
+#>     [7] 5 ─ 15      1 ─ 16      13 ─ 16     12 ─ 17     1 ─ 18      1 ─ 19     
+#>    [13] 3 ─ 19      6 ─ 19      15 ─ 19     17 ─ 20     19 ─ 20     7 ─ 21     
+#>    [19] 19 ─ 21     2 ─ 22      12 ─ 22     14 ─ 22     16 ─ 22     12 ─ 24    
+#>    [25] 13 ─ 24     11 ─ 25     23 ─ 25     8 ─ 26      11 ─ 26     13 ─ 26    
+#>    [31] 19 ─ 26     15 ─ 27     1 ─ 28      7 ─ 28      11 ─ 28     13 ─ 28    
+#>    [37] 17 ─ 28     23 ─ 28     27 ─ 28     2 ─ 30      9 ─ 30      13 ─ 30    
+#>    [43] 24 ─ 30     25 ─ 30     27 ─ 30     6 ─ 31      9 ─ 31      10 ─ 31    
+#>    [49] 12 ─ 31     29 ─ 31     30 ─ 31     2 ─ 35      6 ─ 35      21 ─ 35    
+#>    [55] 10 ─ 36     18 ─ 36     26 ─ 36     32 ─ 36     1 ─ 37      17 ─ 37    
 #> + ... omitted several edges
 ```

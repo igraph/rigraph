@@ -57,6 +57,7 @@ of this function was done by Keith Briggs, thanks Keith.
 
 ## Related documentation in the C library
 
+[`girth()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_girth),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## References
@@ -111,16 +112,16 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 # No cycle in a tree
-g <- make_tree(1000, 3)
+g <- make_tree(1000, 3, mode = "out")
 girth(g)
 #> $girth
 #> [1] Inf
 #> 
 #> $cycle
-#> ── <vertex sequence> 0/1000 · from 04cf699 ─────────────────────────────────────
+#> ── <vertex sequence> 0/1000 · from d00dcf5 ─────────────────────────────────────
 #> 
 #> $circle
-#> ── <vertex sequence> 0/1000 · from 04cf699 ─────────────────────────────────────
+#> ── <vertex sequence> 0/1000 · from d00dcf5 ─────────────────────────────────────
 #> 
 
 # The worst case running time is for a ring
@@ -130,7 +131,7 @@ girth(g)
 #> [1] 100
 #> 
 #> $cycle
-#> ── <vertex sequence> 100/100 · from ab23f89 ────────────────────────────────────
+#> ── <vertex sequence> 100/100 · from 263bed6 ────────────────────────────────────
 #>   [1]  51  52  53  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68
 #>  [19]  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86
 #>  [37]  87  88  89  90  91  92  93  94  95  96  97  98  99 100   1   2   3   4
@@ -139,7 +140,7 @@ girth(g)
 #>  [91]  41  42  43  44  45  46  47  48  49  50
 #> 
 #> $circle
-#> ── <vertex sequence> 100/100 · from ab23f89 ────────────────────────────────────
+#> ── <vertex sequence> 100/100 · from 263bed6 ────────────────────────────────────
 #>   [1]  51  52  53  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68
 #>  [19]  69  70  71  72  73  74  75  76  77  78  79  80  81  82  83  84  85  86
 #>  [37]  87  88  89  90  91  92  93  94  95  96  97  98  99 100   1   2   3   4
@@ -155,11 +156,11 @@ girth(g)
 #> [1] 10
 #> 
 #> $cycle
-#> ── <vertex sequence> 10/1000 · from 5b67e85 ────────────────────────────────────
+#> ── <vertex sequence> 10/1000 · from acba7aa ────────────────────────────────────
 #>  [1] 819 813 578 477 824 199  53 759 280 787
 #> 
 #> $circle
-#> ── <vertex sequence> 10/1000 · from 5b67e85 ────────────────────────────────────
+#> ── <vertex sequence> 10/1000 · from acba7aa ────────────────────────────────────
 #>  [1] 819 813 578 477 824 199  53 759 280 787
 #> 
 ```

@@ -49,7 +49,8 @@ A real number.
 
 ## Related documentation in the C library
 
-[`compare_communities()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_compare_communities)
+[`compare_communities()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_compare_communities),
+[`community_to_membership()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_to_membership)
 
 ## References
 

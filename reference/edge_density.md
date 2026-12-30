@@ -129,7 +129,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-edge_density(make_empty_graph(n = 10)) # graphs without edges have density 0
+edge_density(make_empty_graph(n = 10, directed = TRUE)) # graphs without edges have density 0
 #> [1] 0
 edge_density(make_full_graph(n = 10)) # complete graphs have density 1
 #> [1] 1

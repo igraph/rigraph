@@ -42,6 +42,7 @@ This function calculates the coreness for each vertex.
 ## Related documentation in the C library
 
 [`coreness()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_coreness),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## References

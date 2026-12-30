@@ -125,6 +125,10 @@ The syntax for `plot.dendrogram` (`mode="dendrogram"`):
 The extra arguments are simply passed to
 [`as.dendrogram()`](https://rdrr.io/r/stats/dendrogram.html).
 
+## Related documentation in the C library
+
+[`community_to_membership()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_to_membership)
+
 ## See also
 
 Community detection:

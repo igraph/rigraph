@@ -113,6 +113,7 @@ local efficiency above.
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`local_efficiency()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_local_efficiency),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`average_local_efficiency()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_average_local_efficiency)
 
 ## References

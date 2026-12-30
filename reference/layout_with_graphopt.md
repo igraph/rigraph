@@ -84,6 +84,10 @@ forces among the vertices and then the physical system is simulated
 until it reaches an equilibrium. (There is no simulated annealing or
 anything like that, so a stable fixed point is not guaranteed.)
 
+## Related documentation in the C library
+
+[`layout_graphopt()`](https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_graphopt)
+
 ## See also
 
 [`with_graphopt()`](https://r.igraph.org/reference/layout_spec.md) to

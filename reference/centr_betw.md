@@ -68,13 +68,13 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, mode = "all")$centralization
 #> [1] 0.1618335
 centr_clo(g, mode = "all")$centralization
 #> [1] 0.437051
 centr_betw(g, directed = FALSE)$centralization
 #> [1] 0.2764392
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 #> [1] 0.9486925
 ```

@@ -64,7 +64,7 @@ Other centralization related:
 
 ``` r
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
+g <- sample_pa(1000, m = 4, directed = TRUE)
 centr_clo(g, normalized = FALSE)$centralization %>%
   `/`(centr_clo_tmax(g))
 #> [1] NaN

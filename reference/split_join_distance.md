@@ -43,7 +43,8 @@ distance will be zero.
 
 ## Related documentation in the C library
 
-[`split_join_distance()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_split_join_distance)
+[`split_join_distance()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_split_join_distance),
+[`community_to_membership()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_to_membership)
 
 ## References
 

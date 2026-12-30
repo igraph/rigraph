@@ -8,10 +8,12 @@ centralities of the vertices `v` within it.
 ``` r
 eigen_centrality(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
+  ...,
+  mode = c("all", "out", "in", "total"),
   weights = NULL,
-  options = arpack_defaults()
+  options = NULL,
+  directed = deprecated(),
+  scale = deprecated()
 )
 ```
 
@@ -21,14 +23,19 @@ eigen_centrality(
 
   Graph to be analyzed.
 
-- directed:
+- ...:
 
-  Logical, whether to consider direction of the edges in directed
-  graphs. It is ignored for undirected graphs.
+  These dots are for future extensions and must be empty.
 
-- scale:
+- mode:
 
-  **\[deprecated\]** Normalization will always take place.
+  Character string, how to treat edge directions in directed graphs.
+  `"out"` follows them: the centrality of a vertex is proportional to
+  the sum of centralities of vertices pointing to it. `"all"` ignores
+  them. `"in"` reverses them. It is ignored for undirected graphs. The
+  default `"all"` is the behavior of the earlier default
+  `directed = FALSE`; for directed graphs it will change to `"out"` in a
+  later release, and relying on it gives a soft deprecation warning.
 
 - weights:
 
@@ -48,6 +55,18 @@ eigen_centrality(
 
   A named list, to override some ARPACK options. See
   [`arpack()`](https://r.igraph.org/reference/arpack.md) for details.
+  `NULL` means
+  [`arpack_defaults()`](https://r.igraph.org/reference/arpack.md).
+
+- directed:
+
+  **\[deprecated\]** Use `mode` instead: `directed = TRUE` is
+  `mode = "out"`, `directed = FALSE` is `mode = "all"`.
+
+- scale:
+
+  **\[defunct\]** Passing it is an error. Normalization always takes
+  place.
 
 ## Value
 
@@ -91,9 +110,10 @@ is because each loop edge has *two* endpoints that are both connected to
 the same vertex, and you could traverse the loop edge via either
 endpoint.
 
-In the directed case, the left eigenvector of the adjacency matrix is
-calculated. In other words, the centrality of a vertex is proportional
-to the sum of centralities of vertices pointing to it.
+For directed graphs with `mode = "out"`, the left eigenvector of the
+adjacency matrix is calculated. In other words, the centrality of a
+vertex is proportional to the sum of centralities of vertices pointing
+to it. `mode = "in"` uses the right eigenvector instead.
 
 Eigenvector centrality is meaningful only for (strongly) connected
 graphs. Undirected graphs that are not connected should be decomposed
@@ -118,6 +138,7 @@ for more about ARPACK in igraph.
 ## Related documentation in the C library
 
 [`eigenvector_centrality()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_eigenvector_centrality),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),

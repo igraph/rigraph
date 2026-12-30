@@ -34,6 +34,10 @@ The second method works on
 [`communities()`](https://r.igraph.org/reference/communities.md)
 objects.
 
+## Related documentation in the C library
+
+[`community_to_membership()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_to_membership)
+
 ## See also
 
 [`components()`](https://r.igraph.org/reference/components.md) and the

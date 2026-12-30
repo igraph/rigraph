@@ -58,7 +58,7 @@ participates in, weighting them according to their size."><meta property="og:ima
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Find subgraph centrality scores of network positions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/centrality.R" class="external-link"><code>R/centrality.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/centrality.R" class="external-link"><code>R/centrality.R</code></a></small>
       <div class="d-none name"><code>subgraph_centrality.Rd</code></div>
     </div>
 
@@ -69,7 +69,7 @@ participates in, weighting them according to their size.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">subgraph_centrality</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, diag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">subgraph_centrality</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, weights <span class="op">=</span> <span class="cn">NA</span>, diag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -82,6 +82,16 @@ participates in, weighting them according to their size.</p>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>These dots are for future extensions and must be empty.</p></dd>
+
+
+<dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
+<dd><p>Numeric vector giving edge weights, <code>NULL</code> or <code>NA</code>.
+The default, <code>NA</code>, ignores edge weights, unlike in most other functions.
+If it is <code>NULL</code> and the graph has a <code>weight</code> edge attribute, then that
+attribute is used.
+With weights, the calculation uses the weighted adjacency matrix, so each
+closed walk counts with the product of the weights of its edges.
+The vertex ranking is not invariant to scaling the weights.</p></dd>
 
 
 <dt id="arg-diag">diag<a class="anchor" aria-label="anchor" href="#arg-diag"></a></dt>

@@ -117,7 +117,7 @@ Centrality measures:
 ``` r
 
 g <- make_ring(10)
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 harmonic_centrality(g)
 #>  [1] 4.366667 4.366667 4.366667 4.366667 4.366667 4.366667 4.366667 4.366667
 #>  [9] 4.366667 4.366667

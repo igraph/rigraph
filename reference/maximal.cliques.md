@@ -20,13 +20,13 @@ maximal.cliques(graph, min = NULL, max = NULL, subset = NULL, file = NULL)
 
 - min:
 
-  Numeric constant, lower limit on the size of the cliques to find.
-  `NULL` means no limit, i.e. it is the same as 0.
+  Numeric constant, lower limit on the size of the cliques to find. The
+  default `0` means no limit.
 
 - max:
 
-  Numeric constant, upper limit on the size of the cliques to find.
-  `NULL` means no limit.
+  Numeric constant, upper limit on the size of the cliques to find. The
+  default `Inf` means no limit. `NULL` and `0` also mean no limit.
 
 - subset:
 

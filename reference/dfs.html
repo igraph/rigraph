@@ -58,7 +58,7 @@ root vertex and tries to go quickly as far from as possible."><meta property="og
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Depth-first search</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
       <div class="d-none name"><code>dfs.Rd</code></div>
     </div>
 
@@ -272,7 +272,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## A graph with two separate trees</span></span></span>
 <span class="r-in"><span><span class="fu">dfs</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op"><a href="disjoint_union.html">%du%</a></span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span> <span class="op"><a href="disjoint_union.html">%du%</a></span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  root <span class="op">=</span> <span class="fl">1</span>, mode <span class="op">=</span> <span class="st">"out"</span>,</span></span>
 <span class="r-in"><span>  unreachable <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  order <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
@@ -286,15 +286,15 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "out"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $order</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 8d9a62d ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 497e266 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  1  2  4  8  9  5 10  3  6  7 11 12 14 18 19 15 20 13 16 17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $order.out</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 8d9a62d ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 497e266 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]  8  9  4 10  5  2  6  7  3  1 18 19 14 20 15 12 16 17 13 11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $parent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 8d9a62d ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 497e266 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dist</span>
@@ -304,7 +304,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "out"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $father</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 8d9a62d ──────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 20/20 · from 497e266 ──────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] NA  1  1  2  2  3  3  4  4  5 NA 11 11 12 12 13 13 14 14 15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
@@ -318,7 +318,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-in"><span>  <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu">dfs</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  root <span class="op">=</span> <span class="fl">1</span>, mode <span class="op">=</span> <span class="st">"out"</span>,</span></span>
 <span class="r-in"><span>  in_callback <span class="op">=</span> <span class="va">f.in</span>, out_callback <span class="op">=</span> <span class="va">f.out</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
@@ -348,7 +348,7 @@ to terminate it. See examples below on how to use the callback functions.</p>
 <span class="r-in"><span>  <span class="va">data</span><span class="op">[</span><span class="st">"vid"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu">dfs</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op"><a href="disjoint_union.html">%du%</a></span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  graph <span class="op">=</span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span> <span class="op"><a href="disjoint_union.html">%du%</a></span> <span class="fu"><a href="make_tree.html">make_tree</a></span><span class="op">(</span><span class="fl">10</span>, mode <span class="op">=</span> <span class="st">"out"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  root <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>  out_callback <span class="op">=</span> <span class="va">f.out</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>

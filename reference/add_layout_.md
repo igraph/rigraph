@@ -58,7 +58,7 @@ Other graph layouts:
 ## Examples
 
 ``` r
-(make_star(11) + make_star(11)) %>%
+(make_star(11, mode = "in") + make_star(11, mode = "in")) %>%
   add_layout_(as_star(), component_wise()) %>%
   plot()
 ```

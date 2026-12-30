@@ -60,7 +60,7 @@ connectivity status of vertex pairs follows a Bernoulli distribution."><meta pro
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Generate random graphs according to the \(G(n,p)\) Erdős-Rényi model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/games.R" class="external-link"><code>R/games.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/games.R" class="external-link"><code>R/games.R</code></a></small>
       <div class="d-none name"><code>sample_gnp.Rd</code></div>
     </div>
 
@@ -166,9 +166,9 @@ Mathematicae</em> 6, 290–297 (1959).</p>
 <span class="r-in"><span><span class="co"># Random graph with expected mean degree of 2</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_gnp</span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">2</span> <span class="op">/</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="degree.html">degree</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.058</span>
-<span class="r-in"><span><span class="fu"><a href="degree.html">degree_distribution</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.127 0.284 0.230 0.202 0.103 0.036 0.012 0.004 0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.924</span>
+<span class="r-in"><span><span class="fu"><a href="degree.html">degree_distribution</a></span><span class="op">(</span><span class="va">g</span>, mode <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.153 0.285 0.244 0.186 0.087 0.029 0.013 0.002 0.001</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Pick a simple graph on 6 vertices uniformly at random</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sample_gnp</span><span class="op">(</span><span class="fl">6</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>

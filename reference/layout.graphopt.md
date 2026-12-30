@@ -42,3 +42,7 @@ layout.graphopt(
 
   The mass of the vertices, used for the spring forces. The default is
   30.
+
+## Related documentation in the C library
+
+[`layout_graphopt()`](https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_graphopt)

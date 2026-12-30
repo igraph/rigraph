@@ -225,11 +225,11 @@ rowMeans(replicate(
   100,
   degree(sample_chung_lu(c(1, 3, 2, 1), c(2, 1, 2, 2)), mode = "out")
 ))
-#> [1] 0.94 3.01 1.92 0.98
+#> [1] 1.07 3.07 1.89 1.08
 
 rowMeans(replicate(
   100,
   degree(sample_chung_lu(c(1, 3, 2, 1), c(2, 1, 2, 2), variant = "maxent"), mode = "out")
 ))
-#> [1] 0.81 1.70 1.33 0.68
+#> [1] 0.90 1.59 1.32 0.68
 ```

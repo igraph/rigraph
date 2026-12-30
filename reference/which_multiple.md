@@ -119,7 +119,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 # Loops
-g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
 any_loop(g)
 #> [1] TRUE
 which_loop(g)
@@ -128,7 +128,7 @@ count_loops(g)
 #> [1] 3
 
 # Multiple edges
-g <- sample_pa(10, m = 3, algorithm = "bag")
+g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 any_multiple(g)
 #> [1] TRUE
 which_multiple(g)
@@ -144,13 +144,13 @@ all(count_multiple(simplify(g)) == 1)
 #> [1] TRUE
 
 # Direction of the edge is important
-which_multiple(make_graph(c(1, 2, 2, 1)))
+which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE))
 #> [1] FALSE FALSE
 which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE))
 #> [1] FALSE  TRUE
 
 # Remove multiple edges but keep multiplicity
-g <- sample_pa(10, m = 3, algorithm = "bag")
+g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 E(g)$weight <- count_multiple(g)
 g <- simplify(g, edge_attr_combine = list(weight = "min"))
 any(which_multiple(g))

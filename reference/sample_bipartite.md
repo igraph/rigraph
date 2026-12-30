@@ -119,7 +119,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 sample_bipartite(10, 5, p = 0)
 #> Warning: `sample_bipartite()` was deprecated in igraph 2.2.0.
 #> ℹ Please use `sample_bipartite_gnp()` instead.
-#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 41d49ed ──
+#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 8a1aaa7 ──
 #> ℹ undirected · bipartite
 #> ℹ 15 vertices · 0 edges
 #> 
@@ -129,7 +129,7 @@ sample_bipartite(10, 5, p = 0)
 
 ## full graph
 sample_bipartite(10, 5, p = 1)
-#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 3103704 ──
+#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── daf9d5c ──
 #> ℹ undirected · bipartite
 #> ℹ 15 vertices · 50 edges
 #> 
@@ -148,22 +148,22 @@ sample_bipartite(10, 5, p = 1)
 
 ## random bipartite graph
 sample_bipartite(10, 5, p = 0.1)
-#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── f484d96 ──
+#> ── <igraph> Bipartite Gnp random graph ────────────────────────────── 60bfeaa ──
 #> ℹ undirected · bipartite
-#> ℹ 15 vertices · 4 edges
+#> ℹ 15 vertices · 5 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, p <dbl>
 #> → vertex: type <lgl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#> [1] 4 ─ 11  5 ─ 13  4 ─ 14  3 ─ 15 
+#> [1] 1 ─ 11  3 ─ 11  5 ─ 11  5 ─ 14  6 ─ 15 
 
 ## directed bipartite graph, G(n,m)
 sample_bipartite(10, 5, type = "Gnm", m = 20, directed = TRUE, mode = "all")
 #> Warning: `sample_bipartite()` was deprecated in igraph 2.2.0.
 #> ℹ Please use `sample_bipartite_gnm()` instead.
-#> ── <igraph> Bipartite Gnm random graph ────────────────────────────── e624555 ──
+#> ── <igraph> Bipartite Gnm random graph ────────────────────────────── 32af060 ──
 #> ℹ directed · bipartite
 #> ℹ 15 vertices · 20 edges
 #> 
@@ -172,7 +172,7 @@ sample_bipartite(10, 5, type = "Gnm", m = 20, directed = TRUE, mode = "all")
 #> → vertex: type <lgl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#>  [1] 9 → 11   10 → 11  3 → 12   7 → 12   8 → 12   2 → 13   5 → 13   4 → 14  
-#>  [9] 10 → 14  2 → 15   7 → 15   8 → 15   14 → 4   15 → 4   11 → 5   14 → 6  
-#> [17] 11 → 7   14 → 7   12 → 8   11 → 9  
+#>  [1] 5 → 11   9 → 12   4 → 13   8 → 13   2 → 15   5 → 15   7 → 15   12 → 1  
+#>  [9] 13 → 1   14 → 1   14 → 2   14 → 3   13 → 4   11 → 6   12 → 7   15 → 7  
+#> [17] 12 → 9   13 → 9   11 → 10  13 → 10 
 ```

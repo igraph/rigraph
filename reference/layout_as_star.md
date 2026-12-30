@@ -89,7 +89,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 
 ``` r
 
-g <- make_star(10)
+g <- make_star(10, mode = "in")
 layout_as_star(g)
 #>             [,1]       [,2]
 #>  [1,]  0.0000000  0.0000000

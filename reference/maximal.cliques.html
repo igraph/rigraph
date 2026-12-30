@@ -60,7 +60,7 @@ consistent API."><meta property="og:image" content="https://r.igraph.org/logo.pn
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Functions to find cliques, i.e. complete subgraphs in a graph</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/cliques.R" class="external-link"><code>R/cliques.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/cliques.R" class="external-link"><code>R/cliques.R</code></a></small>
       <div class="d-none name"><code>maximal.cliques.Rd</code></div>
     </div>
 
@@ -85,12 +85,12 @@ consistent API.</p>
 
 <dt id="arg-min">min<a class="anchor" aria-label="anchor" href="#arg-min"></a></dt>
 <dd><p>Numeric constant, lower limit on the size of the cliques to find.
-<code>NULL</code> means no limit, i.e. it is the same as 0.</p></dd>
+The default <code>0</code> means no limit.</p></dd>
 
 
 <dt id="arg-max">max<a class="anchor" aria-label="anchor" href="#arg-max"></a></dt>
 <dd><p>Numeric constant, upper limit on the size of the cliques to find.
-<code>NULL</code> means no limit.</p></dd>
+The default <code>Inf</code> means no limit. <code>NULL</code> and <code>0</code> also mean no limit.</p></dd>
 
 
 <dt id="arg-subset">subset<a class="anchor" aria-label="anchor" href="#arg-subset"></a></dt>

@@ -90,6 +90,7 @@ For graphs with no vertices, `NaN` is returned. **\[experimental\]**
 
 [`degree()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_degree),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`maxdegree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maxdegree),
 [`mean_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_mean_degree)
 
@@ -130,7 +131,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 ``` r
 
 g <- make_ring(10)
-degree(g)
+degree(g, mode = "all")
 #>  [1] 2 2 2 2 2 2 2 2 2 2
 g2 <- sample_gnp(1000, 10 / 1000)
 max_degree(g2)

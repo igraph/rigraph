@@ -64,7 +64,7 @@ graphs."><meta property="og:image" content="https://r.igraph.org/logo.png"></hea
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Graph density</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-1810-weights-na/R/structural-properties.R" class="external-link"><code>R/structural-properties.R</code></a></small>
       <div class="d-none name"><code>edge_density.Rd</code></div>
     </div>
 
@@ -186,7 +186,7 @@ vertex degree, <code><a href="simplify.html">simplify()</a></code> to eliminate 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">edge_density</span><span class="op">(</span><span class="fu"><a href="make_empty_graph.html">make_empty_graph</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="co"># graphs without edges have density 0</span></span></span>
+<span class="r-in"><span><span class="fu">edge_density</span><span class="op">(</span><span class="fu"><a href="make_empty_graph.html">make_empty_graph</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="co"># graphs without edges have density 0</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
 <span class="r-in"><span><span class="fu">edge_density</span><span class="op">(</span><span class="fu"><a href="make_full_graph.html">make_full_graph</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="co"># complete graphs have density 1</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
