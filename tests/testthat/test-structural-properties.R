@@ -1370,6 +1370,15 @@ test_that("subcomponent() needs exactly one vertex", {
   expect_snapshot(error = TRUE, subcomponent(g, integer()))
 })
 
+test_that("subcomponent() rejects a negative vertex ID", {
+  # On a 2-vertex graph, -1 used to select "all but vertex 1" (#3215).
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot(error = TRUE, subcomponent(g, -1, mode = "all"))
+  expect_equal(as.numeric(subcomponent(g, 2, mode = "all")), c(2, 1))
+  V(g)$name <- c("a", "b")
+  expect_equal(as_ids(subcomponent(g, "b", mode = "all")), c("b", "a"))
+})
+
 test_that("subcomponent() tail arguments and legacy positional recovery", {
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
 

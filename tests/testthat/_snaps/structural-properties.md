@@ -121,7 +121,7 @@
       subcomponent(g, 1:2)
     Condition
       Error in `subcomponent()`:
-      ! `vertex` must specify exactly one vertex.
+      ! `vertex` must specify exactly one vertex, not 2.
 
 ---
 
@@ -129,7 +129,15 @@
       subcomponent(g, integer())
     Condition
       Error in `subcomponent()`:
-      ! `vertex` must specify exactly one vertex.
+      ! `vertex` must specify exactly one vertex, not 0.
+
+# subcomponent() rejects a negative vertex ID
+
+    Code
+      subcomponent(g, -1, mode = "all")
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must be a positive vertex ID, not a negative one.
 
 # degree(v = ) is deprecated but still works
 

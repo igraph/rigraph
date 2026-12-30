@@ -283,6 +283,14 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+# rooted_product_impl rejects a negative root
+
+    Code
+      rooted_product_impl(g1 = g1, g2 = g2, root = -1)
+    Condition
+      Error:
+      ! `root` must be a positive vertex ID, not a negative one.
+
 # union_impl basic
 
     Code

@@ -4,7 +4,7 @@
       st_cuts(g_path, source = "a", target = NULL)
     Condition
       Error in `st_cuts()`:
-      ! `target` must specify exactly one vertex
+      ! `target` must specify exactly one vertex, not 0.
 
 ---
 
@@ -12,7 +12,7 @@
       st_cuts(g_path, source = NULL, target = "a")
     Condition
       Error in `st_cuts()`:
-      ! `source` must specify exactly one vertex
+      ! `source` must specify exactly one vertex, not 0.
 
 ---
 
@@ -20,7 +20,7 @@
       st_min_cuts(g_path, source = "a", target = NULL)
     Condition
       Error in `st_min_cuts()`:
-      ! `target` must specify exactly one vertex
+      ! `target` must specify exactly one vertex, not 0.
 
 ---
 
@@ -28,7 +28,7 @@
       st_min_cuts(g_path, source = NULL, target = "a")
     Condition
       Error in `st_min_cuts()`:
-      ! `source` must specify exactly one vertex
+      ! `source` must specify exactly one vertex, not 0.
 
 # vertex_connectivity error works
 

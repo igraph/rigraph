@@ -421,6 +421,13 @@ test_that("rooted_product_impl errors", {
   )
 })
 
+test_that("rooted_product_impl rejects a negative root", {
+  g1 <- make_ring(2, directed = FALSE)
+  g2 <- make_ring(2, directed = FALSE)
+  expect_snapshot_igraph_error(rooted_product_impl(g1 = g1, g2 = g2, root = -1))
+  expect_equal(vcount(rooted_product_impl(g1 = g1, g2 = g2, root = 2)), 4)
+})
+
 # 347. union_impl
 
 test_that("union_impl basic", {

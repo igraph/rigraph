@@ -331,7 +331,7 @@
       get_eid_impl(graph = g, from = c(1, 2), to = 2)
     Condition
       Error:
-      ! `from` must specify exactly one vertex
+      ! `from` must specify exactly one vertex, not 2.
 
 ---
 
@@ -339,5 +339,5 @@
       get_eid_impl(graph = g, from = 1, to = integer(0))
     Condition
       Error:
-      ! `to` must specify exactly one vertex
+      ! `to` must specify exactly one vertex, not 0.
 
