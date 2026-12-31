@@ -410,6 +410,10 @@ read_graph <- function(
 #' The GraphML, GML and DOT formats write all graph, vertex and edge
 #' attributes that are numeric, logical or character vectors.
 #' Factors are written as character.
+#' Missing values in character and factor attributes are written as the
+#' string `"NA"`.
+#' Numeric attributes with a class, such as `Date`, are written as their
+#' underlying numbers.
 #' Other attributes, such as lists, and graph attributes whose length is not
 #' one, such as a layout matrix stored by [add_layout_()], are skipped with a
 #' warning.
@@ -422,7 +426,7 @@ read_graph <- function(
 #'   `lgl`, `ncol`, `leda` and `dimacs` are implemented. As of igraph 0.4
 #'   this argument is case insensitive.
 #' @param \dots Other, format specific arguments, see below.
-#' @return A `NULL``, invisibly.
+#' @return `NULL`, invisibly.
 #' @section Edge list format: The `edgelist` format is a simple text file,
 #' with one edge per line, the two zero-based numerical vertex IDs separated
 #' by a space character. Note that vertices are indexed starting with zero.
