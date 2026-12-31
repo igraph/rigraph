@@ -1,10 +1,13 @@
-# Posts the formatting patch produced by the `rcc` workflow
-# as a comment on the pull request it came from.
+# Comments on pull requests from forks, whose own runs cannot:
+#
+#   * `commit-suggest` posts the patch produced by the `rcc` workflow.
+#   * `format-suggest-comment` posts the diff produced by the `format-suggest.yaml` workflow,
+#     and deletes that comment once the formatting is right.
 #
 # SECURITY -- `workflow_run` is a privileged trigger.
 # It runs from the default branch of the BASE repository
 # with a token that can write to it,
-# and it fires for `rcc` runs of pull requests from forks.
+# and it fires for runs of pull requests from forks.
 # Everything reachable from `github.event.workflow_run` is therefore
 # attacker-controlled data, not trusted input:
 #
@@ -12,14 +15,20 @@
 #     permits `"`, `` ` ``, `;` and `$(...)` in branch names.
 #   * `head_commit.message`, repository descriptions and similar fields
 #     are free text and may contain quotes.
-#   * The `changes-patch` artifact was produced by a run
-#     that executed the fork's code, so its contents are arbitrary.
+#   * The `changes-patch` and `format-diff` artifacts were produced by runs
+#     that a fork controls, so their contents are arbitrary:
+#     any files, under any names, of any size.
+#   * The run itself: a fork can edit its copy of either workflow,
+#     or give another one the same name, so neither the conclusion
+#     nor an artifact proves that the checks ran.
+#     All a fork gains is the content of a comment on its own pull request,
+#     which is found from the event and never from an artifact.
 #
 # Consequently no field of the event is ever interpolated with `${{ }}`
 # into a shell script; values are passed through the environment
 # so the shell treats them as inert data.
 # The pull request head is deliberately NOT checked out:
-# this job only needs the artifact, and not checking out
+# the jobs only need the artifacts, and not checking out
 # avoids placing a credentialed `.git/config`
 # next to attacker-controlled files.
 # That is why the steps below name their actions in full
@@ -34,11 +43,11 @@ name: commit-suggest.yaml
 
 on:
   workflow_run:
-    workflows: ["rcc"]
+    workflows: ["rcc", "format-suggest.yaml"]
     types:
       - completed
 
-# Deny everything by default; the job opts back into the minimum it needs.
+# Deny everything by default; each job opts back into the minimum it needs.
 # This matters more here than in most workflows: `workflow_run` runs from the
 # default branch with a token that can write to this repository, on runs that
 # belong to a pull request from a fork.
@@ -48,7 +57,7 @@ jobs:
   commit-suggest:
     runs-on: ubuntu-26.04
     timeout-minutes: 15 # longest run seen: 1 min
-    if: github.event.workflow_run.event == 'pull_request'
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.path != '.github/workflows/format-suggest.yaml'
 
     permissions:
       # Required by actions/download-artifact to read another run's artifacts.
@@ -103,3 +112,44 @@ jobs:
           file-path: comment.md
           comment-tag: formatting-suggestions
           mode: recreate
+
+  format-suggest-comment:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # Not for skipped runs, as for every pull request from this repository,
+    # and not for canceled ones, which say nothing about the formatting.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/format-suggest.yaml' &&
+      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
+
+    # Two runs for the same commit, such as a repeated one, take turns, so that not both post
+    concurrency:
+      group: format-suggest-comment-${{ github.event.workflow_run.head_sha }}
+
+    permissions:
+      # Required to read the artifact of another run
+      actions: read
+      # Required to find the pull request, and to post, update and delete the comment
+      pull-requests: write
+
+    steps:
+      # With the commit, so that a late run for an older one changes nothing
+      - name: Find PR number for branch from correct head repository
+        id: find-pr
+        uses: cynkra/cynkratemplate/.github/actions/commit-suggest-find-pr@main
+        with:
+          gh-token: ${{ github.token }}
+          head-branch: ${{ github.event.workflow_run.head_branch }}
+          head-owner: ${{ github.event.workflow_run.head_repository.owner.login }}
+          head-sha: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Post, update or delete the comment
+        if: steps.find-pr.outputs.pr_number != ''
+        uses: cynkra/cynkratemplate/.github/actions/commit-suggest-format@main
+        with:
+          gh-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          conclusion: ${{ github.event.workflow_run.conclusion }}
+          head-sha: ${{ github.event.workflow_run.head_sha }}
+          pr-number: ${{ steps.find-pr.outputs.pr_number }}
