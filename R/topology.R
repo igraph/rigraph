@@ -488,6 +488,8 @@ graph.isomorphic.bliss <- function(
 #' @param induced Logical scalar, whether to search for an induced subgraph.
 #' @param map Logical scalar, whether to return one mapping in `map`.
 #' @param all.maps Logical scalar, whether to return all mappings in `maps`.
+#' @param time.limit CPU time limit for the LAD search, in seconds.
+#'   `Inf` (the default) means no limit.
 #'
 #' @return A named list.
 #'   For `graph.isomorphic.vf2()`, `graph.isomorphic.bliss()` and
