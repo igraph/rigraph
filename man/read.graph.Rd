@@ -25,7 +25,10 @@ If \code{format} is not given, it is guessed from the extension of \code{file}:
 and \code{.dl} as \code{dl}, regardless of case.
 Any other file and a connection are read as \code{edgelist}.
 Compressed files, such as \code{.graphml.gz}, are not recognised:
-decompress them first.}
+decompress them first.
+URLs with a query string, such as \verb{https://example.com/x.graphml?raw=1},
+are not recognised either and are read as \code{edgelist}:
+pass \code{format} explicitly.}
 
 \item{...}{Additional arguments, see below.}
 }
