@@ -4,18 +4,26 @@
 \alias{incident_edges}
 \title{Incident edges of multiple vertices in a graph}
 \usage{
-incident_edges(graph, v, ..., mode = c("out", "in", "all", "total"))
+incident_edges(
+  graph,
+  vertices,
+  ...,
+  mode = c("out", "in", "all", "total"),
+  v = deprecated()
+)
 }
 \arguments{
 \item{graph}{Input graph.}
 
-\item{v}{The vertices to query}
+\item{vertices}{The vertices to query}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{mode}{Whether to query outgoing (\sQuote{out}), incoming
 (\sQuote{in}) edges, or both types (\sQuote{all}). This is
 ignored for undirected graphs.}
+
+\item{v}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }
 \value{
 A list of edge sequences.
@@ -25,7 +33,7 @@ This function is similar to \code{\link[=incident]{incident()}}, but it
 queries multiple vertices at once.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

@@ -14,60 +14,66 @@ migrations <- list(
   ),
 
   graphlet_proj = list(
-    old = function(graph, weights, cliques, niter, Mu) {},
+    old = function(graph, weights, cliques, niter = n_iter, Mu = mu) {},
     new = function(
       graph,
       ...,
       weights = NULL,
       cliques,
-      niter = 1000,
-      Mu = NULL
+      n_iter = 1000,
+      mu = NULL
     ) {},
     when = "3.0.0"
   ),
 
   graphlets = list(
-    old = function(graph, weights, niter) {},
+    old = function(graph, weights, niter = n_iter) {},
     new = function(
       graph,
       ...,
       weights = NULL,
-      niter = 1000
+      n_iter = 1000
     ) {},
     when = "3.0.0"
   ),
 
   count_motifs = list(
-    old = function(graph, size, cut.prob) {},
+    old = function(graph, size, cut.prob = cut_prob) {},
     new = function(
       graph,
       size = 3,
       ...,
-      cut.prob = NULL
+      cut_prob = NULL
     ) {},
     when = "3.0.0"
   ),
 
   motifs = list(
-    old = function(graph, size, cut.prob, callback) {},
+    old = function(graph, size, cut.prob = cut_prob, callback) {},
     new = function(
       graph,
       size = 3,
       ...,
-      cut.prob = NULL,
+      cut_prob = NULL,
       callback = NULL
     ) {},
     when = "3.0.0"
   ),
 
   sample_motifs = list(
-    old = function(graph, size, cut.prob, sample.size, sample) {},
+    old = function(
+      graph,
+      size,
+      cut.prob = cut_prob,
+      sample.size = sample_size,
+      sample
+    ) {},
     new = function(
       graph,
       size = 3,
       ...,
-      cut.prob = NULL,
-      sample.size = NULL,
+      cut_prob = NULL,
+      sample_size = NULL,
       sample = NULL
     ) {},
     when = "3.0.0"

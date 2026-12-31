@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
-   Copyright (C) 2007-2020 The igraph development team
+   igraph library.
+   Copyright (C) 2007-2026 The igraph development team
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,7 +22,7 @@
 #include "igraph_community.h"
 
 #include "igraph_interface.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 
 #include "community/community_internal.h"
 
@@ -42,28 +40,30 @@
  *
  * </para><para>
  * where \c m is the number of edges, <code>A_ij</code> is the adjacency matrix,
- * \c k_i is the degree of vertex \c i, \c c_i is the cluster that vertex \c i belongs to
- * (or its vertex type), <code>δ(i,j)=1</code> if <code>i=j</code> and 0 otherwise,
- * and the sum goes over all \c i, \c j pairs of vertices. Note that in this formula,
- * the diagonal of the adjacency matrix contains twice the number of self-loops.
+ * \c k_i is the degree of vertex \c i, \c c_i is the cluster that vertex \c i
+ * belongs to (or its vertex type), <code>δ(i,j)=1</code> if <code>i=j</code>
+ * and 0 otherwise, and the sum goes over all \c i, \c j pairs of vertices. Note
+ * that in this formula, the diagonal of the adjacency matrix contains twice the
+ * number of self-loops.
  *
  * </para><para>
  * The resolution parameter \c γ allows weighting the random null model, which
- * might be useful when finding partitions with a high modularity. Maximizing modularity
- * with higher values of the resolution parameter typically results in more, smaller clusters
- * when finding partitions with a high modularity. Lower values typically results in
- * fewer, larger clusters. The original definition of modularity is retrieved
- * when setting <code>γ = 1</code>.
+ * might be useful when finding partitions with a high modularity. Maximizing
+ * modularity with higher values of the resolution parameter typically results
+ * in more, smaller clusters when finding partitions with a high modularity.
+ * Lower values typically result in fewer, larger clusters. The original
+ * definition of modularity is retrieved when setting <code>γ = 1</code>.
  *
  * </para><para>
- * Modularity can also be calculated on directed graphs. This only requires a relatively
- * modest change,
+ * Modularity can also be calculated on directed graphs. This only requires a
+ * relatively modest change,
  *
  * </para><para>
  * <code>Q = 1/m sum_ij (A_ij - γ k^out_i k^in_j / m) δ(c_i,c_j)</code>,
  *
  * </para><para>
- * where \c k^out_i is the out-degree of node \c i and \c k^in_j is the in-degree of node \c j.
+ * where \c k^out_i is the out-degree of node \c i and \c k^in_j is the
+ * in-degree of node \c j.
  *
  * </para><para>
  * Modularity on weighted graphs is also meaningful. When taking
@@ -109,7 +109,7 @@
  *                   stored here.
  * \return Error code.
  *
- * \sa \ref igraph_modularity_matrix()
+ * \sa \ref igraph_modularity_matrix().
  *
  * Time complexity: O(|V|+|E|), the number of vertices plus the number
  * of edges, assuming that community indices are nonnegative and smaller
@@ -122,16 +122,16 @@ igraph_error_t igraph_modularity(const igraph_t *graph,
                       const igraph_bool_t directed,
                       igraph_real_t *modularity) {
 
-    const igraph_integer_t vcount = igraph_vcount(graph);
-    const igraph_integer_t ecount = igraph_ecount(graph);
+    const igraph_int_t vcount = igraph_vcount(graph);
+    const igraph_int_t ecount = igraph_ecount(graph);
     const igraph_vector_int_t *p_membership;
     igraph_vector_int_t i_membership;
     igraph_bool_t using_i_membership = false;
     igraph_vector_t k_out, k_in;
-    igraph_integer_t min_cluster_id, max_cluster_id, no_of_partitions;
+    igraph_int_t min_cluster_id, max_cluster_id, no_of_partitions;
     igraph_real_t e; /* count/fraction of edges/weights within partitions */
     igraph_real_t m; /* edge count / weight sum */
-    igraph_integer_t c1, c2;
+    igraph_int_t c1, c2;
     /* Only consider the graph as directed if it actually is directed */
     igraph_bool_t use_directed = directed && igraph_is_directed(graph);
     igraph_real_t directed_multiplier = (use_directed ? 1 : 2);
@@ -177,7 +177,7 @@ igraph_error_t igraph_modularity(const igraph_t *graph,
             IGRAPH_ERROR("Weight vector size differs from number of edges.",
                          IGRAPH_EINVAL);
         m = 0.0;
-        for (igraph_integer_t i = 0; i < ecount; i++) {
+        for (igraph_int_t i = 0; i < ecount; i++) {
             igraph_real_t w = VECTOR(*weights)[i];
             if (w < 0) {
                 IGRAPH_ERROR("Negative weight in weight vector.", IGRAPH_EINVAL);
@@ -193,7 +193,7 @@ igraph_error_t igraph_modularity(const igraph_t *graph,
         }
     } else {
         m = ecount;
-        for (igraph_integer_t i = 0; i < ecount; i++) {
+        for (igraph_int_t i = 0; i < ecount; i++) {
             c1 = VECTOR(*p_membership)[ IGRAPH_FROM(graph, i) ];
             c2 = VECTOR(*p_membership)[ IGRAPH_TO(graph, i) ];
             if (c1 == c2) {
@@ -205,7 +205,8 @@ igraph_error_t igraph_modularity(const igraph_t *graph,
     }
 
     if (!use_directed) {
-        /* Graph is undirected, simply add vectors */
+        /* Graph is undirected, simply add vectors.
+         * Vectors are the same size, calls below can't fail. */
         igraph_vector_add(&k_out, &k_in);
         igraph_vector_update(&k_in, &k_out);
     }
@@ -217,7 +218,7 @@ igraph_error_t igraph_modularity(const igraph_t *graph,
 
     if (m > 0) {
         *modularity = e;
-        for (igraph_integer_t i = 0; i < no_of_partitions; i++) {
+        for (igraph_int_t i = 0; i < no_of_partitions; i++) {
             *modularity -= resolution * VECTOR(k_out)[i] * VECTOR(k_in)[i];
         }
     } else {
@@ -242,8 +243,8 @@ static igraph_error_t igraph_i_modularity_matrix_get_adjacency(
 
     /* Specifically used to handle weights and/or ignore direction */
     igraph_eit_t edgeit;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t from, to;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t from, to;
 
     IGRAPH_CHECK(igraph_matrix_resize(res, no_of_nodes, no_of_nodes));
     igraph_matrix_null(res);
@@ -252,7 +253,7 @@ static igraph_error_t igraph_i_modularity_matrix_get_adjacency(
 
     if (weights) {
         for (; !IGRAPH_EIT_END(edgeit); IGRAPH_EIT_NEXT(edgeit)) {
-            igraph_integer_t edge = IGRAPH_EIT_GET(edgeit);
+            igraph_int_t edge = IGRAPH_EIT_GET(edgeit);
             from = IGRAPH_FROM(graph, edge);
             to = IGRAPH_TO(graph, edge);
             MATRIX(*res, from, to) += VECTOR(*weights)[edge];
@@ -262,7 +263,7 @@ static igraph_error_t igraph_i_modularity_matrix_get_adjacency(
         }
     } else {
         for (; !IGRAPH_EIT_END(edgeit); IGRAPH_EIT_NEXT(edgeit)) {
-            igraph_integer_t edge = IGRAPH_EIT_GET(edgeit);
+            igraph_int_t edge = IGRAPH_EIT_GET(edgeit);
             from = IGRAPH_FROM(graph, edge);
             to = IGRAPH_TO(graph, edge);
             MATRIX(*res, from, to) += 1;
@@ -315,11 +316,13 @@ static igraph_error_t igraph_i_modularity_matrix_get_adjacency(
  *                   higher values favor more, smaller communities.
  * \param modmat     Pointer to an initialized matrix in which the modularity
  *                   matrix is stored.
- * \param directed   For directed graphs: if the edges should be treated as
- *                   undirected. For undirected graphs this is ignored.
+ * \param directed   Whether to use the directed or undirected version of
+ *                   the modularity matrix. If \c true, edge directions are
+ *                   respected; if \c false, they are ignored.
+ *                   Ignored for undirected graphs.
  * \return Error code.
  *
- * \sa \ref igraph_modularity()
+ * \sa \ref igraph_modularity().
  */
 igraph_error_t igraph_modularity_matrix(const igraph_t *graph,
                              const igraph_vector_t *weights,
@@ -327,8 +330,8 @@ igraph_error_t igraph_modularity_matrix(const igraph_t *graph,
                              igraph_matrix_t *modmat,
                              igraph_bool_t directed) {
 
-    const igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    const igraph_integer_t no_of_edges = igraph_ecount(graph);
+    const igraph_int_t no_of_nodes = igraph_vcount(graph);
+    const igraph_int_t no_of_edges = igraph_ecount(graph);
     const igraph_real_t sw = weights ? igraph_vector_sum(weights) : no_of_edges;
     igraph_vector_t deg, in_deg, out_deg;
     igraph_real_t scaling_factor;
@@ -366,8 +369,8 @@ igraph_error_t igraph_modularity_matrix(const igraph_t *graph,
 
         scaling_factor = resolution / sw;
 
-        for (igraph_integer_t j = 0; j < no_of_nodes; j++) {
-            for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
+        for (igraph_int_t j = 0; j < no_of_nodes; j++) {
+            for (igraph_int_t i = 0; i < no_of_nodes; i++) {
                 MATRIX(*modmat, i, j) -= VECTOR(out_deg)[i] * VECTOR(in_deg)[j] * scaling_factor;
             }
         }
@@ -382,8 +385,8 @@ igraph_error_t igraph_modularity_matrix(const igraph_t *graph,
 
         scaling_factor = resolution / 2.0 / sw;
 
-        for (igraph_integer_t j = 0; j < no_of_nodes; j++) {
-            for (igraph_integer_t i = 0; i < no_of_nodes; i++) {
+        for (igraph_int_t j = 0; j < no_of_nodes; j++) {
+            for (igraph_int_t i = 0; i < no_of_nodes; i++) {
                 MATRIX(*modmat, i, j) -= VECTOR(deg)[i] * VECTOR(deg)[j] * scaling_factor;
             }
         }

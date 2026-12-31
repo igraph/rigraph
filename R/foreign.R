@@ -59,41 +59,6 @@ read.graph <- function(
   read_graph(file = file, format = format, ...)
 } # nocov end
 
-#' Load a graph from the graph database for testing graph isomorphism.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.graphdb()` was renamed to [graph_from_graphdb()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_graphdb
-#' @keywords internal
-#' @export
-graph.graphdb <- function(
-  url = NULL,
-  prefix = "iso",
-  type = "r001",
-  nodes = NULL,
-  pair = "A",
-  which = 0,
-  base = "http://cneurocvs.rmki.kfki.hu/graphdb/gzip",
-  compressed = TRUE,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.graphdb()", "graph_from_graphdb()")
-  graph_from_graphdb(
-    url = url,
-    prefix = prefix,
-    type = type,
-    nodes = nodes,
-    pair = pair,
-    which = which,
-    base = base,
-    compressed = compressed,
-    directed = directed
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -120,41 +85,67 @@ graph.graphdb <- function(
 ###################################################################
 
 read.graph.toraw <- function(filename) {
+  # The connection is read to the end and then closed, even if the caller
+  # opened it.
   if (is.character(filename)) {
     filename <- file(filename, open = "rb")
-  }
-  if (!isOpen(filename)) {
+  } else if (!isOpen(filename)) {
     open(filename, open = "rb")
+  }
+  on.exit(close(filename))
+
+  # readBin() refuses connections opened in text mode.
+  if (identical(summary(filename)$text, "text")) {
+    lines <- readLines(filename, warn = FALSE)
+    if (length(lines) == 0) {
+      return(raw(0))
+    }
+    return(charToRaw(paste0(paste(lines, collapse = "\n"), "\n")))
   }
 
   tmpbufsize <- 20000
-  buffer <- tmpbuffer <- readBin(filename, what = raw(0), n = tmpbufsize)
-  while (length(tmpbuffer) == tmpbufsize) {
+  # Concatenate once at the end: growing a vector with `c()` is quadratic.
+  chunks <- list()
+  repeat {
     tmpbuffer <- readBin(filename, what = raw(0), n = tmpbufsize)
-    buffer <- c(buffer, tmpbuffer)
+    chunks[[length(chunks) + 1L]] <- tmpbuffer
+    if (length(tmpbuffer) < tmpbufsize) {
+      break
+    }
   }
-  close(filename)
-  rm(tmpbuffer)
 
-  buffer
+  unlist(chunks, use.names = FALSE)
+}
+
+# igraph's boolean attribute type has no missing value, so the C attribute
+# handler exports a logical attribute containing NA as numeric
+# (TRUE = 1, FALSE = 0, NA = NaN). Say so once per attribute.
+warn_logical_na_attrs <- function(attrs) {
+  for (name in names(attrs)) {
+    value <- attrs[[name]]
+    if (is.logical(value) && anyNA(value)) {
+      cli::cli_warn(
+        "Logical attribute {.val {name}} contains {.code NA} and is written as numeric."
+      )
+    }
+  }
 }
 
 write.graph.fromraw <- function(buffer, file) {
-  closeit <- FALSE
+  # A connection is closed again only if it was opened here.
   if (is.character(file)) {
-    file <- file(file, open = "w+b")
-    closeit <- TRUE
+    file <- file(file, open = "wb")
+    on.exit(close(file))
+  } else if (!isOpen(file)) {
+    open(file, open = "wb")
+    on.exit(close(file))
   }
 
-  if (!isOpen(file)) {
-    file <- open(file)
-    closeit <- TRUE
-  }
-
-  writeBin(buffer, file)
-
-  if (closeit) {
-    close(file)
+  # writeBin() refuses connections opened in text mode.
+  if (identical(summary(file)$text, "text")) {
+    writeLines(rawToChar(buffer), file, sep = "")
+  } else {
+    writeBin(buffer, file)
   }
 
   invisible(NULL)
@@ -215,6 +206,8 @@ write.graph.fromraw <- function(buffer, file) {
 #'       their appearance in the .ncol file.
 #'       If it is not `character(0)` and some unknown vertex names are found
 #'       in the .ncol file then new vertex IDs will be assigned to them.
+#'       Names in `predef` that do not appear in the file become isolated
+#'       vertices.
 #'     }
 #'     \item{names}{
 #'       Logical value, if `TRUE` (the default)
@@ -275,6 +268,7 @@ write.graph.fromraw <- function(buffer, file) {
 #' In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
+#' For MAX problems, the source and target vertices are stored in the `source` and `target` graph attributes, as one-based vertex IDs.
 #' \describe{
 #'   \item{directed}{Logical, whether to create a directed graph. Default is TRUE.}
 #' }
@@ -406,8 +400,8 @@ read_graph <- function(
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
 #' \describe{
-#'   \item{source}{Numeric ID of the source vertex.}
-#'   \item{target}{Numeric ID of the target vertex.}
+#'   \item{source}{Numeric ID of the source vertex (one-based, like all vertex IDs in R).}
+#'   \item{target}{Numeric ID of the target vertex (one-based, like all vertex IDs in R).}
 #'   \item{capacity}{The name of an edge attribute to use for edge capacities,
 #'     or NULL to use the "capacity" attribute if it exists.}
 #' }
@@ -492,6 +486,13 @@ write_graph <- function(
   }
 
   format <- igraph_match_arg(format)
+  if (format %in% c("graphml", "gml", "dot")) {
+    warn_logical_na_attrs(c(
+      graph_attr(graph),
+      vertex_attr(graph),
+      edge_attr(graph)
+    ))
+  }
   res <- switch(
     format,
     "pajek" = write.graph.pajek(graph, file, ...),
@@ -518,12 +519,10 @@ write_graph <- function(
 ################################################################
 
 read.graph.edgelist <- function(file, n = 0, directed = TRUE) {
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_edgelist,
-    file,
-    as.numeric(n),
-    as.logical(directed)
+  read_graph_edgelist_impl(
+    instream = file,
+    n = n,
+    directed = directed
   )
 }
 
@@ -545,20 +544,14 @@ read.graph.ncol <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_ncol,
-    file,
-    as.character(predef),
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  predef <- as.character(predef)
+  read_graph_ncol_impl(
+    instream = file,
+    predefnames = if (length(predef) > 0) predef,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -593,19 +586,12 @@ read.graph.lgl <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_lgl,
-    file,
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  read_graph_lgl_impl(
+    instream = file,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -660,8 +646,9 @@ read.graph.dimacs <- function(file, directed = TRUE) {
   if (res[[1]][1] == "max") {
     graph <- res[[2]]
     graph <- set_graph_attr(graph, "problem", res[[1]])
-    graph <- set_graph_attr(graph, "source", res[[3]])
-    graph <- set_graph_attr(graph, "target", res[[4]])
+    # The C reader returns zero-based vertex IDs
+    graph <- set_graph_attr(graph, "source", res[[3]] + 1)
+    graph <- set_graph_attr(graph, "target", res[[4]] + 1)
     E(graph)$capacity <- res[[5]]
     graph
   } else if (res[[1]][1] == "edge") {
@@ -686,16 +673,37 @@ write.graph.dimacs <- function(
     target <- graph_attr(graph, "target")
   }
   if (is.null(capacity)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
+  }
+  if (is.null(source) || is.null(target)) {
+    cli::cli_abort(c(
+      "{.arg source} and {.arg target} are required to write a DIMACS file.",
+      i = "Pass them as arguments or set the {.code source} and {.code target} graph attributes."
+    ))
+  }
+  n <- vcount(graph)
+  is_vertex_id <- function(x) {
+    is.numeric(x) &&
+      length(x) == 1 &&
+      !is.na(x) &&
+      x >= 1 &&
+      x <= n &&
+      x == round(x)
+  }
+  if (!is_vertex_id(source) || !is_vertex_id(target)) {
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must each be a single vertex ID between 1 and {n}."
+    )
   }
 
+  # The C writer expects zero-based vertex IDs
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
     Rx_igraph_write_graph_dimacs,
     graph,
     file,
-    as.numeric(source),
-    as.numeric(target),
+    as.numeric(source) - 1,
+    as.numeric(target) - 1,
     as.numeric(capacity)
   )
 }
@@ -785,7 +793,7 @@ write.graph.dot <- function(graph, file) {
 #' [read_graph()] with the proper arguments to read the file.
 #'
 #' If `url` is `NULL`, and this is the default, then the filename is
-#' assembled from the `base`, `prefix`, `type`, `nodes`,
+#' assembled from the `base`, `prefix`, `type`, `n`,
 #' `pair` and `which` arguments.
 #'
 #' Unfortunately the original graph database homepage is now defunct, but see
@@ -804,7 +812,7 @@ write.graph.dot <- function(graph, file) {
 #'   `m3Dr4`, `m3Dr6`, `m4D`, `m4Dr2`, `m4Dr4`,
 #'   `m4Dr6`, `b03`, `b03m`, `b06`, `b06m`, `b09`,
 #'   `b09m`.
-#' @param nodes The number of vertices in the graph.
+#' @param n The number of vertices in the graph.
 #' @param pair Specifies which graph of the pair to read. Possible values:
 #'   `A` and `B`.
 #' @param which Gives the number of the graph to read. For every graph type
@@ -829,7 +837,7 @@ graph_from_graphdb <- function(
   ...,
   prefix = "iso",
   type = "r001",
-  nodes = NULL,
+  n = NULL,
   pair = "A",
   which = 0,
   base = "https://github.com/igraph/graphsdb/raw/refs/heads/main",
@@ -849,37 +857,45 @@ graph_from_graphdb <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_graphdb}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_graphdb}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(prefix)) base::list(prefix = prefix),
-        if (!base::missing(type)) base::list(type = type),
-        if (!base::missing(nodes)) base::list(nodes = nodes),
-        if (!base::missing(pair)) base::list(pair = pair),
-        if (!base::missing(which)) base::list(which = which),
-        if (!base::missing(base)) base::list(base = base),
-        if (!base::missing(compressed)) base::list(compressed = compressed),
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(prefix)) base::c(prefix = "prefix"),
+        if (!base::missing(type)) base::c(type = "type"),
+        if (!base::missing(nodes)) base::c(n = "nodes"),
+        if (!base::missing(pair)) base::c(pair = "pair"),
+        if (!base::missing(which)) base::c(which = "which"),
+        if (!base::missing(base)) base::c(base = "base"),
+        if (!base::missing(compressed)) base::c(compressed = "compressed"),
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(prefix)) "prefix",
+      if (!base::missing(type)) "type",
+      if (!base::missing(pair)) "pair",
+      if (!base::missing(which)) "which",
+      if (!base::missing(base)) "base",
+      if (!base::missing(compressed)) "compressed",
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(prefix)) "prefix",
-        if (!base::missing(type)) "type",
-        if (!base::missing(nodes)) "nodes",
-        if (!base::missing(pair)) "pair",
-        if (!base::missing(which)) "which",
-        if (!base::missing(base)) "base",
-        if (!base::missing(compressed)) "compressed",
-        if (!base::missing(directed)) "directed"
+        if (!base::missing(n)) "n"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_graphdb} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("prefix", "type", "nodes", "pair", "which", "base", "compressed", "directed")[base::pmatch(.arg_tags, base::c("prefix", "type", "nodes", "pair", "which", "base", "compressed", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `graph_from_graphdb()` with positional or abbreviated arguments"),
+        what = base::I("Calling `graph_from_graphdb()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_graphdb(", base::paste(base::c("url", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_graphdb(", base::paste(base::c("url", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_graphdb(", base::paste(base::c("url", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -887,8 +903,8 @@ graph_from_graphdb <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(nodes) && is.null(url)) {
-    cli::cli_abort("Either {.arg nodes}' or `{.arg url}' must be non-null.")
+  if (is.null(n) && is.null(url)) {
+    cli::cli_abort("Either {.arg n}' or `{.arg url}' must be non-null.")
   }
 
   if (is.null(url)) {
@@ -917,9 +933,9 @@ graph_from_graphdb <- function(
       "b09",
       "b09m"
     )
-    sizecode <- if (nodes <= 100) {
+    sizecode <- if (n <= 100) {
       "s"
-    } else if (nodes < 2000) {
+    } else if (n < 2000) {
       "m"
     } else {
       "l"
@@ -958,7 +974,7 @@ graph_from_graphdb <- function(
       type,
       "_",
       sizecode,
-      nodes,
+      n,
       ".",
       pair,
       formatC(which, width = 2, flag = "0"),
@@ -1000,16 +1016,20 @@ write.graph.leda <- function(
   vertex.attr = NULL,
   edge.attr = NULL
 ) {
-  if (!is.null(vertex.attr)) {
-    vertex.attr <- as.character(vertex.attr)
-  } else {
+  check_string(vertex.attr, allow_null = TRUE)
+  check_string(edge.attr, allow_null = TRUE)
+  # By default, write "name" and "weight" only if the graph has them,
+  # so that graphs without them export without a warning.
+  if (is.null(vertex.attr) && "name" %in% vertex_attr_names(graph)) {
     vertex.attr <- "name"
   }
-  if (!is.null(edge.attr)) {
-    edge.attr <- as.character(edge.attr)
-  } else {
+  if (is.null(edge.attr) && "weight" %in% edge_attr_names(graph)) {
     edge.attr <- "weight"
   }
+  warn_logical_na_attrs(c(
+    vertex_attr(graph)[intersect(vertex.attr, vertex_attr_names(graph))],
+    edge_attr(graph)[intersect(edge.attr, edge_attr_names(graph))]
+  ))
   write_graph_leda_impl(
     graph = graph,
     outstream = file,

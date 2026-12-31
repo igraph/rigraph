@@ -4,7 +4,7 @@
 \alias{count_motifs}
 \title{Graph motifs}
 \usage{
-count_motifs(graph, size = 3, ..., cut.prob = NULL)
+count_motifs(graph, size = 3, ..., cut_prob = NULL)
 }
 \arguments{
 \item{graph}{Graph object, the input graph.}
@@ -13,7 +13,7 @@ count_motifs(graph, size = 3, ..., cut.prob = NULL)
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{cut.prob}{Numeric vector giving the probabilities that the search
+\item{cut_prob}{Numeric vector giving the probabilities that the search
 graph is cut at a certain level. Its length should be the same as the size
 of the motif (the \code{size} argument).
 If \code{NULL}, the default, no cuts are made.}
@@ -30,11 +30,11 @@ structure.  These functions search a graph for various motifs.
 size in graph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Motifs.html#igraph_motifs_randesu_no}{\code{motifs_randesu_no()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Motifs.html#igraph_motifs_randesu_no}{\code{motifs_randesu_no()}}
 }
 
 \examples{
-g <- sample_pa(100)
+g <- sample_pa(100, directed = TRUE)
 motifs(g, 3)
 count_motifs(g, 3)
 sample_motifs(g, 3)

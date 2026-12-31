@@ -56,9 +56,10 @@ jobs:
     steps:
       # Pinned to a default-branch SHA: the released tags (v1, v1.0.1) still
       # use actions/{upload,download}-artifact@v2, which GitHub now auto-fails.
-      # This commit uses artifact@v4/v5 and github-script@v7. Bump to a tag once
-      # upstream cuts a release that includes the fix.
-      - uses: lorenzwalthert/touchstone/actions/receive@7e6072a25d1f8d72649188bc711113039ef94b75
+      # This commit uses artifact@v4/v5 and github-script@v7. Keep in sync with
+      # the SHA in touchstone-comment.yaml. Bump to a tag once upstream cuts a
+      # release that includes the fix.
+      - uses: lorenzwalthert/touchstone/actions/receive@6cedd5345454d5da509827097c5428d4c5c044ed
         with:
           cache-version: 1
           benchmarking_repo: ${{ matrix.config.benchmarking_repo }}
@@ -72,4 +73,4 @@ jobs:
           # a "/" (e.g. feat/foo) get stored as a nested records/<bench>/feat/foo
           # directory; benchmark_analyze() then can't match base+head and
           # silently drops every benchmark, producing an empty results table.
-          touchstone_ref: "@7e6072a25d1f8d72649188bc711113039ef94b75"
+          touchstone_ref: "@6cedd5345454d5da509827097c5428d4c5c044ed"

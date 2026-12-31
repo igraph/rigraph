@@ -1,11 +1,10 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Also included in R-CMD-check.yaml, this workflow only listens to pushes to branches
-# that start with "docs*" or "cran-*" and does not need to act on pushes to the main branch.
+# that start with "docs*" and does not need to act on pushes to the main branch.
 on:
   push:
     branches:
       - "docs*"
-      - "cran-*"
       # The main branch is excluded here, it is handled by the R-CMD-check workflow.
       # This workflow is only for handling pushes to designated branches.
   workflow_dispatch:
@@ -21,6 +20,7 @@ permissions: {}
 jobs:
   pkgdown:
     runs-on: ubuntu-26.04
+    timeout-minutes: 120 # longest run seen: 137 min, in duckdb-r
 
     name: "pkgdown"
 
@@ -29,15 +29,15 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Report the GitHub API rate limit
-        uses: ./.github/workflows/rate-limit
+        uses: cynkra/cynkratemplate/.github/actions/rate-limit@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure the Git identity
-        uses: ./.github/workflows/git-identity
+        uses: cynkra/cynkratemplate/.github/actions/git-identity@main
         if: github.event_name == 'push'
 
       - name: Run the repository-specific before-install steps
@@ -45,7 +45,7 @@ jobs:
         if: hashFiles('.github/workflows/custom/before-install/action.yml') != ''
 
       - name: Install R and the package dependencies
-        uses: ./.github/workflows/install
+        uses: cynkra/cynkratemplate/.github/actions/install@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           cache-version: pkgdown-2
@@ -57,9 +57,9 @@ jobs:
         if: hashFiles('.github/workflows/custom/after-install/action.yml') != ''
 
       - name: Build the pkgdown website
-        uses: ./.github/workflows/pkgdown-build
+        uses: cynkra/cynkratemplate/.github/actions/pkgdown-build@main
         if: github.event_name != 'push'
 
       - name: Build and deploy the pkgdown website
-        uses: ./.github/workflows/pkgdown-deploy
+        uses: cynkra/cynkratemplate/.github/actions/pkgdown-deploy@main
         if: github.event_name == 'push'

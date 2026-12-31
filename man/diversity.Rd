@@ -4,7 +4,7 @@
 \alias{diversity}
 \title{Graph diversity}
 \usage{
-diversity(graph, ..., weights = NULL, vids = NULL)
+diversity(graph, ..., weights = NULL, vertices = NULL)
 }
 \arguments{
 \item{graph}{The input graph. Edge directions are ignored.}
@@ -13,9 +13,11 @@ diversity(graph, ..., weights = NULL, vids = NULL)
 
 \item{weights}{\code{NULL}, or the vector of edge weights to use for the
 computation. If \code{NULL}, then the \sQuote{weight} attibute is used. Note
-that this measure is not defined for unweighted graphs.}
+that this measure is not defined for unweighted graphs.
+Unlike in most other functions, \code{NA} is an error, and so is \code{NULL} for a
+graph without a \code{weight} edge attribute.}
 
-\item{vids}{The vertex IDs for which to calculate the measure.
+\item{vertices}{The vertex IDs for which to calculate the measure.
 The default \code{NULL} selects all vertices.}
 }
 \value{
@@ -39,7 +41,7 @@ sum(w[i,l], l=1..k[i]),} and \eqn{k_i}{k[i]} is the (total) degree of vertex
 For vertices with degree less than two the function returns \code{NaN}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_diversity}{\code{diversity()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_diversity}{\code{diversity()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

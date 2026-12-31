@@ -1,1172 +1,838 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
-# igraph 2.3.3.9031
-
-## Continuous integration
-
-### revdep2
-
-- Put a clock on every call that can hang (#2832).
-
-### revdep2
-
-- Install in chunks, and diagnose a preflight that is killed rather than failed (#2830).
-
-
-# igraph 2.3.3.9030
+# igraph 2.99.99.9066
 
 ## Bug fixes
 
-### ci
+- C library is now 1.0.1-572-g42c54e925.
 
-- Check `windows-11-arm` with `error_on = "error"` (#2821).
+- `betweenness()` and `edge_betweenness()` ignore edges with infinite weight, as the distance functions do; scores were wrong before unless a finite `cutoff` was used.
 
-## Features
+- `cluster_edge_betweenness()` and `cluster_walktrap()` error on infinite edge weights; before, they returned meaningless communities, and `cluster_walktrap()` occasionally crashed.
 
-### ci
-
-- Commit the `revdep2` report, and re-check what it lists (#2827).
-
-## Continuous integration
-
-- Wrap the commit status update into an action.
-
-- Route ccache through one-word compiler wrappers on Unix.
-
-- Name every step and restore the log entry `setup-pandoc` swallows.
+- `transitivity(type = "local")`, and `type = "barrat"` without weights, no longer read or write out of bounds when `vertices` holds 100 or more vertices, which could crash R.
 
 
-# igraph 2.3.3.9029
+# igraph 2.99.99.9065
 
 ## Bug fixes
 
-### ci
+- `"a|b"` edge selectors work on graphs without vertex names, pick the lowest edge ID among parallel edges, and give `Invalid edge names` for missing vertices (#3228, #3235).
 
-- Let a `revdep2` run survive its preflight, and finish the shard-count follow-ups (#2820).
+- `local_scan(weighted = TRUE)` accepts `weights` for a graph without a `weight` attribute; `?is_weighted` and the main vignette explain the `weights` convention (#1810, #3233).
 
-### migrations
+- Generated C glue initializes an optional in/out matrix passed as `NULL` (#3168, #3234).
 
-- Recover legacy arguments against the old signature (#2812).
+- Breaking change: `voronoi_cells()` membership and DIMACS `source`/`target` are one-based; `realize_bipartite_degseq()` gives its first partition `type = FALSE` (#3209, #3216).
+
+- `k_shortest_paths()`, `graph_center()`, `max_degree()` and `voronoi_cells()` error on unused arguments in `...`, and the `min_cut()`, `vertex_connectivity()` and `edge_connectivity()` error for a lone `source` or `target` states the rule correctly (#3206, #3229).
+
+- Sparse `alpha_centrality()` and `power_centrality()` accept a `weights` vector on graphs with loops, `as.dendrogram()` and `as.hclust()` work for edgeless graphs with at least two vertices, `local_scan()` no longer warns, `split_join_distance()` accepts character memberships, and `dominator_tree()$dom` is `NaN` for unreachable vertices (#3205, #3220).
+
+- `component_distribution()`, `degree_distribution()`, `subgraph_centrality()`, `alpha_centrality()`, `farthest_vertices()` and `layout_components()` work on the null graph, and `local_scan()` accepts `weights = NA` (#3211, #3221).
+
+- `graphlet_proj()` errors on invalid or `NULL` `cliques` instead of crashing, and uses the given `mu` again (#3198, #3226).
+
+- Functions that take a single vertex, such as `subcomponent()`, `max_flow()` and `random_walk()`, error on a negative vertex ID instead of silently using another vertex (#3215, #3230).
+
+- `"from|to"` edge selectors error for non-existent edges and match either orientation in undirected graphs (#3203, #3218).
+
+- `print()` handles `NA` vertex names and 0-vertex graphs, `igraph_options("<name>")` returns the current value, `sir` summaries work for short epidemics, and `g$attr <- NULL` removes the attribute (#3207, #3222).
+
+- `graph_from_adjacency_matrix(add_rownames = NULL)`, `with_vertex_()`/`with_edge_()`/`with_graph_()` with local variables, and graph attributes of `make_full_bipartite_graph()` and `make_wheel()` (#3204, #3223).
+
+- `graph_from_biadjacency_matrix()` honours `multiple = FALSE` for sparse input, and weighted dense `as_biadjacency_matrix()` sums parallel edges (#3201, #3217).
+
+- `write_graph()` keeps `NA` in integer attributes and writes logical attributes containing `NA` as numeric; `"min"`/`"max"` attribute combinations return `NA` wherever it is (#3202, #3219).
+
+- `read_graph()` and `write_graph()` work with connections, `write_graph(format = "leda")` no longer warns by default, and `sample_grg()` validates its arguments (#3208, #3224).
+
+- `isomorphisms()` now returns mappings from `graph1` to `graph2` instead of their inverse, and `subgraph_isomorphisms(algorithm = "vf2", callback = )` calls the callback (#3199, #3225).
+
+- `sample_cit_types()`, `sample_cit_cit_types()`, `cit_types()` and `cit_cit_types()` work again with their default `types` and `pref` (#3200, #3231).
+
+- Corrupted graph objects raise a clean error instead of an assertion failure when their native pointer is restored (#829, #3212).
+
+- `write_graph()` no longer crashes when the LGL output file cannot be opened, or when DIMACS `source`/`target` are missing (#1023, #3197, #3192).
+
+- `disjoint_union()` no longer warns about duplicate vertex names when combining named and unnamed graphs (#3195).
+
+- `union()`, `intersection()`, `difference()` and `compose()` handle graphs with numeric vertex names (#3193).
+
+- `as.dendrogram()`, `as.hclust()`, `ape::as.phylo()` and `plot_dendrogram()` now error for `cluster_leading_eigen()` results instead of drawing a wrong dendrogram (#3213).
+
+- `c()` on vertex or edge sequences from different graphs now gives a single, well-formed warning (#3214).
+
+- `shortest_paths()`, `dfs()` and other single-vertex arguments now error when given several or negative vertex IDs (#699, #3210).
+
+- igraph builds again with LLVM flang (e.g. the CRAN/R-hub clang23 platform) (#2929, #3194).
+
+- `layout_with_lgl()` no longer produces tangled layouts with its default parameters (@szhorvat, #3170).
+
+- `weights = NA` is no longer ignored in `cluster_louvain()`, `cluster_leading_eigen()`, `cluster_optimal()`, `laplacian_matrix()`, `modularity_matrix()` and `graphlet_proj()`; `stochastic_matrix()` and `subgraph_centrality()` gain `weights` (@szhorvat, #3158).
+
+- `cluster_leiden()` no longer uses edge weights when `weights = NA`, nor a `weight` vertex attribute; it now supports directed graphs and the `"ER"` objective function (@szhorvat, #3157).
+
+- `sample_pa_age()` now warns when `zero_age_appeal`, `deg_coef` or `age_coef` is ignored because `time_window` is given (@szhorvat, #3152).
+
+- `sample_last_cit()` and `last_cit()` default `agebins` to a valid number of bins (#1676, #3141).
+
+- `chung_lu()`, `sample_chung_lu()` and `make_graph()` no longer silently swallow extra arguments (#3139).
+
+- Changing a graph with `[<-` handles parallel edges, negative and logical indices, and vectors of values (#3086).
+
+- Reading a graph with `[` agrees with `as_adjacency_matrix()` for parallel edges, loops and weights (#3085).
+
+- `graph_from_adjacency_matrix()` gives the same graph for sparse and dense input (#3099, #3112).
+
+- `vertex_attr<-` and `edge_attr<-` with the deprecated `index` argument work when called from package code (#3172).
+
+- `sample_pref()` and `pref()` with `fixed_sizes = TRUE` and the default `type_dist` split the vertices into near-equal groups (#3167).
+
+- `as_adj_list()` and `as_adj_edge_list()` list a loop of a directed graph twice with `mode = "all"`, as `degree()` counts it (#3111).
+
+- `membership()` fallback for hierarchical communities, and `probe1` handling in `bipartite_projection()` (#3164).
+
+- `layout_with_drl(use_seed = TRUE, dim = 3)` without `seed` no longer fails (#3163).
 
 ## Features
 
-### ci
+- Breaking change: Passing `scale` to `centr_eigen()` and `centr_eigen_tmax()` is an error (#3156).
 
-- Size `revdep2` shards by the parallel capacity, calibrated from measured timings (#2819).
+- `eigen_centrality()`, `centr_eigen()` and `centr_eigen_tmax()` take `mode` instead of `directed` (#3146, #3150).
 
+- `sample_sbm()` and `sbm()` default `n` to the sum of `block_sizes` (#3145).
 
-# igraph 2.3.3.9028
+- Warn when a constructor relies on its directed default (#3144).
 
-## Bug fixes
+- Warn when a directed graph relies on the default `mode = "all"` (#3143).
 
-### ci
+- Clique and independent-set bounds default to `0` and `Inf` (#3142).
 
-- Carry `revdep2` run ids as strings, and make its summary self-contained (#2816).
+- Breaking change: `sample_spanning_tree()` defaults to `vertex = NULL`, meaning no vertex (#1572, #3140).
 
-## Continuous integration
+- Breaking change: An adjacency matrix counts a loop of an undirected graph twice by default, so that its row sums are the degrees (#3113).
 
-- Move the `revdep2` library artifact steps to their Node 24 releases (#2817).
+- Breaking change: Without an edge attribute, `g[i, j] <- k` gives the cell `k` edges, so `g[i, j] <- g[i, j]` keeps the graph (#3087).
 
+- `betweenness()` and `edge_betweenness()` gain `sources` and `targets` for subset betweenness; `edge_betweenness()` gains `normalized` (#3162).
 
-# igraph 2.3.3.9027
+- `edge_density()` gains a `weights` argument for computing the weighted density (@szhorvat, #3153).
 
-## Bug fixes
+- `cluster_spinglass()` accepts disconnected graphs, rejects self-loops, and keeps ignoring edge directions with the original implementation (#3165).
 
-### ci
+- `girth()` uses the standard term "cycle" instead of "circle" for its argument and in its result (@szhorvat, #3147).
 
-- Quote `gh` arguments in the `revdep2` plan job (#2811).
+- Breaking change: Rename the plot scale helpers to `vertex_color_scale()`, `vertex_size_scale()`, `edge_color_scale()` and `edge_width_scale()` (#3171).
 
-## Features
-
-### ci
-
-- Reuse prebuilt packages in `revdep2` instead of rebuilding them (#2814).
-
-## Continuous integration
-
-- Move remaining Node 20 actions to their Node 24 releases (#2813).
-
-- Add sharded `revdep2` workflow.
-
-## Uncategorized
-
-- Ci: Harden `workflow_run` workflows against untrusted pull requests (#106).
-
-- Ci: Pin third-party actions to commits and let Renovate keep them pinned (#105).
-
-
-# igraph 2.3.3.9026
-
-## Features
-
-### migrations
-
-- Require constant defaults, resolve complex ones in the body (#2784).
+- Breaking change: Remove deprecated `estimate_betweenness()`, `estimate_edge_betweenness()`, `estimate_closeness()` (#3122, #3124).
 
 ## Chore
 
-- Auto-update from GitHub Actions (#2807).
+- Auto-update from GitHub Actions (#3236).
 
-- Auto-update from GitHub Actions (#2806).
+- Require rlang \>= 1.2.0, which exports `check_string()` and `check_number_whole()` (#3232).
 
-## Continuous integration
+- Auto-update from GitHub Actions (#3188).
 
-- Remove unused pr-commands workflow.
+- Auto-update from GitHub Actions (#3186).
+
+- Auto-update from GitHub Actions (#3189).
+
+- Auto-update from GitHub Actions (#3190).
+
+- Auto-update from GitHub Actions (#3177).
+
+- Auto-update from GitHub Actions (#3178).
 
 ## Documentation
 
-- Zoning rules for arguments around the ellipsis (#2757).
+- Document that `weights = NA` ignores the `weight` edge attribute (#3196).
 
-- Revdep results before PR.
+- Update `layout_as_tree()`, `vertex_connectivity()`, `sample_pref()`, `read_graph()`, flow and `sample_growing()` docs for the current C core (#3161).
 
-- Revdep problems for PR.
-
-## Uncategorized
-
-- Ci: Give every workflow and job an explicit `permissions` block (#103).
-
-- Ci: Pass workflow context through the environment, not into script text (#102).
-
-- Ci: Add a Windows arm64 (`windows-11-arm`) check on R-release (#99).
-
-
-# igraph 2.3.3.9025
-
-## Continuous integration
-
-- Use the daily-rebuilt `r-debug` sanitizer image, and fix the leak it uncovered (#2802).
-
-
-# igraph 2.3.3.9024
-
-## Bug fixes
-
-- Name `norm_coords()` arguments at the `rglplot.igraph()` call site (#2801).
-
-
-# igraph 2.3.3.9023
-
-## Bug fixes
-
-- Heal `main` — unleak `warnPartialMatchArgs` on R 4.2 and name args at `norm_coords()`/`make_star()` call sites for the lifecycle-errors leg (#2799).
-
-- Initialize `c_options` in the Stimulus type definition (#2792).
-
-## Features
-
-### migrations
-
-- Allow head/recoverable prefix overlaps, guarded at run time (#2787).
-
-## Continuous integration
-
-- Sync R-CMD-check workflow; drop matrix-env plumbing from custom action (#2798).
+- Fix the `motifs()` callback example so that it stops after 5 motifs (#3128).
 
 ## Refactoring
 
-- Move optional arguments of games functions behind the ellipsis (#2760).
+- Call generated `_impl()` functions instead of hand-written glue where possible (#2562).
 
-- Move optional arguments of layout functions behind the ellipsis (#2762).
-
-- Move optional arguments of make functions behind the ellipsis (#2761).
-
-- Move optional arguments of topology functions behind the ellipsis (#2768).
-
-- Move optional arguments of conversion functions behind the ellipsis (#2766).
-
-- Move optional arguments of hrg-embedding functions behind the ellipsis (#2771).
-
-- Move optional arguments of flow functions behind the ellipsis (#2767).
-
-- Move optional arguments of plotting functions behind the ellipsis (#2777).
-
-- Move optional arguments of interface functions behind the ellipsis (#2770).
-
-- Move optional arguments of similarity-efficiency functions behind the ellipsis (#2776).
-
-- Move optional arguments of cliques functions behind the ellipsis (#2769).
-
-- Move optional arguments of motifs-graphlets functions behind the ellipsis (#2772).
-
-- Move optional arguments of misc functions behind the ellipsis (#2778).
-
-- Move optional arguments of bipartite-degseq functions behind the ellipsis (#2774).
-
-- Move optional arguments of walks-cycles functions behind the ellipsis (#2775).
-
-- Move optional arguments of trees functions behind the ellipsis (#2758).
-
-- Move optional arguments of operators functions behind the ellipsis (#2773).
+- `betweenness()` uses the C core's normalization (@szhorvat, #3121).
 
 ## Testing
 
-- Cover migrated centrality, community, and centralization signatures (#2786).
+- Pass `directed` in the `sample_pa_age()` ignored-arguments test (#3173).
 
-- Make unasserted lifecycle deprecations fail the test suite (opt-in) (#2782).
+- Add regression tests for recent igraph C core fixes (#3166).
 
-- Cover migrated structural-properties signatures (#2785).
+## Breaking changes
 
-## Uncategorized
+- Breaking change: `voronoi_cells()` membership and DIMACS `source`/`target` are one-based; `realize_bipartite_degseq()` gives its first partition `type = FALSE` (#3209, #3216).
 
-- Ci: Run all smoke-test checks even when one fails (#97).
+- Breaking change: Passing `scale` to `centr_eigen()` and `centr_eigen_tmax()` is an error (#3156).
 
-- Ci: Link the responsible workflow run in snapshot update PRs (#96).
+- Breaking change: `sample_spanning_tree()` defaults to `vertex = NULL`, meaning no vertex (#1572, #3140).
+
+- Breaking change: An adjacency matrix counts a loop of an undirected graph twice by default, so that its row sums are the degrees (#3113).
+
+- Breaking change: Without an edge attribute, `g[i, j] <- k` gives the cell `k` edges, so `g[i, j] <- g[i, j]` keeps the graph (#3087).
+
+- Breaking change: Rename the plot scale helpers to `vertex_color_scale()`, `vertex_size_scale()`, `edge_color_scale()` and `edge_width_scale()` (#3171).
+
+- Breaking change: Remove deprecated `estimate_betweenness()`, `estimate_edge_betweenness()`, `estimate_closeness()` (#3122, #3124).
 
 
-# igraph 2.3.3.9022
+# igraph 2.99.99.9064
 
 ## Bug fixes
 
-- Use canonical `structure()` attribute names (#2755).
+- C library is now 1.0.1-556-gfee4c9b78.
+
+- `cluster_spinglass()` received a series of upstream fixes (igraph/igraph#3075):
+  - Disconnected graphs are supported; graphs with at least two vertices and no edges are still rejected.
+  - Parallel edges are no longer dropped.
+  - The reported `modularity` is the value of the optimized objective function, which is not always a modularity.
+  - With `algorithm = "orig"`, the starting temperature is raised when needed, and `spins = 2` no longer hangs on very small graphs.
+  - `parupdate = TRUE` with `update_rule = "config"` uses correct community strengths.
+  - With `algorithm = "neg"`, very small weights (total below 0.001) no longer switch to a wrong null model.
+  - With `vertex`, the given vertex is always part of the returned community.
+  - Inputs that were silently mishandled now raise an error: self-loops; `update_rule = "simple"` or `"random"` with `vertex` or with `algorithm = "neg"`; negative weights with `vertex`; non-finite or all-zero weights; non-finite `gamma` or `gamma_minus`, negative `gamma_minus`; `cool_fact = 0` with positive temperatures; infinite `start_temp`.
+  - Results for a given seed differ from earlier versions.
+
+- `layout_as_tree()` no longer takes exponential time on some graphs, handles `mode = "in"` with several roots, and rejects invalid `root` IDs and negative `rootlevel`. When `root` is empty, roots are chosen by lowest eccentricity for graphs with fewer than 500 vertices and by highest degree for larger graphs (this was reversed); layouts may differ.
+
+- `layout_with_sugiyama()` without `layers` assigns layers of directed graphs with at most 1000 vertices so that edge spans are minimized, as intended; layouts may differ.
+
+
+# igraph 2.99.99.9063
+
+## Bug fixes
+
+- C library is now 1.0.1-520-g039bd820d.
+
+- `st_cuts()` and `st_min_cuts()` no longer recurse infinitely on graphs with more than 32 vertices.
+
+- `make_star(1)` and `make_wheel(1)` return the singleton graph instead of the null graph.
+
+- `cohesive_blocks()` finds all cohesive blocks, and only maximal ones.
+
+- `cluster_fast_greedy()` considers the last merge when choosing the membership, and returns `NaN` modularity when all weights are zero.
+
+- `sample_growing()` with `citation = FALSE` can choose vertex 1 as an edge target.
+
+- `layout_with_drl()` no longer reads out of bounds, no longer moves vertices outside the allowed area, uses current positions in its last stage, validates starting coordinates, and computes vertex density correctly in 3D.
+
+- `layout_with_lgl()` fixes vertex placement and no longer adds duplicate edges.
+
+- `layout_with_fr()`: the grid variant rebuilds its grid every iteration and no longer skips neighbouring cells; with `dim = 3`, forces on disconnected graphs are fixed.
+
+- `layout_with_sugiyama()` fixes edge routing in some multi-component graphs and barycenters of vertices without neighbours.
+
+- `write_graph(format = "leda")` writes boolean attributes correctly, no longer writes incorrect reversal edges, and no longer writes comment lines.
+
+- `read_graph(format = "ncol")` keeps trailing predefined vertices.
+
+- `min_cut()` handles zero-capacity cuts in undirected graphs and no longer ignores errors on directed graphs; flow and cut functions validate capacities.
+
+- `vertex_connectivity()` returns 0 for the null and singleton graphs.
+
+- `max_bipartite_match()`, `is_matching()` and `is_max_matching()` require `types` (and `weights`) of exactly the right length.
+
+- `subgraph_isomorphic(method = "lad")` validates `domains`.
+
+- `page_rank()` with `personalized` no longer fails on the null graph.
+
+## Performance
+
+- `vertex_connectivity()`, `cohesive_blocks()`, `is_mutual()`, `is_simple()`, `any_multiple()`, `count_multiple()` and `which_multiple()` are faster.
+
+- `layout_with_drl()` uses less memory; `layout_with_sugiyama()` is faster on graphs with many components.
+
+- Adding and deleting edges or vertices rebuilds the edge index in fewer passes.
+
+
+# igraph 2.99.99.9062
+
+## Bug fixes
+
+- `distances()` with `mode = "in"` no longer rejects repeated `vertices` when Johnson's algorithm is used (@szhorvat, #3132).
+
+- `max_cliques()` no longer uses the wrong vertices when `subset` and `file` are given together (@szhorvat, #3136).
+
+- Printing cohesive blocks no longer shows `NA`s for graphs with fewer than 10 vertices (@szhorvat, #3135).
+
+- Self-loops are no longer cut off at the border of `plot()` (@szhorvat, #3138).
+
+
+# igraph 2.99.99.9061
+
+## Bug fixes
+
+- `distances()` and `shortest_paths()` treat any all-NA `weights` as unweighted (#3127).
+
+## Documentation
+
+- Add an example to `consensus_tree()` (#3129).
+
+
+# igraph 2.99.99.9060
+
+## Bug fixes
+
+- Scalar logical and integer arguments reject `NA` (#3123).
+
+## Documentation
+
+- Use a colorblind-friendly palette for travel times in the paths article (#3079, #3125).
+
+
+# igraph 2.99.99.9059
+
+## Bug fixes
+
+- The C library is now igraph 1.0.1-424-g33e045c61.
+
+- `sample_pref()` with `fixed_sizes = TRUE` now fails when the group sizes in `type_dist` are not whole numbers. Before, it truncated them, so with sizes such as `0.29 * 100` some vertices got no type and no edges.
+
+- `write_graph(format = "gml")` prints non-integer `id` values with full precision in its warning, so a value like `1.0000000000000002` no longer appears as `1`.
+
+## Performance
+
+- `layout_with_kk()` is faster, by up to about 30% depending on the compiler and optimization level.
+
+- Creating graphs, adding and deleting edges, and deleting vertices are faster on large graphs.
+
+# igraph 2.99.99.9058
+
+## Bug fixes
+
+- `mst()` no longer triggers the `subgraph_from_edges()` argument-rename deprecation (#3117).
+
+- `igraph_version()` returns its result visibly again (#3033, #3104).
+
+### series
+
+- Report a forward ready to cut over after a landing (#3096).
+
+## Features
+
+- Breaking change: `cluster_edge_betweenness()` treats `weights` as strengths and gains `lengths` (#3083, #3103).
+
+## Documentation
+
+### series
+
+- Bump the version after a landing as fledge allows, and keep fledge off meanwhile (#3097).
+
+## Testing
+
+- Scrub the source location in the hub_and_authority_scores_impl() snapshots (#3110).
+
+- Seed the LAD time.limit tests with igraph_local_seed() and use algorithm (#3098).
+
+## Breaking changes
+
+- Breaking change: `cluster_edge_betweenness()` treats `weights` as strengths and gains `lengths` (#3083, #3103).
+
+
+# igraph 2.99.99.9057
+
+## Bug fixes
+
+- The bundled C library is now igraph 1.0.1-414-gcec76114e, with these fixes:
+
+  - `graph_from_adjacency_matrix()` with a dense matrix, `mode = "plus"` and `diag = "twice"` creates as many self-loops as the diagonal entry says, and with `weighted` gives them the diagonal entry as weight. Previously, it created half as many and rejected odd entries, or gave half the weight (igraph/igraph#3118).
+
+  - `spectrum()`, `embed_adjacency_matrix()` and `embed_laplacian_matrix()` count each self-loop of an undirected graph twice on the diagonal of the adjacency matrix. Their results change for such graphs; `embed_laplacian_matrix()` previously did not decompose the Laplacian.
+
+  - `write_graph(format = "dot")` quotes string attribute values such as `"192.168.0.1"` or `"-abc"`, and `-Inf`, so that Graphviz can read the file, and omits `NA` and `NaN` numeric attribute values.
+    It warns once per attribute, naming it, instead of once per vertex or edge, when it converts a logical attribute to numbers or skips an attribute of an unsupported type.
+
+  - `make_graph()` with a named graph and `write_graph(format = "dot")` compare names and keywords independently of the locale, for example in a Turkish locale.
+
+
+# igraph 2.99.99.9056
+
+## Breaking changes
+
+- The bundled C library is now igraph 1.0 (1.0.1-396-gd97545e77), replacing igraph 0.10.
+  Exported functions keep their arguments and, apart from the changes below, their results:
+
+  - Some randomized functions, such as `sample_islands()`, `layout_with_gem()` and `layout_with_dh()`, give different results than with igraph 0.10, even with the same seed.
+
+  - `graph_from_adjacency_matrix()` and `graph_from_biadjacency_matrix()` create the edges of a dense matrix column by column instead of row by row.
+
+  - `cluster_infomap()` uses the Infomap 2.8 implementation and can return different partitions and code lengths.
+
+  - `eigen_centrality()`, `centr_eigen()`, `hits_scores()`, `hub_score()` and `authority_score()` warn when the scores are not meaningful: for graphs without edges or with all-zero weights, for graphs that are not (strongly) connected, and for undirected graphs passed to `hits_scores()`.
+
+  - `hits_scores()` on a graph without edges returns an eigenvalue of 0 instead of `NaN`; the scores remain 1.
+
+## Lifecycle
+
+- `hits_scores(normalized = FALSE)` is superseded: the C core always scales the largest score to one, and the unit-length scaling is now done in R, with unchanged results.
 
 ## Chore
 
-- Restore one-value-per-line layout of long enum defaults (#2781).
+- Make David Schoch the maintainer (#3076).
 
-## Continuous integration
+- Unflavor what the flavor reached after the seed, and land with the series' current version prefix (#3080).
 
-- Let `pak` ignore Bioconductor `graph` on R \< 4.4 (#2753).
+
+# igraph 2.99.99.9055
+
+## Bug fixes
+
+- Error messages that referred to renamed or undefined arguments (#3075).
+
+## Chore
+
+- Breaking change: Make argument deprecations from before igraph 2.2.0 defunct (#3067).
+
+- Breaking change: Remove 132 deprecated functions that no reverse dependency uses (#3066).
+
+## Documentation
+
+- Add topic vignettes (#3034).
+
+## Breaking changes
+
+- Breaking change: Make argument deprecations from before igraph 2.2.0 defunct (#3067).
+
+- Breaking change: Remove 132 deprecated functions that no reverse dependency uses (#3066).
+
+
+# igraph 2.99.99.9054
+
+## Bug fixes
+
+### flavor
+
+- Rename the package in the pkgdown articles too (#3062).
+
+- Write GML without explicit vertex IDs (@LeonidasZhak, #2710, #2745).
+
+### series
+
+- Read the GitHub repository out of a remote URL with BSD sed too (#3059).
+
+### tools
+
+- Categorize two functions igraph C 1.0 adds (#3060).
+
+## Performance
+
+- Speed up `read_graph()` and `write_graph()` for `~` paths, URLs and connections (@ptweezy, #3011).
+
+## Testing
+
+- Normalize the package name in the new deprecation snapshots (#3061).
+
+- Use renamed arguments in `ego()` and `shortest_paths()` tests (#3058).
+
+- Record legacy-matrix deprecation snapshots under lifecycle errors (#3056).
+
+
+# igraph 2.99.99.9053
+
+## Bug fixes
+
+- Ignore stored zeros in sparse adjacency (@j-stroey, #3010, #3012).
+
+- Sample_pa_age() out-degree args, component_distribution(mul.size), shortest_paths(inbound.edges), sample_traits\*() return value (#3053).
+
+- Keep numeric and factor vertex names in vertex sequences returned by `max_cliques()`, `ego()` and similar functions (#3052).
+
+- Clearer migration deprecation messages (detected call and headline) (#3051).
+
+### series
+
+- Run copied and sibling scripts under the running bash (#3050).
+
+## Features
+
+- Refactor and extend `plot.igraph()` with new features (#2711).
+
+- Add `equal_graphs()` to compare graphs regardless of vertex and edge order (#349, #2922).
+
+## Chore
+
+- Use released roxygen2 that has the roclet fix now (#3054).
+
+- Pass explicit vertex-pair vectors in internal edge callers (#2954).
 
 ## Refactoring
 
-- Move optional arguments of structural-properties functions behind the ellipsis (#2759).
+- Rename algorithm-selection arguments to `algorithm` and measure selection to `measure` (#2932, #2951).
 
-- Move optional arguments of centrality functions behind the ellipsis (#2763).
+- Snake_case the dotted arguments of the structural and conversion functions (#2932, #2950).
 
-- Move optional arguments of community functions behind the ellipsis (#2765).
+- Snake_case the dotted arguments of the community, HRG, motif and graphlet functions (#2932, #2948).
 
-- Move optional arguments of centralization functions behind the ellipsis (#2764).
+- Snake_case the dotted arguments of the layout functions (#2932, #2947).
 
-### migrations
+- Snake_case the dotted arguments of the graph generators and degree-sequence functions (#2932, #2946).
 
-- Split the registry into per-topic files (#2779).
+- Rename iteration arguments to `n_iter`/`max_iter` (#2932, #2945).
 
+- Rename `index` to `vertices`/`edges` in the attribute accessors (#2932, #2944).
 
-# igraph 2.3.3.9021
+- Rename edge-selector arguments to `edges` (#2932, #2943).
 
-## Continuous integration
+- Rename vertex-selector arguments to `vertices` and `vertex` (#2932, #2864).
 
-- Lock down `format-suggest` egress (audit → block).
+- Purge legacy alias formals via the migration registry (#2932, #2863).
 
+- Rename normalization flags to `normalized` (#2932, #2862).
 
-# igraph 2.3.3.9020
+- Snake_case weights arguments in clique functions and `cluster_infomap()` (#2932, #2861).
 
-## Bug fixes
+- Rename `nodes` to `n` in generators and `centr_*_tmax()` (#2932, #2860).
 
-### ci
-
-- Emit empty package matrix when there are no (rev)deps.
-
-## Uncategorized
-
-- Ci: Harden `format-suggest` against `pull_request_target` pwn requests (#93).
-
-
-# igraph 2.3.3.9019
-
-## Continuous integration
-
-- Run on Ubuntu 26.04.
-
-- Align workflows with template.
-
-
-# igraph 2.3.3.9018
-
-## Bug fixes
-
-- Remove generated `src/Makevars` in cleanup scripts (#2746).
-
-- Fix test issues with new withr version (#2701, #2705).
-
-### migrations
-
-- Guard against head/recoverable prefix clashes (#2743).
-
-- Fix test issues with new withr version (#2701, #2705).
-
-- BFS reports all requested root vertices instead of only the first (#1639, #2693).
-
-- Resolve roxygen2 warnings (#2641, #2692).
-
-- Touchstone empty results table for branches with a slash (#2689).
-
-- Harden air support and broaden migration fixture to the full arg-matching matrix (#2686).
-
-- Repair touchstone benchmark CI (#2688).
-
-- `cut_at()` handles partial dendrograms from `cluster_leading_eigen()` (#58, #2599).
-
-- Stricter bipartite type checking (#710, #2598).
-
-- Vector logic (#2653).
-
-- `seq_len()` rather than `seq()` (#2655).
-
-- Unreachable code (#2656).
-
-- `rowMeans()` and `rowSums()` (#2657).
-
-- Add `check.attributes=FALSE` to `is_symmetric()` to ignore dimnames mismatch (#2671, #2672).
-
-- Resolve CRAN Fortran obsolescent character length warning in ARPACK (#2644).
-
-- Avoid memory overflow in `ensure_no_na()` for large sparse matrices with `mode="lower"` or `mode="upper"` (#2626, #2627).
-
-## Features
-
-- Add attribute combination support to graph operators (#57, #2676).
-
-- Retire `attr` in favor of `weights` for adjacency matrix functions (#906, #1137, #2677).
-
-- Modern cli-styled print output (#1959, #2682).
-
-- Added simple check to `graph_from_literal()` (#824, #1981).
-
-- Add touchstone benchmarks (#1338, #2685).
-
-- Add tooling for parameter migration (#2684).
-
-## Chore
-
-- Rm unused lines (#2728).
-
-- Rm empty arguments (#2740).
-
-- Rm a few outer negations with Jarl (#2739).
-
-- Rm two more unused vars (#2735).
-
-- Unused object + rename in hrg.R (#2734).
-
-- Rm unused variable from idx.R (#2733).
-
-- Stop naming mode in indexing.R (#2732).
-
-- Rm modifs of variable not used in logic branch (#2726).
-
-- Rm unused code from iterators.R (#2731).
-
-- Rm two unused lines (#2729).
-
-- Rm unused variable (#2725).
-
-- Rm unused code (#2724).
-
-- Rm unused object (#2723).
-
-- Rm unused objects in plot scripts (#2727).
-
-- Auto-update from GitHub Actions (#2718).
-
-- Separate and annotate top-level vs helper functions in `rinterface_extra.c` (#2105, #2708).
-
-- Auto-update from GitHub Actions (#2702).
-
-- Implicit assignments (#2664).
-
-- Use `max.print` consistently in adjacency-list graph printing (#1462, #2680).
-
-- Refactor internal `tmp` locals to descriptive names (#1328, #2678).
-
-- Unused functions (#2669).
-
-- Ignore true_false_symbol for now (#2668).
-
-- Numeric_leading_zero (#2667).
-
-- Exception comments for jarl's duplicated arguments check (#2658).
-
-- `startsWith()` (#2659).
-
-- Outer negation (#2666).
-
-- `seq_along()`, `seq_len()` (#2665).
-
-- Do not namespace internal functions (#2662).
-
-- `inherits()` (#2661).
-
-- `anyDuplicated()` (jarl), `anyNA()` (jarl), `nzchar()`(me) (#2660).
-
-- `lengths()` (#2663).
-
-- Add jarl config (#2654).
-
-- Split generated `R/aaa-auto.R` into per-category `R/aaa-<cat>.R` files (#2621).
-
-- Remove `console()` and `tkplot()` (#2615).
-
-- Advance lifecycle stage for many functions (#2634).
-
-- Add ccache to `.gitignore` and `.Rbuildignore`.
-
-- Auto-update from GitHub Actions (#2624).
-
-## Continuous integration
-
-- Update ccache-action reference.
-
-- Bump action version.
-
-- Create snapshot update PR against correct branch.
-
-- Add reference to `/apply-patch` workflow in commit message.
-
-- Clarify rationale for not deploying on schedule.
-
-- Really deploy pkgdown only on push.
-
-- Disable vendoring workflow to avoid noise.
-
-- Only run fledge on pushes to main.
-
-- Tweak fledge workflow and ccache action.
-
-- Cosmetics.
-
-- Bump action versions.
-
-- Install clang-format-21.
-
-- Align fledge workflow.
-
-- Harmonize.
-
-## Documentation
-
-- More common location for default value in community.R (#2716, #2737).
-
-- Clarify make\_ vs sample\_ (#801, #2738).
-
-- Describe logical params more consistently (#2487, #2707).
-
-- Use "ID"/"IDs" consistently in documentation prose (#1683, #2694).
-
-- Updated revdep issues (#2647).
-
-### revdep
-
-- Analyze and document reverse dependency problems for igraph 2.3.0 (#2499, #2500).
-
-- `document()` with latest roxygen2 -- for clean diffs (#2642).
+- Rename `algo` to `algorithm` in `page_rank()`, `feedback_arc_set()` and `feedback_vertex_set()` (#2932, #2859).
 
 ## Performance
 
-- Speed up `.apply_modifiers()` in `make.R` (#1468, #2600).
+- Read attributes without building a complete vertex or edge sequence (#2928).
+
+- Index vertex sequences by a literal name or logical without building the data mask (#2927).
+
+- Return a single-index result of `[.igraph.vs` without `c()` (#2940).
 
 ## Testing
 
-- Replace `expect_snapshot_error(` with `expect_snapshot(error = … (`\#2721`{=html}, `\#2736\`{=html}).
+### touchstone
 
-- Withr-free local seed and RNG-state leak fixes (#2713, #2714).
-
-- Jarl fixes (#2670).
+- Benchmark name-free uses of vertex sequences on named graphs (#2939).
 
 ## Uncategorized
 
-- Fix: do not wrap roxygenize in try() (#2679) (#2690) (#2679).
-
-- Merge tag 'v2.3.2'.
-
-  Place the 2.3.2 release section directly above 2.3.1 in NEWS, below the
-  development entries, and bump the development version to 2.3.2.9008.
-
-  https://claude.ai/code/session_01QRKAaBDSAQTfysLRc1C3W2
-
-- Ci: Unify fledge.yaml across cynkratemplate and fledge (#86).
-
-- Merge branch 'krlmlr-main'.
+- Feat: accept two-column matrices/data frames in edge functions (#2700) (@schochastics, @41898282+github-actions\[bot\], #1827).
 
 
-# igraph 2.3.2.9017
+# igraph 2.99.99.9052
 
 ## Bug fixes
 
-### migrations
+- Find the C releases for the manual links without a vendored changelog (#3048).
 
-- Guard against head/recoverable prefix clashes (#2743).
+- Keep comments after the last test of a test-aaa file in place (#3047).
+
+### series
+
+- Accept a removal note between two tests of one name (#3046).
+
+### series
+
+- Splice vendored trees correctly on macOS (#3045).
+
+### series
+
+- Read r-universe verdicts from the API, now that package pages answer 403 (#3044).
+
+- Print graphs in ASCII while Sweave runs (#3043).
+
+- Legacy calls that mix positional and named tail arguments bind them as before (#3041).
+
+- Calling igraph from a warning handler no longer corrupts the call that warned (#2983, #2999).
 
 ## Features
 
-- Add attribute combination support to graph operators (#57, #2676).
+### series
 
-## Chore
+- Port the forward cutover tooling from duckdb-r (#3042).
 
-- Rm unused lines (#2728).
+## Continuous integration
 
-- Rm empty arguments (#2740).
+- Check Bioconductor reverse dependencies in revdep4 (#2994).
 
-- Rm a few outer negations with Jarl (#2739).
+- Stop depending on forks in krlmlr's account (#3040).
 
-- Rm two more unused vars (#2735).
+- Run the per-commit checks in any fork that opts in, and move the series to schochastics/rigraph (#3039).
 
-- Unused object + rename in hrg.R (#2734).
+- Install dev packages from the universe-wide r-universe repositories (#3037).
 
-- Rm unused variable from idx.R (#2733).
-
-- Stop naming mode in indexing.R (#2732).
-
-- Rm modifs of variable not used in logic branch (#2726).
-
-- Rm unused code from iterators.R (#2731).
-
-- Rm two unused lines (#2729).
-
-- Rm unused variable (#2725).
-
-- Rm unused code (#2724).
-
-- Rm unused object (#2723).
-
-- Rm unused objects in plot scripts (#2727).
+- Use touchstone's latest version (#3031).
 
 ## Documentation
 
-- More common location for default value in community.R (#2716, #2737).
-
-- Clarify make\_ vs sample\_ (#801, #2738).
-
-- Describe logical params more consistently (#2487, #2707).
+- Fix `topo_sort()` explanation (#3029, #3032).
 
 ## Testing
 
-- Replace `expect_snapshot_error(` with `expect_snapshot(error = … (`\#2721`{=html}, `\#2736\`{=html}).
+- Skip the `graph_from_graphdb()` download when the database is unreachable (#3038).
 
-- Withr-free local seed and RNG-state leak fixes (#2713, #2714).
-
-
-# igraph 2.3.2.9016
-
-## Chore
-
-- Auto-update from GitHub Actions (#2718).
+- Pin the results that the igraph C core 1.0 changes (#2997).
 
 
-# igraph 2.3.2.9015
-
-## Bug fixes
-
-- Fix test issues with new withr version (#2701, #2705).
+# igraph 2.99.99.9051
 
 ## Chore
 
-- Separate and annotate top-level vs helper functions in `rinterface_extra.c` (#2105, #2708).
-
-- Auto-update from GitHub Actions (#2702).
+- Declare every vignette builder in DESCRIPTION (#3025).
 
 
-# igraph 2.3.2.9014
+# igraph 2.99.99.9050
 
-## Features
+## Chore
 
-- Retire `attr` in favor of `weights` for adjacency matrix functions (#906, #1137, #2677).
+- Tidy DESCRIPTION with `usethis::use_tidy_description()` (#3024).
 
+## Continuous integration
 
-# igraph 2.3.2.9013
+- Sync workflows with cynkra/cynkratemplate (#3023).
 
-## Features
-
-- Modern cli-styled print output (#1959, #2682).
-
-- Added simple check to `graph_from_literal()` (#824, #1981).
+- Run `each.yaml` on cynkratemplate's each-\* actions (#3022).
 
 
-# igraph 2.3.2.9012
+# igraph 2.99.99.9049
 
-## Bug fixes
+## Chore
 
-- BFS reports all requested root vertices instead of only the first (#1639, #2693).
-
-- Resolve roxygen2 warnings (#2641, #2692).
+- Auto-update from GitHub Actions (#3020).
 
 ## Documentation
 
-- Use "ID"/"IDs" consistently in documentation prose (#1683, #2694).
-
-## Uncategorized
-
-- Fix: do not wrap roxygenize in try() (#2679) (#2690) (#2679).
+- Stop vendoring igraph.r2cdocs, put it within R/ (#3007).
 
 
-# igraph 2.3.2.9011
-
-## Bug fixes
-
-- Touchstone empty results table for branches with a slash (#2689).
-
-- Harden air support and broaden migration fixture to the full arg-matching matrix (#2686).
-
-- Repair touchstone benchmark CI (#2688).
-
-## Features
-
-- Add touchstone benchmarks (#1338, #2685).
+# igraph 2.99.99.9048
 
 ## Chore
 
-- Implicit assignments (#2664).
+- New Jarl lints ✨ (#3009).
+
+## Continuous integration
+
+- Try touchstone comment updating (#3016).
+
+- Use new touchstone functionality (#3013).
 
 
-# igraph 2.3.2.9010
+# igraph 2.99.99.9047
+
+## Continuous integration
+
+- Gate the compiler warnings the glue answers for, in `rcc` and in `each` (#3004).
+
+
+# igraph 2.99.99.9046
+
+## Bug fixes
+
+- Calling igraph from a warning handler no longer corrupts the call that warned (#2983, #2999).
+
+- Keep rejecting directed graphs in `cluster_leiden()`, and pin its reported quality (#2996).
+
+### series
+
+- Show man/ in a series review.
+
+  A review pull request hid `man/` with the rest of what is generated,
+  but the maintainer wants it shown.
+  A reviewer needs the rendered documentation changes,
+  and `man/` is where roxygen writes them.
+
+  Drop `man` from `series_review_hidden`.
+  The review still hides the strand, `src/rinterface.c`, `src/cpp11.cpp`, `R/cpp11.R`,
+  the `src/sources-glue-*.mk` files and `src/*.dd`.
+
+  `series-land-test.sh` now asserts that a `man/` page is in the review,
+  and its comparison with the series' green no longer lists `man/`.
+  The series-land skill and the comment in `series-config.sh` say so.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01JXnA76zWTu4ZD8BQCSYRpk
+
+### series
+
+- Finish an interrupted pick in series-vendor.sh (#2969).
+
+- Keep `name` and `value` as the attributes of a vertex or edge sequence assignment (#2984).
+
+- Validate permutations in `permute()` and `sample_correlated_gnp()` (#2982).
+
+- Name `laplacian_matrix()` in its `normalized` deprecation message (#2980).
 
 ## Features
 
-- Add tooling for parameter migration (#2684).
+### series
+
+- Let a series review stand on the `main` the series has ported (#3002).
+
+### tools
+
+- Categorize the impls igraph 1.0 adds, and stop on any without a category (#2998).
+
+### series
+
+- Audit vendored trees against upstream (#2960).
+
+## Documentation
+
+### series
+
+- Brief the clean-context reviewer of a review pull request (#2973).
+
+- Describe `tkplot()` and `console()` as defunct (#2981).
+
+- Draft release notes since igraph 2.3.4 (#2978).
+
+- Keep examples from loading igraphdata's namespace (#2976).
+
+## Testing
+
+- Split `test-aaa-auto.R` into one generated file per impl category, checked in CI (#3000).
+
+- Pin the results that the igraph C core 1.0 changes (#2997).
+
+- Add the vendoring series' tests that already pass on the current engine.
+
+  The series' tests that call only functions `main` has, and pass against a build of `main`, land here first,
+  so that the series carries only the tests that need the new engine.
+  Two of the series' 19 new, changed or removed `test_that()` blocks qualify.
+
+  - `test-assortativity.R`: 1 block, from the series' fix for weighted `igraph_assortativity[_nominal]()`.
+  - `test-structural-properties.R`: 1 block, from the series' fix for weighted `igraph_density()`.
+
+  Both check that the R functions ignore the `weight` edge attribute, as they do on the current engine.
+  The new block in `test-community.R` calls `community_leiden_simple_impl()`, which `main` lacks.
+  The changed and removed blocks in `test-aaa-auto.R` encode the new engine's behaviour.
+  Both stay in the series.
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01JXnA76zWTu4ZD8BQCSYRpk
 
 
-# igraph 2.3.2.9009
+# igraph 2.99.99.9045
+
+## Breaking changes
+
+- igraph now requires R 4.0.0 or later (#2876).
+
+- Graphs, vertex sequences and edge sequences print in a new cli-styled format, with section rules, arrows for edges and typed attribute listings. Set `igraph_options(print.style = "classic")` to get the previous output with the `IGRAPH ... DNW-` header, for example in code or tests that parse it (#1959, #2682).
+
+- `as_adjacency_matrix()`, `as_biadjacency_matrix()` and `power_centrality()` now use the `weight` edge attribute by default if the graph has one, like most other igraph functions. Pass `weights = NA` to get unweighted results. The two matrix functions take the new `weights` argument in place of `attr`, which is deprecated; `attr = NULL` still gives an unweighted matrix. `power_centrality()` previously ignored edge weights altogether (#903, #906, #1137, #2677, #2842).
+
+- `tkplot()` and `console()` are defunct and throw an error. Use `plot()` or `rglplot()` to draw graphs (#2615).
+
+- `layout_with_mds()` no longer accepts the `options` argument, which it ignored; passing it is an error (#2730, #2869).
+
+- These functions and arguments, deprecated with a warning so far, are now defunct and throw an error (#1485, #2634):
+  - `hub.score()` and `authority.score()`: use `hits_scores()`.
+  - `bipartite.random.game()`: use `sample_bipartite_gnp()` or `sample_bipartite_gnm()`.
+  - `layout.spring()`, `layout.svd()` and `layout.fruchterman.reingold.grid()`: use `layout_with_fr()`.
+  - `bfs(father = )` and `dfs(father = )`: use `parent`.
+  - `centr_degree_tmax()` without `loops`: pass `loops` explicitly.
+  - `eigen_centrality(scale = FALSE)`: the scores are always scaled, so drop the argument.
+  - `get_edge_ids()` with `vp` given as a matrix with two rows: pass a matrix with two columns.
+  - `modularity_matrix(membership = )`: drop the argument, which was not used.
+  - `sample_degseq()` with `method = "simple"`, `"simple.no.multiple"` or `"simple.no.multiple.uniform"`: use `"configuration"`, `"fast.heur.simple"` or `"configuration.simple"`.
+
+## Lifecycle
+
+- Optional arguments that adjust how a function works, such as `mode`, `weights` or `normalized`, are now keyword-only in about 230 functions: they come after `...` and must be named in full, for example `degree(g, mode = "in")`. Calls that pass them by position or by an abbreviated name keep working and signal a deprecation that shows the call to use instead. Defaults that depend on other arguments, such as `V(graph)`, are now written as `NULL` and resolved inside the function (#2758, #2759, #2760, #2761, #2762, #2763, #2764, #2765, #2766, #2767, #2768, #2769, #2770, #2771, #2772, #2773, #2774, #2775, #2776, #2777, #2778, #2784, #2812).
+
+- The options `vertex.attr.comb` and `edge.attr.comb` are now `vertex_attr_combine` and `edge_attr_combine`, and the arguments of the same names in `simplify()`, `as_undirected()` and `contract()` follow suit. The dotted names keep working and signal a deprecation (#2742).
+
+- All deprecated functions and arguments that warned only when called from the global environment or from tests now warn wherever they are called from, including from other packages, and the warning names the replacement (#1485, #2634). Besides the dotted names that snake_case functions replaced, such as `get.adjacency()` and `graph.data.frame()`, which the [handbook](https://github.com/igraph/rigraph/blob/main/handbook/usage/dotted-names/README.md) lists with their replacements, this affects `as_adj()`, `as_incidence_matrix()`, `as_phylo()`, `authority_score()`, `automorphisms()`, `bipartite()`, `blockGraphs()`, `bonpow()`, `clusters()`, `cutat()`, `dendPlot()`, `estimate_betweenness()`, `estimate_closeness()`, `estimate_edge_betweenness()`, `evcent()`, `exportPajek()`, `getIgraphOpt()`, `graph()`, `graph_()`, `graph_from_incidence_matrix()`, `hub_score()`, `maxcohesion()`, `maximal_ivs()`, `plotHierarchy()`, `sample_bipartite()`, `showtrace()`, `stCuts()` and `stMincuts()`, and these arguments:
+  - `options = arpack_defaults`, the function rather than its result, in `arpack()`, `authority_score()`, `cluster_leading_eigen()`, `eigen_centrality()`, `hub_score()` and `spectrum()`.
+  - `assortativity(types1 = , types2 = )`: use `values` and `values.in`.
+  - `centr_eigen(scale = )`, `centr_eigen_tmax(scale = )` and `eigen_centrality(scale = TRUE)`.
+  - `cluster_leiden(resolution_parameter = )`: use `resolution`.
+  - `laplacian_matrix(normalized = )`: use `normalization`.
+  - `make_lattice(circular = )`: use `periodic`.
+  - An unnamed `mode` in `eccentricity()` and `radius()`, unnamed `values` and `values.in` in `assortativity()`, and unnamed `initial` and `fixed` in `cluster_label_prop()`.
+  - A non-matrix `adjmatrix` in `graph_from_adjacency_matrix()`, or a non-symmetric one with `mode = "undirected"`.
+
+- `get.edge()` and `layout.grid.3d()`, defunct since igraph 2.1.0, have been removed. Use `ends()` and `layout_on_grid()` (#2634).
+
+## New features
+
+- `union()`, `intersection()` and `compose()` gain `graph_attr_combine`, `vertex_attr_combine` and `edge_attr_combine` arguments, and `disjoint_union()` gains `graph_attr_combine`, to combine the attributes of the input graphs as `simplify()` and `contract()` do. The default, `"rename"`, keeps the previous behavior. The new `graph_attr_combine` option sets the default for graph attributes (#57, #2676, #2742).
+
+- `V(g)$attr <- NULL` and `E(g)$attr <- NULL` remove the attribute, as `delete_vertex_attr()` and `delete_edge_attr()` do. Assigning `NULL` to a subset of vertices or edges, and other misuses of `V<-` and `E<-`, give informative errors (#1891, #2006).
+
+- `graph_from_literal()` keeps the edge order of the formula when there are no loops or multiple edges to remove (#824, #1981, #2843).
 
 ## Bug fixes
+
+- `bfs()` reports all requested root vertices in `root`, not only the first (#1639, #2693).
 
 - `cut_at()` handles partial dendrograms from `cluster_leading_eigen()` (#58, #2599).
 
-- Stricter bipartite type checking (#710, #2598).
+- `is_bipartite()` returns `FALSE` if the `type` vertex attribute contains `NA` or cannot be converted to logical, and functions for bipartite graphs explain which of the two applies (#710, #2598).
 
-- Vector logic (#2653).
+- `graph_from_adjacency_matrix()` no longer rejects a symmetric matrix as asymmetric because its row and column names differ (#2671, #2672).
 
-- `seq_len()` rather than `seq()` (#2655).
+- `graph_from_adjacency_matrix()` no longer runs out of memory for large sparse matrices with `mode = "lower"` or `mode = "upper"` (#2626, #2627).
 
-- Unreachable code (#2656).
+- `is_chordal()` no longer leaks memory when `alpha` or `alpham1` is given (#2802).
 
-- `rowMeans()` and `rowSums()` (#2657).
+- `as.dendrogram()` works for hierarchical random graphs, whose method was defined but not registered (#2641, #2692).
 
-- Add `check.attributes=FALSE` to `is_symmetric()` to ignore dimnames mismatch (#2671, #2672).
+- Printing a graph as an adjacency list honors `getOption("max.print")` (#1462, #2680).
 
-- Resolve CRAN Fortran obsolescent character length warning in ARPACK (#2644).
+- Initialize the options pointer that `page_rank()` passes to the C core, which compilers flagged as possibly uninitialized (@MichaelChirico, #2751, #2792).
 
-- Avoid memory overflow in `ensure_no_na()` for large sparse matrices with `mode="lower"` or `mode="upper"` (#2626, #2627).
-
-## Chore
-
-- Use `max.print` consistently in adjacency-list graph printing (#1462, #2680).
-
-- Refactor internal `tmp` locals to descriptive names (#1328, #2678).
-
-- Unused functions (#2669).
-
-- Ignore true_false_symbol for now (#2668).
-
-- Numeric_leading_zero (#2667).
-
-- Exception comments for jarl's duplicated arguments check (#2658).
-
-- `startsWith()` (#2659).
-
-- Outer negation (#2666).
-
-- `seq_along()`, `seq_len()` (#2665).
-
-- Do not namespace internal functions (#2662).
-
-- `inherits()` (#2661).
-
-- `anyDuplicated()` (jarl), `anyNA()` (jarl), `nzchar()`(me) (#2660).
-
-- `lengths()` (#2663).
-
-- Add jarl config (#2654).
-
-- Split generated `R/aaa-auto.R` into per-category `R/aaa-<cat>.R` files (#2621).
-
-- Remove `console()` and `tkplot()` (#2615).
-
-- Advance lifecycle stage for many functions (#2634).
-
-- Add ccache to `.gitignore` and `.Rbuildignore`.
-
-- Auto-update from GitHub Actions (#2624).
-
-## Continuous integration
-
-- Update ccache-action reference.
-
-- Bump action version.
-
-- Create snapshot update PR against correct branch.
-
-- Add reference to `/apply-patch` workflow in commit message.
-
-- Clarify rationale for not deploying on schedule.
-
-- Really deploy pkgdown only on push.
-
-- Disable vendoring workflow to avoid noise.
-
-- Only run fledge on pushes to main.
-
-- Tweak fledge workflow and ccache action.
-
-- Cosmetics.
-
-- Bump action versions.
-
-- Install clang-format-21.
-
-- Align fledge workflow.
-
-- Harmonize.
-
-## Documentation
-
-- Updated revdep issues (#2647).
-
-### revdep
-
-- Analyze and document reverse dependency problems for igraph 2.3.0 (#2499, #2500).
-
-- `document()` with latest roxygen2 -- for clean diffs (#2642).
+- The `cleanup` scripts remove the `src/Makevars` that `configure` generates, avoiding an `R CMD check` NOTE (#2746).
 
 ## Performance
 
-- Speed up `.apply_modifiers()` in `make.R` (#1468, #2600).
+- Functions that return lists of vertex sequences, such as `adjacent_vertices()`, `ego()`, `shortest_paths()` and `max_cliques()`, build them in a single pass in C (#2886, #2887, #2888).
+
+- Speed up the modifiers of `make_()` and `sample_()`, such as `with_vertex_()` and `without_attr()` (#1468, #2600).
+
+## Documentation
+
+- Remove the outdated article on current deprecations from the website; the deprecation warnings name the replacements (#2848, #2873).
+
+- Fix the documentation of `...` and other problems that roxygen2 warned about (#2641, #2868, #2870).
+
+- Describe logical parameters consistently (#2487, #2707).
+
+- Use "ID" and "IDs" consistently (#1683, #2694).
+
+- State default values consistently in argument descriptions (#2716, #2737).
+
+### Developer-facing docs
+
+- Collect the contributor documentation in a handbook under `handbook/`, including the vendoring workflow for the C core (#2936).
+
+- Document which arguments go before and after `...` in `CONTRIBUTING.md` (#2757), and the naming of `make_*()` and `sample_*()` functions (#801, #2738).
 
 ## Testing
 
-- Jarl fixes (#2670).
+- Cover the migrated signatures of the centrality, community, centralization and structural-properties functions, and optionally fail the suite on lifecycle deprecations that a test does not expect (#2782, #2785, #2786).
 
-## Uncategorized
+- Set local seeds without withr, stop leaking RNG state between tests, and use `expect_snapshot(error = TRUE)` instead of `expect_snapshot_error()` (#2670, #2713, #2714, #2721, #2736).
 
-- Merge tag 'v2.3.2'.
+## Internal
 
-  Place the 2.3.2 release section directly above 2.3.1 in NEWS, below the
-  development entries, and bump the development version to 2.3.2.9008.
+- Generate the compatibility code for keyword-only arguments from per-topic registries under `tools/migrations/` (#2684, #2686, #2743, #2779, #2787).
 
-  https://claude.ai/code/session_01QRKAaBDSAQTfysLRc1C3W2
+- Benchmark performance-sensitive functions with touchstone on pull requests (#1338, #2685, #2688, #2689, #2882, #2914).
 
-- Ci: Unify fledge.yaml across cynkratemplate and fledge (#86).
+- Split the generated `R/aaa-auto.R` into per-category `R/aaa-<cat>.R` files, and separate top-level from helper functions in `src/rinterface_extra.c` (#2105, #2621, #2708).
 
-- Merge branch 'krlmlr-main'.
+- Vendor the C core reproducibly from upstream and the patches in `patch/`, one upstream commit at a time, and allow building the package under the name `igraph.dev` (#2934, #2935, #2938, #2949, #2956, #2957).
 
+- Vendor the roxygen2 roclet from igraph.r2cdocs that links the documentation to the C library (#2899, #2955).
 
-# igraph 2.3.1.9008
+- Clean up the R code, largely with the Jarl linter: remove unused code, objects and variables, prefer idiomatic base R functions, and use descriptive names for temporary variables (#1328, #2653, #2654, #2655, #2656, #2657, #2658, #2659, #2660, #2661, #2662, #2663, #2664, #2665, #2666, #2667, #2668, #2669, #2678, #2723, #2724, #2725, #2726, #2727, #2728, #2729, #2731, #2732, #2733, #2734, #2735, #2739, #2740, #2781, #2874, #2881, #2918).
 
-## Chore
-
-- Add jarl config (#2654).
-
-## Documentation
-
-- Updated revdep issues (#2647).
+- Make `time_bins()` a regular function instead of a generic, and merge `R/epi.R` into `R/sir.R` (#2794, #2920).
 
 
-# igraph 2.3.1.9007
-
-## Chore
-
-- Split generated `R/aaa-auto.R` into per-category `R/aaa-<cat>.R` files (#2621).
-
-
-# igraph 2.3.1.9006
-
-## Chore
-
-- Remove `console()` and `tkplot()` (#2615).
-
-## Continuous integration
-
-- Update ccache-action reference.
-
-- Bump action version.
-
-
-# igraph 2.3.1.9005
+# igraph 2.3.4
 
 ## Bug fixes
 
-- Resolve CRAN Fortran obsolescent character length warning in ARPACK (#2644).
+- Avoid deprecated special names in `structure()` calls and add `\usage` to the documentation of `%>%`, for compatibility with R-devel.
 
-- Avoid memory overflow in `ensure_no_na()` for large sparse matrices with `mode="lower"` or `mode="upper"` (#2626, #2627).
+## Testing
 
-## Chore
-
-- Advance lifecycle stage for many functions (#2634).
-
-## Documentation
-
-### revdep
-
-- Analyze and document reverse dependency problems for igraph 2.3.0 (#2499, #2500).
-
-
-# igraph 2.3.1.9004
-
-## Deprecated and defunct
-
-- `autocurve.edges()` is now deprecated with a warning instead of a message.
-- `igraph.version()` is now deprecated with a warning instead of a message.
-- `permute.vertices()` is now deprecated with a warning instead of a message.
-- `automorphisms()` is now deprecated with a warning instead of a message.
-- `tkplot.setcoords()` is now deprecated with a warning instead of a message.
-- `tkplot.rotate()` is now deprecated with a warning instead of a message.
-- `tkplot.reshape()` is now deprecated with a warning instead of a message.
-- `tkplot.off()` is now deprecated with a warning instead of a message.
-- `tkplot.getcoords()` is now deprecated with a warning instead of a message.
-- `tkplot.fit.to.screen()` is now deprecated with a warning instead of a message.
-- `tkplot.close()` is now deprecated with a warning instead of a message.
-- `tkplot.center()` is now deprecated with a warning instead of a message.
-- `tkplot.canvas()` is now deprecated with a warning instead of a message.
-- `are.connected()` is now deprecated with a warning instead of a message.
-- `get.shortest.paths()` is now deprecated with a warning instead of a message.
-- `get.diameter()` is now deprecated with a warning instead of a message.
-- `unfold.tree()` is now deprecated with a warning instead of a message.
-- `topological.sort()` is now deprecated with a warning instead of a message.
-- `shortest.paths()` is now deprecated with a warning instead of a message.
-- `neighborhood.size()` is now deprecated with a warning instead of a message.
-- `is.mutual()` is now deprecated with a warning instead of a message.
-- `is.multiple()` is now deprecated with a warning instead of a message.
-- `is.matching()` is now deprecated with a warning instead of a message.
-- `is.loop()` is now deprecated with a warning instead of a message.
-- `is.connected()` is now deprecated with a warning instead of a message.
-- `induced.subgraph()` is now deprecated with a warning instead of a message.
-- `has.multiple()` is now deprecated with a warning instead of a message.
-- `graph.neighborhood()` is now deprecated with a warning instead of a message.
-- `graph.laplacian()` is now deprecated with a warning instead of a message.
-- `graph.knn()` is now deprecated with a warning instead of a message.
-- `graph.dfs()` is now deprecated with a warning instead of a message.
-- `graph.density()` is now deprecated with a warning instead of a message.
-- `graph.coreness()` is now deprecated with a warning instead of a message.
-- `graph.bfs()` is now deprecated with a warning instead of a message.
-- `farthest.nodes()` is now deprecated with a warning instead of a message.
-- `count.multiple()` is now deprecated with a warning instead of a message.
-- `clusters()` is now deprecated with a warning instead of a message.
-- `average.path.length()` is now deprecated with a warning instead of a message.
-- `bfs()` is now defunct (errors instead of warning).
-- `dfs()` is now defunct (errors instead of warning).
-- `get.stochastic()` is now deprecated with a warning instead of a message.
-- `is.simple()` is now deprecated with a warning instead of a message.
-- `igraph.shape.noplot()` is now deprecated with a warning instead of a message.
-- `igraph.shape.noclip()` is now deprecated with a warning instead of a message.
-- `vertex.shapes()` is now deprecated with a warning instead of a message.
-- `add.vertex.shape()` is now deprecated with a warning instead of a message.
-- `path.length.hist()` is now deprecated with a warning instead of a message.
-- `is.dag()` is now deprecated with a warning instead of a message.
-- `igraph.options()` is now deprecated with a warning instead of a message.
-- `getIgraphOpt()` is now deprecated with a warning instead of a message.
-- `running.mean()` is now deprecated with a warning instead of a message.
-- `igraph.sample()` is now deprecated with a warning instead of a message.
-- `convex.hull()` is now deprecated with a warning instead of a message.
-- `graph.intersection()` is now deprecated with a warning instead of a message.
-- `graph.union()` is now deprecated with a warning instead of a message.
-- `graph.difference()` is now deprecated with a warning instead of a message.
-- `graph.compose()` is now deprecated with a warning instead of a message.
-- `graph.complementer()` is now deprecated with a warning instead of a message.
-- `triad.census()` is now deprecated with a warning instead of a message.
-- `graph.motifs.no()` is now deprecated with a warning instead of a message.
-- `graph.motifs.est()` is now deprecated with a warning instead of a message.
-- `graph.motifs()` is now deprecated with a warning instead of a message.
-- `dyad.census()` is now deprecated with a warning instead of a message.
-- `minimum.spanning.tree()` is now deprecated with a warning instead of a message.
-- `graph()` is now deprecated with a warning instead of a message.
-- `graph.famous()` is now deprecated with a warning instead of a message.
-- `line.graph()` is now deprecated with a warning instead of a message.
-- `graph.ring()` is now deprecated with a warning instead of a message.
-- `graph.tree()` is now deprecated with a warning instead of a message.
-- `graph.star()` is now deprecated with a warning instead of a message.
-- `graph.lcf()` is now deprecated with a warning instead of a message.
-- `graph.lattice()` is now deprecated with a warning instead of a message.
-- `graph.lattice()` is now deprecated with a warning instead of a message.
-- `graph.kautz()` is now deprecated with a warning instead of a message.
-- `graph.full.citation()` is now deprecated with a warning instead of a message.
-- `graph.full.bipartite()` is now deprecated with a warning instead of a message.
-- `graph.full()` is now deprecated with a warning instead of a message.
-- `graph.formula()` is now deprecated with a warning instead of a message.
-- `graph.extended.chordal.ring()` is now deprecated with a warning instead of a message.
-- `graph.empty()` is now deprecated with a warning instead of a message.
-- `graph.de.bruijn()` is now deprecated with a warning instead of a message.
-- `graph.bipartite()` is now deprecated with a warning instead of a message.
-- `graph.atlas()` is now deprecated with a warning instead of a message.
-- `graph_()` is now deprecated with a warning instead of a message.
-- `make_lattice()` is now deprecated with a warning instead of a message.
-- `layout.grid.3d()` has been removed.
-- `piecewise.layout()` is now deprecated with a warning instead of a message.
-- `layout.sugiyama()` is now deprecated with a warning instead of a message.
-- `layout.star()` is now deprecated with a warning instead of a message.
-- `layout.norm()` is now deprecated with a warning instead of a message.
-- `layout.merge()` is now deprecated with a warning instead of a message.
-- `layout.mds()` is now deprecated with a warning instead of a message.
-- `layout.grid()` is now deprecated with a warning instead of a message.
-- `layout.graphopt()` is now deprecated with a warning instead of a message.
-- `layout.gem()` is now deprecated with a warning instead of a message.
-- `layout.davidson.harel()` is now deprecated with a warning instead of a message.
-- `layout.bipartite()` is now deprecated with a warning instead of a message.
-- `layout.auto()` is now deprecated with a warning instead of a message.
-- `layout.reingold.tilford()` is now deprecated with a warning instead of a message.
-- `layout.circle()` is now deprecated with a warning instead of a message.
-- `layout.sphere()` is now deprecated with a warning instead of a message.
-- `layout.random()` is now deprecated with a warning instead of a message.
-- `layout.fruchterman.reingold()` is now deprecated with a warning instead of a message.
-- `layout.kamada.kawai()` is now deprecated with a warning instead of a message.
-- `layout.lgl()` is now deprecated with a warning instead of a message.
-- `layout_with_mds()` is now deprecated with a warning instead of a message.
-- `layout.spring()` is now defunct (errors instead of warning).
-- `layout.svd()` is now defunct (errors instead of warning).
-- `layout.fruchterman.reingold.grid()` is now defunct (errors instead of warning).
-- `layout.drl()` is now deprecated with a warning instead of a message.
-- `nei()` has been removed.
-- `innei()` has been removed.
-- `outnei()` has been removed.
-- `inc()` has been removed.
-- `adj()` has been removed.
-- `from()` has been removed.
-- `to()` has been removed.
-- `adj()` has been removed.
-- `inc()` has been removed.
-- `from()` has been removed.
-- `to()` has been removed.
-- `is.directed()` is now deprecated with a warning instead of a message.
-- `delete.vertices()` is now deprecated with a warning instead of a message.
-- `delete.edges()` is now deprecated with a warning instead of a message.
-- `add.vertices()` is now deprecated with a warning instead of a message.
-- `add.edges()` is now deprecated with a warning instead of a message.
-- `get_edge_ids()` is now defunct (errors instead of warning).
-- `get.edge.ids()` is now deprecated with a warning instead of a message.
-- `get.edge.ids()` is now deprecated with a warning instead of a message.
-- `graph.incidence()` is now deprecated with a warning instead of a message.
-- `graph_from_incidence_matrix()` is now deprecated with a warning instead of a message.
-- `graph_from_incidence_matrix()` is now deprecated with a warning instead of a message.
-- `hrg.predict()` is now deprecated with a warning instead of a message.
-- `hrg.fit()` is now deprecated with a warning instead of a message.
-- `hrg.game()` is now deprecated with a warning instead of a message.
-- `hrg.dendrogram()` is now deprecated with a warning instead of a message.
-- `hrg.create()` is now deprecated with a warning instead of a message.
-- `hrg.consensus()` is now deprecated with a warning instead of a message.
-- `graphlets.project()` is now deprecated with a warning instead of a message.
-- `graphlets.candidate.basis()` is now deprecated with a warning instead of a message.
-- `watts.strogatz.game()` is now deprecated with a warning instead of a message.
-- `static.power.law.game()` is now deprecated with a warning instead of a message.
-- `static.fitness.game()` is now deprecated with a warning instead of a message.
-- `sbm.game()` is now deprecated with a warning instead of a message.
-- `preference.game()` is now deprecated with a warning instead of a message.
-- `lastcit.game()` is now deprecated with a warning instead of a message.
-- `k.regular.game()` is now deprecated with a warning instead of a message.
-- `interconnected.islands.game()` is now deprecated with a warning instead of a message.
-- `grg.game()` is now deprecated with a warning instead of a message.
-- `growing.random.game()` is now deprecated with a warning instead of a message.
-- `forest.fire.game()` is now deprecated with a warning instead of a message.
-- `establishment.game()` is now deprecated with a warning instead of a message.
-- `degree.sequence.game()` is now deprecated with a warning instead of a message.
-- `connect.neighborhood()` is now deprecated with a warning instead of a message.
-- `citing.cited.type.game()` is now deprecated with a warning instead of a message.
-- `cited.type.game()` is now deprecated with a warning instead of a message.
-- `callaway.traits.game()` is now deprecated with a warning instead of a message.
-- `bipartite.random.game()` is now defunct (errors instead of warning).
-- `barabasi.game()` is now deprecated with a warning instead of a message.
-- `ba.game()` is now deprecated with a warning instead of a message.
-- `asymmetric.preference.game()` is now deprecated with a warning instead of a message.
-- `aging.barabasi.game()` is now deprecated with a warning instead of a message.
-- `aging.ba.game()` is now deprecated with a warning instead of a message.
-- `aging.prefatt.game()` is now deprecated with a warning instead of a message.
-- `erdos.renyi.game()` is now deprecated with a warning instead of a message.
-- `erdos.renyi.game()` is now deprecated with a warning instead of a message.
-- `random.graph.game()` is now deprecated with a warning instead of a message.
-- `random.graph.game()` is now deprecated with a warning instead of a message.
-- `sample_degseq()` is now defunct (errors instead of warning).
-- `sample_degseq()` is now defunct (errors instead of warning).
-- `sample_degseq()` is now defunct (errors instead of warning).
-- `sample_bipartite()` is now deprecated with a warning instead of a message.
-- `sample_bipartite()` is now deprecated with a warning instead of a message.
-- `bipartite()` is now deprecated with a warning instead of a message.
-- `bipartite()` is now deprecated with a warning instead of a message.
-- `write.graph()` is now deprecated with a warning instead of a message.
-- `read.graph()` is now deprecated with a warning instead of a message.
-- `graph.graphdb()` is now deprecated with a warning instead of a message.
-- `vertex.disjoint.paths()` is now deprecated with a warning instead of a message.
-- `vertex.connectivity()` is now deprecated with a warning instead of a message.
-- `stMincuts()` is now deprecated with a warning instead of a message.
-- `stCuts()` is now deprecated with a warning instead of a message.
-- `minimum.size.separators()` is now deprecated with a warning instead of a message.
-- `minimal.st.separators()` is now deprecated with a warning instead of a message.
-- `is.separator()` is now deprecated with a warning instead of a message.
-- `is.minimal.separator()` is now deprecated with a warning instead of a message.
-- `graph.mincut()` is now deprecated with a warning instead of a message.
-- `graph.maxflow()` is now deprecated with a warning instead of a message.
-- `graph.adhesion()` is now deprecated with a warning instead of a message.
-- `edge.disjoint.paths()` is now deprecated with a warning instead of a message.
-- `edge.connectivity()` is now deprecated with a warning instead of a message.
-- `dominator.tree()` is now deprecated with a warning instead of a message.
-- `power.law.fit()` is now deprecated with a warning instead of a message.
-- `is.graphical.degree.sequence()` is now deprecated with a warning instead of a message.
-- `is.degree.sequence()` is now deprecated with a warning instead of a message.
-- `is.chordal()` is now deprecated with a warning instead of a message.
-- `igraph.to.graphNEL()` is now deprecated with a warning instead of a message.
-- `igraph.from.graphNEL()` is now deprecated with a warning instead of a message.
-- `graph.adjlist()` is now deprecated with a warning instead of a message.
-- `get.incidence()` is now deprecated with a warning instead of a message.
-- `get.edgelist()` is now deprecated with a warning instead of a message.
-- `get.data.frame()` is now deprecated with a warning instead of a message.
-- `get.adjacency()` is now deprecated with a warning instead of a message.
-- `get.adjlist()` is now deprecated with a warning instead of a message.
-- `get.adjedgelist()` is now deprecated with a warning instead of a message.
-- `get.adjacency.dense()` is now deprecated with a warning instead of a message.
-- `as_adj()` is now deprecated with a warning instead of a message.
-- `as_incidence_matrix()` is now deprecated with a warning instead of a message.
-- `as.directed()` is now deprecated with a warning instead of a message.
-- `as.undirected()` is now deprecated with a warning instead of a message.
-- `graph.edgelist()` is now deprecated with a warning instead of a message.
-- `graph.data.frame()` is now deprecated with a warning instead of a message.
-- `igraph.console()` is now deprecated with a warning instead of a message.
-- `no.clusters()` is now deprecated with a warning instead of a message.
-- `decompose.graph()` is now deprecated with a warning instead of a message.
-- `cluster.distribution()` is now deprecated with a warning instead of a message.
-- `biconnected.components()` is now deprecated with a warning instead of a message.
-- `articulation.points()` is now deprecated with a warning instead of a message.
-- `create.communities()` is now deprecated with a warning instead of a message.
-- `walktrap.community()` is now deprecated with a warning instead of a message.
-- `spinglass.community()` is now deprecated with a warning instead of a message.
-- `showtrace()` is now deprecated with a warning instead of a message.
-- `optimal.community()` is now deprecated with a warning instead of a message.
-- `multilevel.community()` is now deprecated with a warning instead of a message.
-- `mod.matrix()` is now deprecated with a warning instead of a message.
-- `leading.eigenvector.community()` is now deprecated with a warning instead of a message.
-- `label.propagation.community()` is now deprecated with a warning instead of a message.
-- `is.hierarchical()` is now deprecated with a warning instead of a message.
-- `infomap.community()` is now deprecated with a warning instead of a message.
-- `fastgreedy.community()` is now deprecated with a warning instead of a message.
-- `edge.betweenness.community()` is now deprecated with a warning instead of a message.
-- `dendPlot()` is now deprecated with a warning instead of a message.
-- `cutat()` is now deprecated with a warning instead of a message.
-- `contract.vertices()` is now deprecated with a warning instead of a message.
-- `code.length()` is now deprecated with a warning instead of a message.
-- `modularity_matrix()` is now defunct (errors instead of warning).
-- `cluster_leiden()` is now deprecated with a warning instead of a message.
-- `cluster_leading_eigen()` is now deprecated with a warning instead of a message.
-- `cluster_label_prop()` is now deprecated with a warning instead of a message.
-- `exportPajek()` is now deprecated with a warning instead of a message.
-- `plotHierarchy()` is now deprecated with a warning instead of a message.
-- `maxcohesion()` is now deprecated with a warning instead of a message.
-- `graph.cohesion()` is now deprecated with a warning instead of a message.
-- `cohesive.blocks()` is now deprecated with a warning instead of a message.
-- `blockGraphs()` is now deprecated with a warning instead of a message.
-- `maximal.independent.vertex.sets()` is now deprecated with a warning instead of a message.
-- `maximal.cliques.count()` is now deprecated with a warning instead of a message.
-- `maximal.cliques()` is now deprecated with a warning instead of a message.
-- `largest.independent.vertex.sets()` is now deprecated with a warning instead of a message.
-- `largest.cliques()` is now deprecated with a warning instead of a message.
-- `independent.vertex.sets()` is now deprecated with a warning instead of a message.
-- `independence.number()` is now deprecated with a warning instead of a message.
-- `clique.number()` is now deprecated with a warning instead of a message.
-- `maximal_ivs()` is now deprecated with a warning instead of a message.
-- `centralize.scores()` is now deprecated with a warning instead of a message.
-- `centralization.evcent.tmax()` is now deprecated with a warning instead of a message.
-- `centralization.evcent()` is now deprecated with a warning instead of a message.
-- `centralization.degree.tmax()` is now deprecated with a warning instead of a message.
-- `centralization.degree()` is now deprecated with a warning instead of a message.
-- `centralization.closeness.tmax()` is now deprecated with a warning instead of a message.
-- `centralization.closeness()` is now deprecated with a warning instead of a message.
-- `centralization.betweenness.tmax()` is now deprecated with a warning instead of a message.
-- `centralization.betweenness()` is now deprecated with a warning instead of a message.
-- `centr_degree_tmax()` is now defunct (errors instead of warning).
-- `centr_eigen()` is now deprecated with a warning instead of a message.
-- `centr_eigen_tmax()` is now deprecated with a warning instead of a message.
-- `subgraph.centrality()` is now deprecated with a warning instead of a message.
-- `page.rank()` is now deprecated with a warning instead of a message.
-- `hub.score()` is now defunct (errors instead of warning).
-- `authority.score()` is now defunct (errors instead of warning).
-- `graph.strength()` is now deprecated with a warning instead of a message.
-- `graph.eigen()` is now deprecated with a warning instead of a message.
-- `graph.diversity()` is now deprecated with a warning instead of a message.
-- `evcent()` is now deprecated with a warning instead of a message.
-- `edge.betweenness()` is now deprecated with a warning instead of a message.
-- `bonpow()` is now deprecated with a warning instead of a message.
-- `alpha.centrality()` is now deprecated with a warning instead of a message.
-- `estimate_betweenness()` is now deprecated with a warning instead of a message.
-- `estimate_edge_betweenness()` is now deprecated with a warning instead of a message.
-- `estimate_closeness()` is now deprecated with a warning instead of a message.
-- `arpack()` is now deprecated with a warning instead of a message.
-- `spectrum()` is now deprecated with a warning instead of a message.
-- `eigen_centrality()` is now deprecated with a warning instead of a message.
-- `eigen_centrality()` is now deprecated with a warning instead of a message.
-- `eigen_centrality()` is now defunct (errors instead of warning).
-- `authority_score()` is now deprecated with a warning instead of a message.
-- `arpack_defaults()` is now deprecated with a warning instead of a message.
-- `hub_score()` is now deprecated with a warning instead of a message.
-- `arpack_defaults()` is now deprecated with a warning instead of a message.
-- `bipartite.projection.size()` is now deprecated with a warning instead of a message.
-- `bipartite.projection()` is now deprecated with a warning instead of a message.
-- `bipartite.mapping()` is now deprecated with a warning instead of a message.
-- `get.edge()` has been removed.
-- `is.igraph()` is now deprecated with a warning instead of a message.
-- `set.vertex.attribute()` is now deprecated with a warning instead of a message.
-- `set.graph.attribute()` is now deprecated with a warning instead of a message.
-- `set.edge.attribute()` is now deprecated with a warning instead of a message.
-- `remove.vertex.attribute()` is now deprecated with a warning instead of a message.
-- `remove.graph.attribute()` is now deprecated with a warning instead of a message.
-- `remove.edge.attribute()` is now deprecated with a warning instead of a message.
-- `list.vertex.attributes()` is now deprecated with a warning instead of a message.
-- `list.graph.attributes()` is now deprecated with a warning instead of a message.
-- `list.edge.attributes()` is now deprecated with a warning instead of a message.
-- `is.weighted()` is now deprecated with a warning instead of a message.
-- `is.named()` is now deprecated with a warning instead of a message.
-- `is.bipartite()` is now deprecated with a warning instead of a message.
-- `get.vertex.attribute()` is now deprecated with a warning instead of a message.
-- `get.graph.attribute()` is now deprecated with a warning instead of a message.
-- `get.edge.attribute()` is now deprecated with a warning instead of a message.
-- `assortativity.nominal()` is now deprecated with a warning instead of a message.
-- `assortativity.degree()` is now deprecated with a warning instead of a message.
-- `assortativity()` is now deprecated with a warning instead of a message.
-- `assortativity()` is now deprecated with a warning instead of a message.
-- `assortativity()` is now deprecated with a warning instead of a message.
-- `ape::as.phylo()` is now deprecated with a warning instead of a message.
-- `graph.adjacency()` is now deprecated with a warning instead of a message.
-- `graph_from_adjacency_matrix()` is now deprecated with a warning instead of a message.
-- `graph_from_adjacency_matrix()` is now deprecated with a warning instead of a message.
-
-## Documentation
-
-- `document()` with latest roxygen2 -- for clean diffs (#2642).
-
-# igraph 2.3.1.9003
-
-- Ci: Unify fledge.yaml across cynkratemplate and fledge (#86).
-
-
-# igraph 2.3.1.9002
-
-## Chore
-
-- Add ccache to `.gitignore` and `.Rbuildignore`.
-
-## Continuous integration
-
-- Create snapshot update PR against correct branch.
-
-- Add reference to `/apply-patch` workflow in commit message.
-
-- Clarify rationale for not deploying on schedule.
-
-- Really deploy pkgdown only on push.
-
-- Disable vendoring workflow to avoid noise.
-
-- Only run fledge on pushes to main.
-
-- Tweak fledge workflow and ccache action.
-
-- Cosmetics.
-
-- Bump action versions.
-
-- Install clang-format-21.
-
-- Align fledge workflow.
-
-- Harmonize.
-
-## Uncategorized
-
-- Merge branch 'krlmlr-main'.
-
-# igraph 2.3.1.9001
-
-## Chore
-
-- Auto-update from GitHub Actions (#2624).
-
-
-# igraph 2.3.1.9000
-
-- Switching to development version.
+- Skip the `layout_with_mds()` stress test with BLIS, where LAPACK's `DSYEVR` fails to converge for some random graphs.
 
 
 # igraph 2.3.3

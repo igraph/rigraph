@@ -15,7 +15,7 @@
 
 \item{name}{Name of the attribute to get/set.}
 
-\item{value}{New value of the graph attribute.}
+\item{value}{New value of the graph attribute. \code{NULL} removes the attribute.}
 }
 \description{
 The \code{$} operator is a shortcut to get and and set

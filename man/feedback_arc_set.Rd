@@ -8,7 +8,7 @@ feedback_arc_set(
   graph,
   ...,
   weights = NULL,
-  algo = c("approx_eades", "exact_ip")
+  algorithm = c("approx_eades", "exact_ip")
 )
 }
 \arguments{
@@ -20,9 +20,10 @@ feedback_arc_set(
 attribute called \sQuote{\code{weight}}, and this argument is
 \code{NULL}, then the edge attribute is used automatically. The goal of
 the feedback arc set problem is to find a feedback arc set with the smallest
-total weight.}
+total weight.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
-\item{algo}{Specifies the algorithm to use. \dQuote{\code{exact_ip}} solves
+\item{algorithm}{Specifies the algorithm to use. \dQuote{\code{exact_ip}} solves
 the feedback arc set problem with an exact integer programming algorithm that
 guarantees that the total weight of the removed edges is as small as possible.
 \dQuote{\code{approx_eades}} uses a fast (linear-time) approximation
@@ -46,14 +47,14 @@ arc set ensures that the remaining graph is a forest (i.e. every connected
 component is a tree).
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_feedback_arc_set}{\code{feedback_arc_set()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_feedback_arc_set}{\code{feedback_arc_set()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}
 }
 
 \examples{
 
 g <- sample_gnm(20, 40, directed = TRUE)
 feedback_arc_set(g)
-feedback_arc_set(g, algo = "approx_eades")
+feedback_arc_set(g, algorithm = "approx_eades")
 }
 \references{
 Peter Eades, Xuemin Lin and W.F.Smyth: A fast and effective

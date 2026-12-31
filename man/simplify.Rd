@@ -8,9 +8,12 @@
 \usage{
 simplify(
   graph,
-  remove.multiple = TRUE,
-  remove.loops = TRUE,
-  edge.attr.comb = NULL
+  remove_multiple = TRUE,
+  remove_loops = TRUE,
+  ...,
+  edge_attr_combine = NULL,
+  remove.multiple = deprecated(),
+  remove.loops = deprecated()
 )
 
 is_simple(graph)
@@ -20,16 +23,22 @@ simplify_and_colorize(graph)
 \arguments{
 \item{graph}{The graph to work on.}
 
-\item{remove.multiple}{Logical, whether the multiple edges are to be
+\item{remove_multiple}{Logical, whether the multiple edges are to be
 removed.}
 
-\item{remove.loops}{Logical, whether the loop edges are to be removed.}
+\item{remove_loops}{Logical, whether the loop edges are to be removed.}
 
-\item{edge.attr.comb}{Specifies what to do with edge attributes, if
-\code{remove.multiple=TRUE}. In this case many edges might be mapped to a
+\item{...}{These dots are for future extensions and must be empty.}
+
+\item{edge_attr_combine}{Specifies what to do with edge attributes, if
+\code{remove_multiple = TRUE}. In this case many edges might be mapped to a
 single one in the new graph, and their attributes are combined. Please see
 \code{\link[=attribute.combination]{attribute.combination()}} for details on this. The default \code{NULL} uses
-the \code{edge.attr.comb} igraph option.}
+the \code{edge_attr_combine} igraph option.}
+
+\item{remove.multiple}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{remove_multiple} instead.}
+
+\item{remove.loops}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{remove_loops} instead.}
 }
 \value{
 a graph object with the loop and/or multiple edges removed; the
@@ -47,7 +56,7 @@ it does not contain loop edges and multiple edges.
 \code{is_simple()} checks whether a graph is simple.
 
 \code{simplify()} removes the loop and/or multiple edges from a graph.  If
-both \code{remove.loops} and \code{remove.multiple} are \code{TRUE} the
+both \code{remove_loops} and \code{remove_multiple} are \code{TRUE} the
 function returns a simple graph. If the graph is already simple, it is
 returned unchanged.
 
@@ -62,15 +71,15 @@ the original graph are discarded as the primary purpose of this function is
 to facilitate the usage of multigraphs with the VF2 algorithm.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_simplify_and_colorize}{\code{simplify_and_colorize()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_simplify_and_colorize}{\code{simplify_and_colorize()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 
-g <- make_graph(c(1, 2, 1, 2, 3, 3))
+g <- make_graph(c(1, 2, 1, 2, 3, 3), directed = TRUE)
 is_simple(g)
-is_simple(simplify(g, remove.loops = FALSE))
-is_simple(simplify(g, remove.multiple = FALSE))
+is_simple(simplify(g, remove_loops = FALSE))
+is_simple(simplify(g, remove_multiple = FALSE))
 is_simple(simplify(g))
 }
 \seealso{

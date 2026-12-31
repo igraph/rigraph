@@ -26,6 +26,12 @@ test_that("disjoint_union() works", {
   )
 })
 
+test_that("disjoint_union() without graphs returns the empty graph", {
+  g <- disjoint_union()
+  expect_s3_class(g, "igraph")
+  expect_equal(vcount(g), 0)
+})
+
 test_that("disjoint_union() does not convert edge types", {
   # https://github.com/igraph/rigraph/issues/761
 
@@ -212,43 +218,45 @@ test_that("t() is aliased to edge reversal for graphs", {
 })
 
 test_that("vertices() works", {
-  g_all_unnamed <- make_empty_graph(1) + vertices("a", "b")
+  g_all_unnamed <- make_empty_graph(1, directed = TRUE) + vertices("a", "b")
   expect_s3_class(V(g_all_unnamed), "igraph.vs")
   expect_identical(V(g_all_unnamed)$name, c(NA, "a", "b"))
 
-  g_mix_named_unnamed <- make_empty_graph(1) + vertices("a", "b", foo = 5)
+  g_mix_named_unnamed <- make_empty_graph(1, directed = TRUE) +
+    vertices("a", "b", foo = 5)
   expect_s3_class(V(g_mix_named_unnamed), "igraph.vs")
   expect_true(is.na(V(g_mix_named_unnamed)$name[1]))
   expect_identical(V(g_mix_named_unnamed)$name[-1], c("a", "b"))
   expect_equal(V(g_mix_named_unnamed)$foo, c(NA, 5, 5))
 
-  g_mix_bigger_attribute <- make_empty_graph(1) +
+  g_mix_bigger_attribute <- make_empty_graph(1, directed = TRUE) +
     vertices("a", "b", "c", foo = 5:7, bar = 8)
   expect_s3_class(V(g_mix_bigger_attribute), "igraph.vs")
   expect_identical(V(g_mix_bigger_attribute)$name, c(NA, "a", "b", "c"))
   expect_equal(V(g_mix_bigger_attribute)$foo, c(NA, 5, 6, 7))
   expect_equal(V(g_mix_bigger_attribute)$bar, c(NA, 8, 8, 8))
 
-  g_one_unnamed <- make_empty_graph(1) + vertices(letters)
+  g_one_unnamed <- make_empty_graph(1, directed = TRUE) + vertices(letters)
   expect_s3_class(V(g_one_unnamed), "igraph.vs")
   expect_identical(V(g_one_unnamed)$name, c(NA, letters))
 
-  g_all_named <- make_empty_graph(1) + vertices(foo = 5:7)
+  g_all_named <- make_empty_graph(1, directed = TRUE) + vertices(foo = 5:7)
   expect_s3_class(V(g_all_named), "igraph.vs")
   expect_null(V(g_all_named)$name)
   expect_identical(V(g_all_named)$foo, c(NA, 5:7))
 
-  g_all_named_empty <- make_empty_graph(1) + vertices(foo = numeric())
+  g_all_named_empty <- make_empty_graph(1, directed = TRUE) +
+    vertices(foo = numeric())
   expect_s3_class(V(g_all_named_empty), "igraph.vs")
   expect_null(V(g_all_named_empty)$name)
   expect_identical(V(g_all_named_empty)$foo, NA_real_)
 
-  g_none <- make_empty_graph(1) + vertices()
+  g_none <- make_empty_graph(1, directed = TRUE) + vertices()
   expect_s3_class(V(g_none), "igraph.vs")
   expect_null(V(g_none)$name)
 
   expect_snapshot(error = TRUE, {
-    make_empty_graph(1) + vertices("a", "b", foo = 5:7)
+    make_empty_graph(1, directed = TRUE) + vertices("a", "b", foo = 5:7)
   })
 })
 
@@ -268,7 +276,8 @@ test_that("vertices() errors on duplicate attribute names", {
   # Test with graph addition
   expect_snapshot(error = TRUE, {
     # jarl-ignore duplicated_arguments: this is the test's point
-    make_empty_graph(1) + vertices("a", "b", name = "c", name = "d")
+    make_empty_graph(1, directed = TRUE) +
+      vertices("a", "b", name = "c", name = "d")
   })
 
   # Test multiple duplicates
@@ -276,6 +285,20 @@ test_that("vertices() errors on duplicate attribute names", {
     # jarl-ignore duplicated_arguments: this is the test's point
     vertices(foo = 1, foo = 2, bar = 3, bar = 4)
   })
+})
+
+test_that("edge()/edges() accept a two-column matrix or data frame (#1827)", {
+  mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
+  g <- make_empty_graph(5, directed = TRUE) + edges(mat)
+  expect_ecount(g, 3)
+  expect_equal(as_edgelist(g), mat)
+
+  df <- data.frame(from = c(1, 2, 3), to = c(2, 3, 4))
+  g <- make_empty_graph(5, directed = TRUE) + edges(df)
+  expect_equal(as_edgelist(g), mat)
+
+  g <- make_ring(5) - edges(mat)
+  expect_ecount(g, 2)
 })
 
 test_that("infix operators work", {
@@ -371,6 +394,24 @@ test_that("disjoint union gives warning for non-unique vertex names", {
   )
 })
 
+
+test_that("disjoint union of named and unnamed graphs does not warn (#1946)", {
+  g1 <- make_ring(3)
+  V(g1)$name <- letters[1:3]
+  g2 <- make_ring(2)
+
+  expect_no_warning(res <- disjoint_union(g1, g2))
+  expect_equal(V(res)$name, c(letters[1:3], NA, NA))
+  expect_no_warning(res <- disjoint_union(g2, g1, g2))
+  expect_equal(V(res)$name, c(NA, NA, letters[1:3], NA, NA))
+
+  g3 <- make_ring(2)
+  V(g3)$name <- c("c", "d")
+  expect_warning(
+    disjoint_union(g1, g2, g3),
+    "Duplicate vertex names in disjoint union"
+  )
+})
 
 test_that("union of unnamed graphs works", {
   g1 <- make_ring(10)
@@ -654,6 +695,64 @@ test_that("difference of named graphs works", {
 })
 
 
+test_that("set operations work on graphs with numeric vertex names (#1250)", {
+  sorted_edges <- function(g) {
+    el <- as_edgelist(g)
+    sort(paste(el[, 1], el[, 2], sep = "->"))
+  }
+
+  # Names are deliberately not 1:n, so that reading them as vertex IDs
+  # would hit the wrong vertices.
+  g1 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5), directed = TRUE)
+  V(g1)$name <- 5:1
+  V(g1)$a1 <- letters[1:5]
+  E(g1)$w <- 1:4
+  g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+  V(g2)$name <- c(3L, 2L, 7L, 6L)
+  V(g2)$a2 <- LETTERS[1:4]
+
+  u <- union(g1, g2)
+  expect_identical(V(u)$name, c(5:1, 7L, 6L))
+  expect_equal(V(u)$a1, c(letters[1:5], NA, NA))
+  expect_equal(V(u)$a2, c(NA, NA, "A", "B", NA, "C", "D"))
+  expect_equal(
+    sorted_edges(u),
+    sort(c("5->4", "4->3", "3->2", "2->1", "2->7", "7->6"))
+  )
+  expect_equal(E(u)[c("5|4", "3|2", "2|7")]$w, c(1, 3, NA))
+
+  i_all <- intersection(g1, g2)
+  expect_identical(V(i_all)$name, c(5:1, 7L, 6L))
+  expect_equal(sorted_edges(i_all), "3->2")
+
+  i <- intersection(g1, g2, keep.all.vertices = FALSE)
+  expect_identical(V(i)$name, c(3L, 2L))
+  expect_equal(V(i)$a1, c("c", "d"))
+  expect_equal(V(i)$a2, c("A", "B"))
+  expect_equal(sorted_edges(i), "3->2")
+  expect_equal(E(i)$w, 3)
+
+  d <- difference(g1, g2)
+  expect_identical(V(d)$name, 5:1)
+  expect_equal(V(d)$a1, letters[1:5])
+  expect_equal(sorted_edges(d), sort(c("5->4", "4->3", "2->1")))
+  expect_equal(E(d)[c("5|4", "4|3", "2|1")]$w, c(1, 2, 4))
+
+  cmp <- compose(g1, g2)
+  expect_identical(V(cmp)$name, c(5:1, 7L, 6L))
+  expect_equal(sorted_edges(cmp), sort(c("4->2", "3->7")))
+})
+
+test_that("`+` combines graphs with numeric vertex names (#1250)", {
+  gg <- make_empty_graph(directed = TRUE) +
+    vertices(c(1, 2, 3, 4)) +
+    edges(c("1", "2", "3", "4"))
+  res <- gg + gg
+  expect_identical(V(res)$name, c(1, 2, 3, 4))
+  expect_ecount(res, 2)
+  expect_setequal(as_ids(E(res)), c("1|2", "3|4"))
+})
+
 test_that("intersection of non-named graphs keeps attributes properly", {
   igraph_local_seed(42)
 
@@ -783,6 +882,25 @@ test_that("c on detached vs, names", {
   expect_equal(names(c(vg5, vg5)), names(vg6))
 })
 
+
+test_that("c() warns once when combining sequences from different graphs", {
+  g <- make_ring(5)
+  h <- make_ring(5)
+  expect_snapshot({
+    vs <- c(V(g)[1:2], V(h)[3])
+    es <- c(E(g)[1], E(h)[2])
+  })
+  expect_equal(as.vector(vs), 1:3)
+  expect_equal(as.vector(es), 1:2)
+
+  # A reloaded copy keeps the graph ID but is a different object.
+  path <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(g, path)
+  g_loaded <- readRDS(path)
+  expect_snapshot(vs <- c(V(g)[1], V(g_loaded)[2]))
+
+  expect_no_warning(c(V(g)[1], V(g)[2]))
+})
 
 test_that("union on attached vs", {
   g <- make_ring(10)
@@ -1306,14 +1424,14 @@ test_that("union() defaults to rename behaviour", {
 
 test_that("union() combines vertex attributes with sum", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, vertex.attr.comb = "sum")
+  u <- union(gs$g1, gs$g2, vertex_attr_combine = "sum")
   expect_setequal(vertex_attr_names(u), c("name", "weight"))
   expect_equal(sort(V(u)$weight), sort(c(11, 22, 33)))
 })
 
 test_that("union() combines edge attributes with sum", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, edge.attr.comb = "sum")
+  u <- union(gs$g1, gs$g2, edge_attr_combine = "sum")
   expect_setequal(edge_attr_names(u), c("weight"))
   expect_equal(sort(E(u)$weight), sort(c(11, 22, 33)))
 })
@@ -1325,7 +1443,7 @@ test_that("union() honours per-attribute list spec with rename fallback", {
   u <- union(
     gs$g1,
     gs$g2,
-    vertex.attr.comb = list(weight = "sum", "rename")
+    vertex_attr_combine = list(weight = "sum", "rename")
   )
   expect_setequal(
     vertex_attr_names(u),
@@ -1335,7 +1453,7 @@ test_that("union() honours per-attribute list spec with rename fallback", {
 
 test_that("union() can drop clashing attributes with ignore", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, edge.attr.comb = "ignore")
+  u <- union(gs$g1, gs$g2, edge_attr_combine = "ignore")
   expect_length(edge_attr_names(u), 0)
 })
 
@@ -1344,14 +1462,14 @@ test_that("union() supports custom function combiner", {
   u <- union(
     gs$g1,
     gs$g2,
-    vertex.attr.comb = list(weight = function(x) mean(x))
+    vertex_attr_combine = list(weight = function(x) mean(x))
   )
   expect_equal(sort(V(u)$weight), sort(c(5.5, 11, 16.5)))
 })
 
 test_that("union() picks first non-NA when only one input has the attr", {
   gs <- make_named_pair()
-  u <- union(gs$g1, gs$g2, vertex.attr.comb = "first", byname = TRUE)
+  u <- union(gs$g1, gs$g2, vertex_attr_combine = "first", byname = TRUE)
   expect_setequal(vertex_attr_names(u), c("name", "weight"))
   expect_equal(
     V(u)$weight[match(c("A", "B", "C"), V(u)$name)],
@@ -1359,19 +1477,19 @@ test_that("union() picks first non-NA when only one input has the attr", {
   )
 })
 
-test_that("intersection() takes attr.comb args", {
+test_that("intersection() takes attr_combine args", {
   gs <- make_named_pair()
-  i <- intersection(gs$g1, gs$g2, edge.attr.comb = "sum")
+  i <- intersection(gs$g1, gs$g2, edge_attr_combine = "sum")
   expect_setequal(edge_attr_names(i), c("weight"))
   expect_equal(sort(E(i)$weight), sort(c(11, 22, 33)))
 })
 
-test_that("compose() takes attr.comb args", {
+test_that("compose() takes attr_combine args", {
   g1 <- graph_from_literal(A - B:D:E, B - C:D, C - D, D - E)
   g2 <- graph_from_literal(A - B - E - A)
   V(g1)$foo <- seq_len(vcount(g1))
   V(g2)$foo <- 10 * seq_len(vcount(g2))
-  g <- compose(g1, g2, vertex.attr.comb = "sum")
+  g <- compose(g1, g2, vertex_attr_combine = "sum")
   expect_true("foo" %in% vertex_attr_names(g))
   expect_false("foo_1" %in% vertex_attr_names(g))
 })
@@ -1381,12 +1499,12 @@ test_that("disjoint_union() combines graph attrs via comb", {
   g2 <- make_ring(3)
   g1$label <- "first"
   g2$label <- "second"
-  u <- disjoint_union(g1, g2, graph.attr.comb = "concat")
+  u <- disjoint_union(g1, g2, graph_attr_combine = "concat")
   expect_equal(u$label, c("first", "second"))
 })
 
-test_that("graph.attr.comb defaults to the graph.attr.comb igraph option", {
-  expect_equal(igraph_opt("graph.attr.comb"), "rename")
+test_that("graph_attr_combine defaults to the graph_attr_combine igraph option", {
+  expect_equal(igraph_opt("graph_attr_combine"), "rename")
 
   g1 <- make_ring(3)
   g2 <- make_ring(3)
@@ -1398,7 +1516,7 @@ test_that("graph.attr.comb defaults to the graph.attr.comb igraph option", {
   expect_all_true(c("label_1", "label_2") %in% graph_attr_names(u))
 
   # Setting the option changes the default for the graph operators.
-  local_igraph_options(graph.attr.comb = "ignore")
+  local_igraph_options(graph_attr_combine = "ignore")
   expect_length(graph_attr_names(union(g1, g2)), 0)
   expect_length(graph_attr_names(intersection(g1, g2)), 0)
   expect_length(graph_attr_names(disjoint_union(g1, g2)), 0)
@@ -1417,8 +1535,8 @@ simple_graph_with_attrs <- function() {
   g
 }
 
-test_that("simplify() applies edge.attr.comb to an already-simple graph", {
-  # `edge.attr.comb` does not only combine attributes across merged edges, it
+test_that("simplify() applies edge_attr_combine to an already-simple graph", {
+  # `edge_attr_combine` does not only combine attributes across merged edges, it
   # decides which survive at all: an attribute the list does not name is
   # dropped even when every group has one member. So a graph that is already
   # simple still has to go through the combination.
@@ -1428,14 +1546,14 @@ test_that("simplify() applies edge.attr.comb to an already-simple graph", {
   expect_length(
     edge_attr_names(simplify(
       simple_graph_with_attrs(),
-      edge.attr.comb = "ignore"
+      edge_attr_combine = "ignore"
     )),
     0
   )
   expect_setequal(
     edge_attr_names(simplify(
       simple_graph_with_attrs(),
-      edge.attr.comb = list(weight = "sum", foo = "first")
+      edge_attr_combine = list(weight = "sum", foo = "first")
     )),
     c("weight", "foo")
   )
@@ -1459,9 +1577,12 @@ test_that("simplify() is still cache-sensitive, which is a C-core issue", {
   warm <- simple_graph_with_attrs()
   invisible(is_simple(warm))
 
-  expect_length(edge_attr_names(simplify(cold, edge.attr.comb = "ignore")), 0)
+  expect_length(
+    edge_attr_names(simplify(cold, edge_attr_combine = "ignore")),
+    0
+  )
   expect_setequal(
-    edge_attr_names(simplify(warm, edge.attr.comb = "ignore")),
+    edge_attr_names(simplify(warm, edge_attr_combine = "ignore")),
     c("weight", "foo")
   )
 })
@@ -1471,7 +1592,7 @@ test_that("graph_from_literal() keeps the formula's edge order", {
   # reason to be rebuilt, so the edges come back in the order they were
   # written. `graph_from_literal_i()` skips `simplify()` outright to get that,
   # rather than `simplify()` skipping itself -- which would also suppress
-  # `edge.attr.comb` for every other caller.
+  # `edge_attr_combine` for every other caller.
   expect_equal(
     as_edgelist(graph_from_literal(X - +Z - +Y, Y - +X, X - +Y)),
     rbind(c("X", "Z"), c("Z", "Y"), c("Y", "X"), c("X", "Y"))
@@ -1485,10 +1606,10 @@ test_that("graph_from_literal() keeps the formula's edge order", {
 })
 
 test_that("simplify() rejects 'rename' combiner", {
-  g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4))
+  g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4), directed = TRUE)
   E(g)$weight <- 1:5
   expect_error(
-    simplify(g, edge.attr.comb = "rename"),
+    simplify(g, edge_attr_combine = "rename"),
     "rename"
   )
 })
@@ -1524,9 +1645,9 @@ test_that("compose() takes all tail arguments by name", {
     g1,
     g2,
     byname = FALSE,
-    graph.attr.comb = "first",
-    vertex.attr.comb = "first",
-    edge.attr.comb = "concat"
+    graph_attr_combine = "first",
+    vertex_attr_combine = "first",
+    edge_attr_combine = "concat"
   )
 
   # By vertex ID the graphs overlap; by name they are disjoint (6 vertices, no edge).
@@ -1548,4 +1669,27 @@ test_that("compose() recovers legacy positional arguments", {
     res <- compose(g1, g2, FALSE)
   )
   expect_identical_graphs(res, compose(g1, g2, byname = FALSE))
+
+  # The old dotted argument names are recovered from `...` and soft-deprecate.
+  lifecycle::expect_deprecated(
+    res_dotted <- compose(g1, g2, byname = FALSE, edge.attr.comb = "concat")
+  )
+  expect_identical_graphs(
+    res_dotted,
+    compose(g1, g2, byname = FALSE, edge_attr_combine = "concat")
+  )
+})
+
+test_that("reverse_edges(eids = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  lifecycle::expect_deprecated(res <- reverse_edges(g, eids = 1))
+  expect_identical_graphs(res, reverse_edges(g, edges = 1))
+})
+
+test_that("arithmetic operators name the unsupported operand type", {
+  g <- make_ring(3)
+  expect_snapshot(g + TRUE, error = TRUE)
+  expect_snapshot(g - TRUE, error = TRUE)
+  expect_snapshot(g * "a", error = TRUE)
 })

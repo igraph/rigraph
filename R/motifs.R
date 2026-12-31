@@ -1,87 +1,3 @@
-#' Triad census, subgraphs with three vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `triad.census()` was renamed to [triad_census()] to create a more
-#' consistent API.
-#' @inheritParams triad_census
-#' @keywords internal
-#' @export
-triad.census <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "triad.census()", "triad_census()")
-  triad_census(graph = graph)
-} # nocov end
-
-#' Graph motifs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.motifs.no()` was renamed to [count_motifs()] to create a more
-#' consistent API.
-#' @inheritParams count_motifs
-#' @keywords internal
-#' @export
-graph.motifs.no <- function(graph, size = 3, cut.prob = rep(0, size)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.motifs.no()", "count_motifs()")
-  count_motifs(graph = graph, size = size, cut.prob = cut.prob)
-} # nocov end
-
-#' Graph motifs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.motifs.est()` was renamed to [sample_motifs()] to create a more
-#' consistent API.
-#' @param cut.prob Numeric vector giving the probabilities that the search
-#'   graph is cut at a certain level. Its length should be the same as the size
-#'   of the motif (the `size` argument).
-#'   If `rep(0, size))`, the default, no cuts are made.
-#' @inheritParams sample_motifs
-#' @keywords internal
-#' @export
-graph.motifs.est <- function(
-  graph,
-  size = 3,
-  cut.prob = rep(0, size),
-  sample.size = vcount(graph) / 10,
-  sample = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.motifs.est()", "sample_motifs()")
-  sample_motifs(
-    graph = graph,
-    size = size,
-    cut.prob = cut.prob,
-    sample.size = sample.size,
-    sample = sample
-  )
-} # nocov end
-
-#' Graph motifs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.motifs()` was renamed to [motifs()] to create a more
-#' consistent API.
-#' @param cut.prob Numeric vector giving the probabilities that the search
-#'   graph is cut at a certain level. Its length should be the same as the size
-#'   of the motif (the `size` argument).
-#'   If `rep(0, size))`, the default, no cuts are made.
-#' @inheritParams motifs
-#' @keywords internal
-#' @export
-graph.motifs <- function(graph, size = 3, cut.prob = rep(0, size)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.motifs()", "motifs()")
-  motifs(graph = graph, size = size, cut.prob = cut.prob)
-} # nocov end
-
 #' Dyad census of a graph
 #'
 #' @description
@@ -133,7 +49,7 @@ dyad.census <- function(graph) {
 #' @param size The size of the motif, currently sizes 3 and 4 are supported in
 #'   directed graphs and sizes 3 to 6 in undirected graphs.
 #' @inheritParams rlang::args_dots_empty
-#' @param cut.prob Numeric vector giving the probabilities that the search
+#' @param cut_prob Numeric vector giving the probabilities that the search
 #'   graph is cut at a certain level. Its length should be the same as the size
 #'   of the motif (the `size` argument).
 #'   If `NULL`, the default, no cuts are made.
@@ -161,7 +77,7 @@ dyad.census <- function(graph) {
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -170,13 +86,13 @@ dyad.census <- function(graph) {
 #' count <- 0
 #' motifs(g, 3, callback = function(vids, isoclass) {
 #'   count <<- count + 1
-#'   count < 5  # stop after 5 motifs
+#'   count >= 5 # returning TRUE stops the search
 #' })
 motifs <- function(
   graph,
   size = 3,
   ...,
-  cut.prob = NULL,
+  cut_prob = NULL,
   callback = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: motifs, do not edit, see tools/generate-migrations.R
@@ -192,25 +108,33 @@ motifs <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn motifs}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn motifs}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(cut.prob)) base::list(cut.prob = cut.prob),
-        if (!base::missing(callback)) base::list(callback = callback)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(cut.prob)) base::c(cut_prob = "cut.prob"),
+        if (!base::missing(callback)) base::c(callback = "callback")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(callback)) "callback"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(cut.prob)) "cut.prob",
-        if (!base::missing(callback)) "callback"
+        if (!base::missing(cut_prob)) "cut_prob"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn motifs} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("cut.prob", "callback")[base::pmatch(.arg_tags, base::c("cut.prob", "callback"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `motifs()` with positional or abbreviated arguments"),
+        what = base::I("Calling `motifs()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  motifs(", base::paste(base::c("graph", "size", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  motifs(", base::paste(base::c("graph", "size", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    motifs(", base::paste(base::c("graph", "size", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -218,8 +142,8 @@ motifs <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (!is.null(cut.prob) && length(cut.prob) != size) {
-    cli::cli_abort("{.arg cut.prob} must be the same length as {.arg size}")
+  if (!is.null(cut_prob) && length(cut_prob) != size) {
+    cli::cli_abort("{.arg cut_prob} must be the same length as {.arg size}")
   }
 
   # If callback is provided, use the callback implementation
@@ -227,7 +151,7 @@ motifs <- function(
     motifs_randesu_callback_closure_impl(
       graph = graph,
       size = size,
-      cut_prob = cut.prob,
+      cut_prob = cut_prob,
       callback = callback
     )
     return(invisible(NULL))
@@ -237,7 +161,7 @@ motifs <- function(
   res <- motifs_randesu_impl(
     graph = graph,
     size = size,
-    cut_prob = cut.prob
+    cut_prob = cut_prob
   )
 
   res[is.nan(res)] <- NA
@@ -255,7 +179,7 @@ motifs <- function(
 #' @param graph Graph object, the input graph.
 #' @param size The size of the motif.
 #' @inheritParams rlang::args_dots_empty
-#' @param cut.prob Numeric vector giving the probabilities that the search
+#' @param cut_prob Numeric vector giving the probabilities that the search
 #'   graph is cut at a certain level. Its length should be the same as the size
 #'   of the motif (the `size` argument).
 #'   If `NULL`, the default, no cuts are made.
@@ -266,7 +190,7 @@ motifs <- function(
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -274,7 +198,7 @@ count_motifs <- function(
   graph,
   size = 3,
   ...,
-  cut.prob = NULL
+  cut_prob = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: count_motifs, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -287,23 +211,29 @@ count_motifs <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn count_motifs}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn count_motifs}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(cut.prob)) base::list(cut.prob = cut.prob)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(cut.prob)) base::c(cut_prob = "cut.prob")
+      ))
     }
     .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_recovered <- .arg_handle$recovered
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(cut.prob)) "cut.prob"
+        if (!base::missing(cut_prob)) "cut_prob"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn count_motifs} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("cut.prob")[base::pmatch(.arg_tags, base::c("cut.prob"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `count_motifs()` with positional or abbreviated arguments"),
+        what = base::I("Calling `count_motifs()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  count_motifs(", base::paste(base::c("graph", "size", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  count_motifs(", base::paste(base::c("graph", "size", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    count_motifs(", base::paste(base::c("graph", "size", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -313,14 +243,14 @@ count_motifs <- function(
 
   ensure_igraph(graph)
 
-  if (!is.null(cut.prob) && length(cut.prob) != size) {
-    cli::cli_abort("{arg cut.prob} must be the same length as {.arg size}")
+  if (!is.null(cut_prob) && length(cut_prob) != size) {
+    cli::cli_abort("{.arg cut_prob} must be the same length as {.arg size}")
   }
 
   motifs_randesu_no_impl(
     graph = graph,
     size = size,
-    cut_prob = cut.prob
+    cut_prob = cut_prob
   )
 }
 
@@ -336,11 +266,11 @@ count_motifs <- function(
 #' @param size The size of the motif, currently size 3 and 4 are supported
 #'   in directed graphs and sizes 3-6 in undirected graphs.
 #' @inheritParams rlang::args_dots_empty
-#' @param cut.prob Numeric vector giving the probabilities that the search
+#' @param cut_prob Numeric vector giving the probabilities that the search
 #'   graph is cut at a certain level. Its length should be the same as the size
 #'   of the motif (the `size` argument).
 #'   If `NULL`, the default, no cuts are made.
-#' @param sample.size The number of vertices to use as a starting point for
+#' @param sample_size The number of vertices to use as a starting point for
 #'   finding motifs. Only used if the `sample` argument is `NULL`.
 #'   The default is `ceiling(vcount(graph) / 10)` .
 #' @param sample Vertices to use as a starting point for finding motifs.
@@ -353,7 +283,7 @@ count_motifs <- function(
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -361,8 +291,8 @@ sample_motifs <- function(
   graph,
   size = 3,
   ...,
-  cut.prob = NULL,
-  sample.size = NULL,
+  cut_prob = NULL,
+  sample_size = NULL,
   sample = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: sample_motifs, do not edit, see tools/generate-migrations.R
@@ -380,27 +310,35 @@ sample_motifs <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn sample_motifs}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn sample_motifs}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(cut.prob)) base::list(cut.prob = cut.prob),
-        if (!base::missing(sample.size)) base::list(sample.size = sample.size),
-        if (!base::missing(sample)) base::list(sample = sample)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(cut.prob)) base::c(cut_prob = "cut.prob"),
+        if (!base::missing(sample.size)) base::c(sample_size = "sample.size"),
+        if (!base::missing(sample)) base::c(sample = "sample")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(sample)) "sample"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(cut.prob)) "cut.prob",
-        if (!base::missing(sample.size)) "sample.size",
-        if (!base::missing(sample)) "sample"
+        if (!base::missing(cut_prob)) "cut_prob",
+        if (!base::missing(sample_size)) "sample_size"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_motifs} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("cut.prob", "sample.size", "sample")[base::pmatch(.arg_tags, base::c("cut.prob", "sample.size", "sample"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `sample_motifs()` with positional or abbreviated arguments"),
+        what = base::I("Calling `sample_motifs()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  sample_motifs(", base::paste(base::c("graph", "size", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  sample_motifs(", base::paste(base::c("graph", "size", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_motifs(", base::paste(base::c("graph", "size", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -410,24 +348,24 @@ sample_motifs <- function(
 
   ensure_igraph(graph)
 
-  if (!is.null(cut.prob) && length(cut.prob) != size) {
-    cli::cli_abort("{arg cut.prob} must be the same length as {.arg size}")
+  if (!is.null(cut_prob) && length(cut_prob) != size) {
+    cli::cli_abort("{.arg cut_prob} must be the same length as {.arg size}")
   }
 
   if (is.null(sample)) {
-    if (is.null(sample.size)) {
-      sample.size <- ceiling(vcount(graph) / 10)
+    if (is.null(sample_size)) {
+      sample_size <- ceiling(vcount(graph) / 10)
     }
   } else {
     sample <- as_igraph_vs(graph, sample) - 1
-    sample.size <- 0
+    sample_size <- 0
   }
 
   motifs_randesu_estimate_impl(
     graph = graph,
     size = size,
-    cut_prob = cut.prob,
-    sample_size = sample.size,
+    cut_prob = cut_prob,
+    sample_size = sample_size,
     sample = sample
   )
 }
@@ -465,7 +403,7 @@ sample_motifs <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' dyad_census(g)
 #' @family graph motifs
 #' @export

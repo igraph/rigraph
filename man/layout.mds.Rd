@@ -17,8 +17,9 @@ minus one, but only if the graph is connected; for unconnected graphs, the
 only possible value is 2. This is because \code{merge_coords()} only works in
 2D.}
 
-\item{options}{This is currently ignored, as ARPACK is not used any more for
-solving the eigenproblem}
+\item{options}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This argument is not
+supported from igraph version 1.6.0, as ARPACK is not used any more for
+solving the eigenproblem. Supplying it raises an error.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
@@ -27,7 +28,7 @@ solving the eigenproblem}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_mds}{\code{layout_mds()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_mds}{\code{layout_mds()}}
 }
 
 \keyword{internal}

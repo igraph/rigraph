@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2009-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2009-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -15,10 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc.,  51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
-
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef IGRAPH_DATATYPE_H
@@ -28,7 +23,7 @@
 #include "igraph_types.h"
 #include "igraph_vector.h"
 
-__BEGIN_DECLS
+IGRAPH_BEGIN_C_DECLS
 
 struct igraph_i_property_cache_t;
 typedef struct igraph_i_property_cache_t igraph_i_property_cache_t;
@@ -43,11 +38,11 @@ typedef enum {
      * for a directed graph with edges (a, b) and (a, b) again. */
     IGRAPH_PROP_HAS_MULTI,
 
-    /* Stores whether the graph has at least one reciprocal edge pair. Ignored
+    /* Stores whether the graph has at least one mutual edge pair. Ignored
      * in undirected graphs. This property should be true for a directed graph
      * with edges (a, b) and (b, a), and false for a directed graph with
      * edges (a, b) and (a, b) again. Self-loops (a, a) are not considered
-     * reciprocal. */
+     * mutual. */
     IGRAPH_PROP_HAS_MUTUAL,
 
     /* Stores whether the graph is weakly connected. */
@@ -85,7 +80,7 @@ typedef enum {
  * - <b>ii</b> The index of the edge list by the second column.
  *   The length of this vector is the same as the number of edges.
  * - <b>os</b> Contains pointers to the edgelist (\c from
- *   and \c to for every vertex. The first edge \em from
+ *   and \c to) for every vertex. The first edge \em from
  *   vertex \c v is edge no. \c from[oi[os[v]]] if
  *   \c os[v]<os[v+1]. If \c os[v]==os[v+1] then
  *   there are no edges \em from node \c v. Its length is
@@ -97,18 +92,23 @@ typedef enum {
  *
  * For undirected graphs, the same edge list is stored, i.e. an
  * undirected edge is stored only once. Currently, undirected edges
- * are canonicalized so that the index of the 'from' vertex is not greater
- * than the index of the 'to' vertex. Thus, if v1 <= v2, only the edge (v1, v2)
+ * are canonicalized so that the index of the 'from' vertex is not less
+ * than the index of the 'to' vertex. Thus, if v1 >= v2, only the edge (v1, v2)
  * needs to be searched for, not (v2, v1), to determine if v1 and v2 are connected.
- * However, this fact is NOT guaranteed by the documented public API,
+ *
+ * <b>oi</b> is sorted by (from, to) and <b>ii</b> is sorted by (to, from). Parallel
+ * edges are therefore adjacent in both. They are listed in decreasing order of
+ * their edge ID.
+ *
+ * However, these facts are NOT guaranteed by the documented public API,
  * and should not be relied upon by the implementation of any functions,
- * except those belonging to the minimal API in type_indexededgelist.c.
+ * except those in type_indexededgelist.c.
  *
  * The storage requirements for a graph with \c |V| vertices
- * and \c |E| edges is \c O(|E|+|V|).
+ * and \c |E| edges are \c O(|E|+|V|).
  */
-typedef struct igraph_s {
-    igraph_integer_t n;
+typedef struct {
+    igraph_int_t n;
     igraph_bool_t directed;
     igraph_vector_int_t from;
     igraph_vector_int_t to;
@@ -122,6 +122,6 @@ typedef struct igraph_s {
 
 IGRAPH_EXPORT void igraph_invalidate_cache(const igraph_t* graph);
 
-__END_DECLS
+IGRAPH_END_C_DECLS
 
 #endif

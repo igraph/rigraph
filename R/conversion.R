@@ -158,46 +158,6 @@ get.adjacency <- function(
   )
 } # nocov end
 
-#' Adjacency lists
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.adjlist()` was renamed to [as_adj_list()] to create a more
-#' consistent API.
-#' @inheritParams as_adj_list
-#' @keywords internal
-#' @export
-get.adjlist <- function(
-  graph,
-  mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
-  multiple = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.adjlist()", "as_adj_list()")
-  as_adj_list(graph = graph, mode = mode, loops = loops, multiple = multiple)
-} # nocov end
-
-#' Adjacency lists
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.adjedgelist()` was renamed to [as_adj_edge_list()] to create a more
-#' consistent API.
-#' @inheritParams as_adj_edge_list
-#' @keywords internal
-#' @export
-get.adjedgelist <- function(
-  graph,
-  mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.adjedgelist()", "as_adj_edge_list()")
-  as_adj_edge_list(graph = graph, mode = mode, loops = loops)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -323,49 +283,23 @@ get.adjacency.dense <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
-  loops = c("once", "twice", "ignore"),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
-
-  if (is.logical(loops)) {
-    loops <- ifelse(loops, "once", "ignore")
-    lifecycle::deprecate_warn(
-      "2.1.0",
-      "get.adjacency.dense(loops = 'must be a character')",
-      details = sprintf(
-        "Converting to get.adjacency.dense (loops = '%s')",
-        loops
-      )
-    )
-  }
   loops <- igraph_match_arg(loops)
-  # Map "ignore" to "none" for get_adjacency_impl
-  if (loops == "ignore") {
-    loops <- "none"
-  }
 
-  if (length(weights) == 0) {
-    res <- get_adjacency_impl(
-      graph,
-      type,
-      weights = numeric(),
-      loops
-    )
-  } else {
-    # faster than a specialized implementation
-    res <- as.matrix(get.adjacency.sparse(
-      graph,
-      type = type,
-      weights = weights,
-      names = names
-    ))
-  }
+  res <- get_adjacency_impl(
+    graph,
+    type,
+    weights = weights,
+    loops
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    colnames(res) <- rownames(res) <- V(graph)$name
+    colnames(res) <- rownames(res) <- vertex_attr(graph, "name")
   }
   res
 }
@@ -374,25 +308,27 @@ get.adjacency.sparse <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
+  loops <- igraph_match_arg(loops)
 
   # Use the library implementation
   sparse_adjacency <- get_adjacency_sparse_impl(
     graph,
     type,
     weights,
-    loops = "once"
+    loops = loops
   )
 
   # Convert to proper Matrix object
   res <- igraph.i.spMatrix(sparse_adjacency)
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    colnames(res) <- rownames(res) <- V(graph)$name
+    colnames(res) <- rownames(res) <- vertex_attr(graph, "name")
   }
 
   res
@@ -425,8 +361,19 @@ get.adjacency.sparse <- function(
 #'     \item A character scalar: the name of an edge attribute whose values are
 #'       used as weights. The attribute must be numeric or logical.
 #'   }
-#'   If multiple edges share endpoints, the value of an arbitrarily chosen edge
-#'   is included in the matrix.
+#'   If multiple edges share endpoints, their weights are summed.
+#' @param loops Character scalar, how a loop edge enters the diagonal of an
+#'   undirected graph: `"twice"` (the default) counts it twice, so that the
+#'   row sums are the degrees that [degree()] gives, `"once"` counts it once,
+#'   and `"none"` leaves it out. A weighted loop contributes twice its weight
+#'   with `"twice"`, as in [strength()]. In a directed graph and with
+#'   `type = "upper"` or `"lower"`, a loop is counted once on the diagonal
+#'   unless `loops = "none"`. See [graph_from_adjacency_matrix()] for the
+#'   reverse conversion; with the same `loops` it gives back the graph.
+#'
+#'   Before igraph 3.0.0, a loop was counted once; a warning, given once per
+#'   session, points this out when the result has a loop of an undirected
+#'   graph on its diagonal and `loops` is not given.
 #' @param attr `r lifecycle::badge("deprecated")` Use `weights` instead. A
 #'   character edge attribute name is forwarded to `weights` unchanged; `NULL`
 #'   becomes `weights = NA`, since `attr = NULL` asked for a traditional
@@ -461,6 +408,7 @@ as_adjacency_matrix <- function(
   weights = NULL,
   names = TRUE,
   sparse = NULL,
+  loops = c("twice", "once", "none"),
   edges = deprecated(),
   attr = deprecated()
 ) {
@@ -479,29 +427,37 @@ as_adjacency_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_adjacency_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn as_adjacency_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(attr)) base::list(weights = attr),
-        if (!base::missing(edges)) base::list(edges = edges),
-        if (!base::missing(names)) base::list(names = names),
-        if (!base::missing(sparse)) base::list(sparse = sparse)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(attr)) base::c(weights = "attr"),
+        if (!base::missing(edges)) base::c(edges = "edges"),
+        if (!base::missing(names)) base::c(names = "names"),
+        if (!base::missing(sparse)) base::c(sparse = "sparse")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(edges)) "edges",
+      if (!base::missing(names)) "names",
+      if (!base::missing(sparse)) "sparse"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(edges)) "edges",
-        if (!base::missing(names)) "names",
-        if (!base::missing(sparse)) "sparse"
+        if (!base::missing(weights)) "weights"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_adjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("attr", "edges", "names", "sparse")[base::pmatch(.arg_tags, base::c("attr", "edges", "names", "sparse"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `as_adjacency_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `as_adjacency_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  as_adjacency_matrix(", base::paste(base::c("graph", "type", base::c(weights = "attr", edges = "edges", names = "names", sparse = "sparse")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  as_adjacency_matrix(", base::paste(base::c("graph", "type", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_adjacency_matrix(", base::paste(base::c("graph", "type", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -524,17 +480,45 @@ as_adjacency_matrix <- function(
     fn = "as_adjacency_matrix"
   )
 
+  type <- igraph_match_arg(type)
+  if (missing(loops)) {
+    if (type == "both" && !is_directed(graph) && any_loop(graph)) {
+      warn_loops_twice("as_adjacency_matrix")
+    }
+  }
+  loops <- igraph_match_arg(loops)
+
   if (sparse) {
-    get.adjacency.sparse(graph, type = type, weights = weights, names = names)
+    get.adjacency.sparse(
+      graph,
+      type = type,
+      weights = weights,
+      loops = loops,
+      names = names
+    )
   } else {
     get.adjacency.dense(
       graph,
       type = type,
       weights = weights,
-      names = names,
-      loops = "once"
+      loops = loops,
+      names = names
     )
   }
+}
+
+# Once per session: a loop of an undirected graph counts twice on the diagonal
+# of an adjacency matrix as of igraph 3.0.0, where it counted once
+warn_loops_twice <- function(fn, call = rlang::caller_env()) {
+  cli::cli_warn(
+    c(
+      "{.fn {fn}} counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.",
+      i = "Give {.arg loops} to choose: {.code loops = \"twice\"} keeps the new behavior, {.code loops = \"once\"} the earlier one."
+    ),
+    .frequency = "once",
+    .frequency_id = paste0("igraph_loops_twice_", fn),
+    call = call
+  )
 }
 
 #' Convert a graph to an adjacency matrix
@@ -608,23 +592,28 @@ as_edgelist <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_edgelist}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn as_edgelist}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(names)) base::list(names = names)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(names)) "names"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(names)) base::c(names = "names")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_edgelist} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(names)) "names"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("names")[base::pmatch(.arg_tags, base::c("names"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `as_edgelist()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  as_edgelist(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  as_edgelist(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_edgelist(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -636,7 +625,7 @@ as_edgelist <- function(
   res <- matrix(get_edgelist_impl(graph = graph, bycol = TRUE), ncol = 2)
   res <- res + 1
   if (names && "name" %in% vertex_attr_names(graph)) {
-    res <- matrix(V(graph)$name[res], ncol = 2)
+    res <- matrix(vertex_attr(graph, "name")[res], ncol = 2)
   }
 
   res
@@ -714,7 +703,7 @@ as_edgelist <- function(
 #'
 #' g <- make_ring(10)
 #' as_directed(g, "mutual")
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' as_undirected(g)
 #'
 #' # Combining edge attributes
@@ -736,11 +725,11 @@ as_edgelist <- function(
 #'   1, 2, 3, 2, 3, 4, 3, 4, 5, 4, 5, 4,
 #'   6, 7, 7, 6, 7, 8, 7, 8, 8, 7, 8, 9, 8, 9,
 #'   9, 8, 9, 8, 9, 9, 10, 10, 10, 10
-#' ))
+#' ), directed = TRUE)
 #' E(g4)$weight <- seq_len(ecount(g4))
 #' ug4 <- as_undirected(g4,
 #'   mode = "mutual",
-#'   edge.attr.comb = list(weight = length)
+#'   edge_attr_combine = list(weight = length)
 #' )
 #' print(ug4, e = TRUE)
 #'
@@ -760,23 +749,28 @@ as_directed <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_directed}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn as_directed}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_directed} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode")[base::pmatch(.arg_tags, base::c("mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `as_directed()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  as_directed(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  as_directed(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_directed(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -791,21 +785,63 @@ as_directed <- function(
 }
 
 #' @rdname as_directed
-#' @param edge.attr.comb Specifies what to do with edge attributes, if
+#' @param edge_attr_combine Specifies what to do with edge attributes, if
 #'   `mode="collapse"` or `mode="mutual"`.  In these cases many edges
 #'   might be mapped to a single one in the new graph, and their attributes are
 #'   combined. Please see [attribute.combination()] for details on
-#'   this. The default `NULL` uses the `edge.attr.comb` igraph option.
+#'   this. The default `NULL` uses the `edge_attr_combine` igraph option.
 #' @export
 as_undirected <- function(
   graph,
   mode = c("collapse", "each", "mutual"),
-  edge.attr.comb = NULL
+  ...,
+  edge_attr_combine = NULL
 ) {
+  # BEGIN GENERATED ARG_HANDLE: as_undirected, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: as_undirected(graph, mode, edge.attr.comb)
+    .old_signature <- function(edge.attr.comb, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_undirected}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn as_undirected}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(edge.attr.comb)) base::c(edge_attr_combine = "edge.attr.comb")
+      ))
+    }
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(edge_attr_combine)) "edge_attr_combine"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_undirected} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("edge.attr.comb")[base::pmatch(.arg_tags, base::c("edge.attr.comb"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `as_undirected()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  as_undirected(", base::paste(base::c("graph", "mode", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    as_undirected(", base::paste(base::c("graph", "mode", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
   # Argument checks
   ensure_igraph(graph)
-  if (is.null(edge.attr.comb)) {
-    edge.attr.comb <- igraph_opt("edge.attr.comb")
+  if (is.null(edge_attr_combine)) {
+    edge_attr_combine <- igraph_opt("edge_attr_combine")
   }
 
   mode <- igraph_match_arg(mode)
@@ -814,7 +850,7 @@ as_undirected <- function(
   res <- to_undirected_impl(
     graph = graph,
     mode = mode,
-    edge_attr_comb = edge.attr.comb
+    edge_attr_comb = edge_attr_combine
   )
 
   res
@@ -840,9 +876,11 @@ as_undirected <- function(
 #'   to include in the lists. \sQuote{`out`} is for outgoing edges/vertices,
 #'   \sQuote{`in`} is for incoming edges/vertices, \sQuote{`all`} is
 #'   for both. This argument is ignored for undirected graphs.
-#' @param loops Character scalar, one of `"ignore"` (to omit loops), `"twice"`
-#'   (to include loop edges twice) and `"once"` (to include them once). `"twice"`
-#'   is not allowed for directed graphs and will be replaced with `"once"`.
+#' @param loops Character scalar, how to list a loop edge: `"twice"` (the
+#'   default), `"once"`, or `"none"` to omit loops. `"ignore"` is a synonym of
+#'   `"none"`. In a directed graph a loop is listed once with `mode = "out"` or
+#'   `"in"`, and twice with `mode = "all"` unless `loops = "once"`, the same as
+#'   in [neighbors()] and [degree()].
 #' @param multiple Logical, set to `FALSE` to use only one representative
 #'   of each set of parallel edges.
 #' @return A list of `igraph.vs` or a list of numeric vectors depending on
@@ -866,7 +904,7 @@ as_adj_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
+  loops = c("twice", "once", "none", "ignore"),
   multiple = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_list, do not edit, see tools/generate-migrations.R
@@ -882,27 +920,32 @@ as_adj_list <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_adj_list}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn as_adj_list}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(loops)) base::list(loops = loops),
-        if (!base::missing(multiple)) base::list(multiple = multiple)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(loops)) "loops",
-        if (!base::missing(multiple)) "multiple"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(multiple)) base::c(multiple = "multiple")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_adj_list} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(loops)) "loops",
+      if (!base::missing(multiple)) "multiple"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "loops", "multiple")[base::pmatch(.arg_tags, base::c("mode", "loops", "multiple"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `as_adj_list()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  as_adj_list(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  as_adj_list(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_adj_list(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -910,26 +953,32 @@ as_adj_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   multiple <- if (multiple) 1 else 0
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(Rx_igraph_get_adjlist, graph, mode, loops, multiple)
   res <- lapply(res, `+`, 1)
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_vs, graph = graph, verts = V(graph))
+    res <- create_vs_list(graph, res)
   }
   if (is_named(graph)) {
-    names(res) <- V(graph)$name
+    names(res) <- vertex_attr(graph, "name")
   }
   res
 }
@@ -941,7 +990,7 @@ as_adj_edge_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
+  loops = c("twice", "once", "none", "ignore")
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_edge_list, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -954,25 +1003,30 @@ as_adj_edge_list <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_adj_edge_list}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn as_adj_edge_list}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(loops)) base::list(loops = loops)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(loops)) "loops"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(loops)) base::c(loops = "loops")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_adj_edge_list} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(loops)) "loops"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "loops")[base::pmatch(.arg_tags, base::c("mode", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `as_adj_edge_list()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  as_adj_edge_list(", base::paste(base::c("graph", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  as_adj_edge_list(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_adj_edge_list(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -980,22 +1034,28 @@ as_adj_edge_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_edge_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(Rx_igraph_get_adjedgelist, graph, mode, loops)
   res <- lapply(res, function(.x) E(graph)[.x + 1])
   if (is_named(graph)) {
-    names(res) <- V(graph)$name
+    names(res) <- vertex_attr(graph, "name")
   }
   res
 }
@@ -1021,7 +1081,7 @@ as_adj_edge_list <- function(
 #' @param weight Logical, whether to add graphNEL edge weights as an
 #'   igraph edge attribute called \sQuote{`weight`}. (graphNEL graphs are
 #'   always weighted.)
-#' @param unlist.attrs Logical. graphNEL attribute query functions
+#' @param unlist_attrs Logical. graphNEL attribute query functions
 #'   return the values of the attributes in R lists, if this argument is
 #'   `TRUE` (the default) these will be converted to atomic vectors,
 #'   whenever possible, before adding them to the igraph graph.
@@ -1051,7 +1111,7 @@ graph_from_graphnel <- function(
   ...,
   name = TRUE,
   weight = TRUE,
-  unlist.attrs = TRUE
+  unlist_attrs = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: graph_from_graphnel, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -1064,27 +1124,35 @@ graph_from_graphnel <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_graphnel}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_graphnel}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(name)) base::list(name = name),
-        if (!base::missing(weight)) base::list(weight = weight),
-        if (!base::missing(unlist.attrs)) base::list(unlist.attrs = unlist.attrs)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(name)) base::c(name = "name"),
+        if (!base::missing(weight)) base::c(weight = "weight"),
+        if (!base::missing(unlist.attrs)) base::c(unlist_attrs = "unlist.attrs")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(name)) "name",
+      if (!base::missing(weight)) "weight"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(name)) "name",
-        if (!base::missing(weight)) "weight",
-        if (!base::missing(unlist.attrs)) "unlist.attrs"
+        if (!base::missing(unlist_attrs)) "unlist_attrs"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_graphnel} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("name", "weight", "unlist.attrs")[base::pmatch(.arg_tags, base::c("name", "weight", "unlist.attrs"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `graph_from_graphnel()` with positional or abbreviated arguments"),
+        what = base::I("Calling `graph_from_graphnel()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_graphnel(", base::paste(base::c("graphNEL", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_graphnel(", base::paste(base::c("graphNEL", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_graphnel(", base::paste(base::c("graphNEL", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1121,7 +1189,7 @@ graph_from_graphnel <- function(
   v.n <- names(graph::nodeDataDefaults(graphNEL))
   for (n in v.n) {
     val <- unname(graph::nodeData(graphNEL, attr = n))
-    if (unlist.attrs && all(lengths(val) == 1)) {
+    if (unlist_attrs && all(lengths(val) == 1)) {
       val <- unlist(val)
     }
     g <- set_vertex_attr(g, n, value = val)
@@ -1137,7 +1205,7 @@ graph_from_graphnel <- function(
     el <- paste(sep = "|", el[, 1], el[, 2])
     for (n in e.n) {
       val <- unname(graph::edgeData(graphNEL, attr = n)[el])
-      if (unlist.attrs && all(lengths(val) == 1)) {
+      if (unlist_attrs && all(lengths(val) == 1)) {
         val <- unlist(val)
       }
       g <- set_edge_attr(g, n, value = val)
@@ -1189,15 +1257,23 @@ as_graphnel <- function(graph) {
     cli::cli_abort("multiple edges are not supported in graphNEL graphs")
   }
 
-  if ("name" %in% vertex_attr_names(graph) && is.character(V(graph)$name)) {
-    name <- V(graph)$name
+  if (
+    "name" %in%
+      vertex_attr_names(graph) &&
+      is.character(vertex_attr(graph, "name"))
+  ) {
+    name <- vertex_attr(graph, "name")
   } else {
     name <- as.character(seq(vcount(graph)))
   }
 
   edgemode <- if (is_directed(graph)) "directed" else "undirected"
 
-  if ("weight" %in% edge_attr_names(graph) && is.numeric(E(graph)$weight)) {
+  if (
+    "weight" %in%
+      edge_attr_names(graph) &&
+      is.numeric(edge_attr(graph, "weight"))
+  ) {
     al <- lapply(
       as_adj_edge_list(graph, mode = "out", loops = "once"),
       as.vector
@@ -1205,7 +1281,7 @@ as_graphnel <- function(graph) {
     for (i in seq(along.with = al)) {
       edges <- ends(graph, al[[i]], names = FALSE)
       edges <- ifelse(edges[, 2] == i, edges[, 1], edges[, 2])
-      weights <- E(graph)$weight[al[[i]]]
+      weights <- edge_attr(graph, "weight")[al[[i]]]
       al[[i]] <- list(edges = edges, weights = weights)
     }
   } else {
@@ -1269,57 +1345,23 @@ get.incidence.dense <- function(
   names,
   weights = numeric()
 ) {
-  if (length(weights) == 0) {
-    ## Function call
-    res <- get_biadjacency_impl(
-      graph = graph,
-      types = types
-    )
-
-    if (names && "name" %in% vertex_attr_names(graph)) {
-      rownames(res$res) <- V(graph)$name[res$row_ids]
-      colnames(res$res) <- V(graph)$name[res$col_ids]
-    } else {
-      rownames(res$res) <- res$row_ids
-      colnames(res$res) <- res$col_ids
-    }
-    return(res$res)
-  }
-
-  types <- handle_vertex_type_arg(types, graph)
-
-  vc <- vcount(graph)
-  n1 <- sum(!types)
-  n2 <- vc - n1
-  res <- matrix(0, n1, n2)
-
-  recode <- numeric(vc)
-  # move from 1..n indexing to 1..n1 row indices for type == FALSE
-  # and 1..n2 col indices for type == TRUE
-  # recode holds the mapping [1..n] -> [1..n1,1..n2]
-  recode[!types] <- seq_len(n1)
-  recode[types] <- seq_len(n2)
-
-  el <- as_edgelist(graph, names = FALSE)
-  idx <- types[el[, 1]]
-  el[] <- recode[el]
-
-  # switch order of source/target such that nodes with
-  # type == FALSE are in el[ ,1]
-  el[idx, ] <- el[idx, 2:1]
-  # el[ ,1] only holds values 1..n1 and el[ ,2] values 1..n2
-  # and we can populate the matrix
-  res[el] <- weights
+  # get_biadjacency_impl() falls back to the `weight` edge attribute
+  # when `weights` is NULL; NA switches that off for the unweighted matrix.
+  # With weights, it sums those of parallel edges.
+  res <- get_biadjacency_impl(
+    graph = graph,
+    types = types,
+    weights = if (length(weights) == 0) NA else weights
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    rownames(res) <- V(graph)$name[which(!types)]
-    colnames(res) <- V(graph)$name[which(types)]
+    rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
+    colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
   } else {
-    rownames(res) <- which(!types)
-    colnames(res) <- which(types)
+    rownames(res$res) <- res$row_ids
+    colnames(res$res) <- res$col_ids
   }
-
-  res
+  res$res
 }
 
 get.incidence.sparse <- function(
@@ -1355,13 +1397,18 @@ get.incidence.sparse <- function(
   el[change, ] <- el[change, 2:1]
   el[, 2] <- el[, 2] - n1
 
-  value <- if (length(weights) == 0) rep(1, nrow(el)) else weights
+  # All-NA weights mean unweighted, as in get_biadjacency_impl() on the dense path.
+  value <- if (length(weights) == 0 || all(is.na(weights))) {
+    rep(1, nrow(el))
+  } else {
+    weights
+  }
 
   res <- Matrix::spMatrix(n1, n2, i = el[, 1], j = el[, 2], x = value)
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    rownames(res) <- V(graph)$name[which(!types)]
-    colnames(res) <- V(graph)$name[which(types)]
+    rownames(res) <- vertex_attr(graph, "name")[which(!types)]
+    colnames(res) <- vertex_attr(graph, "name")[which(types)]
   } else {
     rownames(res) <- which(!types)
     colnames(res) <- which(types)
@@ -1432,27 +1479,35 @@ as_biadjacency_matrix <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn as_biadjacency_matrix}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn as_biadjacency_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(attr)) base::list(weights = attr),
-        if (!base::missing(names)) base::list(names = names),
-        if (!base::missing(sparse)) base::list(sparse = sparse)
-      )
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(attr)) base::c(weights = "attr"),
+        if (!base::missing(names)) base::c(names = "names"),
+        if (!base::missing(sparse)) base::c(sparse = "sparse")
+      ))
     }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
+    .arg_given <- base::c(
+      if (!base::missing(names)) "names",
+      if (!base::missing(sparse)) "sparse"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
       .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(weights)) "weights",
-        if (!base::missing(names)) "names",
-        if (!base::missing(sparse)) "sparse"
+        if (!base::missing(weights)) "weights"
       ))
       if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn as_biadjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("attr", "names", "sparse")[base::pmatch(.arg_tags, base::c("attr", "names", "sparse"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `as_biadjacency_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `as_biadjacency_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  as_biadjacency_matrix(", base::paste(base::c("graph", "types", base::c(weights = "attr", names = "names", sparse = "sparse")[.arg_names]), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  as_biadjacency_matrix(", base::paste(base::c("graph", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    as_biadjacency_matrix(", base::paste(base::c("graph", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1620,25 +1675,30 @@ graph_from_adj_list <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_adj_list}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_adj_list}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(mode)) base::list(mode = mode),
-        if (!base::missing(duplicate)) base::list(duplicate = duplicate)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(mode)) "mode",
-        if (!base::missing(duplicate)) "duplicate"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(duplicate)) base::c(duplicate = "duplicate")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_adj_list} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(duplicate)) "duplicate"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "duplicate")[base::pmatch(.arg_tags, base::c("mode", "duplicate"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_adj_list()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_adj_list(", base::paste(base::c("adjlist", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_adj_list(", base::paste(base::c("adjlist", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_adj_list(", base::paste(base::c("adjlist", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1688,7 +1748,7 @@ as_long_data_frame <- function(graph) {
   )
   class(ver) <- "data.frame"
   rn <- if (is_named(graph)) {
-    V(graph)$name
+    vertex_attr(graph, "name")
   } else {
     seq_len(vcount(graph))
   }
@@ -1792,10 +1852,10 @@ as.directed <- function(
 as.undirected <- function(
   graph,
   mode = c("collapse", "each", "mutual"),
-  edge.attr.comb = igraph_opt("edge.attr.comb")
+  edge.attr.comb = igraph_opt("edge_attr_combine")
 ) {
   lifecycle::deprecate_warn("2.1.0", "as.undirected()", "as_undirected()")
-  as_undirected(graph = graph, mode = mode, edge.attr.comb = edge.attr.comb)
+  as_undirected(graph = graph, mode = mode, edge_attr_combine = edge.attr.comb)
 }
 
 #' Create a graph from an edge list matrix
@@ -1932,7 +1992,8 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [graph_from_literal()]
 #' for another way to create graphs, [read.table()] to read in tables
-#' from files.
+#' from files. See [from_data_frame()] to build a lazy constructor
+#' specification for [make_()] or [sample_()].
 #' @keywords graphs
 #' @examples
 #'
@@ -1980,23 +2041,28 @@ graph_from_data_frame <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_data_frame}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_data_frame}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertices)) base::list(vertices = vertices)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertices)) "vertices"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertices)) base::c(vertices = "vertices")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_data_frame} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(vertices)) "vertices"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertices")[base::pmatch(.arg_tags, base::c("vertices"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_data_frame()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_data_frame(", base::paste(base::c("d", "directed", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_data_frame(", base::paste(base::c("d", "directed", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_data_frame(", base::paste(base::c("d", "directed", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2061,7 +2127,7 @@ graph_from_data_frame <- function(
   # create edge list
   from <- as.character(d[, 1])
   to <- as.character(d[, 2])
-  edges <- rbind(match(from, names), match(to, names))
+  edges <- to_vertex_pairs(match(from, names), match(to, names))
 
   # edge attributes
   attrs <- list()
@@ -2077,8 +2143,39 @@ graph_from_data_frame <- function(
   g
 }
 
-#' @rdname graph_from_data_frame
-#' @param ... Passed to `graph_from_data_frame()`.
+#' Constructor specifications for `make_()` and `sample_()`
+#'
+#' @description
+#' Each of these functions builds a lazy constructor specification for the
+#' given graph constructor, to be used with [make_()] or [sample_()]. The specification is only evaluated when the graph is actually
+#' constructed, so it can be combined with constructor modifiers such as
+#' [with_vertex_()] or [with_edge_()].
+#'
+#' `from_data_frame()`, `from_edgelist()`, `tree()` and `degseq()` wrap
+#' [graph_from_data_frame()], [graph_from_edgelist()], [make_tree()] (or
+#' [sample_tree()]) and [sample_degseq()] (or [realize_degseq()]),
+#' respectively.
+#'
+#' The other constructors have specification functions as well; they are
+#' documented together with the constructor they wrap, e.g. `ring()` on the
+#' [make_ring()] page.
+#'
+#' @param ... Forwarded to the corresponding constructor function.
+#' @return An object of class `igraph_constructor_spec`.
+#' @seealso [make_()] and [sample_()] to apply a constructor
+#'   specification.
+#' @family constructor specifications
+#' @keywords graphs
+#' @rdname constructor_spec
+#' @examples
+#' # Pass a constructor specification to make_() or sample_()
+#' el <- cbind(1:5, c(2:5, 1))
+#' make_(el, from_edgelist(directed = FALSE))
+#'
+#' make_(tree(7))
+#'
+#' # Specifications can be combined with constructor modifiers
+#' make_(tree(7), with_vertex_(color = "red"))
 #' @export
 from_data_frame <- function(...) constructor_spec(graph_from_data_frame, ...)
 
@@ -2098,6 +2195,8 @@ from_data_frame <- function(...) constructor_spec(graph_from_data_frame, ...)
 #' @inheritParams rlang::args_dots_empty
 #' @param directed Whether to create a directed graph.
 #' @return An igraph graph.
+#' @seealso [from_edgelist()] to build a lazy constructor specification for
+#'   [make_()] or [sample_()].
 #'
 #' @family deterministic constructors
 #' @export
@@ -2123,23 +2222,28 @@ graph_from_edgelist <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_edgelist}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_edgelist}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_edgelist} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_edgelist()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_edgelist(", base::paste(base::c("el", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_edgelist(", base::paste(base::c("el", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_edgelist(", base::paste(base::c("el", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -2165,14 +2269,13 @@ graph_from_edgelist <- function(
       V(res)$name <- names
     } else {
       ## normal edge list
-      res <- make_graph(t(el), directed = directed)
+      res <- make_graph(edgelist_to_vertex_pairs(el), directed = directed)
     }
   }
 
   res
 }
 
-#' @rdname graph_from_edgelist
-#' @param ... Passed to `graph_from_edgelist()`.
+#' @rdname constructor_spec
 #' @export
 from_edgelist <- function(...) constructor_spec(graph_from_edgelist, ...)

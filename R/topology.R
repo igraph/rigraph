@@ -14,98 +14,6 @@ permute.vertices <- function(graph, permutation) {
   permute(graph = graph, permutation = permutation)
 } # nocov end
 
-#' Create a graph from an isomorphism class
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.isocreate()` was renamed to [graph_from_isomorphism_class()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_isomorphism_class
-#' @keywords internal
-#' @export
-graph.isocreate <- function(size, number, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "graph.isocreate()",
-    "graph_from_isomorphism_class()"
-  )
-  graph_from_isomorphism_class(
-    size = size,
-    number = number,
-    directed = directed
-  )
-} # nocov end
-
-#' Number of automorphisms
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.automorphisms()` was renamed to [count_automorphisms()] to create a more
-#' consistent API.
-#' @inheritParams count_automorphisms
-#' @keywords internal
-#' @export
-graph.automorphisms <- function(
-  graph,
-  colors = NULL,
-  sh = c("fm", "f", "fs", "fl", "flm", "fsm")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "graph.automorphisms()",
-    "count_automorphisms()"
-  )
-  count_automorphisms(graph = graph, colors = colors, sh = sh)
-} # nocov end
-
-#' Canonical permutation of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `canonical.permutation()` was renamed to [canonical_permutation()] to create a more
-#' consistent API.
-#' @inheritParams canonical_permutation
-#' @keywords internal
-#' @export
-canonical.permutation <- function(
-  graph,
-  colors = NULL,
-  sh = c("fm", "f", "fs", "fl", "flm", "fsm")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "canonical.permutation()",
-    "canonical_permutation()"
-  )
-  canonical_permutation(graph = graph, colors = colors, sh = sh)
-} # nocov end
-
-#' Number of automorphisms
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `automorphisms()` was renamed to [count_automorphisms()] to create a more
-#' consistent API.
-#' @inheritParams count_automorphisms
-#' @keywords internal
-#' @export
-automorphisms <- function(
-  graph,
-  colors = NULL,
-  sh = c("fm", "f", "fs", "fl", "flm", "fsm")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "automorphisms()", "count_automorphisms()")
-  count_automorphisms(graph = graph, colors = colors, sh = sh)
-} # nocov end
-
 #   IGraph R package
 #   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -145,7 +53,11 @@ graph.get.isomorphisms.vf2 <- function(
     edge_color2 = edge.color2
   )
 
-  lapply(res, function(.x) V(graph2)[.x + 1])
+  # The C function returns each mapping from `graph2` to `graph1`, as the
+  # `graph1` vertex ID of each `graph2` vertex.
+  # Every mapping is a permutation, so order() inverts it into the mapping
+  # from `graph1` to `graph2` that isomorphisms() documents.
+  lapply(res, function(.x) V(graph2)[order(.x)])
 }
 
 #' @export
@@ -173,9 +85,9 @@ graph.get.subisomorphisms.vf2 <- function(
 graph.isoclass.subgraph <- function(graph, vids) {
   # Argument checks
   ensure_igraph(graph)
-  vids <- as_igraph_vs(graph, vids) - 1
 
-  # Function call
+  # Function call: isoclass_subgraph_impl() converts vids itself, as upstream
+  # takes a vertex selector (krlmlr/igraph@2302f64).
   res <- isoclass_subgraph_impl(
     graph = graph,
     vids = vids
@@ -208,31 +120,36 @@ graph.subisomorphic.lad <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph.subisomorphic.lad}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph.subisomorphic.lad}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(domains)) base::list(domains = domains),
-        if (!base::missing(induced)) base::list(induced = induced),
-        if (!base::missing(map)) base::list(map = map),
-        if (!base::missing(all.maps)) base::list(all.maps = all.maps),
-        if (!base::missing(time.limit)) base::list(time.limit = time.limit)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(domains)) "domains",
-        if (!base::missing(induced)) "induced",
-        if (!base::missing(map)) "map",
-        if (!base::missing(all.maps)) "all.maps",
-        if (!base::missing(time.limit)) "time.limit"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(domains)) base::c(domains = "domains"),
+        if (!base::missing(induced)) base::c(induced = "induced"),
+        if (!base::missing(map)) base::c(map = "map"),
+        if (!base::missing(all.maps)) base::c(all.maps = "all.maps"),
+        if (!base::missing(time.limit)) base::c(time.limit = "time.limit")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph.subisomorphic.lad} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(domains)) "domains",
+      if (!base::missing(induced)) "induced",
+      if (!base::missing(map)) "map",
+      if (!base::missing(all.maps)) "all.maps",
+      if (!base::missing(time.limit)) "time.limit"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("domains", "induced", "map", "all.maps", "time.limit")[base::pmatch(.arg_tags, base::c("domains", "induced", "map", "all.maps", "time.limit"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph.subisomorphic.lad()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph.subisomorphic.lad(", base::paste(base::c("pattern", "target", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph.subisomorphic.lad(", base::paste(base::c("pattern", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph.subisomorphic.lad(", base::paste(base::c("pattern", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -348,9 +265,10 @@ graph.subisomorphic.lad <- function(
 #'
 #' @param graph1 The first graph.
 #' @param graph2 The second graph.
-#' @param method The method to use. Possible values: \sQuote{auto},
+#' @param algorithm The method to use. Possible values: \sQuote{auto},
 #'   \sQuote{direct}, \sQuote{vf2}, \sQuote{bliss}. See their details
 #'   below.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the graphs are isomorphic.
 #'
@@ -371,8 +289,8 @@ graph.subisomorphic.lad <- function(
 #' @family graph isomorphism
 #' @examples
 #' # create some non-isomorphic graphs
-#' g1 <- graph_from_isomorphism_class(3, 10)
-#' g2 <- graph_from_isomorphism_class(3, 11)
+#' g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+#' g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 #' isomorphic(g1, g2)
 #'
 #' # create two isomorphic graphs, by permuting the vertices of the first
@@ -380,8 +298,8 @@ graph.subisomorphic.lad <- function(
 #' g2 <- permute(g1, sample(vcount(g1)))
 #' # should be TRUE
 #' isomorphic(g1, g2)
-#' isomorphic(g1, g2, method = "bliss")
-#' isomorphic(g1, g2, method = "vf2")
+#' isomorphic(g1, g2, algorithm = "bliss")
+#' isomorphic(g1, g2, algorithm = "vf2")
 #'
 #' # colored graph isomorphism
 #' g1 <- make_ring(10)
@@ -400,31 +318,47 @@ graph.subisomorphic.lad <- function(
 isomorphic <- function(
   graph1,
   graph2,
-  method = c(
+  algorithm = c(
     "auto",
     "direct",
     "vf2",
     "bliss"
   ),
-  ...
+  ...,
+  method = deprecated()
 ) {
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn isomorphic} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "isomorphic(method = )",
+      "isomorphic(algorithm = )"
+    )
+    algorithm <- method
+  }
+
   ensure_igraph(graph1)
   ensure_igraph(graph2)
-  method <- igraph_match_arg(method)
+  algorithm <- igraph_match_arg(algorithm)
 
-  if (method == "auto") {
+  if (algorithm == "auto") {
     isomorphic_impl(
       graph1 = graph1,
       graph2 = graph2
     )
-  } else if (method == "direct") {
+  } else if (algorithm == "direct") {
     isomorphic_impl(
       graph1 = graph1,
       graph2 = graph2
     )
-  } else if (method == "vf2") {
+  } else if (algorithm == "vf2") {
     graph.isomorphic.vf2(graph1, graph2, ...)$iso
-  } else if (method == "bliss") {
+  } else if (algorithm == "bliss") {
     graph.isomorphic.bliss(graph1, graph2, ...)$iso
   }
 }
@@ -452,27 +386,32 @@ graph.isomorphic.bliss <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph.isomorphic.bliss}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph.isomorphic.bliss}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(colors1)) base::list(colors1 = colors1),
-        if (!base::missing(colors2)) base::list(colors2 = colors2),
-        if (!base::missing(sh)) base::list(sh = sh)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(colors1)) "colors1",
-        if (!base::missing(colors2)) "colors2",
-        if (!base::missing(sh)) "sh"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(colors1)) base::c(colors1 = "colors1"),
+        if (!base::missing(colors2)) base::c(colors2 = "colors2"),
+        if (!base::missing(sh)) base::c(sh = "sh")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph.isomorphic.bliss} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(colors1)) "colors1",
+      if (!base::missing(colors2)) "colors2",
+      if (!base::missing(sh)) "sh"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("colors1", "colors2", "sh")[base::pmatch(.arg_tags, base::c("colors1", "colors2", "sh"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph.isomorphic.bliss()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph.isomorphic.bliss(", base::paste(base::c("graph1", "graph2", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph.isomorphic.bliss(", base::paste(base::c("graph1", "graph2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph.isomorphic.bliss(", base::paste(base::c("graph1", "graph2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -512,29 +451,34 @@ graph.isomorphic.vf2 <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph.isomorphic.vf2}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph.isomorphic.vf2}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.color1)) base::list(vertex.color1 = vertex.color1),
-        if (!base::missing(vertex.color2)) base::list(vertex.color2 = vertex.color2),
-        if (!base::missing(edge.color1)) base::list(edge.color1 = edge.color1),
-        if (!base::missing(edge.color2)) base::list(edge.color2 = edge.color2)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.color1)) "vertex.color1",
-        if (!base::missing(vertex.color2)) "vertex.color2",
-        if (!base::missing(edge.color1)) "edge.color1",
-        if (!base::missing(edge.color2)) "edge.color2"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.color1)) base::c(vertex.color1 = "vertex.color1"),
+        if (!base::missing(vertex.color2)) base::c(vertex.color2 = "vertex.color2"),
+        if (!base::missing(edge.color1)) base::c(edge.color1 = "edge.color1"),
+        if (!base::missing(edge.color2)) base::c(edge.color2 = "edge.color2")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph.isomorphic.vf2} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(vertex.color1)) "vertex.color1",
+      if (!base::missing(vertex.color2)) "vertex.color2",
+      if (!base::missing(edge.color1)) "edge.color1",
+      if (!base::missing(edge.color2)) "edge.color2"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")[base::pmatch(.arg_tags, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph.isomorphic.vf2()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph.isomorphic.vf2(", base::paste(base::c("graph1", "graph2", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph.isomorphic.vf2(", base::paste(base::c("graph1", "graph2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph.isomorphic.vf2(", base::paste(base::c("graph1", "graph2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -583,29 +527,34 @@ graph.subisomorphic.vf2 <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph.subisomorphic.vf2}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph.subisomorphic.vf2}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.color1)) base::list(vertex.color1 = vertex.color1),
-        if (!base::missing(vertex.color2)) base::list(vertex.color2 = vertex.color2),
-        if (!base::missing(edge.color1)) base::list(edge.color1 = edge.color1),
-        if (!base::missing(edge.color2)) base::list(edge.color2 = edge.color2)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.color1)) "vertex.color1",
-        if (!base::missing(vertex.color2)) "vertex.color2",
-        if (!base::missing(edge.color1)) "edge.color1",
-        if (!base::missing(edge.color2)) "edge.color2"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.color1)) base::c(vertex.color1 = "vertex.color1"),
+        if (!base::missing(vertex.color2)) base::c(vertex.color2 = "vertex.color2"),
+        if (!base::missing(edge.color1)) base::c(edge.color1 = "edge.color1"),
+        if (!base::missing(edge.color2)) base::c(edge.color2 = "edge.color2")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph.subisomorphic.vf2} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(vertex.color1)) "vertex.color1",
+      if (!base::missing(vertex.color2)) "vertex.color2",
+      if (!base::missing(edge.color1)) "edge.color1",
+      if (!base::missing(edge.color2)) "edge.color2"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")[base::pmatch(.arg_tags, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph.subisomorphic.vf2()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph.subisomorphic.vf2(", base::paste(base::c("graph1", "graph2", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph.subisomorphic.vf2(", base::paste(base::c("graph1", "graph2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph.subisomorphic.vf2(", base::paste(base::c("graph1", "graph2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -680,6 +629,8 @@ is_isomorphic_to <- isomorphic
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -687,8 +638,9 @@ is_isomorphic_to <- isomorphic
 #' @param target The bigger graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
 #'   mutual edges.
-#' @param method The method to use. Possible values: \sQuote{auto},
+#' @param algorithm The method to use. Possible values: \sQuote{auto},
 #'   \sQuote{lad}, \sQuote{vf2}. See their details below.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the `pattern` is
 #'   isomorphic to a (possibly induced) subgraph of `target`.
@@ -732,16 +684,32 @@ is_isomorphic_to <- isomorphic
 subgraph_isomorphic <- function(
   pattern,
   target,
-  method = c("auto", "lad", "vf2"),
-  ...
+  algorithm = c("auto", "lad", "vf2"),
+  ...,
+  method = deprecated()
 ) {
-  method <- igraph_match_arg(method)
-
-  if (method == "auto") {
-    method <- "lad"
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn subgraph_isomorphic} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "subgraph_isomorphic(method = )",
+      "subgraph_isomorphic(algorithm = )"
+    )
+    algorithm <- method
   }
 
-  if (method == "lad") {
+  algorithm <- igraph_match_arg(algorithm)
+
+  if (algorithm == "auto") {
+    algorithm <- "lad"
+  }
+
+  if (algorithm == "lad") {
     graph.subisomorphic.lad(
       pattern,
       target,
@@ -749,7 +717,7 @@ subgraph_isomorphic <- function(
       all.maps = FALSE,
       ...
     )$iso
-  } else if (method == "vf2") {
+  } else if (algorithm == "vf2") {
     graph.subisomorphic.vf2(target, pattern, ...)$iso
   }
 }
@@ -764,8 +732,9 @@ is_subgraph_isomorphic_to <- subgraph_isomorphic
 #'
 #' @param graph1 The first graph.
 #' @param graph2 The second graph.
-#' @param method Currently only \sQuote{vf2} is supported, see
+#' @param algorithm Currently only \sQuote{vf2} is supported, see
 #'   [isomorphic()] for details about it and extra arguments.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Passed to the individual methods.
 #' @return Number of isomorphic mappings between the two graphs.
 #'
@@ -793,10 +762,31 @@ is_subgraph_isomorphic_to <- subgraph_isomorphic
 #'   vertex.color1 = NULL,
 #'   vertex.color2 = NULL
 #' )
-count_isomorphisms <- function(graph1, graph2, method = "vf2", ...) {
-  method <- igraph_match_arg(method)
+count_isomorphisms <- function(
+  graph1,
+  graph2,
+  algorithm = "vf2",
+  ...,
+  method = deprecated()
+) {
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn count_isomorphisms} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "count_isomorphisms(method = )",
+      "count_isomorphisms(algorithm = )"
+    )
+    algorithm <- method
+  }
 
-  if (method == "vf2") {
+  algorithm <- igraph_match_arg(algorithm)
+
+  if (algorithm == "vf2") {
     graph.count.isomorphisms.vf2(graph1, graph2, ...)
   }
 }
@@ -825,29 +815,34 @@ graph.count.isomorphisms.vf2 <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph.count.isomorphisms.vf2}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph.count.isomorphisms.vf2}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.color1)) base::list(vertex.color1 = vertex.color1),
-        if (!base::missing(vertex.color2)) base::list(vertex.color2 = vertex.color2),
-        if (!base::missing(edge.color1)) base::list(edge.color1 = edge.color1),
-        if (!base::missing(edge.color2)) base::list(edge.color2 = edge.color2)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.color1)) "vertex.color1",
-        if (!base::missing(vertex.color2)) "vertex.color2",
-        if (!base::missing(edge.color1)) "edge.color1",
-        if (!base::missing(edge.color2)) "edge.color2"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.color1)) base::c(vertex.color1 = "vertex.color1"),
+        if (!base::missing(vertex.color2)) base::c(vertex.color2 = "vertex.color2"),
+        if (!base::missing(edge.color1)) base::c(edge.color1 = "edge.color1"),
+        if (!base::missing(edge.color2)) base::c(edge.color2 = "edge.color2")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph.count.isomorphisms.vf2} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(vertex.color1)) "vertex.color1",
+      if (!base::missing(vertex.color2)) "vertex.color2",
+      if (!base::missing(edge.color1)) "edge.color1",
+      if (!base::missing(edge.color2)) "edge.color2"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")[base::pmatch(.arg_tags, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph.count.isomorphisms.vf2()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph.count.isomorphisms.vf2(", base::paste(base::c("graph1", "graph2", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph.count.isomorphisms.vf2(", base::paste(base::c("graph1", "graph2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph.count.isomorphisms.vf2(", base::paste(base::c("graph1", "graph2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -912,6 +907,8 @@ graph.count.isomorphisms.vf2 <- function(
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -919,8 +916,9 @@ graph.count.isomorphisms.vf2 <- function(
 #' @param target The bigger graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
 #'   mutual edges.
-#' @param method The method to use. Possible values:
+#' @param algorithm The method to use. Possible values:
 #'   \sQuote{lad}, \sQuote{vf2}. See their details below.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the `pattern` is
 #'   isomorphic to a (possibly induced) subgraph of `target`.
@@ -940,14 +938,30 @@ graph.count.isomorphisms.vf2 <- function(
 count_subgraph_isomorphisms <- function(
   pattern,
   target,
-  method = c("lad", "vf2"),
-  ...
+  algorithm = c("lad", "vf2"),
+  ...,
+  method = deprecated()
 ) {
-  method <- igraph_match_arg(method)
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn count_subgraph_isomorphisms} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "count_subgraph_isomorphisms(method = )",
+      "count_subgraph_isomorphisms(algorithm = )"
+    )
+    algorithm <- method
+  }
 
-  if (method == "lad") {
+  algorithm <- igraph_match_arg(algorithm)
+
+  if (algorithm == "lad") {
     length(graph.subisomorphic.lad(pattern, target, all.maps = TRUE, ...)$maps)
-  } else if (method == "vf2") {
+  } else if (algorithm == "vf2") {
     graph.count.subisomorphisms.vf2(target, pattern, ...)
   }
 }
@@ -976,29 +990,34 @@ graph.count.subisomorphisms.vf2 <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph.count.subisomorphisms.vf2}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph.count.subisomorphisms.vf2}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(vertex.color1)) base::list(vertex.color1 = vertex.color1),
-        if (!base::missing(vertex.color2)) base::list(vertex.color2 = vertex.color2),
-        if (!base::missing(edge.color1)) base::list(edge.color1 = edge.color1),
-        if (!base::missing(edge.color2)) base::list(edge.color2 = edge.color2)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(vertex.color1)) "vertex.color1",
-        if (!base::missing(vertex.color2)) "vertex.color2",
-        if (!base::missing(edge.color1)) "edge.color1",
-        if (!base::missing(edge.color2)) "edge.color2"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(vertex.color1)) base::c(vertex.color1 = "vertex.color1"),
+        if (!base::missing(vertex.color2)) base::c(vertex.color2 = "vertex.color2"),
+        if (!base::missing(edge.color1)) base::c(edge.color1 = "edge.color1"),
+        if (!base::missing(edge.color2)) base::c(edge.color2 = "edge.color2")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph.count.subisomorphisms.vf2} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(vertex.color1)) "vertex.color1",
+      if (!base::missing(vertex.color2)) "vertex.color2",
+      if (!base::missing(edge.color1)) "edge.color1",
+      if (!base::missing(edge.color2)) "edge.color2"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")[base::pmatch(.arg_tags, base::c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph.count.subisomorphisms.vf2()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph.count.subisomorphisms.vf2(", base::paste(base::c("graph1", "graph2", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph.count.subisomorphisms.vf2(", base::paste(base::c("graph1", "graph2", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph.count.subisomorphisms.vf2(", base::paste(base::c("graph1", "graph2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1024,12 +1043,25 @@ graph.count.subisomorphisms.vf2 <- function(
   )
 }
 
+# The callback paths of isomorphisms() and subgraph_isomorphisms() take the
+# colors from `...`; reject anything else, as the collector paths do.
+check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
+  known <- c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")
+  dot_names <- rlang::names2(dots)
+  dot_names[dot_names == ""] <- "<unnamed>"
+  bad <- setdiff(dot_names, known)
+  if (length(bad) > 0) {
+    cli::cli_abort("Unused argument{?s}: {.arg {bad}}.", call = call)
+  }
+}
+
 #' Calculate all isomorphic mappings between the vertices of two graphs
 #'
 #' @param graph1 The first graph.
 #' @param graph2 The second graph.
-#' @param method Currently only \sQuote{vf2} is supported, see
+#' @param algorithm Currently only \sQuote{vf2} is supported, see
 #'   [isomorphic()] for details about it and extra arguments.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Extra arguments, passed to the various methods.
 #' @param callback Optional callback function to call for each isomorphism found.
 #'   If provided, the function should accept two arguments: `map12` (integer vector
@@ -1037,7 +1069,7 @@ graph.count.subisomorphisms.vf2 <- function(
 #'   (integer vector mapping vertex IDs from graph2 to graph1, 1-based indexing).
 #'   The function should return `FALSE` to continue the search or `TRUE` to stop it.
 #'   If `NULL` (the default), all isomorphisms are collected and returned as a list.
-#'   Only supported for `method = "vf2"`.
+#'   Only supported for `algorithm = "vf2"`.
 #'
 #'   **Important limitation:** Callback functions must NOT call any igraph
 #'   functions (including simple queries like `vcount()` or `ecount()`). Doing
@@ -1045,60 +1077,68 @@ graph.count.subisomorphisms.vf2 <- function(
 #'   any needed graph information before calling the function with a callback, or
 #'   use collector mode (the default) and process results afterward.
 #' @return If `callback` is `NULL`, returns a list of vertex sequences, corresponding
-#'   to all mappings from the first graph to the second. If `callback` is provided,
-#'   returns `NULL` invisibly.
+#'   to all mappings from the first graph to the second:
+#'   the `i`-th element of each is the vertex of `graph2` that vertex `i` of `graph1` maps to,
+#'   the same mapping as `map12` in the callback.
+#'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.isomorphisms.vf2
 #'
 #' @export
 #' @family graph isomorphism
-isomorphisms <- function(graph1, graph2, method = "vf2", ..., callback = NULL) {
-  method <- igraph_match_arg(method)
+isomorphisms <- function(
+  graph1,
+  graph2,
+  algorithm = "vf2",
+  ...,
+  callback = NULL,
+  method = deprecated()
+) {
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn isomorphisms} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "isomorphisms(method = )",
+      "isomorphisms(algorithm = )"
+    )
+    algorithm <- method
+  }
 
-  if (method != "vf2") {
+  algorithm <- igraph_match_arg(algorithm)
+
+  if (algorithm != "vf2") {
     cli::cli_abort(
-      "Only {.arg method} = {.val vf2} is currently supported."
+      "Only {.arg algorithm} = {.val vf2} is currently supported."
     )
   }
 
   if (is.null(callback)) {
     graph.get.isomorphisms.vf2(graph1, graph2, ...)
   } else {
-    # Extract color parameters from ... if present
-    dots <- list(...)
-    vertex.color1 <- dots$vertex.color1 %||% NULL
-    vertex.color2 <- dots$vertex.color2 %||% NULL
-    edge.color1 <- dots$edge.color1 %||% NULL
-    edge.color2 <- dots$edge.color2 %||% NULL
-
-    # Validate graphs
     ensure_igraph(graph1)
     ensure_igraph(graph2)
 
-    # Handle default vertex colors from attributes
-    if (is.null(vertex.color1) && "color" %in% vertex_attr_names(graph1)) {
-      vertex.color1 <- V(graph1)$color
-    }
-    if (is.null(vertex.color2) && "color" %in% vertex_attr_names(graph2)) {
-      vertex.color2 <- V(graph2)$color
-    }
-
-    # Handle default edge colors from attributes
-    if (is.null(edge.color1) && "color" %in% edge_attr_names(graph1)) {
-      edge.color1 <- E(graph1)$color
-    }
-    if (is.null(edge.color2) && "color" %in% edge_attr_names(graph2)) {
-      edge.color2 <- E(graph2)$color
+    # Colors not given fall back to the "color" attributes in the
+    # _impl() function, and an explicit `NULL` ignores them, as in the
+    # collector path.
+    dots <- list(...)
+    check_vf2_color_dots(dots)
+    color_arg <- function(name) {
+      if (name %in% names(dots)) dots[[name]] else missing_arg()
     }
 
-    # Call the closure implementation
     get_isomorphisms_vf2_callback_closure_impl(
       graph1 = graph1,
       graph2 = graph2,
-      vertex_color1 = vertex.color1,
-      vertex_color2 = vertex.color2,
-      edge_color1 = edge.color1,
-      edge_color2 = edge.color2,
+      vertex_color1 = color_arg("vertex.color1"),
+      vertex_color2 = color_arg("vertex.color2"),
+      edge_color1 = color_arg("edge.color1"),
+      edge_color2 = color_arg("edge.color2"),
       callback = callback
     )
     invisible(NULL)
@@ -1146,6 +1186,8 @@ isomorphisms <- function(graph1, graph2, method = "vf2", ..., callback = NULL) {
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -1153,16 +1195,18 @@ isomorphisms <- function(graph1, graph2, method = "vf2", ..., callback = NULL) {
 #' @param target The bigger graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
 #'   mutual edges.
-#' @param method The method to use. Possible values: \sQuote{auto},
+#' @param algorithm The method to use. Possible values: \sQuote{auto},
 #'   \sQuote{lad}, \sQuote{vf2}. See their details below.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Additional arguments, passed to the various methods.
 #' @param callback Optional callback function to call for each subisomorphism found.
 #'   If provided, the function should accept two arguments: `map12` (integer vector
 #'   mapping vertex IDs from pattern to target, 1-based indexing) and `map21`
-#'   (integer vector mapping vertex IDs from target to pattern, 1-based indexing).
+#'   (integer vector mapping vertex IDs from target to pattern, 1-based indexing,
+#'   with 0 for target vertices outside the mapped subgraph).
 #'   The function should return `FALSE` to continue the search or `TRUE` to stop it.
 #'   If `NULL` (the default), all subisomorphisms are collected and returned as a list.
-#'   Only supported for `method = "vf2"`.
+#'   Only supported for `algorithm = "vf2"`.
 #'
 #'   **Important limitation:** Callback functions must NOT call any igraph
 #'   functions (including simple queries like `vcount()` or `ecount()`). Doing
@@ -1170,8 +1214,10 @@ isomorphisms <- function(graph1, graph2, method = "vf2", ..., callback = NULL) {
 #'   any needed graph information before calling the function with a callback, or
 #'   use collector mode (the default) and process results afterward.
 #' @return If `callback` is `NULL`, returns a list of vertex sequences, corresponding
-#'   to all mappings from the pattern graph to the target graph. If `callback` is
-#'   provided, returns `NULL` invisibly.
+#'   to all mappings from the pattern graph to the target graph:
+#'   the `i`-th element of each is the vertex of `target` that vertex `i` of `pattern` maps to,
+#'   the same mapping as `map12` in the callback.
+#'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.subisomorphisms.vf2
 #'
@@ -1180,61 +1226,68 @@ isomorphisms <- function(graph1, graph2, method = "vf2", ..., callback = NULL) {
 subgraph_isomorphisms <- function(
   pattern,
   target,
-  method = c("lad", "vf2"),
+  algorithm = c("lad", "vf2"),
   ...,
-  callback = NULL
+  callback = NULL,
+  method = deprecated()
 ) {
-  method <- igraph_match_arg(method)
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn subgraph_isomorphisms} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "subgraph_isomorphisms(method = )",
+      "subgraph_isomorphisms(algorithm = )"
+    )
+    algorithm <- method
+  }
 
-  if (!is.null(callback) && method != "vf2") {
+  algorithm <- igraph_match_arg(algorithm)
+
+  if (!is.null(callback) && algorithm != "vf2") {
     cli::cli_abort(
-      "Callback parameter is only supported for {.arg method} = {.val vf2}."
+      "Callback parameter is only supported for {.arg algorithm} = {.val vf2}."
     )
   }
 
-  if (method == "lad") {
+  if (algorithm == "lad") {
     graph.subisomorphic.lad(pattern, target, all.maps = TRUE, ...)$maps
-  } else if (method == "vf2") {
+  } else if (algorithm == "vf2") {
     if (is.null(callback)) {
       graph.get.subisomorphisms.vf2(target, pattern, ...)
     } else {
-      # Extract color parameters from ... if present
-      dots <- list(...)
-      vertex.color1 <- dots$vertex.color1 %||% NULL
-      vertex.color2 <- dots$vertex.color2 %||% NULL
-      edge.color1 <- dots$edge.color1 %||% NULL
-      edge.color2 <- dots$edge.color2 %||% NULL
-
-      # Validate graphs
       ensure_igraph(pattern)
       ensure_igraph(target)
 
-      # Handle default vertex colors from attributes
-      # Note: pattern is graph1, target is graph2 in the underlying function
-      if (is.null(vertex.color1) && "color" %in% vertex_attr_names(pattern)) {
-        vertex.color1 <- V(pattern)$color
-      }
-      if (is.null(vertex.color2) && "color" %in% vertex_attr_names(target)) {
-        vertex.color2 <- V(target)$color
-      }
-
-      # Handle default edge colors from attributes
-      if (is.null(edge.color1) && "color" %in% edge_attr_names(pattern)) {
-        edge.color1 <- E(pattern)$color
-      }
-      if (is.null(edge.color2) && "color" %in% edge_attr_names(target)) {
-        edge.color2 <- E(target)$color
+      # As in the collector path, `target` is graph1 and `pattern` is graph2:
+      # VF2 searches graph1 for subgraphs isomorphic to graph2.
+      # So `vertex.color1` and `edge.color1` belong to `target`.
+      # Colors not given fall back to the "color" attributes in the
+      # _impl() function, and an explicit `NULL` ignores them.
+      dots <- list(...)
+      check_vf2_color_dots(dots)
+      color_arg <- function(name) {
+        if (name %in% names(dots)) dots[[name]] else missing_arg()
       }
 
-      # Call the closure implementation
+      # The C callback receives the mapping from `target` to `pattern` first;
+      # swap them so that `map12` maps `pattern` to `target`, as documented.
       get_subisomorphisms_vf2_callback_closure_impl(
-        graph1 = pattern,
-        graph2 = target,
-        vertex_color1 = vertex.color1,
-        vertex_color2 = vertex.color2,
-        edge_color1 = edge.color1,
-        edge_color2 = edge.color2,
-        callback = callback
+        graph1 = target,
+        graph2 = pattern,
+        vertex_color1 = color_arg("vertex.color1"),
+        vertex_color2 = color_arg("vertex.color2"),
+        edge_color1 = color_arg("edge.color1"),
+        edge_color2 = color_arg("edge.color2"),
+        callback = if (is.function(callback)) {
+          function(map12, map21) callback(map21, map12)
+        } else {
+          callback
+        }
       )
       invisible(NULL)
     }
@@ -1251,8 +1304,9 @@ subgraph_isomorphisms <- function(
 #' vertices and undirected graphs with 3 to 6 vertices.
 #'
 #' @param graph The input graph.
-#' @param v Optionally a vertex sequence. If not missing, then an induced
-#'   subgraph of the input graph, consisting of this vertices, is used.
+#' @param vertices Optionally a vertex sequence. If not missing, then an
+#'   induced subgraph of the input graph, consisting of this vertices, is used.
+#' @param v `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @return An integer number.
 #'
 #' @aliases graph.isoclass graph.isoclass.subgraph
@@ -1261,16 +1315,31 @@ subgraph_isomorphisms <- function(
 #' @family graph isomorphism
 #' @examples
 #' # create some non-isomorphic graphs
-#' g1 <- graph_from_isomorphism_class(3, 10)
-#' g2 <- graph_from_isomorphism_class(3, 11)
+#' g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+#' g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 #' isomorphism_class(g1)
 #' isomorphism_class(g2)
 #' isomorphic(g1, g2)
-isomorphism_class <- function(graph, v) {
-  if (missing(v)) {
+isomorphism_class <- function(graph, vertices, v = deprecated()) {
+  if (lifecycle::is_present(v)) {
+    if (!missing(vertices)) {
+      cli::cli_abort(c(
+        "Argument {.arg vertices} of {.fn isomorphism_class} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg v}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "isomorphism_class(v = )",
+      "isomorphism_class(vertices = )"
+    )
+    vertices <- v
+  }
+
+  if (missing(vertices)) {
     graph.isoclass(graph)
   } else {
-    graph.isoclass.subgraph(graph, v)
+    graph.isoclass.subgraph(graph, vertices)
   }
 }
 
@@ -1315,29 +1384,38 @@ graph_from_isomorphism_class <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn graph_from_isomorphism_class}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn graph_from_isomorphism_class}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(directed)) base::list(directed = directed)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(directed)) "directed"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_isomorphism_class} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `graph_from_isomorphism_class()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  graph_from_isomorphism_class(", base::paste(base::c("size", "number", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  graph_from_isomorphism_class(", base::paste(base::c("size", "number", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_isomorphism_class(", base::paste(base::c("size", "number", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("graph_from_isomorphism_class")
+  }
 
   isoclass_create_impl(
     size = size,
@@ -1472,23 +1550,28 @@ canonical_permutation <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn canonical_permutation}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn canonical_permutation}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(sh)) base::list(sh = sh)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(sh)) "sh"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(sh)) base::c(sh = "sh")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn canonical_permutation} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(sh)) "sh"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("sh")[base::pmatch(.arg_tags, base::c("sh"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `canonical_permutation()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  canonical_permutation(", base::paste(base::c("graph", "colors", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  canonical_permutation(", base::paste(base::c("graph", "colors", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    canonical_permutation(", base::paste(base::c("graph", "colors", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1496,11 +1579,16 @@ canonical_permutation <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  canonical_permutation_impl(
+  res <- canonical_permutation_impl(
     graph = graph,
     colors = if (missing(colors)) missing_arg() else colors,
     sh = sh
   )
+  # Upstream (igraph@7a768e6) returns the labeling the other way round, as the
+  # old ID of each new vertex; `labeling` stays the new ID of each old vertex,
+  # the permutation permute() takes.
+  res$labeling <- order(res$labeling)
+  res
 }
 
 
@@ -1543,9 +1631,17 @@ canonical_permutation <- function(
 #' @export
 #' @family functions for manipulating graph structure
 permute <- function(graph, permutation) {
+  ensure_igraph(graph)
+  check_permutation(permutation, vcount(graph))
+
+  # Upstream (igraph@7a768e6) reads the permutation as the old ID of each new
+  # vertex; `permutation` stays the new ID of each old vertex, so it is
+  # inverted here, after the check above has made sure it is a permutation.
+  inverse <- numeric(length(permutation))
+  inverse[permutation] <- seq_along(permutation)
   permute_vertices_impl(
     graph = graph,
-    permutation = permutation
+    permutation = inverse
   )
 }
 
@@ -1658,23 +1754,28 @@ count_automorphisms <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn count_automorphisms}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn count_automorphisms}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(sh)) base::list(sh = sh)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(sh)) "sh"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(sh)) base::c(sh = "sh")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn count_automorphisms} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(sh)) "sh"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("sh")[base::pmatch(.arg_tags, base::c("sh"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `count_automorphisms()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  count_automorphisms(", base::paste(base::c("graph", "colors", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  count_automorphisms(", base::paste(base::c("graph", "colors", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    count_automorphisms(", base::paste(base::c("graph", "colors", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1780,25 +1881,30 @@ automorphism_group <- function(
         if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn automorphism_group}.", call = base::parent.frame())
         cli::cli_abort(base::c("Unexpected argument passed to {.fn automorphism_group}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
-      base::c(
-        if (!base::missing(sh)) base::list(sh = sh),
-        if (!base::missing(details)) base::list(details = details)
-      )
-    }
-    .arg_handle <- .old_signature(...)
-    if (base::length(.arg_handle) > 0L) {
-      .arg_names <- base::names(.arg_handle)
-      .arg_conflict <- base::intersect(.arg_names, base::c(
-        if (!base::missing(sh)) "sh",
-        if (!base::missing(details)) "details"
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(sh)) base::c(sh = "sh"),
+        if (!base::missing(details)) base::c(details = "details")
       ))
-      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn automorphism_group} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
-      base::list2env(.arg_handle, base::environment())
+    }
+    .arg_given <- base::c(
+      if (!base::missing(sh)) "sh",
+      if (!base::missing(details)) "details"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("sh", "details")[base::pmatch(.arg_tags, base::c("sh", "details"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
         what = base::I("Calling `automorphism_group()` with positional or abbreviated arguments"),
         details = base::c(
-          i = base::paste0("Detected call:  automorphism_group(", base::paste(base::c("graph", "colors", .arg_names), collapse = ", "), ")"),
+          i = base::paste0("Detected call:  automorphism_group(", base::paste(base::c("graph", "colors", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    automorphism_group(", base::paste(base::c("graph", "colors", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
         )
       )
@@ -1841,7 +1947,7 @@ automorphism_group <- function(
 #' @examples
 #'
 #' # Directed graph
-#' g <- make_graph(c(1, 2, 2, 3, 3, 4))
+#' g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
 #' tc <- transitive_closure(g)
 #' # The closure has edges 1->2, 1->3, 1->4, 2->3, 2->4, 3->4
 #' print_all(tc)

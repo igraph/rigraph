@@ -15,13 +15,7 @@ bfs_closure_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  root <- as_igraph_vs(graph, root)
-  if (length(root) != 1) {
-    cli::cli_abort(
-      "{.arg root} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  root <- as_igraph_single_vs(graph, root, call = rlang::caller_env())
   if (!is.null(roots)) {
     roots <- as_igraph_vs(graph, roots)
     roots <- roots - 1
@@ -52,8 +46,8 @@ bfs_closure_impl <- function(
             rlang::error_cnd(message = "Callback returned a value different from TRUE or FALSE")
           }
         },
-        error = function(e) e,
-        interrupt = function(e) e
+        error = identity,
+        interrupt = identity
       )
     }
   } else {
@@ -86,13 +80,7 @@ bfs_simple_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  root <- as_igraph_vs(graph, root)
-  if (length(root) != 1) {
-    cli::cli_abort(
-      "{.arg root} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  root <- as_igraph_single_vs(graph, root, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -127,13 +115,7 @@ dfs_closure_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  root <- as_igraph_vs(graph, root)
-  if (length(root) != 1) {
-    cli::cli_abort(
-      "{.arg root} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  root <- as_igraph_single_vs(graph, root, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -156,8 +138,8 @@ dfs_closure_impl <- function(
             rlang::error_cnd(message = "Callback returned a value different from TRUE or FALSE")
           }
         },
-        error = function(e) e,
-        interrupt = function(e) e
+        error = identity,
+        interrupt = identity
       )
     }
   } else {
@@ -178,8 +160,8 @@ dfs_closure_impl <- function(
             rlang::error_cnd(message = "Callback returned a value different from TRUE or FALSE")
           }
         },
-        error = function(e) e,
-        interrupt = function(e) e
+        error = identity,
+        interrupt = identity
       )
     }
   } else {
@@ -209,58 +191,6 @@ dfs_closure_impl <- function(
 
 # ==== random-walks ====
 
-random_edge_walk_impl <- function(
-  graph,
-  weights = NULL,
-  start,
-  mode = c("out", "in", "all", "total"),
-  steps,
-  stuck = c("return", "error")
-) {
-  # Argument checks
-  ensure_igraph(graph)
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
-  start <- as_igraph_vs(graph, start)
-  if (length(start) != 1) {
-    cli::cli_abort(
-      "{.arg start} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  mode <- switch_igraph_arg(
-    mode,
-    "out" = 1L,
-    "in" = 2L,
-    "all" = 3L,
-    "total" = 3L
-  )
-  steps <- as.numeric(steps)
-  stuck <- switch_igraph_arg(stuck, "error" = 0L, "return" = 1L)
-
-  on.exit(.Call(R_igraph_finalizer))
-  # Function call
-  res <- .Call(
-    R_igraph_random_edge_walk,
-    graph,
-    weights,
-    start - 1,
-    mode,
-    steps,
-    stuck
-  )
-  if (igraph_opt("return.vs.es")) {
-    res <- create_es(graph, res)
-  }
-  res
-}
-
 random_walk_impl <- function(
   graph,
   start,
@@ -272,20 +202,14 @@ random_walk_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- E(graph)$weight
+    weights <- edge_attr(graph, "weight")
   }
   if (!is.null(weights) && !all(is.na(weights))) {
     weights <- as.numeric(weights)
   } else {
     weights <- NULL
   }
-  start <- as_igraph_vs(graph, start)
-  if (length(start) != 1) {
-    cli::cli_abort(
-      "{.arg start} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  start <- as_igraph_single_vs(graph, start, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,

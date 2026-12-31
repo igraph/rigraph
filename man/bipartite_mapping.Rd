@@ -42,7 +42,7 @@ least two components, then the vertices in the separate components can be
 mapped independently.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_is_bipartite}{\code{is_bipartite()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_is_bipartite}{\code{is_bipartite()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
@@ -52,7 +52,7 @@ g <- make_ring(10)
 bipartite_mapping(g)
 
 ## All star graphs are bipartite
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 bipartite_mapping(g2)
 
 ## A graph containing a triangle is not bipartite

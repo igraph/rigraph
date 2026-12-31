@@ -114,3 +114,87 @@ modify_list <- function(x, y) {
 test_error_with_source <- function() {
   .Call(Rx_igraph_test_error_with_source)
 }
+
+# The default `mode = "all"` of the analysis functions will change to
+# `mode = "out"` in a later 3.x release (#622, #2789).
+# Called as `if (missing(mode)) warn_mode_default(graph, "fn")`;
+# only a directed graph is affected by the change.
+warn_mode_default <- function(graph, fn) {
+  if (!is_igraph(graph) || !is_directed(graph)) {
+    return(invisible())
+  }
+  lifecycle::deprecate_soft(
+    "3.0.0",
+    I(paste0(
+      "Relying on the default `mode = \"all\"` of `",
+      fn,
+      "()` for a directed graph"
+    )),
+    details = c(
+      i = "The default will change to `mode = \"out\"` in a future version.",
+      i = "Pass `mode = \"all\"` to keep the current behavior."
+    ),
+    id = paste0("igraph_mode_default_", fn),
+    env = caller_env(),
+    user_env = caller_env(2)
+  )
+}
+
+# The eigenvector centrality functions replaced their logical `directed`
+# with `mode`, as the C core did (#3146): `TRUE` followed edge directions
+# (`"out"`), `FALSE` ignored them (`"all"`).
+# Called as `mode <- directed_to_mode("fn", directed, missing(mode))`.
+directed_to_mode <- function(fn, directed, mode_missing) {
+  if (!mode_missing) {
+    cli::cli_abort(
+      "Supply only one of {.arg mode} and {.arg directed} to {.fn {fn}}.",
+      call = caller_env()
+    )
+  }
+  directed <- as.logical(directed)
+  if (length(directed) != 1 || is.na(directed)) {
+    cli::cli_abort(
+      "{.arg directed} must be `TRUE` or `FALSE`.",
+      call = caller_env()
+    )
+  }
+  mode <- if (directed) "out" else "all"
+  lifecycle::deprecate_soft(
+    "3.0.0",
+    paste0(fn, "(directed = )"),
+    paste0(fn, "(mode = )"),
+    details = paste0("Use `mode = \"", mode, "\"` instead."),
+    env = caller_env(),
+    user_env = caller_env(2)
+  )
+  mode
+}
+
+# Constructors that can build either kind of graph will default to an
+# undirected one in a later 3.x release (#519, #2789).
+# Called as `if (missing(directed)) warn_directed_default("fn")`,
+# or with `arg = "mode"` for constructors that spell directedness as a mode.
+warn_directed_default <- function(
+  fn,
+  arg = "directed",
+  old = "TRUE",
+  new = "FALSE"
+) {
+  lifecycle::deprecate_soft(
+    "3.0.0",
+    I(paste0("Relying on the default `", arg, " = ", old, "` of `", fn, "()`")),
+    details = c(
+      i = paste0(
+        "The default will change to `",
+        arg,
+        " = ",
+        new,
+        "` in a future version."
+      ),
+      i = paste0("Pass `", arg, " = ", old, "` to keep the current behavior.")
+    ),
+    id = paste0("igraph_directed_default_", fn),
+    env = caller_env(),
+    user_env = caller_env(2)
+  )
+}

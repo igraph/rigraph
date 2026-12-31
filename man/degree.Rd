@@ -9,19 +9,21 @@
 \usage{
 degree(
   graph,
-  v = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
   loops = TRUE,
-  normalized = FALSE
+  normalized = FALSE,
+  v = deprecated()
 )
 
 max_degree(
   graph,
   ...,
-  v = NULL,
+  vertices = NULL,
   mode = c("all", "out", "in", "total"),
-  loops = TRUE
+  loops = TRUE,
+  v = deprecated()
 )
 
 mean_degree(graph, ..., loops = TRUE)
@@ -31,7 +33,7 @@ degree_distribution(graph, cumulative = FALSE, ...)
 \arguments{
 \item{graph}{The graph to analyze.}
 
-\item{v}{The IDs of vertices of which the degree will be calculated.
+\item{vertices}{The IDs of vertices of which the degree will be calculated.
 The default \code{NULL} selects all vertices.}
 
 \item{...}{These dots are for future extensions and must be empty.}
@@ -46,12 +48,14 @@ this argument is ignored. \dQuote{all} is a synonym of \dQuote{total}.}
 \code{TRUE} then the result is divided by \eqn{n-1}, where \eqn{n} is the
 number of vertices in the graph.}
 
+\item{v}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
+
 \item{cumulative}{Logical; whether the cumulative degree distribution is to
 be calculated.}
 }
 \value{
 For \code{degree()} a numeric vector of the same length as argument
-\code{v}.
+\code{vertices}.
 
 For \code{degree_distribution()} a numeric vector of the same length as the
 maximum degree plus one. The first element is the relative frequency zero
@@ -70,13 +74,13 @@ The degree of a vertex is its most basic structural property, the number of
 its adjacent edges.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_degree}{\code{degree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_maxdegree}{\code{maxdegree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_mean_degree}{\code{mean_degree()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_degree}{\code{degree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maxdegree}{\code{maxdegree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_mean_degree}{\code{mean_degree()}}
 }
 
 \examples{
 
 g <- make_ring(10)
-degree(g)
+degree(g, mode = "all")
 g2 <- sample_gnp(1000, 10 / 1000)
 max_degree(g2)
 mean_degree(g2)

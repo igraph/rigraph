@@ -41,13 +41,13 @@ Since igraph version 0.8.0, both \code{erdos.renyi.game()} and
 \code{random.graph.game()} is an (also deprecated) alias to this function.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_erdos_renyi_game_gnp}{\code{erdos_renyi_game_gnp()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_erdos_renyi_game_gnm}{\code{erdos_renyi_game_gnm()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_erdos_renyi_game_gnp}{\code{erdos_renyi_game_gnp()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_erdos_renyi_game_gnm}{\code{erdos_renyi_game_gnm()}}
 }
 
 \examples{
 
 g <- erdos.renyi.game(1000, 1 / 1000)
-degree_distribution(g)
+degree_distribution(g, mode = "all")
 
 }
 \references{
