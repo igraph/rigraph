@@ -30,7 +30,7 @@ Constructor modifiers (and related functions):
 
 ``` r
 make_(ring(10), with_graph_(name = "10-ring"))
-#> ── <igraph> 10-ring ───────────────────────────────────────────────── fb7d433 ──
+#> ── <igraph> 10-ring ───────────────────────────────────────────────── 518648f ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
