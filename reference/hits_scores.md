@@ -277,7 +277,7 @@ hits_scores(g2)
 #> [1] 0
 #> 
 #> $options$numreo
-#> [1] 7
+#> [1] 6
 #> 
 #> 
 ```

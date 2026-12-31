@@ -119,7 +119,6 @@ C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 Other graph isomorphism:
 [`canonical_permutation()`](https://r.igraph.org/reference/canonical_permutation.md),
 [`count_isomorphisms()`](https://r.igraph.org/reference/count_isomorphisms.md),
-[`graph.subisomorphic.lad()`](https://r.igraph.org/reference/isomorphism_mapping.md),
 [`graph_from_isomorphism_class()`](https://r.igraph.org/reference/graph_from_isomorphism_class.md),
 [`isomorphic()`](https://r.igraph.org/reference/isomorphic.md),
 [`isomorphism_class()`](https://r.igraph.org/reference/isomorphism_class.md),

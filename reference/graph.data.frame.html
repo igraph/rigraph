@@ -60,7 +60,7 @@ consistent API."><meta property="og:image" content="https://r.igraph.org/logo.pn
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Creating igraph graphs from data frames or vice-versa</h1>
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-isomorphism-lattice-generators/R/conversion.R" class="external-link"><code>R/conversion.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/R/conversion.R" class="external-link"><code>R/conversion.R</code></a></small>
       <div class="d-none name"><code>graph.data.frame.Rd</code></div>
     </div>
 
@@ -81,7 +81,8 @@ consistent API.</p>
 
 <dl><dt id="arg-d">d<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
 <dd><p>A data frame containing a symbolic edge list in the first two
-columns. Additional columns are considered as edge attributes.  Since
+columns, or numeric vertex IDs if <code>vertex_ids</code> is <code>TRUE</code>.
+Additional columns are considered as edge attributes.  Since
 version 0.7 this argument is coerced to a data frame with
 <code>as.data.frame</code>.</p></dd>
 
