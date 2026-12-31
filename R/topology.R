@@ -234,8 +234,20 @@ graph.subisomorphic.lad <- function(
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' Alternatively, use the \sQuote{auto} method, which supports multi-edges and self-loops, but ignores colors.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -455,6 +467,17 @@ graph.isomorphic.bliss <- function(
 #'
 #' Note the order of the graphs: `graph.subisomorphic.vf2()` takes the
 #' larger graph first, `graph.subisomorphic.lad()` the smaller one.
+#'
+#' The VF2 functions support only simple graphs.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `graph2` does not match a double edge in `graph1`.
 #'
 #' To count or list all mappings, use [count_isomorphisms()],
 #' [isomorphisms()], [count_subgraph_isomorphisms()] and
@@ -752,8 +775,20 @@ is_isomorphic_to <- isomorphic
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `pattern` does not match a double edge in `target`.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -869,8 +904,19 @@ is_subgraph_isomorphic_to <- subgraph_isomorphic
 
 #' Count the number of isomorphic mappings between two graphs
 #'
-#' @param graph1 The first graph.
-#' @param graph2 The second graph.
+#' @details
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#'
+#' @param graph1 The first graph. Must be simple.
+#' @param graph2 The second graph. Must be simple.
 #' @param algorithm Currently only \sQuote{vf2} is supported, see
 #'   [isomorphic()] for details about it and extra arguments.
 #' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
@@ -1031,8 +1077,20 @@ graph.count.isomorphisms.vf2 <- function(
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `pattern` does not match a double edge in `target`.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -1196,8 +1254,19 @@ check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
 
 #' Calculate all isomorphic mappings between the vertices of two graphs
 #'
-#' @param graph1 The first graph.
-#' @param graph2 The second graph.
+#' @details
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#'
+#' @param graph1 The first graph. Must be simple.
+#' @param graph2 The second graph. Must be simple.
 #' @param algorithm Currently only \sQuote{vf2} is supported, see
 #'   [isomorphic()] for details about it and extra arguments.
 #' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
@@ -1310,8 +1379,20 @@ isomorphisms <- function(
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `pattern` does not match a double edge in `target`.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.

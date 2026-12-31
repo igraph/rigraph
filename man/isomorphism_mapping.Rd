@@ -151,6 +151,17 @@ search for induced subgraphs, and return all mappings instead of one.
 Note the order of the graphs: \code{graph.subisomorphic.vf2()} takes the
 larger graph first, \code{graph.subisomorphic.lad()} the smaller one.
 
+The VF2 functions support only simple graphs.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use \code{\link[=any_multiple]{any_multiple()}} to test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs with \code{\link[=simplify_and_colorize]{simplify_and_colorize()}} first.
+This stores the edge and self-loop multiplicities in the \code{color} edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+In subgraph searches, multiplicities must then match exactly: for example, a single edge in \code{graph2} does not match a double edge in \code{graph1}.
+
 To count or list all mappings, use \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=isomorphisms]{isomorphisms()}}, \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}} and
 \code{\link[=subgraph_isomorphisms]{subgraph_isomorphisms()}}.
