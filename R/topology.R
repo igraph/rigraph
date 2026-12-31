@@ -512,7 +512,7 @@ graph.isomorphic.bliss <- function(
 #'     \item{map}{If `map` is `TRUE`, a numeric vector with one element
 #'       for each vertex of `pattern`, giving the ID of the `target` vertex it
 #'       is mapped to.
-#'       It is named by the names of these vertices if `target` has vertex
+#'       It is named by the names of the `target` vertices if `target` has vertex
 #'       names and the `add.vertex.names` option is `TRUE`,
 #'       see [igraph_options()].
 #'       An empty vector if `iso` is `FALSE`, and `NULL` if `map` is `FALSE`.}
@@ -779,7 +779,7 @@ is_isomorphic_to <- isomorphic
 #' @return Logical scalar, `TRUE` if the `pattern` is
 #'   isomorphic to a (possibly induced) subgraph of `target`.
 #'   [graph.subisomorphic.lad()] and [graph.subisomorphic.vf2()] also return
-#'   one mapping from the vertices of `pattern` to the vertices of `target`,
+#'   one mapping between the vertices of `pattern` and `target`,
 #'   and [subgraph_isomorphisms()] returns all of them.
 #'
 #' @references

@@ -198,7 +198,7 @@ A short form does not create a graph: it only describes one.
 and applies **modifiers** given as further arguments:
 
 - `with_vertex_()`, `with_edge_()` and `with_graph_()` add vertex, edge and graph attributes.
-- `without_attr()` drops the graph attributes, such as `name`, that the generator adds.
+- `without_attr()` drops all graph, vertex and edge attributes, including those that the generator adds, such as the graph attribute `name`.
 - `without_loops()` and `without_multiples()` remove loops and multi-edges, and `simplified()` removes both.
 
 ```{r make_}
@@ -219,7 +219,7 @@ is_simple(g_conf)
 `make_()` and `sample_()` accept the same descriptions,
 and for almost all of them the result does not depend on which of the two you call:
 `make_(gnp(10, 0.2))` samples a random graph just like `sample_(gnp(10, 0.2))`.
-The exception is `tree()`: `make_(tree(10))` creates a regular tree with `make_tree()`,
+The exception is `tree()`: `make_(tree(10))` creates a tree in which every vertex has (at most) two children with `make_tree()`,
 and `sample_(tree(10))` samples a random tree with `sample_tree()`.
 For `degseq()`, its `deterministic` argument decides instead:
 `degseq(..., deterministic = TRUE)` creates a graph with `realize_degseq()`, otherwise `sample_degseq()` is used.
