@@ -73,7 +73,6 @@ The changes that can break code or change results are listed first.
   `weights = NA` now ignores the `weight` edge attribute, a `weight` vertex attribute is no longer used as vertex weights with `"CPM"`, and the resolution is scaled with custom `vertex_weights` under `"modularity"`.
   `NA`, `NaN` and infinite weights are an error, as are negative weights with `"modularity"` unless `vertex_weights` is given.
   `"CPM"` without `resolution` warns.
-  The abbreviation `vertex = ` is now ambiguous and an error; spell out `vertex_weights` or `vertex_in_weights`.
 
 - `cluster_spinglass()` follows the rewritten C implementation (#3165, igraph/igraph#3075).
   It accepts disconnected graphs, errors on self-loops, merges parallel edges by summing their weights, and requires a single `vertex`.
@@ -98,6 +97,10 @@ The changes that can break code or change results are listed first.
 - `dominator_tree()$dom` is `NaN` for vertices that cannot be reached from the root, as documented; it was -1, the same value as the root (#3205, #3220).
 
 ### Other changed results
+
+- `read_graph()` and `write_graph()` without `format` guess the format from the file extension: `.graphml`, `.gml` and `.net` (Pajek), and `.dl` when reading. Before, they always used `"edgelist"`, which is still the fallback for other extensions and for connections (#511, #3256).
+
+- `write_graph()` with `format = "graphml"`, `"gml"` or `"dot"` skips, with one warning, attributes these formats cannot store: graph attributes whose length is not one, and list or complex attributes. Before, it wrote only the first element or dropped them silently. Factor attributes are written as character instead of failing (#1847, #3257).
 
 - `sample_traits()` and `sample_traits_callaway()` return a graph again, as documented, with the vertex types in the `type` attribute; since 2.3.0 they returned a list (#3053).
 
@@ -198,6 +201,10 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - `equal_graphs()` checks whether two graphs are equal regardless of the order of vertices and edges (#349, #2922).
 
+- `as_edgelist(flat = TRUE)` returns the edges as one vector `c(from1, to1, from2, to2, ...)`, the form `make_graph()` takes (#864, #2440).
+
+- `graph_from_data_frame(vertex_ids = TRUE)` reads the first two columns as numeric vertex IDs, so `as_data_frame(what = "both")` round-trips graphs without vertex names (#223, #2923).
+
 - `betweenness()` and `edge_betweenness()` gain `sources` and `targets` for subset betweenness, and `edge_betweenness()` gains `normalized` (#3162).
 
 - `edge_density()` gains `weights` for the weighted density (@szhorvat, #3153), and `stochastic_matrix()` and `subgraph_centrality()` gain `weights` (@szhorvat, #3158).
@@ -213,6 +220,10 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - `graph_from_literal()` keeps the edge order of the formula when there are no loops or multiple edges to remove (#824, #1981, #2843).
 
 ## Bug fixes
+
+- R functions run by igraph, such as `bfs()`, `dfs()`, `cliques()`, motif, isomorphism and ARPACK callbacks, attribute combination functions and the progress bar, may call igraph functions again; this used to corrupt igraph's state until R was restarted. A callback for `arpack()` must return a numeric vector of the right length (#253, #2851).
+
+- `write_graph()` no longer crashes or fails on graph attributes of length zero (#1847, #3257).
 
 - `cohesive_blocks()` finds all cohesive blocks, and only maximal ones. `st_cuts()` and `st_min_cuts()` no longer recurse infinitely on graphs with more than 32 vertices. `min_cut()` handles zero-capacity cuts in undirected graphs, and the flow and cut functions reject negative and `NaN` capacities.
 
@@ -297,6 +308,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 ## Documentation
 
 - New topic vignettes (#3034), and an article on plotting (#2711).
+
+- `?isomorphism_mapping` documents `graph.isomorphic.vf2()`, `graph.isomorphic.bliss()`, `graph.subisomorphic.vf2()` and `graph.subisomorphic.lad()`, which return the mappings. `?add_edges` and `?add_vertices` say which value new attributes get, `?make_lattice` documents the vertex order, and the generators article introduces `make_()` and `sample_()` (#588, #1651, #175, #3078, #3255).
 
 - `?is_weighted` and the main vignette explain the `weights` convention (a vector, `NULL` for the `weight` attribute, `NA` for none) and list the functions that deviate from it, and the `weights` argument of most functions documents that `NA` ignores the `weight` edge attribute (#1810, #3196, #3233).
 
