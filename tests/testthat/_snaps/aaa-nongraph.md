@@ -73,7 +73,7 @@
     Code
       version_impl_clean()
     Output
-      [1] "0.10.17"
+      [1] "1.0.1"
 
 # version_impl errors
 

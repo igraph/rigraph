@@ -41,17 +41,17 @@ The \code{roots} vector can be calculated by simply doing a topological sort
 in all components of the graph, see the examples below.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_unfold_tree}{\code{unfold_tree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_unfold_tree}{\code{unfold_tree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
 
-g <- make_tree(10) \%du\% make_tree(10)
+g <- make_tree(10, mode = "out") \%du\% make_tree(10, mode = "out")
 V(g)$id <- seq_len(vcount(g)) - 1
 roots <- sapply(decompose(g), function(x) {
   V(x)$id[topo_sort(x)[1] + 1]
 })
-tree <- unfold_tree(g, roots = roots)
+tree <- unfold_tree(g, roots = roots, mode = "all")
 
 }
 \seealso{

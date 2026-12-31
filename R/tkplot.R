@@ -1,177 +1,4 @@
 # jarl-ignore-file unused_function: file to be removed
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.setcoords()` was renamed to [tk_set_coords()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_set_coords
-#' @keywords internal
-#' @export
-tkplot.setcoords <- function(tkp.id, coords) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.setcoords()", "tk_set_coords()")
-  tk_set_coords(tkp.id = tkp.id, coords = coords)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.rotate()` was renamed to [tk_rotate()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_rotate
-#' @keywords internal
-#' @export
-tkplot.rotate <- function(tkp.id, degree = NULL, rad = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.rotate()", "tk_rotate()")
-  tk_rotate(tkp.id = tkp.id, degree = degree, rad = rad)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.reshape()` was renamed to [tk_reshape()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_reshape
-#' @keywords internal
-#' @export
-tkplot.reshape <- function(tkp.id, newlayout, ..., params) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.reshape()", "tk_reshape()")
-  tk_reshape(tkp.id = tkp.id, newlayout = newlayout, params = params, ...)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.off()` was renamed to [tk_off()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#'
-#' @keywords internal
-#' @export
-tkplot.off <- function() {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.off()", "tk_off()")
-  tk_off()
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.getcoords()` was renamed to [tk_coords()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_coords
-#' @keywords internal
-#' @export
-tkplot.getcoords <- function(tkp.id, norm = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.getcoords()", "tk_coords()")
-  tk_coords(tkp.id = tkp.id, norm = norm)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.fit.to.screen()` was renamed to [tk_fit()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_fit
-#' @keywords internal
-#' @export
-tkplot.fit.to.screen <- function(tkp.id, width = NULL, height = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.fit.to.screen()", "tk_fit()")
-  tk_fit(tkp.id = tkp.id, width = width, height = height)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.export.postscript()` was renamed to [tk_postscript()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_postscript
-#' @keywords internal
-#' @export
-tkplot.export.postscript <- function(tkp.id) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "tkplot.export.postscript()",
-    "tk_postscript()"
-  )
-  tk_postscript(tkp.id = tkp.id)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.close()` was renamed to [tk_close()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_close
-#' @keywords internal
-#' @export
-tkplot.close <- function(tkp.id, window.close = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.close()", "tk_close()")
-  tk_close(tkp.id = tkp.id, window.close = window.close)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.center()` was renamed to [tk_center()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_center
-#' @keywords internal
-#' @export
-tkplot.center <- function(tkp.id) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.center()", "tk_center()")
-  tk_center(tkp.id = tkp.id)
-} # nocov end
-
-#' Interactive plotting of graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `tkplot.canvas()` was renamed to [tk_canvas()] to create a more
-#' consistent API.
-#' As [tkplot()] is defunct, neither function has a plot to act on.
-#' @inheritParams tk_canvas
-#' @keywords internal
-#' @export
-tkplot.canvas <- function(tkp.id) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "tkplot.canvas()", "tk_canvas()")
-  tk_canvas(tkp.id = tkp.id)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2003-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -228,7 +55,7 @@ assign(".next", 1, .tkplot.env)
 #' @param width The width of the rectangle for generating new coordinates.
 #' @param height The height of the rectangle for generating new coordinates.
 #' @param newlayout The new layout, see the `layout` parameter of tkplot.
-#' @param norm Logical, should we norm the coordinates.
+#' @param normalized Logical, should we norm the coordinates.
 #' @param coords Two-column numeric matrix, the new coordinates of the
 #'   vertices, in absolute coordinates.
 #' @param degree The degree to rotate the plot.
@@ -309,12 +136,12 @@ tkplot <- function(graph, canvas.width = 450, canvas.height = 450, ...) {
     name = "Fruchterman-Reingold",
     f = layout_with_fr,
     params = list(
-      niter = list(
+      n_iter = list(
         name = "Number of iterations",
         type = "numeric",
         default = 500
       ),
-      start.temp = list(
+      start_temp = list(
         name = "Start temperature",
         type = "expression",
         default = expression(sqrt(vcount(.tkplot.g)))
@@ -328,7 +155,7 @@ tkplot <- function(graph, canvas.width = 450, canvas.height = 450, ...) {
     name = "Kamada-Kawai",
     f = layout_with_kk,
     params = list(
-      maxiter = list(
+      max_iter = list(
         name = "Maximum number of iterations",
         type = "expression",
         default = expression(50 * vcount(.tkplot.g))
@@ -362,42 +189,42 @@ tkplot <- function(graph, canvas.width = 450, canvas.height = 450, ...) {
     name = "Davidson-Harel",
     f = layout_with_dh,
     params = list(
-      maxiter = list(
+      n_iter = list(
         name = "Maximum iterations",
         type = "numeric",
         default = 10
       ),
-      fineiter = list(
+      n_fine_iter = list(
         name = "Fine-tuning iterations",
         type = "expression",
         default = expression(max(10, log2(vcount(.tkplot.g))))
       ),
-      cool.fact = list(
+      cool_fact = list(
         name = "Cooling factor",
         type = "numeric",
         default = 0.75
       ),
-      weight.node.dist = list(
+      weight_node_dist = list(
         name = "Node distance weight",
         type = "numeric",
         default = 1.0
       ),
-      weight.border = list(
+      weight_border = list(
         name = "Border weight",
         type = "numeric",
         default = 0.0
       ),
-      weight.edge.lengths = list(
+      weight_edge_lengths = list(
         name = "Edge length weight",
         type = "expression",
         default = expression(edge_density(.tkplot.g) / 10)
       ),
-      weight.edge.crossings = list(
+      weight_edge_crossings = list(
         name = "Edge crossing weight",
         type = "expression",
         default = expression(1.0 - sqrt(edge_density(.tkplot.g)))
       ),
-      weight.node.edge.dist = list(
+      weight_node_edge_dist = list(
         name = "Node-edge distance weight",
         type = "expression",
         default = expression(0.2 * (1 - edge_density(.tkplot.g)))
@@ -661,7 +488,7 @@ tk_postscript <- function(tkp.id) {
 tk_coords <- function(
   tkp.id,
   ...,
-  norm = FALSE
+  normalized = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: tk_coords, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -675,16 +502,17 @@ tk_coords <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn tk_coords}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(norm)) base::c(norm = "norm")
+        if (!base::missing(norm)) base::c(normalized = "norm")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(norm)) "norm"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(normalized)) "normalized"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn tk_coords} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -693,7 +521,7 @@ tk_coords <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `tk_coords()` with positional or abbreviated arguments"),
+        what = base::I("Calling `tk_coords()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  tk_coords(", base::paste(base::c("tkp.id", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    tk_coords(", base::paste(base::c("tkp.id", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -706,7 +534,7 @@ tk_coords <- function(
   # nocov start
   coords <- .tkplot.get(tkp.id, "coords")
   coords[, 2] <- max(coords[, 2]) - coords[, 2]
-  if (norm) {
+  if (normalized) {
     # Shift
     coords[, 1] <- coords[, 1] - min(coords[, 1])
     coords[, 2] <- coords[, 2] - min(coords[, 2])
@@ -1781,7 +1609,7 @@ tk_canvas <- function(tkp.id) {
         layout$params[[i]]$type == "initial" &&
           params[[i]]
       ) {
-        realparams[[i]] <- tk_coords(tkp.id, norm = TRUE)
+        realparams[[i]] <- tk_coords(tkp.id, normalized = TRUE)
       }
     }
     if (as.logical(tcltk::tclvalue(save.default))) {

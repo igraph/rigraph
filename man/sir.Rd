@@ -7,7 +7,7 @@
 \alias{time_bins}
 \title{SIR model on graphs}
 \usage{
-sir(graph, beta, gamma, ..., no.sim = 100)
+sir(graph, beta, gamma, ..., n_sim = 100)
 
 time_bins(x, ..., middle = TRUE)
 
@@ -32,7 +32,7 @@ distribution.}
 \code{median.sir()} and \code{quantile.sir()}, unused, present for S3 method
 consistency.}
 
-\item{no.sim}{Integer scalar, the number simulation runs to perform.}
+\item{n_sim}{Integer scalar, the number simulation runs to perform.}
 
 \item{x}{A \code{sir} object, returned by the \code{sir()} function.}
 
@@ -104,7 +104,7 @@ quantiles of the results, respectively, in bins calculated with
 \code{time_bins()}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Spatial-Games.html#igraph_sir}{\code{sir()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Processes.html#igraph_sir}{\code{sir()}}
 }
 
 \examples{

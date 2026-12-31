@@ -377,6 +377,32 @@
 ---
 
     Code
+      migration_fixture("g", 5, weig = 1)
+    Condition
+      Warning:
+      Calling `migration_fixture()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture(graph, n, weig = )
+      i Use instead: migration_fixture(graph, n, weights = )
+    Output
+      $graph
+      [1] "g"
+      
+      $n
+      [1] 5
+      
+      $weights
+      [1] 1
+      
+      $type
+      [1] "out"
+      
+      $directed
+      [1] FALSE
+      
+
+---
+
+    Code
       migration_fixture("g", 5, 1:3, dir = TRUE)
     Condition
       Warning:
@@ -505,14 +531,6 @@
       
 
 # error message snapshots
-
-    Code
-      migration_fixture("g", 5, weig = 1)
-    Condition
-      Error in `migration_fixture()`:
-      ! Argument `weig` matches multiple arguments of `migration_fixture()`.
-
----
 
     Code
       migration_fixture("g", 5, foo = 1)
@@ -658,4 +676,51 @@
       Error in `migration_fixture_shadow()`:
       ! Argument `weights` of `migration_fixture_shadow()` was supplied more than once.
       i Pass it exactly once, by its new name `weights`.
+
+# positional old tail arguments are recovered on the same path
+
+    Code
+      res <- migration_fixture_rename("g", from = 1, 2, "in", TRUE)
+    Condition
+      Warning:
+      The `from` argument of `migration_fixture_rename()` is deprecated as of igraph 3.0.0.
+      i Please use the `vertices` argument instead.
+      Warning:
+      Calling `migration_fixture_rename()` with positional, abbreviated or renamed arguments was deprecated in igraph 3.0.0.
+      i Detected call: migration_fixture_rename(graph, vertices, to, kind, directed)
+      i Use instead: migration_fixture_rename(graph, vertices, to, type = , directed = )
+
+# a re-matched call reports what the old signature cannot take
+
+    Code
+      migration_fixture_rename("g", from = 1, vertices = 2)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `vertices` of `migration_fixture_rename()` was supplied more than once.
+      i It was also supplied via its legacy name `from`.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", type = "out")
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Argument `type` of `migration_fixture_rename()` was supplied more than once.
+      i It was also passed by position, as `kind` of the old signature.
+    Code
+      migration_fixture_rename("g", from = 1, 2, "in", TRUE, 99)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Too many arguments passed to `migration_fixture_rename()`.
+    Code
+      migration_fixture_rename("g", from = 1, bogus = 3)
+    Condition
+      Error in `migration_fixture_rename()`:
+      ! Unexpected argument passed to `migration_fixture_rename()`: `bogus`.
+
+# a passed-on `...` that would shift is reported
+
+    Code
+      migration_fixture_passthrough(1, from = 2, 3, 4)
+    Condition
+      Error in `migration_fixture_passthrough()`:
+      ! Can't match this call to the pre-3.0.0 signature of `migration_fixture_passthrough()`.
+      i Name its arguments.
 

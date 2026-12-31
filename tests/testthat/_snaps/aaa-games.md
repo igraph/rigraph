@@ -22,7 +22,7 @@
       erdos_renyi_game_gnp_impl(n = -1, p = 0.5)
     Condition
       Error in `erdos_renyi_game_gnp_impl()`:
-      ! Invalid number of vertices. Invalid value
+      ! Invalid number of vertices for G(n,p) model. Invalid value
       Source: <file>:<line>
 
 # erdos_renyi_game_gnm_impl basic
@@ -49,7 +49,7 @@
       erdos_renyi_game_gnm_impl(n = -1, m = 3)
     Condition
       Error in `erdos_renyi_game_gnm_impl()`:
-      ! Invalid number of vertices. Invalid value
+      ! Invalid number of vertices for G(n,m) model. Invalid value
       Source: <file>:<line>
 
 # growing_random_game_impl basic
@@ -60,7 +60,7 @@
       IGRAPH D--- 5 8 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 2->2 1->2 3->3 3->3 3->3 1->2 2->2 5->4
+      [1] 2->1 2->2 3->2 2->2 1->1 2->1 5->3 3->3
 
 ---
 
@@ -70,7 +70,7 @@
       IGRAPH U--- 5 8 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 1--2 1--2 2--3 1--3 1--4 2--4 1--5 4--5
+      [1] 1--2 1--2 1--3 1--3 1--4 3--4 4--5 2--5
 
 ---
 
@@ -80,7 +80,7 @@
       IGRAPH D--- 10 9 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 2->2 2->3 4->4 4->4 3->2 1->3 1->8 5->6 5->4
+      [1] 2->1 3->3 4->3 3->3 1->1 2->1 8->5 5->5 4->4
 
 # growing_random_game_impl errors
 
@@ -216,11 +216,11 @@
       simple_interconnected_islands_game_impl(islands_n = 2, islands_size = 3,
         islands_pin = 0.5, n_inter = 1)
     Output
-      IGRAPH U--- 6 5 -- Interconnected islands model
+      IGRAPH U--- 6 6 -- Interconnected islands model
       + attr: name (g/c), islands_n (g/n), islands_size (g/n), islands_pin
       | (g/n), n_inter (g/n)
       + edges:
-      [1] 1--2 1--3 2--3 3--6 5--6
+      [1] 1--2 1--3 2--3 2--6 4--5 4--6
 
 # simple_interconnected_islands_game_impl errors
 
@@ -356,7 +356,7 @@
 # sbm_game_impl basic
 
     Code
-      sbm_game_impl(n = 5, pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3))
+      sbm_game_impl(pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3))
     Output
       IGRAPH U--- 5 6 -- Stochastic block model
       + attr: name (g/c), loops (g/l)
@@ -366,8 +366,8 @@
 ---
 
     Code
-      sbm_game_impl(n = 5, pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3),
-      directed = TRUE, loops = TRUE)
+      sbm_game_impl(pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3), directed = TRUE,
+      loops = TRUE)
     Output
       IGRAPH D--- 5 14 -- Stochastic block model
       + attr: name (g/c), loops (g/l)
@@ -377,10 +377,10 @@
 # sbm_game_impl errors
 
     Code
-      sbm_game_impl(n = -1, pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3))
+      sbm_game_impl(pref_matrix = matrix(0.5, 2, 3), block_sizes = c(2, 3))
     Condition
       Error in `sbm_game_impl()`:
-      ! Sum of the block sizes (5) must equal the number of vertices (-1). Invalid value
+      ! Preference matrix is not square. Invalid value
       Source: <file>:<line>
 
 # hsbm_game_impl basic
@@ -406,9 +406,9 @@
 
     Code
       hsbm_list_game_impl(n = 100, mlist = list(50, 50), rholist = list(c(3, 3, 4) /
-        10), Clist = list(C), p = 1 / 20)
+        10, c(3, 3, 4) / 10), Clist = list(C, C), p = 1 / 20)
     Output
-      IGRAPH U--- 100 783 -- Hierarchical stochastic block model
+      IGRAPH U--- 100 1394 -- Hierarchical stochastic block model
       + attr: name (g/c), p (g/n)
       + edges:
        [1]  1-- 2  1-- 3  2-- 3  1-- 4  2-- 4  3-- 4  1-- 5  2-- 5  3-- 5  4-- 5
@@ -487,7 +487,7 @@
       correlated_pair_game_impl(n = -1, corr = 0.5, p = 0.5)
     Condition
       Error in `correlated_pair_game_impl()`:
-      ! Invalid number of vertices. Invalid value
+      ! Invalid number of vertices for G(n,p) model. Invalid value
       Source: <file>:<line>
 
 # dot_product_game_impl basic
@@ -497,7 +497,7 @@
     Condition
       Warning in `dot_product_game_impl()`:
       Greater than 1 connection probability in dot-product graph.
-      Source: games/dotproduct.c:90
+      Source: games/dotproduct.c:85
     Output
       IGRAPH U--- 2 1 -- 
       + edge:
@@ -510,7 +510,7 @@
     Condition
       Warning in `dot_product_game_impl()`:
       Greater than 1 connection probability in dot-product graph.
-      Source: games/dotproduct.c:90
+      Source: games/dotproduct.c:85
     Output
       IGRAPH D--- 2 2 -- 
       + edges:
@@ -550,7 +550,7 @@
       sample_sphere_surface_impl(dim = -1, n = 5)
     Condition
       Error in `sample_sphere_surface_impl()`:
-      ! Sphere must be at least two dimensional to sample from surface. Invalid value
+      ! Sphere must be at least two-dimensional to sample from surface. Invalid value
       Source: <file>:<line>
 
 # sample_sphere_volume_impl basic
@@ -579,7 +579,7 @@
       sample_sphere_volume_impl(dim = -1, n = 5)
     Condition
       Error in `sample_sphere_volume_impl()`:
-      ! Sphere must be at least two dimensional to sample from surface. Invalid value
+      ! Sphere must be at least two-dimensional to sample from surface. Invalid value
       Source: <file>:<line>
 
 # sample_dirichlet_impl basic
@@ -627,7 +627,7 @@
       Warning in `tree_game_impl()`:
       NAs introduced by coercion
       Error in `tree_game_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # barabasi_game_impl basic

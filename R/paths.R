@@ -1,39 +1,3 @@
-#' Shortest (directed or undirected) paths between vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `path.length.hist()` was renamed to [distance_table()] to create a more
-#' consistent API.
-#' @inheritParams distance_table
-#' @keywords internal
-#' @export
-path.length.hist <- function(graph, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "path.length.hist()", "distance_table()")
-  distance_table(graph = graph, directed = directed)
-} # nocov end
-
-#' Maximum cardinality search
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `maximum.cardinality.search()` was renamed to [max_cardinality()] to create a more
-#' consistent API.
-#' @inheritParams max_cardinality
-#' @keywords internal
-#' @export
-maximum.cardinality.search <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "maximum.cardinality.search()",
-    "max_cardinality()"
-  )
-  max_cardinality(graph = graph)
-} # nocov end
-
 #' Directed acyclic graphs
 #'
 #' @description
@@ -165,17 +129,18 @@ all_simple_paths <- function(
   }
 
   ## Function call
+  # Upstream returns the paths as a list and takes the cutoff as their maximum
+  # length (krlmlr/igraph@f5ccd96).
   res <- with_igraph_opt(
     list(return.vs.es = FALSE),
     get_all_simple_paths_impl(
       graph = graph,
       from = from,
       to = to,
-      cutoff = cutoff,
-      mode = mode
+      mode = mode,
+      maxlen = cutoff
     )
   )
-  res <- get.all.simple.paths.pp(res)
 
   if (igraph_opt("return.vs.es")) {
     res <- create_vs_list(graph, res)
@@ -200,7 +165,7 @@ all_simple_paths <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(10)
+#' g <- make_tree(10, mode = "out")
 #' is_dag(g)
 #' g2 <- g + edge(5, 1)
 #' is_dag(g2)
@@ -313,7 +278,9 @@ max_cardinality <- function(graph) {
 #' Isolate vertices have eccentricity zero.
 #'
 #' @param graph The input graph, it can be directed or undirected.
-#' @param vids The vertices for which the eccentricity is calculated.
+#' @param vertices The vertices for which the eccentricity is calculated.
+#'   The default `NULL` selects all vertices.
+#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @inheritParams distances
 #' @inheritParams rlang::args_dots_empty
 #' @return `eccentricity()` returns a numeric vector, containing the
@@ -329,30 +296,45 @@ max_cardinality <- function(graph) {
 #' @export
 eccentricity <- function(
   graph,
-  vids = V(graph),
+  vertices = NULL,
   ...,
   weights = NULL,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  vids = deprecated()
 ) {
+  if (lifecycle::is_present(vids)) {
+    if (!missing(vertices)) {
+      cli::cli_abort(c(
+        "Argument {.arg vertices} of {.fn eccentricity} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg vids}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "eccentricity(vids = )",
+      "eccentricity(vertices = )"
+    )
+    vertices <- vids
+  }
+
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "eccentricity(... =)",
       details = "The argument `mode` must be named."
     )
-
-    rlang::check_dots_unnamed()
-
-    dots <- list(...)
-
-    if (missing(mode) && length(dots) > 0) {
-      mode <- dots[[1]]
-    }
   }
 
-  eccentricity_dijkstra_impl(
+  if (is.null(vertices)) {
+    vertices <- V(graph)
+  }
+  if (missing(mode)) {
+    warn_mode_default(graph, "eccentricity")
+  }
+
+  eccentricity_impl(
     graph = graph,
-    vids = vids,
+    vids = vertices,
     weights = weights,
     mode = mode
   )
@@ -393,22 +375,17 @@ radius <- function(
   mode = c("all", "out", "in", "total")
 ) {
   if (...length() > 0) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.1.0",
       "radius(... =)",
       details = "The argument `mode` must be named."
     )
-
-    rlang::check_dots_unnamed()
-
-    dots <- list(...)
-
-    if (missing(mode) && length(dots) > 0) {
-      mode <- dots[[1]]
-    }
+  }
+  if (missing(mode)) {
+    warn_mode_default(graph, "radius")
   }
 
-  radius_dijkstra_impl(
+  radius_impl(
     graph = graph,
     weights = weights,
     mode = mode
@@ -428,8 +405,8 @@ radius <- function(
 #' @seealso [eccentricity()], [radius()]
 #' @family paths
 #' @examples
-#' tree <- make_tree(100, 7)
-#' graph_center(tree)
+#' tree <- make_tree(100, 7, mode = "out")
+#' graph_center(tree, mode = "all")
 #' graph_center(tree, mode = "in")
 #' graph_center(tree, mode = "out")
 #'
@@ -447,12 +424,28 @@ graph_center <- function(
   weights = NULL,
   mode = c("all", "out", "in", "total")
 ) {
-  graph_center_dijkstra_impl(
+  rlang::check_dots_empty()
+
+  if (missing(mode)) {
+    warn_mode_default(graph, "graph_center")
+  }
+
+  graph_center_impl(
     graph = graph,
     weights = weights,
     mode = mode
   )
 }
+
+# Upstream merged the weighted `_dijkstra` variants into the base functions,
+# which take their weights argument (krlmlr/igraph@d8febb1): the
+# `_dijkstra_impl()` names stay, as aliases with the same arguments.
+average_path_length_dijkstra_impl <- average_path_length_impl
+diameter_dijkstra_impl <- diameter_impl
+eccentricity_dijkstra_impl <- eccentricity_impl
+graph_center_dijkstra_impl <- graph_center_impl
+pseudo_diameter_dijkstra_impl <- pseudo_diameter_impl
+radius_dijkstra_impl <- radius_impl
 
 #' @rdname distances
 #' @inheritParams rlang::args_dots_empty

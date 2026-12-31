@@ -1,22 +1,3 @@
-#' Stochastic matrix of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.stochastic()` was renamed to [stochastic_matrix()] to create a more
-#' consistent API.
-#' @inheritParams stochastic_matrix
-#' @keywords internal
-#' @export
-get.stochastic <- function(
-  graph,
-  column.wise = FALSE,
-  sparse = igraph_opt("sparsematrices")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.stochastic()", "stochastic_matrix()")
-  stochastic_matrix(graph = graph, column.wise = column.wise, sparse = sparse)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -52,7 +33,12 @@ get.stochastic <- function(
 #'
 #' @param graph The input graph. Must be of class `igraph`.
 #' @inheritParams rlang::args_dots_empty
-#' @param column.wise If `FALSE`, then the rows of the stochastic matrix
+#' @param weights Numeric vector giving edge weights, `NULL` or `NA`.
+#'   If it is `NULL` (the default) and the graph has a `weight` edge attribute,
+#'   then that attribute is used.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   With weights, \eqn{M} is the weighted adjacency matrix.
+#' @param column_wise If `FALSE`, then the rows of the stochastic matrix
 #'   sum up to one; otherwise it is the columns.
 #' @param sparse Logical, whether to return a sparse matrix. The
 #'   `Matrix` package is needed for sparse matrices. The default `NULL` uses
@@ -79,7 +65,8 @@ get.stochastic <- function(
 stochastic_matrix <- function(
   graph,
   ...,
-  column.wise = FALSE,
+  weights = NULL,
+  column_wise = FALSE,
   sparse = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: stochastic_matrix, do not edit, see tools/generate-migrations.R
@@ -94,18 +81,21 @@ stochastic_matrix <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn stochastic_matrix}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(column.wise)) base::c(column.wise = "column.wise"),
+        if (!base::missing(column.wise)) base::c(column_wise = "column.wise"),
         if (!base::missing(sparse)) base::c(sparse = "sparse")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(column.wise)) "column.wise",
       if (!base::missing(sparse)) "sparse"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(column_wise)) "column_wise"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn stochastic_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -114,7 +104,7 @@ stochastic_matrix <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `stochastic_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `stochastic_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  stochastic_matrix(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    stochastic_matrix(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -130,32 +120,32 @@ stochastic_matrix <- function(
     sparse <- igraph_opt("sparsematrices")
   }
 
-  column.wise <- as.logical(column.wise)
-  if (length(column.wise) != 1) {
+  column_wise <- as.logical(column_wise)
+  if (length(column_wise) != 1) {
     cli::cli_abort(
-      "{.arg column.wise} must be a Logical, not {.obj_type_friendly {column.wise}}."
+      "{.arg column_wise} must be a single logical value, not {.obj_type_friendly {column_wise}}."
     )
   }
 
   sparse <- as.logical(sparse)
   if (length(sparse) != 1) {
     cli::cli_abort(
-      "{.arg sparse} must be a Logical, not {.obj_type_friendly {sparse}}."
+      "{.arg sparse} must be a single logical value, not {.obj_type_friendly {sparse}}."
     )
   }
 
   if (sparse) {
     res <- get_stochastic_sparse_impl(
       graph = graph,
-      column_wise = column.wise,
-      weights = NULL
+      column_wise = column_wise,
+      weights = weights
     )
     res <- igraph.i.spMatrix(res)
   } else {
     res <- get_stochastic_impl(
       graph = graph,
-      column_wise = column.wise,
-      weights = NULL
+      column_wise = column_wise,
+      weights = weights
     )
   }
 

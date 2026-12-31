@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -53,14 +52,12 @@
 using namespace std;
 
 //#################################################################################################
-PottsModel::PottsModel(network *n, igraph_integer_t qvalue, int m) :
-        net(n), q(qvalue), operation_mode(m), Qmatrix(qvalue+1)
+PottsModel::PottsModel(network *n, igraph_int_t qvalue, int m) :
+        net(n), q(qvalue), operation_mode(m)
 {
     DLList_Iter<NNode*> iter;
     const NNode *n_cur;
-    igraph_integer_t *i_ptr;
-    //needed in calculating modularity
-    Qa     = new double[q + 1];
+    igraph_int_t *i_ptr;
     //weights for each spin state needed in Monte Carlo process
     weights = new double[q + 1];
     //bookkeeping of occupation numbers of spin states or the number of links in community
@@ -68,17 +65,16 @@ PottsModel::PottsModel(network *n, igraph_integer_t qvalue, int m) :
     neighbours = new double[q + 1];
 
     num_of_nodes = net->node_list.Size();
-    num_of_links = net->link_list.Size();
 
     n_cur = iter.First(&net->node_list);
     while (!iter.End()) {
         if (k_max < n_cur->Get_Degree()) {
             k_max = n_cur->Get_Degree();
         }
-        i_ptr = new igraph_integer_t;
+        i_ptr = new igraph_int_t;
         *i_ptr = 0;
         new_spins.Push(i_ptr);
-        i_ptr = new igraph_integer_t;
+        i_ptr = new igraph_int_t;
         *i_ptr = 0;
         previous_spins.Push(i_ptr);
         n_cur = iter.Next();
@@ -93,7 +89,6 @@ PottsModel::~PottsModel() {
        by hand */
     new_spins.delete_items();
     previous_spins.delete_items();
-    delete [] Qa;
     delete [] weights;
     delete [] color_field;
     delete [] neighbours;
@@ -104,8 +99,8 @@ PottsModel::~PottsModel() {
 //when called with positve one.
 //This may be handy, if you want to warm up the network.
 //####################################################
-igraph_integer_t PottsModel::assign_initial_conf(igraph_integer_t spin) {
-    igraph_integer_t s;
+igraph_int_t PottsModel::assign_initial_conf(igraph_int_t spin) {
+    igraph_int_t s;
     DLList_Iter<NNode*> iter;
     DLList_Iter<NLink*> l_iter;
     NNode *n_cur;
@@ -113,7 +108,7 @@ igraph_integer_t PottsModel::assign_initial_conf(igraph_integer_t spin) {
     double sum_weight;
 
     // initialize colorfield
-    for (igraph_integer_t i = 0; i <= q; i++) {
+    for (igraph_int_t i = 0; i <= q; i++) {
         color_field[i] = 0.0;
     }
     //
@@ -150,58 +145,6 @@ igraph_integer_t PottsModel::assign_initial_conf(igraph_integer_t spin) {
     return net->node_list.Size();
 }
 
-//#####################################################################
-// Q denotes the modularity of the network
-// This function calculates it initially
-// In the event of a spin changing its state, it only needs updating
-// Note that Qmatrix and Qa are only counting! The normalization
-// by num_of_links is done later
-//####################################################################
-double PottsModel::initialize_Qmatrix() {
-    DLList_Iter<NLink*> l_iter;
-    NLink *l_cur;
-    igraph_integer_t i, j;
-    //initialize with zeros
-    num_of_links = net->link_list.Size();
-    for (i = 0; i <= q; i++) {
-        Qa[i] = 0.0;
-        for (j = i; j <= q; j++) {
-            Qmatrix[i][j] = 0.0;
-            Qmatrix[j][i] = 0.0;
-        }
-    }
-    //go over all links and make corresponding entries in Q matrix
-    //An edge connecting state i wiht state j will get an entry in Qij and Qji
-    l_cur = l_iter.First(&net->link_list);
-    while (!l_iter.End()) {
-        i = l_cur->Get_Start()->Get_ClusterIndex();
-        j = l_cur->Get_End()->Get_ClusterIndex();
-        Qmatrix[i][j] += l_cur->Get_Weight();
-        Qmatrix[j][i] += l_cur->Get_Weight();
-
-        l_cur = l_iter.Next();
-    }
-    //Finally, calculate sum over rows and keep in Qa
-    for (i = 0; i <= q; i++) {
-        for (j = 0; j <= q; j++) {
-            Qa[i] += Qmatrix[i][j];
-        }
-    }
-    return calculate_Q();
-}
-//####################################################################
-// This function does the actual calculation of Q from the matrix
-// The normalization by num_of_links is done here
-//####################################################################
-double PottsModel::calculate_Q() {
-    double Q = 0.0;
-    for (igraph_integer_t i = 0; i <= q; i++) {
-        Q += Qmatrix[i][i] - Qa[i] * Qa[i] / double(2.0 * net->sum_weights);
-    }
-    Q /= double(2.0 * net->sum_weights);
-    return Q;
-}
-
 //##########################################################################
 // We would like to start from a temperature with at least 95 of all proposed
 // spin changes accepted in 50 sweeps over the network
@@ -212,14 +155,14 @@ double PottsModel::FindStartTemp(double gamma, double prob, double ts) {
     kT = ts;
     //assing random initial condition
     assign_initial_conf(-1);
-    //initialize Modularity matrix, from now on, it will be updated at every spin change
-    initialize_Qmatrix();
     // the factor 1-1/q is important, since even, at infinite temperature,
     // only 1-1/q of all spins do change their state, since a randomly chooses new
     // state is with prob. 1/q the old state.
     while (acceptance < (1.0 - 1.0 / double(q)) * 0.95) { //want 95% acceptance
         kT = kT * 1.1;
-        HeatBathParallelLookup(gamma, prob, kT, 50);
+        // Parallel updates must not be used here: they oscillate at low temperatures,
+        // which gives a high acceptance ratio even when the temperature is too low.
+        HeatBathLookup(gamma, prob, kT, 50);
     }
     kT *= 1.1; // just to be sure...
     return kT;
@@ -231,15 +174,15 @@ double PottsModel::FindStartTemp(double gamma, double prob, double ts) {
 //max sweeps is the maximum number of sweeps it should perform,
 //if it does not converge earlier
 //##############################################################
-igraph_integer_t PottsModel::HeatBathParallelLookupZeroTemp(double gamma, double prob, unsigned int max_sweeps) {
+igraph_int_t PottsModel::HeatBathParallelLookupZeroTemp(double gamma, double prob, unsigned int max_sweeps) {
     DLList_Iter<NNode *> net_iter;
     DLList_Iter<NLink*> l_iter;
-    DLList_Iter<igraph_integer_t*> i_iter, i_iter2;
+    DLList_Iter<igraph_int_t*> i_iter, i_iter2;
     NNode *node, *n_cur;
     NLink *l_cur;
     unsigned int sweep;
-    igraph_integer_t *SPIN, *P_SPIN, old_spin, new_spin, spin_opt;
-    igraph_integer_t changes;
+    igraph_int_t *SPIN, *P_SPIN, old_spin, new_spin, spin_opt;
+    igraph_int_t changes;
     double h, delta = 0, deltaE, deltaEmin, w, degree;
     bool cyclic = false;
 
@@ -255,7 +198,7 @@ igraph_integer_t PottsModel::HeatBathParallelLookupZeroTemp(double gamma, double
         while (!net_iter.End()) {
             // How many neighbors of each type?
             // set them all zero
-            for (igraph_integer_t i = 0; i <= q; i++) {
+            for (igraph_int_t i = 0; i <= q; i++) {
                 neighbours[i] = 0;
             }
             degree = node->Get_Weight();
@@ -290,7 +233,7 @@ igraph_integer_t PottsModel::HeatBathParallelLookupZeroTemp(double gamma, double
 
             spin_opt = old_spin;
             deltaEmin = 0.0;
-            for (igraph_integer_t spin = 1; spin <= q; spin++) { // all possible spin states
+            for (igraph_int_t spin = 1; spin <= q; spin++) { // all possible spin states
                 if (spin != old_spin) {
                     h = color_field[spin] + delta - color_field[old_spin];
                     deltaE = double(neighbours[old_spin] - neighbours[spin]) + gamma * prob * double(h);
@@ -325,27 +268,10 @@ igraph_integer_t PottsModel::HeatBathParallelLookupZeroTemp(double gamma, double
                     cyclic = false;
                 }
                 *P_SPIN = old_spin;
-                color_field[old_spin]--;
-                color_field[new_spin]++;
-
-                //Qmatrix update
-                //iteration over all neighbours
-                l_cur = l_iter.First(node->Get_Links());
-                while (!l_iter.End()) {
-                    w = l_cur->Get_Weight();
-                    if (node == l_cur->Get_Start()) {
-                        n_cur = l_cur->Get_End();
-                    } else {
-                        n_cur = l_cur->Get_Start();
-                    }
-                    Qmatrix[old_spin][n_cur->Get_ClusterIndex()] -= w;
-                    Qmatrix[new_spin][n_cur->Get_ClusterIndex()] += w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][old_spin] -= w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][new_spin] += w;
-                    Qa[old_spin] -= w;
-                    Qa[new_spin] += w;
-                    l_cur = l_iter.Next();
-                }  // while l_iter
+                // Each vertex contributes 1 with the simple update rule (operation_mode 0),
+                // and its strength with the configuration model (operation_mode 1).
+                color_field[old_spin] -= (operation_mode == 0 ? 1.0 : node->Get_Weight());
+                color_field[new_spin] += (operation_mode == 0 ? 1.0 : node->Get_Weight());
             }
             node = net_iter.Next();
             SPIN = i_iter.Next();
@@ -370,10 +296,10 @@ double PottsModel::HeatBathLookupZeroTemp(double gamma, double prob, unsigned in
     DLList_Iter<NLink*> l_iter;
     NNode *node, *n_cur;
     NLink *l_cur;
-    igraph_integer_t new_spin, spin_opt, old_spin;
+    igraph_int_t new_spin, spin_opt, old_spin;
     unsigned int sweep;
-    igraph_integer_t r;
-    igraph_integer_t changes;
+    igraph_int_t r;
+    igraph_int_t changes;
     double delta = 0, h, deltaE, deltaEmin, w, degree;
 
     sweep = 0;
@@ -381,12 +307,12 @@ double PottsModel::HeatBathLookupZeroTemp(double gamma, double prob, unsigned in
     while (sweep < max_sweeps) {
         sweep++;
         //ueber alle Knoten im Netz
-        for (igraph_integer_t n = 0; n < num_of_nodes; n++) {
+        for (igraph_int_t n = 0; n < num_of_nodes; n++) {
             r = RNG_INTEGER(0, num_of_nodes - 1);
             node = net->node_list.Get(r);
             // Wir zaehlen, wieviele Nachbarn von jedem spin vorhanden sind
             // erst mal alles Null setzen
-            for (igraph_integer_t i = 0; i <= q; i++) {
+            for (igraph_int_t i = 0; i <= q; i++) {
                 neighbours[i] = 0;
             }
             degree = node->Get_Weight();
@@ -421,7 +347,7 @@ double PottsModel::HeatBathLookupZeroTemp(double gamma, double prob, unsigned in
 
             spin_opt = old_spin;
             deltaEmin = 0.0;
-            for (igraph_integer_t spin = 1; spin <= q; spin++) { // alle moeglichen Spins
+            for (igraph_int_t spin = 1; spin <= q; spin++) { // alle moeglichen Spins
                 if (spin != old_spin) {
                     h = color_field[spin] + delta - color_field[old_spin];
                     deltaE = double(neighbours[old_spin] - neighbours[spin]) + gamma * prob * double(h);
@@ -440,25 +366,6 @@ double PottsModel::HeatBathLookupZeroTemp(double gamma, double prob, unsigned in
                 node->Set_ClusterIndex(new_spin);
                 color_field[old_spin] -= delta;
                 color_field[new_spin] += delta;
-
-                //Qmatrix update
-                //iteration over all neighbours
-                l_cur = l_iter.First(node->Get_Links());
-                while (!l_iter.End()) {
-                    w = l_cur->Get_Weight();
-                    if (node == l_cur->Get_Start()) {
-                        n_cur = l_cur->Get_End();
-                    } else {
-                        n_cur = l_cur->Get_Start();
-                    }
-                    Qmatrix[old_spin][n_cur->Get_ClusterIndex()] -= w;
-                    Qmatrix[new_spin][n_cur->Get_ClusterIndex()] += w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][old_spin] -= w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][new_spin] += w;
-                    Qa[old_spin] -= w;
-                    Qa[new_spin] += w;
-                    l_cur = l_iter.Next();
-                }  // while l_iter
             }
         } // for n
     }  // while markov
@@ -469,20 +376,20 @@ double PottsModel::HeatBathLookupZeroTemp(double gamma, double prob, unsigned in
 //#####################################################################################
 //This function performs a parallel update at Terperature T
 //#####################################################################################
-igraph_integer_t PottsModel::HeatBathParallelLookup(double gamma, double prob, double kT, unsigned int max_sweeps) {
+igraph_int_t PottsModel::HeatBathParallelLookup(double gamma, double prob, double kT, unsigned int max_sweeps) {
     DLList_Iter<NNode*> net_iter;
     DLList_Iter<NLink*> l_iter;
-    DLList_Iter<igraph_integer_t*> i_iter, i_iter2;
+    DLList_Iter<igraph_int_t*> i_iter, i_iter2;
     NNode *node, *n_cur;
     NLink *l_cur;
-    igraph_integer_t new_spin, spin_opt, old_spin;
-    igraph_integer_t *SPIN, *P_SPIN;
+    igraph_int_t new_spin, spin_opt, old_spin;
+    igraph_int_t *SPIN, *P_SPIN;
     unsigned int sweep;
-    igraph_integer_t max_q;
-    igraph_integer_t changes;
+    igraph_int_t max_q;
+    igraph_int_t changes;
     double h, delta = 0, norm, r, beta, minweight, prefac = 0, w, degree;
     bool cyclic = false/*, found*/;
-    igraph_integer_t number_of_nodes;
+    igraph_int_t number_of_nodes;
 
     sweep = 0;
     changes = 1;
@@ -496,7 +403,7 @@ igraph_integer_t PottsModel::HeatBathParallelLookup(double gamma, double prob, d
         SPIN = i_iter.First(&new_spins);
         while (!net_iter.End()) {
             // Initialize neighbours and weights
-            for (igraph_integer_t i = 0; i <= q; i++) {
+            for (igraph_int_t i = 0; i <= q; i++) {
                 neighbours[i] = 0;
                 weights[i] = 0;
             }
@@ -535,7 +442,7 @@ igraph_integer_t PottsModel::HeatBathParallelLookup(double gamma, double prob, d
             beta = 1.0 / kT * prefac;
             minweight = 0.0;
             weights[old_spin] = 0.0;
-            for (igraph_integer_t spin = 1; spin <= q; spin++) { // loop over all possible new spins
+            for (igraph_int_t spin = 1; spin <= q; spin++) { // loop over all possible new spins
                 if (spin != old_spin) { // only if we have a different than old spin!
                     h = color_field[spin] + delta - color_field[old_spin];
                     weights[spin] = double(neighbours[old_spin] - neighbours[spin]) + gamma * prob * double(h);
@@ -544,7 +451,7 @@ igraph_integer_t PottsModel::HeatBathParallelLookup(double gamma, double prob, d
                     }
                 }
             }   // for spin
-            for (igraph_integer_t spin = 1; spin <= q; spin++) { // loop over all possibe spins
+            for (igraph_int_t spin = 1; spin <= q; spin++) { // loop over all possibe spins
                 weights[spin] -= minweight;       // subtract minweight
                 // to avoid numerical problems with large exponents
                 weights[spin] = exp(-beta * weights[spin]);
@@ -585,27 +492,10 @@ igraph_integer_t PottsModel::HeatBathParallelLookup(double gamma, double prob, d
                     cyclic = false;
                 }
                 *P_SPIN = old_spin;
-                color_field[old_spin] -= delta;
-                color_field[new_spin] += delta;
-
-                //Qmatrix update
-                //iteration over all neighbours
-                l_cur = l_iter.First(node->Get_Links());
-                while (!l_iter.End()) {
-                    w = l_cur->Get_Weight();
-                    if (node == l_cur->Get_Start()) {
-                        n_cur = l_cur->Get_End();
-                    } else {
-                        n_cur = l_cur->Get_Start();
-                    }
-                    Qmatrix[old_spin][n_cur->Get_ClusterIndex()] -= w;
-                    Qmatrix[new_spin][n_cur->Get_ClusterIndex()] += w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][old_spin] -= w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][new_spin] += w;
-                    Qa[old_spin] -= w;
-                    Qa[new_spin] += w;
-                    l_cur = l_iter.Next();
-                }  // while l_iter
+                // Each vertex contributes 1 with the simple update rule (operation_mode 0),
+                // and its strength with the configuration model (operation_mode 1).
+                color_field[old_spin] -= (operation_mode == 0 ? 1.0 : node->Get_Weight());
+                color_field[new_spin] += (operation_mode == 0 ? 1.0 : node->Get_Weight());
             }
             node = net_iter.Next();
             SPIN = i_iter.Next();
@@ -614,8 +504,8 @@ igraph_integer_t PottsModel::HeatBathParallelLookup(double gamma, double prob, d
 
     }  // while markov
     max_q = 0;
-    for (igraph_integer_t i = 1; i <= q; i++) if (color_field[i] > max_q) {
-            max_q = igraph_integer_t(color_field[i]);
+    for (igraph_int_t i = 1; i <= q; i++) if (color_field[i] > max_q) {
+            max_q = igraph_int_t(color_field[i]);
         }
 
     //again, we would not like to end up in cyclic attractors
@@ -635,26 +525,26 @@ double PottsModel::HeatBathLookup(double gamma, double prob, double kT, unsigned
     DLList_Iter<NLink*> l_iter;
     NNode *node, *n_cur;
     NLink *l_cur;
-    igraph_integer_t new_spin, spin_opt, old_spin;
+    igraph_int_t new_spin, spin_opt, old_spin;
     unsigned int sweep;
-    igraph_integer_t max_q;
-    igraph_integer_t rn;
-    igraph_integer_t changes;
+    igraph_int_t max_q;
+    igraph_int_t rn;
+    igraph_int_t changes;
     double degree, w, delta = 0, h;
     double norm, r, beta, minweight, prefac = 0;
-    igraph_integer_t number_of_nodes;
+    igraph_int_t number_of_nodes;
     sweep = 0;
     changes = 0;
     number_of_nodes = net->node_list.Size();
     while (sweep < max_sweeps) {
         sweep++;
         //loop over all nodes in network
-        for (igraph_integer_t n = 0; n < number_of_nodes; n++) {
+        for (igraph_int_t n = 0; n < number_of_nodes; n++) {
             rn = RNG_INTEGER(0, number_of_nodes - 1);
 
             node = net->node_list.Get(rn);
             // initialize the neighbours and the weights
-            for (igraph_integer_t i = 0; i <= q; i++) {
+            for (igraph_int_t i = 0; i <= q; i++) {
                 neighbours[i] = 0.0;
                 weights[i] = 0.0;
             }
@@ -695,7 +585,7 @@ double PottsModel::HeatBathLookup(double gamma, double prob, double kT, unsigned
             beta = 1.0 / kT * prefac;
             minweight = 0.0;
             weights[old_spin] = 0.0;
-            for (igraph_integer_t spin = 1; spin <= q; spin++) { // all possible new spins
+            for (igraph_int_t spin = 1; spin <= q; spin++) { // all possible new spins
                 if (spin != old_spin) { // except the old one!
                     h = color_field[spin] - (color_field[old_spin] - delta);
                     weights[spin] = neighbours[old_spin] - neighbours[spin] + gamma * prob * h;
@@ -704,7 +594,7 @@ double PottsModel::HeatBathLookup(double gamma, double prob, double kT, unsigned
                     }
                 }
             }   // for spin
-            for (igraph_integer_t spin = 1; spin <= q; spin++) { // all possible new spins
+            for (igraph_int_t spin = 1; spin <= q; spin++) { // all possible new spins
                 weights[spin] -= minweight;       // subtract minweigt
                 // for numerical stability
                 weights[spin] = exp(-beta * weights[spin]);
@@ -732,32 +622,13 @@ double PottsModel::HeatBathLookup(double gamma, double prob, double kT, unsigned
                 node->Set_ClusterIndex(new_spin);
                 color_field[old_spin] -= delta;
                 color_field[new_spin] += delta;
-
-                //Qmatrix update
-                //iteration over all neighbours
-                l_cur = l_iter.First(node->Get_Links());
-                while (!l_iter.End()) {
-                    w = l_cur->Get_Weight();
-                    if (node == l_cur->Get_Start()) {
-                        n_cur = l_cur->Get_End();
-                    } else {
-                        n_cur = l_cur->Get_Start();
-                    }
-                    Qmatrix[old_spin][n_cur->Get_ClusterIndex()] -= w;
-                    Qmatrix[new_spin][n_cur->Get_ClusterIndex()] += w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][old_spin] -= w;
-                    Qmatrix[n_cur->Get_ClusterIndex()][new_spin] += w;
-                    Qa[old_spin] -= w;
-                    Qa[new_spin] += w;
-                    l_cur = l_iter.Next();
-                }  // while l_iter
             }
         } // for n
     }  // while markov
     max_q = 0;
 
-    for (igraph_integer_t i = 1; i <= q; i++) if (color_field[i] > max_q) {
-            max_q = igraph_integer_t(color_field[i] + 0.5);
+    for (igraph_int_t i = 1; i <= q; i++) if (color_field[i] > max_q) {
+            max_q = igraph_int_t(color_field[i] + 0.5);
         }
 
     acceptance = double(changes) / double(number_of_nodes) / double(sweep);
@@ -767,14 +638,14 @@ double PottsModel::HeatBathLookup(double gamma, double prob, double kT, unsigned
 //###############################################################################################
 //# Here we try to minimize the affinity to the rest of the network
 //###############################################################################################
-double PottsModel::FindCommunityFromStart(
+igraph_error_t PottsModel::FindCommunityFromStart(
         double gamma,
         const char *nodename,
         igraph_vector_int_t *result,
         igraph_real_t *cohesion,
         igraph_real_t *adhesion,
-        igraph_integer_t *my_inner_links,
-        igraph_integer_t *my_outer_links) const {
+        igraph_real_t *my_inner_links,
+        igraph_real_t *my_outer_links) const {
     DLList_Iter<NNode*> iter, iter2;
     DLList_Iter<NLink*> l_iter;
     DLList<NNode*> to_do;
@@ -783,8 +654,8 @@ double PottsModel::FindCommunityFromStart(
     NLink *l_cur;
     bool found = false, add = false, remove = false;
     double degree, delta_aff_add, delta_aff_rem, max_delta_aff, Ks = 0.0, Kr = 0, kis, kir, w;
-    igraph_integer_t community_marker = 5;
-    igraph_integer_t to_do_marker = 10;
+    igraph_int_t community_marker = 5;
+    igraph_int_t to_do_marker = 10;
     double inner_links = 0, outer_links = 0, aff_r, aff_s;
 
     // find the node in the network
@@ -800,9 +671,10 @@ double PottsModel::FindCommunityFromStart(
         }
         n_cur = iter.Next();
     }
-    if (!found) {
-        return -1;
-    }
+    /* The caller validates the vertex ID and derives nodename from it the
+     * same way igraph_i_read_network_spinglass() names the vertices, so the
+     * start vertex is always found. */
+    IGRAPH_ASSERT(found);
     //#############################
     // initialize the to_do list and community with the neighbours of start node
     //#############################
@@ -909,8 +781,8 @@ double PottsModel::FindCommunityFromStart(
             aff_r = kir - gamma / total_degree_sum * Kr * degree;
             aff_s = kis - gamma / total_degree_sum * (Ks - degree) * degree;
             delta_aff_rem = aff_s - aff_r;
-            // we should not remove the nodes, we have just added
-            if (delta_aff_rem < max_delta_aff) {
+            // The start node is never removed, so that the result is its community.
+            if (node != start_node && delta_aff_rem < max_delta_aff) {
                 max_delta_aff = delta_aff_rem ;
                 max_aff_node = node;
                 remove = true;
@@ -983,14 +855,13 @@ double PottsModel::FindCommunityFromStart(
             node = iter.Next();
         }
     }
-    igraph_integer_t size = community.Size();
-    return size;
+    return IGRAPH_SUCCESS;
 }
 
 //################################################################################################
 // this Function writes the clusters to disk
 //################################################################################################
-igraph_integer_t PottsModel::WriteClusters(igraph_real_t *modularity,
+igraph_error_t PottsModel::WriteClusters(igraph_real_t *modularity,
                                igraph_real_t *temperature,
                                igraph_vector_int_t *csize,
                                igraph_vector_int_t *membership,
@@ -1007,7 +878,7 @@ igraph_integer_t PottsModel::WriteClusters(igraph_real_t *modularity,
 
     if (csize || membership || modularity) {
         // TODO: count the number of clusters
-        for (igraph_integer_t spin = 1; spin <= q; spin++) {
+        for (igraph_int_t spin = 1; spin <= q; spin++) {
             inner_links[spin] = 0;
             outer_links[spin] = 0;
             nodes[spin] = 0;
@@ -1031,7 +902,7 @@ igraph_integer_t PottsModel::WriteClusters(igraph_real_t *modularity,
     }
     if (modularity) {
         *modularity = 0.0;
-        for (igraph_integer_t spin = 1; spin <= q; spin++) {
+        for (igraph_int_t spin = 1; spin <= q; spin++) {
             if (nodes[spin] > 0) {
                 double t1 = inner_links[spin] / net->sum_weights / 2.0;
                 double t2 = (inner_links[spin] + outer_links[spin]) /
@@ -1043,7 +914,7 @@ igraph_integer_t PottsModel::WriteClusters(igraph_real_t *modularity,
     }
     if (csize) {
         igraph_vector_int_clear(csize);
-        for (igraph_integer_t spin = 1; spin <= q; spin++) {
+        for (igraph_int_t spin = 1; spin <= q; spin++) {
             if (nodes[spin] > 0) {
                 inner_links[spin] /= 2;
                 IGRAPH_CHECK(igraph_vector_int_push_back(csize, nodes[spin]));
@@ -1053,9 +924,9 @@ igraph_integer_t PottsModel::WriteClusters(igraph_real_t *modularity,
 
     //die Elemente der Cluster
     if (membership) {
-        igraph_integer_t no = -1;
+        igraph_int_t no = -1;
         IGRAPH_CHECK(igraph_vector_int_resize(membership, num_of_nodes));
-        for (igraph_integer_t spin = 1; spin <= q; spin++) {
+        for (igraph_int_t spin = 1; spin <= q; spin++) {
             if (nodes[spin] > 0) {
                 no++;
             }
@@ -1069,12 +940,16 @@ igraph_integer_t PottsModel::WriteClusters(igraph_real_t *modularity,
         }
     }
 
-    return num_of_nodes;
+    return IGRAPH_SUCCESS;
 }
 
 //#################################################################################################
-PottsModelN::PottsModelN(network *n, igraph_integer_t num_communities, bool directed) :
-    net(n), q(num_communities), num_nodes(net->node_list.Size()), is_directed(directed)
+PottsModelN::PottsModelN(network *n, igraph_int_t num_communities, bool directed,
+                         const igraph_vector_t *strength_pos_out, const igraph_vector_t *strength_pos_in,
+                         const igraph_vector_t *strength_neg_out, const igraph_vector_t *strength_neg_in) :
+    net(n), q(num_communities), num_nodes(net->node_list.Size()), is_directed(directed),
+    strength_pos_out(strength_pos_out), strength_pos_in(strength_pos_in),
+    strength_neg_out(strength_neg_out), strength_neg_in(strength_neg_in)
 { }
 //#######################################################
 //Destructor of PottsModel
@@ -1098,20 +973,17 @@ PottsModelN::~PottsModelN() {
 }
 
 void PottsModelN::assign_initial_conf(bool init_spins) {
-    igraph_integer_t s;
-    DLList_Iter<NLink*> l_iter;
-    const NNode *n_cur;
-    const NLink *l_cur;
+    igraph_int_t s;
 
     if (init_spins) {
         // Free the arrays before (re-)allocating them
         // These arrays are initialized to NULL, so it is safe to delete even before allocation
-        delete [] degree_pos_in;
-        delete [] degree_neg_in;
-        delete [] degree_pos_out;
-        delete [] degree_neg_out;
+        delete [] degree_pos_in; degree_pos_in = nullptr;
+        delete [] degree_neg_in; degree_neg_in = nullptr;
+        delete [] degree_pos_out; degree_pos_out = nullptr;
+        delete [] degree_neg_out; degree_neg_out = nullptr;
 
-        delete [] spin;
+        delete [] spin; spin = nullptr;
 
         //Bookkeeping of the various degrees (positive/negative) and (in/out)
         degree_pos_in   = new double[num_nodes]; //Postive indegree of the nodes (or sum of weights)
@@ -1119,18 +991,18 @@ void PottsModelN::assign_initial_conf(bool init_spins) {
         degree_pos_out  = new double[num_nodes]; //Postive outdegree of the nodes (or sum of weights)
         degree_neg_out  = new double[num_nodes]; //Negative outdegree of the nodes (or sum of weights)
 
-        spin            = new igraph_integer_t[num_nodes]; //The spin state of each node
+        spin            = new igraph_int_t[num_nodes]; //The spin state of each node
     }
 
     if (is_init) {
-        delete [] degree_community_pos_in;
-        delete [] degree_community_neg_in;
-        delete [] degree_community_pos_out;
-        delete [] degree_community_neg_out;
+        delete [] degree_community_pos_in; degree_community_pos_in = nullptr;
+        delete [] degree_community_neg_in; degree_community_neg_in = nullptr;
+        delete [] degree_community_pos_out; degree_community_pos_out = nullptr;
+        delete [] degree_community_neg_out; degree_community_neg_out = nullptr;
 
-        delete [] weights;
-        delete [] neighbours;
-        delete [] csize;
+        delete [] weights; weights = nullptr;
+        delete [] neighbours; neighbours = nullptr;
+        delete [] csize; csize = nullptr;
     }
 
     is_init = true;
@@ -1144,11 +1016,11 @@ void PottsModelN::assign_initial_conf(bool init_spins) {
     //...and of weights and neighbours for in the HeathBathLookup
     weights                     = new double[q + 1]; //The weights for changing to another spin state
     neighbours                  = new double[q + 1]; //The number of neighbours (or weights) in different spin states
-    csize                       = new igraph_integer_t[q + 1]; //The number of nodes in each community
+    csize                       = new igraph_int_t[q + 1]; //The number of nodes in each community
 
 
     //Initialize communities
-    for (igraph_integer_t i = 0; i <= q; i++) {
+    for (igraph_int_t i = 0; i <= q; i++) {
         degree_community_pos_in[i]  = 0.0;
         degree_community_neg_in[i]  = 0.0;
         degree_community_pos_out[i] = 0.0;
@@ -1159,14 +1031,14 @@ void PottsModelN::assign_initial_conf(bool init_spins) {
 
     //Initialize vectors
     if (init_spins) {
-        for (igraph_integer_t i = 0; i < num_nodes; i++) {
+        for (igraph_int_t i = 0; i < num_nodes; i++) {
             degree_pos_in[i]    = 0.0;
             degree_neg_in[i]    = 0.0;
             degree_pos_out[i]   = 0.0;
             degree_neg_out[i]   = 0.0;
 
 #ifdef SPINGLASS_DEBUG
-            printf("Initializing spin %d", i);
+            printf("Initializing spin %" IGRAPH_PRId, i);
 #endif
             spin[i] = 0;
         }
@@ -1178,7 +1050,7 @@ void PottsModelN::assign_initial_conf(bool init_spins) {
 
     double sum_weight_pos_in, sum_weight_pos_out, sum_weight_neg_in, sum_weight_neg_out;
 
-    for (igraph_integer_t v = 0; v < num_nodes; v++) {
+    for (igraph_int_t v = 0; v < num_nodes; v++) {
         if (init_spins) {
             s = RNG_INTEGER(1, q);  //The new spin s
             spin[v] = s;
@@ -1187,42 +1059,13 @@ void PottsModelN::assign_initial_conf(bool init_spins) {
         }
 
 #ifdef SPINGLASS_DEBUG
-        printf("Spin %d assigned to node %d.\n", s, v);
+        printf("Spin %" IGRAPH_PRId " assigned to node %" IGRAPH_PRId ".\n", s, v);
 #endif
 
-        n_cur               =  net->node_list.Get(v);
-
-        l_cur               = l_iter.First(n_cur->Get_Links());
-
-        sum_weight_pos_in   = 0.0;
-        sum_weight_pos_out  = 0.0;
-        sum_weight_neg_in   = 0.0;
-        sum_weight_neg_out  = 0.0;
-
-        while (!l_iter.End()) {
-            double w = l_cur->Get_Weight();
-            if (l_cur->Get_Start() == n_cur) //From this to other, so outgoing link
-                if (w > 0) {
-                    sum_weight_pos_out += w;    //Increase positive outgoing weight
-                } else {
-                    sum_weight_neg_out -= w;    //Increase negative outgoing weight
-                } else if (w > 0) {
-                sum_weight_pos_in += w;    //Increase positive incoming weight
-            } else {
-                sum_weight_neg_in -= w;    //Increase negative incoming weight
-            }
-
-            l_cur = l_iter.Next();
-        }
-
-        if (!is_directed) {
-            double sum_weight_pos       = sum_weight_pos_out + sum_weight_pos_in;
-            sum_weight_pos_out   = sum_weight_pos;
-            sum_weight_pos_in    = sum_weight_pos;
-            double sum_weight_neg = sum_weight_neg_out + sum_weight_neg_in;
-            sum_weight_neg_out   = sum_weight_neg;
-            sum_weight_neg_in    = sum_weight_neg;
-        }
+        sum_weight_pos_in   = VECTOR(*strength_pos_in)[v];
+        sum_weight_pos_out  = VECTOR(*strength_pos_out)[v];
+        sum_weight_neg_in   = VECTOR(*strength_neg_in)[v];
+        sum_weight_neg_out  = VECTOR(*strength_neg_out)[v];
 
         if (init_spins) {
             //Set the degrees correctly
@@ -1254,7 +1097,7 @@ void PottsModelN::assign_initial_conf(bool init_spins) {
 // This is the function generally used for optimisation,
 // as the parallel update has its flaws, due to the cyclic attractors
 //##############################################################
-double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsigned int max_sweeps) {
+double PottsModelN::HeatBathLookup(double gamma, double gamma_minus, double t, unsigned int max_sweeps) {
 #ifdef SPINGLASS_DEBUG
     printf("Starting sweep at temperature %f.\n", t);
 #endif
@@ -1266,13 +1109,13 @@ double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsign
      * the old_spin is the spin of the node we are currently
      * changing.
      */
-    igraph_integer_t new_spin, spin_opt, old_spin;
+    igraph_int_t new_spin, spin_opt, old_spin;
     unsigned int sweep; //current sweep
-    igraph_integer_t changes/*, problemcount*/; //Number of changes and number of problems encountered
+    igraph_int_t changes/*, problemcount*/; //Number of changes and number of problems encountered
 
     double exp_old_spin; //The expectation value for the old spin
     double exp_spin; //The expectation value for the other spin(s)
-    igraph_integer_t v; //The node we will be investigating
+    igraph_int_t v; //The node we will be investigating
 
     //The variables required for the calculations
     double delta_pos_out, delta_pos_in, delta_neg_out, delta_neg_in;
@@ -1292,18 +1135,18 @@ double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsign
     double m_pt = m_p;
     double m_nt = m_n;
 
-    if (m_pt < 0.001) {
+    if (m_pt == 0) { /* avoid division by zero; the corresponding terms are zero anyway */
         m_pt = 1;
     }
 
-    if (m_nt < 0.001) {
+    if (m_nt == 0) { /* avoid division by zero; the corresponding terms are zero anyway */
         m_nt = 1;
     }
 
     while (sweep < max_sweeps) {
         sweep++;
         //loop over all nodes in network
-        for (igraph_integer_t n = 0; n < num_nodes; n++) {
+        for (igraph_int_t n = 0; n < num_nodes; n++) {
             //Look for a random node
             v = RNG_INTEGER(0, num_nodes - 1);
             //We will be investigating node v
@@ -1313,7 +1156,7 @@ double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsign
             /*******************************************/
             // initialize the neighbours and the weights
             // problemcount = 0;
-            for (igraph_integer_t i = 0; i <= q; i++) {
+            for (igraph_int_t i = 0; i <= q; i++) {
                 neighbours[i] = 0.0;
                 weights[i] = 0.0;
             }
@@ -1346,8 +1189,8 @@ double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsign
 
             k_v_pos_out     = gamma * delta_pos_out / m_pt;
             k_v_pos_in      = gamma * delta_pos_in / m_pt;
-            k_v_neg_out     = lambda * delta_neg_out / m_nt;
-            k_v_neg_in      = lambda * delta_neg_in / m_nt;
+            k_v_neg_out     = gamma_minus * delta_neg_out / m_nt;
+            k_v_neg_in      = gamma_minus * delta_neg_in / m_nt;
 
             //The expectation value for the old spin
             if (is_directed)
@@ -1445,8 +1288,8 @@ double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsign
     }  // while sweep
 #ifdef SPINGLASS_DEBUG
     printf("Done %d sweeps.\n", max_sweeps);
-    printf("%ld changes made for %d nodes.\n", changes, num_nodes);
-    printf("Last node is %d and last random number is %f with sum of weights %f with spin %d.\n", v, r, sum_weights, old_spin);
+    printf("%" IGRAPH_PRId " changes made for %" IGRAPH_PRId " nodes.\n", changes, num_nodes);
+    printf("Last node is %" IGRAPH_PRId " and last random number is %f with sum of weights %f with spin %" IGRAPH_PRId ".\n", v, r, sum_weights, old_spin);
 #endif
 
     return (double(changes) / double(num_nodes) / double(sweep));
@@ -1454,7 +1297,7 @@ double PottsModelN::HeatBathLookup(double gamma, double lambda, double t, unsign
 
 //We need to begin at a suitable temperature. That is, a temperature at which
 //enough nodes may change their initially assigned communties
-double PottsModelN::FindStartTemp(double gamma, double lambda, double ts) {
+double PottsModelN::FindStartTemp(double gamma, double gamma_minus, double ts) {
     double kT;
     kT = ts;
     //assing random initial condition
@@ -1465,13 +1308,13 @@ double PottsModelN::FindStartTemp(double gamma, double lambda, double ts) {
     double acceptance = 0.0;
     while (acceptance < (1.0 - 1.0 / double(q)) * 0.95) { //want 95% acceptance
         kT = kT * 1.1;
-        acceptance = HeatBathLookup(gamma, lambda, kT, 50);
+        acceptance = HeatBathLookup(gamma, gamma_minus, kT, 50);
     }
     kT *= 1.1; // just to be sure...
     return kT;
 }
 
-igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
+igraph_error_t PottsModelN::WriteClusters(igraph_real_t *modularity,
                                 igraph_real_t *temperature,
                                 igraph_vector_int_t *community_size,
                                 igraph_vector_int_t *membership,
@@ -1486,35 +1329,35 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
     printf("Start writing clusters.\n");
 #endif
     //Reassign each community so that we retrieve a community assignment 1 through num_communities
-    auto *cluster_assign = new igraph_integer_t[q + 1];
-    for (igraph_integer_t i = 0; i <= q; i++) {
+    auto *cluster_assign = new igraph_int_t[q + 1];
+    for (igraph_int_t i = 0; i <= q; i++) {
         cluster_assign[i] = 0;
     }
 
-    igraph_integer_t num_clusters = 0;
+    igraph_int_t num_clusters = 0;
 
     //Find out what the new communities will be
-    for (igraph_integer_t i = 0; i < num_nodes; i++) {
-        igraph_integer_t s = spin[i];
+    for (igraph_int_t i = 0; i < num_nodes; i++) {
+        igraph_int_t s = spin[i];
         if (cluster_assign[s] == 0) {
             num_clusters++;
             cluster_assign[s] = num_clusters;
 #ifdef SPINGLASS_DEBUG
-            printf("Setting cluster %d to %d.\n", s, num_clusters);
+            printf("Setting cluster %" IGRAPH_PRId " to %" IGRAPH_PRId ".\n", s, num_clusters);
 #endif
         }
     }
 
     //And now assign each node to its new community
     q = num_clusters;
-    for (igraph_integer_t i = 0; i < num_nodes; i++) {
+    for (igraph_int_t i = 0; i < num_nodes; i++) {
 #ifdef SPINGLASS_DEBUG
-        printf("Setting node %d to %d.\n", i, cluster_assign[spin[i]]);
+        printf("Setting node %" IGRAPH_PRId " to %" IGRAPH_PRId ".\n", i, cluster_assign[spin[i]]);
 #endif
-        igraph_integer_t s = cluster_assign[spin[i]];
+        igraph_int_t s = cluster_assign[spin[i]];
         spin[i] = s;
 #ifdef SPINGLASS_DEBUG
-        printf("Have set node %d to %d.\n", i, s);
+        printf("Have set node %" IGRAPH_PRId " to %" IGRAPH_PRId ".\n", i, s);
 #endif
     }
     assign_initial_conf(false);
@@ -1528,7 +1371,7 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
     if (community_size) {
         //Initialize the vector
         IGRAPH_CHECK(igraph_vector_int_resize(community_size, q));
-        for (igraph_integer_t spin_opt = 1; spin_opt <= q; spin_opt++) {
+        for (igraph_int_t spin_opt = 1; spin_opt <= q; spin_opt++) {
             //Set the community size
             VECTOR(*community_size)[spin_opt - 1] = csize[spin_opt];
         }
@@ -1537,7 +1380,7 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
     //Set the membership
     if (membership) {
         IGRAPH_CHECK(igraph_vector_int_resize(membership, num_nodes));
-        for (igraph_integer_t i = 0; i < num_nodes; i++) {
+        for (igraph_int_t i = 0; i < num_nodes; i++) {
             VECTOR(*membership)[ i ] = spin[i] - 1;
         }
     }
@@ -1554,7 +1397,7 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
         num_links_neg = new double *[q + 1] ;
 
         //memory allocated for  elements of each column.
-        for ( igraph_integer_t i = 0 ; i < q + 1 ; i++) {
+        for ( igraph_int_t i = 0 ; i < q + 1 ; i++) {
             num_links_pos[i] = new double[q + 1];
             num_links_neg[i] = new double[q + 1];
         }
@@ -1562,8 +1405,8 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
 
 
         //Init num_links
-        for (igraph_integer_t i = 0; i <= q; i++) {
-            for (igraph_integer_t j = 0; j <= q; j++) {
+        for (igraph_int_t i = 0; i <= q; i++) {
+            for (igraph_int_t j = 0; j <= q; j++) {
                 num_links_pos[i][j] = 0.0;
                 num_links_neg[i][j] = 0.0;
             }
@@ -1576,8 +1419,8 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
 
         while (!iter_l.End()) {
             w = l_cur->Get_Weight();
-            igraph_integer_t a = spin[l_cur->Get_Start()->Get_Index()];
-            igraph_integer_t b = spin[l_cur->Get_End()->Get_Index()];
+            igraph_int_t a = spin[l_cur->Get_Start()->Get_Index()];
+            igraph_int_t b = spin[l_cur->Get_End()->Get_Index()];
             if (w > 0) {
                 num_links_pos[a][b] += w;
                 if (!is_directed && a != b) { //Only one edge is defined in case it is undirected
@@ -1605,11 +1448,11 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
         double delta, u_p, u_n;
         double max_expected, max_a;
 
-        //We don't take into account the lambda or gamma for
+        //We don't take into account gamma or gamma_minus for
         //computing the modularity and adhesion, since they
         //are then incomparable to other definitions.
-        for (igraph_integer_t i = 1; i <= q; i++) {
-            for (igraph_integer_t j = 1; j <= q; j++) {
+        for (igraph_int_t i = 1; i <= q; i++) {
+            for (igraph_int_t j = 1; j <= q; j++) {
                 if (!is_directed && i == j)
                     expected    = degree_community_pos_out[i] * degree_community_pos_in[j] / (m_p == 0 ? 1 : 2 * m_p)
                                   - degree_community_neg_out[i] * degree_community_neg_in[j] / (m_n == 0 ? 1 : 2 * m_n);
@@ -1674,7 +1517,7 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
         } //for i
 
         //free the allocated memory
-        for ( igraph_integer_t i = 0 ; i < q + 1 ; i++ ) {
+        for ( igraph_int_t i = 0 ; i < q + 1 ; i++ ) {
             delete [] num_links_pos[i] ;
             delete [] num_links_neg[i];
         }
@@ -1693,8 +1536,8 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
 
     if (polarization) {
         double sum_ad = 0.0;
-        for (igraph_integer_t i = 0; i < q; i++) {
-            for (igraph_integer_t j = 0; j < q; j++) {
+        for (igraph_int_t i = 0; i < q; i++) {
+            for (igraph_int_t j = 0; j < q; j++) {
                 if (i != j) {
                     sum_ad -= MATRIX(*normalised_adhesion, i, j);
                 }
@@ -1705,5 +1548,5 @@ igraph_integer_t PottsModelN::WriteClusters(igraph_real_t *modularity,
 #ifdef SPINGLASS_DEBUG
     printf("Finished writing cluster.\n");
 #endif
-    return num_nodes;
+    return IGRAPH_SUCCESS;
 }

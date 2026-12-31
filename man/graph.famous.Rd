@@ -19,7 +19,8 @@ graph.famous(
 from the first element to the second, the second edge from the third
 to the fourth, etc. For a numeric vector, these are interpreted
 as internal vertex IDs. For character vectors, they are interpreted
-as vertex names.
+as vertex names. Alternatively, a two-column matrix or data frame
+can be given, each row defining the two endpoints of an edge.
 
 Alternatively, this can be a character scalar, the name of a
 notable graph. See Notable graphs below. The name is case
@@ -60,7 +61,7 @@ Do not give both of them.}
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \keyword{internal}

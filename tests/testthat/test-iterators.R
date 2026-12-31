@@ -6,7 +6,7 @@ test_that("iterators work", {
   expect_equal(V(ring)[c("A", "C")]$name, c("A", "C"))
 
   igraph_with_seed(42, {
-    g_pa <- sample_pa(100, power = 0.3)
+    g_pa <- sample_pa(100, power = 0.3, directed = TRUE)
   })
 
   expect_equal(as.numeric(E(g_pa)[1:3 %--% 2:6]), 1:4)
@@ -94,7 +94,7 @@ test_that("variable lookup in environment works", {
 })
 
 test_that("V(g) returns complete iterator, completeness is lost with next subsetting", {
-  g <- make_star(4)
+  g <- make_star(4, mode = "in")
   iter <- V(g)
   expect_true(is_complete_iterator(iter))
   expect_false(is_complete_iterator(iter[1]))
@@ -109,6 +109,20 @@ test_that("E(g) returns complete iterator, completeness is lost with next subset
   expect_false(is_complete_iterator(iter[1:3]))
   expect_false(is_complete_iterator(E(g, P = 1:4)))
   expect_false(is_complete_iterator(E(g, path = 1:4)))
+})
+
+test_that("E(g, P=) accepts a two-column matrix or data frame (#1827)", {
+  g <- make_ring(10)
+  vec <- E(g, P = c(1, 2, 4, 5, 6, 7))
+  mat <- E(g, P = matrix(c(1, 2, 4, 5, 6, 7), ncol = 2, byrow = TRUE))
+  df <- E(g, P = data.frame(from = c(1, 4, 6), to = c(2, 5, 7)))
+  expect_equal(as.vector(mat), as.vector(vec))
+  expect_equal(as.vector(df), as.vector(vec))
+
+  lifecycle::expect_deprecated(
+    legacy <- E(g, P = matrix(c(1, 2, 4, 5, 6, 7), nrow = 2))
+  )
+  expect_equal(as.vector(legacy), as.vector(vec))
 })
 
 test_that("ids change when updating the graph", {
@@ -188,7 +202,7 @@ test_that("identical_graphs works", {
 
 test_that("identical_graphs considers attributes", {
   igraph_local_seed(42)
-  g <- sample_pa(10)
+  g <- sample_pa(10, directed = TRUE)
   g2 <- g
 
   expect_identical_graphs(g, g2)
@@ -197,6 +211,162 @@ test_that("identical_graphs considers attributes", {
 
   expect_not_identical_graphs(g, g2)
   expect_identical_graphs(g, g2, attrs = FALSE)
+})
+
+test_that("equal_graphs() ignores edge order", {
+  g <- make_ring(10)
+  g_edit <- g + edge(7, 9) + edge(8, 10) - edge("7|8") - edge("9|10")
+
+  adj <- as_adjacency_matrix(g, sparse = FALSE)
+  adj[7, 8] <- adj[8, 7] <- adj[9, 10] <- adj[10, 9] <- 0
+  adj[7, 9] <- adj[9, 7] <- adj[8, 10] <- adj[10, 8] <- 1
+  g_adj <- graph_from_adjacency_matrix(adj, mode = "undirected")
+
+  expect_not_identical_graphs(g_edit, g_adj)
+  expect_true(equal_graphs(g_edit, g_adj))
+})
+
+test_that("equal_graphs() ignores endpoint order in undirected graphs only", {
+  g1 <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g2 <- make_graph(c(3, 2, 2, 1), directed = FALSE)
+  expect_true(equal_graphs(g1, g2))
+
+  d1 <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  d2 <- make_graph(c(3, 2, 2, 1), directed = TRUE)
+  expect_false(equal_graphs(d1, d2))
+  expect_false(equal_graphs(g1, d1))
+})
+
+test_that("equal_graphs() respects edge multiplicities", {
+  g1 <- make_graph(c(1, 2, 1, 2, 2, 3), directed = FALSE)
+  g2 <- make_graph(c(2, 3, 2, 1, 1, 2), directed = FALSE)
+  g3 <- make_graph(c(1, 2, 2, 3, 2, 3), directed = FALSE)
+  expect_true(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g3))
+})
+
+test_that("equal_graphs() respects self-loops", {
+  g1 <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  g2 <- make_graph(c(2, 1, 1, 1), directed = FALSE)
+  g3 <- make_graph(c(2, 2, 1, 2), directed = FALSE)
+  expect_true(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g3))
+})
+
+test_that("equal_graphs() matches by name even when stored identically", {
+  g1 <- make_graph(~ a - b, b - c)
+  g2 <- set_vertex_attr(g1, "name", value = c("b", "a", "c"))
+  expect_true(identical_graphs(g1, g2, attrs = FALSE))
+  expect_false(equal_graphs(g1, g2))
+  expect_true(equal_graphs(g1, g2, use_names = FALSE))
+})
+
+test_that("equal_graphs() distinguishes isomorphic graphs", {
+  g1 <- make_star(4, mode = "undirected")
+  g2 <- permute(g1, c(2, 1, 3, 4))
+  expect_true(isomorphic(g1, g2))
+  expect_false(equal_graphs(g1, g2))
+  expect_false(equal_graphs(make_ring(5), make_ring(6)))
+})
+
+test_that("equal_graphs() matches vertices by name", {
+  igraph_local_seed(50)
+  edges <- unique(cbind(
+    paste0("v", sample(100:200, 10)),
+    paste0("v", sample(100:200, 10))
+  ))
+  vertices <- unique(as.vector(edges))
+
+  g1 <- graph_from_data_frame(edges, directed = TRUE)
+  g2 <- graph_from_data_frame(edges, directed = TRUE, vertices = sort(vertices))
+
+  expect_not_identical_graphs(g1, g2)
+  expect_true(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g2, use_names = FALSE))
+})
+
+test_that("equal_graphs() compares vertex name sets", {
+  g1 <- make_graph(~ a - b, b - c)
+  g2 <- make_graph(~ a - b, b - d)
+  g3 <- make_graph(~ a - b, b - c, d)
+  expect_false(equal_graphs(g1, g2))
+  expect_false(equal_graphs(g1, g3))
+})
+
+test_that("equal_graphs() uses IDs unless both graphs are named", {
+  g1 <- make_ring(3)
+  g2 <- set_vertex_attr(make_ring(3), "name", value = c("c", "b", "a"))
+
+  expect_snapshot(res <- equal_graphs(g1, g2))
+  expect_true(res)
+  expect_true(equal_graphs(g1, g2, use_names = FALSE))
+  expect_no_warning(equal_graphs(g1, g1))
+})
+
+test_that("equal_graphs() ignores attributes other than names", {
+  g1 <- set_edge_attr(make_ring(3), "weight", value = 1:3)
+  g2 <- set_graph_attr(make_ring(3), "name", "ring")
+  expect_true(equal_graphs(g1, g2))
+})
+
+test_that("equal_graphs() compares selected vertex attributes", {
+  star <- make_star(4, mode = "undirected")
+  g1 <- set_vertex_attr(star, "color", value = c(1, 2, 2, 2))
+  g1 <- set_vertex_attr(g1, "size", value = 1:4)
+  g2 <- set_vertex_attr(star, "color", value = c(1, 3, 3, 3))
+  g2 <- set_vertex_attr(g2, "size", value = 1:4)
+
+  expect_true(equal_graphs(g1, g2))
+  expect_true(equal_graphs(g1, g2, vertex_attrs = "size"))
+  expect_false(equal_graphs(g1, g2, vertex_attrs = "color"))
+  expect_false(equal_graphs(g1, g2, vertex_attrs = c("size", "color")))
+  expect_true(equal_graphs(g1, g1, vertex_attrs = c("size", "color")))
+  expect_true(equal_graphs(g1, g2, vertex_attrs = character()))
+})
+
+test_that("equal_graphs() compares vertex attributes after matching names", {
+  edges <- data.frame(from = c("a", "b"), to = c("b", "c"))
+  vertices1 <- data.frame(name = c("a", "b", "c"), color = c(1, 2, 3))
+  vertices2 <- data.frame(name = c("c", "b", "a"), color = c(3, 2, 1))
+  g1 <- graph_from_data_frame(edges, directed = FALSE, vertices = vertices1)
+  g2 <- graph_from_data_frame(edges, directed = FALSE, vertices = vertices2)
+
+  expect_true(equal_graphs(g1, g2, vertex_attrs = "color"))
+})
+
+test_that("equal_graphs() compares vertex attributes exactly", {
+  g1 <- set_vertex_attr(make_ring(3), "color", value = c(1, 2, 3))
+  g2 <- set_vertex_attr(make_ring(3), "color", value = 1:3)
+  expect_false(equal_graphs(g1, g2, vertex_attrs = "color"))
+})
+
+test_that("equal_graphs() compares names as attributes when not matching by them", {
+  g1 <- set_vertex_attr(make_ring(3), "name", value = c("a", "b", "c"))
+  g2 <- set_vertex_attr(make_ring(3), "name", value = c("c", "b", "a"))
+
+  expect_true(equal_graphs(g1, g2, use_names = FALSE))
+  expect_false(equal_graphs(g1, g2, use_names = FALSE, vertex_attrs = "name"))
+})
+
+test_that("equal_graphs() errors", {
+  g <- make_ring(3)
+  dup <- set_vertex_attr(g, "name", value = c("a", "a", "b"))
+
+  expect_snapshot(error = TRUE, {
+    equal_graphs(dup, dup)
+    equal_graphs(g, g, TRUE)
+    equal_graphs(g, g, use_names = NA)
+    equal_graphs(g, NULL)
+    equal_graphs(g, g, vertex_attrs = 1)
+    equal_graphs(g, g, vertex_attrs = NA_character_)
+    equal_graphs(
+      g,
+      set_vertex_attr(g, "color", value = 1:3),
+      vertex_attrs = "color"
+    )
+    equal_graphs(g, g, vertex_attrs = c("color", "size"))
+  })
+  expect_true(equal_graphs(dup, dup, use_names = FALSE))
 })
 
 test_that("we can create vertex/edge seqs", {
@@ -419,7 +589,7 @@ test_that("unconnected vs/es can be reused with the same graph", {
 
   load(tmp)
 
-  expect_equal(degree(g, v = vs), rep(2, 10))
+  expect_equal(degree(g, vertices = vs), rep(2, 10))
   expect_identical_graphs(
     delete_edges(g, es),
     delete_edges(g, 1:5)
@@ -686,7 +856,7 @@ test_that("custom replacement functions following the `V<-` protocol work", {
     set_vertex_attr(
       x,
       attr(value, "name"),
-      index = value,
+      vertices = value,
       value = attr(value, "value")
     )
   }
@@ -715,12 +885,124 @@ test_that("attributes called `name` and `value` can be set through `V()` and `E(
 test_that("vertex sequence lists keep non-character vertex names", {
   g <- make_ring(4)
   V(g)$name <- c(11, 12, 13, 14)
-  expect_equal(names(ego(g, order = 1, nodes = 1)[[1]]), c("11", "12", "14"))
+  expect_equal(names(ego(g, order = 1, vertices = 1)[[1]]), c("11", "12", "14"))
   expect_equal(
     names(max_cliques(g)[[1]]),
     names(V(g))[as.integer(max_cliques(g)[[1]])]
   )
 
   V(g)$name <- factor(c("a", "b", "c", "d"))
-  expect_equal(names(ego(g, order = 1, nodes = 1)[[1]]), c("a", "b", "d"))
+  expect_equal(names(ego(g, order = 1, vertices = 1)[[1]]), c("a", "b", "d"))
+})
+
+test_that("non-existent `from|to` edge names are an error, not dropped", {
+  g <- make_graph(~ a - b, b - c, c - d)
+  E(g)$w <- 1:3
+
+  expect_error(edge_attr(g, "w", c("a|c", "c|d")), "Invalid edge name")
+  expect_error(set_edge_attr(g, "w", "a|c", 99), "Invalid edge name")
+  expect_error(delete_edges(g, "a|c"), "Invalid edge name")
+  expect_error(delete_edges(make_ring(4), "1|3"), "Invalid edge name")
+  expect_error(delete_edges(g, "a|b|c"), "Invalid edge name")
+  expect_no_warning(
+    expect_error(delete_edges(g, c("a|b", "nope")), "Invalid edge name")
+  )
+})
+
+test_that("`from|to` edge names ignore the orientation only in undirected graphs", {
+  g <- make_graph(~ a - b, b - c, c - d)
+  E(g)$w <- 1:3
+
+  expect_equal(as.vector(E(g)["b|a"]), as.vector(E(g)["a|b"]))
+  expect_equal(as.vector(E(g)[c("d|c", "b|a")]), c(3, 1))
+  expect_equal(as.vector(E(g)[2:3]["c|b"]), 2)
+  expect_equal(edge_attr(g, "w", "b|a"), 1)
+  expect_equal(E(set_edge_attr(g, "w", "c|b", 99))$w, c(1, 99, 3))
+  expect_equal(ecount(delete_edges(g, "b|a")), 2)
+
+  dg <- make_graph(~ a -+ b, b -+ c)
+  expect_error(E(dg)["b|a"], "Unknown edge selected")
+  expect_error(delete_edges(dg, "b|a"), "Invalid edge name")
+})
+
+test_that("`from|to` edge names use vertex IDs in graphs without vertex names", {
+  g <- make_ring(4)
+  E(g)$w <- 1:4
+
+  expect_equal(as.vector(E(g)["1|2"]), 1)
+  expect_equal(as.vector(E(g)["2|1"]), 1)
+  expect_equal(as.vector(E(g)[c("4|3", "1|4")]), c(3, 4))
+  expect_equal(as.vector(E(g)[2:3]["4|3"]), 3)
+  expect_error(E(g)[2:3]["1|2"], "Unknown edge selected")
+  expect_error(E(g)["1|3"], "Unknown edge selected")
+  expect_error(E(g)["5|6"], "Unknown edge selected")
+  expect_equal(edge_attr(g, "w", "2|1"), 1)
+  expect_equal(E(delete_edges(g, "2|1"))$w, 2:4)
+
+  dg <- make_ring(4, directed = TRUE)
+  expect_equal(as.vector(E(dg)["1|2"]), 1)
+  expect_error(E(dg)["2|1"], "Unknown edge selected")
+  expect_error(edge_attr(dg, "x", "2|1"), "Invalid edge name")
+})
+
+test_that("`from|to` edge names select the lowest edge ID among parallel edges", {
+  m <- make_graph(c("a", "b", "b", "c", "b", "a", "a", "b"), directed = FALSE)
+  E(m)$w <- 1:4
+
+  for (pair in c("a|b", "b|a")) {
+    expect_equal(as.vector(E(m)[pair]), 1)
+    expect_equal(edge_attr(m, "w", pair), 1)
+    expect_equal(E(set_edge_attr(m, "w", pair, 99))$w, c(99, 2:4))
+    expect_equal(E(delete_edges(m, pair))$w, 2:4)
+  }
+  expect_equal(as.vector(E(m)[3:4]["a|b"]), 3)
+
+  um <- delete_vertex_attr(m, "name")
+  for (pair in c("1|2", "2|1")) {
+    expect_equal(as.vector(E(um)[pair]), 1)
+    expect_equal(edge_attr(um, "w", pair), 1)
+    expect_equal(E(delete_edges(um, pair))$w, 2:4)
+  }
+  expect_equal(as.vector(E(um)[3:4]["2|1"]), 3)
+
+  # Many parallel pairs are resolved in one pass over the edges.
+  ring <- make_ring(150)
+  doubled <- add_edges(ring, c(t(ends(ring, edges = E(ring))[, 2:1])))
+  E(doubled)$w <- seq_len(ecount(doubled))
+  pairs <- paste(1:150, c(2:150, 1), sep = "|")
+  expect_equal(edge_attr(doubled, "w", pairs), 1:150)
+  expect_equal(edge_attr(doubled, "w", pairs[1:3]), 1:3)
+
+  dm <- make_graph(c("a", "b", "b", "a", "a", "b"), directed = TRUE)
+  E(dm)$w <- 1:3
+  expect_equal(as.vector(E(dm)["b|a"]), 2)
+  expect_equal(edge_attr(dm, "w", "b|a"), 2)
+  expect_equal(edge_attr(dm, "w", "a|b"), 1)
+  expect_equal(E(delete_edges(dm, "a|b"))$w, 2:3)
+})
+
+test_that("`from|to` edge names with non-existent vertices are an error", {
+  g <- make_ring(4)
+
+  expect_error(edge_attr(g, "x", "5|6"), "Invalid edge names")
+  expect_error(edge_attr(g, "x", "0|1"), "Invalid edge names")
+  expect_error(edge_attr(g, "x", "1.5|2"), "Invalid edge names")
+  expect_error(edge_attr(g, "x", "a|b"), "Invalid edge names")
+  expect_error(delete_edges(g, "4|5"), "Invalid edge names")
+  expect_error(
+    edge_attr(make_graph(~ a - b), "x", "a|zz"),
+    "Invalid edge names"
+  )
+})
+
+test_that("`from|to` pair keys stay distinct for large vertex counts", {
+  # Small graphs use exact numeric keys.
+  expect_equal(es_pair_key(2, 3, 10), 25)
+
+  # With this many vertices, numeric keys `n * (n + 1) + 1` and
+  # `n * (n + 1) + 2` round to the same double.
+  n <- 2^30
+  keys <- es_pair_key(c(n, n, 1), c(1, 2, n), n)
+  expect_equal(anyDuplicated(keys), 0L)
+  expect_equal(match(es_pair_key(n, 2, n), keys), 2L)
 })

@@ -37,7 +37,7 @@
 #' g %>%
 #'   rewire(each_edge(p = 0.1, loops = FALSE)) %>%
 #'   plot(layout = layout_in_circle)
-#' print_all(rewire(g, with = keeping_degseq(niter = vcount(g) * 10)))
+#' print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
 rewire <- function(graph, with) {
   if (!is(with, "igraph_rewiring_method")) {
     cli::cli_abort(
@@ -60,7 +60,8 @@ rewire <- function(graph, with) {
 #' edges.
 #'
 #' @param loops Whether to allow destroying and creating loop edges.
-#' @param niter Number of rewiring trials to perform.
+#' @param n_iter Number of rewiring trials to perform.
+#' @param niter `r lifecycle::badge("deprecated")` Use `n_iter` instead.
 #'
 #' @author Tamas Nepusz \email{ntamas@@gmail.com} and Gabor Csardi
 #' \email{csardi.gabor@@gmail.com}
@@ -71,25 +72,42 @@ rewire <- function(graph, with) {
 #' @examples
 #' g <- make_ring(10)
 #' g %>%
-#'   rewire(keeping_degseq(niter = 20)) %>%
+#'   rewire(keeping_degseq(n_iter = 20)) %>%
 #'   degree()
-#' print_all(rewire(g, with = keeping_degseq(niter = vcount(g) * 10)))
-keeping_degseq <- function(loops = FALSE, niter = 100) {
+#' print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
+keeping_degseq <- function(loops = FALSE, n_iter = 100, niter = deprecated()) {
+  if (lifecycle::is_present(niter)) {
+    if (!missing(n_iter)) {
+      cli::cli_abort(c(
+        "Argument {.arg n_iter} of {.fn keeping_degseq} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg niter}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "keeping_degseq(niter = )",
+      "keeping_degseq(n_iter = )"
+    )
+    n_iter <- niter
+  }
+
   method <- list(
     fun = rewire_keeping_degseq,
-    args = list(loops = loops, niter = niter)
+    args = list(loops = loops, niter = n_iter)
   )
   add_class(method, "igraph_rewiring_method")
 }
 
 rewire_keeping_degseq <- function(graph, loops, niter) {
   loops <- as.logical(loops)
-  mode <- if (loops) "simple_loops" else "simple"
+  # Upstream (igraph@2bd0802) takes the edge types to allow instead of a
+  # rewiring mode: "loops" for what was "simple_loops".
+  allowed_edge_types <- if (loops) "loops" else "simple"
 
   rewire_impl(
     rewire = graph,
     n = niter,
-    mode = mode
+    allowed_edge_types = allowed_edge_types
   )
 }
 
@@ -126,7 +144,7 @@ rewire_keeping_degseq <- function(graph, loops, niter) {
 #'
 #' # Rewiring the start of each directed edge preserves the in-degree distribution
 #' # but not the out-degree distribution
-#' g <- sample_pa(1000)
+#' g <- sample_pa(1000, directed = TRUE)
 #' g2 <- g %>% rewire(each_edge(mode = "in", multiple = TRUE, prob = 0.2))
 #' degree(g, mode = "in") == degree(g2, mode = "in")
 each_edge <- function(
@@ -205,11 +223,23 @@ each_edge <- function(
 }
 
 rewire_each_edge <- function(graph, prob, loops, multiple) {
+  # Upstream (igraph@eb3a92b) takes the edge types to allow as one switch
+  # instead of `loops` and `multiple`.
+  loops <- as.logical(loops)
+  multiple <- as.logical(multiple)
+  allowed_edge_types <- if (loops && multiple) {
+    "all"
+  } else if (loops) {
+    "loops"
+  } else if (multiple) {
+    "multi"
+  } else {
+    "simple"
+  }
   rewire_edges_impl(
     graph = graph,
     prob = prob,
-    loops = loops,
-    multiple = multiple
+    allowed_edge_types = allowed_edge_types
   )
 }
 

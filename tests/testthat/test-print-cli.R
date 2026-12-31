@@ -30,7 +30,7 @@ test_that("cli print.igraph: bipartite", {
 test_that("cli print.igraph: empty graph has no edges section", {
   local_igraph_options(print.style = "cli")
   withr::local_options(cli.num_colors = 1, cli.unicode = TRUE, cli.width = 80)
-  expect_snapshot(print(make_empty_graph(0)))
+  expect_snapshot(print(make_empty_graph(0, directed = TRUE)))
   expect_snapshot(print(make_empty_graph(3, directed = FALSE)))
 })
 
@@ -149,4 +149,24 @@ test_that("cli printing under Sweave respects a cli.unicode the user set", {
 
   out <- sweave_output(sweave_chunk)
   expect_true(any(grepl("[^\\x01-\\x7f]", out, perl = TRUE)))
+})
+
+test_that("cli print.igraph: edge attributes with `NA` vertex names", {
+  local_igraph_options(print.style = "cli")
+  withr::local_options(cli.num_colors = 1, cli.unicode = TRUE, cli.width = 80)
+  g <- make_ring(3)
+  V(g)$name <- c("a", NA, "c")
+  E(g)$w <- 1:3
+  expect_snapshot(print(g, full = TRUE, edge.attributes = TRUE))
+})
+
+test_that("cli print.igraph: a graph without vertices prints no vertex attribute rows", {
+  local_igraph_options(print.style = "cli")
+  withr::local_options(cli.num_colors = 1, cli.unicode = TRUE, cli.width = 80)
+  g <- set_vertex_attr(
+    make_empty_graph(0, directed = TRUE),
+    "x",
+    value = numeric()
+  )
+  expect_snapshot(print(g, full = TRUE, vertex.attributes = TRUE))
 })

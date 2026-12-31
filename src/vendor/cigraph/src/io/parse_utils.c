@@ -1,8 +1,27 @@
+/*
+   igraph library.
+   Copyright (C) 2022-2026  The igraph development team <igraph@igraph.org>
+
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+   the Free Software Foundation; either version 2 of the License, or
+   (at your option) any later version.
+
+   This program is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+   GNU General Public License for more details.
+
+   You should have received a copy of the GNU General Public License
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
 
 #include "parse_utils.h"
 
 #include "igraph_foreign.h"
 #include "igraph_memory.h"
+
+#include "internal/hacks.h" /* strdup */
 
 #include "config.h" /* HAVE_XLOCALE */
 
@@ -32,8 +51,8 @@
  */
 void igraph_i_trim_whitespace(const char *str, size_t str_len, const char **res, size_t *res_len) {
     const char *beg = str, *end = str + str_len;
-    while (beg < end && isspace(beg[0]) ) beg++;
-    while (end > beg && isspace(end[-1])) end--;
+    while (beg < end && isspace((unsigned char) beg[0]) ) beg++;
+    while (end > beg && isspace((unsigned char) end[-1])) end--;
     *res = beg;
     *res_len = end - beg;
 }
@@ -49,7 +68,7 @@ void igraph_i_trim_whitespace(const char *str, size_t str_len, const char **res,
  *
  * An error is returned if the input is an empty string.
  */
-igraph_error_t igraph_i_parse_integer(const char *str, size_t length, igraph_integer_t *value) {
+igraph_error_t igraph_i_parse_integer(const char *str, size_t length, igraph_int_t *value) {
     char buffer[128];
     char *tmp, *end;
     char last_char;
@@ -73,12 +92,12 @@ igraph_error_t igraph_i_parse_integer(const char *str, size_t length, igraph_int
     tmp[length]='\0';
 
     /* To avoid having to choose the appropriate strto?() function based on
-     * the definition of igraph_integer_t, we first use a long long variable
-     * which should be at least as large as igraph_integer_t on any platform. */
+     * the definition of igraph_int_t, we first use a long long variable
+     * which should be at least as large as igraph_int_t on any platform. */
     errno = 0;
     val = strtoll(tmp, &end, 10);
     out_of_range = errno == ERANGE;
-    *value = (igraph_integer_t) val;
+    *value = (igraph_int_t) val;
     last_char = *end;
     if (*value != val) {
         out_of_range = true;
@@ -178,7 +197,7 @@ igraph_error_t igraph_i_fskip_whitespace(FILE *file) {
  * This function assumes that the number is followed by whitespace or the end of the file.
  * If this is not the case, an error will be raised.
  */
-igraph_error_t igraph_i_fget_integer(FILE *file, igraph_integer_t *value) {
+igraph_error_t igraph_i_fget_integer(FILE *file, igraph_int_t *value) {
     /* The value requiring the most characters on 64-bit is -2^63, i.e. "-9223372036854775808".
      * This is 20 characters long, plus one for the null terminator, requiring a buffer of
      * at least 21 characters. We use a slightly larger buffer to allow for leading zeros and
@@ -296,8 +315,6 @@ struct igraph_safelocale_s {
  * \function igraph_enter_safelocale
  * \brief Temporarily set the C locale.
  *
- * \experimental
- *
  * igraph's foreign format readers and writers require a locale that uses a
  * decimal point instead of a decimal comma. This is a convenience function
  * that temporarily sets the C locale so that readers and writers would work
@@ -329,8 +346,9 @@ struct igraph_safelocale_s {
 
 igraph_error_t igraph_enter_safelocale(igraph_safelocale_t *loc) {
     *loc = IGRAPH_CALLOC(1, struct igraph_safelocale_s);
-    IGRAPH_CHECK_OOM(loc, "Could not set C locale.");
+    IGRAPH_CHECK_OOM(*loc, "Could not set C locale.");
     igraph_safelocale_t l = *loc;
+    IGRAPH_FINALLY(igraph_free, l);
 #ifdef HAVE_USELOCALE
     l->c_locale = newlocale(LC_NUMERIC_MASK, "C", NULL);
     if (! l->c_locale) {
@@ -347,14 +365,13 @@ igraph_error_t igraph_enter_safelocale(igraph_safelocale_t *loc) {
 # endif
     setlocale(LC_NUMERIC, "C");
 #endif
+    IGRAPH_FINALLY_CLEAN(1);
     return IGRAPH_SUCCESS;
 }
 
 /**
  * \function igraph_exit_safelocale
- * \brief Temporarily set the C locale.
- *
- * \experimental
+ * \brief Restore the original locale.
  *
  * Restores a locale saved by \ref igraph_enter_safelocale() and deallocates
  * all associated data. This function \em must be paired with a call to

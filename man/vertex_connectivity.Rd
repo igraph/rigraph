@@ -26,13 +26,19 @@ can be \code{NULL}, see details below.}
 \code{cohesion()}, unused, present for S3 method consistency but may be used
 by other methods that implement it.}
 
-\item{checks}{Logical. Whether to check that the graph is connected
-and also the degree of the vertices. If the graph is not (strongly)
-connected then the connectivity is obviously zero. Otherwise if the minimum
-degree is one then the vertex connectivity is also one. It is a good idea to
-perform these checks, as they can be done quickly compared to the
-connectivity calculation itself.  They were suggested by Peter McMahan,
-thanks Peter.}
+\item{checks}{Logical. Whether to check if the graph is connected or
+complete and also the degree of the vertices.
+If the graph is not (strongly) connected then the connectivity is
+obviously zero.
+Otherwise if the minimum degree is one then the vertex connectivity is also
+one.
+If the graph is complete, the connectivity is the number of vertices minus
+one.
+If a (strongly) connected graph can be disconnected by removing a single
+vertex, the connectivity is one.
+It is a good idea to perform these checks, as they can be done quickly
+compared to the connectivity calculation itself.
+They were suggested by Peter McMahan, thanks Peter.}
 }
 \value{
 A scalar real value.
@@ -77,14 +83,14 @@ precisely \code{vertex_connectivity()} is the most general, the other two are
 included only for the ease of using more descriptive function names.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_st_vertex_connectivity}{\code{st_vertex_connectivity()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_vertex_connectivity}{\code{vertex_connectivity()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_vertex_disjoint_paths}{\code{vertex_disjoint_paths()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Flows.html#igraph_cohesion}{\code{cohesion()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_st_vertex_connectivity}{\code{st_vertex_connectivity()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_vertex_connectivity}{\code{vertex_connectivity()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_vertex_disjoint_paths}{\code{vertex_disjoint_paths()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_cohesion}{\code{cohesion()}}
 }
 
 \examples{
 
-g <- sample_pa(100, m = 1)
+g <- sample_pa(100, m = 1, directed = TRUE)
 g <- delete_edges(g, E(g)[100 \%--\% 1])
-g2 <- sample_pa(100, m = 5)
+g2 <- sample_pa(100, m = 5, directed = TRUE)
 g2 <- delete_edges(g2, E(g2)[100 \%--\% 1])
 vertex_connectivity(g, 100, 1)
 vertex_connectivity(g2, 100, 1)
@@ -92,7 +98,7 @@ vertex_disjoint_paths(g2, 100, 1)
 
 g <- sample_gnp(50, 5 / 50)
 g <- as_directed(g)
-g <- induced_subgraph(g, subcomponent(g, 1))
+g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 cohesion(g)
 
 }

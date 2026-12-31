@@ -33,3 +33,10 @@ test_that("Listing triangles works", {
   expect_equal(triangle_ids(g10), r10)
   expect_equal(triangle_ids(g11), r11)
 })
+
+test_that("count_triangles(vids = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+  lifecycle::expect_deprecated(res_legacy <- count_triangles(g, vids = 1:5))
+  expect_identical(res_legacy, count_triangles(g, vertices = 1:5))
+})

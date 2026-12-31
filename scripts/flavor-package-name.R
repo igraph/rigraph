@@ -24,7 +24,8 @@
 # * otherwise teach `scripts/flavor.patch` to rewrite it.
 #
 # The scan covers the R-level surface -- `R/`, `man/`, `tests/`, the vignettes
-# R CMD build ships, and `README.md` -- plus the C and C++ glue in `src/`.
+# R CMD build ships and the pkgdown articles, and `README.md` -- plus the C and
+# C++ glue in `src/`.
 # In the glue only the quoted form is checked: `igraph_` there is the C
 # library's prefix, which has nothing to do with the R package name.
 # Vendored sources under `src/vendor/` and testthat snapshots are left alone.
@@ -86,12 +87,10 @@ flavor_legitimate_spellings <- c(
 # The files to scan, as paths relative to `root`, each named by the pattern that
 # applies to it.
 flavor_scanned_files <- function(root) {
-  # `vignettes/articles/` is `.Rbuildignore`d: pkgdown renders it for the
-  # mainline site, and no flavor ships or builds it.
+  # `vignettes/articles/` is `.Rbuildignore`d, so no flavor ships it, but
+  # pkgdown renders it on every flavored commit (scripts/rcc-one.sh), where
+  # `library(igraph)` attaches the mainline package instead of the flavor.
   vignettes <- flavor_dir(root, "vignettes", "[.]([Rr]|[Rr]md|qmd)$")
-  vignettes <- vignettes[
-    !startsWith(vignettes, paste0(file.path("vignettes", "articles"), "/"))
-  ]
 
   # `README.md` is the front page GitHub renders for a branch, flavored ones
   # included, and the patch rewrites its install instructions. The other

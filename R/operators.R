@@ -66,22 +66,6 @@ graph.disjoint.union <- function(...) {
   disjoint_union(...)
 } # nocov end
 
-#' Compose two graphs as binary relations
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.compose()` was renamed to [compose()] to create a more
-#' consistent API.
-#' @inheritParams compose
-#' @keywords internal
-#' @export
-graph.compose <- function(g1, g2, byname = "auto") {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.compose()", "compose()")
-  compose(g1 = g1, g2 = g2, byname = byname)
-} # nocov end
-
 #' Complementer of a graph
 #'
 #' @description
@@ -323,8 +307,7 @@ disjoint_union <- function(
   )
   lapply(graphs, ensure_igraph)
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(Rx_igraph_disjoint_union, graphs)
+  res <- disjoint_union_many_impl(graphs = as.list(graphs))
 
   ## Graph attributes
   graph_attr_combine <- igraph.i.attribute.combination(
@@ -360,7 +343,10 @@ disjoint_union <- function(
   }
   vertex.attributes(res) <- attr
 
-  if ("name" %in% names(attr) && anyDuplicated(attr$name) > 0) {
+  # Vertices from unnamed graphs get NA names, which are not duplicates.
+  if (
+    "name" %in% names(attr) && anyDuplicated(attr$name, incomparables = NA) > 0
+  ) {
     cli::cli_warn("Duplicate vertex names in disjoint union.")
   }
 
@@ -399,6 +385,17 @@ disjoint_union <- function(
 #' @family functions for manipulating graph structure
 "%du%" <- function(x, y) {
   disjoint_union(x, y)
+}
+
+# Adds the vertices whose names are in `names` but not yet in `graph`.
+# Goes through add_vertices() rather than `+`,
+# because `+` reads numeric names as a vertex count.
+add_missing_named_vertices <- function(graph, names) {
+  missing <- setdiff(names, V(graph)$name)
+  if (length(missing) == 0) {
+    return(graph)
+  }
+  add_vertices(graph, length(missing), name = missing)
 }
 
 .igraph.graph.union.or.intersection <- function(
@@ -452,17 +449,18 @@ disjoint_union <- function(
     if (keep.all.vertices) {
       uninames <- unique(unlist(allnames))
       newgraphs <- lapply(graphs, function(g) {
-        g <- g + setdiff(uninames, V(g)$name)
+        g <- add_missing_named_vertices(g, uninames)
         permute(g, match(V(g)$name, uninames))
       })
     } else {
       uninames <- Reduce(intersect, allnames)
       newgraphs <- lapply(graphs, function(g) {
-        g <- g - setdiff(V(g)$name, uninames)
+        g <- delete_vertices(g, which(!V(g)$name %in% uninames))
         permute(g, match(V(g)$name, uninames))
       })
     }
 
+    # union_many_impl() and intersection_many_impl() do not return edge maps
     on.exit(.Call(Rx_igraph_finalizer))
     if (call == "union") {
       res <- .Call(Rx_igraph_union, newgraphs, edgemaps)
@@ -508,6 +506,7 @@ disjoint_union <- function(
       })
     }
 
+    # union_many_impl() and intersection_many_impl() do not return edge maps
     on.exit(.Call(Rx_igraph_finalizer))
     if (call == "union") {
       res <- .Call(Rx_igraph_union, graphs, edgemaps)
@@ -845,7 +844,7 @@ difference.igraph <- function(big, small, byname = "auto", ...) {
     bnames <- V(big)$name
     snames <- V(small)$name
     if (!all(snames %in% bnames)) {
-      small <- small - setdiff(snames, bnames)
+      small <- delete_vertices(small, which(!snames %in% bnames))
       snames <- V(small)$name
     }
     perm <- match(bnames, snames)
@@ -1034,8 +1033,6 @@ compose <- function(
   # BEGIN GENERATED ARG_HANDLE: compose, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("g", "gr", "gra", "grap", "graph", "v", "ve", "ver", "vert", "verte", "vertex", "e", "ed", "edg", "edge"))
-    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn compose}.")
     # Pre-3.0.0 signature: compose(g1, g2, byname, graph.attr.comb, vertex.attr.comb, edge.attr.comb)
     .old_signature <- function(byname, graph.attr.comb, vertex.attr.comb, edge.attr.comb, ...) {
       if (...length() > 0L) {
@@ -1120,10 +1117,10 @@ compose <- function(
   if (byname) {
     uninames <- unique(c(V(g1)$name, V(g2)$name))
     if (vcount(g1) < length(uninames)) {
-      g1 <- g1 + setdiff(uninames, V(g1)$name)
+      g1 <- add_missing_named_vertices(g1, uninames)
     }
     if (vcount(g2) < length(uninames)) {
-      g2 <- g2 + setdiff(uninames, V(g2)$name)
+      g2 <- add_missing_named_vertices(g2, uninames)
     }
     if (any(uninames != V(g1)$name)) {
       g1 <- permute(g1, match(V(g1)$name, uninames))
@@ -1137,6 +1134,7 @@ compose <- function(
     length(edge_attr_names(g2)) != 0)
 
   on.exit(.Call(Rx_igraph_finalizer))
+  # compose_impl() does not return the edge map
   res <- .Call(Rx_igraph_compose, g1, g2, edgemaps)
   maps <- list(res$edge_map1, res$edge_map2)
   res <- res$graph
@@ -1193,11 +1191,14 @@ compose <- function(
 #' `edge()` (or `edges()`) are concatenated, and then passed to
 #' [add_edges()]. They are interpreted as pairs of vertex IDs,
 #' and an edge will added between each pair. Named arguments will be
-#' used as edge attributes for the new edges.
+#' used as edge attributes for the new edges. Alternatively, a single
+#' two-column matrix or data frame of edge endpoints can be passed as the
+#' only unnamed argument.
 #'
 #' When deleting edges via `-`, all arguments of `edge()` (or
 #' `edges()`) are concatenated via `c()` and passed to
-#' [delete_edges()].
+#' [delete_edges()]. A single two-column matrix or data frame of edge
+#' endpoints can also be passed as the only argument.
 #'
 #' @param ... See details below.
 #' @return A special object that can be used with together with
@@ -1304,7 +1305,7 @@ vertices <- vertex
 #' @export
 #' @examples
 #' # Create a (directed) wheel
-#' g <- make_star(11, center = 1) + path(2:11, 2)
+#' g <- make_star(11, center = 1, mode = "in") + path(2:11, 2)
 #' plot(g)
 #'
 #' g <- make_empty_graph(directed = FALSE, n = 10) %>%
@@ -1409,7 +1410,7 @@ path <- function(...) {
 #' @export
 #' @examples
 #' # 10 vertices named a,b,c,... and no edges
-#' g <- make_empty_graph() + vertices(letters[1:10])
+#' g <- make_empty_graph(directed = TRUE) + vertices(letters[1:10])
 #'
 #' # Add edges to make it a ring
 #' g <- g + path(letters[1:10], letters[1], color = "grey")
@@ -1434,13 +1435,33 @@ path <- function(...) {
     ## Adding edges, possibly with attributes
     ## Non-named arguments define the edges
     if (is.null(names(e2))) {
-      toadd <- unlist(e2, recursive = FALSE)
+      unnamed <- e2
       attr <- list()
     } else {
-      toadd <- unlist(e2[!nzchar(names(e2))])
+      unnamed <- e2[!nzchar(names(e2))]
       attr <- e2[nzchar(names(e2))]
     }
-    res <- add_edges(e1, as_igraph_vs(e1, toadd), attr = attr)
+    if (
+      length(unnamed) == 1 &&
+        (is.data.frame(unnamed[[1]]) || inherits(unnamed[[1]], "matrix"))
+    ) {
+      ## A single two-column matrix or data frame of edge endpoints,
+      ## normalized here so that a deprecation warning names the caller.
+      toadd <- edge_pairs_arg(
+        unnamed[[1]],
+        arg = "edges",
+        fn = "add_edges",
+        user_env = parent.frame()
+      )
+      res <- add_edges(e1, toadd, attr = attr)
+    } else {
+      if (is.null(names(e2))) {
+        toadd <- unlist(unnamed, recursive = FALSE)
+      } else {
+        toadd <- unlist(unnamed)
+      }
+      res <- add_edges(e1, as_igraph_vs(e1, toadd), attr = attr)
+    }
   } else if (inherits(e2, "igraph.vertex")) {
     ## Adding vertices, possibly with attributes
     ## If there is a single unnamed argument, that contains the vertex names
@@ -1482,7 +1503,7 @@ path <- function(...) {
     ## Adding named vertices
     res <- add_vertices(e1, length(e2), name = e2)
   } else {
-    cli::cli_abort("Cannot add {.obj_type_friendly {type}} to igraph graph.")
+    cli::cli_abort("Cannot add {.obj_type_friendly {e2}} to igraph graph.")
   }
   res
 }
@@ -1545,7 +1566,23 @@ path <- function(...) {
   } else if (inherits(e2, "igraph.vertex")) {
     res <- delete_vertices(e1, unlist(e2, recursive = FALSE))
   } else if (inherits(e2, "igraph.edge")) {
-    res <- delete_edges(e1, unlist(e2, recursive = FALSE))
+    if (
+      length(e2) == 1 && (is.data.frame(e2[[1]]) || inherits(e2[[1]], "matrix"))
+    ) {
+      todel <- e2[[1]]
+      if (is_legacy_edge_matrix(todel)) {
+        warn_legacy_edge_matrix(
+          todel,
+          arg = "edges",
+          fn = "delete_edges",
+          user_env = parent.frame()
+        )
+        todel <- c(todel)
+      }
+    } else {
+      todel <- unlist(e2, recursive = FALSE)
+    }
+    res <- delete_edges(e1, todel)
   } else if (inherits(e2, "igraph.path")) {
     todel <- unlist(e2, recursive = FALSE)
     lt <- length(todel)
@@ -1563,7 +1600,7 @@ path <- function(...) {
     res <- delete_vertices(e1, e2)
   } else {
     cli::cli_abort(
-      "Cannot substract {.obj_type_friendly {type}} from igraph graph."
+      "Cannot subtract {.obj_type_friendly {e2}} from igraph graph."
     )
   }
   res
@@ -1616,7 +1653,7 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
     rep.igraph(x, n)
   } else {
     cli::cli_abort(
-      "Cannot multiply igraph graph with {.obj_type_friendly {type}}."
+      "Cannot multiply igraph graph with {.obj_type_friendly {n}}."
     )
   }
 }
@@ -1625,12 +1662,13 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
 #'
 #' The new graph will contain the same vertices, edges and attributes as
 #' the original graph, except that the direction of the edges selected by
-#' their edge IDs in the `eids` argument will be reversed. When reversing
+#' their edge IDs in the `edges` argument will be reversed. When reversing
 #' all edges, this operation is also known as graph transpose.
 #'
 #' @param graph The input graph.
-#' @param eids The edge IDs of the edges to reverse. The default `NULL`
+#' @param edges The edge IDs of the edges to reverse. The default `NULL`
 #'   reverses all edges.
+#' @param eids `r lifecycle::badge("deprecated")` Use `edges` instead.
 #' @return The result graph where the direction of the edges with the given
 #'   IDs are reversed
 #'
@@ -1640,14 +1678,29 @@ rep.igraph <- function(x, n, mark = TRUE, ...) {
 #' reverse_edges(g, 2)
 #' @family functions for manipulating graph structure
 #' @export
-reverse_edges <- function(graph, eids = NULL) {
-  if (is.null(eids)) {
-    eids <- E(graph)
+reverse_edges <- function(graph, edges = NULL, eids = deprecated()) {
+  if (lifecycle::is_present(eids)) {
+    if (!missing(edges)) {
+      cli::cli_abort(c(
+        "Argument {.arg edges} of {.fn reverse_edges} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg eids}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "reverse_edges(eids = )",
+      "reverse_edges(edges = )"
+    )
+    edges <- eids
+  }
+
+  if (is.null(edges)) {
+    edges <- E(graph)
   }
 
   reverse_edges_impl(
     graph = graph,
-    eids = eids
+    eids = edges
   )
 }
 

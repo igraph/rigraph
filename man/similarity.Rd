@@ -6,17 +6,18 @@
 \usage{
 similarity(
   graph,
-  vids = NULL,
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in", "total"),
   loops = FALSE,
-  method = c("jaccard", "dice", "invlogweighted")
+  measure = c("jaccard", "dice", "invlogweighted"),
+  vids = deprecated()
 )
 }
 \arguments{
 \item{graph}{The input graph.}
 
-\item{vids}{The vertex IDs for which the similarity is calculated. The
+\item{vertices}{The vertex IDs for which the similarity is calculated. The
 default \code{NULL} selects all vertices.}
 
 \item{...}{These dots are for future extensions and must be empty.}
@@ -28,10 +29,12 @@ possible values: \sQuote{\code{out}}, \sQuote{\verb{in}},
 \item{loops}{Whether to include vertices themselves in the neighbor
 sets.}
 
-\item{method}{The method to use.}
+\item{measure}{The method to use.}
+
+\item{vids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }
 \value{
-A \code{length(vids)} by \code{length(vids)} numeric matrix
+A \code{length(vertices)} by \code{length(vertices)} numeric matrix
 containing the similarity scores. This argument is ignored by the
 \code{invlogweighted} method.
 }
@@ -62,14 +65,14 @@ Eytan Adar: Friends and neighbors on the Web. Social Networks,
 25(3):211-230, 2003.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_similarity_dice}{\code{similarity_dice()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_similarity_inverse_log_weighted}{\code{similarity_inverse_log_weighted()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_similarity_jaccard}{\code{similarity_jaccard()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_similarity_dice}{\code{similarity_dice()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_similarity_inverse_log_weighted}{\code{similarity_inverse_log_weighted()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_similarity_jaccard}{\code{similarity_jaccard()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{
 
 g <- make_ring(5)
-similarity(g, method = "dice")
-similarity(g, method = "jaccard")
+similarity(g, measure = "dice")
+similarity(g, measure = "jaccard")
 }
 \references{
 Lada A. Adamic and Eytan Adar: Friends and neighbors on the Web.

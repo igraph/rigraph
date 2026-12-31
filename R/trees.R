@@ -35,7 +35,7 @@
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(7, 2)
+#' g <- make_tree(7, 2, mode = "out")
 #' is_tree(g)
 #' is_tree(g, details = TRUE)
 #'
@@ -138,7 +138,7 @@ is_tree <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(3) + make_tree(5, 3)
+#' g <- make_tree(3, mode = "out") + make_tree(5, 3, mode = "out")
 #' is_forest(g)
 #' is_forest(g, details = TRUE)
 #'
@@ -218,7 +218,7 @@ is_forest <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #'
 #' @family trees
@@ -237,12 +237,14 @@ to_prufer <- function(graph) {
 #' @param graph The input graph to sample from. Edge directions are ignored if
 #'   the graph is directed.
 #' @inheritParams rlang::args_dots_empty
-#' @param vid When the graph is disconnected, this argument specifies how to
-#'   handle the situation. When the argument is zero (the default), the sampling
+#' @param vertex When the graph is disconnected, this argument specifies how to
+#'   handle the situation. When `NULL` (the default), the sampling
 #'   will be performed component-wise, and the result will be a spanning forest.
-#'   When the argument contains a vertex ID, only the component containing the
+#'   When the argument contains a single vertex, only the component containing the
 #'   given vertex will be processed, and the result will be a spanning tree of the
 #'   component of the graph.
+#'   Before igraph 3.0.0, `0` meant "no vertex"; it is still accepted, with a
+#'   deprecation warning.
 #' @return An edge sequence containing the edges of the spanning tree. Use
 #'   [subgraph_from_edges()] to extract the corresponding subgraph.
 #'
@@ -259,7 +261,7 @@ to_prufer <- function(graph) {
 sample_spanning_tree <- function(
   graph,
   ...,
-  vid = 0
+  vertex = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: sample_spanning_tree, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -273,16 +275,17 @@ sample_spanning_tree <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn sample_spanning_tree}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(vid)) base::c(vid = "vid")
+        if (!base::missing(vid)) base::c(vertex = "vid")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(vid)) "vid"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(vertex)) "vertex"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_spanning_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -291,7 +294,7 @@ sample_spanning_tree <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `sample_spanning_tree()` with positional or abbreviated arguments"),
+        what = base::I("Calling `sample_spanning_tree()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  sample_spanning_tree(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sample_spanning_tree(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -301,8 +304,19 @@ sample_spanning_tree <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (
+    is.numeric(vertex) && length(vertex) == 1 && !is.na(vertex) && vertex == 0
+  ) {
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      I("`sample_spanning_tree(vertex = 0)`"),
+      I("`sample_spanning_tree(vertex = NULL)`")
+    )
+    vertex <- NULL
+  }
+
   random_spanning_tree_impl(
     graph = graph,
-    vid = vid
+    vid = vertex
   )
 }

@@ -9,13 +9,13 @@
 \alias{count_loops}
 \title{Find the multiple or loop edges in a graph}
 \usage{
-which_multiple(graph, eids = NULL)
+which_multiple(graph, edges = NULL, eids = deprecated())
 
 any_multiple(graph)
 
-count_multiple(graph, eids = NULL)
+count_multiple(graph, edges = NULL, eids = deprecated())
 
-which_loop(graph, eids = NULL)
+which_loop(graph, edges = NULL, eids = deprecated())
 
 any_loop(graph)
 
@@ -24,8 +24,10 @@ count_loops(graph)
 \arguments{
 \item{graph}{The input graph.}
 
-\item{eids}{The edges to which the query is restricted. The default
+\item{edges}{The edges to which the query is restricted. The default
 \code{NULL} selects all edges.}
+
+\item{eids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{edges} instead.}
 }
 \value{
 \code{any_loop()} and \code{any_multiple()} return a Logical.
@@ -62,19 +64,19 @@ See the examples for getting rid of multiple edges while keeping their
 original multiplicity as an edge attribute.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_multiple}{\code{is_multiple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_loop}{\code{is_loop()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_has_loop}{\code{has_loop()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_count_loops}{\code{count_loops()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_multiple}{\code{is_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_loop}{\code{is_loop()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_loop}{\code{has_loop()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_loops}{\code{count_loops()}}
 }
 
 \examples{
 
 # Loops
-g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
 any_loop(g)
 which_loop(g)
 count_loops(g)
 
 # Multiple edges
-g <- sample_pa(10, m = 3, algorithm = "bag")
+g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 any_multiple(g)
 which_multiple(g)
 count_multiple(g)
@@ -82,11 +84,11 @@ which_multiple(simplify(g))
 all(count_multiple(simplify(g)) == 1)
 
 # Direction of the edge is important
-which_multiple(make_graph(c(1, 2, 2, 1)))
+which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE))
 which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE))
 
 # Remove multiple edges but keep multiplicity
-g <- sample_pa(10, m = 3, algorithm = "bag")
+g <- sample_pa(10, m = 3, algorithm = "bag", directed = TRUE)
 E(g)$weight <- count_multiple(g)
 g <- simplify(g, edge_attr_combine = list(weight = "min"))
 any(which_multiple(g))

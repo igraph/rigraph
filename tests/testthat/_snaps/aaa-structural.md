@@ -110,7 +110,7 @@
     Condition
       Warning in `transitivity_barrat_impl()`:
       No weights given for Barrat's transitivity, unweighted version is used.
-      Source: properties/triangles.c:913
+      Source: properties/triangles.c:900
     Output
       [1] NaN   0 NaN
 
@@ -121,7 +121,7 @@
     Condition
       Warning in `transitivity_barrat_impl()`:
       No weights given for Barrat's transitivity, unweighted version is used.
-      Source: properties/triangles.c:913
+      Source: properties/triangles.c:900
     Output
       [1] 0 0 0
 
@@ -1574,6 +1574,24 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+---
+
+    Code
+      local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = list(1:2, 2:3, c(
+        3, 99), 4))
+    Condition
+      Error:
+      ! Element 3 of `neighborhoods` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
+
+---
+
+    Code
+      local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = NULL)
+    Condition
+      Error:
+      ! `neighborhoods` must be a list of vertex sets, not NULL.
+
 # local_scan_subset_ecount_impl basic
 
     Code
@@ -1594,8 +1612,18 @@
     Code
       local_scan_subset_ecount_impl(graph = g, subsets = list(1:2, letters[2:3]))
     Condition
-      Error in `.x - 1`:
-      ! non-numeric argument to binary operator
+      Error:
+      ! Element 2 of `subsets` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
+
+---
+
+    Code
+      local_scan_subset_ecount_impl(graph = g, subsets = list(c(0, 1), c(2, 3)))
+    Condition
+      Error:
+      ! Element 1 of `subsets` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
 
 # is_matching_impl basic
 
@@ -1684,7 +1712,7 @@
 # eigen_adjacency_impl basic
 
     Code
-      eigen_adjacency_impl(graph = g)
+      eigen_adjacency_impl(graph = g, which = list(pos = "LA"))
     Output
       $options
       $options$bmat
@@ -1694,7 +1722,7 @@
       [1] 3
       
       $options$which
-      [1] "LM"
+      [1] "LA"
       
       $options$nev
       [1] 1
@@ -1703,7 +1731,7 @@
       [1] 0
       
       $options$ncv
-      [1] 2
+      [1] 0
       
       $options$ldv
       [1] 0
@@ -1733,29 +1761,29 @@
       [1] 0
       
       $options$iter
-      [1] 29
+      [1] 1
       
       $options$nconv
       [1] 1
       
       $options$numop
-      [1] 30
+      [1] 3
       
       $options$numopb
       [1] 0
       
       $options$numreo
-      [1] 16
+      [1] 3
       
       
       $values
-      [1] -1.414214
+      [1] 1.414214
       
       $vectors
-                 [,1]
-      [1,] -0.5000000
-      [2,]  0.7071068
-      [3,] -0.5000000
+                [,1]
+      [1,] 0.5000000
+      [2,] 0.7071068
+      [3,] 0.5000000
       
       $cmplxvalues
       complex(0)
@@ -1820,6 +1848,22 @@
     Output
       + 3/6 vertices, named:
       [1] A B C
+
+# subcomponent_impl rejects a negative vertex ID
+
+    Code
+      subcomponent_impl(graph = g, vid = -1)
+    Condition
+      Error:
+      ! `vid` must be a positive vertex ID, not a negative one.
+
+---
+
+    Code
+      subcomponent_impl(graph = g, vid = 1:2)
+    Condition
+      Error:
+      ! `vid` must specify exactly one vertex, not 2.
 
 # decompose_impl basic
 

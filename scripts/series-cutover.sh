@@ -183,7 +183,11 @@ github_slug() { # <remote> -> owner/repo | ""
   slug=$(git config "remote.$1.github" 2>/dev/null || true)
   if [ -z "$slug" ]; then
     url=$(git remote get-url "$1" 2>/dev/null || true)
-    slug=$(sed -nr 's#^(https://|git@|ssh://git@)github\.com[:/]([^/]+/[^/]+?)(\.git)?/?$#\2#p' <<<"$url")
+    # The optional suffixes go first: a lazy `+?` is no ERE, BSD sed refuses
+    # it, and GNU sed reads it greedily, keeping `.git` in the slug.
+    url=${url%/}
+    url=${url%.git}
+    slug=$(sed -nE 's#^(https://|git@|ssh://git@)github\.com[:/]([^/]+/[^/]+)$#\2#p' <<<"$url")
   fi
   echo "$slug"
 }

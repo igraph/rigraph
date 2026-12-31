@@ -76,3 +76,12 @@ test_that("igraph_opt() recovers a positional `default` with a deprecation", {
   )
   expect_identical(res, igraph_opt("no.such.option", default = 42))
 })
+
+test_that("igraph_options() with a name returns the current value", {
+  local_igraph_options(print.id = FALSE, verbose = TRUE)
+  expect_identical(igraph_options("print.id"), list(print.id = FALSE))
+  expect_identical(
+    igraph_options(c("print.id", "verbose")),
+    list(print.id = FALSE, verbose = TRUE)
+  )
+})

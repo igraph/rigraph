@@ -8,7 +8,7 @@ test_that("has_eulerian_path works", {
   g <- graph_from_literal(A - B - C - D - A - D - C, B - D, simplify = FALSE)
   expect_false(has_eulerian_path(g))
 
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   expect_true(has_eulerian_path(g))
 })
 
@@ -20,7 +20,7 @@ test_that("eulerian_path works", {
   expect_equal(path$epath, as.vector(E(g, path = c(1:4, 1))))
   expect_equal(path$vpath, c(1:4, 1))
 
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   path <- eulerian_path(g)
   path$epath <- as.vector(path$epath)
   path$vpath <- as.vector(path$vpath)
@@ -51,7 +51,7 @@ test_that("has_eulerian_cycle works", {
   g <- graph_from_literal(A - B - C - D - A - D - C, B - D, simplify = FALSE)
   expect_false(has_eulerian_cycle(g))
 
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   expect_true(has_eulerian_cycle(g))
 })
 
@@ -63,7 +63,7 @@ test_that("eulerian_cycle works", {
   expect_equal(cycle$epath, as.vector(E(g, path = c(1:4, 1))))
   expect_equal(cycle$vpath, c(1:4, 1))
 
-  g <- make_empty_graph(10)
+  g <- make_empty_graph(10, directed = TRUE)
   cycle <- eulerian_cycle(g)
   cycle$epath <- as.vector(cycle$epath)
   cycle$vpath <- as.vector(cycle$vpath)

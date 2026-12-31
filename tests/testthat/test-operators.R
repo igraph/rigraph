@@ -26,6 +26,12 @@ test_that("disjoint_union() works", {
   )
 })
 
+test_that("disjoint_union() without graphs returns the empty graph", {
+  g <- disjoint_union()
+  expect_s3_class(g, "igraph")
+  expect_equal(vcount(g), 0)
+})
+
 test_that("disjoint_union() does not convert edge types", {
   # https://github.com/igraph/rigraph/issues/761
 
@@ -212,43 +218,45 @@ test_that("t() is aliased to edge reversal for graphs", {
 })
 
 test_that("vertices() works", {
-  g_all_unnamed <- make_empty_graph(1) + vertices("a", "b")
+  g_all_unnamed <- make_empty_graph(1, directed = TRUE) + vertices("a", "b")
   expect_s3_class(V(g_all_unnamed), "igraph.vs")
   expect_identical(V(g_all_unnamed)$name, c(NA, "a", "b"))
 
-  g_mix_named_unnamed <- make_empty_graph(1) + vertices("a", "b", foo = 5)
+  g_mix_named_unnamed <- make_empty_graph(1, directed = TRUE) +
+    vertices("a", "b", foo = 5)
   expect_s3_class(V(g_mix_named_unnamed), "igraph.vs")
   expect_true(is.na(V(g_mix_named_unnamed)$name[1]))
   expect_identical(V(g_mix_named_unnamed)$name[-1], c("a", "b"))
   expect_equal(V(g_mix_named_unnamed)$foo, c(NA, 5, 5))
 
-  g_mix_bigger_attribute <- make_empty_graph(1) +
+  g_mix_bigger_attribute <- make_empty_graph(1, directed = TRUE) +
     vertices("a", "b", "c", foo = 5:7, bar = 8)
   expect_s3_class(V(g_mix_bigger_attribute), "igraph.vs")
   expect_identical(V(g_mix_bigger_attribute)$name, c(NA, "a", "b", "c"))
   expect_equal(V(g_mix_bigger_attribute)$foo, c(NA, 5, 6, 7))
   expect_equal(V(g_mix_bigger_attribute)$bar, c(NA, 8, 8, 8))
 
-  g_one_unnamed <- make_empty_graph(1) + vertices(letters)
+  g_one_unnamed <- make_empty_graph(1, directed = TRUE) + vertices(letters)
   expect_s3_class(V(g_one_unnamed), "igraph.vs")
   expect_identical(V(g_one_unnamed)$name, c(NA, letters))
 
-  g_all_named <- make_empty_graph(1) + vertices(foo = 5:7)
+  g_all_named <- make_empty_graph(1, directed = TRUE) + vertices(foo = 5:7)
   expect_s3_class(V(g_all_named), "igraph.vs")
   expect_null(V(g_all_named)$name)
   expect_identical(V(g_all_named)$foo, c(NA, 5:7))
 
-  g_all_named_empty <- make_empty_graph(1) + vertices(foo = numeric())
+  g_all_named_empty <- make_empty_graph(1, directed = TRUE) +
+    vertices(foo = numeric())
   expect_s3_class(V(g_all_named_empty), "igraph.vs")
   expect_null(V(g_all_named_empty)$name)
   expect_identical(V(g_all_named_empty)$foo, NA_real_)
 
-  g_none <- make_empty_graph(1) + vertices()
+  g_none <- make_empty_graph(1, directed = TRUE) + vertices()
   expect_s3_class(V(g_none), "igraph.vs")
   expect_null(V(g_none)$name)
 
   expect_snapshot(error = TRUE, {
-    make_empty_graph(1) + vertices("a", "b", foo = 5:7)
+    make_empty_graph(1, directed = TRUE) + vertices("a", "b", foo = 5:7)
   })
 })
 
@@ -268,7 +276,8 @@ test_that("vertices() errors on duplicate attribute names", {
   # Test with graph addition
   expect_snapshot(error = TRUE, {
     # jarl-ignore duplicated_arguments: this is the test's point
-    make_empty_graph(1) + vertices("a", "b", name = "c", name = "d")
+    make_empty_graph(1, directed = TRUE) +
+      vertices("a", "b", name = "c", name = "d")
   })
 
   # Test multiple duplicates
@@ -276,6 +285,20 @@ test_that("vertices() errors on duplicate attribute names", {
     # jarl-ignore duplicated_arguments: this is the test's point
     vertices(foo = 1, foo = 2, bar = 3, bar = 4)
   })
+})
+
+test_that("edge()/edges() accept a two-column matrix or data frame (#1827)", {
+  mat <- matrix(c(1, 2, 2, 3, 3, 4), ncol = 2, byrow = TRUE)
+  g <- make_empty_graph(5, directed = TRUE) + edges(mat)
+  expect_ecount(g, 3)
+  expect_equal(as_edgelist(g), mat)
+
+  df <- data.frame(from = c(1, 2, 3), to = c(2, 3, 4))
+  g <- make_empty_graph(5, directed = TRUE) + edges(df)
+  expect_equal(as_edgelist(g), mat)
+
+  g <- make_ring(5) - edges(mat)
+  expect_ecount(g, 2)
 })
 
 test_that("infix operators work", {
@@ -371,6 +394,24 @@ test_that("disjoint union gives warning for non-unique vertex names", {
   )
 })
 
+
+test_that("disjoint union of named and unnamed graphs does not warn (#1946)", {
+  g1 <- make_ring(3)
+  V(g1)$name <- letters[1:3]
+  g2 <- make_ring(2)
+
+  expect_no_warning(res <- disjoint_union(g1, g2))
+  expect_equal(V(res)$name, c(letters[1:3], NA, NA))
+  expect_no_warning(res <- disjoint_union(g2, g1, g2))
+  expect_equal(V(res)$name, c(NA, NA, letters[1:3], NA, NA))
+
+  g3 <- make_ring(2)
+  V(g3)$name <- c("c", "d")
+  expect_warning(
+    disjoint_union(g1, g2, g3),
+    "Duplicate vertex names in disjoint union"
+  )
+})
 
 test_that("union of unnamed graphs works", {
   g1 <- make_ring(10)
@@ -654,6 +695,64 @@ test_that("difference of named graphs works", {
 })
 
 
+test_that("set operations work on graphs with numeric vertex names (#1250)", {
+  sorted_edges <- function(g) {
+    el <- as_edgelist(g)
+    sort(paste(el[, 1], el[, 2], sep = "->"))
+  }
+
+  # Names are deliberately not 1:n, so that reading them as vertex IDs
+  # would hit the wrong vertices.
+  g1 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5), directed = TRUE)
+  V(g1)$name <- 5:1
+  V(g1)$a1 <- letters[1:5]
+  E(g1)$w <- 1:4
+  g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+  V(g2)$name <- c(3L, 2L, 7L, 6L)
+  V(g2)$a2 <- LETTERS[1:4]
+
+  u <- union(g1, g2)
+  expect_identical(V(u)$name, c(5:1, 7L, 6L))
+  expect_equal(V(u)$a1, c(letters[1:5], NA, NA))
+  expect_equal(V(u)$a2, c(NA, NA, "A", "B", NA, "C", "D"))
+  expect_equal(
+    sorted_edges(u),
+    sort(c("5->4", "4->3", "3->2", "2->1", "2->7", "7->6"))
+  )
+  expect_equal(E(u)[c("5|4", "3|2", "2|7")]$w, c(1, 3, NA))
+
+  i_all <- intersection(g1, g2)
+  expect_identical(V(i_all)$name, c(5:1, 7L, 6L))
+  expect_equal(sorted_edges(i_all), "3->2")
+
+  i <- intersection(g1, g2, keep.all.vertices = FALSE)
+  expect_identical(V(i)$name, c(3L, 2L))
+  expect_equal(V(i)$a1, c("c", "d"))
+  expect_equal(V(i)$a2, c("A", "B"))
+  expect_equal(sorted_edges(i), "3->2")
+  expect_equal(E(i)$w, 3)
+
+  d <- difference(g1, g2)
+  expect_identical(V(d)$name, 5:1)
+  expect_equal(V(d)$a1, letters[1:5])
+  expect_equal(sorted_edges(d), sort(c("5->4", "4->3", "2->1")))
+  expect_equal(E(d)[c("5|4", "4|3", "2|1")]$w, c(1, 2, 4))
+
+  cmp <- compose(g1, g2)
+  expect_identical(V(cmp)$name, c(5:1, 7L, 6L))
+  expect_equal(sorted_edges(cmp), sort(c("4->2", "3->7")))
+})
+
+test_that("`+` combines graphs with numeric vertex names (#1250)", {
+  gg <- make_empty_graph(directed = TRUE) +
+    vertices(c(1, 2, 3, 4)) +
+    edges(c("1", "2", "3", "4"))
+  res <- gg + gg
+  expect_identical(V(res)$name, c(1, 2, 3, 4))
+  expect_ecount(res, 2)
+  expect_setequal(as_ids(E(res)), c("1|2", "3|4"))
+})
+
 test_that("intersection of non-named graphs keeps attributes properly", {
   igraph_local_seed(42)
 
@@ -783,6 +882,25 @@ test_that("c on detached vs, names", {
   expect_equal(names(c(vg5, vg5)), names(vg6))
 })
 
+
+test_that("c() warns once when combining sequences from different graphs", {
+  g <- make_ring(5)
+  h <- make_ring(5)
+  expect_snapshot({
+    vs <- c(V(g)[1:2], V(h)[3])
+    es <- c(E(g)[1], E(h)[2])
+  })
+  expect_equal(as.vector(vs), 1:3)
+  expect_equal(as.vector(es), 1:2)
+
+  # A reloaded copy keeps the graph ID but is a different object.
+  path <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(g, path)
+  g_loaded <- readRDS(path)
+  expect_snapshot(vs <- c(V(g)[1], V(g_loaded)[2]))
+
+  expect_no_warning(c(V(g)[1], V(g)[2]))
+})
 
 test_that("union on attached vs", {
   g <- make_ring(10)
@@ -1488,7 +1606,7 @@ test_that("graph_from_literal() keeps the formula's edge order", {
 })
 
 test_that("simplify() rejects 'rename' combiner", {
-  g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4))
+  g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4), directed = TRUE)
   E(g)$weight <- 1:5
   expect_error(
     simplify(g, edge_attr_combine = "rename"),
@@ -1560,4 +1678,18 @@ test_that("compose() recovers legacy positional arguments", {
     res_dotted,
     compose(g1, g2, byname = FALSE, edge_attr_combine = "concat")
   )
+})
+
+test_that("reverse_edges(eids = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  lifecycle::expect_deprecated(res <- reverse_edges(g, eids = 1))
+  expect_identical_graphs(res, reverse_edges(g, edges = 1))
+})
+
+test_that("arithmetic operators name the unsupported operand type", {
+  g <- make_ring(3)
+  expect_snapshot(g + TRUE, error = TRUE)
+  expect_snapshot(g - TRUE, error = TRUE)
+  expect_snapshot(g * "a", error = TRUE)
 })

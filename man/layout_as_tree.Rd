@@ -11,7 +11,7 @@ layout_as_tree(
   circular = FALSE,
   rootlevel = numeric(),
   mode = c("out", "in", "all"),
-  flip.y = TRUE
+  flip_y = TRUE
 )
 }
 \arguments{
@@ -21,29 +21,42 @@ layout_as_tree(
 
 \item{root}{The index of the root vertex or root vertices.  If this is a
 non-empty vector then the supplied vertex IDs are used as the roots of the
-trees (or a single tree if the graph is connected).  If it is an empty
-vector, then the root vertices are automatically calculated based on
-topological sorting, performed with the opposite mode than the \code{mode}
-argument. After the vertices have been sorted, one is selected from each
-component.}
+trees (or a single tree if the graph is connected).
+The roots should be chosen so that every vertex is reachable from one of
+them; in an undirected graph, give one root per component.
+If it is an empty vector, then the roots are selected automatically.
+With \code{mode = "all"} or an undirected graph, one root is chosen from each
+component.
+Otherwise one root is chosen from each strongly connected component that
+has no incoming edges (no outgoing edges for \code{mode = "in"}).
+Among the candidates, a vertex with the lowest eccentricity is preferred in
+graphs with fewer than 500 vertices, and a vertex with the highest degree
+in larger graphs, both computed according to \code{mode}.
+This heuristic may change in future versions; give \code{root} explicitly for a
+stable layout.}
 
 \item{circular}{Logical, whether to plot the tree in a circular
 fashion. Defaults to \code{FALSE}, so the tree branches are going bottom-up
-(or top-down, see the \code{flip.y} argument.}
+(or top-down, see the \code{flip_y} argument.}
 
 \item{rootlevel}{This argument can be useful when drawing forests which are
 not trees (i.e. they are unconnected and have tree components). It specifies
-the level of the root vertices for every tree in the forest. It is only
-considered if the \code{roots} argument is not an empty vector.}
+the level of the root vertices for every tree in the forest.
+A root with level \code{k} is placed \code{k} levels further from the root side of
+the layout than a root with level zero.
+It is ignored if it is empty or if \code{root} has fewer than two elements
+(with a warning when \code{root} is empty and \code{rootlevel} is not);
+otherwise it must have the same length as \code{root} and must not contain
+negative values.}
 
 \item{mode}{Specifies which edges to consider when building the tree.  If it
 is \sQuote{out}, then only the outgoing, if it is \sQuote{in}, then only the
 incoming edges of a parent are considered. If it is \sQuote{all} then all
 edges are used (this was the behavior in igraph 0.5 and before). This
 parameter also influences how the root vertices are calculated, if they are
-not given. See the \code{roots} parameter.}
+not given. See the \code{root} parameter.}
 
-\item{flip.y}{Logical, whether to flip the \sQuote{y} coordinates.
+\item{flip_y}{Logical, whether to flip the \sQuote{y} coordinates.
 The default is flipping because that puts the root vertex on the top.}
 }
 \value{
@@ -62,17 +75,17 @@ If the given graph is not a tree, a breadth-first search is executed first
 to obtain a possible spanning tree.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
 
-tree <- make_tree(20, 3)
+tree <- make_tree(20, 3, mode = "out")
 plot(tree, layout = layout_as_tree)
-plot(tree, layout = layout_as_tree(tree, flip.y = FALSE))
+plot(tree, layout = layout_as_tree(tree, flip_y = FALSE))
 plot(tree, layout = layout_as_tree(tree, circular = TRUE))
 
-tree2 <- make_tree(10, 3) + make_tree(10, 2)
+tree2 <- make_tree(10, 3, mode = "out") + make_tree(10, 2, mode = "out")
 plot(tree2, layout = layout_as_tree)
 plot(tree2, layout = layout_as_tree(tree2,
   root = c(1, 11),

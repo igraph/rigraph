@@ -73,7 +73,8 @@ graph_incidence_build <- function(
   directed = FALSE,
   mode = "out",
   multiple = FALSE,
-  weighted = NULL
+  weighted = NULL,
+  call = rlang::caller_env()
 ) {
   num_rows <- nrow(incidence)
   num_cols <- ncol(incidence)
@@ -107,11 +108,33 @@ graph_incidence_build <- function(
     res <- make_empty_graph(n = num_rows + num_cols, directed = directed)
     weight_attr <- list(el[, 3])
     names(weight_attr) <- weighted
-    res <- add_edges(res, edges = t(el[, 1:2]), attr = weight_attr)
+    res <- add_edges(
+      res,
+      edges = edgelist_to_vertex_pairs(el[, 1:2]),
+      attr = weight_attr
+    )
   } else {
-    # Handle unweighted edges, replicating rows for multiple edges
-    el <- el[rep(seq_len(nrow(el)), times = el[, 3]), 1:2]
-    res <- make_graph(n = num_rows + num_cols, c(t(el)), directed = directed)
+    # Handle unweighted edges, replicating rows for multiple edges.
+    # Like the dense path in C, `multiple = TRUE` drops the fractional part
+    # and rejects negative entries, and `multiple = FALSE` creates
+    # one edge per non-zero entry.
+    if (multiple) {
+      if (any(el[, 3] < 0)) {
+        cli::cli_abort(
+          "Bipartite adjacency matrix elements should be non-negative, found {min(el[, 3])}.",
+          call = call
+        )
+      }
+      times <- trunc(el[, 3])
+    } else {
+      times <- as.numeric(el[, 3] != 0)
+    }
+    el <- el[rep(seq_len(nrow(el)), times = times), 1:2, drop = FALSE]
+    res <- make_graph(
+      n = num_rows + num_cols,
+      edgelist_to_vertex_pairs(el),
+      directed = directed
+    )
   }
 
   set_vertex_attr(
@@ -134,9 +157,9 @@ graph_incidence_build <- function(
 #' `graph_from_biadjacency_matrix()` can operate in two modes, depending on the
 #' `multiple` argument. If it is `FALSE` then a single edge is
 #' created for every non-zero element in the bipartite adjacency matrix. If
-#' `multiple` is `TRUE`, then the matrix elements are rounded up to
-#' the closest non-negative integer to get the number of edges to create
-#' between a pair of vertices.
+#' `multiple` is `TRUE`, then the matrix elements give the number of edges
+#' to create between a pair of vertices.
+#' They must be non-negative, and their fractional part is discarded.
 #'
 #' @param incidence The input bipartite adjacency matrix. It can also be a sparse matrix
 #'   from the `Matrix` package.
@@ -158,7 +181,7 @@ graph_incidence_build <- function(
 #'   attribute named by the `weighted` argument. If it is `TRUE` then a
 #'   weighted graph is created and the name of the edge attribute will be
 #'   \sQuote{`weight`}.
-#' @param add.names A character constant, `NA` or `NULL`.
+#' @param add_names A character constant, `NA` or `NULL`.
 #'   `graph_from_biadjacency_matrix()` can add the row and column names of the incidence
 #'   matrix as vertex attributes. If this argument is `NULL` (the default)
 #'   and the bipartite adjacency matrix has both row and column names, then these are added
@@ -192,7 +215,7 @@ graph_from_biadjacency_matrix <- function(
   mode = c("all", "out", "in", "total"),
   multiple = FALSE,
   weighted = NULL,
-  add.names = NULL
+  add_names = NULL
 ) {
   # BEGIN GENERATED ARG_HANDLE: graph_from_biadjacency_matrix, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -212,20 +235,23 @@ graph_from_biadjacency_matrix <- function(
         if (!base::missing(mode)) base::c(mode = "mode"),
         if (!base::missing(multiple)) base::c(multiple = "multiple"),
         if (!base::missing(weighted)) base::c(weighted = "weighted"),
-        if (!base::missing(add.names)) base::c(add.names = "add.names")
+        if (!base::missing(add.names)) base::c(add_names = "add.names")
       ))
     }
     .arg_given <- base::c(
       if (!base::missing(directed)) "directed",
       if (!base::missing(mode)) "mode",
       if (!base::missing(multiple)) "multiple",
-      if (!base::missing(weighted)) "weighted",
-      if (!base::missing(add.names)) "add.names"
+      if (!base::missing(weighted)) "weighted"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(add_names)) "add_names"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn graph_from_biadjacency_matrix} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -234,7 +260,7 @@ graph_from_biadjacency_matrix <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `graph_from_biadjacency_matrix()` with positional or abbreviated arguments"),
+        what = base::I("Calling `graph_from_biadjacency_matrix()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  graph_from_biadjacency_matrix(", base::paste(base::c("incidence", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    graph_from_biadjacency_matrix(", base::paste(base::c("incidence", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -280,56 +306,34 @@ graph_from_biadjacency_matrix <- function(
     directed = directed,
     mode = mode,
     multiple = multiple,
-    weighted = weighted
+    weighted = weighted,
+    call = rlang::current_env()
   )
 
   ## Add names
-  if (is.null(add.names)) {
+  if (is.null(add_names)) {
     if (!is.null(rownames(incidence)) && !is.null(colnames(incidence))) {
-      add.names <- "name"
+      add_names <- "name"
     } else {
-      add.names <- NA
+      add_names <- NA
     }
-  } else if (!is.na(add.names)) {
+  } else if (!is.na(add_names)) {
     if (is.null(rownames(incidence)) || is.null(colnames(incidence))) {
       cli::cli_warn(
         "Cannot add row- and column names, at least one of them is missing."
       )
-      add.names <- NA
+      add_names <- NA
     }
   }
-  if (!is.na(add.names)) {
+  if (!is.na(add_names)) {
     res <- set_vertex_attr(
       res,
-      add.names,
+      add_names,
       value = c(rownames(incidence), colnames(incidence))
     )
   }
   res
 }
-#' Graph from incidence matrix
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph_from_incidence_matrix()` was renamed to [graph_from_biadjacency_matrix()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_biadjacency_matrix
-#' @keywords internal
-#' @details
-#' Some authors refer to the bipartite adjacency matrix as the
-#' "bipartite incidence matrix". igraph 1.6.0 and later does not use
-#' this naming to avoid confusion with the edge-vertex incidence matrix.
-#' @export
-from_incidence_matrix <- function(...) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "graph_from_incidence_matrix()",
-    "graph_from_biadjacency_matrix()"
-  )
-  graph_from_biadjacency_matrix(...)
-} # nocov end
 #' From incidence matrix
 #'
 #' @description

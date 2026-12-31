@@ -23,11 +23,11 @@ An igraph graph.
 A graph with no edges
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty}{\code{empty()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}
 }
 
 \examples{
-make_empty_graph(n = 10)
+make_empty_graph(n = 10, directed = TRUE)
 make_empty_graph(n = 5, directed = FALSE)
 }
 \seealso{

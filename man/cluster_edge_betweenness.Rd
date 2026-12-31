@@ -8,8 +8,9 @@ cluster_edge_betweenness(
   graph,
   ...,
   weights = NULL,
+  lengths = NULL,
   directed = TRUE,
-  edge.betweenness = TRUE,
+  edge_betweenness = TRUE,
   merges = TRUE,
   bridges = TRUE,
   modularity = TRUE,
@@ -26,14 +27,22 @@ cluster_edge_betweenness(
 \sQuote{weight} edge attribute, then that attribute will be used. If
 \code{NULL} and no such attribute is present, then the edges will have equal
 weights. Set this to \code{NA} if the graph was a \sQuote{weight} edge
-attribute, but you don't want to use it for community detection. Edge weights
-are used to calculate weighted edge betweenness. This means that edges are
-interpreted as distances, not as connection strengths.}
+attribute, but you don't want to use it for community detection. Weights
+are connection strengths: the algorithm removes the edge with the highest
+ratio of betweenness to weight first, so that a heavy edge is removed later
+than a light one of similar betweenness, and the modularity is weighted by
+them. Before igraph 3.0.0, weights were path lengths; pass them as
+\code{lengths} for that.}
+
+\item{lengths}{The lengths of the edges, a positive numeric vector, \code{NULL}
+or \code{NA}. If given, the betweenness is calculated from shortest paths
+whose lengths are the sums of these edge lengths. \code{NULL} and \code{NA} mean
+unit lengths. Unlike \code{weights}, no edge attribute is used by default.}
 
 \item{directed}{Logical, whether to calculate directed edge
 betweenness for directed graphs. It is ignored for undirected graphs.}
 
-\item{edge.betweenness}{Logical, whether to return the edge
+\item{edge_betweenness}{Logical, whether to return the edge
 betweenness of the edges at the time of their removal.}
 
 \item{merges}{Logical, whether to return the merge matrix
@@ -86,7 +95,7 @@ the betweenness of each of these at the time of their removal; and
 \code{bridges} contains the IDs of edges whose removal caused a split.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
@@ -103,6 +112,9 @@ eb
 \references{
 M Newman and M Girvan: Finding and evaluating community
 structure in networks, \emph{Physical Review E} 69, 026113 (2004)
+
+M E J Newman: Analysis of weighted networks, \emph{Physical Review E} 70,
+056131 (2004)
 }
 \seealso{
 \code{\link[=edge_betweenness]{edge_betweenness()}} for the definition and calculation

@@ -30,13 +30,13 @@ For undirected graphs, this is equivalent to connecting all vertices that
 are in the same connected component.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_transitive_closure}{\code{transitive_closure()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_transitive_closure}{\code{transitive_closure()}}
 }
 
 \examples{
 
 # Directed graph
-g <- make_graph(c(1, 2, 2, 3, 3, 4))
+g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
 tc <- transitive_closure(g)
 # The closure has edges 1->2, 1->3, 1->4, 2->3, 2->4, 3->4
 print_all(tc)

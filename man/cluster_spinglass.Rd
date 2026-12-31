@@ -11,60 +11,82 @@ cluster_spinglass(
   vertex = NULL,
   spins = 25,
   parupdate = FALSE,
-  start.temp = 1,
-  stop.temp = 0.01,
-  cool.fact = 0.99,
-  update.rule = c("config", "random", "simple"),
+  start_temp = 1,
+  stop_temp = 0.01,
+  cool_fact = 0.99,
+  update_rule = c("config", "random", "simple"),
   gamma = 1,
-  implementation = c("orig", "neg"),
-  gamma.minus = 1
+  algorithm = c("orig", "neg"),
+  gamma_minus = 1
 )
 }
 \arguments{
-\item{graph}{The input graph. Edge directions are ignored in directed graphs.}
+\item{graph}{The input graph. It must not have self-loops.
+For directed graphs, edge directions are ignored with the original
+implementation and when \code{vertex} is given: each directed edge is used as
+an undirected one, so a pair of mutual edges counts as one edge with
+double weight.
+The \sQuote{neg} implementation takes directed graphs into account, with
+the directed version of modularity.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{weights}{The weights of the edges. It must be a positive numeric vector,
-\code{NULL} or \code{NA}. If it is \code{NULL} and the input graph has a
+\item{weights}{The weights of the edges. It must be a numeric vector of
+finite values, \code{NULL} or \code{NA}. If it is \code{NULL} and the input graph has a
 \sQuote{weight} edge attribute, then that attribute will be used. If
 \code{NULL} and no such attribute is present, then the edges will have equal
 weights. Set this to \code{NA} if the graph was a \sQuote{weight} edge
 attribute, but you don't want to use it for community detection. A larger
-edge weight means a stronger connection for this function.}
+edge weight means a stronger connection for this function.
+Negative weights are only allowed with the \sQuote{neg} implementation,
+and not when \code{vertex} is given.}
 
 \item{vertex}{This parameter can be used to calculate the community of a
-given vertex without calculating all communities. Note that if this argument
-is present then some other arguments are ignored.}
+given vertex without calculating all communities. It must be a single
+vertex, given by its ID or name. Note that if this argument
+is present then some other arguments are ignored.
+The given vertex is always part of the returned community.}
 
 \item{spins}{Integer constant, the number of spins to use. This is the upper
-limit for the number of communities. It is not a problem to supply a
-(reasonably) big number here, in which case some spin states will be
-unpopulated.}
+limit for the number of communities. It must be at least 2. It is not a
+problem to supply a (reasonably) big number here, in which case some spin
+states will be unpopulated, but the running time grows with the number of
+spins. When \code{vertex} is given, it does not affect the result.}
 
 \item{parupdate}{Logical, whether to update the spins of the
 vertices in parallel (synchronously) or not. This argument is ignored if the
 second form of the function is used (i.e. the \sQuote{\code{vertex}} argument
-is present). It is also not implemented in the \dQuote{neg} implementation.}
+is present). It is not implemented in the \dQuote{neg} implementation,
+where \code{TRUE} is an error. Parallel updating is not recommended: the annealing may stop prematurely
+and return a poor result.}
 
-\item{start.temp}{Real constant, the start temperature.  This argument is
+\item{start_temp}{Real constant, the start temperature. It must be larger
+than \code{stop_temp}. With the original implementation, \code{start_temp} and
+\code{stop_temp} may both be zero instead.  This argument is
 ignored if the second form of the function is used (i.e. the
 \sQuote{\code{vertex}} argument is present).}
 
-\item{stop.temp}{Real constant, the stop temperature. The simulation
-terminates if the temperature lowers below this level.  This argument is
+\item{stop_temp}{Real constant, the stop temperature. The simulation
+terminates if the temperature lowers below this level. It must be
+positive, unless both \code{start_temp} and \code{stop_temp} are zero with the
+original implementation.  This argument is
 ignored if the second form of the function is used (i.e. the
 \sQuote{\code{vertex}} argument is present).}
 
-\item{cool.fact}{Cooling factor for the simulated annealing.  This argument
+\item{cool_fact}{Cooling factor for the simulated annealing. It must be
+strictly between 0 and 1. With the original implementation, it may be
+zero when \code{start_temp} and \code{stop_temp} are both zero.  This argument
 is ignored if the second form of the function is used (i.e. the
 \sQuote{\code{vertex}} argument is present).}
 
-\item{update.rule}{Character constant giving the \sQuote{null-model} of the
+\item{update_rule}{Character constant giving the \sQuote{null-model} of the
 simulation. Possible values: \dQuote{simple} and \dQuote{config}.
 \dQuote{simple} uses a random graph with the same number of edges as the
 baseline probability and \dQuote{config} uses a random graph with the same
-vertex degrees as the input graph.}
+vertex degrees as the input graph.
+\dQuote{random} is the same as \dQuote{simple}.
+\dQuote{simple} is only supported by the original implementation, and
+not when \code{vertex} is given.}
 
 \item{gamma}{Real constant, the gamma argument of the algorithm. This
 specifies the balance between the importance of present and non-present
@@ -72,25 +94,33 @@ edges in a community. Roughly, a comunity is a set of vertices having many
 edges inside the community and few edges outside the community. The default
 1.0 value makes existing and non-existing links equally important. Smaller
 values make the existing links, greater values the missing links more
-important.}
+important. It must be non-negative and finite.}
 
-\item{implementation}{Character scalar. Currently igraph contains two
+\item{algorithm}{Character scalar. Currently igraph contains two
 implementations for the Spin-glass community finding algorithm. The faster
 original implementation is the default. The other implementation, that takes
-into account negative weights, can be chosen by supplying \sQuote{neg} here.}
+into account negative weights and edge directions, can be chosen by
+supplying \sQuote{neg} here.}
 
-\item{gamma.minus}{Real constant, the gamma.minus parameter of the
+\item{gamma_minus}{Real constant, the gamma.minus parameter of the
 algorithm. This specifies the balance between the importance of present and
 non-present negative weighted edges in a community. Smaller values of
 gamma.minus, leads to communities with lesser negative intra-connectivity.
 If this argument is set to zero, the algorithm reduces to a graph coloring
 algorithm, using the number of spins as the number of colors. This argument
-is ignored if the \sQuote{orig} implementation is chosen.}
+is ignored if the \sQuote{orig} implementation is chosen.
+It must be non-negative and finite.}
 }
 \value{
 If the \code{vertex} argument is not given, i.e. the first form is
 used then a \code{\link[=cluster_spinglass]{cluster_spinglass()}} returns a
-\code{\link[=communities]{communities()}} object.
+\code{\link[=communities]{communities()}} object. Its \code{quality} component is the value of the
+objective function for the returned partition. It is not the modularity
+in general, for example when \code{gamma} is not 1, with
+\code{update_rule = "simple"}, or when there are negative weights.
+The \code{modularity} component, which \code{\link[=modularity]{modularity()}} returns, has the same
+value. It is kept for backward compatibility, and will be removed in a
+future version: use \code{quality} instead.
 
 If the \code{vertex} argument is present, i.e. the second form is used then a
 named list is returned with the following components:
@@ -105,10 +135,12 @@ The cohesion score of the result, see references.
 The adhesion score of the result, see references.
 }
 \item{inner.links}{
-The number of edges within the community of \code{vertex}.
+The number of edges within the community of \code{vertex}, or the sum of
+their weights.
 }
 \item{outer.links}{
-The number of edges between the community of \code{vertex} and the rest of the graph.
+The number of edges between the community of \code{vertex} and the rest of
+the graph, or the sum of their weights.
 }
 }
 }
@@ -134,16 +166,23 @@ optimizing the an energy function.
 If the \code{vertex} argument is given and it is not \code{NULL}, then it
 must be a vertex ID, and the same energy function is used to find the
 community of the the given vertex. See also the examples below.
+
+The graph may be disconnected, but it must have at least one edge with a
+non-zero weight, unless it has fewer than two vertices.
+Graphs with self-loops are not supported: remove them first, for example
+with \code{\link[=simplify]{simplify()}}.
+With the original implementation and when \code{vertex} is given, parallel
+edges are merged into a single edge whose weight is the sum of their
+weights. The \sQuote{neg} implementation counts parallel edges with
+positive and negative weights separately.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass}{\code{community_spinglass()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass_single}{\code{community_spinglass_single()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected}{\code{to_undirected()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 
 g <- sample_gnp(10, 5 / 10) \%du\% sample_gnp(9, 5 / 9)
-g <- add_edges(g, c(1, 12))
-g <- induced_subgraph(g, subcomponent(g, 1))
 cluster_spinglass(g, spins = 2)
 cluster_spinglass(g, vertex = 1)
 

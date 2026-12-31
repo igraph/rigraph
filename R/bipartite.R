@@ -3,26 +3,6 @@
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' `bipartite.projection.size()` was renamed to [bipartite_projection_size()] to create a more
-#' consistent API.
-#' @inheritParams bipartite_projection_size
-#' @keywords internal
-#' @export
-bipartite.projection.size <- function(graph, types = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "bipartite.projection.size()",
-    "bipartite_projection_size()"
-  )
-  bipartite_projection_size(graph = graph, types = types)
-} # nocov end
-
-#' Project a bipartite graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
 #' `bipartite.projection()` was renamed to [bipartite_projection()] to create a more
 #' consistent API.
 #' @inheritParams bipartite_projection
@@ -130,7 +110,7 @@ bipartite.mapping <- function(graph) {
 #'   one projection is requested in argument `which`.
 #' @param which A character scalar to specify which projection(s) to calculate.
 #'   The default is to calculate both.
-#' @param remove.type Logical, whether to remove the `type` vertex
+#' @param remove_type Logical, whether to remove the `type` vertex
 #'   attribute from the projections. This makes sense because these graphs are
 #'   not bipartite any more. However if you want to combine them with each other
 #'   (or other bipartite graphs), then it is worth keeping this attribute. By
@@ -167,7 +147,7 @@ bipartite_projection <- function(
   multiplicity = TRUE,
   probe1 = NULL,
   which = c("both", "true", "false"),
-  remove.type = TRUE
+  remove_type = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: bipartite_projection, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -184,19 +164,22 @@ bipartite_projection <- function(
         if (!base::missing(multiplicity)) base::c(multiplicity = "multiplicity"),
         if (!base::missing(probe1)) base::c(probe1 = "probe1"),
         if (!base::missing(which)) base::c(which = "which"),
-        if (!base::missing(remove.type)) base::c(remove.type = "remove.type")
+        if (!base::missing(remove.type)) base::c(remove_type = "remove.type")
       ))
     }
     .arg_given <- base::c(
       if (!base::missing(multiplicity)) "multiplicity",
       if (!base::missing(probe1)) "probe1",
-      if (!base::missing(which)) "which",
-      if (!base::missing(remove.type)) "remove.type"
+      if (!base::missing(which)) "which"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(remove_type)) "remove_type"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn bipartite_projection} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -205,7 +188,7 @@ bipartite_projection <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `bipartite_projection()` with positional or abbreviated arguments"),
+        what = base::I("Calling `bipartite_projection()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  bipartite_projection(", base::paste(base::c("graph", "types", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    bipartite_projection(", base::paste(base::c("graph", "types", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -218,11 +201,8 @@ bipartite_projection <- function(
   # Argument checks
   ensure_igraph(graph)
   types <- handle_vertex_type_arg(types, graph)
-  if (!is.null(probe1)) {
-    probe1 <- as_igraph_vs(graph, probe1) - 1
-    if (length(probe1) < 1) {
-      probe1 <- -1
-    }
+  if (length(probe1) > 0) {
+    probe1 <- as_igraph_single_vs(graph, probe1) - 1
   } else {
     probe1 <- -1
   }
@@ -232,12 +212,13 @@ bipartite_projection <- function(
     "false" = 1L,
     "true" = 2L
   )
-  if (which != "both" && probe1 != -1) {
+  if (which != 0L && probe1 != -1) {
     cli::cli_warn("{.arg probe1} ignored if only one projection is requested.")
+    probe1 <- -1
   }
 
+  # bipartite_projection_impl() always computes both projections
   on.exit(.Call(Rx_igraph_finalizer))
-  # Function call
   res <- .Call(
     Rx_igraph_bipartite_projection,
     graph,
@@ -245,7 +226,7 @@ bipartite_projection <- function(
     as.numeric(probe1),
     which
   )
-  if (remove.type) {
+  if (remove_type) {
     if (is_igraph(res[[1]]) && "type" %in% vertex_attr_names(res[[1]])) {
       res[[1]] <- delete_vertex_attr(res[[1]], "type")
     }
@@ -321,7 +302,7 @@ bipartite_projection_size <- function(graph, types = NULL) {
 #' bipartite_mapping(g)
 #'
 #' ## All star graphs are bipartite
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' bipartite_mapping(g2)
 #'
 #' ## A graph containing a triangle is not bipartite

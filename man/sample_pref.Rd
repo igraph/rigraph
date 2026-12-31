@@ -8,62 +8,68 @@
 \title{Trait-based random generation}
 \usage{
 sample_pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist = NULL,
-  fixed.sizes = FALSE,
-  pref.matrix = NULL,
+  type_dist = NULL,
+  fixed_sizes = FALSE,
+  pref_matrix = NULL,
   directed = FALSE,
-  loops = FALSE
+  loops = FALSE,
+  nodes = deprecated()
 )
 
 pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist = NULL,
-  fixed.sizes = FALSE,
-  pref.matrix = NULL,
+  type_dist = NULL,
+  fixed_sizes = FALSE,
+  pref_matrix = NULL,
   directed = FALSE,
-  loops = FALSE
+  loops = FALSE,
+  nodes = deprecated()
 )
 
 sample_asym_pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist.matrix = NULL,
-  pref.matrix = NULL,
-  loops = FALSE
+  type_dist_matrix = NULL,
+  pref_matrix = NULL,
+  loops = FALSE,
+  nodes = deprecated()
 )
 
 asym_pref(
-  nodes,
+  n,
   types,
   ...,
-  type.dist.matrix = NULL,
-  pref.matrix = NULL,
-  loops = FALSE
+  type_dist_matrix = NULL,
+  pref_matrix = NULL,
+  loops = FALSE,
+  nodes = deprecated()
 )
 }
 \arguments{
-\item{nodes}{The number of vertices in the graphs.}
+\item{n}{The number of vertices in the graphs.}
 
 \item{types}{The number of different vertex types.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{type.dist}{The distribution of the vertex types, a numeric vector of
+\item{type_dist}{The distribution of the vertex types, a numeric vector of
 length \sQuote{types} containing non-negative numbers. The vector will be
 normed to obtain probabilities. The default \code{NULL} gives a uniform
-distribution.}
+distribution, or near-equal group sizes when \code{fixed_sizes = TRUE}.}
 
-\item{fixed.sizes}{Fix the number of vertices with a given vertex type
-label. The \code{type.dist} argument gives the group sizes (i.e. number of
-vertices with the different labels) in this case.}
+\item{fixed_sizes}{Fix the number of vertices with a given vertex type
+label. The \code{type_dist} argument gives the group sizes (i.e. number of
+vertices with the different labels) in this case; they must be whole
+numbers summing to \code{n}. If \code{type_dist} is \code{NULL} (the default), the
+vertices are split into groups whose sizes differ by at most one.}
 
-\item{pref.matrix}{A square matrix giving the preferences of the vertex
+\item{pref_matrix}{A square matrix giving the preferences of the vertex
 types. The matrix has \sQuote{types} rows and columns. When generating
 an undirected graph, it must be symmetric. The default \code{NULL} sets all
 preferences to one.}
@@ -72,7 +78,9 @@ preferences to one.}
 
 \item{loops}{Logical, whether self-loops are allowed in the graph.}
 
-\item{type.dist.matrix}{The joint distribution of the in- and out-vertex
+\item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{n} instead.}
+
+\item{type_dist_matrix}{The joint distribution of the in- and out-vertex
 types. The default \code{NULL} gives a uniform distribution.}
 }
 \value{
@@ -101,13 +109,13 @@ The types of the generated vertices can be retrieved from the
 \code{intype} and \code{outtype} vertex attribute for \code{sample_asym_pref()}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_preference_game}{\code{preference_game()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_asymmetric_preference_game}{\code{asymmetric_preference_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_preference_game}{\code{preference_game()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_asymmetric_preference_game}{\code{asymmetric_preference_game()}}
 }
 
 \examples{
 
 pf <- matrix(c(1, 0, 0, 1), nrow = 2)
-g <- sample_pref(20, 2, pref.matrix = pf)
+g <- sample_pref(20, 2, pref_matrix = pf)
 \dontshow{if (rlang::is_installed("tcltk") && rlang::is_interactive()) withAutoprint(\{ # examplesIf}
 # example code
 
@@ -115,7 +123,7 @@ tkplot(g, layout = layout_with_fr)
 \dontshow{\}) # examplesIf}
 
 pf <- matrix(c(0, 1, 0, 0), nrow = 2)
-g <- sample_asym_pref(20, 2, pref.matrix = pf)
+g <- sample_asym_pref(20, 2, pref_matrix = pf)
 \dontshow{if (rlang::is_installed("tcltk") && rlang::is_interactive()) withAutoprint(\{ # examplesIf}
 tkplot(g, layout = layout_in_circle)
 \dontshow{\}) # examplesIf}

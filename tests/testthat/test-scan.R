@@ -133,7 +133,7 @@ test_that("General scan-stat works, US, scan-1, weighted, directed", {
 
 
 test_that("Issue 18 is resolved", {
-  g <- make_graph(c(1, 2, 2, 1, 1, 3, 3, 1, 2, 4, 3, 4, 3, 5, 5, 3, 4, 5, 5, 4))
+  g <- make_graph(c(1, 2, 2, 1, 1, 3, 3, 1, 2, 4, 3, 4, 3, 5, 5, 3, 4, 5, 5, 4), directed = TRUE)
   expect_equal(local_scan(g, mode = "all"), c(4, 3, 7, 6, 5))
   expect_equal(local_scan(g, mode = "out"), c(4, 3, 7, 2, 5))
   expect_equal(local_scan(g, mode = "in"), c(4, 2, 4, 6, 5))
@@ -148,15 +148,15 @@ test_that("Issue 18 is really resolved", {
     15, 18, 16, 5, 16, 10, 16, 13, 16, 18, 17, 5
   )
 
-  g <- make_graph(el)
+  g <- make_graph(el, directed = TRUE)
 
   sc1 <- sapply(make_ego_graph(g, order = 1, mode = "all"), ecount)
-  sc2 <- local_scan(graph.us = g, mode = "all", k = 1)
+  sc2 <- local_scan(graph_us = g, mode = "all", k = 1)
   expect_equal(sc1, sc2)
 
   g2 <- induced_subgraph(g, 5:8)
   sc21 <- sapply(make_ego_graph(g2, order = 1, mode = "all"), ecount)
-  sc22 <- local_scan(graph.us = g2, mode = "all", k = 1)
+  sc22 <- local_scan(graph_us = g2, mode = "all", k = 1)
   expect_equal(sc21, sc22)
 })
 
@@ -184,4 +184,74 @@ test_that("weights argument works", {
   expect_equal(r1, r2)
   r3 <- local_scan(g, k = 1, weighted = FALSE, weights = 1:10)
   expect_equal(r3, rep(2, 10))
+})
+
+test_that("local_scan(graph.us = , graph.them = ) are renamed", {
+  g1 <- make_ring(5)
+  g2 <- make_star(5, mode = "undirected")
+  expect_legacy_arg(
+    local_scan,
+    list(graph_them = g2),
+    "graph.us",
+    "graph_us",
+    g1
+  )
+  expect_legacy_arg(local_scan, list(g1), "graph.them", "graph_them", g2)
+})
+
+test_that("local_scan() with `neighborhoods` and `FUN` avoids deprecated functions (#3205)", {
+  # Turn any deprecation, such as the one of `induced.subgraph()`, into an error.
+  rlang::local_options(lifecycle_verbosity = "error")
+  g <- make_ring(5)
+  nbhd <- ego(g, 1, mode = "all")
+  expect_no_error(res <- local_scan(g, neighborhoods = nbhd, FUN = ecount))
+  expect_equal(res, rep(2, 5))
+
+  g2 <- make_star(5, mode = "undirected")
+  expect_no_error(
+    res2 <- local_scan(g, g2, neighborhoods = nbhd, FUN = ecount)
+  )
+  expect_equal(res2, c(2, 2, 0, 0, 2))
+})
+
+test_that("local_scan(weights = NA) ignores the weights", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  unweighted <- local_scan(g, k = 1)
+  expect_equal(local_scan(g, k = 1, weighted = TRUE, weights = NA), unweighted)
+  expect_equal(
+    local_scan(g, k = 0, weighted = TRUE, weights = NA),
+    local_scan(g, k = 0)
+  )
+  # A graph without a weight attribute is accepted too
+  expect_equal(
+    local_scan(make_ring(5), k = 1, weighted = TRUE, weights = NA),
+    unweighted
+  )
+})
+
+test_that("local_scan(weights = numeric(0)) still errors", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  expect_error(local_scan(g, k = 1, weighted = TRUE, weights = numeric(0)))
+})
+
+test_that("local_scan(weighted = TRUE) accepts `weights` on a graph without a weight attribute", {
+  g <- make_ring(5)
+  g_weighted <- g
+  E(g_weighted)$weight <- 1:5
+  expect_equal(
+    local_scan(g, k = 1, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, k = 1, weighted = TRUE)
+  )
+  expect_equal(
+    local_scan(g, k = 0, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, k = 0, weighted = TRUE)
+  )
+  expect_equal(
+    local_scan(g, g, k = 1, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, g_weighted, k = 1, weighted = TRUE)
+  )
+  # Without weights, the graph still needs a weight attribute
+  expect_error(local_scan(g, k = 1, weighted = TRUE))
 })

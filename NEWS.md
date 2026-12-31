@@ -1,5 +1,515 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9066
+
+## Bug fixes
+
+- C library is now 1.0.1-572-g42c54e925.
+
+- `betweenness()` and `edge_betweenness()` ignore edges with infinite weight, as the distance functions do; scores were wrong before unless a finite `cutoff` was used.
+
+- `cluster_edge_betweenness()` and `cluster_walktrap()` error on infinite edge weights; before, they returned meaningless communities, and `cluster_walktrap()` occasionally crashed.
+
+- `transitivity(type = "local")`, and `type = "barrat"` without weights, no longer read or write out of bounds when `vertices` holds 100 or more vertices, which could crash R.
+
+
+# igraph 2.99.99.9065
+
+## Bug fixes
+
+- `"a|b"` edge selectors work on graphs without vertex names, pick the lowest edge ID among parallel edges, and give `Invalid edge names` for missing vertices (#3228, #3235).
+
+- `local_scan(weighted = TRUE)` accepts `weights` for a graph without a `weight` attribute; `?is_weighted` and the main vignette explain the `weights` convention (#1810, #3233).
+
+- Generated C glue initializes an optional in/out matrix passed as `NULL` (#3168, #3234).
+
+- Breaking change: `voronoi_cells()` membership and DIMACS `source`/`target` are one-based; `realize_bipartite_degseq()` gives its first partition `type = FALSE` (#3209, #3216).
+
+- `k_shortest_paths()`, `graph_center()`, `max_degree()` and `voronoi_cells()` error on unused arguments in `...`, and the `min_cut()`, `vertex_connectivity()` and `edge_connectivity()` error for a lone `source` or `target` states the rule correctly (#3206, #3229).
+
+- Sparse `alpha_centrality()` and `power_centrality()` accept a `weights` vector on graphs with loops, `as.dendrogram()` and `as.hclust()` work for edgeless graphs with at least two vertices, `local_scan()` no longer warns, `split_join_distance()` accepts character memberships, and `dominator_tree()$dom` is `NaN` for unreachable vertices (#3205, #3220).
+
+- `component_distribution()`, `degree_distribution()`, `subgraph_centrality()`, `alpha_centrality()`, `farthest_vertices()` and `layout_components()` work on the null graph, and `local_scan()` accepts `weights = NA` (#3211, #3221).
+
+- `graphlet_proj()` errors on invalid or `NULL` `cliques` instead of crashing, and uses the given `mu` again (#3198, #3226).
+
+- Functions that take a single vertex, such as `subcomponent()`, `max_flow()` and `random_walk()`, error on a negative vertex ID instead of silently using another vertex (#3215, #3230).
+
+- `"from|to"` edge selectors error for non-existent edges and match either orientation in undirected graphs (#3203, #3218).
+
+- `print()` handles `NA` vertex names and 0-vertex graphs, `igraph_options("<name>")` returns the current value, `sir` summaries work for short epidemics, and `g$attr <- NULL` removes the attribute (#3207, #3222).
+
+- `graph_from_adjacency_matrix(add_rownames = NULL)`, `with_vertex_()`/`with_edge_()`/`with_graph_()` with local variables, and graph attributes of `make_full_bipartite_graph()` and `make_wheel()` (#3204, #3223).
+
+- `graph_from_biadjacency_matrix()` honours `multiple = FALSE` for sparse input, and weighted dense `as_biadjacency_matrix()` sums parallel edges (#3201, #3217).
+
+- `write_graph()` keeps `NA` in integer attributes and writes logical attributes containing `NA` as numeric; `"min"`/`"max"` attribute combinations return `NA` wherever it is (#3202, #3219).
+
+- `read_graph()` and `write_graph()` work with connections, `write_graph(format = "leda")` no longer warns by default, and `sample_grg()` validates its arguments (#3208, #3224).
+
+- `isomorphisms()` now returns mappings from `graph1` to `graph2` instead of their inverse, and `subgraph_isomorphisms(algorithm = "vf2", callback = )` calls the callback (#3199, #3225).
+
+- `sample_cit_types()`, `sample_cit_cit_types()`, `cit_types()` and `cit_cit_types()` work again with their default `types` and `pref` (#3200, #3231).
+
+- Corrupted graph objects raise a clean error instead of an assertion failure when their native pointer is restored (#829, #3212).
+
+- `write_graph()` no longer crashes when the LGL output file cannot be opened, or when DIMACS `source`/`target` are missing (#1023, #3197, #3192).
+
+- `disjoint_union()` no longer warns about duplicate vertex names when combining named and unnamed graphs (#3195).
+
+- `union()`, `intersection()`, `difference()` and `compose()` handle graphs with numeric vertex names (#3193).
+
+- `as.dendrogram()`, `as.hclust()`, `ape::as.phylo()` and `plot_dendrogram()` now error for `cluster_leading_eigen()` results instead of drawing a wrong dendrogram (#3213).
+
+- `c()` on vertex or edge sequences from different graphs now gives a single, well-formed warning (#3214).
+
+- `shortest_paths()`, `dfs()` and other single-vertex arguments now error when given several or negative vertex IDs (#699, #3210).
+
+- igraph builds again with LLVM flang (e.g. the CRAN/R-hub clang23 platform) (#2929, #3194).
+
+- `layout_with_lgl()` no longer produces tangled layouts with its default parameters (@szhorvat, #3170).
+
+- `weights = NA` is no longer ignored in `cluster_louvain()`, `cluster_leading_eigen()`, `cluster_optimal()`, `laplacian_matrix()`, `modularity_matrix()` and `graphlet_proj()`; `stochastic_matrix()` and `subgraph_centrality()` gain `weights` (@szhorvat, #3158).
+
+- `cluster_leiden()` no longer uses edge weights when `weights = NA`, nor a `weight` vertex attribute; it now supports directed graphs and the `"ER"` objective function (@szhorvat, #3157).
+
+- `sample_pa_age()` now warns when `zero_age_appeal`, `deg_coef` or `age_coef` is ignored because `time_window` is given (@szhorvat, #3152).
+
+- `sample_last_cit()` and `last_cit()` default `agebins` to a valid number of bins (#1676, #3141).
+
+- `chung_lu()`, `sample_chung_lu()` and `make_graph()` no longer silently swallow extra arguments (#3139).
+
+- Changing a graph with `[<-` handles parallel edges, negative and logical indices, and vectors of values (#3086).
+
+- Reading a graph with `[` agrees with `as_adjacency_matrix()` for parallel edges, loops and weights (#3085).
+
+- `graph_from_adjacency_matrix()` gives the same graph for sparse and dense input (#3099, #3112).
+
+- `vertex_attr<-` and `edge_attr<-` with the deprecated `index` argument work when called from package code (#3172).
+
+- `sample_pref()` and `pref()` with `fixed_sizes = TRUE` and the default `type_dist` split the vertices into near-equal groups (#3167).
+
+- `as_adj_list()` and `as_adj_edge_list()` list a loop of a directed graph twice with `mode = "all"`, as `degree()` counts it (#3111).
+
+- `membership()` fallback for hierarchical communities, and `probe1` handling in `bipartite_projection()` (#3164).
+
+- `layout_with_drl(use_seed = TRUE, dim = 3)` without `seed` no longer fails (#3163).
+
+## Features
+
+- Breaking change: Passing `scale` to `centr_eigen()` and `centr_eigen_tmax()` is an error (#3156).
+
+- `eigen_centrality()`, `centr_eigen()` and `centr_eigen_tmax()` take `mode` instead of `directed` (#3146, #3150).
+
+- `sample_sbm()` and `sbm()` default `n` to the sum of `block_sizes` (#3145).
+
+- Warn when a constructor relies on its directed default (#3144).
+
+- Warn when a directed graph relies on the default `mode = "all"` (#3143).
+
+- Clique and independent-set bounds default to `0` and `Inf` (#3142).
+
+- Breaking change: `sample_spanning_tree()` defaults to `vertex = NULL`, meaning no vertex (#1572, #3140).
+
+- Breaking change: An adjacency matrix counts a loop of an undirected graph twice by default, so that its row sums are the degrees (#3113).
+
+- Breaking change: Without an edge attribute, `g[i, j] <- k` gives the cell `k` edges, so `g[i, j] <- g[i, j]` keeps the graph (#3087).
+
+- `betweenness()` and `edge_betweenness()` gain `sources` and `targets` for subset betweenness; `edge_betweenness()` gains `normalized` (#3162).
+
+- `edge_density()` gains a `weights` argument for computing the weighted density (@szhorvat, #3153).
+
+- `cluster_spinglass()` accepts disconnected graphs, rejects self-loops, and keeps ignoring edge directions with the original implementation (#3165).
+
+- `girth()` uses the standard term "cycle" instead of "circle" for its argument and in its result (@szhorvat, #3147).
+
+- Breaking change: Rename the plot scale helpers to `vertex_color_scale()`, `vertex_size_scale()`, `edge_color_scale()` and `edge_width_scale()` (#3171).
+
+- Breaking change: Remove deprecated `estimate_betweenness()`, `estimate_edge_betweenness()`, `estimate_closeness()` (#3122, #3124).
+
+## Chore
+
+- Auto-update from GitHub Actions (#3236).
+
+- Require rlang \>= 1.2.0, which exports `check_string()` and `check_number_whole()` (#3232).
+
+- Auto-update from GitHub Actions (#3188).
+
+- Auto-update from GitHub Actions (#3186).
+
+- Auto-update from GitHub Actions (#3189).
+
+- Auto-update from GitHub Actions (#3190).
+
+- Auto-update from GitHub Actions (#3177).
+
+- Auto-update from GitHub Actions (#3178).
+
+## Documentation
+
+- Document that `weights = NA` ignores the `weight` edge attribute (#3196).
+
+- Update `layout_as_tree()`, `vertex_connectivity()`, `sample_pref()`, `read_graph()`, flow and `sample_growing()` docs for the current C core (#3161).
+
+- Fix the `motifs()` callback example so that it stops after 5 motifs (#3128).
+
+## Refactoring
+
+- Call generated `_impl()` functions instead of hand-written glue where possible (#2562).
+
+- `betweenness()` uses the C core's normalization (@szhorvat, #3121).
+
+## Testing
+
+- Pass `directed` in the `sample_pa_age()` ignored-arguments test (#3173).
+
+- Add regression tests for recent igraph C core fixes (#3166).
+
+## Breaking changes
+
+- Breaking change: `voronoi_cells()` membership and DIMACS `source`/`target` are one-based; `realize_bipartite_degseq()` gives its first partition `type = FALSE` (#3209, #3216).
+
+- Breaking change: Passing `scale` to `centr_eigen()` and `centr_eigen_tmax()` is an error (#3156).
+
+- Breaking change: `sample_spanning_tree()` defaults to `vertex = NULL`, meaning no vertex (#1572, #3140).
+
+- Breaking change: An adjacency matrix counts a loop of an undirected graph twice by default, so that its row sums are the degrees (#3113).
+
+- Breaking change: Without an edge attribute, `g[i, j] <- k` gives the cell `k` edges, so `g[i, j] <- g[i, j]` keeps the graph (#3087).
+
+- Breaking change: Rename the plot scale helpers to `vertex_color_scale()`, `vertex_size_scale()`, `edge_color_scale()` and `edge_width_scale()` (#3171).
+
+- Breaking change: Remove deprecated `estimate_betweenness()`, `estimate_edge_betweenness()`, `estimate_closeness()` (#3122, #3124).
+
+
+# igraph 2.99.99.9064
+
+## Bug fixes
+
+- C library is now 1.0.1-556-gfee4c9b78.
+
+- `cluster_spinglass()` received a series of upstream fixes (igraph/igraph#3075):
+  - Disconnected graphs are supported; graphs with at least two vertices and no edges are still rejected.
+  - Parallel edges are no longer dropped.
+  - The reported `modularity` is the value of the optimized objective function, which is not always a modularity.
+  - With `algorithm = "orig"`, the starting temperature is raised when needed, and `spins = 2` no longer hangs on very small graphs.
+  - `parupdate = TRUE` with `update_rule = "config"` uses correct community strengths.
+  - With `algorithm = "neg"`, very small weights (total below 0.001) no longer switch to a wrong null model.
+  - With `vertex`, the given vertex is always part of the returned community.
+  - Inputs that were silently mishandled now raise an error: self-loops; `update_rule = "simple"` or `"random"` with `vertex` or with `algorithm = "neg"`; negative weights with `vertex`; non-finite or all-zero weights; non-finite `gamma` or `gamma_minus`, negative `gamma_minus`; `cool_fact = 0` with positive temperatures; infinite `start_temp`.
+  - Results for a given seed differ from earlier versions.
+
+- `layout_as_tree()` no longer takes exponential time on some graphs, handles `mode = "in"` with several roots, and rejects invalid `root` IDs and negative `rootlevel`. When `root` is empty, roots are chosen by lowest eccentricity for graphs with fewer than 500 vertices and by highest degree for larger graphs (this was reversed); layouts may differ.
+
+- `layout_with_sugiyama()` without `layers` assigns layers of directed graphs with at most 1000 vertices so that edge spans are minimized, as intended; layouts may differ.
+
+
+# igraph 2.99.99.9063
+
+## Bug fixes
+
+- C library is now 1.0.1-520-g039bd820d.
+
+- `st_cuts()` and `st_min_cuts()` no longer recurse infinitely on graphs with more than 32 vertices.
+
+- `make_star(1)` and `make_wheel(1)` return the singleton graph instead of the null graph.
+
+- `cohesive_blocks()` finds all cohesive blocks, and only maximal ones.
+
+- `cluster_fast_greedy()` considers the last merge when choosing the membership, and returns `NaN` modularity when all weights are zero.
+
+- `sample_growing()` with `citation = FALSE` can choose vertex 1 as an edge target.
+
+- `layout_with_drl()` no longer reads out of bounds, no longer moves vertices outside the allowed area, uses current positions in its last stage, validates starting coordinates, and computes vertex density correctly in 3D.
+
+- `layout_with_lgl()` fixes vertex placement and no longer adds duplicate edges.
+
+- `layout_with_fr()`: the grid variant rebuilds its grid every iteration and no longer skips neighbouring cells; with `dim = 3`, forces on disconnected graphs are fixed.
+
+- `layout_with_sugiyama()` fixes edge routing in some multi-component graphs and barycenters of vertices without neighbours.
+
+- `write_graph(format = "leda")` writes boolean attributes correctly, no longer writes incorrect reversal edges, and no longer writes comment lines.
+
+- `read_graph(format = "ncol")` keeps trailing predefined vertices.
+
+- `min_cut()` handles zero-capacity cuts in undirected graphs and no longer ignores errors on directed graphs; flow and cut functions validate capacities.
+
+- `vertex_connectivity()` returns 0 for the null and singleton graphs.
+
+- `max_bipartite_match()`, `is_matching()` and `is_max_matching()` require `types` (and `weights`) of exactly the right length.
+
+- `subgraph_isomorphic(method = "lad")` validates `domains`.
+
+- `page_rank()` with `personalized` no longer fails on the null graph.
+
+## Performance
+
+- `vertex_connectivity()`, `cohesive_blocks()`, `is_mutual()`, `is_simple()`, `any_multiple()`, `count_multiple()` and `which_multiple()` are faster.
+
+- `layout_with_drl()` uses less memory; `layout_with_sugiyama()` is faster on graphs with many components.
+
+- Adding and deleting edges or vertices rebuilds the edge index in fewer passes.
+
+
+# igraph 2.99.99.9062
+
+## Bug fixes
+
+- `distances()` with `mode = "in"` no longer rejects repeated `vertices` when Johnson's algorithm is used (@szhorvat, #3132).
+
+- `max_cliques()` no longer uses the wrong vertices when `subset` and `file` are given together (@szhorvat, #3136).
+
+- Printing cohesive blocks no longer shows `NA`s for graphs with fewer than 10 vertices (@szhorvat, #3135).
+
+- Self-loops are no longer cut off at the border of `plot()` (@szhorvat, #3138).
+
+
+# igraph 2.99.99.9061
+
+## Bug fixes
+
+- `distances()` and `shortest_paths()` treat any all-NA `weights` as unweighted (#3127).
+
+## Documentation
+
+- Add an example to `consensus_tree()` (#3129).
+
+
+# igraph 2.99.99.9060
+
+## Bug fixes
+
+- Scalar logical and integer arguments reject `NA` (#3123).
+
+## Documentation
+
+- Use a colorblind-friendly palette for travel times in the paths article (#3079, #3125).
+
+
+# igraph 2.99.99.9059
+
+## Bug fixes
+
+- The C library is now igraph 1.0.1-424-g33e045c61.
+
+- `sample_pref()` with `fixed_sizes = TRUE` now fails when the group sizes in `type_dist` are not whole numbers. Before, it truncated them, so with sizes such as `0.29 * 100` some vertices got no type and no edges.
+
+- `write_graph(format = "gml")` prints non-integer `id` values with full precision in its warning, so a value like `1.0000000000000002` no longer appears as `1`.
+
+## Performance
+
+- `layout_with_kk()` is faster, by up to about 30% depending on the compiler and optimization level.
+
+- Creating graphs, adding and deleting edges, and deleting vertices are faster on large graphs.
+
+# igraph 2.99.99.9058
+
+## Bug fixes
+
+- `mst()` no longer triggers the `subgraph_from_edges()` argument-rename deprecation (#3117).
+
+- `igraph_version()` returns its result visibly again (#3033, #3104).
+
+### series
+
+- Report a forward ready to cut over after a landing (#3096).
+
+## Features
+
+- Breaking change: `cluster_edge_betweenness()` treats `weights` as strengths and gains `lengths` (#3083, #3103).
+
+## Documentation
+
+### series
+
+- Bump the version after a landing as fledge allows, and keep fledge off meanwhile (#3097).
+
+## Testing
+
+- Scrub the source location in the hub_and_authority_scores_impl() snapshots (#3110).
+
+- Seed the LAD time.limit tests with igraph_local_seed() and use algorithm (#3098).
+
+## Breaking changes
+
+- Breaking change: `cluster_edge_betweenness()` treats `weights` as strengths and gains `lengths` (#3083, #3103).
+
+
+# igraph 2.99.99.9057
+
+## Bug fixes
+
+- The bundled C library is now igraph 1.0.1-414-gcec76114e, with these fixes:
+
+  - `graph_from_adjacency_matrix()` with a dense matrix, `mode = "plus"` and `diag = "twice"` creates as many self-loops as the diagonal entry says, and with `weighted` gives them the diagonal entry as weight. Previously, it created half as many and rejected odd entries, or gave half the weight (igraph/igraph#3118).
+
+  - `spectrum()`, `embed_adjacency_matrix()` and `embed_laplacian_matrix()` count each self-loop of an undirected graph twice on the diagonal of the adjacency matrix. Their results change for such graphs; `embed_laplacian_matrix()` previously did not decompose the Laplacian.
+
+  - `write_graph(format = "dot")` quotes string attribute values such as `"192.168.0.1"` or `"-abc"`, and `-Inf`, so that Graphviz can read the file, and omits `NA` and `NaN` numeric attribute values.
+    It warns once per attribute, naming it, instead of once per vertex or edge, when it converts a logical attribute to numbers or skips an attribute of an unsupported type.
+
+  - `make_graph()` with a named graph and `write_graph(format = "dot")` compare names and keywords independently of the locale, for example in a Turkish locale.
+
+
+# igraph 2.99.99.9056
+
+## Breaking changes
+
+- The bundled C library is now igraph 1.0 (1.0.1-396-gd97545e77), replacing igraph 0.10.
+  Exported functions keep their arguments and, apart from the changes below, their results:
+
+  - Some randomized functions, such as `sample_islands()`, `layout_with_gem()` and `layout_with_dh()`, give different results than with igraph 0.10, even with the same seed.
+
+  - `graph_from_adjacency_matrix()` and `graph_from_biadjacency_matrix()` create the edges of a dense matrix column by column instead of row by row.
+
+  - `cluster_infomap()` uses the Infomap 2.8 implementation and can return different partitions and code lengths.
+
+  - `eigen_centrality()`, `centr_eigen()`, `hits_scores()`, `hub_score()` and `authority_score()` warn when the scores are not meaningful: for graphs without edges or with all-zero weights, for graphs that are not (strongly) connected, and for undirected graphs passed to `hits_scores()`.
+
+  - `hits_scores()` on a graph without edges returns an eigenvalue of 0 instead of `NaN`; the scores remain 1.
+
+## Lifecycle
+
+- `hits_scores(normalized = FALSE)` is superseded: the C core always scales the largest score to one, and the unit-length scaling is now done in R, with unchanged results.
+
+## Chore
+
+- Make David Schoch the maintainer (#3076).
+
+- Unflavor what the flavor reached after the seed, and land with the series' current version prefix (#3080).
+
+
+# igraph 2.99.99.9055
+
+## Bug fixes
+
+- Error messages that referred to renamed or undefined arguments (#3075).
+
+## Chore
+
+- Breaking change: Make argument deprecations from before igraph 2.2.0 defunct (#3067).
+
+- Breaking change: Remove 132 deprecated functions that no reverse dependency uses (#3066).
+
+## Documentation
+
+- Add topic vignettes (#3034).
+
+## Breaking changes
+
+- Breaking change: Make argument deprecations from before igraph 2.2.0 defunct (#3067).
+
+- Breaking change: Remove 132 deprecated functions that no reverse dependency uses (#3066).
+
+
+# igraph 2.99.99.9054
+
+## Bug fixes
+
+### flavor
+
+- Rename the package in the pkgdown articles too (#3062).
+
+- Write GML without explicit vertex IDs (@LeonidasZhak, #2710, #2745).
+
+### series
+
+- Read the GitHub repository out of a remote URL with BSD sed too (#3059).
+
+### tools
+
+- Categorize two functions igraph C 1.0 adds (#3060).
+
+## Performance
+
+- Speed up `read_graph()` and `write_graph()` for `~` paths, URLs and connections (@ptweezy, #3011).
+
+## Testing
+
+- Normalize the package name in the new deprecation snapshots (#3061).
+
+- Use renamed arguments in `ego()` and `shortest_paths()` tests (#3058).
+
+- Record legacy-matrix deprecation snapshots under lifecycle errors (#3056).
+
+
+# igraph 2.99.99.9053
+
+## Bug fixes
+
+- Ignore stored zeros in sparse adjacency (@j-stroey, #3010, #3012).
+
+- Sample_pa_age() out-degree args, component_distribution(mul.size), shortest_paths(inbound.edges), sample_traits\*() return value (#3053).
+
+- Keep numeric and factor vertex names in vertex sequences returned by `max_cliques()`, `ego()` and similar functions (#3052).
+
+- Clearer migration deprecation messages (detected call and headline) (#3051).
+
+### series
+
+- Run copied and sibling scripts under the running bash (#3050).
+
+## Features
+
+- Refactor and extend `plot.igraph()` with new features (#2711).
+
+- Add `equal_graphs()` to compare graphs regardless of vertex and edge order (#349, #2922).
+
+## Chore
+
+- Use released roxygen2 that has the roclet fix now (#3054).
+
+- Pass explicit vertex-pair vectors in internal edge callers (#2954).
+
+## Refactoring
+
+- Rename algorithm-selection arguments to `algorithm` and measure selection to `measure` (#2932, #2951).
+
+- Snake_case the dotted arguments of the structural and conversion functions (#2932, #2950).
+
+- Snake_case the dotted arguments of the community, HRG, motif and graphlet functions (#2932, #2948).
+
+- Snake_case the dotted arguments of the layout functions (#2932, #2947).
+
+- Snake_case the dotted arguments of the graph generators and degree-sequence functions (#2932, #2946).
+
+- Rename iteration arguments to `n_iter`/`max_iter` (#2932, #2945).
+
+- Rename `index` to `vertices`/`edges` in the attribute accessors (#2932, #2944).
+
+- Rename edge-selector arguments to `edges` (#2932, #2943).
+
+- Rename vertex-selector arguments to `vertices` and `vertex` (#2932, #2864).
+
+- Purge legacy alias formals via the migration registry (#2932, #2863).
+
+- Rename normalization flags to `normalized` (#2932, #2862).
+
+- Snake_case weights arguments in clique functions and `cluster_infomap()` (#2932, #2861).
+
+- Rename `nodes` to `n` in generators and `centr_*_tmax()` (#2932, #2860).
+
+- Rename `algo` to `algorithm` in `page_rank()`, `feedback_arc_set()` and `feedback_vertex_set()` (#2932, #2859).
+
+## Performance
+
+- Read attributes without building a complete vertex or edge sequence (#2928).
+
+- Index vertex sequences by a literal name or logical without building the data mask (#2927).
+
+- Return a single-index result of `[.igraph.vs` without `c()` (#2940).
+
+## Testing
+
+### touchstone
+
+- Benchmark name-free uses of vertex sequences on named graphs (#2939).
+
+## Uncategorized
+
+- Feat: accept two-column matrices/data frames in edge functions (#2700) (@schochastics, @41898282+github-actions\[bot\], #1827).
+
+
 # igraph 2.99.99.9052
 
 ## Bug fixes

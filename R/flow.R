@@ -1,110 +1,3 @@
-#' Vertex connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `vertex.disjoint.paths()` was renamed to [vertex_disjoint_paths()] to create a more
-#' consistent API.
-#' @inheritParams vertex_disjoint_paths
-#' @keywords internal
-#' @export
-vertex.disjoint.paths <- function(graph, source = NULL, target = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "vertex.disjoint.paths()",
-    "vertex_disjoint_paths()"
-  )
-  vertex_disjoint_paths(graph = graph, source = source, target = target)
-} # nocov end
-
-#' Vertex connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `vertex.connectivity()` was renamed to [vertex_connectivity()] to create a more
-#' consistent API.
-#' @inheritParams vertex_connectivity
-#' @keywords internal
-#' @export
-vertex.connectivity <- function(
-  graph,
-  source = NULL,
-  target = NULL,
-  checks = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "vertex.connectivity()",
-    "vertex_connectivity()"
-  )
-  vertex_connectivity(
-    graph = graph,
-    source = source,
-    target = target,
-    checks = checks
-  )
-} # nocov end
-
-#' List all minimum \((s,t)\)-cuts of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `stMincuts()` was renamed to [st_min_cuts()] to create a more
-#' consistent API.
-#' @inheritParams st_min_cuts
-#' @keywords internal
-#' @export
-stMincuts <- function(graph, source, target, capacity = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "stMincuts()", "st_min_cuts()")
-  st_min_cuts(
-    graph = graph,
-    source = source,
-    target = target,
-    capacity = capacity
-  )
-} # nocov end
-
-#' List all (s,t)-cuts of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `stCuts()` was renamed to [st_cuts()] to create a more
-#' consistent API.
-#' @inheritParams st_cuts
-#' @keywords internal
-#' @export
-stCuts <- function(graph, source, target) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "stCuts()", "st_cuts()")
-  st_cuts(graph = graph, source = source, target = target)
-} # nocov end
-
-#' Minimum size vertex separators
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `minimum.size.separators()` was renamed to [min_separators()] to create a more
-#' consistent API.
-#' @inheritParams min_separators
-#' @keywords internal
-#' @export
-minimum.size.separators <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "minimum.size.separators()",
-    "min_separators()"
-  )
-  min_separators(graph = graph)
-} # nocov end
-
 #' Minimum size vertex separators
 #'
 #' @description
@@ -125,70 +18,6 @@ minimal.st.separators <- function(graph) {
   min_st_separators(graph = graph)
 } # nocov end
 
-#' Vertex separators
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `is.separator()` was renamed to [is_separator()] to create a more
-#' consistent API.
-#' @inheritParams is_separator
-#' @keywords internal
-#' @export
-is.separator <- function(graph, candidate) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "is.separator()", "is_separator()")
-  is_separator(graph = graph, candidate = candidate)
-} # nocov end
-
-#' Minimal vertex separators
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `is.minimal.separator()` was renamed to [is_min_separator()] to create a more
-#' consistent API.
-#' @inheritParams is_min_separator
-#' @keywords internal
-#' @export
-is.minimal.separator <- function(graph, candidate) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "is.minimal.separator()",
-    "is_min_separator()"
-  )
-  is_min_separator(graph = graph, candidate = candidate)
-} # nocov end
-
-#' Minimum cut in a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.mincut()` was renamed to [min_cut()] to create a more
-#' consistent API.
-#' @inheritParams min_cut
-#' @keywords internal
-#' @export
-graph.mincut <- function(
-  graph,
-  source = NULL,
-  target = NULL,
-  capacity = NULL,
-  value.only = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.mincut()", "min_cut()")
-  min_cut(
-    graph = graph,
-    source = source,
-    target = target,
-    capacity = capacity,
-    value.only = value.only
-  )
-} # nocov end
-
 #' Maximum flow in a graph
 #'
 #' @description
@@ -203,52 +32,6 @@ graph.maxflow <- function(graph, source, target, capacity = NULL) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "graph.maxflow()", "max_flow()")
   max_flow(graph = graph, source = source, target = target, capacity = capacity)
-} # nocov end
-
-#' Edge connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.adhesion()` was renamed to [adhesion()] to create a more
-#' consistent API.
-#' @inheritParams adhesion
-#' @keywords internal
-#' @export
-graph.adhesion <- function(graph, checks = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.adhesion()", "adhesion()")
-  adhesion(graph = graph, checks = checks)
-} # nocov end
-
-#' Edge connectivity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `edge.disjoint.paths()` was renamed to [edge_connectivity()] to create a more
-#' consistent API.
-#' @inheritParams edge_connectivity
-#' @keywords internal
-#' @export
-edge.disjoint.paths <- function(
-  graph,
-  source = NULL,
-  target = NULL,
-  checks = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "edge.disjoint.paths()",
-    "edge_connectivity()"
-  )
-  edge_connectivity(
-    graph = graph,
-    source = source,
-    target = target,
-    checks = checks
-  )
 } # nocov end
 
 #' Edge connectivity
@@ -281,21 +64,6 @@ edge.connectivity <- function(
   )
 } # nocov end
 
-#' Dominator tree
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `dominator.tree()` was renamed to [dominator_tree()] to create a more
-#' consistent API.
-#' @inheritParams dominator_tree
-#' @keywords internal
-#' @export
-dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "dominator.tree()", "dominator_tree()")
-  dominator_tree(graph = graph, root = root, mode = mode)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2006-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -346,11 +114,13 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
-#' @param value.only Logical, if `TRUE` only the minimum cut value
+#'   Capacities must not be negative or `NaN`; a vector of only `NA` values
+#'   means unit capacities.
+#' @param value_only Logical, if `TRUE` only the minimum cut value
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.
 #' @return For `min_cut()` a nuieric constant, the value of the minimum
-#'   cut, except if `value.only = FALSE`. In this case a named list with
+#'   cut, except if `value_only = FALSE`. In this case a named list with
 #'   components:
 #'   \describe{
 #'     \item{value}{
@@ -377,11 +147,11 @@ dominator.tree <- function(graph, root, mode = c("out", "in", "all", "total")) {
 #' @examples
 #' g <- make_ring(100)
 #' min_cut(g, capacity = rep(1, vcount(g)))
-#' min_cut(g, value.only = FALSE, capacity = rep(1, vcount(g)))
+#' min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #'
-#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
 #' E(g2)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-#' min_cut(g2, value.only = FALSE)
+#' min_cut(g2, value_only = FALSE)
 #' @family flow
 #' @export
 min_cut <- function(
@@ -390,7 +160,7 @@ min_cut <- function(
   target = NULL,
   ...,
   capacity = NULL,
-  value.only = TRUE
+  value_only = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: min_cut, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -405,17 +175,20 @@ min_cut <- function(
       }
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(capacity)) base::c(capacity = "capacity"),
-        if (!base::missing(value.only)) base::c(value.only = "value.only")
+        if (!base::missing(value.only)) base::c(value_only = "value.only")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(capacity)) "capacity",
-      if (!base::missing(value.only)) "value.only"
+      if (!base::missing(capacity)) "capacity"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(value_only)) "value_only"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn min_cut} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -424,7 +197,7 @@ min_cut <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `min_cut()` with positional or abbreviated arguments"),
+        what = base::I("Calling `min_cut()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  min_cut(", base::paste(base::c("graph", "source", "target", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    min_cut(", base::paste(base::c("graph", "source", "target", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -440,27 +213,26 @@ min_cut <- function(
   }
 
   if (xor(is.null(source), is.null(target))) {
-    cli::cli_abort(c(
-      "{.arg source} and {.arg target} must not be specified at the same time.",
-      i = "Specify either {.arg source} or {.arg target} or neither."
-    ))
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must be given together, or both omitted."
+    )
   }
 
   if (!is.null(capacity)) {
     capacity <- as.numeric(capacity)
   }
 
-  value.only <- as.logical(value.only)
+  value_only <- as.logical(value_only)
   on.exit(.Call(Rx_igraph_finalizer))
 
   if (is.null(target) && is.null(source)) {
-    if (value.only) {
+    if (value_only) {
       res <- mincut_value_impl(graph = graph, capacity = capacity)
     } else {
       res <- mincut_impl(graph = graph, capacity = capacity)
     }
   } else {
-    if (value.only) {
+    if (value_only) {
       res <- st_mincut_value_impl(
         graph = graph,
         source = source,
@@ -529,13 +301,19 @@ min_cut <- function(
 #' @param \dots For `vertex_connectivity()`, these dots must be empty. For
 #'   `cohesion()`, unused, present for S3 method consistency but may be used
 #'   by other methods that implement it.
-#' @param checks Logical. Whether to check that the graph is connected
-#'   and also the degree of the vertices. If the graph is not (strongly)
-#'   connected then the connectivity is obviously zero. Otherwise if the minimum
-#'   degree is one then the vertex connectivity is also one. It is a good idea to
-#'   perform these checks, as they can be done quickly compared to the
-#'   connectivity calculation itself.  They were suggested by Peter McMahan,
-#'   thanks Peter.
+#' @param checks Logical. Whether to check if the graph is connected or
+#'   complete and also the degree of the vertices.
+#'   If the graph is not (strongly) connected then the connectivity is
+#'   obviously zero.
+#'   Otherwise if the minimum degree is one then the vertex connectivity is also
+#'   one.
+#'   If the graph is complete, the connectivity is the number of vertices minus
+#'   one.
+#'   If a (strongly) connected graph can be disconnected by removing a single
+#'   vertex, the connectivity is one.
+#'   It is a good idea to perform these checks, as they can be done quickly
+#'   compared to the connectivity calculation itself.
+#'   They were suggested by Peter McMahan, thanks Peter.
 #' @return A scalar real value.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @references White, Douglas R and Frank Harary 2001. The Cohesiveness of
@@ -546,9 +324,9 @@ min_cut <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100, m = 1)
+#' g <- sample_pa(100, m = 1, directed = TRUE)
 #' g <- delete_edges(g, E(g)[100 %--% 1])
-#' g2 <- sample_pa(100, m = 5)
+#' g2 <- sample_pa(100, m = 5, directed = TRUE)
 #' g2 <- delete_edges(g2, E(g2)[100 %--% 1])
 #' vertex_connectivity(g, 100, 1)
 #' vertex_connectivity(g2, 100, 1)
@@ -556,7 +334,7 @@ min_cut <- function(
 #'
 #' g <- sample_gnp(50, 5 / 50)
 #' g <- as_directed(g)
-#' g <- induced_subgraph(g, subcomponent(g, 1))
+#' g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 #' cohesion(g)
 #'
 vertex_connectivity <- function(
@@ -617,10 +395,9 @@ vertex_connectivity <- function(
       target = target
     )
   } else {
-    cli::cli_abort(c(
-      "{.arg source} and {.arg target} must not be specified at the same time.",
-      i = "Specify either {.arg source} or {.arg target} or neither."
-    ))
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must be given together, or both omitted."
+    )
   }
 }
 
@@ -693,15 +470,15 @@ vertex_connectivity <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100, m = 1)
-#' g2 <- sample_pa(100, m = 5)
+#' g <- sample_pa(100, m = 1, directed = TRUE)
+#' g2 <- sample_pa(100, m = 5, directed = TRUE)
 #' edge_connectivity(g, 100, 1)
 #' edge_connectivity(g2, 100, 1)
 #' edge_disjoint_paths(g2, 100, 1)
 #'
 #' g <- sample_gnp(50, 5 / 50)
 #' g <- as_directed(g)
-#' g <- induced_subgraph(g, subcomponent(g, 1))
+#' g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 #' adhesion(g)
 #'
 edge_connectivity <- function(
@@ -762,10 +539,9 @@ edge_connectivity <- function(
       target = target
     )
   } else {
-    cli::cli_abort(c(
-      "{.arg source} and {.arg target} must not be specified at the same time.",
-      i = "Specify either {.arg source} or {.arg target} or neither."
-    ))
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must be given together, or both omitted."
+    )
   }
 }
 
@@ -935,10 +711,11 @@ st_cuts <- function(graph, source, target) {
 #' @param target The ID of the target vertex.
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Numeric vector giving the edge capacities. If this is
-#'   `NULL` and the graph has a `weight` edge attribute, then this
+#'   `NULL` and the graph has a `capacity` edge attribute, then this
 #'   attribute defines the edge capacities. For forcing unit edge capacities,
-#'   even for graphs that have a `weight` edge attribute, supply `NA`
+#'   even for graphs that have a `capacity` edge attribute, supply `NA`
 #'   here.
+#'   Capacities must be strictly positive.
 #' @return A list with entries:
 #'   \describe{
 #'     \item{value}{
@@ -1154,8 +931,12 @@ dominator_tree <- function(
     res$leftout <- create_vs(graph, res$leftout)
   }
 
-  # Replace 0 with -1 in `res$dom' to conform with documentation
+  # The C core uses -2 for unreachable vertices and -1 for the root,
+  # which are -1 and 0 here after the shift to 1-based IDs.
+  # Map them to `NaN` and -1, as documented.
+  unreachable <- res$dom == -1
   res$dom[res$dom == 0] <- -1
+  res$dom[unreachable] <- NaN
 
   res
 }
@@ -1238,6 +1019,8 @@ min_st_separators <- function(graph) {
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
 #'   Note that the `weight` edge attribute is not used by this function.
+#'   Capacities must not be negative or `NaN`; a vector of only `NA` values
+#'   means unit capacities.
 #' @return A named list with components:
 #'   \describe{
 #'     \item{value}{

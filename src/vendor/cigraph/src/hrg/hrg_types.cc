@@ -32,7 +32,7 @@
 // ***********************************************************************
 
 #include "igraph_hrg.h"
-#include "igraph_constructors.h"
+#include "igraph_interface.h"
 #include "igraph_random.h"
 
 #include "hrg/rbtree.h"
@@ -1386,7 +1386,7 @@ double dendro::getSplitTotalWeight() const {
 // ***********************************************************************
 
 bool dendro::importDendrogramStructure(const igraph_hrg_t *hrg) {
-    igraph_integer_t size = igraph_hrg_size(hrg);
+    igraph_int_t size = igraph_hrg_size(hrg);
 
     if (size > INT_MAX) {
         throw std::range_error("Hierarchical random graph too large for the HRG module");
@@ -1579,7 +1579,6 @@ void dendro::monteCarloMove(double &delta, bool &ftaken, const double T) {
     int x, y, e_x, e_y, n_i, n_j, n_k, n_x, n_y;
     short int t;
     double p_x, p_y, L_x, L_y, dLogL;
-    string new_split;
 
     // The remainder of the code executes a single MCMC move, where we
     // sample the dendrograms proportionally to their likelihoods (i.e.,
@@ -2530,7 +2529,7 @@ void graph::resetLinks() {
 
 // **********************************************************************
 
-void graph::setAdjacencyHistograms(const igraph_integer_t bin_count) {
+void graph::setAdjacencyHistograms(const igraph_int_t bin_count) {
     // For all possible adjacencies, setup an edge histograms
     num_bins = bin_count + 1;
     bin_resolution = 1.0 / (double)(bin_count);

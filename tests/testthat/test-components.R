@@ -35,7 +35,7 @@ test_that("is_connected works", {
 })
 
 test_that("is_connected returns FALSE for the null graph", {
-  empty <- make_empty_graph(0)
+  empty <- make_empty_graph(0, directed = TRUE)
   expect_false(is_connected(empty))
 })
 
@@ -49,13 +49,13 @@ test_that("decompose works", {
 })
 
 test_that("decompose works for many components", {
-  large_empty <- make_empty_graph(5001)
+  large_empty <- make_empty_graph(5001, directed = TRUE)
   large_empty_decompose <- decompose(large_empty)
   expect_length(large_empty_decompose, 5001)
 })
 
 test_that("decompose works for many components and attributes", {
-  large_empty <- make_empty_graph(5001)
+  large_empty <- make_empty_graph(5001, directed = TRUE)
   V(large_empty)$name <- seq_len(vcount(large_empty))
   large_empty_decompose <- decompose(large_empty)
   expect_length(large_empty_decompose, 5001)
@@ -94,7 +94,7 @@ test_that("component_distribution() finds correct distribution", {
   expect_equal(component_distribution(g), ref)
 })
 
-test_that("component_distribution(mul.size = TRUE) weights by component size", {
+test_that("component_distribution(mul_size = TRUE) weights by component size", {
   g <- graph_from_literal(
     A,
     B - C,
@@ -105,9 +105,9 @@ test_that("component_distribution(mul.size = TRUE) weights by component size", {
   # Share of the 8 vertices that sit in components of size 0, 1, 2, 3.
   ref <- c(0, 1, 4, 3) / 8
 
-  expect_equal(component_distribution(g, mul.size = TRUE), ref)
+  expect_equal(component_distribution(g, mul_size = TRUE), ref)
   expect_equal(
-    component_distribution(g, cumulative = TRUE, mul.size = TRUE),
+    component_distribution(g, cumulative = TRUE, mul_size = TRUE),
     rev(cumsum(rev(ref)))
   )
 })
@@ -147,9 +147,12 @@ test_that("largest strongly and weakly components are correct", {
 })
 
 test_that("the largest component of a null graph is a valid null graph", {
-  nullgraph <- make_empty_graph(0)
+  nullgraph <- make_empty_graph(0, directed = TRUE)
 
-  expect_isomorphic(largest_component(make_empty_graph(0)), nullgraph)
+  expect_isomorphic(
+    largest_component(make_empty_graph(0, directed = TRUE)),
+    nullgraph
+  )
 })
 
 test_that("articulation_points works", {
@@ -256,7 +259,7 @@ test_that("is_biconnected works", {
   g <- make_full_graph(3)
   expect_true(is_biconnected(g))
 
-  g <- make_graph(c(1, 2, 2, 3, 3, 1, 1, 4, 4, 4))
+  g <- make_graph(c(1, 2, 2, 3, 3, 1, 1, 4, 4, 4), directed = TRUE)
   expect_false(is_biconnected(g))
 })
 
@@ -267,12 +270,12 @@ test_that("decompose() tail arguments and legacy positional recovery", {
   g <- add_vertices(make_graph(c(1, 2, 2, 1, 3, 4), directed = TRUE), 1)
 
   # Only the mutual pair is a strong component with at least 2 vertices.
-  res <- decompose(g, mode = "strong", max.comps = 2, min.vertices = 2)
+  res <- decompose(g, mode = "strong", max_comps = 2, min_vertices = 2)
   expect_length(res, 1)
   expect_equal(vcount(res[[1]]), 2)
 
   # max.comps caps the 3 weak components at 2.
-  expect_length(decompose(g, max.comps = 2), 2)
+  expect_length(decompose(g, max_comps = 2), 2)
 
   lifecycle::expect_deprecated(res2 <- decompose(g, "strong"))
   ref <- decompose(g, mode = "strong")
@@ -287,4 +290,24 @@ test_that("largest_component() legacy positional recovery", {
 
   lifecycle::expect_deprecated(res <- largest_component(g, "strong"))
   expect_identical_graphs(res, largest_component(g, mode = "strong"))
+})
+
+test_that("component and decompose renames recover the legacy dotted names", {
+  g <- make_ring(5) %du% make_ring(3)
+  expect_legacy_arg(
+    component_distribution,
+    list(g),
+    "mul.size",
+    "mul_size",
+    FALSE
+  )
+  expect_legacy_arg(decompose, list(g), "max.comps", "max_comps", 1)
+  expect_legacy_arg(decompose, list(g), "min.vertices", "min_vertices", 4)
+})
+
+test_that("component_distribution() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  expect_equal(component_distribution(g), numeric())
+  expect_equal(component_distribution(g, cumulative = TRUE), numeric())
+  expect_equal(component_distribution(g, mul_size = TRUE), numeric())
 })

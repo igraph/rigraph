@@ -9,7 +9,7 @@ layout_with_kk(
   ...,
   coords = NULL,
   dim = c(2, 3),
-  maxiter = NULL,
+  max_iter = NULL,
   epsilon = 0,
   kkconst = NULL,
   weights = NULL,
@@ -39,13 +39,13 @@ Default: \code{NULL}.}
 dimensional layouts are places on a plane, three dimensional ones in the 3d
 space.}
 
-\item{maxiter}{The maximum number of iterations to perform. The algorithm
+\item{max_iter}{The maximum number of iterations to perform. The algorithm
 might terminate earlier, see the \code{epsilon} argument. The default \code{NULL}
 uses \code{50 * vcount(graph)}.}
 
 \item{epsilon}{Numeric scalar, the algorithm terminates, if the maximal
 delta is less than this. (See the reference below for what delta means.) If
-you set this to zero, then the function always performs \code{maxiter}
+you set this to zero, then the function always performs \code{max_iter}
 iterations.}
 
 \item{kkconst}{Numeric scalar, the Kamada-Kawai vertex attraction constant.
@@ -53,7 +53,9 @@ The default \code{NULL} uses the number of vertices.}
 
 \item{weights}{Edge weights, larger values will result in longer edges.
 Note that this is the opposite of \code{\link[=layout_with_fr]{layout_with_fr()}}, which produces
-shorter edges for larger weights. Weights must be positive.}
+shorter edges for larger weights. Weights must be positive.
+The \code{weight} edge attribute is used by default, if present.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{minx}{Numeric vector that gives lower boundaries
 for the \sQuote{x} coordinates of the vertices.
@@ -77,7 +79,7 @@ Default: \code{NULL}.}
 \item{niter, sigma, initemp, coolexp}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} These
 arguments are not supported from igraph version 0.8.0 and are ignored (with a warning).}
 
-\item{start}{Deprecated synonym for \code{coords}, for compatibility.}
+\item{start}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{coords} instead.}
 }
 \value{
 A numeric matrix with two (dim=2) or three (dim=3) columns, and as
@@ -95,7 +97,7 @@ This function was rewritten from scratch in igraph version 0.8.0 and it
 follows truthfully the original publication by Kamada and Kawai now.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_kamada_kawai_3d}{\code{layout_kamada_kawai_3d()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_kamada_kawai}{\code{layout_kamada_kawai()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

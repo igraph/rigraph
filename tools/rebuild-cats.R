@@ -77,13 +77,13 @@ placements <- rbind(
   # --- Previously-new additions (from initial reconciliation) ---------------
 
   # basic-igraph / adding-and-deleting-vertices-and-edges
-  c("basic-igraph", "adding-and-deleting-vertices-and-edges", "igraph_delete_vertices_idx"),
+  c("basic-igraph", "adding-and-deleting-vertices-and-edges", "igraph_delete_vertices_map"),
 
   # bipartite / create-two-mode-networks
   c("bipartite", "create-two-mode-networks", "igraph_bipartite_game"),
 
   # generators / regular-structure-generators  (typo fix; replaces removed igraph_lcf)
-  c("generators", "regular-structure-generators", "igraph_lcf_vector"),
+  c("generators", "regular-structure-generators", "igraph_lcf"),
 
   # generators / adjacency-generators
   c("generators", "adjacency-generators", "igraph_weighted_sparsemat"),
@@ -183,6 +183,7 @@ placements <- rbind(
 
   c("structural", "mutual-edges", "igraph_has_mutual"),
   c("structural", "mutual-edges", "igraph_is_mutual"),
+  c("structural", "mutual-edges", "igraph_is_reciprocal"),
   c("structural", "mutual-edges", "igraph_reciprocity"),
 
   c("structural", "summary-statistics", "igraph_density"),
@@ -195,8 +196,6 @@ placements <- rbind(
   #     producing R/aaa-uncategorized.R.
 
   # renamed or added beside a function placed above
-  c("basic-igraph", "adding-and-deleting-vertices-and-edges", "igraph_delete_vertices_map"),
-  c("generators", "regular-structure-generators", "igraph_lcf"),
   c("games", "random-vectors", "igraph_rng_sample_dirichlet"),
   c("games", "random-vectors", "igraph_rng_sample_sphere_surface"),
   c("games", "random-vectors", "igraph_rng_sample_sphere_volume"),
@@ -210,6 +209,8 @@ placements <- rbind(
   c("community", "community-structure-based-on-the-optimization-of-modularity", "igraph_community_leiden_simple"),
   c("games", "erdos-renyi-games", "igraph_iea_game"),
   c("generators", "regular-structure-generators", "igraph_hamming"),
+  c("generators", "regular-structure-generators", "igraph_hexagonal_lattice"),
+  c("structural", "degree-sequences", "igraph_is_potentially_connected"),
   c("motifs", "finding-triangles", "igraph_is_triangle_free"),
   c("spatial", "proximity-graphs", "igraph_beta_weighted_gabriel_graph"),
   c("spatial", "proximity-graphs", "igraph_circle_beta_skeleton"),

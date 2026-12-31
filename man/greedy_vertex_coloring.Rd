@@ -7,7 +7,7 @@
 greedy_vertex_coloring(
   graph,
   ...,
-  heuristic = c("colored_neighbors", "dsatur")
+  algorithm = c("colored_neighbors", "dsatur")
 )
 }
 \arguments{
@@ -15,7 +15,7 @@ greedy_vertex_coloring(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{heuristic}{The selection heuristic for the next vertex to consider.
+\item{algorithm}{The selection heuristic for the next vertex to consider.
 Possible values are: \dQuote{colored_neighbors} selects the vertex with the
 largest number of already colored neighbors. \dQuote{dsatur} selects the
 vertex with the largest number of unique colors in its neighborhood, i.e.
@@ -40,7 +40,7 @@ obtained this way is not necessarily minimum but it can be calculated in
 linear time.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Coloring.html#igraph_vertex_coloring_greedy}{\code{vertex_coloring_greedy()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Coloring.html#igraph_vertex_coloring_greedy}{\code{vertex_coloring_greedy()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

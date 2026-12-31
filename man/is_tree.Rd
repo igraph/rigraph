@@ -47,12 +47,12 @@ By convention, the null graph (i.e. the graph with no vertices) is considered
 not to be a tree.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_tree}{\code{is_tree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_tree}{\code{is_tree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
 
-g <- make_tree(7, 2)
+g <- make_tree(7, 2, mode = "out")
 is_tree(g)
 is_tree(g, details = TRUE)
 

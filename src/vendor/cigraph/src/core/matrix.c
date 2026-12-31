@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -70,8 +69,8 @@
 
 igraph_error_t igraph_matrix_complex_real(const igraph_matrix_complex_t *m,
                                igraph_matrix_t *real) {
-    igraph_integer_t nrow = igraph_matrix_complex_nrow(m);
-    igraph_integer_t ncol = igraph_matrix_complex_ncol(m);
+    igraph_int_t nrow = igraph_matrix_complex_nrow(m);
+    igraph_int_t ncol = igraph_matrix_complex_ncol(m);
     IGRAPH_CHECK(igraph_matrix_resize(real, nrow, ncol));
     IGRAPH_CHECK(igraph_vector_complex_real(&m->data, &real->data));
     return IGRAPH_SUCCESS;
@@ -93,8 +92,8 @@ igraph_error_t igraph_matrix_complex_real(const igraph_matrix_complex_t *m,
 
 igraph_error_t igraph_matrix_complex_imag(const igraph_matrix_complex_t *m,
                                igraph_matrix_t *imag) {
-    igraph_integer_t nrow = igraph_matrix_complex_nrow(m);
-    igraph_integer_t ncol = igraph_matrix_complex_ncol(m);
+    igraph_int_t nrow = igraph_matrix_complex_nrow(m);
+    igraph_int_t ncol = igraph_matrix_complex_ncol(m);
     IGRAPH_CHECK(igraph_matrix_resize(imag, nrow, ncol));
     IGRAPH_CHECK(igraph_vector_complex_imag(&m->data, &imag->data));
     return IGRAPH_SUCCESS;
@@ -118,8 +117,8 @@ igraph_error_t igraph_matrix_complex_imag(const igraph_matrix_complex_t *m,
 igraph_error_t igraph_matrix_complex_realimag(const igraph_matrix_complex_t *m,
                                    igraph_matrix_t *real,
                                    igraph_matrix_t *imag) {
-    igraph_integer_t nrow = igraph_matrix_complex_nrow(m);
-    igraph_integer_t ncol = igraph_matrix_complex_ncol(m);
+    igraph_int_t nrow = igraph_matrix_complex_nrow(m);
+    igraph_int_t ncol = igraph_matrix_complex_ncol(m);
     IGRAPH_CHECK(igraph_matrix_resize(real, nrow, ncol));
     IGRAPH_CHECK(igraph_matrix_resize(imag, nrow, ncol));
     IGRAPH_CHECK(igraph_vector_complex_realimag(&m->data, &real->data,
@@ -145,10 +144,10 @@ igraph_error_t igraph_matrix_complex_realimag(const igraph_matrix_complex_t *m,
 igraph_error_t igraph_matrix_complex_create(igraph_matrix_complex_t *m,
                                  const igraph_matrix_t *real,
                                  const igraph_matrix_t *imag) {
-    igraph_integer_t nrowr = igraph_matrix_nrow(real);
-    igraph_integer_t ncolr = igraph_matrix_ncol(real);
-    igraph_integer_t nrowi = igraph_matrix_nrow(imag);
-    igraph_integer_t ncoli = igraph_matrix_ncol(imag);
+    igraph_int_t nrowr = igraph_matrix_nrow(real);
+    igraph_int_t ncolr = igraph_matrix_ncol(real);
+    igraph_int_t nrowi = igraph_matrix_nrow(imag);
+    igraph_int_t ncoli = igraph_matrix_ncol(imag);
 
     if (nrowr != nrowi || ncolr != ncoli) {
         IGRAPH_ERRORF("Dimensions of real (%" IGRAPH_PRId " by %" IGRAPH_PRId ") and "
@@ -158,7 +157,7 @@ igraph_error_t igraph_matrix_complex_create(igraph_matrix_complex_t *m,
 
     IGRAPH_CHECK(igraph_matrix_complex_init(m, nrowr, ncolr));
 
-    for (igraph_integer_t i = 0; i < nrowr * ncolr; i++) {
+    for (igraph_int_t i = 0; i < nrowr * ncolr; i++) {
         VECTOR(m->data)[i] = igraph_complex(VECTOR(real->data)[i], VECTOR(imag->data)[i]);
     }
 
@@ -183,10 +182,10 @@ igraph_error_t igraph_matrix_complex_create(igraph_matrix_complex_t *m,
 igraph_error_t igraph_matrix_complex_create_polar(igraph_matrix_complex_t *m,
                                        const igraph_matrix_t *r,
                                        const igraph_matrix_t *theta) {
-    igraph_integer_t nrowr = igraph_matrix_nrow(r);
-    igraph_integer_t ncolr = igraph_matrix_ncol(r);
-    igraph_integer_t nrowt = igraph_matrix_nrow(theta);
-    igraph_integer_t ncolt = igraph_matrix_ncol(theta);
+    igraph_int_t nrowr = igraph_matrix_nrow(r);
+    igraph_int_t ncolr = igraph_matrix_ncol(r);
+    igraph_int_t nrowt = igraph_matrix_nrow(theta);
+    igraph_int_t ncolt = igraph_matrix_ncol(theta);
 
     if (nrowr != nrowt || ncolr != ncolt) {
         IGRAPH_ERRORF("Dimensions of magnitude (%" IGRAPH_PRId " by %" IGRAPH_PRId ") and "
@@ -196,7 +195,7 @@ igraph_error_t igraph_matrix_complex_create_polar(igraph_matrix_complex_t *m,
 
     IGRAPH_CHECK(igraph_matrix_complex_init(m, nrowr, ncolr));
 
-    for (igraph_integer_t i = 0; i < nrowr * ncolr; i++) {
+    for (igraph_int_t i = 0; i < nrowr * ncolr; i++) {
         VECTOR(m->data)[i] = igraph_complex_polar(VECTOR(r->data)[i], VECTOR(theta->data)[i]);
     }
     return IGRAPH_SUCCESS;
@@ -219,19 +218,6 @@ igraph_bool_t igraph_matrix_complex_all_almost_e(igraph_matrix_complex_t *lhs,
                                                   igraph_real_t eps) {
     return lhs->ncol == rhs->ncol && lhs->nrow == rhs->nrow &&
             igraph_vector_complex_all_almost_e(&lhs->data, &rhs->data, eps);
-}
-
-/**
- * Deprecated in favour of \ref igraph_matrix_all_almost_e() which uses
- * relative tolerances. Will be removed in 0.11.
- *
- * Checks if two matrices are equal within an absolute tolerance.
- */
-igraph_bool_t igraph_matrix_all_e_tol(const igraph_matrix_t *lhs,
-                                      const igraph_matrix_t *rhs,
-                                      igraph_real_t tol) {
-    return lhs->ncol == rhs->ncol && lhs->nrow == rhs->nrow &&
-            igraph_vector_e_tol(&lhs->data, &rhs->data, tol);
 }
 
 
@@ -301,4 +287,34 @@ igraph_error_t igraph_matrix_zapsmall(igraph_matrix_t *m, igraph_real_t tol) {
  */
 igraph_error_t igraph_matrix_complex_zapsmall(igraph_matrix_complex_t *m, igraph_real_t tol) {
     return igraph_vector_complex_zapsmall(&m->data, tol);
+}
+
+/**
+ * \function igraph_matrix_is_any_nan
+ * \brief Checks if any element of a matrix is NaN.
+ *
+ * \param m The matrix to check.
+ * \return True if any element is NaN, false otherwise.
+ *
+ * \sa \ref igraph_matrix_is_all_finite()
+ *
+ * Time complexity: O(mn), the number of elements.
+ */
+igraph_bool_t igraph_matrix_is_any_nan(const igraph_matrix_t *m) {
+    return igraph_vector_is_any_nan(&m->data);
+}
+
+/**
+ * \function igraph_matrix_is_all_finite
+ * \brief Checks if all elements of a matrix are finite.
+ *
+ * \param m The matrix to check.
+ * \return True if none of the elements are infinite or NaN, false otherwise.
+ *
+ * \sa \ref igraph_matrix_is_any_nan()
+ *
+ * Time complexity: O(mn), the number of elements.
+ */
+igraph_bool_t igraph_matrix_is_all_finite(const igraph_matrix_t *m) {
+    return igraph_vector_is_all_finite(&m->data);
 }

@@ -1,120 +1,3 @@
-#' Predict edges based on a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.predict()` was renamed to [predict_edges()] to create a more
-#' consistent API.
-#' @inheritParams predict_edges
-#' @keywords internal
-#' @export
-hrg.predict <- function(
-  graph,
-  hrg = NULL,
-  start = FALSE,
-  num.samples = 10000,
-  num.bins = 25
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.predict()", "predict_edges()")
-  predict_edges(
-    graph = graph,
-    hrg = hrg,
-    start = start,
-    num.samples = num.samples,
-    num.bins = num.bins
-  )
-} # nocov end
-
-#' Fit a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.fit()` was renamed to [fit_hrg()] to create a more
-#' consistent API.
-#' @inheritParams fit_hrg
-#' @keywords internal
-#' @export
-hrg.fit <- function(graph, hrg = NULL, start = FALSE, steps = 0) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.fit()", "fit_hrg()")
-  fit_hrg(graph = graph, hrg = hrg, start = start, steps = steps)
-} # nocov end
-
-#' Sample from a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.game()` was renamed to [sample_hrg()] to create a more
-#' consistent API.
-#' @inheritParams sample_hrg
-#' @keywords internal
-#' @export
-hrg.game <- function(hrg) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.game()", "sample_hrg()")
-  sample_hrg(hrg = hrg)
-} # nocov end
-
-#' Create an igraph graph from a hierarchical random graph model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.dendrogram()` was renamed to [hrg_tree()] to create a more
-#' consistent API.
-#' @inheritParams hrg_tree
-#' @keywords internal
-#' @export
-hrg.dendrogram <- function(hrg) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.dendrogram()", "hrg_tree()")
-  hrg_tree(hrg = hrg)
-} # nocov end
-
-#' Create a hierarchical random graph from an igraph graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.create()` was renamed to [hrg()] to create a more
-#' consistent API.
-#' @inheritParams hrg
-#' @keywords internal
-#' @export
-hrg.create <- function(graph, prob) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.create()", "hrg()")
-  hrg(graph = graph, prob = prob)
-} # nocov end
-
-#' Create a consensus tree from several hierarchical random graph models
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `hrg.consensus()` was renamed to [consensus_tree()] to create a more
-#' consistent API.
-#' @inheritParams consensus_tree
-#' @keywords internal
-#' @export
-hrg.consensus <- function(
-  graph,
-  hrg = NULL,
-  start = FALSE,
-  num.samples = 10000
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "hrg.consensus()", "consensus_tree()")
-  consensus_tree(
-    graph = graph,
-    hrg = hrg,
-    start = start,
-    num.samples = num.samples
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2011-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -335,7 +218,7 @@ fit_hrg <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param start Logical, whether to start the fitting/sampling from the
 #'   supplied `igraphHRG` object, or from a random starting point.
-#' @param num.samples Number of samples to use for consensus generation or
+#' @param n_samples Number of samples to use for consensus generation or
 #'   missing edge prediction.
 #' @return `consensus_tree()` returns a list of two objects. The first
 #'   is an `igraphHRGConsensus` object, the second is an
@@ -355,13 +238,21 @@ fit_hrg <- function(
 #'     }
 #'   }
 #' @family hierarchical random graph functions
+#' @examples
+#' # A graph with two dense groups
+#' g <- sample_gnp(10, p = 1 / 2) + sample_gnp(10, p = 1 / 2)
+#' hrg <- fit_hrg(g)
+#' hrg
+#'
+#' # The consensus tree for it
+#' consensus_tree(g, hrg = hrg, start = TRUE, n_samples = 100)
 #' @export
 consensus_tree <- function(
   graph,
   hrg = NULL,
   ...,
   start = FALSE,
-  num.samples = 10000
+  n_samples = 10000
 ) {
   # BEGIN GENERATED ARG_HANDLE: consensus_tree, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -376,17 +267,20 @@ consensus_tree <- function(
       }
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(start)) base::c(start = "start"),
-        if (!base::missing(num.samples)) base::c(num.samples = "num.samples")
+        if (!base::missing(num.samples)) base::c(n_samples = "num.samples")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(start)) "start",
-      if (!base::missing(num.samples)) "num.samples"
+      if (!base::missing(start)) "start"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n_samples)) "n_samples"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn consensus_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -395,7 +289,7 @@ consensus_tree <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `consensus_tree()` with positional or abbreviated arguments"),
+        what = base::I("Calling `consensus_tree()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  consensus_tree(", base::paste(base::c("graph", "hrg", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    consensus_tree(", base::paste(base::c("graph", "hrg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -409,7 +303,7 @@ consensus_tree <- function(
     graph = graph,
     hrg = hrg,
     start = start,
-    num_samples = num.samples
+    num_samples = n_samples
   )
 }
 
@@ -501,9 +395,9 @@ sample_hrg <- function(hrg) {
 #' @inheritParams rlang::args_dots_empty
 #' @param start Logical, whether to start the fitting/sampling from the
 #'   supplied `igraphHRG` object, or from a random starting point.
-#' @param num.samples Number of samples to use for consensus generation or
+#' @param n_samples Number of samples to use for consensus generation or
 #'   missing edge prediction.
-#' @param num.bins Number of bins for the edge probabilities. Give a higher
+#' @param n_bins Number of bins for the edge probabilities. Give a higher
 #'   number for a more accurate prediction.
 #' @return A list with entries:
 #'   \describe{
@@ -546,13 +440,13 @@ predict_edges <- function(
   hrg = NULL,
   ...,
   start = FALSE,
-  num.samples = 10000,
-  num.bins = 25
+  n_samples = 10000,
+  n_bins = 25
 ) {
   # BEGIN GENERATED ARG_HANDLE: predict_edges, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("n", "nu", "num", "num."))
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("n", "nu", "num", "num.", "n_"))
     if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn predict_edges}.")
     # Pre-3.0.0 signature: predict_edges(graph, hrg, start, num.samples, num.bins)
     .old_signature <- function(start, num.samples, num.bins, ...) {
@@ -564,19 +458,22 @@ predict_edges <- function(
       }
       base::list(env = base::environment(), recovered = base::c(
         if (!base::missing(start)) base::c(start = "start"),
-        if (!base::missing(num.samples)) base::c(num.samples = "num.samples"),
-        if (!base::missing(num.bins)) base::c(num.bins = "num.bins")
+        if (!base::missing(num.samples)) base::c(n_samples = "num.samples"),
+        if (!base::missing(num.bins)) base::c(n_bins = "num.bins")
       ))
     }
     .arg_given <- base::c(
-      if (!base::missing(start)) "start",
-      if (!base::missing(num.samples)) "num.samples",
-      if (!base::missing(num.bins)) "num.bins"
+      if (!base::missing(start)) "start"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n_samples)) "n_samples",
+        if (!base::missing(n_bins)) "n_bins"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn predict_edges} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -585,7 +482,7 @@ predict_edges <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `predict_edges()` with positional or abbreviated arguments"),
+        what = base::I("Calling `predict_edges()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  predict_edges(", base::paste(base::c("graph", "hrg", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    predict_edges(", base::paste(base::c("graph", "hrg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -599,8 +496,8 @@ predict_edges <- function(
     graph = graph,
     hrg = hrg,
     start = start,
-    num_samples = num.samples,
-    num_bins = num.bins
+    num_samples = n_samples,
+    num_bins = n_bins
   )
   res$edges <- matrix(res$edges, ncol = 2, byrow = TRUE)
   class(res$hrg) <- "igraphHRG"
@@ -642,7 +539,7 @@ as.igraph.igraphHRG <- function(x, ...) {
   ll <- ifelse(x$left < 0, -x$left + ovc, x$left + 1)
   rr <- ifelse(x$right < 0, -x$right + ovc, x$right + 1)
   edges <- c(rbind(seq_len(ivc) + ovc, ll), rbind(seq_len(ivc) + ovc, rr))
-  res <- make_graph(edges)
+  res <- make_graph(edges, directed = TRUE)
 
   V(res)$name <- c(
     if (!is.null(x$names)) x$names else as.character(1:ovc),

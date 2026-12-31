@@ -609,3 +609,43 @@ test_that("layout_merge_dla_impl basic", {
   expect_equal(nrow(result), 6)
   expect_equal(ncol(result), 2)
 })
+
+test_that("layout_fruchterman_reingold_impl works with `coords = NULL`", {
+  # https://github.com/igraph/rigraph/issues/3168
+  g <- make_ring(5)
+
+  igraph_local_seed(20250909)
+  result <- layout_fruchterman_reingold_impl(graph = g)
+  expect_true(is.matrix(result))
+  expect_equal(dim(result), c(5, 2))
+  expect_true(all(is.finite(result)))
+
+  igraph_local_seed(20250909)
+  expect_equal(
+    layout_fruchterman_reingold_impl(
+      graph = g,
+      coords = matrix(numeric(), 0, 0)
+    ),
+    result
+  )
+})
+
+test_that("layout_fruchterman_reingold_3d_impl works with `coords = NULL`", {
+  # https://github.com/igraph/rigraph/issues/3168
+  g <- make_ring(5)
+
+  igraph_local_seed(20250909)
+  result <- layout_fruchterman_reingold_3d_impl(graph = g)
+  expect_true(is.matrix(result))
+  expect_equal(dim(result), c(5, 3))
+  expect_true(all(is.finite(result)))
+
+  igraph_local_seed(20250909)
+  expect_equal(
+    layout_fruchterman_reingold_3d_impl(
+      graph = g,
+      coords = matrix(numeric(), 0, 0)
+    ),
+    result
+  )
+})

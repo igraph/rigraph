@@ -28,7 +28,7 @@ tk_reshape(tkp.id, newlayout, ..., params)
 
 tk_postscript(tkp.id)
 
-tk_coords(tkp.id, ..., norm = FALSE)
+tk_coords(tkp.id, ..., normalized = FALSE)
 
 tk_set_coords(tkp.id, coords)
 
@@ -55,7 +55,7 @@ these dots must be empty.}
 
 \item{params}{Extra parameters in a list, to pass to the layout function.}
 
-\item{norm}{Logical, should we norm the coordinates.}
+\item{normalized}{Logical, should we norm the coordinates.}
 
 \item{coords}{Two-column numeric matrix, the new coordinates of the
 vertices, in absolute coordinates.}
@@ -86,7 +86,7 @@ As no such window can be opened any more, they have nothing to act on:
 \code{tk_off()} does nothing, and the others throw an error.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \seealso{

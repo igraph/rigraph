@@ -17,7 +17,9 @@
 #   2. --prepare prints the gates, the convergence read, the package on both
 #      sides, the review stat with the engine excluded, the archive plan and the
 #      cleanup plan, writes the review diff, and moves nothing.
-#   3. A cutover whose archive fails swaps nothing; one against a remote that
+#  2b. The GitHub repository the archive opens pull requests in is read out of
+#      a remote URL in every form git and `gh` write, with BSD sed as with GNU.
+#   3.A cutover whose archive fails swaps nothing; one against a remote that
 #      is not on GitHub refuses too, unless --no-archive.
 #   4. The cutover, confirmed on a terminal: four archive pull requests opened
 #      as drafts and closed (-dev, -build and the vendor strand in
@@ -251,6 +253,22 @@ has "with the forward's R side" "$(cat "$OUT/review.diff")" "+glue cccc333"
 is "the fork's refs are untouched" "$(heads origin)" "$before_fork"
 is "and the canonical repository's" "$(heads upstream)" "$before_canon"
 is "and gh was not called" "$(wc -l < "$GH_LOG")" 0
+
+echo
+echo "=== 2b. the repository a remote's URL names"
+# The fixture's remotes are paths, so github_slug() is read out of the script
+# and run against a scratch remote, in every URL form `gh` and git write.
+eval "$(sed -n '/^github_slug() {/,/^}/p' scripts/series-cutover.sh)"
+for url in git@github.com:test/re.po.git https://github.com/test/re.po \
+  https://github.com/test/re.po.git https://github.com/test/re.po/ \
+  ssh://git@github.com/test/re.po.git; do
+  git remote add slugtest "$url"
+  is "$url names test/re.po" "$(github_slug slugtest)" "test/re.po"
+  git remote remove slugtest
+done
+git remote add slugtest https://gitlab.com/test/re.po.git
+is "a URL off GitHub names nothing" "$(github_slug slugtest)" ""
+git remote remove slugtest
 
 echo
 echo "=== 3. a cutover that cannot archive swaps nothing"

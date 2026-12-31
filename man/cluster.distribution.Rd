@@ -12,8 +12,7 @@ cluster.distribution(graph, cumulative = FALSE, mul.size = FALSE, ...)
 \item{cumulative}{Logical, if TRUE the cumulative distirubution (relative
 frequency) is calculated.}
 
-\item{mul.size}{Logical. If TRUE the relative frequencies will be multiplied
-by the cluster sizes.}
+\item{mul.size}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mul_size} instead.}
 
 \item{...}{For \code{component_distribution()}, forwarded to \code{components()}.
 For \code{components()}, \code{is_connected()}, \code{count_components()} and
@@ -26,7 +25,7 @@ For \code{components()}, \code{is_connected()}, \code{count_components()} and
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_connected_components}{\code{connected_components()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_connected_components}{\code{connected_components()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \keyword{internal}

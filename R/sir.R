@@ -56,7 +56,7 @@
 #' @param \dots For `sir()` and `time_bins()`, these dots must be empty. For
 #'   `median.sir()` and `quantile.sir()`, unused, present for S3 method
 #'   consistency.
-#' @param no.sim Integer scalar, the number simulation runs to perform.
+#' @param n_sim Integer scalar, the number simulation runs to perform.
 #' @param x A `sir` object, returned by the `sir()` function.
 #' @param na.rm Logical, whether to ignore `NA` values.  `sir`
 #'   objects do not contain any `NA` values currently, so this argument is
@@ -113,7 +113,7 @@ sir <- function(
   beta,
   gamma,
   ...,
-  no.sim = 100
+  n_sim = 100
 ) {
   # BEGIN GENERATED ARG_HANDLE: sir, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -127,16 +127,17 @@ sir <- function(
         cli::cli_abort(base::c("Unexpected argument passed to {.fn sir}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
       }
       base::list(env = base::environment(), recovered = base::c(
-        if (!base::missing(no.sim)) base::c(no.sim = "no.sim")
+        if (!base::missing(no.sim)) base::c(n_sim = "no.sim")
       ))
     }
-    .arg_given <- base::c(
-      if (!base::missing(no.sim)) "no.sim"
-    )
-    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
-    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
     if (base::length(.arg_recovered) > 0L) {
       .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(n_sim)) "n_sim"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sir} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
       for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
@@ -145,7 +146,7 @@ sir <- function(
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
-        what = base::I("Calling `sir()` with positional or abbreviated arguments"),
+        what = base::I("Calling `sir()` with positional, abbreviated or renamed arguments"),
         details = base::c(
           i = base::paste0("Detected call:  sir(", base::paste(base::c("graph", "beta", "gamma", .arg_shown), collapse = ", "), ")"),
           i = base::paste0("Use instead:    sir(", base::paste(base::c("graph", "beta", "gamma", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
@@ -159,7 +160,7 @@ sir <- function(
     graph = graph,
     beta = beta,
     gamma = gamma,
-    no_sim = no.sim
+    no_sim = n_sim
   )
 }
 
@@ -227,7 +228,18 @@ time_bins <- function(
   w <- 2 * IQR(big.time) / (medlen^(1 / 3))
   minbt <- min(big.time)
   maxbt <- max(big.time)
-  res <- seq(minbt, maxbt, length.out = ceiling((maxbt - minbt) / w))
+  if (maxbt == minbt) {
+    # All events happen at the same time: a single bin centred on it.
+    res <- c(minbt - 0.5, maxbt + 0.5)
+  } else {
+    # `cut()` needs at least two breaks; a short epidemic (or `w == 0`)
+    # yields fewer.
+    n_breaks <- ceiling((maxbt - minbt) / w)
+    if (!is.finite(n_breaks) || n_breaks < 2) {
+      n_breaks <- 2
+    }
+    res <- seq(minbt, maxbt, length.out = n_breaks)
+  }
   if (middle) {
     res <- (res[-1] + res[-length(res)]) / 2
   }

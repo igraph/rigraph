@@ -10,11 +10,12 @@ assortativity(
   graph,
   values,
   ...,
-  values.in = NULL,
+  values_in = NULL,
   directed = TRUE,
   normalized = TRUE,
   types1 = NULL,
-  types2 = NULL
+  types2 = NULL,
+  values.in = deprecated()
 )
 
 assortativity_nominal(graph, types, ..., directed = TRUE, normalized = TRUE)
@@ -28,7 +29,7 @@ assortativity_degree(graph, ..., directed = TRUE)
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{values.in}{A second value vector to use for the incoming edges when
+\item{values_in}{A second value vector to use for the incoming edges when
 calculating assortativity for a directed graph.
 Supply \code{NULL} here if
 you want to use the same values for outgoing and incoming edges.
@@ -50,7 +51,9 @@ The non-normalized value-based assortativity is simply the covariance of the
 values at the two ends of edges.}
 
 \item{types1, types2}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
-Deprecated aliases for \code{values} and \code{values.in}, respectively.}
+Deprecated aliases for \code{values} and \code{values_in}, respectively.}
+
+\item{values.in}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{values_in} instead.}
 
 \item{types}{Vector giving the vertex types. They as assumed to be integer
 numbers, starting with one. Non-integer values are converted to integers
@@ -109,7 +112,7 @@ Undirected graphs are effectively treated as directed ones with all-reciprocal e
 Thus, self-loops are taken into account twice in undirected graphs.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_assortativity}{\code{assortativity()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_assortativity_nominal}{\code{assortativity_nominal()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_assortativity_degree}{\code{assortativity_degree()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity}{\code{assortativity()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity_nominal}{\code{assortativity_nominal()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity_degree}{\code{assortativity_degree()}}
 }
 
 \examples{
@@ -118,7 +121,7 @@ Thus, self-loops are taken into account twice in undirected graphs.
 assortativity_degree(sample_gnp(10000, 3 / 10000))
 
 # BA model, tends to be dissortative
-assortativity_degree(sample_pa(10000, m = 4))
+assortativity_degree(sample_pa(10000, m = 4, directed = TRUE))
 }
 \references{
 M. E. J. Newman: Mixing patterns in networks, \emph{Phys. Rev.

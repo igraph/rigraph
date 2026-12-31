@@ -23,31 +23,6 @@ layout.davidson.harel(
 \item{coords}{Optional starting positions for the vertices. If this argument
 is not \code{NULL} then it should be an appropriate matrix of starting
 coordinates.}
-
-\item{maxiter}{Number of iterations to perform in the first phase.}
-
-\item{fineiter}{Number of iterations in the fine tuning phase. The
-default \code{NULL} uses \code{max(10, log2(vcount(graph)))}.}
-
-\item{cool.fact}{Cooling factor.}
-
-\item{weight.node.dist}{Weight for the node-node distances component of the
-energy function.}
-
-\item{weight.border}{Weight for the distance from the border component of
-the energy function. It can be set to zero, if vertices are allowed to sit
-on the border.}
-
-\item{weight.edge.lengths}{Weight for the edge length component of the
-energy function. The default \code{NULL} uses \code{edge_density(graph) / 10}.}
-
-\item{weight.edge.crossings}{Weight for the edge crossing component of the
-energy function. The default \code{NULL} uses
-\code{1 - sqrt(edge_density(graph))}.}
-
-\item{weight.node.edge.dist}{Weight for the node-edge distance component of
-the energy function. The default \code{NULL} uses
-\code{0.2 * (1 - edge_density(graph))}.}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
@@ -56,7 +31,7 @@ the energy function. The default \code{NULL} uses
 consistent API.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_davidson_harel}{\code{layout_davidson_harel()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_density}{\code{density()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_davidson_harel}{\code{layout_davidson_harel()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_density}{\code{density()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \keyword{internal}
