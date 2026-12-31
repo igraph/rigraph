@@ -61,11 +61,13 @@ asym_pref(
 \item{type_dist}{The distribution of the vertex types, a numeric vector of
 length \sQuote{types} containing non-negative numbers. The vector will be
 normed to obtain probabilities. The default \code{NULL} gives a uniform
-distribution.}
+distribution, or near-equal group sizes when \code{fixed_sizes = TRUE}.}
 
 \item{fixed_sizes}{Fix the number of vertices with a given vertex type
 label. The \code{type_dist} argument gives the group sizes (i.e. number of
-vertices with the different labels) in this case.}
+vertices with the different labels) in this case; they must be whole
+numbers summing to \code{n}. If \code{type_dist} is \code{NULL} (the default), the
+vertices are split into groups whose sizes differ by at most one.}
 
 \item{pref_matrix}{A square matrix giving the preferences of the vertex
 types. The matrix has \sQuote{types} rows and columns. When generating
@@ -107,7 +109,7 @@ The types of the generated vertices can be retrieved from the
 \code{intype} and \code{outtype} vertex attribute for \code{sample_asym_pref()}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_preference_game}{\code{preference_game()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_asymmetric_preference_game}{\code{asymmetric_preference_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_preference_game}{\code{preference_game()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_asymmetric_preference_game}{\code{asymmetric_preference_game()}}
 }
 
 \examples{

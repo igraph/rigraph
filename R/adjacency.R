@@ -150,9 +150,25 @@ graph.adjacency <- function(
 #'   edge attribute named by the `weighted` argument. If it is `TRUE`
 #'   then a weighted graph is created and the name of the edge attribute will be
 #'   `weight`. See also details below.
-#' @param diag Logical, whether to include the diagonal of the matrix in
-#'   the calculation. If this is `FALSE` then the diagonal is zerod out
-#'   first.
+#' @param loops Character scalar, how to read the diagonal of the matrix in
+#'   the modes that create an undirected graph from both triangles,
+#'   `"undirected"`, `"max"` and `"min"`: `"twice"` (the default) reads a
+#'   diagonal entry as twice the number of loops, the convention in which
+#'   the row sums are the degrees, `"once"` reads it as the number of loops,
+#'   and `"none"` ignores the diagonal. With `"twice"`, an odd diagonal entry
+#'   is an error in an unweighted graph, and a weighted loop gets half the
+#'   diagonal entry as its weight. In the other modes, the diagonal entry is
+#'   the number of loops, or their weight, unless `loops = "none"`.
+#'   [as_adjacency_matrix()] with the same `loops` gives the matrix back.
+#'
+#'   Before igraph 3.0.0, the diagonal was read as `"once"`; a warning, given
+#'   once per session, points this out when the matrix has a nonzero diagonal
+#'   in one of these modes and `loops` is not given.
+#' @param diag `r lifecycle::badge("superseded")` Use `loops` instead.
+#'   `TRUE` is `loops = "once"`, `FALSE` is `loops = "none"`.
+#'   `diag` still works without a warning, so that code which must also run
+#'   with igraph versions before 3.0.0, where `loops` does not exist, can pass
+#'   `diag = TRUE` to keep reading the diagonal as the number of loops.
 #' @param add_colnames Character scalar, whether to add the column names as
 #'   vertex attributes. If it is `NULL` (the default) then, if
 #'   present, column names are added as vertex attribute \sQuote{name}. If
@@ -186,19 +202,22 @@ graph.adjacency <- function(
 #' E(g2)$weight
 #'
 #' ## various modes for weighted graphs, with some tests
+#' ## loops = "once": the diagonal holds the loop weights
 #' non_zero_sort <- function(x) sort(x[x != 0])
 #' adj_matrix <- matrix(runif(100), 10)
 #' adj_matrix[adj_matrix < 0.5] <- 0
 #' g3 <- graph_from_adjacency_matrix(
 #'   (adj_matrix + t(adj_matrix)) / 2,
 #'   weighted = TRUE,
-#'   mode = "undirected"
+#'   mode = "undirected",
+#'   loops = "once"
 #' )
 #'
 #' g4 <- graph_from_adjacency_matrix(
 #'   adj_matrix,
 #'   weighted = TRUE,
-#'   mode = "max"
+#'   mode = "max",
+#'   loops = "once"
 #' )
 #' expected_g4_weights <- non_zero_sort(
 #'   pmax(adj_matrix, t(adj_matrix))[upper.tri(adj_matrix, diag = TRUE)]
@@ -209,7 +228,8 @@ graph.adjacency <- function(
 #' g5 <- graph_from_adjacency_matrix(
 #'   adj_matrix,
 #'   weighted = TRUE,
-#'   mode = "min"
+#'   mode = "min",
+#'   loops = "once"
 #' )
 #' expected_g5_weights <- non_zero_sort(
 #'   pmin(adj_matrix, t(adj_matrix))[upper.tri(adj_matrix, diag = TRUE)]
@@ -254,7 +274,7 @@ graph.adjacency <- function(
 #'   adj_matrix,
 #'   weighted = TRUE,
 #'   mode = "plus",
-#'   diag = FALSE
+#'   loops = "none"
 #' )
 #' zero_diag <- function(x) {
 #'   diag(x) <- 0
@@ -262,6 +282,16 @@ graph.adjacency <- function(
 #' expected_g9_weights <- non_zero_sort((zero_diag(adj_matrix + t(adj_matrix)))[lower.tri(adj_matrix)])
 #' actual_g9_weights <- sort(E(g9)$weight)
 #' all(expected_g9_weights == actual_g9_weights)
+#'
+#' ## a loop of an undirected graph counts twice on the diagonal, as in degree()
+#' g_loop <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+#' A <- as_adjacency_matrix(g_loop, sparse = FALSE, loops = "twice")
+#' A
+#' rowSums(A) == degree(g_loop)
+#' identical_graphs(
+#'   graph_from_adjacency_matrix(A, mode = "undirected", loops = "twice"),
+#'   g_loop
+#' )
 #'
 #' ## row/column names
 #' rownames(adj_matrix) <- sample(letters, nrow(adj_matrix))
@@ -287,9 +317,10 @@ graph_from_adjacency_matrix <- function(
     "plus"
   ),
   weighted = NULL,
-  diag = TRUE,
+  loops = c("twice", "once", "none"),
   add_colnames = NULL,
-  add_rownames = NA
+  add_rownames = NA,
+  diag = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: graph_from_adjacency_matrix, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -350,11 +381,46 @@ graph_from_adjacency_matrix <- function(
   ensure_no_na(adjmatrix, "adjacency matrix", mode)
 
   if (!is.matrix(adjmatrix) && !inherits(adjmatrix, "Matrix")) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "graph_from_adjacency_matrix(adjmatrix = 'must be a matrix')"
     )
-    adjmatrix <- as.matrix(1)
+  }
+
+  # Before the diagonal is inspected, so that a non-square matrix is reported
+  # as such rather than through its diagonal
+  if (nrow(adjmatrix) != ncol(adjmatrix)) {
+    cli::cli_abort("Adjacency matrices must be square.")
+  }
+
+  if (lifecycle::is_present(diag)) {
+    if (!missing(loops)) {
+      cli::cli_abort("Give {.arg loops} only, not {.arg diag}.")
+    }
+    # `diag` stays a silent alias in 3.0.0, so that code written for both
+    # igraph 2.x (which has no `loops`) and 3.0.0 can pass `diag = TRUE`.
+    # TODO(3.1.0): lifecycle::deprecate_warn() in favour of `loops`.
+    loops <- adjacency_diag_to_loops(diag)
+  } else if (missing(loops)) {
+    if (
+      mode %in%
+        c("undirected", "max", "min") &&
+        any(Matrix::diag(adjmatrix) != 0)
+    ) {
+      warn_loops_twice("graph_from_adjacency_matrix")
+    }
+  }
+  loops <- igraph_match_arg(loops)
+  if (
+    loops == "twice" &&
+      (is.null(weighted) || isFALSE(weighted)) &&
+      mode %in% c("undirected", "max", "min") &&
+      any(Matrix::diag(adjmatrix) %% 2 != 0)
+  ) {
+    cli::cli_abort(c(
+      "The diagonal of {.arg adjmatrix} must be even with {.code loops = \"twice\"}.",
+      i = "A diagonal entry counts each loop twice. Use {.code loops = \"once\"} if it is the number of loops."
+    ))
   }
 
   if (mode == "undirected") {
@@ -373,14 +439,14 @@ graph_from_adjacency_matrix <- function(
       adjmatrix,
       mode = mode,
       weighted = weighted,
-      diag = diag
+      loops = loops
     )
   } else {
     res <- graph.adjacency.dense(
       adjmatrix,
       mode = mode,
       weighted = weighted,
-      diag = diag
+      loops = loops
     )
   }
 
@@ -404,7 +470,7 @@ graph_from_adjacency_matrix <- function(
     if (!is.null(rownames(adjmatrix))) {
       add_rownames <- "name"
     } else {
-      add_colnames <- NA
+      add_rownames <- NA
     }
   } else if (isFALSE(add_rownames)) {
     add_rownames <- NA
@@ -453,9 +519,10 @@ from_adjacency <- function(
   ...,
   mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
   weighted = NULL,
-  diag = TRUE,
+  loops = c("twice", "once", "none"),
   add_colnames = NULL,
-  add_rownames = NA
+  add_rownames = NA,
+  diag = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: from_adjacency, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -512,28 +579,47 @@ from_adjacency <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (lifecycle::is_present(diag)) {
+    if (!missing(loops)) {
+      cli::cli_abort("Give {.arg loops} only, not {.arg diag}.")
+    }
+    # `diag` stays a silent alias in 3.0.0, so that code written for both
+    # igraph 2.x (which has no `loops`) and 3.0.0 can pass `diag = TRUE`.
+    # TODO(3.1.0): lifecycle::deprecate_warn() in favour of `loops`.
+    loops <- adjacency_diag_to_loops(diag)
+  }
+
   constructor_spec(
     graph_from_adjacency_matrix,
     adjmatrix = adjmatrix,
     mode = mode,
     weighted = weighted,
-    diag = diag,
+    # Only a given `loops`, so that `graph_from_adjacency_matrix()` warns
+    # about the new default
+    !!!if (!missing(loops) || lifecycle::is_present(diag)) {
+      list(loops = loops)
+    },
     add_colnames = add_colnames,
     add_rownames = add_rownames
   )
+}
+
+# The `loops` value for the deprecated `diag` argument
+adjacency_diag_to_loops <- function(diag = c("once", "twice", "ignore")) {
+  if (is.logical(diag)) {
+    diag <- ifelse(diag, "once", "ignore")
+  }
+  diag <- igraph_match_arg(diag)
+  switch(diag, "ignore" = "none", "twice" = "twice", "once" = "once")
 }
 
 graph.adjacency.dense <- function(
   adjmatrix,
   mode,
   weighted = NULL,
-  diag = c("once", "twice", "ignore")
+  loops = c("twice", "once", "none")
 ) {
-  if (is.logical(diag)) {
-    diag <- ifelse(diag, "once", "ignore")
-  }
-  diag <- igraph_match_arg(diag)
-  loops <- switch(diag, "ignore" = "none", "twice" = "twice", "once" = "once")
+  loops <- igraph_match_arg(loops)
 
   if (nrow(adjmatrix) != ncol(adjmatrix)) {
     cli::cli_abort("Adjacency matrices must be square.")
@@ -572,23 +658,11 @@ mysummary <- function(x) {
   result
 }
 
-pmax_AB <- function(A, B) {
-  change <- A < B
-  A[change] <- B[change]
-  A
-}
-
-pmin_AB <- function(A, B) {
-  change <- A > B
-  A[change] <- B[change]
-  A
-}
-
 graph.adjacency.sparse <- function(
   adjmatrix,
   mode,
   weighted = NULL,
-  diag = TRUE,
+  loops = c("twice", "once", "none"),
   call = rlang::caller_env()
 ) {
   if (!is.null(weighted)) {
@@ -607,68 +681,16 @@ graph.adjacency.sparse <- function(
     cli::cli_abort("Not a square matrix", call = call)
   }
 
-  vc <- nrow(adjmatrix)
-  # Exit early for empty graphs. Use na.counted = TRUE so that NA entries
-  # (which are stored explicitly) do not cause nnzero() to return NA.
-  if (vc == 1 || Matrix::nnzero(adjmatrix, na.counted = TRUE) == 0) {
-    return(make_empty_graph(n = vc, directed = (mode == "directed")))
-  }
+  loops <- igraph_match_arg(loops)
 
-  if (inherits(adjmatrix, "dgTMatrix")) {
-    adjmatrix <- as(adjmatrix, "CsparseMatrix")
-  } else if (inherits(adjmatrix, "ddiMatrix")) {
-    adjmatrix <- as(adjmatrix, "CsparseMatrix")
-  }
-
-  if (mode == "undirected") {
-    if (!is.null(weighted) && !Matrix::isSymmetric(adjmatrix)) {
-      cli::cli_abort(
-        "Please supply a symmetric matrix if you want to create a weighted graph with mode=UNDIRECTED.",
-        call = call
-      )
-    }
-    adjmatrix <- Matrix::tril(adjmatrix)
-  } else if (mode == "lower") {
-    adjmatrix <- Matrix::tril(adjmatrix)
-  } else if (mode == "upper") {
-    adjmatrix <- Matrix::triu(adjmatrix)
-  } else if (mode == "plus") {
-    adjmatrix <- adjmatrix + Matrix::t(adjmatrix)
-    adjmatrix <- Matrix::tril(adjmatrix)
-  } else if (mode == "max") {
-    adjmatrix <- pmax_AB(
-      Matrix::tril(adjmatrix),
-      Matrix::t(Matrix::triu(adjmatrix))
-    )
-  } else if (mode == "min") {
-    adjmatrix <- pmin_AB(
-      Matrix::tril(adjmatrix),
-      Matrix::t(Matrix::triu(adjmatrix))
-    )
-    adjmatrix <- Matrix::drop0(adjmatrix)
-  }
-  el <- mysummary(adjmatrix)
-  if (!diag) {
-    el <- el[el[, 1] != el[, 2], ]
-  }
-
-  if (!is.null(weighted)) {
-    res <- make_empty_graph(n = vc, directed = (mode == "directed"))
-    weight <- list(el[, 3])
-    names(weight) <- weighted
-    res <- add_edges(
-      res,
-      edges = edgelist_to_vertex_pairs(as.matrix(el[, 1:2])),
-      attr = weight
-    )
+  if (is.null(weighted)) {
+    sparse_adjacency_impl(adjmatrix = adjmatrix, mode = mode, loops = loops)
   } else {
-    if (all(el[, 3] == 1)) {
-      edges <- as.vector(t(el[, 1:2]))
-    } else {
-      row_repeats <- rep(seq_len(nrow(el)), times = el[, 3])
-      edges <- as.vector(t(el[row_repeats, 1:2]))
-    }
-    res <- make_graph(n = vc, edges, directed = (mode == "directed"))
+    res <- sparse_weighted_adjacency_impl(
+      adjmatrix = adjmatrix,
+      mode = mode,
+      loops = loops
+    )
+    set_edge_attr(res$graph, weighted, value = res$weights)
   }
-  res
 }

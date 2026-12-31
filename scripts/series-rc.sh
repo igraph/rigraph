@@ -15,10 +15,12 @@
 # generated bindings, `src/cpp11.cpp` and `R/cpp11.R`, are then taken from the
 # source commit with the flavor's names spelled back, which is how
 # `cpp11::cpp_register()` would have written them; anything else stops the run
-# and names the commit. `DESCRIPTION` and `scripts/flavor.patch` are spelled
-# back outright: the flavor changes one line of the first, beside a `Version:`
-# every commit moves, and the tooling sync rewrites the second from `main`'s
-# template.
+# and names the commit. A file the flavor reached after the seed, which the
+# seed's diff cannot know, is unflavored by reversing the commit's own
+# `scripts/flavor.patch` on it. `DESCRIPTION` and `scripts/flavor.patch` are
+# spelled back outright: the flavor renames the package in the first, beside a
+# `Version:` every commit moves, and the tooling sync rewrites the second from
+# `main`'s template.
 #
 # Usage: series-rc.sh <S> [--remote <name>] [--push]
 #   <S> is the source series, `v2.0-cyanoptera-fwd` for `v2.0-cyanoptera-fwd-rc-*`.
@@ -82,6 +84,7 @@ underscored="${series_package}_${flavor//./_}"
 unname() { sed -e "s/${dotted//./\\.}/$series_package/g" -e "s/$underscored/$series_package/g"; }
 # flavor.sh's template spells the flavor `1.3`, and every flavor is written from it.
 untemplate() { sed -e "s/${dotted//./\\.}/$series_package.1.3/g" -e "s/$underscored/${series_package}_1_3/g"; }
+retemplate() { sed -e "s/${series_package}\\.1\\.3/$dotted/g" -e "s/${series_package}_1_3/$underscored/g"; }
 
 # <source commit> -> the tree of its unflavored twin
 unflavored_tree() {
@@ -99,8 +102,30 @@ unflavored_tree() {
       git update-index --cacheinfo "100644,$blob,$f"
     done
   fi
-  blob=$(git show "$c:DESCRIPTION" | sed "s/^Package: ${dotted//./\\.}\$/Package: $series_package/" |
-    git hash-object -w --stdin)
+  # What the flavor reached after the seed, such as a vignette added since:
+  # the commit's own flavor patch names it, the seed's diff does not. Reverse
+  # that patch, written for this flavor, file by file on what the index still
+  # holds flavored. A file it holds as the patch reads it, unflavored by the
+  # seed's diff or never flavored, is left alone; one it holds neither way,
+  # say a file with one hunk more than the seed flavored, stops the run.
+  # A reversed patch is filtered on its `a/` names and a renamed entry on both,
+  # so both go into --include. DESCRIPTION and the flavor patch are spelled
+  # back below, whatever their context.
+  git show "$c:scripts/flavor.patch" | retemplate > "$work/own.patch"
+  while read -r old new; do
+    case "$old" in DESCRIPTION | scripts/flavor.patch) continue ;; esac
+    [ -n "$(git ls-files -- "$old" "$new")" ] || continue
+    git apply --cached -R --include="$old" --include="$new" "$work/own.patch" 2>/dev/null && continue
+    git apply --cached --check --include="$old" --include="$new" "$work/own.patch" 2>/dev/null || {
+      echo "Error: $(git rev-parse --short "$c") holds $new neither as the flavor patch writes it" \
+        "nor as it reads it: $(subject "$c")" >&2
+      echo "  Reverse the flavor on it by hand, or teach this script the region." >&2
+      return 1
+    }
+  done < <(sed -n 's#^diff --git a/\([^ ]*\) b/\([^ ]*\)$#\1 \2#p' "$work/own.patch")
+  # The flavor names the package on more lines than `Package:`, the roclet in
+  # `Roxygen:` for one, and never in the `Version:` every commit moves.
+  blob=$(git show "$c:DESCRIPTION" | unname | git hash-object -w --stdin)
   git update-index --cacheinfo "100644,$blob,DESCRIPTION"
   blob=$(git show "$c:scripts/flavor.patch" | untemplate | git hash-object -w --stdin)
   git update-index --cacheinfo "100644,$blob,scripts/flavor.patch"

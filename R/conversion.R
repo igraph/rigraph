@@ -158,46 +158,6 @@ get.adjacency <- function(
   )
 } # nocov end
 
-#' Adjacency lists
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.adjlist()` was renamed to [as_adj_list()] to create a more
-#' consistent API.
-#' @inheritParams as_adj_list
-#' @keywords internal
-#' @export
-get.adjlist <- function(
-  graph,
-  mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
-  multiple = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.adjlist()", "as_adj_list()")
-  as_adj_list(graph = graph, mode = mode, loops = loops, multiple = multiple)
-} # nocov end
-
-#' Adjacency lists
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.adjedgelist()` was renamed to [as_adj_edge_list()] to create a more
-#' consistent API.
-#' @inheritParams as_adj_edge_list
-#' @keywords internal
-#' @export
-get.adjedgelist <- function(
-  graph,
-  mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.adjedgelist()", "as_adj_edge_list()")
-  as_adj_edge_list(graph = graph, mode = mode, loops = loops)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -323,29 +283,13 @@ get.adjacency.dense <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
-  loops = c("once", "twice", "ignore"),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
-
-  if (is.logical(loops)) {
-    loops <- ifelse(loops, "once", "ignore")
-    lifecycle::deprecate_warn(
-      "2.1.0",
-      "get.adjacency.dense(loops = 'must be a character')",
-      details = sprintf(
-        "Converting to get.adjacency.dense (loops = '%s')",
-        loops
-      )
-    )
-  }
   loops <- igraph_match_arg(loops)
-  # Map "ignore" to "none" for get_adjacency_impl
-  if (loops == "ignore") {
-    loops <- "none"
-  }
 
   if (length(weights) == 0) {
     res <- get_adjacency_impl(
@@ -360,6 +304,7 @@ get.adjacency.dense <- function(
       graph,
       type = type,
       weights = weights,
+      loops = loops,
       names = names
     ))
   }
@@ -374,18 +319,20 @@ get.adjacency.sparse <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
+  loops <- igraph_match_arg(loops)
 
   # Use the library implementation
   sparse_adjacency <- get_adjacency_sparse_impl(
     graph,
     type,
     weights,
-    loops = "once"
+    loops = loops
   )
 
   # Convert to proper Matrix object
@@ -425,8 +372,19 @@ get.adjacency.sparse <- function(
 #'     \item A character scalar: the name of an edge attribute whose values are
 #'       used as weights. The attribute must be numeric or logical.
 #'   }
-#'   If multiple edges share endpoints, the value of an arbitrarily chosen edge
-#'   is included in the matrix.
+#'   If multiple edges share endpoints, their weights are summed.
+#' @param loops Character scalar, how a loop edge enters the diagonal of an
+#'   undirected graph: `"twice"` (the default) counts it twice, so that the
+#'   row sums are the degrees that [degree()] gives, `"once"` counts it once,
+#'   and `"none"` leaves it out. A weighted loop contributes twice its weight
+#'   with `"twice"`, as in [strength()]. In a directed graph and with
+#'   `type = "upper"` or `"lower"`, a loop is counted once on the diagonal
+#'   unless `loops = "none"`. See [graph_from_adjacency_matrix()] for the
+#'   reverse conversion; with the same `loops` it gives back the graph.
+#'
+#'   Before igraph 3.0.0, a loop was counted once; a warning, given once per
+#'   session, points this out when the result has a loop of an undirected
+#'   graph on its diagonal and `loops` is not given.
 #' @param attr `r lifecycle::badge("deprecated")` Use `weights` instead. A
 #'   character edge attribute name is forwarded to `weights` unchanged; `NULL`
 #'   becomes `weights = NA`, since `attr = NULL` asked for a traditional
@@ -461,6 +419,7 @@ as_adjacency_matrix <- function(
   weights = NULL,
   names = TRUE,
   sparse = NULL,
+  loops = c("twice", "once", "none"),
   edges = deprecated(),
   attr = deprecated()
 ) {
@@ -532,17 +491,45 @@ as_adjacency_matrix <- function(
     fn = "as_adjacency_matrix"
   )
 
+  type <- igraph_match_arg(type)
+  if (missing(loops)) {
+    if (type == "both" && !is_directed(graph) && any_loop(graph)) {
+      warn_loops_twice("as_adjacency_matrix")
+    }
+  }
+  loops <- igraph_match_arg(loops)
+
   if (sparse) {
-    get.adjacency.sparse(graph, type = type, weights = weights, names = names)
+    get.adjacency.sparse(
+      graph,
+      type = type,
+      weights = weights,
+      loops = loops,
+      names = names
+    )
   } else {
     get.adjacency.dense(
       graph,
       type = type,
       weights = weights,
-      names = names,
-      loops = "once"
+      loops = loops,
+      names = names
     )
   }
+}
+
+# Once per session: a loop of an undirected graph counts twice on the diagonal
+# of an adjacency matrix as of igraph 3.0.0, where it counted once
+warn_loops_twice <- function(fn, call = rlang::caller_env()) {
+  cli::cli_warn(
+    c(
+      "{.fn {fn}} counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.",
+      i = "Give {.arg loops} to choose: {.code loops = \"twice\"} keeps the new behavior, {.code loops = \"once\"} the earlier one."
+    ),
+    .frequency = "once",
+    .frequency_id = paste0("igraph_loops_twice_", fn),
+    call = call
+  )
 }
 
 #' Convert a graph to an adjacency matrix
@@ -727,7 +714,7 @@ as_edgelist <- function(
 #'
 #' g <- make_ring(10)
 #' as_directed(g, "mutual")
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' as_undirected(g)
 #'
 #' # Combining edge attributes
@@ -749,7 +736,7 @@ as_edgelist <- function(
 #'   1, 2, 3, 2, 3, 4, 3, 4, 5, 4, 5, 4,
 #'   6, 7, 7, 6, 7, 8, 7, 8, 8, 7, 8, 9, 8, 9,
 #'   9, 8, 9, 8, 9, 9, 10, 10, 10, 10
-#' ))
+#' ), directed = TRUE)
 #' E(g4)$weight <- seq_len(ecount(g4))
 #' ug4 <- as_undirected(g4,
 #'   mode = "mutual",
@@ -900,9 +887,11 @@ as_undirected <- function(
 #'   to include in the lists. \sQuote{`out`} is for outgoing edges/vertices,
 #'   \sQuote{`in`} is for incoming edges/vertices, \sQuote{`all`} is
 #'   for both. This argument is ignored for undirected graphs.
-#' @param loops Character scalar, one of `"ignore"` (to omit loops), `"twice"`
-#'   (to include loop edges twice) and `"once"` (to include them once). `"twice"`
-#'   is not allowed for directed graphs and will be replaced with `"once"`.
+#' @param loops Character scalar, how to list a loop edge: `"twice"` (the
+#'   default), `"once"`, or `"none"` to omit loops. `"ignore"` is a synonym of
+#'   `"none"`. In a directed graph a loop is listed once with `mode = "out"` or
+#'   `"in"`, and twice with `mode = "all"` unless `loops = "once"`, the same as
+#'   in [neighbors()] and [degree()].
 #' @param multiple Logical, set to `FALSE` to use only one representative
 #'   of each set of parallel edges.
 #' @return A list of `igraph.vs` or a list of numeric vectors depending on
@@ -926,7 +915,7 @@ as_adj_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
+  loops = c("twice", "once", "none", "ignore"),
   multiple = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_list, do not edit, see tools/generate-migrations.R
@@ -975,16 +964,22 @@ as_adj_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   multiple <- if (multiple) 1 else 0
   on.exit(.Call(Rx_igraph_finalizer))
@@ -1006,7 +1001,7 @@ as_adj_edge_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
+  loops = c("twice", "once", "none", "ignore")
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_edge_list, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -1050,16 +1045,22 @@ as_adj_edge_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_edge_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(Rx_igraph_get_adjedgelist, graph, mode, loops)
@@ -1355,57 +1356,23 @@ get.incidence.dense <- function(
   names,
   weights = numeric()
 ) {
-  if (length(weights) == 0) {
-    ## Function call
-    res <- get_biadjacency_impl(
-      graph = graph,
-      types = types
-    )
-
-    if (names && "name" %in% vertex_attr_names(graph)) {
-      rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
-      colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
-    } else {
-      rownames(res$res) <- res$row_ids
-      colnames(res$res) <- res$col_ids
-    }
-    return(res$res)
-  }
-
-  types <- handle_vertex_type_arg(types, graph)
-
-  vc <- vcount(graph)
-  n1 <- sum(!types)
-  n2 <- vc - n1
-  res <- matrix(0, n1, n2)
-
-  recode <- numeric(vc)
-  # move from 1..n indexing to 1..n1 row indices for type == FALSE
-  # and 1..n2 col indices for type == TRUE
-  # recode holds the mapping [1..n] -> [1..n1,1..n2]
-  recode[!types] <- seq_len(n1)
-  recode[types] <- seq_len(n2)
-
-  el <- as_edgelist(graph, names = FALSE)
-  idx <- types[el[, 1]]
-  el[] <- recode[el]
-
-  # switch order of source/target such that nodes with
-  # type == FALSE are in el[ ,1]
-  el[idx, ] <- el[idx, 2:1]
-  # el[ ,1] only holds values 1..n1 and el[ ,2] values 1..n2
-  # and we can populate the matrix
-  res[el] <- weights
+  # get_biadjacency_impl() falls back to the `weight` edge attribute
+  # when `weights` is NULL; NA switches that off for the unweighted matrix.
+  # With weights, it sums those of parallel edges.
+  res <- get_biadjacency_impl(
+    graph = graph,
+    types = types,
+    weights = if (length(weights) == 0) NA else weights
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    rownames(res) <- vertex_attr(graph, "name")[which(!types)]
-    colnames(res) <- vertex_attr(graph, "name")[which(types)]
+    rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
+    colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
   } else {
-    rownames(res) <- which(!types)
-    colnames(res) <- which(types)
+    rownames(res$res) <- res$row_ids
+    colnames(res$res) <- res$col_ids
   }
-
-  res
+  res$res
 }
 
 get.incidence.sparse <- function(
@@ -1441,7 +1408,12 @@ get.incidence.sparse <- function(
   el[change, ] <- el[change, 2:1]
   el[, 2] <- el[, 2] - n1
 
-  value <- if (length(weights) == 0) rep(1, nrow(el)) else weights
+  # All-NA weights mean unweighted, as in get_biadjacency_impl() on the dense path.
+  value <- if (length(weights) == 0 || all(is.na(weights))) {
+    rep(1, nrow(el))
+  } else {
+    weights
+  }
 
   res <- Matrix::spMatrix(n1, n2, i = el[, 1], j = el[, 2], x = value)
 
@@ -2182,12 +2154,11 @@ graph_from_data_frame <- function(
   g
 }
 
-#' Constructor specifications for `graph_()`, `make_()` and `sample_()`
+#' Constructor specifications for `make_()` and `sample_()`
 #'
 #' @description
 #' Each of these functions builds a lazy constructor specification for the
-#' given graph constructor, to be used with [graph_()], [make_()] or
-#' [sample_()]. The specification is only evaluated when the graph is actually
+#' given graph constructor, to be used with [make_()] or [sample_()]. The specification is only evaluated when the graph is actually
 #' constructed, so it can be combined with constructor modifiers such as
 #' [with_vertex_()] or [with_edge_()].
 #'
@@ -2202,15 +2173,15 @@ graph_from_data_frame <- function(
 #'
 #' @param ... Forwarded to the corresponding constructor function.
 #' @return An object of class `igraph_constructor_spec`.
-#' @seealso [graph_()], [make_()] and [sample_()] to apply a constructor
+#' @seealso [make_()] and [sample_()] to apply a constructor
 #'   specification.
 #' @family constructor specifications
 #' @keywords graphs
 #' @rdname constructor_spec
 #' @examples
-#' # Pass a constructor specification to graph_(), make_() or sample_()
+#' # Pass a constructor specification to make_() or sample_()
 #' el <- cbind(1:5, c(2:5, 1))
-#' graph_(el, from_edgelist(directed = FALSE))
+#' make_(el, from_edgelist(directed = FALSE))
 #'
 #' make_(tree(7))
 #'

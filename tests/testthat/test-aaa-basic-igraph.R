@@ -274,7 +274,7 @@ test_that("invalidate_cache_impl errors", {
 
 test_that("ecount_impl basic", {
   igraph_local_seed(20250909)
-  g <- make_empty_graph(5)
+  g <- make_empty_graph(5, directed = TRUE)
   expect_snapshot(ecount_impl(
     graph = g
   ))
@@ -345,7 +345,7 @@ test_that("edges_impl errors", {
 
 test_that("add_vertices_impl basic", {
   igraph_local_seed(20250909)
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
 
   g_new <- add_vertices_impl(
     graph = g,

@@ -28,9 +28,12 @@ layout_with_drl(
 \item{use_seed}{Logical, whether to use the coordinates given in the
 \code{seed} argument as a starting point.}
 
-\item{seed}{A matrix with two columns, the starting coordinates for the
-vertices is \code{use_seed} is \code{TRUE}. It is ignored otherwise. The default
-\code{NULL} draws uniformly random starting coordinates.}
+\item{seed}{A matrix with one row per vertex and \code{dim} columns (two or
+three), the starting coordinates for the vertices if \code{use_seed} is \code{TRUE}.
+It is ignored otherwise. Coordinates must be finite and between -2000 and
+2000 for a two dimensional layout, and between -100 and 100 for a three
+dimensional one; other values are an error. The default \code{NULL} draws
+uniformly random starting coordinates.}
 
 \item{options}{Options for the layout generator, a named list. See details
 below. The default \code{NULL} uses \code{drl_defaults$default}.}
@@ -49,7 +52,7 @@ nature of the DrL algorithm, the three dimensional layout takes
 significantly longer to compute.}
 }
 \value{
-A numeric matrix with two columns.
+A numeric matrix with \code{dim} columns.
 }
 \description{
 DrL is a force-directed graph layout toolbox focused on real-world
@@ -144,12 +147,12 @@ There are five pre-defined parameter settings as well, these are called
 \code{drl_defaults$final}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 
-g <- as_undirected(sample_pa(100, m = 1))
+g <- as_undirected(sample_pa(100, m = 1, directed = TRUE))
 l <- layout_with_drl(g, options = list(simmer.attraction = 0))
 plot(g, layout = l, vertex.size = 3, vertex.label = NA)
 

@@ -86,7 +86,7 @@ As no such window can be opened any more, they have nothing to act on:
 \code{tk_off()} does nothing, and the others throw an error.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \seealso{

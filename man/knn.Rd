@@ -38,7 +38,8 @@ vertex strength (see \code{\link[=strength]{strength()}}) is used instead of ver
 degree. But note that \code{knnk} is still given in the function of the
 normal vertex degree.
 Weights are are used to calculate a weighted degree (also called
-\code{\link[=strength]{strength()}}) instead of the degree.}
+\code{\link[=strength]{strength()}}) instead of the degree.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{vids}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }
@@ -74,7 +75,7 @@ as indicated by \code{mode}. \eqn{w_{uv}}{w_uv} denotes the weighted adjacency m
 and \eqn{k_v}{k_v} is the neighbors' degree, specified by \code{neighbor_degree_mode}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_avg_nearest_neighbor_degree}{\code{avg_nearest_neighbor_degree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_avg_nearest_neighbor_degree}{\code{avg_nearest_neighbor_degree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
@@ -82,21 +83,21 @@ and \eqn{k_v}{k_v} is the neighbors' degree, specified by \code{neighbor_degree_
 # Some trivial ones
 g <- make_ring(10)
 knn(g)
-g2 <- make_star(10)
-knn(g2)
+g2 <- make_star(10, mode = "in")
+knn(g2, mode = "all")
 
 # A scale-free one, try to plot 'knnk'
-g3 <- sample_pa(1000, m = 5)
-knn(g3)
+g3 <- sample_pa(1000, m = 5, directed = TRUE)
+knn(g3, mode = "all")
 
 # A random graph
 g4 <- sample_gnp(1000, p = 5 / 1000)
 knn(g4)
 
 # A weighted graph
-g5 <- make_star(10)
+g5 <- make_star(10, mode = "in")
 E(g5)$weight <- seq(ecount(g5))
-knn(g5)
+knn(g5, mode = "all")
 }
 \references{
 Alain Barrat, Marc Barthelemy, Romualdo Pastor-Satorras,

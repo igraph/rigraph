@@ -64,6 +64,10 @@ forces among the vertices and then the physical system is simulated until it
 reaches an equilibrium. (There is no simulated annealing or anything like
 that, so a stable fixed point is not guaranteed.)
 }
+\section{Related documentation in the C library}{
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_graphopt}{\code{layout_graphopt()}}
+}
+
 \seealso{
 \code{\link[=with_graphopt]{with_graphopt()}} to build a lazy layout specification for
 \code{\link[=add_layout_]{add_layout_()}}.

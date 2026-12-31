@@ -15,6 +15,28 @@ test_that("stochastic_matrix works", {
   )
 })
 
+test_that("stochastic_matrix() handles `weights`", {
+  unweighted <- make_star(4, mode = "undirected")
+  weighted <- unweighted
+  E(weighted)$weight <- 1:3
+  center <- function(...) {
+    as_unnamed_dense_matrix(stochastic_matrix(...))[1, ]
+  }
+
+  for (sparse in c(FALSE, TRUE)) {
+    expect_equal(center(weighted, sparse = sparse), c(0, 1, 2, 3) / 6)
+    expect_equal(
+      center(weighted, weights = NA, sparse = sparse),
+      c(0, 1, 1, 1) / 3
+    )
+    # An explicit vector overrides the attribute.
+    expect_equal(
+      center(weighted, weights = c(2, 1, 1), sparse = sparse),
+      c(0, 2, 1, 1) / 4
+    )
+  }
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------------
 # `column.wise` is covered by name above; here we add the `sparse` tail argument
 # and the legacy positional recovery path.
@@ -46,5 +68,12 @@ test_that("stochastic_matrix(column.wise = ) is renamed to `column_wise`", {
     "column.wise",
     "column_wise",
     TRUE
+  )
+})
+
+test_that("stochastic_matrix() rejects a non-scalar column_wise", {
+  expect_snapshot(
+    stochastic_matrix(make_ring(3), column_wise = c(TRUE, FALSE)),
+    error = TRUE
   )
 })

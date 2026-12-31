@@ -485,7 +485,7 @@ for S in "${series[@]}"; do
   done
   # cutover litter: a forward series whose green is an ancestor of its base's
   # (the base moves on after cutover, so equality cannot be the test)
-  cutover=""
+  cutover="" cutover_unverified=""
   case "$S" in *-fwd)
     base=${S%-fwd}
     if git rev-parse -q --verify "$remote/$base-green" >/dev/null; then
@@ -493,17 +493,36 @@ for S in "${series[@]}"; do
         echo "$S: green is an ancestor of $base's — cutover litter, ignoring"; continue
       fi
       # Ready to cut over once the forward green vendors the upstream commit the
-      # base green vendors: coverage may never regress. Tested by subject, like
-      # every other equivalence here, and bounded by the mainline the forward
-      # seed was built on — `main`'s own vendor commits sit below that seed and
-      # must not answer for the forward chain. A base green that vendors nothing
-      # asks for no coverage, exactly as in series-cutover.sh.
+      # base green vendors, or a later one: coverage may never regress. With an
+      # upstream clone this is the ancestry test series-cutover.sh gates on.
+      # Without one it is tested by subject, like every other equivalence here,
+      # over the forward green's whole history: after a landing, `main` itself
+      # vendors what the base green vendors, below the forward's seed, and that
+      # counts as covered. A base green that vendors nothing asks for no
+      # coverage, and a forward green that vendors nothing gives none, exactly
+      # as in series-cutover.sh. A clone that lacks either commit cannot answer,
+      # and series-cutover.sh would refuse on it, so that is said, not guessed.
       base_up=$(series_vendored_sha "$remote/$base-green")
-      # Collected, not piped into grep: `grep -q` leaves early, and under
-      # `pipefail` the SIGPIPE it hands `git log` would read as a failed test.
-      fwd_vendored=$(git log --format=%s "$remote/main..$green" -- "$series_scan_dir" || true)
-      if [ -z "$base_up" ] || grep -qF "@$base_up" <<<"$fwd_vendored"; then
+      fwd_up=$(series_vendored_sha "$green")
+      if [ -z "$base_up" ]; then
         cutover=$base
+      elif [ -z "$fwd_up" ]; then
+        :
+      elif [ "$fwd_up" = "$base_up" ]; then
+        cutover=$base
+      elif [ -n "$upstream" ]; then
+        if git -C "$upstream" cat-file -e "$base_up^{commit}" 2>/dev/null &&
+          git -C "$upstream" cat-file -e "$fwd_up^{commit}" 2>/dev/null; then
+          if git -C "$upstream" merge-base --is-ancestor "$base_up" "$fwd_up"; then cutover=$base; fi
+        else
+          cutover_unverified="$base_up $fwd_up"
+        fi
+      else
+        # Collected, not piped into grep: `grep -q` leaves early, and under
+        # `pipefail` the SIGPIPE it hands `git log` would read as a failed test.
+        # A revert names the commit it takes back, so it is no coverage.
+        fwd_vendored=$(git log --format=%s "$green" -- "$series_scan_dir" | grep -v "^Revert " || true)
+        if grep -qF "@$base_up" <<<"$fwd_vendored"; then cutover=$base; fi
       fi
     fi ;;
   esac
@@ -697,6 +716,9 @@ for S in "${series[@]}"; do
     echo "           Coverage is only half of it; what the two branches carry is"
     echo "           the other half, and the cutover prints it before it asks:"
     echo "           scripts/series-converge.sh $cutover --remote $remote"
+  elif [ -n "$cutover_unverified" ]; then
+    echo "  CUTOVER?  coverage of ${S%-fwd}'s green not verifiable: $upstream lacks"
+    echo "            ${cutover_unverified// / or }; fetch it and rerun"
   fi
 done
 

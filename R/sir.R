@@ -228,7 +228,18 @@ time_bins <- function(
   w <- 2 * IQR(big.time) / (medlen^(1 / 3))
   minbt <- min(big.time)
   maxbt <- max(big.time)
-  res <- seq(minbt, maxbt, length.out = ceiling((maxbt - minbt) / w))
+  if (maxbt == minbt) {
+    # All events happen at the same time: a single bin centred on it.
+    res <- c(minbt - 0.5, maxbt + 0.5)
+  } else {
+    # `cut()` needs at least two breaks; a short epidemic (or `w == 0`)
+    # yields fewer.
+    n_breaks <- ceiling((maxbt - minbt) / w)
+    if (!is.finite(n_breaks) || n_breaks < 2) {
+      n_breaks <- 2
+    }
+    res <- seq(minbt, maxbt, length.out = n_breaks)
+  }
   if (middle) {
     res <- (res[-1] + res[-length(res)]) / 2
   }

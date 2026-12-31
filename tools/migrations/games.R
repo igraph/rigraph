@@ -513,7 +513,7 @@ migrations <- list(
   sample_sbm = list(
     old = function(n, pref.matrix, block.sizes, directed, loops) {},
     new = function(
-      n,
+      n = NULL,
       pref_matrix,
       block_sizes,
       ...,
@@ -586,7 +586,7 @@ migrations <- list(
   sbm = list(
     old = function(n, pref.matrix, block.sizes, directed, loops) {},
     new = function(
-      n,
+      n = NULL,
       pref_matrix,
       block_sizes,
       ...,

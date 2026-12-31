@@ -121,3 +121,11 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+# random_spanning_tree_impl rejects a negative vertex ID
+
+    Code
+      random_spanning_tree_impl(graph = g, vid = -1)
+    Condition
+      Error:
+      ! `vid` must be a positive vertex ID, not a negative one.
+

@@ -69,7 +69,7 @@
       Warning in `isoclass_create_impl()`:
       NAs introduced by coercion
       Error in `isoclass_create_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # isomorphic_vf2_impl basic
@@ -277,7 +277,7 @@
       canonical_permutation_impl(graph = g)
     Output
       $labeling
-      [1] 2 3 1
+      [1] 3 1 2
       
       $info
       $info$nof_nodes
@@ -623,7 +623,7 @@
       Warning in `graph_count_impl()`:
       NAs introduced by coercion
       Error in `graph_count_impl()`:
-      ! The value nan is not representable as an integer. Invalid value
+      ! Expecting a scalar integer but received NA. Invalid value
       Source: <file>:<line>
 
 # get_isomorphisms_vf2_callback_closure_impl basic
@@ -720,5 +720,15 @@
         induced = FALSE, time_limit = 0)
     Condition
       Error:
-      ! `domains` must be a list or NULL
+      ! `domains` must be a list of vertex sets, not a string.
+
+---
+
+    Code
+      subisomorphic_lad_impl(pattern = make_ring(2), target = g, domains = list(1, 4),
+      induced = FALSE)
+    Condition
+      Error:
+      ! Element 2 of `domains` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 3, and vertex names must exist in the graph.
 

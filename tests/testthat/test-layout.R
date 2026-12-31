@@ -8,7 +8,7 @@ test_that("layout_with_fr() works", {
   expect_equal(sum(l), 4.57228, tolerance = 0.1)
 
   igraph_with_seed(42, {
-    g <- make_star(30)
+    g <- make_star(30, mode = "in")
     l <- layout_with_fr(g, n_iter = 500, dim = 3, start_temp = 20)
   })
   expect_equal(sum(l), -170.9312, tolerance = 0.1)
@@ -52,7 +52,7 @@ test_that("layout_nicely() does not recurse into itself", {
 })
 
 test_that("layout algorithms work for null graphs", {
-  g <- make_empty_graph()
+  g <- make_empty_graph(directed = TRUE)
   mat <- matrix(as.numeric(c()), ncol = 2)
   mat3 <- matrix(as.numeric(c()), ncol = 3)
 
@@ -105,7 +105,7 @@ test_that("layout algorithms work for null graphs", {
 
 test_that("layout algorithms work for singleton graphs", {
   igraph_local_seed(42)
-  g <- make_empty_graph(1)
+  g <- make_empty_graph(1, directed = TRUE)
 
   check_matrix <- function(mat, nrow = 1, ncol = 2) {
     expect_equal(dim(mat), c(nrow, ncol))
@@ -200,7 +200,7 @@ test_that("Kamada-Kawai layout generator works", {
   l <- layout_with_kk(g, max_iter = 50, coords = layout_in_circle(g))
   expect_true(looks_circular(l))
 
-  g <- make_star(12)
+  g <- make_star(12, mode = "in")
   l <- layout_with_kk(g, max_iter = 500, coords = layout_in_circle(g))
   expect_true(looks_circular(l[-1, ]))
 
@@ -209,7 +209,7 @@ test_that("Kamada-Kawai layout generator works", {
   l <- layout_with_kk(g, max_iter = 500, coords = layout_in_circle(g))
   expect_true(looks_circular(l, check_dists = FALSE))
 
-  g <- make_star(30)
+  g <- make_star(30, mode = "in")
   l <- layout_with_kk(g, max_iter = 5000, dim = 3)
   expect_true(looks_circular(l[-1, ], check_dists = FALSE, eps = 1e-2))
 })
@@ -243,6 +243,22 @@ test_that("layout_with_sugiyama() does not demote matrices to vectors in res$lay
   ex <- graph_from_literal(A -+ B:C, B -+ C:D)
   layex <- layout_with_sugiyama(ex, layers = NULL)
   expect_equal(nrow(layex$layout.dummy), 1)
+})
+
+test_that("layout_with_sugiyama() numbers dummy vertices the same for any vgap", {
+  # Edge 5, 4 -> 1, runs against the layering; igraph 0.10 chains its dummy
+  # vertices 4 -> 8 -> 7 -> 1 for any vgap.
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 4, 4, 1), directed = TRUE)
+  l0 <- layout_with_sugiyama(g, vgap = 0)
+  l1 <- layout_with_sugiyama(g)
+  expect_identical(as_edgelist(l0$extd_graph), as_edgelist(l1$extd_graph))
+  expect_identical(l0$layout.dummy[, 1], l1$layout.dummy[, 1])
+  expect_true(all(c(l0$layout[, 2], l0$layout.dummy[, 2]) == 1))
+  orig <- E(l0$extd_graph)$orig
+  expect_identical(
+    as_edgelist(l0$extd_graph)[orig == 5, ],
+    rbind(c(4, 8), c(8, 7), c(7, 1))
+  )
 })
 
 test_that("merge_coords() works", {
@@ -356,7 +372,7 @@ test_that("add_layout_ works", {
 })
 
 test_that("layout_randomly() errors well", {
-  g <- make_empty_graph(1)
+  g <- make_empty_graph(1, directed = TRUE)
   expect_snapshot_igraph_error({
     layout_randomly(g, dim = 4)
   })
@@ -542,7 +558,7 @@ test_that("layout_as_bipartite() covers tail args and recovers positional calls"
 })
 
 test_that("layout_as_star() covers tail args and recovers old-style calls", {
-  g <- make_star(6)
+  g <- make_star(6, mode = "in")
 
   # All tail arguments by name.
   l <- layout_as_star(g, center = 3, order = c(3, 6, 5, 4, 2, 1))
@@ -563,7 +579,7 @@ test_that("layout_as_star() covers tail args and recovers old-style calls", {
 })
 
 test_that("layout_as_tree() covers tail args and recovers positional calls", {
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
 
   # flip.y = FALSE keeps y growing with the depth instead of flipping it.
   l <- layout_as_tree(
@@ -580,7 +596,7 @@ test_that("layout_as_tree() covers tail args and recovers positional calls", {
   expect_equal(sqrt(rowSums(lc^2)), c(0, 1, 1, 2, 2, 2, 2))
 
   # rootlevel offsets the roots of a forest against each other.
-  gf <- make_tree(3, 2) %du% make_tree(4, 2)
+  gf <- make_tree(3, 2, mode = "out") %du% make_tree(4, 2, mode = "out")
   lf <- layout_as_tree(
     gf,
     root = c(1, 4),
@@ -712,6 +728,42 @@ test_that("layout_with_drl() covers tail args and recovers positional calls", {
     )
   })
   expect_identical(res, ref)
+})
+
+test_that("layout_with_drl() draws a default seed with `dim` columns", {
+  g <- make_ring(10)
+  igraph_local_seed(42)
+
+  l3 <- layout_with_drl(g, use_seed = TRUE, dim = 3)
+  expect_equal(dim(l3), c(10, 3))
+  expect_true(all(is.finite(l3)))
+
+  l2 <- layout_with_drl(g, use_seed = TRUE, dim = 2)
+  expect_equal(dim(l2), c(10, 2))
+})
+
+test_that("layout_with_drl() rejects out-of-range or non-finite seeds", {
+  g <- make_ring(10)
+
+  seed_2d <- matrix(0, nrow = 10, ncol = 2)
+  seed_2d[1, 1] <- 2001
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_2d),
+    "between -2000 and 2000"
+  )
+
+  seed_3d <- matrix(0, nrow = 10, ncol = 3)
+  seed_3d[1, 1] <- 101
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3),
+    "between -100 and 100"
+  )
+
+  seed_3d[1, 1] <- NaN
+  expect_error(
+    layout_with_drl(g, use_seed = TRUE, seed = seed_3d, dim = 3),
+    "between -100 and 100"
+  )
 })
 
 test_that("layout_with_fr() covers the remaining tail args and recovery", {
@@ -887,6 +939,66 @@ test_that("layout_with_lgl() covers tail args and recovers positional calls", {
   expect_identical(res, ref)
 })
 
+test_that("layout_with_lgl() calculates its defaults from the area", {
+  g <- make_lattice(c(5, 5))
+  n <- vcount(g)
+
+  lgl <- function(...) {
+    igraph_with_seed(42, layout_with_lgl(g, ...))
+  }
+
+  expect_equal(
+    lgl(),
+    lgl(
+      area = n^2,
+      maxdelta = 2 * sqrt(n),
+      repulserad = n^3,
+      cellsize = 1.5 * sqrt(n)
+    )
+  )
+
+  area <- 16 * n^2
+  expect_equal(
+    lgl(area = area),
+    lgl(
+      area = area,
+      maxdelta = 2 * sqrt(area / n),
+      repulserad = area * n,
+      cellsize = 1.5 * sqrt(area / n)
+    )
+  )
+
+  # The generated wrapper uses the same defaults.
+  expect_equal(lgl(), igraph_with_seed(42, layout_lgl_impl(g)))
+  expect_equal(
+    lgl(area = area),
+    igraph_with_seed(42, layout_lgl_impl(g, area = area))
+  )
+})
+
+test_that("layout_with_lgl() requires `root` to be a single vertex", {
+  g <- make_ring(5)
+  expect_error(layout_with_lgl(g, root = c(1, 2)), "exactly one vertex, not 2")
+  expect_error(layout_with_lgl(g, root = -1), "must be a positive vertex ID")
+})
+
+test_that("layout_with_lgl() rejects a non-positive area", {
+  g <- make_ring(5)
+  expect_error(layout_with_lgl(g, area = 0), "must be a single positive number")
+  expect_error(
+    layout_with_lgl(g, area = -1),
+    "must be a single positive number"
+  )
+  expect_error(
+    layout_with_lgl(g, area = NA),
+    "must be a single positive number"
+  )
+  expect_equal(
+    dim(layout_with_lgl(make_empty_graph(0, directed = FALSE))),
+    c(0, 2)
+  )
+})
+
 test_that("layout_with_sugiyama() covers tail args and recovers positional calls", {
   g <- graph_from_literal(A -+ B:C, B -+ C:D)
 
@@ -1007,7 +1119,7 @@ test_that("legacy iteration argument names are deprecated but still work", {
   lifecycle::expect_deprecated(res <- layout_as_bipartite(bip, maxiter = 10))
   expect_equal(res, layout_as_bipartite(bip, max_iter = 10))
 
-  tree <- make_tree(7)
+  tree <- make_tree(7, mode = "out")
   lifecycle::expect_deprecated(
     res <- layout_with_sugiyama(tree, maxiter = 10)
   )
@@ -1020,7 +1132,13 @@ test_that("legacy iteration argument names are deprecated but still work", {
 test_that("snake_case renames in the layouts recover the legacy dotted names", {
   g <- make_ring(10)
   cases <- list(
-    list(layout_as_tree, list(make_tree(7)), "flip.y", "flip_y", FALSE),
+    list(
+      layout_as_tree,
+      list(make_tree(7, mode = "out")),
+      "flip.y",
+      "flip_y",
+      FALSE
+    ),
     list(layout_with_dh, list(g, n_iter = 2), "cool.fact", "cool_fact", 0.5),
     list(
       layout_with_dh,
@@ -1109,22 +1227,59 @@ test_that("merge_coords(method = ) is renamed to `algorithm`", {
 
 test_that("layout_with_gem() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this layout.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   l <- layout_with_gem(make_ring(3))
   expect_equal(
     l,
-    cbind(c(130.218, -34.753, 88.118), c(238.780, 196.748, 71.715)),
+    cbind(c(148.772, -18.421, 87.966), c(244.735, 210.296, 79.321)),
     tolerance = 1e-4
   )
 })
 
 test_that("layout_with_dh() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this layout.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   l <- layout_with_dh(make_ring(3))
   expect_equal(
     l,
-    cbind(c(0.444, -1.310, -0.350), c(-7.937, -7.812, -6.384)),
+    cbind(c(2.312, 1.550, 3.274), c(-0.071, 1.515, 1.448)),
     tolerance = 1e-3
   )
+})
+
+test_that("merge_coords() names the unsupported algorithm", {
+  g <- list(make_ring(3))
+  l <- list(layout_in_circle(g[[1]]))
+  expect_snapshot(merge_coords(g, l, algorithm = "foo"), error = TRUE)
+})
+
+test_that("layout_with_sugiyama() routes a flipped edge 0 through its own dummy vertices only", {
+  # igraph/igraph#3129, igraph/igraph@68172ff54: a flipped edge 0 was encoded
+  # as the -1 that ends the routing list, so it got an extra dummy vertex.
+  g <- make_graph(c(4, 1, 1, 2, 2, 3, 3, 4), directed = TRUE)
+  l <- layout_with_sugiyama(g)
+  expect_vcount(l$extd_graph, 6)
+  expect_ecount(l$extd_graph, 6)
+  expect_equal(nrow(layout_sugiyama_impl(g)$routing[[1]]), 2)
+  expect_equal(tabulate(E(l$extd_graph)$orig, 4), c(3, 1, 1, 1))
+  expect_equal(nrow(l$layout.dummy), 2)
+})
+
+test_that("layout_with_sugiyama() routes long edges of all components", {
+  # igraph/igraph@68172ff54: with more than one component, control points were
+  # assigned to the wrong edges. Edges 3 (1 -> 3) and 6 (6 -> 4) span two
+  # layers each, and the isolated vertex 7 is alone in the top layer.
+  g <- make_graph(c(1, 2, 2, 3, 1, 3, 4, 5, 5, 6, 6, 4), n = 7, directed = TRUE)
+  res <- layout_with_sugiyama(g, layers = c(2, 3, 4, 3, 4, 5, 1))
+  expect_equal(tabulate(E(res$extd_graph)$orig, 6), c(1, 1, 2, 1, 1, 2))
+  expect_equal(nrow(res$layout.dummy), 2)
+})
+
+test_that("layout_components() works on the null graph", {
+  l <- layout_components(make_empty_graph(0, directed = FALSE))
+  expect_equal(l, matrix(numeric(), nrow = 0, ncol = 2))
 })

@@ -2,7 +2,6 @@
 % Please edit documentation in R/centrality.R
 \name{closeness}
 \alias{closeness}
-\alias{closeness.estimate}
 \title{Closeness centrality of vertices}
 \usage{
 closeness(
@@ -33,7 +32,8 @@ graphs.}
 \item{weights}{Optional positive weight vector for calculating weighted
 closeness. If the graph has a \code{weight} edge attribute, then this is
 used by default. Weights are used for calculating weighted shortest
-paths, so they are interpreted as distances.}
+paths, so they are interpreted as distances.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{normalized}{Logical, whether to calculate the normalized
 closeness, i.e. the inverse average distance to all reachable vertices.
@@ -74,13 +74,13 @@ graphs, consider using the harmonic centrality with
 \code{\link[=harmonic_centrality]{harmonic_centrality()}}
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_closeness_cutoff}{\code{closeness_cutoff()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_closeness_cutoff}{\code{closeness_cutoff()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 
 g <- make_ring(10)
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 closeness(g)
 closeness(g2, mode = "in")
 closeness(g2, mode = "out")

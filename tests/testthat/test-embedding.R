@@ -178,7 +178,12 @@ test_that("embed_adjacency_matrix -- Directed, unweighted case works", {
   no <- 3
   A <- g[]
   A <- A +
-    1 / 2 * as(Matrix::Matrix(diag(degree(g)), doDiag = FALSE), "generalMatrix")
+    1 /
+      2 *
+      as(
+        Matrix::Matrix(diag(degree(g, mode = "all")), doDiag = FALSE),
+        "generalMatrix"
+      )
   ss <- svd(A)
 
   U <- standardize_eigen_signs(ss$u)
@@ -190,14 +195,14 @@ test_that("embed_adjacency_matrix -- Directed, unweighted case works", {
     g,
     no = no,
     which = "la",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = TRUE
   )
   as_la <- embed_adjacency_matrix(
     g,
     no = no,
     which = "la",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = FALSE
   )
 
@@ -218,14 +223,14 @@ test_that("embed_adjacency_matrix -- Directed, unweighted case works", {
     g,
     no = no,
     which = "lm",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = TRUE
   )
   as_lm <- embed_adjacency_matrix(
     g,
     no = no,
     which = "lm",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = FALSE
   )
 
@@ -246,14 +251,14 @@ test_that("embed_adjacency_matrix -- Directed, unweighted case works", {
     g,
     no = no,
     which = "sa",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = TRUE
   )
   as_sa <- embed_adjacency_matrix(
     g,
     no = no,
     which = "sa",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = FALSE
   )
 
@@ -279,7 +284,12 @@ test_that("embed_adjacency_matrix -- Directed, weighted case works", {
   no <- 3
   A <- g[]
   A <- A +
-    1 / 2 * as(Matrix::Matrix(diag(degree(g)), doDiag = FALSE), "generalMatrix")
+    1 /
+      2 *
+      as(
+        Matrix::Matrix(diag(degree(g, mode = "all")), doDiag = FALSE),
+        "generalMatrix"
+      )
   ss <- svd(A)
 
   U <- standardize_eigen_signs(ss$u)
@@ -291,14 +301,14 @@ test_that("embed_adjacency_matrix -- Directed, weighted case works", {
     g,
     no = no,
     which = "la",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = TRUE
   )
   as_la <- embed_adjacency_matrix(
     g,
     no = no,
     which = "la",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = FALSE
   )
 
@@ -317,14 +327,14 @@ test_that("embed_adjacency_matrix -- Directed, weighted case works", {
     g,
     no = no,
     which = "lm",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = TRUE
   )
   as_lm <- embed_adjacency_matrix(
     g,
     no = no,
     which = "lm",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = FALSE
   )
 
@@ -343,14 +353,14 @@ test_that("embed_adjacency_matrix -- Directed, weighted case works", {
     g,
     no = no,
     which = "sa",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = TRUE
   )
   as_sa <- embed_adjacency_matrix(
     g,
     no = no,
     which = "sa",
-    cvec = degree(g) / 2,
+    cvec = degree(g, mode = "all") / 2,
     scaled = FALSE
   )
 

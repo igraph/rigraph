@@ -32,11 +32,11 @@ as \code{\link[=plot.igraph]{plot.igraph()}}, but emits per-vertex \verb{<g id="
 \details{
 Vertices, edges (all styles, with their line types), arrowheads, labels
 (with their font family and face), mark groups, pie shapes and the legends
-of \code{\link[=scale_vertex_color]{scale_vertex_color()}} and friends are rendered; \code{sphere}/\code{raster} vertex
+of \code{\link[=vertex_color_scale]{vertex_color_scale()}} and friends are rendered; \code{sphere}/\code{raster} vertex
 shapes are drawn as a placeholder box in this version. Axes, titles and
 frames are not included.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 

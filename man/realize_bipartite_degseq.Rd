@@ -32,7 +32,9 @@ realize_bipartite_degseq(
 \item{method}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{algorithm} instead.}
 }
 \value{
-The new graph object.
+The new graph object. Its \code{type} vertex attribute is \code{FALSE} for
+the vertices of the first partition and \code{TRUE} for the second, as in
+\code{\link[=make_bipartite_graph]{make_bipartite_graph()}}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -59,12 +61,12 @@ assortativity, and is often disconnected.
 The \dQuote{index} method selects the vertices in order of their index.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_realize_bipartite_degree_sequence}{\code{realize_bipartite_degree_sequence()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_realize_bipartite_degree_sequence}{\code{realize_bipartite_degree_sequence()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
 g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-degree(g)
+degree(g, mode = "all")
 }
 \seealso{
 \code{\link[=realize_degseq]{realize_degseq()}} to create a not necessarily bipartite graph.

@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2007-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -66,16 +65,11 @@
 #include <climits>
 #include <cmath>
 
-// This is necessary for GCC 5 and earlier, where including <cmath>
-// makes isnan() unusable without the std:: prefix, even if <math.h>
-// was included as well.
-using std::isnan;
-
 using namespace igraph::walktrap;
 
 /**
  * \function igraph_community_walktrap
- * \brief Community finding using a random walk based similarity measure.
+ * \brief Community finding using a similarity measure based on random walks.
  *
  * This function is the implementation of the Walktrap community
  * finding algorithm, see Pascal Pons, Matthieu Latapy: Computing
@@ -95,19 +89,19 @@ using namespace igraph::walktrap;
  *
  * \param graph The input graph, edge directions are ignored.
  * \param weights Numeric vector giving the weights of the edges.
- *     If it is a NULL pointer then all edges will have equal
+ *     If it is a \c NULL pointer then all edges will have equal
  *     weights. The weights are expected to be positive.
  * \param steps Integer constant, the length of the random walks.
- *     Typically, good results are obtained with values between
- *     3-8 with 4-5 being a reasonable default.
+ *     Typically, good results are obtained with values from
+ *     3 to 8, with 4 or 5 being a reasonable default.
  * \param merges Pointer to a matrix, the merges performed by the
  *     algorithm will be stored here (if not \c NULL). Each merge is a
  *     row in a two-column matrix and contains the IDs of the merged
  *     clusters. Clusters are numbered from zero and cluster numbers
  *     smaller than the number of nodes in the network belong to the
  *     individual vertices as singleton clusters. In each step a new
- *     cluster is created from two other clusters and its id will be
- *     one larger than the largest cluster id so far. This means that
+ *     cluster is created from two other clusters and its ID will be
+ *     one larger than the largest cluster ID so far. This means that
  *     before the first merge we have \c n clusters (the number of
  *     vertices in the graph) numbered from zero to <code>n - 1</code>.
  *     The first merge creates cluster \c n, the second cluster
@@ -131,14 +125,14 @@ using namespace igraph::walktrap;
 
 igraph_error_t igraph_community_walktrap(const igraph_t *graph,
                               const igraph_vector_t *weights,
-                              igraph_integer_t steps,
+                              igraph_int_t steps,
                               igraph_matrix_int_t *merges,
                               igraph_vector_t *modularity,
                               igraph_vector_int_t *membership) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
-    igraph_integer_t comp_count;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t comp_count;
     igraph_matrix_int_t imerges, *pmerges = merges;
     igraph_vector_t imodularity, *pmodularity = modularity;
 
@@ -161,7 +155,7 @@ igraph_error_t igraph_community_walktrap(const igraph_t *graph,
             igraph_real_t minweight = igraph_vector_min(weights);
             if (minweight < 0) {
                 IGRAPH_ERROR("Weight vector must be non-negative.", IGRAPH_EINVAL);
-            } else if (isnan(minweight)) {
+            } else if (std::isnan(minweight)) {
                 IGRAPH_ERROR("Weight vector must not contain NaN values.", IGRAPH_EINVAL);
             }
         }
@@ -206,7 +200,7 @@ igraph_error_t igraph_community_walktrap(const igraph_t *graph,
     );
 
     if (membership) {
-        igraph_integer_t m;
+        igraph_int_t m;
         m = no_of_nodes > 0 ? igraph_vector_which_max(pmodularity) : 0;
         IGRAPH_CHECK(igraph_community_to_membership(pmerges, no_of_nodes,
                     /*steps=*/ m,

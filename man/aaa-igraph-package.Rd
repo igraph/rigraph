@@ -178,18 +178,18 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Kirill Müller \email{kirill@cynkra.com} (\href{https://orcid.org/0000-0002-1416-3412}{ORCID})
+\strong{Maintainer}: David Schoch \email{david.schoch@cynkra.com} (\href{https://orcid.org/0000-0003-2952-4812}{ORCID})
 
 Authors:
 \itemize{
-  \item Kirill Müller \email{kirill@cynkra.com} (\href{https://orcid.org/0000-0002-1416-3412}{ORCID})
+  \item David Schoch \email{david.schoch@cynkra.com} (\href{https://orcid.org/0000-0003-2952-4812}{ORCID})
   \item Gábor Csárdi \email{csardi.gabor@gmail.com} (\href{https://orcid.org/0000-0001-7098-9676}{ORCID})
   \item Tamás Nepusz \email{ntamas@gmail.com} (\href{https://orcid.org/0000-0002-1451-338X}{ORCID})
   \item Vincent Traag (\href{https://orcid.org/0000-0003-3170-3879}{ORCID})
   \item Szabolcs Horvát \email{szhorvat@gmail.com} (\href{https://orcid.org/0000-0002-3100-523X}{ORCID})
   \item Fabio Zanini \email{fabio.zanini@unsw.edu.au} (\href{https://orcid.org/0000-0001-7097-8539}{ORCID})
   \item Daniel Noom
-  \item David Schoch \email{david.schoch@cynkra.com} (\href{https://orcid.org/0000-0003-2952-4812}{ORCID})
+  \item Kirill Müller \email{kirill@cynkra.com} (\href{https://orcid.org/0000-0002-1416-3412}{ORCID})
   \item Maëlle Salmon \email{maelle@cynkra.com} (\href{https://orcid.org/0000-0002-2815-0399}{ORCID})
 }
 

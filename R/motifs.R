@@ -1,87 +1,3 @@
-#' Triad census, subgraphs with three vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `triad.census()` was renamed to [triad_census()] to create a more
-#' consistent API.
-#' @inheritParams triad_census
-#' @keywords internal
-#' @export
-triad.census <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "triad.census()", "triad_census()")
-  triad_census(graph = graph)
-} # nocov end
-
-#' Graph motifs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.motifs.no()` was renamed to [count_motifs()] to create a more
-#' consistent API.
-#' @inheritParams count_motifs
-#' @keywords internal
-#' @export
-graph.motifs.no <- function(graph, size = 3, cut.prob = rep(0, size)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.motifs.no()", "count_motifs()")
-  count_motifs(graph = graph, size = size, cut.prob = cut.prob)
-} # nocov end
-
-#' Graph motifs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.motifs.est()` was renamed to [sample_motifs()] to create a more
-#' consistent API.
-#' @param cut.prob Numeric vector giving the probabilities that the search
-#'   graph is cut at a certain level. Its length should be the same as the size
-#'   of the motif (the `size` argument).
-#'   If `rep(0, size))`, the default, no cuts are made.
-#' @inheritParams sample_motifs
-#' @keywords internal
-#' @export
-graph.motifs.est <- function(
-  graph,
-  size = 3,
-  cut.prob = rep(0, size),
-  sample.size = vcount(graph) / 10,
-  sample = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.motifs.est()", "sample_motifs()")
-  sample_motifs(
-    graph = graph,
-    size = size,
-    cut.prob = cut.prob,
-    sample.size = sample.size,
-    sample = sample
-  )
-} # nocov end
-
-#' Graph motifs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.motifs()` was renamed to [motifs()] to create a more
-#' consistent API.
-#' @param cut.prob Numeric vector giving the probabilities that the search
-#'   graph is cut at a certain level. Its length should be the same as the size
-#'   of the motif (the `size` argument).
-#'   If `rep(0, size))`, the default, no cuts are made.
-#' @inheritParams motifs
-#' @keywords internal
-#' @export
-graph.motifs <- function(graph, size = 3, cut.prob = rep(0, size)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.motifs()", "motifs()")
-  motifs(graph = graph, size = size, cut.prob = cut.prob)
-} # nocov end
-
 #' Dyad census of a graph
 #'
 #' @description
@@ -161,7 +77,7 @@ dyad.census <- function(graph) {
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -170,7 +86,7 @@ dyad.census <- function(graph) {
 #' count <- 0
 #' motifs(g, 3, callback = function(vids, isoclass) {
 #'   count <<- count + 1
-#'   count < 5  # stop after 5 motifs
+#'   count >= 5 # returning TRUE stops the search
 #' })
 motifs <- function(
   graph,
@@ -274,7 +190,7 @@ motifs <- function(
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -367,7 +283,7 @@ count_motifs <- function(
 #' @family graph motifs
 #'
 #' @examples
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' motifs(g, 3)
 #' count_motifs(g, 3)
 #' sample_motifs(g, 3)
@@ -487,7 +403,7 @@ sample_motifs <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100)
+#' g <- sample_pa(100, directed = TRUE)
 #' dyad_census(g)
 #' @family graph motifs
 #' @export

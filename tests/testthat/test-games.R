@@ -180,6 +180,17 @@ test_that("sample_degseq works() -- old method names", {
   )
 })
 
+test_that("chung_lu() and sample_chung_lu() reject unknown arguments (#2790)", {
+  expect_error(
+    sample_chung_lu(c(2, 2, 2), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    chung_lu(c(2, 2, 2), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
 test_that("sample_chung_lu works", {
   igraph_local_seed(42)
   chung_lu_small <- sample_chung_lu(c(3, 3, 2, 2, 1, 1))
@@ -295,6 +306,25 @@ test_that("Generating stochastic block models works", {
   expect_equal(sbm_small_all[sparse = FALSE], full_graph_all[sparse = FALSE])
 })
 
+test_that("sample_sbm() takes the number of vertices from the block sizes", {
+  pm <- matrix(1, nrow = 2, ncol = 2)
+  bs <- c(4, 6)
+  g <- sample_sbm(pref_matrix = pm, block_sizes = bs)
+  expect_vcount(g, 10)
+  expect_identical_graphs(g, sample_sbm(10, pref_matrix = pm, block_sizes = bs))
+  expect_identical_graphs(
+    sample_(sbm(pref_matrix = pm, block_sizes = bs)),
+    g
+  )
+})
+
+test_that("sample_sbm() rejects a number of vertices that differs from the block sizes", {
+  pm <- matrix(1, nrow = 2, ncol = 2)
+  expect_snapshot(error = TRUE, {
+    sample_sbm(9, pref_matrix = pm, block_sizes = c(4, 6))
+  })
+})
+
 test_that("sample_smallworld works", {
   igraph_local_seed(42)
   for (i in 1:50) {
@@ -309,17 +339,22 @@ test_that("sample_smallworld works", {
 test_that("sample_pa() works", {
   igraph_local_seed(20240209)
 
-  g_pa <- sample_pa(100, m = 2)
+  g_pa <- sample_pa(100, m = 2, directed = TRUE)
   expect_ecount(g_pa, 197)
   expect_vcount(g_pa, 100)
   expect_true(is_simple(g_pa))
 
-  g_pa2 <- sample_pa(100, m = 2, algorithm = "psumtree-multiple")
+  g_pa2 <- sample_pa(
+    100,
+    m = 2,
+    algorithm = "psumtree-multiple",
+    directed = TRUE
+  )
   expect_ecount(g_pa2, 198)
   expect_vcount(g_pa2, 100)
   expect_false(is_simple(g_pa2))
 
-  g_pa3 <- sample_pa(100, m = 2, algorithm = "bag")
+  g_pa3 <- sample_pa(100, m = 2, algorithm = "bag", directed = TRUE)
   expect_ecount(g_pa3, 198)
   expect_vcount(g_pa3, 100)
   expect_false(is_simple(g_pa3))
@@ -338,30 +373,38 @@ test_that("sample_pa can start from a graph", {
     10,
     m = 1,
     algorithm = "bag",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE),
+    directed = TRUE
   )
   expect_ecount(g_pa1, 5)
   expect_vcount(g_pa1, 10)
 
-  is_degree_zero <- (degree(g_pa1) == 0)
+  is_degree_zero <- (degree(g_pa1, mode = "all") == 0)
   expect_true(sum(is_degree_zero) %in% 0:4)
   #  2    3    4    5    6    7    8   10
   # 25  302 1820 2563 3350 1093  816   31
-  is_degree_one <- (degree(g_pa1) == 1)
+  is_degree_one <- (degree(g_pa1, mode = "all") == 1)
   expect_true(sum(is_degree_one) %in% c(2:8, 10L))
   #   0    1    2    3    4
   # 879 2271 5289 1532   29
-  is_degree_two_or_three <- (degree(g_pa1) %in% 2:3)
+  is_degree_two_or_three <- (degree(g_pa1, mode = "all") %in% 2:3)
   expect_true(sum(is_degree_two_or_three) %in% 0:4)
 
-  g_pa2 <- sample_pa(10, m = 1, algorithm = "bag", start_graph = make_star(10))
-  expect_isomorphic(g_pa2, make_star(10))
+  g_pa2 <- sample_pa(
+    10,
+    m = 1,
+    algorithm = "bag",
+    start_graph = make_star(10, mode = "in"),
+    directed = TRUE
+  )
+  expect_isomorphic(g_pa2, make_star(10, mode = "in"))
 
   g_pa3 <- sample_pa(
     10,
     m = 3,
     algorithm = "psumtree-multiple",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE),
+    directed = TRUE
   )
   expect_equal(degree(g_pa3, mode = "out"), c(0, 0, 0, 0, 0, 3, 3, 3, 3, 3))
 
@@ -369,28 +412,45 @@ test_that("sample_pa can start from a graph", {
     10,
     m = 3,
     algorithm = "psumtree-multiple",
-    start_graph = make_star(5)
+    start_graph = make_star(5, mode = "in"),
+    directed = TRUE
   )
   expect_equal(degree(g_pa4, mode = "out"), c(0, 1, 1, 1, 1, 3, 3, 3, 3, 3))
-  expect_isomorphic(induced_subgraph(g_pa4, 1:5), make_star(5))
+  expect_isomorphic(induced_subgraph(g_pa4, 1:5), make_star(5, mode = "in"))
 
   g_pa5 <- sample_pa(
     10,
     m = 3,
     algorithm = "psumtree-multiple",
-    start_graph = make_star(10)
+    start_graph = make_star(10, mode = "in"),
+    directed = TRUE
   )
-  expect_isomorphic(g_pa5, make_star(10))
+  expect_isomorphic(g_pa5, make_star(10, mode = "in"))
 
-  g_pa6 <- sample_pa(10, m = 3, start_graph = make_empty_graph(5))
+  g_pa6 <- sample_pa(
+    10,
+    m = 3,
+    start_graph = make_empty_graph(5, directed = TRUE),
+    directed = TRUE
+  )
   expect_equal(degree(g_pa6, mode = "out"), c(0, 0, 0, 0, 0, 3, 3, 3, 3, 3))
 
-  g_pa7 <- sample_pa(10, m = 3, start_graph = make_star(5))
+  g_pa7 <- sample_pa(
+    10,
+    m = 3,
+    start_graph = make_star(5, mode = "in"),
+    directed = TRUE
+  )
   expect_equal(degree(g_pa7, mode = "out"), c(0, 1, 1, 1, 1, 3, 3, 3, 3, 3))
-  expect_isomorphic(induced_subgraph(g_pa7, 1:5), make_star(5))
+  expect_isomorphic(induced_subgraph(g_pa7, 1:5), make_star(5, mode = "in"))
 
-  g_pa8 <- sample_pa(10, m = 3, start_graph = make_star(10))
-  expect_isomorphic(g_pa8, make_star(10))
+  g_pa8 <- sample_pa(
+    10,
+    m = 3,
+    start_graph = make_star(10, mode = "in"),
+    directed = TRUE
+  )
+  expect_isomorphic(g_pa8, make_star(10, mode = "in"))
 })
 
 test_that("sample_bipartite works -- undirected gnp", {
@@ -921,16 +981,28 @@ test_that("Dot product rng gives warnings", {
 
 test_that("sample_pa() covers tail args by name and recovers positional calls", {
   igraph_local_seed(42)
-  g_pa <- sample_pa(30, power = 1, m = 2, out_pref = TRUE, zero_appeal = 3)
+  g_pa <- sample_pa(
+    30,
+    power = 1,
+    m = 2,
+    out_pref = TRUE,
+    zero_appeal = 3,
+    directed = TRUE
+  )
   expect_vcount(g_pa, 30)
   expect_ecount(g_pa, 57)
   expect_true(is_simple(g_pa))
 
   # The first tail argument of the old signature is out.dist.
   igraph_local_seed(1)
-  lifecycle::expect_deprecated(g_legacy <- sample_pa(8, 1, NULL, rep(1, 3)))
+  lifecycle::expect_deprecated(
+    g_legacy <- sample_pa(8, 1, NULL, rep(1, 3), directed = TRUE)
+  )
   igraph_local_seed(1)
-  expect_identical_graphs(g_legacy, sample_pa(8, 1, NULL, out_dist = rep(1, 3)))
+  expect_identical_graphs(
+    g_legacy,
+    sample_pa(8, 1, NULL, out_dist = rep(1, 3), directed = TRUE)
+  )
 })
 
 test_that("pa() spec twin matches sample_pa()", {
@@ -945,7 +1017,7 @@ test_that("pa() spec twin matches sample_pa()", {
     zero_appeal = 2,
     directed = TRUE,
     algorithm = "psumtree-multiple",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE)
   )
   igraph_local_seed(42)
   g_spec <- sample_(pa(
@@ -958,15 +1030,17 @@ test_that("pa() spec twin matches sample_pa()", {
     zero_appeal = 2,
     directed = TRUE,
     algorithm = "psumtree-multiple",
-    start_graph = make_empty_graph(5)
+    start_graph = make_empty_graph(5, directed = TRUE)
   ))
   expect_identical_graphs(g_spec, g_direct)
 
-  lifecycle::expect_deprecated(spec_legacy <- pa(8, 1, NULL, rep(1, 3)))
+  lifecycle::expect_deprecated(
+    spec_legacy <- pa(8, 1, NULL, rep(1, 3), directed = TRUE)
+  )
   igraph_local_seed(1)
   g_legacy <- sample_(spec_legacy)
   igraph_local_seed(1)
-  g_named <- sample_(pa(8, 1, NULL, out_dist = rep(1, 3)))
+  g_named <- sample_(pa(8, 1, NULL, out_dist = rep(1, 3), directed = TRUE))
   expect_identical_graphs(g_legacy, g_named)
 })
 
@@ -1044,29 +1118,41 @@ test_that("sample_pa_age() covers tail args by name and recovers positional call
     zero_deg_appeal = 2,
     zero_age_appeal = 1,
     deg_coef = 1.5,
-    age_coef = 1.5,
-    time_window = 10
+    age_coef = 1.5
   )
   expect_vcount(g_page, 40)
   expect_ecount(g_page, 78)
   expect_false(is_directed(g_page))
 
   # out_seq and out_dist decide the out-degrees, so m is not needed.
-  g_seq <- sample_pa_age(10, 1, -1, out_seq = c(0, rep(2, 9)))
+  g_seq <- sample_pa_age(10, 1, -1, out_seq = c(0, rep(2, 9)), directed = TRUE)
   expect_vcount(g_seq, 10)
   expect_equal(degree(g_seq, mode = "out"), c(0, rep(2, 9)))
+  expect_snapshot(
+    sample_pa_age(10, 1, -1, out_seq = rep(1, 9)),
+    error = TRUE
+  )
   expect_warning(
-    g_dist <- sample_pa_age(10, 1, -1, m = 1, out_dist = c(0, 1)),
+    g_dist <- sample_pa_age(
+      10,
+      1,
+      -1,
+      m = 1,
+      out_dist = c(0, 1),
+      directed = TRUE
+    ),
     "will be ignored"
   )
   expect_equal(degree(g_dist, mode = "out"), c(0, rep(1, 9)))
 
   igraph_local_seed(1)
-  lifecycle::expect_deprecated(g_legacy <- sample_pa_age(20, 1, -1, 1, 200))
+  lifecycle::expect_deprecated(
+    g_legacy <- sample_pa_age(20, 1, -1, 1, 200, directed = TRUE)
+  )
   igraph_local_seed(1)
   expect_identical_graphs(
     g_legacy,
-    sample_pa_age(20, 1, -1, 1, aging_bin = 200)
+    sample_pa_age(20, 1, -1, 1, aging_bin = 200, directed = TRUE)
   )
 })
 
@@ -1085,8 +1171,7 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
     zero_deg_appeal = 2,
     zero_age_appeal = 1,
     deg_coef = 1.5,
-    age_coef = 1.5,
-    time_window = 10
+    age_coef = 1.5
   )
   igraph_local_seed(42)
   g_spec <- sample_(pa_age(
@@ -1102,17 +1187,85 @@ test_that("pa_age() spec twin matches sample_pa_age()", {
     zero_deg_appeal = 2,
     zero_age_appeal = 1,
     deg_coef = 1.5,
-    age_coef = 1.5,
-    time_window = 10
+    age_coef = 1.5
   ))
   expect_identical_graphs(g_spec, g_direct)
 
-  lifecycle::expect_deprecated(spec_legacy <- pa_age(20, 1, -1, 1, 200))
+  lifecycle::expect_deprecated(
+    spec_legacy <- pa_age(20, 1, -1, 1, 200, directed = TRUE)
+  )
   igraph_local_seed(1)
   g_legacy <- sample_(spec_legacy)
   igraph_local_seed(1)
-  g_named <- sample_(pa_age(20, 1, -1, 1, aging_bin = 200))
+  g_named <- sample_(pa_age(20, 1, -1, 1, aging_bin = 200, directed = TRUE))
   expect_identical_graphs(g_legacy, g_named)
+})
+
+test_that("sample_pa_age() warns about arguments ignored with `time_window`", {
+  local_igraph_options(add.params = TRUE)
+
+  igraph_local_seed(42)
+  expect_no_warning(
+    g_default <- sample_pa_age(
+      30,
+      pa_exp = 1,
+      aging_exp = -0.5,
+      m = 2,
+      zero_age_appeal = 0,
+      deg_coef = 1,
+      age_coef = 1,
+      time_window = 10,
+      directed = TRUE
+    )
+  )
+  expect_ecount(g_default, 58)
+
+  igraph_local_seed(42)
+  expect_snapshot(
+    g_ignored <- sample_pa_age(
+      30,
+      pa_exp = 1,
+      aging_exp = -0.5,
+      m = 2,
+      zero_age_appeal = 1,
+      deg_coef = 2,
+      age_coef = 3,
+      time_window = 10,
+      directed = TRUE
+    )
+  )
+  # The recorded parameters are the ones in effect, not the ignored ones.
+  expect_identical_graphs(g_ignored, g_default)
+
+  igraph_local_seed(42)
+  expect_warning(
+    g_spec <- sample_(
+      pa_age(
+        30,
+        1,
+        -0.5,
+        m = 2,
+        deg_coef = 2,
+        time_window = 10,
+        directed = TRUE
+      )
+    ),
+    "`deg_coef` is ignored"
+  )
+  expect_identical_graphs(g_spec, g_default)
+
+  # An `NA` is reported by its argument name, not by its value
+  expect_warning(
+    sample_pa_age(
+      20,
+      1,
+      -1,
+      zero_age_appeal = NA,
+      time_window = 3,
+      directed = TRUE
+    ),
+    "`zero_age_appeal` is ignored"
+  )
 })
 
 test_that("sample_traits_callaway() covers tail args by name and recovers positional calls", {
@@ -1239,6 +1392,19 @@ test_that("sample_grg() covers tail args by name and recovers positional calls",
   expect_identical_graphs(g_legacy, sample_grg(30, 0.2, torus = TRUE))
 })
 
+test_that("sample_grg() validates its scalar arguments", {
+  expect_error(sample_grg(NA, 0.1), "received NA")
+  expect_error(sample_grg(2.7, 0.1), "not representable as an integer")
+  expect_error(sample_grg(5, 0.1, torus = NA), "received NA")
+  expect_error(sample_grg(5, 0.1, coords = NA), "coords")
+  expect_error(sample_grg(5, NA_real_), "radius")
+
+  igraph_local_seed(42)
+  g <- sample_grg(10, 0.3)
+  expect_vcount(g, 10)
+  expect_null(V(g)$x)
+})
+
 test_that("grg() spec twin matches sample_grg()", {
   igraph_local_seed(42)
   g_direct <- sample_grg(30, 0.2, torus = TRUE, coords = TRUE)
@@ -1310,6 +1476,22 @@ test_that("pref() spec twin matches sample_pref()", {
   igraph_local_seed(1)
   g_named <- sample_(pref(20, 2, type_dist = c(1, 3)))
   expect_identical_graphs(g_legacy, g_named)
+})
+
+test_that("sample_pref(fixed_sizes = TRUE) splits vertices evenly by default", {
+  igraph_local_seed(42)
+
+  g <- sample_pref(10, 3, fixed_sizes = TRUE)
+  sizes <- as.vector(table(factor(V(g)$type, levels = 1:3)))
+  expect_equal(sum(sizes), 10)
+  expect_lte(max(sizes) - min(sizes), 1)
+
+  g_spec <- sample_(pref(10, 3, fixed_sizes = TRUE))
+  sizes_spec <- as.vector(table(factor(V(g_spec)$type, levels = 1:3)))
+  expect_equal(sizes_spec, sizes)
+
+  g_explicit <- sample_pref(9, 3, fixed_sizes = TRUE, type_dist = c(2, 3, 4))
+  expect_equal(as.vector(table(V(g_explicit)$type)), c(2, 3, 4))
 })
 
 test_that("sample_asym_pref() covers tail args by name and recovers positional calls", {
@@ -1602,6 +1784,84 @@ test_that("cit_cit_types() spec twin matches sample_cit_cit_types()", {
   expect_identical_graphs(g_legacy, g_named)
 })
 
+test_that("citation type games work with their default types and pref", {
+  igraph_local_seed(42)
+  g <- sample_cit_types(10)
+  expect_vcount(g, 10)
+  expect_ecount(g, 9)
+  expect_identical(V(g)$type, rep(1, 10))
+
+  g <- sample_cit_cit_types(10)
+  expect_vcount(g, 10)
+  expect_ecount(g, 9)
+  expect_identical(V(g)$type, rep(1, 10))
+
+  expect_vcount(sample_(cit_types(10)), 10)
+  expect_vcount(sample_(cit_cit_types(10)), 10)
+
+  # The default pref is sized by the number of types, not by n
+  vertex_types <- rep(1:2, 5)
+  g <- sample_cit_types(10, types = vertex_types)
+  expect_vcount(g, 10)
+  expect_identical(V(g)$type, vertex_types)
+  expect_vcount(sample_cit_cit_types(10, types = vertex_types), 10)
+  expect_vcount(sample_(cit_types(10, types = vertex_types)), 10)
+  expect_vcount(sample_(cit_cit_types(10, types = vertex_types)), 10)
+
+  # Without vertices, the defaults give an empty graph
+  expect_vcount(sample_cit_types(0), 0)
+  expect_vcount(sample_cit_cit_types(0), 0)
+})
+
+test_that("citation type games reject types below one, NA or fractional types", {
+  bad_types <- list(
+    zero = c(1, 0, 1, 1, 1, 1),
+    negative = c(2, -5, 1, -100000, 1, 1),
+    na = c(1, NA, 1, 1, 1, 1),
+    fractional = c(1, 1.5, 1, 1, 1, 1)
+  )
+  for (types in bad_types) {
+    expect_error(
+      sample_cit_types(6, types = types),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_types(6, types = types, pref = c(1, 1)),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_cit_types(6, types = types),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_cit_cit_types(6, types = types, pref = matrix(1, 2, 2)),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_(cit_types(6, types = types, pref = c(1, 1))),
+      "must be positive whole numbers"
+    )
+    expect_error(
+      sample_(cit_cit_types(6, types = types, pref = matrix(1, 2, 2))),
+      "must be positive whole numbers"
+    )
+  }
+})
+
+test_that("sample_cit_cit_types() takes 1-based types with a matching pref matrix", {
+  vertex_types <- rep(1:2, 10)
+  # Rows are the citing type, columns the cited type:
+  # vertices of both types cite only type-1 vertices.
+  pref <- rbind(c(1, 0), c(1, 0))
+  igraph_local_seed(42)
+  g <- sample_cit_cit_types(20, types = vertex_types, pref = pref)
+  expect_vcount(g, 20)
+  expect_ecount(g, 19)
+  # The first vertex has type 1, so every vertex after it can cite a type-1 one
+  edge_ends <- as_edgelist(g, names = FALSE)
+  expect_true(all(vertex_types[edge_ends[, 2]] == 1))
+})
+
 test_that("sample_sbm() recovers positional tail args", {
   # The all-ones preference matrix makes the result deterministic.
   pref_matrix <- matrix(1, 2, 2)
@@ -1792,10 +2052,11 @@ test_that("sample_grg(nodes = ) keeps the old order for positional values", {
   # A call naming `nodes` was written against the old signature
   # sample_grg(nodes, radius, torus, coords): a positional value fills the
   # next old slot, not `n`.
+  rlang::local_options(lifecycle_verbosity = "warning")
   igraph_local_seed(1)
   expected <- sample_grg(10, 0.5, torus = TRUE)
   igraph_local_seed(1)
-  lifecycle::expect_deprecated(g <- sample_grg(nodes = 10, 0.5, TRUE))
+  expect_snapshot_igraph(g <- sample_grg(nodes = 10, 0.5, TRUE))
   expect_identical_graphs(g, expected)
 })
 
@@ -1821,6 +2082,12 @@ test_that("sample_pref(nodes = ) and sample_forestfire(nodes = ) are deprecated 
 test_that("snake_case renames in the games recover the legacy dotted names", {
   pm <- matrix(c(0.5, 0.1, 0.1, 0.5), 2)
   sample_spec <- function(spec) function(...) sample_(spec(...))
+  # `directed` goes outside the dots: forwarded through `...`, a named tail
+  # argument next to a head rename is misread as positional by the generated
+  # recovery block.
+  sample_spec_directed <- function(spec) {
+    function(...) sample_(spec(..., directed = TRUE))
+  }
   cases <- list(
     list(
       sample_asym_pref,
@@ -1853,43 +2120,109 @@ test_that("snake_case renames in the games recover the legacy dotted names", {
       "in_weights",
       c(2, 2, 2, 2)
     ),
-    list(sample_pa, list(10), "out.seq", "out_seq", rep(1, 10)),
-    list(sample_pa, list(10), "out.pref", "out_pref", TRUE),
-    list(sample_pa, list(10), "zero.appeal", "zero_appeal", 2),
     list(
       sample_pa,
-      list(10),
+      list(10, directed = TRUE),
+      "out.seq",
+      "out_seq",
+      rep(1, 10)
+    ),
+    list(sample_pa, list(10, directed = TRUE), "out.pref", "out_pref", TRUE),
+    list(sample_pa, list(10, directed = TRUE), "zero.appeal", "zero_appeal", 2),
+    list(
+      sample_pa,
+      list(10, directed = TRUE),
       "start.graph",
       "start_graph",
       make_ring(3, directed = TRUE)
     ),
-    list(sample_pa, list(10), "out.dist", "out_dist", c(0, 1)),
-    list(sample_spec(pa), list(10), "zero.appeal", "zero_appeal", 2),
-    list(sample_pa_age, list(20, 1, 0), "aging.bin", "aging_bin", 10),
-    list(sample_pa_age, list(20, 1, 0), "out.pref", "out_pref", TRUE),
+    list(sample_pa, list(10, directed = TRUE), "out.dist", "out_dist", c(0, 1)),
+    list(
+      sample_spec(pa),
+      list(10, directed = TRUE),
+      "zero.appeal",
+      "zero_appeal",
+      2
+    ),
     list(
       sample_pa_age,
-      list(20, 1, 0),
+      list(20, 1, 0, directed = TRUE),
+      "aging.bin",
+      "aging_bin",
+      10
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "out.pref",
+      "out_pref",
+      TRUE
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
       "zero.deg.appeal",
       "zero_deg_appeal",
       2
     ),
     list(
       sample_pa_age,
-      list(20, 1, 0),
+      list(20, 1, 0, directed = TRUE),
       "zero.age.appeal",
       "zero_age_appeal",
       1
     ),
-    list(sample_pa_age, list(20, 1, 0), "deg.coef", "deg_coef", 2),
-    list(sample_pa_age, list(20, 1, 0), "age.coef", "age_coef", 2),
-    list(sample_pa_age, list(20, 1, 0), "time.window", "time_window", 5),
-    list(sample_pa_age, list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
-    list(sample_pa_age, list(20, pa_exp = 1), "aging.exp", "aging_exp", 0),
-    list(sample_spec(pa_age), list(20, 1, 0), "aging.bin", "aging_bin", 10),
-    list(sample_spec(pa_age), list(20, aging_exp = 0), "pa.exp", "pa_exp", 1),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "deg.coef",
+      "deg_coef",
+      2
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "age.coef",
+      "age_coef",
+      2
+    ),
+    list(
+      sample_pa_age,
+      list(20, 1, 0, directed = TRUE),
+      "time.window",
+      "time_window",
+      5
+    ),
+    list(
+      sample_pa_age,
+      list(20, aging_exp = 0, directed = TRUE),
+      "pa.exp",
+      "pa_exp",
+      1
+    ),
+    list(
+      sample_pa_age,
+      list(20, pa_exp = 1, directed = TRUE),
+      "aging.exp",
+      "aging_exp",
+      0
+    ),
     list(
       sample_spec(pa_age),
+      list(20, 1, 0, directed = TRUE),
+      "aging.bin",
+      "aging_bin",
+      10
+    ),
+    list(
+      sample_spec_directed(pa_age),
+      list(20, aging_exp = 0),
+      "pa.exp",
+      "pa_exp",
+      1
+    ),
+    list(
+      sample_spec_directed(pa_age),
       list(20, pa_exp = 1),
       "aging.exp",
       "aging_exp",
@@ -2106,10 +2439,35 @@ test_that("the remaining generators and spec twins accept `nodes = ` with a depr
 
 test_that("sample_islands() random stream for a fixed seed", {
   # Pins the random numbers the C core draws for this generator.
+  # upstream igraph@0f194d1de: RNG_BEGIN()/RNG_END() are gone, and the nested
+  # pair inside this call no longer replays numbers it already drew.
   igraph_local_seed(42)
   g <- sample_islands(2, 3, 0.5, 1)
   expect_equal(
     as_edgelist(g),
-    rbind(c(1, 3), c(2, 3), c(3, 6), c(4, 5), c(4, 6))
+    rbind(c(1, 3), c(2, 3), c(2, 6), c(4, 5))
   )
+})
+
+test_that("sample_pa() rejects a start_graph that is not a graph", {
+  expect_snapshot(sample_pa(10, start_graph = 1), error = TRUE)
+})
+
+test_that("sample_last_cit() resolves `agebins` and `pref` defaults (#1676)", {
+  igraph_local_seed(42)
+
+  # Defaults work for small graphs: one age bin.
+  g_small <- sample_last_cit(100)
+  expect_vcount(g_small, 100)
+  expect_equal(g_small$agebins, 1)
+
+  # `agebins` follows the length of `pref`.
+  g_pref <- sample_last_cit(100, pref = (1:4)^-3)
+  expect_equal(g_pref$agebins, 3)
+
+  # Results are unchanged where the old default `n / 7100` was valid.
+  expect_equal(sample_last_cit(14200)$agebins, 2)
+
+  # The spec twin resolves the same way.
+  expect_vcount(sample_(last_cit(100)), 100)
 })

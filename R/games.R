@@ -32,311 +32,6 @@ watts.strogatz.game <- function(
   )
 } # nocov end
 
-#' Scale-free random graphs, from vertex fitness scores
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `static.power.law.game()` was renamed to [sample_fitness_pl()] to create a more
-#' consistent API.
-#' @inheritParams sample_fitness_pl
-#' @keywords internal
-#' @export
-static.power.law.game <- function(
-  no.of.nodes,
-  no.of.edges,
-  exponent.out,
-  exponent.in = -1,
-  loops = FALSE,
-  multiple = FALSE,
-  finite.size.correction = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "static.power.law.game()",
-    "sample_fitness_pl()"
-  )
-  sample_fitness_pl(
-    no.of.nodes = no.of.nodes,
-    no.of.edges = no.of.edges,
-    exponent.out = exponent.out,
-    exponent.in = exponent.in,
-    loops = loops,
-    multiple = multiple,
-    finite.size.correction = finite.size.correction
-  )
-} # nocov end
-
-#' Random graphs from vertex fitness scores
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `static.fitness.game()` was renamed to [sample_fitness()] to create a more
-#' consistent API.
-#' @inheritParams sample_fitness
-#' @keywords internal
-#' @export
-static.fitness.game <- function(
-  no.of.edges,
-  fitness.out,
-  fitness.in = NULL,
-  loops = FALSE,
-  multiple = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "static.fitness.game()",
-    "sample_fitness()"
-  )
-  sample_fitness(
-    no.of.edges = no.of.edges,
-    fitness.out = fitness.out,
-    fitness.in = fitness.in,
-    loops = loops,
-    multiple = multiple
-  )
-} # nocov end
-
-#' Sample stochastic block model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `sbm.game()` was renamed to [sample_sbm()] to create a more
-#' consistent API.
-#' @inheritParams sample_sbm
-#' @keywords internal
-#' @export
-sbm.game <- function(
-  n,
-  pref.matrix,
-  block.sizes,
-  directed = FALSE,
-  loops = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "sbm.game()", "sample_sbm()")
-  sample_sbm(
-    n = n,
-    pref.matrix = pref.matrix,
-    block.sizes = block.sizes,
-    directed = directed,
-    loops = loops
-  )
-} # nocov end
-
-#' Trait-based random generation
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `preference.game()` was renamed to [sample_pref()] to create a more
-#' consistent API.
-#' @inheritParams sample_pref
-#' @keywords internal
-#' @export
-preference.game <- function(
-  nodes,
-  types,
-  type.dist = rep(1, types),
-  fixed.sizes = FALSE,
-  pref.matrix = matrix(1, types, types),
-  directed = FALSE,
-  loops = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "preference.game()", "sample_pref()")
-  sample_pref(
-    n = nodes,
-    types = types,
-    type.dist = type.dist,
-    fixed.sizes = fixed.sizes,
-    pref.matrix = pref.matrix,
-    directed = directed,
-    loops = loops
-  )
-} # nocov end
-
-#' Random citation graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `lastcit.game()` was renamed to [sample_last_cit()] to create a more
-#' consistent API.
-#' @inheritParams sample_last_cit
-#' @keywords internal
-#' @export
-lastcit.game <- function(
-  n,
-  edges = 1,
-  agebins = n / 7100,
-  pref = (1:(agebins + 1))^-3,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "lastcit.game()", "sample_last_cit()")
-  sample_last_cit(
-    n = n,
-    edges = edges,
-    agebins = agebins,
-    pref = pref,
-    directed = directed
-  )
-} # nocov end
-
-#' Create a random regular graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `k.regular.game()` was renamed to [sample_k_regular()] to create a more
-#' consistent API.
-#' @inheritParams sample_k_regular
-#' @keywords internal
-#' @export
-k.regular.game <- function(no.of.nodes, k, directed = FALSE, multiple = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "k.regular.game()", "sample_k_regular()")
-  sample_k_regular(
-    no.of.nodes = no.of.nodes,
-    k = k,
-    directed = directed,
-    multiple = multiple
-  )
-} # nocov end
-
-#' A graph with subgraphs that are each a random graph.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `interconnected.islands.game()` was renamed to [sample_islands()] to create a more
-#' consistent API.
-#' @inheritParams sample_islands
-#' @keywords internal
-#' @export
-interconnected.islands.game <- function(
-  islands.n,
-  islands.size,
-  islands.pin,
-  n.inter
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "interconnected.islands.game()",
-    "sample_islands()"
-  )
-  sample_islands(
-    islands.n = islands.n,
-    islands.size = islands.size,
-    islands.pin = islands.pin,
-    n.inter = n.inter
-  )
-} # nocov end
-
-#' Geometric random graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `grg.game()` was renamed to [sample_grg()] to create a more
-#' consistent API.
-#' @inheritParams sample_grg
-#' @keywords internal
-#' @export
-grg.game <- function(nodes, radius, torus = FALSE, coords = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "grg.game()", "sample_grg()")
-  sample_grg(n = nodes, radius = radius, torus = torus, coords = coords)
-} # nocov end
-
-#' Growing random graph generation
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `growing.random.game()` was renamed to [sample_growing()] to create a more
-#' consistent API.
-#' @inheritParams sample_growing
-#' @keywords internal
-#' @export
-growing.random.game <- function(n, m = 1, directed = TRUE, citation = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "growing.random.game()",
-    "sample_growing()"
-  )
-  sample_growing(n = n, m = m, directed = directed, citation = citation)
-} # nocov end
-
-#' Forest Fire Network Model
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `forest.fire.game()` was renamed to [sample_forestfire()] to create a more
-#' consistent API.
-#' @inheritParams sample_forestfire
-#' @keywords internal
-#' @export
-forest.fire.game <- function(
-  nodes,
-  fw.prob,
-  bw.factor = 1,
-  ambs = 1,
-  directed = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "forest.fire.game()",
-    "sample_forestfire()"
-  )
-  sample_forestfire(
-    n = nodes,
-    fw.prob = fw.prob,
-    bw.factor = bw.factor,
-    ambs = ambs,
-    directed = directed
-  )
-} # nocov end
-
-#' Graph generation based on different vertex types
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `establishment.game()` was renamed to [sample_traits()] to create a more
-#' consistent API.
-#' @inheritParams sample_traits
-#' @keywords internal
-#' @export
-establishment.game <- function(
-  nodes,
-  types,
-  k = 1,
-  type.dist = rep(1, types),
-  pref.matrix = matrix(1, types, types),
-  directed = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "establishment.game()", "sample_traits()")
-  sample_traits(
-    n = nodes,
-    types = types,
-    k = k,
-    type.dist = type.dist,
-    pref.matrix = pref.matrix,
-    directed = directed
-  )
-} # nocov end
-
 #' Generate random graphs with a given degree sequence
 #'
 #' @description
@@ -360,150 +55,6 @@ degree.sequence.game <- function(
   )
   sample_degseq(out.deg = out.deg, in.deg = in.deg, method = method)
 } # nocov end
-
-#' Neighborhood of graph vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `connect.neighborhood()` was renamed to [connect()] to create a more
-#' consistent API.
-#' @inheritParams connect
-#' @keywords internal
-#' @export
-connect.neighborhood <- function(
-  graph,
-  order,
-  mode = c("all", "out", "in", "total")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "connect.neighborhood()", "connect()")
-  connect(graph = graph, order = order, mode = mode)
-} # nocov end
-
-#' Random citation graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `citing.cited.type.game()` was renamed to [sample_cit_cit_types()] to create a more
-#' consistent API.
-#' @inheritParams sample_cit_cit_types
-#' @keywords internal
-#' @export
-citing.cited.type.game <- function(
-  n,
-  edges = 1,
-  types = rep(0, n),
-  pref = matrix(1, nrow = length(types), ncol = length(types)),
-  directed = TRUE,
-  attr = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "citing.cited.type.game()",
-    "sample_cit_cit_types()"
-  )
-  sample_cit_cit_types(
-    n = n,
-    edges = edges,
-    types = types,
-    pref = pref,
-    directed = directed,
-    attr = attr
-  )
-} # nocov end
-
-#' Random citation graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `cited.type.game()` was renamed to [sample_cit_types()] to create a more
-#' consistent API.
-#' @inheritParams sample_cit_types
-#' @keywords internal
-#' @export
-cited.type.game <- function(
-  n,
-  edges = 1,
-  types = rep(0, n),
-  pref = rep(1, length(types)),
-  directed = TRUE,
-  attr = TRUE
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "cited.type.game()", "sample_cit_types()")
-  sample_cit_types(
-    n = n,
-    edges = edges,
-    types = types,
-    pref = pref,
-    directed = directed,
-    attr = attr
-  )
-} # nocov end
-
-#' Graph generation based on different vertex types
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `callaway.traits.game()` was renamed to [sample_traits_callaway()] to create a more
-#' consistent API.
-#' @inheritParams sample_traits_callaway
-#' @keywords internal
-#' @export
-callaway.traits.game <- function(
-  nodes,
-  types,
-  edge.per.step = 1,
-  type.dist = rep(1, types),
-  pref.matrix = matrix(1, types, types),
-  directed = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "callaway.traits.game()",
-    "sample_traits_callaway()"
-  )
-  sample_traits_callaway(
-    n = nodes,
-    types = types,
-    edge.per.step = edge.per.step,
-    type.dist = type.dist,
-    pref.matrix = pref.matrix,
-    directed = directed
-  )
-} # nocov end
-
-#' Bipartite random graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `bipartite.random.game()` was renamed to [sample_bipartite()] to create a more
-#' consistent API.
-#' @inheritParams sample_bipartite
-#' @keywords internal
-#' @export
-bipartite.random.game <- function(
-  n1,
-  n2,
-  type = c("gnp", "gnm"),
-  p,
-  m,
-  directed = FALSE,
-  mode = c("out", "in", "all")
-) {
-  lifecycle::deprecate_stop(
-    "2.0.0",
-    "bipartite.random.game()",
-    details = "Use sample_bipartite_gnp() or sample_bipartite_gnm()"
-  )
-}
 
 #' Generate random graphs using preferential attachment
 #'
@@ -540,214 +91,6 @@ barabasi.game <- function(
     directed = directed,
     algorithm = algorithm,
     start.graph = start.graph
-  )
-} # nocov end
-
-#' Generate random graphs using preferential attachment
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `ba.game()` was renamed to [sample_pa()] to create a more
-#' consistent API.
-#' @inheritParams sample_pa
-#' @keywords internal
-#' @export
-ba.game <- function(
-  n,
-  power = 1,
-  m = NULL,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
-  zero.appeal = 1,
-  directed = TRUE,
-  algorithm = c("psumtree", "psumtree-multiple", "bag"),
-  start.graph = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "ba.game()", "sample_pa()")
-  sample_pa(
-    n = n,
-    power = power,
-    m = m,
-    out.dist = out.dist,
-    out.seq = out.seq,
-    out.pref = out.pref,
-    zero.appeal = zero.appeal,
-    directed = directed,
-    algorithm = algorithm,
-    start.graph = start.graph
-  )
-} # nocov end
-
-#' Trait-based random generation
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `asymmetric.preference.game()` was renamed to [sample_asym_pref()] to create a more
-#' consistent API.
-#' @inheritParams sample_asym_pref
-#' @keywords internal
-#' @export
-asymmetric.preference.game <- function(
-  nodes,
-  types,
-  type.dist.matrix = matrix(1, types, types),
-  pref.matrix = matrix(1, types, types),
-  loops = FALSE
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "asymmetric.preference.game()",
-    "sample_asym_pref()"
-  )
-  sample_asym_pref(
-    n = nodes,
-    types = types,
-    type.dist.matrix = type.dist.matrix,
-    pref.matrix = pref.matrix,
-    loops = loops
-  )
-} # nocov end
-
-#' Generate an evolving random graph with preferential attachment and aging
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `aging.barabasi.game()` was renamed to [sample_pa_age()] to create a more
-#' consistent API.
-#' @inheritParams sample_pa_age
-#' @keywords internal
-#' @export
-aging.barabasi.game <- function(
-  n,
-  pa.exp,
-  aging.exp,
-  m = NULL,
-  aging.bin = 300,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
-  directed = TRUE,
-  zero.deg.appeal = 1,
-  zero.age.appeal = 0,
-  deg.coef = 1,
-  age.coef = 1,
-  time.window = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "aging.barabasi.game()", "sample_pa_age()")
-  sample_pa_age(
-    n = n,
-    pa.exp = pa.exp,
-    aging.exp = aging.exp,
-    m = m,
-    aging.bin = aging.bin,
-    out.dist = out.dist,
-    out.seq = out.seq,
-    out.pref = out.pref,
-    directed = directed,
-    zero.deg.appeal = zero.deg.appeal,
-    zero.age.appeal = zero.age.appeal,
-    deg.coef = deg.coef,
-    age.coef = age.coef,
-    time.window = time.window
-  )
-} # nocov end
-
-#' Generate an evolving random graph with preferential attachment and aging
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `aging.ba.game()` was renamed to [sample_pa_age()] to create a more
-#' consistent API.
-#' @inheritParams sample_pa_age
-#' @keywords internal
-#' @export
-aging.ba.game <- function(
-  n,
-  pa.exp,
-  aging.exp,
-  m = NULL,
-  aging.bin = 300,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
-  directed = TRUE,
-  zero.deg.appeal = 1,
-  zero.age.appeal = 0,
-  deg.coef = 1,
-  age.coef = 1,
-  time.window = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "aging.ba.game()", "sample_pa_age()")
-  sample_pa_age(
-    n = n,
-    pa.exp = pa.exp,
-    aging.exp = aging.exp,
-    m = m,
-    aging.bin = aging.bin,
-    out.dist = out.dist,
-    out.seq = out.seq,
-    out.pref = out.pref,
-    directed = directed,
-    zero.deg.appeal = zero.deg.appeal,
-    zero.age.appeal = zero.age.appeal,
-    deg.coef = deg.coef,
-    age.coef = age.coef,
-    time.window = time.window
-  )
-} # nocov end
-
-#' Generate an evolving random graph with preferential attachment and aging
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `aging.prefatt.game()` was renamed to [sample_pa_age()] to create a more
-#' consistent API.
-#' @inheritParams sample_pa_age
-#' @keywords internal
-#' @export
-aging.prefatt.game <- function(
-  n,
-  pa.exp,
-  aging.exp,
-  m = NULL,
-  aging.bin = 300,
-  out.dist = NULL,
-  out.seq = NULL,
-  out.pref = FALSE,
-  directed = TRUE,
-  zero.deg.appeal = 1,
-  zero.age.appeal = 0,
-  deg.coef = 1,
-  age.coef = 1,
-  time.window = NULL
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "aging.prefatt.game()", "sample_pa_age()")
-  sample_pa_age(
-    n = n,
-    pa.exp = pa.exp,
-    aging.exp = aging.exp,
-    m = m,
-    aging.bin = aging.bin,
-    out.dist = out.dist,
-    out.seq = out.seq,
-    out.pref = out.pref,
-    directed = directed,
-    zero.deg.appeal = zero.deg.appeal,
-    zero.age.appeal = zero.age.appeal,
-    deg.coef = deg.coef,
-    age.coef = age.coef,
-    time.window = time.window
   )
 } # nocov end
 
@@ -863,8 +206,8 @@ aging.prefatt.game <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(10000)
-#' degree_distribution(g)
+#' g <- sample_pa(10000, directed = TRUE)
+#' degree_distribution(g, mode = "all")
 #'
 sample_pa <- function(
   n,
@@ -942,7 +285,7 @@ sample_pa <- function(
 
   if (!is.null(start_graph) && !is_igraph(start_graph)) {
     cli::cli_abort(
-      "{.arg start_graph} must be an {.cls igraph} object, not {.obj_type_friendly {start.graph}}."
+      "{.arg start_graph} must be an {.cls igraph} object, not {.obj_type_friendly {start_graph}}."
     )
   }
 
@@ -986,8 +329,10 @@ sample_pa <- function(
     ))
   }
 
-  if (is.null(out_seq)) {
-    out_seq <- numeric()
+  # Upstream (igraph@a396457) reads an empty out-degree sequence as one of
+  # length zero, no longer as a missing one: pass NULL for it instead.
+  if (length(out_seq) == 0) {
+    out_seq <- NULL
   }
 
   algorithm <- igraph_match_arg(algorithm)
@@ -997,6 +342,10 @@ sample_pa <- function(
     "psumtree-multiple" = "psumtree_multiple",
     "bag" = "bag"
   )
+
+  if (missing(directed)) {
+    warn_directed_default("sample_pa")
+  }
 
   res <- barabasi_game_impl(
     n = n,
@@ -1094,6 +443,10 @@ pa <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(directed)) {
+    warn_directed_default("pa")
+  }
+
   constructor_spec(
     sample_pa,
     n,
@@ -1144,7 +497,7 @@ pa <- function(
 #' # Random graph with expected mean degree of 2
 #' g <- sample_gnp(1000, 2 / 1000)
 #' mean(degree(g))
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #'
 #' # Pick a simple graph on 6 vertices uniformly at random
 #' plot(sample_gnp(6, 0.5))
@@ -1294,7 +647,7 @@ gnp <- function(
 #' @examples
 #'
 #' g <- sample_gnm(1000, 1000)
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 sample_gnm <- function(
   n,
   m,
@@ -1450,7 +803,7 @@ gnm <- function(
 #' @examples
 #'
 #' g <- erdos.renyi.game(1000, 1 / 1000)
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #'
 erdos.renyi.game <- function(
   n,
@@ -1847,9 +1200,13 @@ degseq <- function(..., deterministic = FALSE) {
 #'
 #' This is discrete time step model, in each time step a new vertex is added to
 #' the graph and `m` new edges are created. If `citation` is
-#' `FALSE` these edges are connecting two uniformly randomly chosen
-#' vertices, otherwise the edges are connecting new vertex to uniformly
-#' randomly chosen old vertices.
+#' `FALSE`, both endpoints of each edge are chosen uniformly at random from the
+#' vertices present in that time step, including the new one.
+#' Otherwise the edges connect the new vertex to uniformly randomly chosen
+#' old vertices.
+#'
+#' The generated graph may contain multi-edges.
+#' When `citation` is `FALSE`, it may also contain self-loops.
 #'
 #' @param n Numeric constant, number of vertices in the graph.
 #' @param m Numeric constant, number of edges added in each time step.
@@ -1864,10 +1221,14 @@ degseq <- function(..., deterministic = FALSE) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_growing(500, citation = FALSE)
-#' g2 <- sample_growing(500, citation = TRUE)
+#' g <- sample_growing(500, citation = FALSE, directed = TRUE)
+#' g2 <- sample_growing(500, citation = TRUE, directed = TRUE)
 #'
 sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("sample_growing")
+  }
+
   check_dots_empty()
   growing_random_game_impl(
     n = n,
@@ -1880,6 +1241,10 @@ sample_growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @rdname sample_growing
 #' @export
 growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
+  if (missing(directed)) {
+    warn_directed_default("growing")
+  }
+
   check_dots_empty()
   constructor_spec(
     sample_growing,
@@ -1907,9 +1272,12 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' \deqn{P[i] \sim (c\cdot k_i^\alpha+a)(d\cdot l_i^\beta+b)}.
 #'
 #' Here \eqn{k_i}{k[i]} is the in-degree of vertex \eqn{i} in the current time
-#' step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is simply
-#' defined as the number of time steps passed since the vertex is added, with
-#' the extension that vertex age is divided to be in `aging_bin` bins.
+#' step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is measured
+#' in bins, not in single time steps: it is 1 when the vertex is added, and it
+#' increases by one after every `floor(n / aging_bin) + 1` time steps. Because
+#' of this rounding, vertices may reach fewer than `aging_bin` different ages.
+#' For example, `n = 10000` and `aging_bin = 1000` give bins of 11 time steps,
+#' and thus only 910 bins.
 #'
 #' \eqn{c}, \eqn{\alpha}{alpha}, \eqn{a}, \eqn{d}, \eqn{\beta}{beta} and
 #' \eqn{b} are parameters and they can be set via the following arguments:
@@ -1927,7 +1295,7 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' NULL) and `out_dist` is given then it will be used as a discrete
 #' probability distribution to generate the number of edges. Its first element
 #' gives the probability that zero edges are added at a time step, the second
-#' element is the probability that one edge is added, etc. (`out_seq`
+#' element is the probability that one edge is added, etc. (`out_dist`
 #' should contain non-negative numbers, but if they don't sum up to 1, they
 #' will be normalized to sum up to 1. This behavior is similar to the
 #' `prob` argument of the `sample` command.)
@@ -1939,7 +1307,10 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #'
 #' If the `time_window` argument is given (and not NULL) then
 #' \eqn{k_i}{k[i]} means only the adjacent edges added in the previous
-#' `time_window` time steps.
+#' `time_window` time steps. In this case the probability is proportional to
+#' \eqn{(k_i^\alpha+a) l_i^\beta}{(k[i]^alpha + a) l[i]^beta}: the
+#' `zero_age_appeal`, `deg_coef` and `age_coef` arguments are not supported, and
+#' they are ignored with a warning if they differ from their default values.
 #'
 #' This function might generate graphs with multiple edges.
 #'
@@ -1954,26 +1325,30 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #'   `out_seq` arguments are NULL.
 #' @inheritParams rlang::args_dots_empty
 #' @param aging_bin The number of bins to use for measuring the age of
-#'   vertices, see details below.
+#'   vertices. The actual number of bins may be smaller, see details below.
 #' @param out_dist The discrete distribution to generate the number of edges to
 #'   add in each time step if `out_seq` is NULL. See details below.
 #' @param out_seq The number of edges to add in each time step, a vector
 #'   containing as many elements as the number of vertices. See details below.
-#' @param out_pref Logical, whether to include edges not initiated by
+#' @param out_pref Logical, whether to also include edges initiated by
 #'   the vertex as a basis of preferential attachment. See details below.
 #' @param directed Logical, whether to generate a directed graph. See
 #'   details below.
 #' @param zero_deg_appeal The degree-dependent part of the
 #'   \sQuote{attractiveness} of the vertices with no adjacent edges. See also
 #'   details below.
-#' @param zero_age_appeal The age-dependent part of the \sQuote{attrativeness}
-#'   of the vertices with age zero. It is usually zero, see details below.
+#' @param zero_age_appeal A constant added to the age-dependent part of the
+#'   \sQuote{attractiveness} of every vertex, regardless of its age. It is
+#'   usually zero. It is not supported when `time_window` is given. See details
+#'   below.
 #' @param deg_coef The coefficient of the degree-dependent
-#'   \sQuote{attractiveness}. See details below.
+#'   \sQuote{attractiveness}. It is not supported when `time_window` is given.
+#'   See details below.
 #' @param age_coef The coefficient of the age-dependent part of the
-#'   \sQuote{attractiveness}. See details below.
-#' @param time_window Integer constant, if NULL only adjacent added in the last
-#'   `time.windows` time steps are counted as a basis of the preferential
+#'   \sQuote{attractiveness}. It is not supported when `time_window` is given.
+#'   See details below.
+#' @param time_window Integer constant. If not NULL, only edges added in the
+#'   last `time_window` time steps are counted as a basis of the preferential
 #'   attachment. See also details below.
 #' @return A new graph.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -1983,12 +1358,12 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' @examples
 #'
 #' # The maximum degree for graph with different aging exponents
-#' g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000)
-#' g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000)
-#' g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000)
-#' max(degree(g1))
-#' max(degree(g2))
-#' max(degree(g3))
+#' g1 <- sample_pa_age(10000, pa_exp = 1, aging_exp = 0, aging_bin = 1000, directed = TRUE)
+#' g2 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -1, aging_bin = 1000, directed = TRUE)
+#' g3 <- sample_pa_age(10000, pa_exp = 1, aging_exp = -3, aging_bin = 1000, directed = TRUE)
+#' max(degree(g1, mode = "all"))
+#' max(degree(g2, mode = "all"))
+#' max(degree(g3, mode = "all"))
 sample_pa_age <- function(
   n,
   pa_exp,
@@ -2137,7 +1512,7 @@ sample_pa_age <- function(
   }
   if (!is.null(out_seq) && length(out_seq) != n) {
     cli::cli_abort(
-      "{.arg out_seq} must have length {.val n}, not {.val {length( out.seq)}}.'"
+      "{.arg out_seq} must have length {.val {n}}, not {.val {length(out_seq)}}."
     )
   }
   if (!is.null(out_seq) && min(out_seq) < 0) {
@@ -2159,6 +1534,26 @@ sample_pa_age <- function(
     cli::cli_warn(
       "Initial attractiveness {.arg zero_deg_appeal} is not positive."
     )
+  }
+  if (!is.null(time_window)) {
+    # The C function used with a time window does not have these parameters.
+    ignored <- c("zero_age_appeal", "deg_coef", "age_coef")[
+      # `!identical()` rather than `!=`, so that an `NA` is named too
+      c(
+        !identical(as.numeric(zero_age_appeal), 0),
+        !identical(as.numeric(deg_coef), 1),
+        !identical(as.numeric(age_coef), 1)
+      )
+    ]
+    if (length(ignored) > 0) {
+      cli::cli_warn(
+        "{.arg {ignored}} {?is/are} ignored when {.arg time_window} is given."
+      )
+    }
+    # Store the values that are actually in effect as graph attributes.
+    zero_age_appeal <- 0
+    deg_coef <- 1
+    age_coef <- 1
   }
 
   # The C core ignores `m` when an out-degree sequence is given,
@@ -2186,8 +1581,14 @@ sample_pa_age <- function(
     ))
   }
 
-  if (is.null(out_seq)) {
-    out_seq <- numeric()
+  # Upstream (igraph@a396457) reads an empty out-degree sequence as one of
+  # length zero, no longer as a missing one: pass NULL for it instead.
+  if (length(out_seq) == 0) {
+    out_seq <- NULL
+  }
+
+  if (missing(directed)) {
+    warn_directed_default("sample_pa_age")
   }
 
   res <- if (is.null(time_window)) {
@@ -2372,6 +1773,10 @@ pa_age <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("pa_age")
+  }
 
   constructor_spec(
     sample_pa_age,
@@ -3067,17 +2472,15 @@ sample_grg <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  on.exit(.Call(Rx_igraph_finalizer))
-  res <- .Call(
-    Rx_igraph_grg_game,
-    as.double(n),
-    as.double(radius),
-    as.logical(torus),
-    as.logical(coords)
+  check_bool(coords)
+  res <- grg_game_impl(
+    nodes = n,
+    radius = radius,
+    torus = torus
   )
   if (coords) {
-    V(res[[1]])$x <- res[[2]]
-    V(res[[1]])$y <- res[[3]]
+    V(res$graph)$x <- res$x
+    V(res$graph)$y <- res$y
   }
   if (igraph_opt("add.params")) {
     res[[1]]$name <- "Geometric random graph"
@@ -3220,10 +2623,12 @@ grg <- function(
 #' @param type_dist The distribution of the vertex types, a numeric vector of
 #'   length \sQuote{types} containing non-negative numbers. The vector will be
 #'   normed to obtain probabilities. The default `NULL` gives a uniform
-#'   distribution.
+#'   distribution, or near-equal group sizes when `fixed_sizes = TRUE`.
 #' @param fixed_sizes Fix the number of vertices with a given vertex type
 #'   label. The `type_dist` argument gives the group sizes (i.e. number of
-#'   vertices with the different labels) in this case.
+#'   vertices with the different labels) in this case; they must be whole
+#'   numbers summing to `n`. If `type_dist` is `NULL` (the default), the
+#'   vertices are split into groups whose sizes differ by at most one.
 #' @param type_dist_matrix The joint distribution of the in- and out-vertex
 #'   types. The default `NULL` gives a uniform distribution.
 #' @param pref_matrix A square matrix giving the preferences of the vertex
@@ -3361,7 +2766,12 @@ sample_pref <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(type_dist)) {
-    type_dist <- rep(1, types)
+    if (fixed_sizes) {
+      # Near-equal group sizes summing to `n`, split as the C core does.
+      type_dist <- n %/% types + (seq_len(types) <= n %% types)
+    } else {
+      type_dist <- rep(1, types)
+    }
   }
   if (is.null(pref_matrix)) {
     pref_matrix <- matrix(1, types, types)
@@ -3505,9 +2915,6 @@ pref <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(type_dist)) {
-    type_dist <- rep(1, types)
-  }
   if (is.null(pref_matrix)) {
     pref_matrix <- matrix(1, types, types)
   }
@@ -3838,6 +3245,10 @@ connect <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "connect")
+  }
+
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
@@ -4049,16 +3460,26 @@ smallworld <- function(
 #' @param n Number of vertices.
 #' @param edges Number of edges per step.
 #' @inheritParams rlang::args_dots_empty
-#' @param agebins Number of aging bins. The default `NULL` uses `n / 7100`.
-#' @param pref Vector (`sample_last_cit()` and `sample_cit_types()` or
+#' @param agebins Number of aging bins, a whole number of at least one.
+#'   The default `NULL` takes `length(pref) - 1` when `pref` is given,
+#'   and `max(1, round(n / 7100))` otherwise.
+#'   Choosing `agebins` and `pref` explicitly is recommended.
+#' @param pref Vector (`sample_last_cit()` and `sample_cit_types()`) or
 #'   matrix (`sample_cit_cit_types()`) giving the (unnormalized) citation
-#'   probabilities for the different vertex types. The default `NULL` uses
-#'   `(1:(agebins + 1))^-3` for `sample_last_cit()` and all-one probabilities
-#'   for the other two.
+#'   probabilities for the different vertex types.
+#'   For `sample_last_cit()`, it has `agebins + 1` entries:
+#'   one per age bin of the last citation, then one for vertices never cited.
+#'   For `sample_cit_types()`, it has at least `max(types)` entries:
+#'   the `k`-th is the preference for citing a vertex of type `k`.
+#'   For `sample_cit_cit_types()`, it is a square matrix with `max(types)` rows and columns;
+#'   the entry in row `i` and column `j` is the preference of a citing vertex of type `i`
+#'   for a cited vertex of type `j`.
+#'   The default `NULL` uses the decay \eqn{t^{-3}}, `(1:(agebins + 1))^-3`,
+#'   for `sample_last_cit()`, and all-one probabilities for the other two.
 #' @param directed Logical, whether to generate directed networks.
 #' @param types Vector of length \sQuote{`n`}, the types of the vertices.
-#'   Types are numbered from zero. The default `NULL` gives all vertices
-#'   type zero.
+#'   Types are 1-based, numbered from one.
+#'   The default `NULL` gives all vertices type one.
 #' @param attr Logical, whether to add the vertex types to the generated
 #'   graph as a vertex attribute called \sQuote{`type`}.
 #' @return A new graph.
@@ -4119,7 +3540,7 @@ sample_last_cit <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(agebins)) {
-    agebins <- n / 7100
+    agebins <- if (is.null(pref)) max(1, round(n / 7100)) else length(pref) - 1
   }
   if (is.null(pref)) {
     pref <- (1:(agebins + 1))^-3
@@ -4195,13 +3616,6 @@ last_cit <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  if (is.null(agebins)) {
-    agebins <- n / 7100
-  }
-  if (is.null(pref)) {
-    pref <- (1:(agebins + 1))^-3
-  }
-
   constructor_spec(
     sample_last_cit,
     n = n,
@@ -4210,6 +3624,23 @@ last_cit <- function(
     pref = pref,
     directed = directed
   )
+}
+
+# Vertex types of the citation type games are 1-based whole numbers.
+# The C function of sample_cit_cit_types() does not check them, and indexes
+# out of bounds with a type below one.
+check_citation_types <- function(types, call = rlang::caller_env()) {
+  if (
+    !is.numeric(types) ||
+      anyNA(types) ||
+      any(types < 1) ||
+      any(types != round(types))
+  ) {
+    cli::cli_abort(
+      "{.arg types} must be positive whole numbers (types are 1-based).",
+      call = call
+    )
+  }
 }
 
 #' @rdname sample_last_cit
@@ -4269,10 +3700,11 @@ sample_cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
+  check_citation_types(types)
   if (is.null(pref)) {
-    pref <- rep(1, length(types))
+    pref <- rep(1, max(0, types))
   }
 
   res <- cited_type_game_impl(
@@ -4349,10 +3781,10 @@ cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
   if (is.null(pref)) {
-    pref <- rep(1, length(types))
+    pref <- rep(1, max(0, types))
   }
 
   constructor_spec(
@@ -4423,10 +3855,12 @@ sample_cit_cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
+  check_citation_types(types)
   if (is.null(pref)) {
-    pref <- matrix(1, nrow = length(types), ncol = length(types))
+    n_types <- max(0, types)
+    pref <- matrix(1, nrow = n_types, ncol = n_types)
   }
 
   pref[] <- as.numeric(pref)
@@ -4504,10 +3938,11 @@ cit_cit_types <- function(
   # END GENERATED ARG_HANDLE
 
   if (is.null(types)) {
-    types <- rep(0, n)
+    types <- rep(1, n)
   }
   if (is.null(pref)) {
-    pref <- matrix(1, nrow = length(types), ncol = length(types))
+    n_types <- max(0, types)
+    pref <- matrix(1, nrow = n_types, ncol = n_types)
   }
 
   constructor_spec(
@@ -4772,7 +4207,8 @@ sample_bipartite_gnp <- function(
 #' The order of the vertices in the generated graph corresponds to the
 #' `block_sizes` argument.
 #'
-#' @param n Number of vertices in the graph.
+#' @param n Number of vertices in the graph. `NULL`, the default, means the
+#'   sum of `block_sizes`; otherwise it must equal that sum.
 #' @param pref_matrix The matrix giving the Bernoulli rates.  This is a
 #'   \eqn{K\times K}{KxK} matrix, where \eqn{K} is the number of groups. The
 #'   probability of creating an edge between vertices from groups \eqn{i} and
@@ -4780,7 +4216,7 @@ sample_bipartite_gnp <- function(
 #'   must be symmetric.
 #' @param pref.matrix `r lifecycle::badge("deprecated")` Use `pref_matrix` instead.
 #' @param block_sizes Numeric vector giving the number of vertices in each
-#'   group. The sum of the vector must match the number of vertices.
+#'   group. Its sum is the number of vertices.
 #' @param block.sizes `r lifecycle::badge("deprecated")` Use `block_sizes` instead.
 #' @inheritParams sample_pref
 #' @inheritParams rlang::args_dots_empty
@@ -4793,12 +4229,12 @@ sample_bipartite_gnp <- function(
 #'
 #' ## Two groups with not only few connection between groups
 #' pm <- cbind(c(0.1, 0.001), c(0.001, 0.05))
-#' g <- sample_sbm(1000, pref_matrix = pm, block_sizes = c(300, 700))
+#' g <- sample_sbm(pref_matrix = pm, block_sizes = c(300, 700))
 #' g
 #' @family games
 #' @export
 sample_sbm <- function(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -4893,8 +4329,13 @@ sample_sbm <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (!is.null(n) && n != sum(block_sizes)) {
+    cli::cli_abort(
+      "Sum of the block sizes ({sum(block_sizes)}) must equal the number of vertices ({n})."
+    )
+  }
+
   sbm_game_impl(
-    n = n,
     pref_matrix = pref_matrix,
     block_sizes = block_sizes,
     directed = directed,
@@ -4906,7 +4347,7 @@ sample_sbm <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @export
 sbm <- function(
-  n,
+  n = NULL,
   pref_matrix,
   block_sizes,
   ...,
@@ -5665,6 +5106,7 @@ sample_chung_lu <- function(
     if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "sample_chung_lu(in.weights = )", "sample_chung_lu(in_weights = )")
   }
   # END GENERATED ARG_HANDLE
+  check_dots_empty()
 
   chung_lu_game_impl(
     out_weights = out_weights,
@@ -5715,13 +5157,13 @@ chung_lu <- function(
     if (!base::missing(in.weights)) lifecycle::deprecate_soft("3.0.0", "chung_lu(in.weights = )", "chung_lu(in_weights = )")
   }
   # END GENERATED ARG_HANDLE
+  check_dots_empty()
 
   variant <- rlang::arg_match(variant)
   constructor_spec(
     sample_chung_lu,
     out_weights,
     in_weights,
-    ...,
     loops = loops,
     variant = variant
   )
@@ -5785,7 +5227,7 @@ chung_lu <- function(
 #'
 #' N <- 10000
 #' g <- sample_fitness(5 * N, sample((1:50)^-2, N, replace = TRUE))
-#' degree_distribution(g)
+#' degree_distribution(g, mode = "all")
 #' plot(degree_distribution(g, cumulative = TRUE), log = "xy")
 sample_fitness <- function(
   n_edges,
@@ -6411,6 +5853,15 @@ sample_correlated_gnp <- function(
     p <- edge_density(old_graph)
   }
 
+  # Upstream (igraph@3ced2ff) reads the permutation as the old ID of each new
+  # vertex; `permutation` stays the new ID of each old vertex, as in permute(),
+  # and is inverted here, after the check above.
+  if (!is.null(permutation)) {
+    inverse <- numeric(length(permutation))
+    inverse[permutation] <- seq_along(permutation)
+    permutation <- inverse
+  }
+
   correlated_game_impl(
     old_graph = old_graph,
     corr = corr,
@@ -6464,6 +5915,11 @@ sample_correlated_gnp_pair <- function(
   if (!is.null(permutation)) {
     # The same coercion as `correlated_pair_game_impl()` applies.
     check_permutation(permutation, as.numeric(n))
+    # Upstream (igraph@3ced2ff) reads the permutation as the old ID of each new
+    # vertex; `permutation` stays the new ID of each old vertex, as in permute().
+    inverse <- numeric(length(permutation))
+    inverse[permutation] <- seq_along(permutation)
+    permutation <- inverse
   }
 
   correlated_pair_game_impl(

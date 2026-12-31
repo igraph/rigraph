@@ -281,7 +281,7 @@ igraph_i_options <- function(
     arg <- temp[[1]]
 
     if (mode(arg) == "character") {
-      return(.igraph.pars[igraph_normalize_par_name(arg, .user_env)])
+      return(get_all_options()[igraph_normalize_par_name(arg, .user_env)])
     }
 
     if (mode(arg) != "list") {

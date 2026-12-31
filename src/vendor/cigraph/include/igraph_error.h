@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2003-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2003-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -15,10 +13,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc.,  51 Franklin Street, Fifth Floor, Boston, MA
-   02110-1301 USA
-
+   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 #ifndef IGRAPH_ERROR_H
@@ -29,7 +24,7 @@
 
 #include <stdarg.h>
 
-__BEGIN_DECLS
+IGRAPH_BEGIN_C_DECLS
 
 /* This file contains the igraph error handling.
  * Most bits are taken literally from the GSL library (with the GSL_
@@ -50,18 +45,26 @@ __BEGIN_DECLS
  * allowing the compiler to check that the format specifiers match argument types.
  * 'string' is the index of the string-argument and 'first' is the index of the
  * first argument to check against format specifiers.
+ *
+ * IGRAPH_FUNCATTR_COLD marks a function as rarely called. The compiler then
+ * treats branches leading to calls of this function as unlikely, and moves the
+ * code on such branches out of the hot path. It is a hint only and does not
+ * change program behaviour.
  */
 #if defined(__GNUC__)
 /* Compilers that support the GNU C syntax. Use __noreturn__ instead of 'noreturn' as the latter is a macro in C11. */
 #define IGRAPH_FUNCATTR_NORETURN __attribute__((__noreturn__))
 #define IGRAPH_FUNCATTR_PRINTFLIKE(string, first) __attribute__((__format__(printf, string, first)))
+#define IGRAPH_FUNCATTR_COLD __attribute__((__cold__))
 #elif defined(_MSC_VER)
 /* Compilers that support the MSVC syntax. */
 #define IGRAPH_FUNCATTR_NORETURN __declspec(noreturn)
 #define IGRAPH_FUNCATTR_PRINTFLIKE(string, first)
+#define IGRAPH_FUNCATTR_COLD
 #else
 #define IGRAPH_FUNCATTR_NORETURN
 #define IGRAPH_FUNCATTR_PRINTFLIKE(string, first)
+#define IGRAPH_FUNCATTR_COLD
 #endif
 
 /* IGRAPH_PREPROCESSOR_WARNING(reason) is a macro that evaluates to nothing
@@ -79,7 +82,7 @@ __BEGIN_DECLS
  *
  * <para>\a igraph functions can run into various problems preventing them
  * from normal operation. The user might have supplied invalid arguments,
- * e.g. a non-square matrix when a square-matrix was expected, or the program
+ * e.g. a non-square matrix when a square matrix was expected, or the program
  * has run out of memory while some more memory allocation is required, etc.
  * </para>
  *
@@ -96,7 +99,7 @@ __BEGIN_DECLS
  *
  * <para>
  * If \a igraph runs into an error - an invalid argument was supplied
- * to a function, or we've ran out of memory - the control is
+ * to a function, or we've run out of memory - the control is
  * transferred to the \emb error handler \eme function.
  * </para><para>
  * The default error handler is \ref igraph_error_handler_abort which
@@ -113,7 +116,7 @@ __BEGIN_DECLS
  * These deallocate the temporarily allocated memory (more about this
  * later) and return with the error code. The latter also prints an
  * error message. If you use these error handlers you need to take
- * care about possible errors yourself by checking the return value of
+ * care of possible errors yourself by checking the return value of
  * (almost) every non-void \a igraph function.
  * </para><para>
  * Independently of the error handler installed, all functions in the
@@ -129,9 +132,9 @@ __BEGIN_DECLS
 /**
  * \section error_codes Error codes
  *
- * <para>Every \a igraph function which can fail return a
+ * <para>Every \a igraph function which can fail returns a
  * single integer error code. Some functions are very simple and
- * cannot run into any error, these may return other types, or
+ * cannot run into any error; these may return other types, or
  * \type void as well. The error codes are defined by the
  * \ref igraph_error_type_t enumeration.
  * </para>
@@ -167,7 +170,7 @@ __BEGIN_DECLS
  * </para>
  *
  * <para>
- * As of \a igraph 0.10, temporary memory is dellocated in stages, through
+ * As of \a igraph 0.10, temporary memory is deallocated in stages, through
  * multiple calls to the error handler (and indirectly to \ref IGRAPH_FINALLY_FREE()).
  * Therefore, error handlers that do not abort the program
  * immediately are expected to return. The error handler should not perform
@@ -203,7 +206,7 @@ __BEGIN_DECLS
  * number of objects to remove from the stack. If an error happens
  * however, the error handler should call \ref IGRAPH_FINALLY_FREE() to
  * deallocate each object added to the stack. This means that the
- * temporary objects allocated in the calling function (and etc.) will
+ * temporary objects allocated in the calling function (and so on) will
  * be freed as well.
  * </para>
  */
@@ -254,61 +257,22 @@ __BEGIN_DECLS
  *    number was specified as the number of vertices.
  * \enumval IGRAPH_EXISTS A graph/vertex/edge attribute is already
  *    installed with the given name.
- * \enumval IGRAPH_EINVEVECTOR Invalid vector of vertex IDs. A vertex ID
- *    is either negative or bigger than the number of vertices minus one.
  * \enumval IGRAPH_EINVVID Invalid vertex ID, negative or too big.
- * \enumval IGRAPH_NONSQUARE A non-square matrix was received while a
- *    square matrix was expected.
+ * \enumval IGRAPH_EINVEID Invalid edge ID, negative or too big.
  * \enumval IGRAPH_EINVMODE Invalid mode parameter.
  * \enumval IGRAPH_EFILE A file operation failed. E.g. a file doesn't exist,
  *   or the user has no rights to open it.
  * \enumval IGRAPH_UNIMPLEMENTED Attempted to call an unimplemented or
  *   disabled (at compile-time) function.
  * \enumval IGRAPH_DIVERGED A numeric algorithm failed to converge.
- * \enumval IGRAPH_ARPACK_PROD Matrix-vector product failed (not used any more).
- * \enumval IGRAPH_ARPACK_NPOS N must be positive.
- * \enumval IGRAPH_ARPACK_NEVNPOS NEV must be positive.
- * \enumval IGRAPH_ARPACK_NCVSMALL NCV must be bigger.
- * \enumval IGRAPH_ARPACK_NONPOSI Maximum number of iterations should be positive.
- * \enumval IGRAPH_ARPACK_WHICHINV Invalid WHICH parameter.
- * \enumval IGRAPH_ARPACK_BMATINV Invalid BMAT parameter.
- * \enumval IGRAPH_ARPACK_WORKLSMALL WORKL is too small.
- * \enumval IGRAPH_ARPACK_TRIDERR LAPACK error in tridiagonal eigenvalue calculation.
- * \enumval IGRAPH_ARPACK_ZEROSTART Starting vector is zero.
- * \enumval IGRAPH_ARPACK_MODEINV MODE is invalid.
- * \enumval IGRAPH_ARPACK_MODEBMAT MODE and BMAT are not compatible.
- * \enumval IGRAPH_ARPACK_ISHIFT ISHIFT must be 0 or 1.
- * \enumval IGRAPH_ARPACK_NEVBE NEV and WHICH='BE' are incompatible.
- * \enumval IGRAPH_ARPACK_NOFACT Could not build an Arnoldi factorization.
- * \enumval IGRAPH_ARPACK_FAILED No eigenvalues to sufficient accuracy.
- * \enumval IGRAPH_ARPACK_HOWMNY HOWMNY is invalid.
- * \enumval IGRAPH_ARPACK_HOWMNYS HOWMNY='S' is not implemented.
- * \enumval IGRAPH_ARPACK_EVDIFF Different number of converged Ritz values.
- * \enumval IGRAPH_ARPACK_SHUR Error from calculation of a real Schur form.
- * \enumval IGRAPH_ARPACK_LAPACK LAPACK (dtrevc) error for calculating eigenvectors.
- * \enumval IGRAPH_ARPACK_UNKNOWN Unknown ARPACK error.
+ * \enumval IGRAPH_EARPACK An error happened inside a calculation implemented
+ *   in ARPACK. The calculation involved is most likely an eigenvector-related
+ *   calculation.
  * \enumval IGRAPH_ENEGCYCLE Negative cycle detected while calculating shortest paths.
  * \enumval IGRAPH_EINTERNAL Internal error, likely a bug in igraph.
- * \enumval IGRAPH_EDIVZERO Big integer division by zero.
- * \enumval IGRAPH_GLP_EBOUND GLPK error (GLP_EBOUND).
- * \enumval IGRAPH_GLP_EROOT GLPK error (GLP_EROOT).
- * \enumval IGRAPH_GLP_ENOPFS GLPK error (GLP_ENOPFS).
- * \enumval IGRAPH_GLP_ENODFS GLPK error (GLP_ENODFS).
- * \enumval IGRAPH_GLP_EFAIL GLPK error (GLP_EFAIL).
- * \enumval IGRAPH_GLP_EMIPGAP GLPK error (GLP_EMIPGAP).
- * \enumval IGRAPH_GLP_ETMLIM GLPK error (GLP_ETMLIM).
- * \enumval IGRAPH_GLP_ESTOP GLPK error (GLP_ESTOP).
- * \enumval IGRAPH_EATTRIBUTES Attribute handler error. The user is not
- *   expected to find this; it is signalled if some igraph function is
- *   not using the attribute handler interface properly.
  * \enumval IGRAPH_EATTRCOMBINE Unimplemented attribute combination
  *   method for the given attribute type.
- * \enumval IGRAPH_ELAPACK A LAPACK call resulted in an error.
- * \enumval IGRAPH_EDRL Internal error in the DrL layout generator; not used
- *   any more (replaced by IGRAPH_EINTERNAL).
  * \enumval IGRAPH_EOVERFLOW Integer or double overflow.
- * \enumval IGRAPH_EGLP Internal GLPK error.
- * \enumval IGRAPH_CPUTIME CPU time exceeded.
  * \enumval IGRAPH_EUNDERFLOW Integer or double underflow.
  * \enumval IGRAPH_ERWSTUCK Random walk got stuck.
  * \enumval IGRAPH_ERANGE Maximum vertex or edge count exceeded.
@@ -322,58 +286,35 @@ typedef enum {
     IGRAPH_PARSEERROR        = 3,
     IGRAPH_EINVAL            = 4,
     IGRAPH_EXISTS            = 5,
-    IGRAPH_EINVEVECTOR       = 6,
+    /* IGRAPH_EINVEVECTOR       = 6, */   /* removed in 1.0 */
     IGRAPH_EINVVID           = 7,
-    IGRAPH_NONSQUARE         = 8,
+    IGRAPH_EINVEID           = 8,         /* used to be IGRAPH_NONSQUARE before 1.0 */
     IGRAPH_EINVMODE          = 9,
     IGRAPH_EFILE             = 10,
     IGRAPH_UNIMPLEMENTED     = 12,
     IGRAPH_INTERRUPTED       = 13,
     IGRAPH_DIVERGED          = 14,
-    IGRAPH_ARPACK_PROD       = 15,   /* unused, reserved */
-    IGRAPH_ARPACK_NPOS       = 16,
-    IGRAPH_ARPACK_NEVNPOS    = 17,
-    IGRAPH_ARPACK_NCVSMALL   = 18,
-    IGRAPH_ARPACK_NONPOSI    = 19,
-    IGRAPH_ARPACK_WHICHINV   = 20,
-    IGRAPH_ARPACK_BMATINV    = 21,
-    IGRAPH_ARPACK_WORKLSMALL = 22,
-    IGRAPH_ARPACK_TRIDERR    = 23,
-    IGRAPH_ARPACK_ZEROSTART  = 24,
-    IGRAPH_ARPACK_MODEINV    = 25,
-    IGRAPH_ARPACK_MODEBMAT   = 26,
-    IGRAPH_ARPACK_ISHIFT     = 27,
-    IGRAPH_ARPACK_NEVBE      = 28,
-    IGRAPH_ARPACK_NOFACT     = 29,
-    IGRAPH_ARPACK_FAILED     = 30,
-    IGRAPH_ARPACK_HOWMNY     = 31,
-    IGRAPH_ARPACK_HOWMNYS    = 32,
-    IGRAPH_ARPACK_EVDIFF     = 33,
-    IGRAPH_ARPACK_SHUR       = 34,
-    IGRAPH_ARPACK_LAPACK     = 35,
-    IGRAPH_ARPACK_UNKNOWN    = 36,
+    IGRAPH_EARPACK           = 15,
+    /* ARPACK error codes from 15 to 36 were moved to igraph_arpack_error_t in 1.0 */
     IGRAPH_ENEGCYCLE         = 37,
-    IGRAPH_ENEGLOOP IGRAPH_DEPRECATED_ENUMVAL = IGRAPH_ENEGCYCLE,
     IGRAPH_EINTERNAL         = 38,
-    IGRAPH_ARPACK_MAXIT      = 39,
-    IGRAPH_ARPACK_NOSHIFT    = 40,
-    IGRAPH_ARPACK_REORDER    = 41,
-    IGRAPH_EDIVZERO          = 42,
-    IGRAPH_GLP_EBOUND        = 43,
-    IGRAPH_GLP_EROOT         = 44,
-    IGRAPH_GLP_ENOPFS        = 45,
-    IGRAPH_GLP_ENODFS        = 46,
-    IGRAPH_GLP_EFAIL         = 47,
-    IGRAPH_GLP_EMIPGAP       = 48,
-    IGRAPH_GLP_ETMLIM        = 49,
-    IGRAPH_GLP_ESTOP         = 50,
-    IGRAPH_EATTRIBUTES       = 51,
+    /* ARPACK error codes from 39 to 41 were moved to igraph_arpack_error_t in 1.0 */
+    /* IGRAPH_EDIVZERO          = 42, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_EBOUND        = 43, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_EROOT         = 44, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_ENOPFS        = 45, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_ENODFS        = 46, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_EFAIL         = 47, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_EMIPGAP       = 48, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_ETMLIM        = 49, */   /* removed in 1.0 */
+    /* IGRAPH_GLP_ESTOP         = 50, */   /* removed in 1.0 */
+    /* IGRAPH_EATTRIBUTES       = 51, */   /* removed in 1.0 */
     IGRAPH_EATTRCOMBINE      = 52,
-    IGRAPH_ELAPACK           = 53,
-    IGRAPH_EDRL IGRAPH_DEPRECATED_ENUMVAL = 54,
+    /* IGRAPH_ELAPACK           = 53, */   /* removed in 1.0 */
+    /* IGRAPH_EDRL              = 54, */   /* deprecated in 0.10.2, removed in 1.0 */
     IGRAPH_EOVERFLOW         = 55,
-    IGRAPH_EGLP              = 56,
-    IGRAPH_CPUTIME           = 57,
+    /* IGRAPH_EGLP              = 56, */   /* removed in 1.0 */
+    /* IGRAPH_CPUTIME           = 57, */   /* removed in 1.0 */
     IGRAPH_EUNDERFLOW        = 58,
     IGRAPH_ERWSTUCK          = 59,
     IGRAPH_STOP              = 60,
@@ -405,7 +346,7 @@ typedef enum {
  *
  * This type is used as the return type of igraph functions that return an
  * error code. It is a type alias because \type igraph_error_t used to be
- * an \c int, and was used slightly differenly than \type igraph_error_type_t.
+ * an \c int, and was used slightly differently than \type igraph_error_type_t.
  */
 typedef igraph_error_type_t igraph_error_t;
 
@@ -418,7 +359,7 @@ typedef igraph_error_type_t igraph_error_t;
  * \param reason Textual description of the error.
  * \param file The source file in which the error is noticed.
  * \param line The number of the line in the source file which triggered
- *   the error
+ *   the error.
  * \param igraph_errno The \a igraph error code.
  */
 
@@ -427,7 +368,7 @@ typedef void igraph_error_handler_t(const char *reason, const char *file,
 
 /**
  * \var igraph_error_handler_abort
- * \brief Abort program in case of error.
+ * \brief Aborts the program in case of error.
  *
  * The default error handler, prints an error message and aborts the
  * program.
@@ -437,7 +378,7 @@ IGRAPH_EXPORT IGRAPH_FUNCATTR_NORETURN igraph_error_handler_t igraph_error_handl
 
 /**
  * \var igraph_error_handler_ignore
- * \brief Ignore errors.
+ * \brief Ignores errors.
  *
  * This error handler frees the temporarily allocated memory and returns
  * with the error code.
@@ -447,7 +388,7 @@ IGRAPH_EXPORT igraph_error_handler_t igraph_error_handler_ignore;
 
 /**
  * \var igraph_error_handler_printignore
- * \brief Print and ignore errors.
+ * \brief Prints and ignores errors.
  *
  * Frees temporarily allocated memory, prints an error message to the
  * standard error and returns with the error code.
@@ -475,7 +416,7 @@ IGRAPH_EXPORT igraph_error_handler_t *igraph_set_error_handler(igraph_error_hand
  * \a igraph functions usually use this macro when they notice an error.
  * It calls
  * \ref igraph_error() with the proper parameters and if that returns
- * the macro returns the "calling" function as well, with the error
+ * the macro returns from the calling function as well, with the error
  * code. If for some (suspicious) reason you want to call the error
  * handler without returning from the current function, call
  * \ref igraph_error() directly.
@@ -500,7 +441,7 @@ IGRAPH_EXPORT igraph_error_handler_t *igraph_set_error_handler(igraph_error_hand
         igraph_error (reason, IGRAPH_FILE_BASENAME, __LINE__, igraph_errno) ; \
     } while (0)
 
-IGRAPH_EXPORT igraph_error_t igraph_error(const char *reason, const char *file,
+IGRAPH_EXPORT IGRAPH_FUNCATTR_COLD igraph_error_t igraph_error(const char *reason, const char *file,
                                           int line, igraph_error_t igraph_errno);
 
 /**
@@ -510,7 +451,7 @@ IGRAPH_EXPORT igraph_error_t igraph_error(const char *reason, const char *file,
  * \a igraph functions can use this macro when they notice an error and
  * want to pass on extra information to the user about what went wrong.
  * It calls \ref igraph_errorf() with the proper parameters and if that
- * returns the macro returns the "calling" function as well, with the
+ * returns the macro returns from the calling function as well, with the
  * error code. If for some (suspicious) reason you want to call the
  * error handler without returning from the current function, call
  * \ref igraph_errorf() directly.
@@ -521,7 +462,7 @@ IGRAPH_EXPORT igraph_error_t igraph_error(const char *reason, const char *file,
  *   with the error code. E.g. if the error code is \c IGRAPH_EINVAL,
  *   its associated text (see  \ref igraph_strerror()) is "Invalid
  *   value" and this string should explain which parameter was invalid
- *   and maybe what was expected and what was recieved.
+ *   and maybe what was expected and what was received.
  * \param igraph_errno The \a igraph error code.
  * \param ... The additional arguments to be substituted into the
  *   template string.
@@ -536,15 +477,15 @@ IGRAPH_EXPORT igraph_error_t igraph_error(const char *reason, const char *file,
 
 
 IGRAPH_FUNCATTR_PRINTFLIKE(1,5)
-IGRAPH_EXPORT igraph_error_t igraph_errorf(const char *reason, const char *file,
+IGRAPH_EXPORT IGRAPH_FUNCATTR_COLD igraph_error_t igraph_errorf(const char *reason, const char *file,
                                            int line, igraph_error_t igraph_errno,
                                            ...);
 
-IGRAPH_EXPORT igraph_error_t igraph_errorvf(const char *reason, const char *file,
+IGRAPH_EXPORT IGRAPH_FUNCATTR_COLD igraph_error_t igraph_errorvf(const char *reason, const char *file,
                                             int line, igraph_error_t igraph_errno,
                                             va_list ap);
 
-IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE const char *igraph_strerror(const igraph_error_t igraph_errno);
+IGRAPH_EXPORT IGRAPH_FUNCATTR_PURE const char *igraph_strerror(igraph_error_t igraph_errno);
 
 #define IGRAPH_ERROR_SELECT_2(a,b)       ((a) != IGRAPH_SUCCESS ? (a) : ((b) != IGRAPH_SUCCESS ? (b) : IGRAPH_SUCCESS))
 #define IGRAPH_ERROR_SELECT_3(a,b,c)     ((a) != IGRAPH_SUCCESS ? (a) : IGRAPH_ERROR_SELECT_2(b,c))
@@ -613,13 +554,13 @@ IGRAPH_EXPORT void IGRAPH_FINALLY_EXIT(void);
  * \brief The number of registered objects.
  *
  * Returns the number of objects in the stack of temporarily allocated
- * objects. This function is handy if you write an own igraph routine and
+ * objects. This function is handy if you write your own igraph routine and
  * you want to make sure it handles errors properly. A properly written
  * igraph routine should not leave pointers to temporarily allocated objects
  * in the finally stack, because otherwise an \ref IGRAPH_FINALLY_FREE call
  * in another igraph function would result in freeing these objects as well
- * (and this is really hard to debug, since the error will be not in that
- * function that shows erroneous behaviour). Therefore, it is advised to
+ * (and this is really hard to debug, since the error will not be in the
+ * function that shows erroneous behavior). Therefore, it is advised to
  * write your own test cases and examine \ref IGRAPH_FINALLY_STACK_SIZE
  * before and after your test cases - the numbers should be equal.
  */
@@ -713,7 +654,7 @@ IGRAPH_EXPORT int IGRAPH_FINALLY_STACK_SIZE(void);
  * returns to the auxiliary calling code (like \ref
  * igraph_error_handler_ignore and \ref
  * igraph_error_handler_printignore), and the \a igraph function
- * signalling the error is called from another \a igraph function
+ * signaling the error is called from another \a igraph function
  * then we need to make sure that the error is propagated back to
  * the auxiliary (i.e. non-igraph) calling function. This is achieved
  * by using <function>IGRAPH_CHECK</function> on every \a igraph
@@ -823,7 +764,7 @@ IGRAPH_EXPORT igraph_warning_handler_t *igraph_set_warning_handler(igraph_warnin
 IGRAPH_EXPORT extern igraph_warning_handler_t igraph_warning_handler_ignore;
 IGRAPH_EXPORT extern igraph_warning_handler_t igraph_warning_handler_print;
 
-IGRAPH_EXPORT void igraph_warning(const char *reason,
+IGRAPH_EXPORT IGRAPH_FUNCATTR_COLD void igraph_warning(const char *reason,
                                   const char *file, int line);
 
 /**
@@ -848,7 +789,7 @@ IGRAPH_EXPORT void igraph_warning(const char *reason,
 
 
 IGRAPH_FUNCATTR_PRINTFLIKE(1,4)
-IGRAPH_EXPORT void igraph_warningf(const char *reason,
+IGRAPH_EXPORT IGRAPH_FUNCATTR_COLD void igraph_warningf(const char *reason,
                                    const char *file, int line, ...);
 
 /**
@@ -877,7 +818,7 @@ IGRAPH_EXPORT void igraph_warningf(const char *reason,
  * </para>
  *
  * <para>
- * Fatal error handlers do not return. Typically, they might abort the
+ * Fatal error handlers do not return. Typically, they might abort
  * the program immediately, or in the case of the high-level \a igraph
  * interfaces, they might return to the top level using a
  * <code>longjmp()</code>. The fatal error handler is only called when
@@ -911,7 +852,7 @@ IGRAPH_EXPORT igraph_fatal_handler_t *igraph_set_fatal_handler(igraph_fatal_hand
 
 /**
  * \var igraph_fatal_handler_abort
- * \brief Abort program in case of fatal error.
+ * \brief Aborts the program in case of fatal error.
  *
  * The default fatal error handler, prints an error message and aborts the program.
  */
@@ -981,7 +922,7 @@ IGRAPH_EXPORT IGRAPH_FUNCATTR_NORETURN void igraph_fatalf(const char *reason,
  *
  * </para><para>
  * Since a typical fatal error handler does a <code>longjmp()</code>, avoid using this
- * macro in C++ code. With most compilers, destructor will not be called when
+ * macro in C++ code. With most compilers, destructors will not be called when
  * <code>longjmp()</code> leaves the current scope.
  *
  * \param condition The condition to be checked.
@@ -994,6 +935,6 @@ IGRAPH_EXPORT IGRAPH_FUNCATTR_NORETURN void igraph_fatalf(const char *reason,
         } \
     } while (0)
 
-__END_DECLS
+IGRAPH_END_C_DECLS
 
 #endif

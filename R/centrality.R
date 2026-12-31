@@ -75,25 +75,6 @@ hub.score <- function(
   lifecycle::deprecate_stop("2.0.0", "hub.score()", "hits_scores()")
 }
 
-#' Kleinberg's hub and authority centrality scores.
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `authority.score()` was renamed to [authority_score()] to create a more
-#' consistent API.
-#' @inheritParams authority_score
-#' @keywords internal
-#' @export
-authority.score <- function(
-  graph,
-  scale = TRUE,
-  weights = NULL,
-  options = arpack_defaults()
-) {
-  lifecycle::deprecate_stop("2.0.0", "authority.score()", "hits_scores()")
-}
-
 #' Strength or weighted vertex degree
 #'
 #' @description
@@ -122,57 +103,6 @@ graph.strength <- function(
   )
 } # nocov end
 
-#' Eigenvalues and eigenvectors of the adjacency matrix of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.eigen()` was renamed to [spectrum()] to create a more
-#' consistent API.
-#' @inheritParams spectrum
-#' @keywords internal
-#' @export
-graph.eigen <- function(
-  graph,
-  algorithm = c(
-    "arpack",
-    "auto",
-    "lapack",
-    "comp_auto",
-    "comp_lapack",
-    "comp_arpack"
-  ),
-  which = list(),
-  options = arpack_defaults()
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.eigen()", "spectrum()")
-  spectrum(
-    graph = graph,
-    algorithm = algorithm,
-    which = which,
-    options = options
-  )
-} # nocov end
-
-#' Graph diversity
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.diversity()` was renamed to [diversity()] to create a more
-#' consistent API.
-#' @inheritParams diversity
-#' @param vids `r lifecycle::badge("deprecated")` Use `vertices` in
-#'   [diversity()] instead.
-#' @keywords internal
-#' @export
-graph.diversity <- function(graph, weights = NULL, vids = V(graph)) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graph.diversity()", "diversity()")
-  diversity(graph = graph, weights = weights, vertices = vids)
-} # nocov end
-
 #' Find Eigenvector Centrality Scores of Network Positions
 #'
 #' @description
@@ -195,7 +125,6 @@ evcent <- function(
   eigen_centrality(
     graph = graph,
     directed = directed,
-    scale = scale,
     weights = weights,
     options = options
   )
@@ -317,44 +246,6 @@ alpha.centrality <- function(
 #
 ###################################################################
 
-#' Deprecated version of `betweenness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [betweenness()] with the `cutoff` argument instead.
-#' @param vids The vertices for which the vertex betweenness estimation will be
-#'   calculated.
-#' @inheritParams betweenness
-#' @keywords internal
-#' @export
-estimate_betweenness <- function(
-  graph,
-  vids = V(graph),
-  directed = TRUE,
-  cutoff,
-  weights = NULL
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_betweenness()",
-    "betweenness()",
-    details = "with the cutoff argument."
-  )
-
-  betweenness(
-    graph,
-    vertices = vids,
-    directed = directed,
-    cutoff = cutoff,
-    weights = weights
-  )
-}
-
-#' @export
-betweenness.estimate <- estimate_betweenness
-
-
 #' Vertex and edge betweenness centrality
 #'
 #' The vertex and edge betweenness are (roughly) defined by the number of
@@ -386,8 +277,28 @@ betweenness.estimate <- estimate_betweenness
 #' For calculating the betweenness a similar algorithm to the one proposed by
 #' Brandes (see References) is used.
 #'
-#' @aliases betweenness.estimate
-#' @aliases edge.betweenness.estimate
+#' @section Subset betweenness:
+#' If `sources` or `targets` is given, only shortest paths that start at a
+#' vertex in `sources` and end at a vertex in `targets` are counted. Omitting
+#' one of them is the same as passing all vertices, so supplying all vertices
+#' as both sources and targets gives the ordinary betweenness. Paths from
+#' targets back to sources are not counted in directed graphs. When paths are
+#' treated as undirected (undirected graphs or `directed = FALSE`), the result
+#' is half of that for the directed graph in which each edge is replaced by a
+#' mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+#' vertices in both sets counts once, and any other pair counts half.
+#' Subset betweenness has no `cutoff`; combining a finite non-negative `cutoff`
+#' with `sources` or `targets` is an error.
+#'
+#' With `normalized = TRUE`, the subset betweenness of a vertex \eqn{v} is
+#' divided by the number of ordered pairs \eqn{(s, t)} with \eqn{s} in
+#' `sources`, \eqn{t} in `targets`, and \eqn{s}, \eqn{t} and \eqn{v} all
+#' distinct. For edges, the pairs are those with \eqn{s \neq t}{s != t}. In
+#' both cases, the pair count is halved when paths are treated as undirected
+#' (undirected graphs or `directed = FALSE`). Normalized scores lie between 0
+#' and 1. Vertices or
+#' edges for which there are no such pairs get a score of 0.
+#'
 #' @param graph The graph to analyze.
 #' @param vertices The vertices for which the vertex betweenness will be
 #'   calculated. The default `NULL` selects all vertices.
@@ -399,19 +310,36 @@ betweenness.estimate <- estimate_betweenness
 #'   betweenness. If the graph has a `weight` edge attribute, then this is
 #'   used by default. Weights are used to calculate weighted shortest paths,
 #'   so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param normalized Logical, whether to normalize the betweenness
-#'   scores. If `TRUE`, then the results are normalized by the number of ordered
-#'   or unordered vertex pairs in directed and undirected graphs, respectively.
-#'   In an undirected graph,
+#'   scores. If `TRUE`, then the score of each vertex is divided by the number
+#'   of ordered or unordered pairs of other vertices in directed and undirected
+#'   graphs, respectively. In an undirected graph,
 #'   \deqn{B^n=\frac{2B}{(n-1)(n-2)},}{Bnorm=2 B / ((n-1)(n-2)),}
 #'   where
 #'   \eqn{B^n}{Bnorm} is the normalized, \eqn{B} the raw betweenness, and
 #'   \eqn{n} is the number of vertices in the graph. Note that the same
 #'   normalization factor is used even when setting a `cutoff` on the considered
 #'   shortest path lengths, even though the number of vertex pairs reachable
-#'   from each other may be less than \eqn{(n-1)(n-2)/2}.
+#'   from each other may be less than \eqn{(n-1)(n-2)/2}. In graphs with fewer
+#'   than three vertices, there are no such pairs and all normalized scores
+#'   are zero.
+#'
+#'   For `edge_betweenness()`, the score of each edge is divided by the number
+#'   of ordered vertex pairs, \eqn{n(n-1)}, or, when paths are treated as
+#'   undirected (undirected graphs or `directed = FALSE`), by the number of
+#'   unordered vertex pairs, \eqn{n(n-1)/2}. In graphs with a single vertex,
+#'   all normalized scores are zero.
+#'
+#'   See the "Subset betweenness" section for the normalization used with
+#'   `sources` or `targets`.
 #' @param cutoff The maximum shortest path length to consider when calculating
 #'   betweenness. If negative, then there is no such limit.
+#' @param sources,targets The vertices at which the shortest paths start and
+#'   end, respectively. The default `NULL` means all vertices. If either is
+#'   given, subset betweenness is computed, see the "Subset betweenness"
+#'   section. They must not contain duplicate vertices.
 #' @return A numeric vector with the betweenness score for each vertex in
 #'   `vertices` for `betweenness()`.
 #'
@@ -438,6 +366,10 @@ betweenness.estimate <- estimate_betweenness
 #' betweenness(g)
 #' edge_betweenness(g)
 #'
+#' # Only count shortest paths between the first three vertices
+#' betweenness(g, sources = 1:3, targets = 1:3)
+#' edge_betweenness(g, sources = 1:3, targets = 1:3, normalized = TRUE)
+#'
 betweenness <- function(
   graph,
   vertices = NULL,
@@ -446,6 +378,8 @@ betweenness <- function(
   weights = NULL,
   normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   v = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: betweenness, do not edit, see tools/generate-migrations.R
@@ -467,7 +401,7 @@ betweenness <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn betweenness}.")
-    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "v"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "sources", "targets", "v")[base::pmatch(.arg_extra, base::c("graph", "vertices", "directed", "weights", "normalized", "cutoff", "sources", "targets", "v"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -540,22 +474,29 @@ betweenness <- function(
     vertices <- V(graph)
   }
 
-  res <- betweenness_cutoff_impl(
+  if (!is.null(sources) || !is.null(targets)) {
+    check_subset_cutoff(cutoff)
+    sources <- subset_betweenness_vs(graph, sources, "sources")
+    targets <- subset_betweenness_vs(graph, targets, "targets")
+    return(betweenness_subset_impl(
+      graph = graph,
+      weights = weights,
+      sources = sources,
+      targets = targets,
+      vids = vertices,
+      directed = directed,
+      normalized = normalized
+    ))
+  }
+
+  betweenness_cutoff_impl(
     graph = graph,
     vids = vertices,
     directed = directed,
     weights = weights,
+    normalized = normalized,
     cutoff = cutoff
   )
-  if (normalized) {
-    vc <- as.numeric(vcount(graph))
-    if (is_directed(graph) && directed) {
-      res <- res / (vc * vc - 3 * vc + 2)
-    } else {
-      res <- 2 * res / (vc * vc - 3 * vc + 2)
-    }
-  }
-  res
 }
 
 #' @rdname betweenness
@@ -570,7 +511,10 @@ edge_betweenness <- function(
   ...,
   directed = TRUE,
   weights = NULL,
+  normalized = FALSE,
   cutoff = -1,
+  sources = NULL,
+  targets = NULL,
   e = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: edge_betweenness, do not edit, see tools/generate-migrations.R
@@ -591,7 +535,7 @@ edge_betweenness <- function(
     .arg_handle <- base::eval(.arg_call, base::parent.frame())
     .arg_extra <- .arg_handle$extra
     if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_betweenness}.")
-    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "cutoff", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "cutoff", "e"), duplicates.ok = TRUE)]
+    .arg_explicit <- base::c("graph", "edges", "directed", "weights", "normalized", "cutoff", "sources", "targets", "e")[base::pmatch(.arg_extra, base::c("graph", "edges", "directed", "weights", "normalized", "cutoff", "sources", "targets", "e"), duplicates.ok = TRUE)]
     if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn edge_betweenness}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
     .arg_recovered <- .arg_handle$recovered
     .arg_names <- base::names(.arg_recovered)
@@ -663,48 +607,77 @@ edge_betweenness <- function(
   }
 
   edges <- as_igraph_es(graph, edges)
+
+  if (!is.null(sources) || !is.null(targets)) {
+    check_subset_cutoff(cutoff)
+    sources <- subset_betweenness_vs(graph, sources, "sources")
+    targets <- subset_betweenness_vs(graph, targets, "targets")
+    return(edge_betweenness_subset_impl(
+      graph = graph,
+      weights = weights,
+      sources = sources,
+      targets = targets,
+      eids = edges,
+      directed = directed,
+      normalized = normalized
+    ))
+  }
+
   res <- edge_betweenness_cutoff_impl(
     graph = graph,
     directed = directed,
     weights = weights,
+    normalized = normalized,
     cutoff = cutoff
   )
   res[as.numeric(edges)]
 }
 
-#' Deprecated version of `edge_betweenness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [edge_betweenness()] with the `cutoff` argument instead.
-#' @inheritParams edge_betweenness
-#' @keywords internal
-#' @export
-estimate_edge_betweenness <- function(
-  graph,
-  e = E(graph),
-  directed = TRUE,
-  cutoff,
-  weights = NULL
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_edge_betweenness()",
-    "edge_betweenness()",
-    details = "with the cutoff argument."
-  )
-  edge_betweenness(
-    graph,
-    e,
-    directed = directed,
-    cutoff = cutoff,
-    weights = weights
-  )
+check_subset_cutoff <- function(cutoff, call = rlang::caller_env()) {
+  if (!is.numeric(cutoff) || length(cutoff) != 1 || is.na(cutoff)) {
+    cli::cli_abort(
+      "{.arg cutoff} must be a single number, not {.obj_type_friendly {cutoff}}.",
+      call = call
+    )
+  }
+  if (is.finite(cutoff) && cutoff >= 0) {
+    cli::cli_abort(
+      c(
+        "{.arg cutoff} cannot be combined with {.arg sources} or {.arg targets}.",
+        i = "Subset betweenness considers shortest paths of any length."
+      ),
+      call = call
+    )
+  }
 }
 
-#' @export
-edge.betweenness.estimate <- estimate_edge_betweenness
+# Resolves `sources` or `targets` of subset betweenness, `NULL` meaning all
+# vertices, and rejects duplicates, which the C core would report by
+# zero-based vertex ID.
+subset_betweenness_vs <- function(
+  graph,
+  vs,
+  arg,
+  call = rlang::caller_env()
+) {
+  if (is.null(vs)) {
+    return(V(graph))
+  }
+  vs <- as_igraph_vs(graph, vs)
+  dup <- anyDuplicated(vs)
+  if (dup > 0) {
+    vertex <- if (is_named(graph)) {
+      V(graph)$name[vs[dup]]
+    } else {
+      as.numeric(vs[dup])
+    }
+    cli::cli_abort(
+      "{.arg {arg}} must not contain duplicate vertices, found {.val {vertex}} more than once.",
+      call = call
+    )
+  }
+  vs
+}
 
 #' Closeness centrality of vertices
 #'
@@ -731,7 +704,6 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #' graphs, consider using the harmonic centrality with
 #' [harmonic_centrality()]
 #'
-#' @aliases closeness.estimate
 #' @param graph The graph to analyze.
 #' @param vertices The vertices for which closeness will be calculated.
 #'   The default `NULL` selects all vertices.
@@ -750,6 +722,7 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #'   closeness. If the graph has a `weight` edge attribute, then this is
 #'   used by default. Weights are used for calculating weighted shortest
 #'   paths, so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param cutoff The maximum path length to consider when calculating the
 #'   closeness. If zero or negative then there is no such limit.
 #' @return Numeric vector with the closeness values of all the vertices in
@@ -763,7 +736,7 @@ edge.betweenness.estimate <- estimate_edge_betweenness
 #' @examples
 #'
 #' g <- make_ring(10)
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' closeness(g)
 #' closeness(g2, mode = "in")
 #' closeness(g2, mode = "out")
@@ -883,42 +856,6 @@ closeness <- function(
   )$res
 }
 
-#' Deprecated version of `closeness()`
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' Use [closeness()] with the `cutoff` argument instead.
-#' @inheritParams closeness
-#' @keywords internal
-#' @export
-estimate_closeness <- function(
-  graph,
-  vids = V(graph),
-  mode = c("out", "in", "all", "total"),
-  cutoff,
-  weights = NULL,
-  normalized = FALSE
-) {
-  lifecycle::deprecate_warn(
-    "1.6.0",
-    "estimate_closeness()",
-    "closeness()",
-    details = "with the cutoff argument."
-  )
-
-  closeness(
-    graph,
-    vids,
-    mode = mode,
-    weights = weights,
-    normalized = normalized,
-    cutoff = cutoff
-  )
-}
-
-#' @export
-closeness.estimate <- estimate_closeness
 #' @rdname arpack
 #' @family arpack
 #' @export
@@ -1250,14 +1187,13 @@ arpack <- function(
   complex = !sym
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "arpack(options = 'must be a list')",
       details = c(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-    options <- options()
   }
 
   if (!is.list(options) || !rlang::is_named2(options)) {
@@ -1340,9 +1276,17 @@ arpack.unpack.complex <- function(vectors, values, nev) {
 #'
 #' @param graph The input graph. It will be treated as undirected.
 #' @inheritParams rlang::args_dots_empty
+#' @param weights Numeric vector giving edge weights, `NULL` or `NA`.
+#'   The default, `NA`, ignores edge weights, unlike in most other functions.
+#'   If it is `NULL` and the graph has a `weight` edge attribute, then that
+#'   attribute is used.
+#'   With weights, the calculation uses the weighted adjacency matrix, so each
+#'   closed walk counts with the product of the weights of its edges.
+#'   The vertex ranking is not invariant to scaling the weights.
 #' @param diag Logical, whether to include the diagonal of the adjacency
 #'   matrix in the analysis. Giving `FALSE` here effectively eliminates the
-#'   loops edges from the graph before the calculation.
+#'   loops edges from the graph before the calculation. With `TRUE`, a loop
+#'   counts twice on the diagonal, as in [as_adjacency_matrix()].
 #' @return A numeric vector, the subgraph centrality scores of the vertices.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com} based on the Matlab
 #' code by Ernesto Estrada
@@ -1361,6 +1305,7 @@ arpack.unpack.complex <- function(vectors, values, nev) {
 subgraph_centrality <- function(
   graph,
   ...,
+  weights = NA,
   diag = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: subgraph_centrality, do not edit, see tools/generate-migrations.R
@@ -1403,7 +1348,14 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
-  A <- as_adjacency_matrix(graph)
+  ensure_igraph(graph)
+  # eigen() rejects the 0 x 0 adjacency matrix of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
+
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  A <- as_adjacency_matrix(graph, weights = weights, loops = "twice")
   if (!diag) {
     diag(A) <- 0
   }
@@ -1504,14 +1456,13 @@ spectrum <- function(
   options = arpack_defaults()
 ) {
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "spectrum(options = 'must be a list')",
       details = c(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-    options <- options()
   }
 
   eigen_adjacency_impl(
@@ -1560,9 +1511,10 @@ eigen_defaults <- function() {
 #' each loop edge has *two* endpoints that are both connected to the same vertex,
 #' and you could traverse the loop edge via either endpoint.
 #'
-#' In the directed case, the left eigenvector of the adjacency matrix is
-#' calculated. In other words, the centrality of a vertex is proportional to
-#' the sum of centralities of vertices pointing to it.
+#' For directed graphs with `mode = "out"`, the left eigenvector of the
+#' adjacency matrix is calculated. In other words, the centrality of a vertex
+#' is proportional to the sum of centralities of vertices pointing to it.
+#' `mode = "in"` uses the right eigenvector instead.
 #'
 #' Eigenvector centrality is meaningful only for (strongly) connected graphs.
 #' Undirected graphs that are not connected should be decomposed into connected
@@ -1582,10 +1534,18 @@ eigen_defaults <- function() {
 #' computation, see [arpack()] for more about ARPACK in igraph.
 #'
 #' @param graph Graph to be analyzed.
-#' @param directed Logical, whether to consider direction of the edges
-#'   in directed graphs. It is ignored for undirected graphs.
-#' @param scale `r lifecycle::badge("deprecated")` Normalization will always take
-#' place.
+#' @inheritParams rlang::args_dots_empty
+#' @param mode Character string, how to treat edge directions in directed
+#'   graphs. `"out"` follows them: the centrality of a vertex is proportional
+#'   to the sum of centralities of vertices pointing to it. `"all"` ignores
+#'   them. `"in"` reverses them. It is ignored for undirected graphs.
+#'   The default `"all"` is the behavior of the earlier default
+#'   `directed = FALSE`; for directed graphs it will change to `"out"` in a
+#'   later release, and relying on it gives a soft deprecation warning.
+#' @param directed `r lifecycle::badge("deprecated")` Use `mode` instead:
+#'   `directed = TRUE` is `mode = "out"`, `directed = FALSE` is `mode = "all"`.
+#' @param scale `r lifecycle::badge("defunct")` Passing it is an error.
+#' Normalization always takes place.
 #' @param weights A numerical vector or `NULL`. This argument can be used
 #'   to give edge weights for calculating the weighted eigenvector centrality of
 #'   vertices. If this is `NULL` and the graph has a `weight` edge
@@ -1598,7 +1558,7 @@ eigen_defaults <- function() {
 #'   This function interprets weights as connection strength. Higher
 #'   weights spread the centrality better.
 #' @param options A named list, to override some ARPACK options. See
-#'   [arpack()] for details.
+#'   [arpack()] for details. `NULL` means [arpack_defaults()].
 #' @return A named list with components:
 #'   \describe{
 #'     \item{vector}{
@@ -1627,25 +1587,75 @@ eigen_defaults <- function() {
 #' @export
 eigen_centrality <- function(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
+  ...,
+  mode = c("all", "out", "in", "total"),
   weights = NULL,
-  options = arpack_defaults()
+  options = NULL,
+  directed = deprecated(),
+  scale = deprecated()
 ) {
+  # BEGIN GENERATED ARG_HANDLE: eigen_centrality, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (...length() > 0L) {
+    # Pre-3.0.0 signature: eigen_centrality(graph, directed, scale, weights, options)
+    .old_signature <- function(directed, scale, weights, options, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn eigen_centrality}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn eigen_centrality}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(scale)) base::c(scale = "scale"),
+        if (!base::missing(weights)) base::c(weights = "weights"),
+        if (!base::missing(options)) base::c(options = "options")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(scale)) "scale",
+      if (!base::missing(weights)) "weights",
+      if (!base::missing(options)) "options"
+    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "scale", "weights", "options")[base::pmatch(.arg_tags, base::c("directed", "scale", "weights", "options"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `eigen_centrality()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  eigen_centrality(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    eigen_centrality(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(options)) {
+    options <- arpack_defaults()
+  }
   if (is.function(options)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "1.6.0",
       "eigen_centrality(options = 'must be a list')",
       details = c(
         "`arpack_defaults()` is now a function, use `options = arpack_defaults()` instead of `options = arpack_defaults`."
       )
     )
-    options <- options()
   }
 
   if (lifecycle::is_present(scale)) {
     if (isTRUE(scale)) {
-      lifecycle::deprecate_warn(
+      lifecycle::deprecate_stop(
         "2.1.1",
         "eigen_centrality(scale)",
         details = "eigen_centrality() will always behave as if scale=TRUE were used."
@@ -1659,10 +1669,15 @@ eigen_centrality <- function(
     }
   }
 
+  if (lifecycle::is_present(directed)) {
+    mode <- directed_to_mode("eigen_centrality", directed, missing(mode))
+  } else if (missing(mode)) {
+    warn_mode_default(graph, "eigen_centrality")
+  }
+
   eigenvector_centrality_impl(
     graph = graph,
-    directed = directed,
-    scale = TRUE,
+    mode = mode,
     weights = weights,
     options = options
   )
@@ -1696,15 +1711,15 @@ eigen_centrality <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_star(10)
+#' g <- make_star(10, mode = "in")
 #' E(g)$weight <- seq(ecount(g))
-#' strength(g)
+#' strength(g, mode = "all")
 #' strength(g, mode = "out")
 #' strength(g, mode = "in")
 #'
 #' # No weights
 #' g <- make_ring(10)
-#' strength(g)
+#' strength(g, mode = "all")
 #' @family centrality
 #' @export
 strength <- function(
@@ -1803,6 +1818,10 @@ strength <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "strength")
+  }
+
   if (is.null(vertices)) {
     vertices <- V(graph)
   }
@@ -1839,6 +1858,8 @@ strength <- function(
 #' @param weights `NULL`, or the vector of edge weights to use for the
 #'   computation. If `NULL`, then the \sQuote{weight} attibute is used. Note
 #'   that this measure is not defined for unweighted graphs.
+#'   Unlike in most other functions, `NA` is an error, and so is `NULL` for a
+#'   graph without a `weight` edge attribute.
 #' @param vertices The vertex IDs for which to calculate the measure.
 #'   The default `NULL` selects all vertices.
 #' @return A numeric vector, its length is the number of vertices.
@@ -1936,9 +1957,10 @@ diversity <- function(
 #' scores are the same as authority scores.
 #'
 #' @param graph The input graph.
-#' @param normalized Logical, whether to scale the result to have a maximum
-#'   score of one. If no scaling is used then the result vector has unit length
-#'   in the Euclidean norm.
+#' @param normalized `r lifecycle::badge("superseded")` Logical, whether to scale
+#'   the result to have a maximum score of one, which the C core now always does.
+#'   With `FALSE`, the result vector is rescaled to unit length in the Euclidean norm,
+#'   except for graphs without (nonzero) edges, where all scores stay one.
 #' @param weights Optional positive weight vector for calculating weighted
 #'   scores. If the graph has a `weight` edge attribute, then this is used
 #'   by default. Pass `NA` to ignore the weight attribute. This function
@@ -1974,7 +1996,7 @@ diversity <- function(
 #' @export
 #' @examples
 #' ## An in-star
-#' g <- make_star(10)
+#' g <- make_star(10, mode = "in")
 #' hits_scores(g)
 #'
 #' ## A ring
@@ -2010,12 +2032,24 @@ hits_scores <- function(
     options <- arpack_defaults()
   }
 
-  hub_and_authority_scores_impl(
+  res <- hub_and_authority_scores_impl(
     graph = graph,
-    scale = normalized,
     weights = weights,
     options = options
   )
+
+  # Upstream always scales the largest scores to one (krlmlr/igraph@fec442e):
+  # without scaling, the scores are rescaled to unit length, as before,
+  # except without (nonzero) edges, where all scores stay one.
+  if (!isTRUE(normalized)) {
+    lifecycle::signal_stage("superseded", "hits_scores(normalized)")
+    if (is.finite(res$value) && res$value != 0) {
+      res$hub <- res$hub / sqrt(sum(res$hub^2))
+      res$authority <- res$authority / sqrt(sum(res$authority^2))
+    }
+  }
+
+  res
 }
 
 #' @title Kleinberg's authority centrality scores.
@@ -2147,6 +2181,7 @@ hub_score <- function(
 #'   This function interprets edge weights as connection strengths. In the
 #'   random surfer model, an edge with a larger weight is more likely to be
 #'   selected by the surfer.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param options A named list, to override some ARPACK options. See
 #'   [arpack()] for details. This argument is ignored if the PRPACK
 #'   implementation is used.
@@ -2176,7 +2211,7 @@ hub_score <- function(
 #' g <- sample_gnp(20, 5 / 20, directed = TRUE)
 #' page_rank(g)$vector
 #'
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' page_rank(g2)$vector
 #'
 #' # Personalized PageRank
@@ -2298,6 +2333,7 @@ page_rank <- function(
 #'   harmonic centrality. If the graph has a `weight` edge attribute, then
 #'   this is used by default. Weights are used for calculating weighted shortest
 #'   paths, so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param cutoff The maximum path length to consider when calculating the
 #'   harmonic centrality. There is no such limit when the cutoff is negative. Note that
 #'   zero cutoff means that only paths of at most length 0 are considered.
@@ -2312,7 +2348,7 @@ page_rank <- function(
 #' @examples
 #'
 #' g <- make_ring(10)
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' harmonic_centrality(g)
 #' harmonic_centrality(g2, mode = "in")
 #' harmonic_centrality(g2, mode = "out")
@@ -2444,7 +2480,13 @@ bonpow.dense <- function(
 ) {
   ensure_igraph(graph)
 
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = FALSE)
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "twice"
+  )
   if (!loops) {
     diag(d) <- 0
   }
@@ -2471,15 +2513,20 @@ bonpow.sparse <- function(
   tol = 1e-07,
   weights = NULL
 ) {
-  ## remove loops if requested
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
-  d <- as_adjacency_matrix(graph, weights = weights, sparse = TRUE)
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
+  d <- as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "twice"
+  )
+  if (!loops) {
+    Matrix::diag(d) <- 0
+  }
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2557,7 +2604,9 @@ bonpow.sparse <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param loops Logical indicating whether or not the diagonal should be
 #'   treated as valid data.  Set this true if and only if the data can contain
-#'   loops.  `loops` is `FALSE` by default.
+#'   loops.  `loops` is `FALSE` by default. With `TRUE`, a loop of an
+#'   undirected graph counts twice on the diagonal, as in
+#'   [as_adjacency_matrix()].
 #' @param exponent exponent (decay rate) for the Bonacich power centrality
 #'   score; can be negative
 #' @param normalized if true, centrality scores are rescaled such that they sum to
@@ -2772,7 +2821,13 @@ alpha.centrality.dense <- function(
   exo <- rep(exo, length.out = vcount(graph))
   exo <- matrix(exo, ncol = 1)
 
-  d <- t(as_adjacency_matrix(graph, weights = weights, sparse = FALSE))
+  # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
+  d <- t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = FALSE,
+    loops = "twice"
+  ))
   if (!loops) {
     diag(d) <- 0
   }
@@ -2797,11 +2852,17 @@ alpha.centrality.sparse <- function(
 
   vc <- vcount(graph)
 
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
+  M <- Matrix::t(as_adjacency_matrix(
+    graph,
+    weights = weights,
+    sparse = TRUE,
+    loops = "twice"
+  ))
   if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
+    Matrix::diag(M) <- 0
   }
-
-  M <- Matrix::t(as_adjacency_matrix(graph, weights = weights, sparse = TRUE))
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(
@@ -2848,8 +2909,9 @@ alpha.centrality.sparse <- function(
 #' @param alpha Parameter specifying the relative importance of endogenous
 #'   versus exogenous factors in the determination of centrality. See details
 #'   below.
-#' @param loops Whether to eliminate loop edges from the graph before the
-#'   calculation.
+#' @param loops Whether to keep loop edges in the calculation; `FALSE`
+#'   eliminates them first. A loop of an undirected graph counts twice on the
+#'   diagonal, as in [as_adjacency_matrix()].
 #' @param exo The exogenous factors, in most cases this is either a constant --
 #'   the same factor for every node, or a vector giving the factor for every
 #'   vertex. Note that too long vectors will be truncated and too short vectors
@@ -2875,9 +2937,9 @@ alpha.centrality.sparse <- function(
 #' @examples
 #'
 #' # The examples from Bonacich's paper
-#' g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5))
-#' g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1))
-#' g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1))
+#' g.1 <- make_graph(c(1, 3, 2, 3, 3, 4, 4, 5), directed = TRUE)
+#' g.2 <- make_graph(c(2, 1, 3, 1, 4, 1, 5, 1), directed = TRUE)
+#' g.3 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 5, 1), directed = TRUE)
 #' alpha_centrality(g.1)
 #' alpha_centrality(g.2)
 #' alpha_centrality(g.3, alpha = 0.5)
@@ -2987,6 +3049,12 @@ alpha_centrality <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  ensure_igraph(graph)
+  # The sparse and dense solvers both fail on the 0 x 0 system of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
 
   if (is.null(vertices)) {
     vertices <- V(graph)

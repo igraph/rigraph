@@ -1,22 +1,3 @@
-#' Stochastic matrix of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `get.stochastic()` was renamed to [stochastic_matrix()] to create a more
-#' consistent API.
-#' @inheritParams stochastic_matrix
-#' @keywords internal
-#' @export
-get.stochastic <- function(
-  graph,
-  column.wise = FALSE,
-  sparse = igraph_opt("sparsematrices")
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "get.stochastic()", "stochastic_matrix()")
-  stochastic_matrix(graph = graph, column.wise = column.wise, sparse = sparse)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -52,6 +33,11 @@ get.stochastic <- function(
 #'
 #' @param graph The input graph. Must be of class `igraph`.
 #' @inheritParams rlang::args_dots_empty
+#' @param weights Numeric vector giving edge weights, `NULL` or `NA`.
+#'   If it is `NULL` (the default) and the graph has a `weight` edge attribute,
+#'   then that attribute is used.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   With weights, \eqn{M} is the weighted adjacency matrix.
 #' @param column_wise If `FALSE`, then the rows of the stochastic matrix
 #'   sum up to one; otherwise it is the columns.
 #' @param sparse Logical, whether to return a sparse matrix. The
@@ -79,6 +65,7 @@ get.stochastic <- function(
 stochastic_matrix <- function(
   graph,
   ...,
+  weights = NULL,
   column_wise = FALSE,
   sparse = NULL
 ) {
@@ -136,14 +123,14 @@ stochastic_matrix <- function(
   column_wise <- as.logical(column_wise)
   if (length(column_wise) != 1) {
     cli::cli_abort(
-      "{.arg column_wise} must be a Logical, not {.obj_type_friendly {column.wise}}."
+      "{.arg column_wise} must be a single logical value, not {.obj_type_friendly {column_wise}}."
     )
   }
 
   sparse <- as.logical(sparse)
   if (length(sparse) != 1) {
     cli::cli_abort(
-      "{.arg sparse} must be a Logical, not {.obj_type_friendly {sparse}}."
+      "{.arg sparse} must be a single logical value, not {.obj_type_friendly {sparse}}."
     )
   }
 
@@ -151,14 +138,14 @@ stochastic_matrix <- function(
     res <- get_stochastic_sparse_impl(
       graph = graph,
       column_wise = column_wise,
-      weights = NULL
+      weights = weights
     )
     res <- igraph.i.spMatrix(res)
   } else {
     res <- get_stochastic_impl(
       graph = graph,
       column_wise = column_wise,
-      weights = NULL
+      weights = weights
     )
   }
 

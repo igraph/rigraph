@@ -28,7 +28,7 @@ are visible.
 plotting a graph with multiple edges, so that all edges are visible.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
@@ -36,7 +36,7 @@ plotting a graph with multiple edges, so that all edges are visible.
 g <- make_graph(c(
   0, 1, 1, 0, 1, 2, 1, 3, 1, 3, 1, 3,
   2, 3, 2, 3, 2, 3, 2, 3, 0, 1
-) + 1)
+) + 1, directed = TRUE)
 
 curve_multiple(g)
 

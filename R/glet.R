@@ -1,53 +1,5 @@
 #' Graphlet decomposition of a graph
 #'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graphlets.project()` was renamed to [graphlet_proj()] to create a more
-#' consistent API.
-#' @inheritParams graphlet_proj
-#' @keywords internal
-#' @export
-graphlets.project <- function(
-  graph,
-  weights = NULL,
-  cliques,
-  niter = 1000,
-  Mu = rep(1, length(cliques))
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "graphlets.project()", "graphlet_proj()")
-  graphlet_proj(
-    graph = graph,
-    weights = weights,
-    cliques = cliques,
-    niter = niter,
-    Mu = Mu
-  )
-} # nocov end
-
-#' Graphlet decomposition of a graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graphlets.candidate.basis()` was renamed to [graphlet_basis()] to create a more
-#' consistent API.
-#' @inheritParams graphlet_basis
-#' @keywords internal
-#' @export
-graphlets.candidate.basis <- function(graph, weights = NULL) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "graphlets.candidate.basis()",
-    "graphlet_basis()"
-  )
-  graphlet_basis(graph = graph, weights = weights)
-} # nocov end
-
-#' Graphlet decomposition of a graph
-#'
 #' Graphlet decomposition models a weighted undirected graph via the union of
 #' potentially overlapping dense social groups.  This is done by a two-step
 #' algorithm. In the first step a candidate set of groups (a candidate basis)
@@ -68,6 +20,9 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #' @param weights Edge weights. If the graph has a `weight` edge attribute
 #'   and this argument is `NULL` (the default), then the `weight` edge
 #'   attribute is used.
+#'   The graphlet functions require weights: unlike in most other functions,
+#'   `NA` is an error, and so is `NULL` for a graph without a `weight` edge
+#'   attribute.
 #' @param n_iter Integer scalar, the number of iterations to perform.
 #' @param cliques A list of vertex IDs, the graphlet basis to use for the
 #'   projection.
@@ -108,7 +63,7 @@ graphlets.candidate.basis <- function(graph, weights = NULL) {
 #' D3[2:5, 2:5] <- 1
 #'
 #' g <- simplify(graph_from_adjacency_matrix(D1 + D2 + D3,
-#'   mode = "undirected", weighted = TRUE
+#'   mode = "undirected", weighted = TRUE, loops = "none"
 #' ))
 #' V(g)$color <- "white"
 #' E(g)$label <- E(g)$weight
@@ -250,18 +205,11 @@ graphlet_proj <- function(
 
   # Argument checks
   ensure_igraph(graph)
+  cliques <- as_igraph_vs_list(graph, cliques)
   if (is.null(mu)) {
     mu <- rep(1, length(cliques))
   }
 
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   mu <- as.numeric(mu)
   n_iter <- as.numeric(n_iter)
 
@@ -270,6 +218,7 @@ graphlet_proj <- function(
     weights = weights,
     cliques = cliques,
     Muc = mu,
+    startMu = TRUE,
     niter = n_iter
   )
 }
@@ -313,7 +262,8 @@ function() {
   g <- graph_from_adjacency_matrix(
     D1 + D2 + D3,
     mode = "undirected",
-    weighted = TRUE
+    weighted = TRUE,
+    loops = "none"
   )
   gl <- graphlets(g, iter = 1000)
 

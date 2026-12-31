@@ -42,3 +42,11 @@
       i Detected call: layout_with_fr(graph, niter = )
       i Use instead: layout_with_fr(graph, n_iter = )
 
+# merge_coords() names the unsupported algorithm
+
+    Code
+      merge_coords(g, l, algorithm = "foo")
+    Condition
+      Error in `merge_coords()`:
+      ! `algorithm` must be "dla", not "foo".
+

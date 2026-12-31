@@ -1,0 +1,51 @@
+From fb08063eaf8898ff3500470dff437509b990c98f Mon Sep 17 00:00:00 2001
+From: David Schoch <david.schoch@cynkra.com>
+Date: Fri, 18 Dec 2026 14:30:35 +0100
+Subject: [PATCH] Do not encode flipped edge 0 as the routing sentinel in
+ igraph_layout_sugiyama()
+
+igraph_layout_sugiyama() stores an edge it flips as -eid-1 in
+new_vertex_id_to_edge_id, and ends the list with a -1 sentinel before
+counting each edge's control points. For edge 0, -eid-1 is -1 as well,
+so the count runs into the sentinel: edge 0 gets one control point
+too many, read from the row past the end of the layout matrix.
+Encode flipped edges as -eid-2, which no edge shares with the sentinel.
+---
+ src/vendor/cigraph/src/layout/sugiyama.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/vendor/cigraph/src/layout/sugiyama.c b/src/vendor/cigraph/src/layout/sugiyama.c
+index 09d154e020..6a2950906b 100644
+--- a/src/vendor/cigraph/src/layout/sugiyama.c
++++ b/src/vendor/cigraph/src/layout/sugiyama.c
+@@ -409,7 +409,8 @@ igraph_error_t igraph_layout_sugiyama(
+                 } else if (VECTOR(layers_own)[i] > VECTOR(layers_own)[nei]) {
+                     /* Edge goes upwards, we have to flip it and then later on we need to traverse
+                      * its control points in reverse order. We remember that we need to flip it
+-                     * by storing -eid-1 in `new_vertex_id_to_edge_id` instead of eid */
++                     * by storing -eid-2 in `new_vertex_id_to_edge_id` instead of eid; not -eid-1,
++                     * which for edge 0 is the -1 that ends the routing loop below */
+                     IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist,
+                                                          VECTOR(old2new_vertex_ids)[nei]));
+                     for (l = VECTOR(layers_own)[nei] + 1;
+@@ -417,7 +418,7 @@ igraph_error_t igraph_layout_sugiyama(
+                         IGRAPH_CHECK(igraph_vector_int_push_back(&new_layers, l));
+                         IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist, next_new_vertex_id));
+                         IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist, next_new_vertex_id++));
+-                        IGRAPH_CHECK(igraph_vector_int_push_back(&new_vertex_id_to_edge_id, -eid-1));
++                        IGRAPH_CHECK(igraph_vector_int_push_back(&new_vertex_id_to_edge_id, -eid-2));
+                     }
+                     IGRAPH_CHECK(igraph_vector_int_push_back(&edgelist,
+                                                          VECTOR(old2new_vertex_ids)[i]));
+@@ -503,7 +504,7 @@ igraph_error_t igraph_layout_sugiyama(
+                     /* Is this edge flipped in the layered graph? If so, recover the original eid */
+                     flipped = eid < 0;
+                     if (flipped) {
+-                        eid = -eid-1;
++                        eid = -eid-2;
+                     }
+ 
+                     control_points = igraph_matrix_list_get_ptr(routing, eid);
+-- 
+2.56.1
+

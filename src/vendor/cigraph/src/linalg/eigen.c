@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
    334 Harvard street, Cambridge, MA 02139 USA
 
@@ -86,14 +85,14 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_lm(const igraph_mat
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ 1, /*iu=*/ which->howmany,
-                                      /*abstol=*/ 1e-14, &val1,
+                                      DBL_MIN /* approximately dlamch('S') */, &val1,
                                       vectors ? &vec1 : 0,
                                       /*support=*/ 0));
 
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ n - which->howmany + 1, /*iu=*/ n,
-                                      /*abstol=*/ 1e-14, &val2,
+                                      DBL_MIN /* approximately dlamch('S') */, &val2,
                                       vectors ? &vec2 : 0,
                                       /*support=*/ 0));
 
@@ -166,7 +165,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_sm(const igraph_mat
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_ALL, /*vl=*/ 0,
                                       /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ 0, /*iu=*/ 0,
-                                      /*abstol=*/ 1e-14, &val,
+                                      DBL_MIN /* approximately dlamch('S') */, &val,
                                       vectors ? &vec : 0,
                                       /*support=*/ 0));
 
@@ -237,7 +236,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_la(const igraph_mat
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ il, /*iu=*/ n,
-                                      /*abstol=*/ 1e-14, values, vectors,
+                                      DBL_MIN /* approximately dlamch('S') */, values, vectors,
                                       /*support=*/ 0));
     return IGRAPH_SUCCESS;
 }
@@ -252,7 +251,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_sa(const igraph_mat
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ 1, /*iu=*/ which->howmany,
-                                      /*abstol=*/ 1e-14, values, vectors,
+                                      DBL_MIN /* approximately dlamch('S') */, values, vectors,
                                       /*support=*/ 0));
 
     return IGRAPH_SUCCESS;
@@ -288,14 +287,14 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_be(const igraph_mat
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ 1, /*iu=*/ (which->howmany) / 2,
-                                      /*abstol=*/ 1e-14, &val1,
+                                      DBL_MIN /* approximately dlamch('S') */, &val1,
                                       vectors ? &vec1 : 0,
                                       /*support=*/ 0));
 
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ n - (which->howmany) / 2, /*iu=*/ n,
-                                      /*abstol=*/ 1e-14, &val2,
+                                      DBL_MIN /* approximately dlamch('S') */, &val2,
                                       vectors ? &vec2 : 0,
                                       /*support=*/ 0));
 
@@ -349,7 +348,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_all(const igraph_ma
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_ALL, /*vl=*/ 0,
                                       /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ 0, /*iu=*/ 0,
-                                      /*abstol=*/ 1e-14, values, vectors,
+                                      DBL_MIN /* approximately dlamch('S') */, values, vectors,
                                       /*support=*/ 0));
 
     return IGRAPH_SUCCESS;
@@ -364,7 +363,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_iv(const igraph_mat
                                       /*vl=*/ which->vl, /*vu=*/ which->vu,
                                       /*vestimate=*/ which->vestimate,
                                       /*il=*/ 0, /*iu=*/ 0,
-                                      /*abstol=*/ 1e-14, values, vectors,
+                                      DBL_MIN /* approximately dlamch('S') */, values, vectors,
                                       /*support=*/ 0));
 
     return IGRAPH_SUCCESS;
@@ -378,7 +377,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_lapack_sel(const igraph_ma
     IGRAPH_CHECK(igraph_lapack_dsyevr(A, IGRAPH_LAPACK_DSYEV_SELECT,
                                       /*vl=*/ 0, /*vu=*/ 0, /*vestimate=*/ 0,
                                       /*il=*/ which->il, /*iu=*/ which->iu,
-                                      /*abstol=*/ 1e-14, values, vectors,
+                                      DBL_MIN /* approximately dlamch('S') */, values, vectors,
                                       /*support=*/ 0));
 
     return IGRAPH_SUCCESS;
@@ -482,9 +481,8 @@ static igraph_error_t igraph_i_eigen_matrix_sym_arpack_cb(igraph_real_t *to,
         IGRAPH_CHECK(igraph_blas_dgemv_array(/*transpose=*/ 0, /*alpha=*/ 1.0,
                                                data->A, from, /*beta=*/ 0.0, to));
     } else { /* data->sA */
-        igraph_vector_t vto, vfrom;
-        igraph_vector_view(&vto, to, n);
-        igraph_vector_view(&vfrom, from, n);
+        const igraph_vector_t vfrom = igraph_vector_view(from, n);
+        igraph_vector_t vto = igraph_vector_view(to, n);
         igraph_vector_null(&vto);
         igraph_sparsemat_gaxpy(data->sA, &vfrom, &vto);
     }
@@ -527,14 +525,14 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_arpack_be(const igraph_mat
 
     options->n = n;
     options->nev = high;
-    options->ncv = 2 * options->nev < n ? 2 * options->nev : n;
+    options->ncv = 0; /* 0 means "automatic" */
     options->which[0] = 'L'; options->which[1] = 'A';
 
     IGRAPH_CHECK(igraph_arpack_rssolve(fun, extra, options, storage,
                                        &tmpvalues, &tmpvectors));
 
     options->nev = low;
-    options->ncv = 2 * options->nev < n ? 2 * options->nev : n;
+    options->ncv = 0; /* 0 means "automatic" */
     options->which[0] = 'S'; options->which[1] = 'A';
 
     IGRAPH_CHECK(igraph_arpack_rssolve(fun, extra, options, storage,
@@ -633,7 +631,7 @@ static igraph_error_t igraph_i_eigen_matrix_symmetric_arpack(const igraph_matrix
         }
 
         options->n = n;
-        options->ncv = 2 * options->nev < n ? 2 * options->nev : n;
+        options->ncv = 0; /* 0 means "automatic" */
 
         if (!fun) {
             fun = igraph_i_eigen_matrix_sym_arpack_cb;
@@ -674,8 +672,8 @@ typedef struct igraph_i_eml_cmp_t {
 static int igraph_i_eigen_matrix_lapack_cmp_lm(void *extra, const void *a,
                                         const void *b) {
     igraph_i_eml_cmp_t *myextra = (igraph_i_eml_cmp_t *) extra;
-    igraph_integer_t *aa = (igraph_integer_t*) a;
-    igraph_integer_t *bb = (igraph_integer_t*) b;
+    igraph_int_t *aa = (igraph_int_t*) a;
+    igraph_int_t *bb = (igraph_int_t*) b;
     igraph_real_t a_m = VECTOR(*myextra->mag)[*aa];
     igraph_real_t b_m = VECTOR(*myextra->mag)[*bb];
 
@@ -720,8 +718,8 @@ static int igraph_i_eigen_matrix_lapack_cmp_lm(void *extra, const void *a,
 static int igraph_i_eigen_matrix_lapack_cmp_sm(void *extra, const void *a,
                                         const void *b) {
     igraph_i_eml_cmp_t *myextra = (igraph_i_eml_cmp_t *) extra;
-    igraph_integer_t *aa = (igraph_integer_t*) a;
-    igraph_integer_t *bb = (igraph_integer_t*) b;
+    igraph_int_t *aa = (igraph_int_t*) a;
+    igraph_int_t *bb = (igraph_int_t*) b;
     igraph_real_t a_m = VECTOR(*myextra->mag)[*aa];
     igraph_real_t b_m = VECTOR(*myextra->mag)[*bb];
 
@@ -765,8 +763,8 @@ static int igraph_i_eigen_matrix_lapack_cmp_lr(void *extra, const void *a,
                                         const void *b) {
 
     igraph_i_eml_cmp_t *myextra = (igraph_i_eml_cmp_t *) extra;
-    igraph_integer_t *aa = (igraph_integer_t*) a;
-    igraph_integer_t *bb = (igraph_integer_t*) b;
+    igraph_int_t *aa = (igraph_int_t*) a;
+    igraph_int_t *bb = (igraph_int_t*) b;
     igraph_real_t a_r = VECTOR(*myextra->real)[*aa];
     igraph_real_t b_r = VECTOR(*myextra->real)[*bb];
 
@@ -805,8 +803,8 @@ static int igraph_i_eigen_matrix_lapack_cmp_sr(void *extra, const void *a,
                                         const void *b) {
 
     igraph_i_eml_cmp_t *myextra = (igraph_i_eml_cmp_t *) extra;
-    igraph_integer_t *aa = (igraph_integer_t*) a;
-    igraph_integer_t *bb = (igraph_integer_t*) b;
+    igraph_int_t *aa = (igraph_int_t*) a;
+    igraph_int_t *bb = (igraph_int_t*) b;
     igraph_real_t a_r = VECTOR(*myextra->real)[*aa];
     igraph_real_t b_r = VECTOR(*myextra->real)[*bb];
 
@@ -843,8 +841,8 @@ static int igraph_i_eigen_matrix_lapack_cmp_li(void *extra, const void *a,
                                         const void *b) {
 
     igraph_i_eml_cmp_t *myextra = (igraph_i_eml_cmp_t *) extra;
-    igraph_integer_t *aa = (igraph_integer_t*) a;
-    igraph_integer_t *bb = (igraph_integer_t*) b;
+    igraph_int_t *aa = (igraph_int_t*) a;
+    igraph_int_t *bb = (igraph_int_t*) b;
     igraph_real_t a_i = VECTOR(*myextra->imag)[*aa];
     igraph_real_t b_i = VECTOR(*myextra->imag)[*bb];
 
@@ -882,8 +880,8 @@ static int igraph_i_eigen_matrix_lapack_cmp_si(void *extra, const void *a,
                                         const void *b) {
 
     igraph_i_eml_cmp_t *myextra = (igraph_i_eml_cmp_t *) extra;
-    igraph_integer_t *aa = (igraph_integer_t*) a;
-    igraph_integer_t *bb = (igraph_integer_t*) b;
+    igraph_int_t *aa = (igraph_int_t*) a;
+    igraph_int_t *bb = (igraph_int_t*) b;
     igraph_real_t a_i = VECTOR(*myextra->imag)[*aa];
     igraph_real_t b_i = VECTOR(*myextra->imag)[*bb];
 
@@ -939,7 +937,7 @@ static igraph_error_t igraph_i_eigen_matrix_lapack_reorder(const igraph_vector_t
     igraph_bool_t hasmag = false;
     int nev;
     int howmany = 0, start = 0;
-    igraph_integer_t i;
+    igraph_int_t i;
     igraph_i_eigen_matrix_lapack_cmp_t cmpfunc = 0;
     igraph_i_eml_cmp_t vextra;
     void *extra;
@@ -1013,17 +1011,17 @@ static igraph_error_t igraph_i_eigen_matrix_lapack_reorder(const igraph_vector_t
     if (values) {
         IGRAPH_CHECK(igraph_vector_complex_resize(values, howmany));
         for (i = 0; i < howmany; i++) {
-            igraph_integer_t x = VECTOR(idx)[start + i];
+            igraph_int_t x = VECTOR(idx)[start + i];
             VECTOR(*values)[i] = igraph_complex(VECTOR(*real)[x],
                                                 VECTOR(*imag)[x]);
         }
     }
 
     if (vectors) {
-        igraph_integer_t n = igraph_matrix_nrow(compressed);
+        igraph_int_t n = igraph_matrix_nrow(compressed);
         IGRAPH_CHECK(igraph_matrix_complex_resize(vectors, n, howmany));
         for (i = 0; i < howmany; i++) {
-            igraph_integer_t j, x = VECTOR(idx)[start + i];
+            igraph_int_t j, x = VECTOR(idx)[start + i];
             if (VECTOR(*imag)[x] == 0) {
                 /* real eigenvalue */
                 for (j = 0; j < n; j++) {
@@ -1059,7 +1057,7 @@ static igraph_error_t igraph_i_eigen_matrix_lapack_common(const igraph_matrix_t 
 
     igraph_vector_t valuesreal, valuesimag;
     igraph_matrix_t vectorsright, *myvectors = vectors ? &vectorsright : 0;
-    igraph_integer_t n = igraph_matrix_nrow(A);
+    igraph_int_t n = igraph_matrix_nrow(A);
     int info = 1;
 
     IGRAPH_VECTOR_INIT_FINALLY(&valuesreal, n);
@@ -1143,11 +1141,11 @@ static igraph_error_t igraph_i_eigen_checks(const igraph_matrix_t *A,
 
     if (A) {
         if (n != igraph_matrix_ncol(A) || n != igraph_matrix_nrow(A)) {
-            IGRAPH_ERROR("Invalid matrix", IGRAPH_NONSQUARE);
+            IGRAPH_ERROR("Eigenvector calculations need a square matrix.", IGRAPH_EINVAL);
         }
     } else if (sA) {
         if (n != igraph_sparsemat_ncol(sA) || n != igraph_sparsemat_nrow(sA)) {
-            IGRAPH_ERROR("Invalid matrix", IGRAPH_NONSQUARE);
+            IGRAPH_ERROR("Eigenvector calculations need a square matrix.", IGRAPH_EINVAL);
         }
     }
 
@@ -1286,14 +1284,14 @@ static igraph_error_t igraph_i_eigen_adjacency_arpack_sym_cb(igraph_real_t *to,
         int n, void *extra) {
     igraph_adjlist_t *adjlist = (igraph_adjlist_t *) extra;
     igraph_vector_int_t *neis;
-    igraph_integer_t i, j, nlen;
+    igraph_int_t i, j, nlen;
 
     for (i = 0; i < n; i++) {
         neis = igraph_adjlist_get(adjlist, i);
         nlen = igraph_vector_int_size(neis);
         to[i] = 0.0;
         for (j = 0; j < nlen; j++) {
-            igraph_integer_t nei = VECTOR(*neis)[j];
+            igraph_int_t nei = VECTOR(*neis)[j];
             to[i] += from[nei];
         }
     }
@@ -1315,7 +1313,7 @@ static igraph_error_t igraph_i_eigen_adjacency_arpack(const igraph_t *graph,
 
     igraph_adjlist_t adjlist;
     void *extra = (void*) &adjlist;
-    igraph_integer_t n = igraph_vcount(graph);
+    igraph_int_t n = igraph_vcount(graph);
 
     if (!options) {
         IGRAPH_ERROR("`options' must be given for ARPACK algorithm",
@@ -1384,9 +1382,9 @@ static igraph_error_t igraph_i_eigen_adjacency_arpack(const igraph_t *graph,
     }
 
     options->n = (int) n;
-    options->ncv = 2 * options->nev < options->n ? 2 * options->nev : options->n;
+    options->ncv = 0; /* 0 means "automatic" */
 
-    IGRAPH_CHECK(igraph_adjlist_init(graph, &adjlist, IGRAPH_IN, IGRAPH_LOOPS_ONCE, IGRAPH_MULTIPLE));
+    IGRAPH_CHECK(igraph_adjlist_init(graph, &adjlist, IGRAPH_ALL, IGRAPH_LOOPS_TWICE, IGRAPH_MULTIPLE));
     IGRAPH_FINALLY(igraph_adjlist_destroy, &adjlist);
 
     IGRAPH_CHECK(igraph_arpack_rssolve(igraph_i_eigen_adjacency_arpack_sym_cb,

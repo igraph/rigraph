@@ -47,7 +47,7 @@ Ahora tienes todas las funciones de `igraph` disponibles.
 `igraph` ofrece muchas formas de crear un grafo. La más sencilla es con la función `make_empty_graph()`:
 
 ```{r}
-g <- make_empty_graph()
+g <- make_empty_graph(directed = TRUE)
 ```
 
 La forma más común de crear un grafo es con `make_graph()`, que construye un grafo basado en especificar las aristas. Por ejemplo, Para hacer un grafo con 10 nodos (numerados `1` a `10`) y dos aristas que conecten los nodos `1-2` y `1-5`:
@@ -642,7 +642,7 @@ Ningún módulo de grafos estaría completo sin algún tipo de funcionalidad de 
 | Formato                                                                     | Nombre corto | Método de lectura                                                                                                                                                                         | Método de escritura                                |
 |-----------------|-----------------|-------------------|-------------------|
 | Lista de adyacencia (a.k.a. [LGL](https://lgl.sourceforge.net/#FileFormat)) | `lgl`        | `read_graph(file, format = c("lgl"))`                                                                                                                                                     | `write_graph(graph, file, format = c("lgl"))`      |
-| Matriz de adyacencia                                                        | `adjacency`  | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, diag = TRUE, add.colnames = NULL, add.rownames = NA)` | `as.matrix(graph, "adjacency")`                    |
+| Matriz de adyacencia                                                        | `adjacency`  | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, loops = "twice", add.colnames = NULL, add.rownames = NA)` | `as.matrix(graph, "adjacency")`                    |
 | DIMACS                                                                      | `dimacs`     | `read_graph(file, format = c("dimacs"))`                                                                                                                                                  | `write_graph(graph, file, format = c("dimacs"))`   |
 | Edge list                                                                   | `edgelist`   | `read_graph(file, format = c("edgelist"))`                                                                                                                                                | `write_graph(graph, file, format = c("edgelist"))` |
 | [GraphViz](https://www.graphviz.org)                                        | `dot`        | not supported yet                                                                                                                                                                         | `write_graph(graph, file, format = c("dot"))`     |

@@ -1,32 +1,3 @@
-#' Fitting a power-law distribution function to discrete data
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `power.law.fit()` was renamed to [fit_power_law()] to create a more
-#' consistent API.
-#' @inheritParams fit_power_law
-#' @keywords internal
-#' @export
-power.law.fit <- function(
-  x,
-  xmin = NULL,
-  start = 2,
-  force.continuous = FALSE,
-  implementation = c("plfit", "R.mle"),
-  ...
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "power.law.fit()", "fit_power_law()")
-  fit_power_law(
-    x = x,
-    xmin = xmin,
-    start = start,
-    force.continuous = force.continuous,
-    implementation = implementation,
-    ...
-  )
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA
@@ -174,7 +145,7 @@ power.law.fit <- function(
 #' @examples
 #'
 #' # This should approximately yield the correct exponent 3
-#' g <- sample_pa(1000) # increase this number to have a better estimate
+#' g <- sample_pa(1000, directed = TRUE) # increase this number to have a better estimate
 #' d <- degree(g, mode = "in")
 #' fit1 <- fit_power_law(d + 1, 10)
 #' fit2 <- fit_power_law(d + 1, 10, algorithm = "R.mle")
@@ -246,12 +217,6 @@ fit_power_law <- function(
       )
     }
     power.law.fit.old(x, xmin, start, ...)
-  } else if (algorithm == "plfit.p") {
-    lifecycle::deprecate_stop(
-      "2.1.0",
-      'fit_power_law(implementation = "cannot be \\"plfit.p\\"")',
-      I('`fit_power_law(implementation = "plfit", p.value = TRUE)`')
-    )
   } else if (algorithm == "plfit") {
     xmin <- xmin %||% -1
     p_precision <- p_precision %||% 0.01

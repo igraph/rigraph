@@ -93,6 +93,14 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+# get_all_shortest_paths_impl rejects a negative vertex ID
+
+    Code
+      get_all_shortest_paths_impl(graph = g, from = -1, to = V(g))
+    Condition
+      Error:
+      ! `from` must be a positive vertex ID, not a negative one.
+
 # get_all_shortest_paths_dijkstra_impl basic
 
     Code
@@ -171,8 +179,10 @@
     Code
       get_all_simple_paths_impl(graph = g, from = 1, to = 3)
     Output
+      [[1]]
       + 3/3 vertices:
       [1] 1 2 3
+      
 
 # get_all_simple_paths_impl errors
 
@@ -294,74 +304,6 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
-# eccentricity_dijkstra_impl basic
-
-    Code
-      eccentricity_dijkstra_impl(graph = g)
-    Output
-      [1] 2 1 2
-
----
-
-    Code
-      eccentricity_dijkstra_impl(graph = g, mode = "in")
-    Output
-      [1] 2 1 2
-
-# eccentricity_dijkstra_impl errors
-
-    Code
-      eccentricity_dijkstra_impl(graph = NULL)
-    Condition
-      Error in `ensure_igraph()`:
-      ! Must provide a graph object (provided `NULL`).
-
-# graph_center_dijkstra_impl basic
-
-    Code
-      graph_center_dijkstra_impl(graph = g)
-    Output
-      + 1/3 vertex:
-      [1] 2
-
----
-
-    Code
-      graph_center_dijkstra_impl(graph = g, mode = "in")
-    Output
-      + 1/3 vertex:
-      [1] 2
-
-# graph_center_dijkstra_impl errors
-
-    Code
-      graph_center_dijkstra_impl(graph = NULL)
-    Condition
-      Error in `ensure_igraph()`:
-      ! Must provide a graph object (provided `NULL`).
-
-# radius_dijkstra_impl basic
-
-    Code
-      radius_dijkstra_impl(graph = g)
-    Output
-      [1] 1
-
----
-
-    Code
-      radius_dijkstra_impl(graph = g, mode = "in")
-    Output
-      [1] 1
-
-# radius_dijkstra_impl errors
-
-    Code
-      radius_dijkstra_impl(graph = NULL)
-    Condition
-      Error in `ensure_igraph()`:
-      ! Must provide a graph object (provided `NULL`).
-
 # pseudo_diameter_impl basic
 
     Code
@@ -396,45 +338,6 @@
 
     Code
       pseudo_diameter_impl(graph = NULL, start_vid = 1)
-    Condition
-      Error in `ensure_igraph()`:
-      ! Must provide a graph object (provided `NULL`).
-
-# pseudo_diameter_dijkstra_impl basic
-
-    Code
-      pseudo_diameter_dijkstra_impl(graph = g, start_vid = 1)
-    Output
-      $diameter
-      [1] 2
-      
-      $from
-      [1] 0
-      
-      $to
-      [1] 2
-      
-
----
-
-    Code
-      pseudo_diameter_dijkstra_impl(graph = g, start_vid = 1, directed = FALSE,
-        unconnected = FALSE)
-    Output
-      $diameter
-      [1] 2
-      
-      $from
-      [1] 0
-      
-      $to
-      [1] 2
-      
-
-# pseudo_diameter_dijkstra_impl errors
-
-    Code
-      pseudo_diameter_dijkstra_impl(graph = NULL, start_vid = 1)
     Condition
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
@@ -558,4 +461,72 @@
     Output
       + 1/5 vertex:
       [1] 1
+
+# eccentricity_impl modes
+
+    Code
+      eccentricity_impl(graph = g)
+    Output
+      [1] 2 1 2
+
+---
+
+    Code
+      eccentricity_impl(graph = g, mode = "in")
+    Output
+      [1] 2 1 2
+
+# eccentricity_impl errors
+
+    Code
+      eccentricity_impl(graph = NULL)
+    Condition
+      Error in `ensure_igraph()`:
+      ! Must provide a graph object (provided `NULL`).
+
+# graph_center_impl modes
+
+    Code
+      graph_center_impl(graph = g)
+    Output
+      + 1/3 vertex:
+      [1] 2
+
+---
+
+    Code
+      graph_center_impl(graph = g, mode = "in")
+    Output
+      + 1/3 vertex:
+      [1] 2
+
+# graph_center_impl errors
+
+    Code
+      graph_center_impl(graph = NULL)
+    Condition
+      Error in `ensure_igraph()`:
+      ! Must provide a graph object (provided `NULL`).
+
+# radius_impl modes
+
+    Code
+      radius_impl(graph = g)
+    Output
+      [1] 1
+
+---
+
+    Code
+      radius_impl(graph = g, mode = "in")
+    Output
+      [1] 1
+
+# radius_impl errors
+
+    Code
+      radius_impl(graph = NULL)
+    Condition
+      Error in `ensure_igraph()`:
+      ! Must provide a graph object (provided `NULL`).
 

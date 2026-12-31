@@ -217,6 +217,29 @@ test_that("max_cliques() work for subsets", {
   expect_identical(cl1, cl2)
 })
 
+test_that("max_cliques() uses the correct subset when writing to a file", {
+  g <- make_ring(5, circular = FALSE)
+  V(g)$name <- letters[1:5]
+
+  file <- withr::local_tempfile()
+  # Vertex IDs in the file are zero-based.
+  max_cliques(g, subset = 1, file = file)
+  expect_setequal(scan(file, quiet = TRUE), c(0, 1))
+  max_cliques(g, subset = "b", file = file)
+  expect_setequal(scan(file, quiet = TRUE), c(1, 2))
+  # Used to be out of range
+  expect_no_error(max_cliques(g, subset = 5, file = file))
+})
+
+test_that("max_cliques() and count_max_cliques() signal C warnings themselves", {
+  g <- make_ring(5, directed = TRUE)
+  file <- withr::local_tempfile()
+
+  expect_warning(max_cliques(g), "Edge directions are ignored")
+  expect_warning(max_cliques(g, file = file), "Edge directions are ignored")
+  expect_warning(count_max_cliques(g), "Edge directions are ignored")
+})
+
 test_that("count_max_cliques works", {
   igraph_local_seed(42)
   gnp <- sample_gnp(100, 0.5)
@@ -611,4 +634,33 @@ test_that("weighted_clique_num() covers vertex_weights", {
     res <- weighted_clique_num(g, w)
   )
   expect_identical(res, weighted_clique_num(g, vertex_weights = w))
+})
+
+test_that("clique bounds default to 0 and Inf, meaning no limit (#2789)", {
+  g <- make_full_graph(5) + make_ring(4)
+
+  expect_equal(lengths(cliques(g)), lengths(cliques(g, min = 0, max = Inf)))
+  expect_equal(lengths(cliques(g, max = Inf)), lengths(cliques(g, max = NULL)))
+  expect_equal(max(lengths(cliques(g, min = 3, max = Inf))), 5)
+
+  expect_equal(
+    lengths(max_cliques(g, max = Inf)),
+    lengths(max_cliques(g, max = NULL))
+  )
+  expect_equal(count_max_cliques(g, max = Inf), count_max_cliques(g))
+  expect_equal(
+    clique_size_counts(g, max = Inf),
+    clique_size_counts(g, min = 0, max = 0)
+  )
+  expect_equal(lengths(ivs(g, max = Inf)), lengths(ivs(g, max = NULL)))
+
+  # `Inf` means no limit only as an upper bound
+  expect_error(cliques(g, min = Inf))
+  expect_error(ivs(g, min = Inf))
+
+  wg <- set_vertex_attr(g, "weight", value = 1)
+  expect_equal(
+    lengths(weighted_cliques(wg, max_weight = Inf)),
+    lengths(weighted_cliques(wg, max_weight = 0))
+  )
 })

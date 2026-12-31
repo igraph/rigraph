@@ -9,7 +9,7 @@ weighted_cliques(
   ...,
   vertex_weights = NULL,
   min_weight = 0,
-  max_weight = 0,
+  max_weight = Inf,
   maximal = FALSE
 )
 }
@@ -26,10 +26,10 @@ vertex is assumed to have a weight of 1. Note that the current implementation
 of the weighted clique finder supports positive integer weights only.}
 
 \item{min_weight}{Numeric constant, lower limit on the weight of the cliques to find.
-\code{NULL} means no limit, i.e. it is the same as 0.}
+The default \code{0} means no limit.}
 
 \item{max_weight}{Numeric constant, upper limit on the weight of the cliques to find.
-\code{NULL} means no limit.}
+The default \code{Inf} means no limit. \code{NULL} and \code{0} also mean no limit.}
 
 \item{maximal}{Specifies whether to look for all weighted cliques (\code{FALSE})
 or only the maximal ones (\code{TRUE}).}
@@ -58,7 +58,7 @@ weight is larger than the weight of this clique.
 \code{weighted_clique_num()} calculates the weight of the largest weighted clique(s).
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Cliques.html#igraph_weighted_cliques}{\code{weighted_cliques()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_weighted_cliques}{\code{weighted_cliques()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

@@ -4,7 +4,7 @@
 \alias{sample_spanning_tree}
 \title{Samples from the spanning trees of a graph randomly and uniformly}
 \usage{
-sample_spanning_tree(graph, ..., vertex = 0)
+sample_spanning_tree(graph, ..., vertex = NULL)
 }
 \arguments{
 \item{graph}{The input graph to sample from. Edge directions are ignored if
@@ -13,11 +13,13 @@ the graph is directed.}
 \item{...}{These dots are for future extensions and must be empty.}
 
 \item{vertex}{When the graph is disconnected, this argument specifies how to
-handle the situation. When the argument is zero (the default), the sampling
+handle the situation. When \code{NULL} (the default), the sampling
 will be performed component-wise, and the result will be a spanning forest.
-When the argument contains a vertex ID, only the component containing the
+When the argument contains a single vertex, only the component containing the
 given vertex will be processed, and the result will be a spanning tree of the
-component of the graph.}
+component of the graph.
+Before igraph 3.0.0, \code{0} meant "no vertex"; it is still accepted, with a
+deprecation warning.}
 }
 \value{
 An edge sequence containing the edges of the spanning tree. Use
@@ -28,7 +30,7 @@ An edge sequence containing the edges of the spanning tree. Use
 randomly and uniformly, using loop-erased random walks.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_random_spanning_tree}{\code{random_spanning_tree()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_random_spanning_tree}{\code{random_spanning_tree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

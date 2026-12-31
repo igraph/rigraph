@@ -14,37 +14,6 @@ running.mean <- function(v, binwidth) {
   running_mean(v = v, binwidth = binwidth)
 } # nocov end
 
-#' Sampling a random integer sequence
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `igraph.sample()` was renamed to [sample_seq()] to create a more
-#' consistent API.
-#' @inheritParams sample_seq
-#' @keywords internal
-#' @export
-igraph.sample <- function(low, high, length) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "igraph.sample()", "sample_seq()")
-  sample_seq(low = low, high = high, length = length)
-} # nocov end
-
-#' Convex hull of a set of vertices
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `convex.hull()` was renamed to [convex_hull()] to create a more
-#' consistent API.
-#' @inheritParams convex_hull
-#' @keywords internal
-#' @export
-convex.hull <- function(data) {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "convex.hull()", "convex_hull()")
-  convex_hull(data = data)
-} # nocov end
 #   IGraph R package
 #   Copyright (C) 2005-2012  Gabor Csardi <csardi.gabor@gmail.com>
 #   334 Harvard street, Cambridge, MA 02139 USA

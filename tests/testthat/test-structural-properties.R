@@ -3,8 +3,22 @@ test_that("dfs() uses 1-based root vertex index", {
   expect_equal(dfs(g, root = 1)$root, 1)
 })
 
+test_that("dfs() requires exactly one, non-negative root vertex", {
+  g <- make_ring(4)
+  expect_error(dfs(g, root = c(1, 2)), "exactly one vertex, not 2")
+  expect_error(dfs(g, root = integer()), "exactly one vertex, not 0")
+  expect_error(dfs(g, root = -1), "must be a positive vertex ID")
+  # On a two-vertex graph, `-1` would otherwise select vertex 2 alone.
+  expect_error(dfs(make_ring(2), root = -1), "must be a positive vertex ID")
+
+  V(g)$name <- letters[1:4]
+  expect_equal(dfs(g, root = "c")$root, 3)
+  expect_error(dfs(g, root = c("a", "b")), "exactly one vertex")
+  expect_equal(dfs(g, root = V(g)[2])$root, 2)
+})
+
 test_that("dfs() does not pad order", {
-  g <- make_star(3)
+  g <- make_star(3, mode = "in")
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 
   local_igraph_options(return.vs.es = FALSE)
@@ -18,7 +32,7 @@ test_that("dfs() does not pad order", {
 })
 
 test_that("dfs() deprecated arguments", {
-  g <- make_star(3)
+  g <- make_star(3, mode = "in")
 
   expect_snapshot_igraph_error({
     d <- dfs(
@@ -64,14 +78,17 @@ test_that("degree() works", {
 
 test_that("max_degree() works", {
   g <- make_graph(c(1, 2, 2, 2, 2, 3), directed = TRUE)
-  expect_equal(max_degree(g), 4)
+  expect_equal(max_degree(g, mode = "all"), 4)
   expect_equal(max_degree(g, mode = "out"), 2)
-  expect_equal(max_degree(g, loops = FALSE), 2)
+  expect_equal(max_degree(g, loops = FALSE, mode = "all"), 2)
   expect_equal(max_degree(g, mode = "out", loops = FALSE), 1)
   expect_equal(max_degree(g, mode = "in", loops = FALSE), 1)
-  expect_equal(max_degree(g, vertices = integer()), 0)
-  expect_equal(max_degree(g, vertices = NULL), max_degree(g))
-  expect_equal(max_degree(make_empty_graph()), 0)
+  expect_equal(max_degree(g, vertices = integer(), mode = "all"), 0)
+  expect_equal(
+    max_degree(g, vertices = NULL, mode = "all"),
+    max_degree(g, mode = "all")
+  )
+  expect_equal(max_degree(make_empty_graph(directed = TRUE), mode = "all"), 0)
 })
 
 test_that("mean_degree() works", {
@@ -90,7 +107,7 @@ test_that("mean_degree() works", {
   expect_equal(mean_degree(g_directed, loops = FALSE), 2 / 3)
 
   # Empty graph
-  expect_true(is.nan(mean_degree(make_empty_graph())))
+  expect_true(is.nan(mean_degree(make_empty_graph(directed = TRUE))))
 
   # Compare with manual calculation for undirected graph
   g_random <- sample_gnp(100, 0.05)
@@ -262,7 +279,7 @@ test_that("bfs() deprecated arguments", {
 })
 
 test_that("bfs() does not pad order", {
-  g <- make_star(3)
+  g <- make_star(3, mode = "in")
   expect_equal(as.numeric(bfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 
   local_igraph_options(return.vs.es = FALSE)
@@ -395,6 +412,26 @@ test_that("distances() works", {
   expect_equal(ma, mfw)
 })
 
+test_that("distances() with Johnson's algorithm supports all modes", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1, 1, 3), directed = TRUE)
+  E(g)$weight <- c(-1, 2, 3, 4, 5)
+
+  for (mode in c("out", "in")) {
+    expect_equal(
+      distances(g, mode = mode, algorithm = "johnson"),
+      distances(g, mode = mode, algorithm = "bellman-ford")
+    )
+    # Repeated source vertices are allowed.
+    expect_equal(
+      distances(g, c(1, 1, 3), mode = mode, algorithm = "johnson"),
+      distances(g, c(1, 1, 3), mode = mode, algorithm = "bellman-ford")
+    )
+  }
+
+  expect_snapshot_igraph_error(
+    distances(g, mode = "all", algorithm = "johnson")
+  )
+})
 
 test_that("all_shortest_paths() works", {
   edges <- matrix(
@@ -462,8 +499,45 @@ test_that("shortest_paths() works", {
   expect_true(s1$vpath %in% all1)
 })
 
+test_that("shortest_paths() requires exactly one, non-negative `from` vertex", {
+  g <- make_ring(4)
+  expect_snapshot(error = TRUE, {
+    shortest_paths(g, from = c(1, 2), to = 3)
+    shortest_paths(g, from = -1, to = 3)
+  })
+  expect_error(shortest_paths(g, from = integer(), to = 3), "not 0")
+  expect_error(
+    shortest_paths(make_ring(2), from = -1, to = 1),
+    "must be a positive vertex ID"
+  )
+
+  V(g)$name <- letters[1:4]
+  expect_equal(
+    as.integer(shortest_paths(g, from = "a", to = "c")$vpath[[1]]),
+    c(1L, 2L, 3L)
+  )
+  expect_error(shortest_paths(g, from = c("a", "b"), to = "c"), "not 2")
+})
+
+test_that("distances() and shortest_paths() treat any all-NA `weights` as unweighted", {
+  g <- make_ring(4)
+  E(g)$weight <- c(0.5, 0.7, 0.2, 0.9)
+
+  expect_equal(distances(g)[1, 3], 1.1)
+  for (w in list(NA, rep(NA, 4), rep(NA_real_, 4), NaN, numeric())) {
+    expect_equal(distances(g, weights = w)[1, 3], 2)
+    expect_equal(
+      as.integer(shortest_paths(g, 1, 3, weights = w)$vpath[[1]]),
+      c(1L, 2L, 3L)
+    )
+  }
+
+  expect_error(distances(g, weights = c(1, NA, 1, 1)), "NaN")
+  expect_error(distances(g, weights = c(1, 2)), "length")
+})
+
 test_that("shortest_paths() can handle negative weights", {
-  g <- make_tree(7)
+  g <- make_tree(7, mode = "out")
   E(g)$weight <- -1
   sps <- shortest_paths(g, 2)$vpath
 
@@ -489,7 +563,7 @@ test_that("k_shortest_paths() works", {
 })
 
 test_that("k_shortest_paths() works with weights", {
-  g <- make_graph(c(1, 2, 1, 3, 3, 2))
+  g <- make_graph(c(1, 2, 1, 3, 3, 2), directed = TRUE)
   E(g)$weight <- c(5, 2, 1)
   res <- k_shortest_paths(g, 1, 2, k = 3)
   expect_length(res$vpaths, 2)
@@ -498,6 +572,29 @@ test_that("k_shortest_paths() works with weights", {
   expect_equal(as.numeric(res$epaths[[1]]), c(2, 3))
   expect_equal(as.numeric(res$vpaths[[2]]), c(1, 2))
   expect_equal(as.numeric(res$epaths[[2]]), c(1))
+})
+
+test_that("k_shortest_paths() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  E(g)$weight <- c(1, 1, 1, 1, 10)
+  # A positional `weights` would otherwise be dropped silently.
+  expect_snapshot(error = TRUE, k_shortest_paths(g, 1, 5, k = 1, rep(1, 5)))
+  expect_error(
+    k_shortest_paths(g, 1, 5, k = 1, wieghts = NA),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
+test_that("max_degree() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  expect_error(
+    max_degree(g, foo = 1, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    max_degree(g, 1:2, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
 })
 
 test_that("transitivity() works", {
@@ -746,14 +843,14 @@ test_that("max_bipartite_match() handles missing types gracefully", {
 })
 
 test_that("unfold_tree() works", {
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
   g <- add_edges(g, c(2, 7, 1, 4))
-  g2 <- unfold_tree(g, roots = 1)
+  g2 <- unfold_tree(g, roots = 1, mode = "all")
   expect_isomorphic(
     g2$tree,
     make_graph(c(
       1, 2, 1, 3, 2, 8, 2, 5, 3, 6, 3, 9, 2, 7, 1, 4
-    ))
+    ), directed = TRUE)
   )
   expect_equal(g2$vertex_index, c(1, 2, 3, 4, 5, 6, 7, 4, 7))
 })
@@ -768,7 +865,7 @@ test_that("count_components() counts correctly", {
 })
 
 test_that("a null graph has zero components", {
-  g <- make_empty_graph(0)
+  g <- make_empty_graph(0, directed = TRUE)
 
   expect_equal(count_components(g), 0L)
 })
@@ -809,26 +906,26 @@ test_that("count_reachable() works for graphs with multiple components", {
 
 test_that("count_reachable() works for empty and single-vertex graphs", {
   # Empty graph
-  g0 <- make_empty_graph(0)
+  g0 <- make_empty_graph(0, directed = TRUE)
   expect_equal(count_reachable(g0, mode = "out"), integer(0))
 
   # Single vertex
-  g1 <- make_empty_graph(1)
+  g1 <- make_empty_graph(1, directed = TRUE)
   expect_equal(count_reachable(g1, mode = "out"), 1L)
 })
 
 test_that("girth() works", {
-  ## No circle in a tree
-  g <- make_tree(1000, 3)
+  ## No cycle in a tree
+  g <- make_tree(1000, 3, mode = "out")
   gi <- girth(g)
   expect_equal(gi$girth, Inf)
-  expect_equal(as.vector(gi$circle), numeric())
+  expect_equal(as.vector(gi$cycle), numeric())
 
   ## The worst case running time is for a ring
   g <- make_ring(100)
   gi <- girth(g)
   expect_equal(gi$girth, 100)
-  expect_equal(sort(diff(as.vector(gi$circle))), c(-99, rep(1, 98)))
+  expect_equal(sort(diff(as.vector(gi$cycle))), c(-99, rep(1, 98)))
 })
 
 test_that("coreness() works", {
@@ -849,20 +946,19 @@ test_that("laplacian_matrix() works", {
   Ai <- graph_from_adjacency_matrix(
     as(mat, "dgCMatrix"),
     weighted = TRUE,
-    mode = "undirected"
+    mode = "undirected",
+    loops = "once"
   )
 
   expect_snapshot(laplacian_matrix(Ai, normalization = "unnormalized"))
 })
 
-test_that("laplacian_matrix(normalized =) is deprecated but still works", {
-  rlang::local_options(lifecycle_verbosity = "warning")
+test_that("laplacian_matrix(normalized =) is defunct", {
   g <- make_ring(5)
-  expected <- laplacian_matrix(g, normalization = "symmetric", sparse = FALSE)
-  expect_snapshot_igraph(
-    L <- laplacian_matrix(g, normalized = TRUE, sparse = FALSE)
+  expect_error(
+    laplacian_matrix(g, normalized = TRUE, sparse = FALSE),
+    class = "defunctError"
   )
-  expect_equal(L, expected)
   expect_no_warning(laplacian_matrix(g, sparse = FALSE))
 })
 
@@ -968,8 +1064,11 @@ test_that("any_multiple(), count_multiple(), which_multiple() works", {
   )
 
   ## Direction of the edge is important
-  expect_false(any_multiple(make_graph(c(1, 2, 2, 1))))
-  expect_equal(which_multiple(make_graph(c(1, 2, 2, 1))), c(FALSE, FALSE))
+  expect_false(any_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE)))
+  expect_equal(
+    which_multiple(make_graph(c(1, 2, 2, 1), directed = TRUE)),
+    c(FALSE, FALSE)
+  )
   expect_equal(
     which_multiple(make_graph(c(1, 2, 2, 1), dir = FALSE)),
     c(FALSE, TRUE)
@@ -993,24 +1092,24 @@ test_that("any_multiple(), count_multiple(), which_multiple() works", {
 
 test_that("any_loop(), which_loop(), count_loops() works", {
   # Graph with loops
-  g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5))
+  g <- make_graph(c(1, 1, 2, 2, 3, 3, 4, 5), directed = TRUE)
   expect_true(any_loop(g))
   expect_equal(which_loop(g), c(TRUE, TRUE, TRUE, FALSE))
   expect_equal(count_loops(g), 3)
 
   # Graph without loops
-  g2 <- make_graph(c(1, 2, 2, 3, 3, 4))
+  g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
   expect_false(any_loop(g2))
   expect_equal(which_loop(g2), c(FALSE, FALSE, FALSE))
   expect_equal(count_loops(g2), 0)
 
   # Empty graph
-  g3 <- make_empty_graph(n = 5)
+  g3 <- make_empty_graph(n = 5, directed = TRUE)
   expect_false(any_loop(g3))
   expect_equal(count_loops(g3), 0)
 
   # Graph with only loops
-  g4 <- make_graph(c(1, 1, 2, 2, 3, 3))
+  g4 <- make_graph(c(1, 1, 2, 2, 3, 3), directed = TRUE)
   expect_true(any_loop(g4))
   expect_equal(which_loop(g4), c(TRUE, TRUE, TRUE))
   expect_equal(count_loops(g4), 3)
@@ -1031,7 +1130,7 @@ test_that("edge_density works", {
   expect_equal(gd, gd2)
 })
 
-test_that("edge_density() ignores edge weights", {
+test_that("edge_density() ignores edge weights by default", {
   g <- make_ring(4)
   unweighted <- edge_density(g)
   E(g)$weight <- 2
@@ -1042,6 +1141,25 @@ test_that("edge_density() ignores edge weights", {
   )
 })
 
+test_that("edge_density() uses edge weights on request", {
+  g <- make_ring(4)
+  expect_equal(edge_density(g, weights = NULL), 4 / 6)
+  expect_equal(edge_density(g, weights = 1:4), 10 / 6)
+
+  E(g)$weight <- c(0.5, 1, 1.5, 2)
+  expect_equal(edge_density(g, weights = NULL), 5 / 6)
+  expect_equal(edge_density(g, weights = NULL, loops = TRUE), 5 / 10)
+  # Explicit weights take precedence over the attribute.
+  expect_equal(edge_density(g, weights = 1:4), 10 / 6)
+  expect_equal(edge_density(g, weights = NA), 4 / 6)
+
+  dg <- make_ring(4, directed = TRUE)
+  expect_equal(edge_density(dg, weights = 1:4), 10 / 12)
+  expect_equal(edge_density(dg, weights = 1:4, loops = TRUE), 10 / 16)
+
+  expect_error(edge_density(g, weights = 1:3), "Weight vector length")
+})
+
 test_that("knn works", {
   igraph_local_seed(42)
 
@@ -1049,15 +1167,15 @@ test_that("knn works", {
   g <- make_ring(10)
   expect_equal(knn(g), list(knn = rep(2, 10), knnk = c(NaN, 2)))
 
-  g2 <- make_star(10)
+  g2 <- make_star(10, mode = "in")
   expect_equal(
-    knn(g2),
+    knn(g2, mode = "all"),
     list(knn = c(1, rep(9, 9)), knnk = c(9, rep(NaN, 7), 1))
   )
 
   ## A scale-free one, try to plot 'knnk'
-  g3 <- simplify(sample_pa(1000, m = 5))
-  r3 <- knn(g3)
+  g3 <- simplify(sample_pa(1000, m = 5, directed = TRUE))
+  r3 <- knn(g3, mode = "all")
   expect_equal(r3$knn[43], 46)
   expect_equal(r3$knn[1000], 192.4)
   expect_equal(r3$knnk[100], 18.78)
@@ -1071,9 +1189,9 @@ test_that("knn works", {
   expect_equal(r4$knnk[12], 19 / 3)
 
   ## A weighted graph
-  g5 <- make_star(10)
+  g5 <- make_star(10, mode = "in")
   E(g5)$weight <- seq(ecount(g5))
-  r5 <- knn(g5)
+  r5 <- knn(g5, mode = "all")
   expect_equal(
     r5,
     structure(
@@ -1267,6 +1385,21 @@ test_that("all_shortest_paths() tail arguments and legacy positional recovery", 
 
   lifecycle::expect_deprecated(res2 <- all_shortest_paths(g, 1, 3, "all"))
   expect_equal(res2, all_shortest_paths(g, 1, 3, mode = "all"))
+})
+
+test_that("subcomponent() needs exactly one vertex", {
+  g <- make_ring(4)
+  expect_snapshot(error = TRUE, subcomponent(g, 1:2))
+  expect_snapshot(error = TRUE, subcomponent(g, integer()))
+})
+
+test_that("subcomponent() rejects a negative vertex ID", {
+  # On a 2-vertex graph, -1 used to select "all but vertex 1" (#3215).
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot(error = TRUE, subcomponent(g, -1, mode = "all"))
+  expect_equal(as.numeric(subcomponent(g, 2, mode = "all")), c(2, 1))
+  V(g)$name <- c("a", "b")
+  expect_equal(as_ids(subcomponent(g, "b", mode = "all")), c("b", "a"))
 })
 
 test_that("subcomponent() tail arguments and legacy positional recovery", {
@@ -1483,12 +1616,25 @@ test_that("feedback_vertex_set() tail arguments and legacy positional recovery",
 test_that("girth() tail arguments and legacy positional recovery", {
   g <- make_ring(5)
 
-  gi <- girth(g, circle = FALSE)
+  gi <- girth(g, cycle = FALSE)
   expect_equal(gi$girth, 5)
-  expect_length(gi$circle, 0)
+  expect_null(gi$cycle)
 
   lifecycle::expect_deprecated(res <- girth(g, FALSE))
-  expect_equal(res, girth(g, circle = FALSE))
+  expect_equal(res, gi)
+})
+
+test_that("girth() keeps the old name `circle` working", {
+  g <- make_ring(5)
+
+  lifecycle::expect_deprecated(res <- girth(g, circle = FALSE))
+  expect_identical(res, girth(g, cycle = FALSE))
+
+  gi <- girth(g)
+  expect_named(gi, c("girth", "cycle", "circle"))
+  expect_length(gi$cycle, 5)
+  expect_identical(gi$circle, gi$cycle)
+  expect_named(girth(g, cycle = FALSE), c("girth", "cycle", "circle"))
 })
 
 test_that("components() legacy positional recovery", {
@@ -1527,7 +1673,7 @@ test_that("count_reachable() legacy positional recovery", {
 })
 
 test_that("unfold_tree() tail arguments and legacy positional recovery", {
-  g <- make_tree(7, 2)
+  g <- make_tree(7, 2, mode = "out")
   g <- add_edges(g, c(2, 7, 1, 4))
 
   res <- unfold_tree(g, mode = "out", roots = 1)
@@ -1702,7 +1848,7 @@ test_that("snake_case renames in the structural properties recover the legacy do
   expect_legacy_arg(reciprocity, list(g), "ignore.loops", "ignore_loops", FALSE)
   expect_legacy_arg(
     knn,
-    list(g),
+    list(g, mode = "all"),
     "neighbor.degree.mode",
     "neighbor_degree_mode",
     "in"
@@ -1743,4 +1889,63 @@ test_that("constraint(), ego_size(), make_ego_graph() and knn() accept their leg
 
   lifecycle::expect_deprecated(res_knn <- knn(g, vids = 1:5))
   expect_identical(res_knn, knn(g, vertices = 1:5))
+})
+
+test_that("laplacian_matrix() ignores the `weight` attribute with `weights = NA`", {
+  unweighted <- make_ring(5)
+  weighted <- unweighted
+  E(weighted)$weight <- 1:5
+  for (sparse in c(FALSE, TRUE)) {
+    expect_equal(
+      laplacian_matrix(weighted, weights = NA, sparse = sparse),
+      laplacian_matrix(unweighted, sparse = sparse)
+    )
+  }
+})
+
+test_that("a defaulted `mode` on a directed graph warns about the coming change (#622)", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_ring(5, directed = TRUE)
+  ug <- make_ring(5)
+
+  expect_snapshot_igraph(degree(g))
+  lifecycle::expect_deprecated(distances(g))
+  lifecycle::expect_deprecated(ego(g))
+  lifecycle::expect_deprecated(degree_distribution(g))
+
+  expect_no_warning(degree(ug))
+  expect_no_warning(degree(g, mode = "all"))
+  expect_no_warning(degree_distribution(g, mode = "all"))
+  # Positional `mode` recovered from the pre-3.0.0 signature counts as given.
+  expect_identical(
+    suppressWarnings(degree(g, V(g), "all")),
+    degree(g, mode = "all")
+  )
+  # Also when it reaches `degree()` through `degree_distribution()`
+  expect_identical(
+    suppressWarnings(degree_distribution(g, FALSE, V(g), "out")),
+    degree_distribution(g, mode = "out")
+  )
+})
+
+test_that("degree_distribution() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  expect_equal(degree_distribution(g), numeric())
+  expect_equal(degree_distribution(g, cumulative = TRUE), numeric())
+})
+
+test_that("farthest_vertices() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  res <- farthest_vertices(g)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g))
+  expect_identical(res$distance, NaN)
+})
+
+test_that("farthest_vertices() handles a disconnected graph with unconnected = FALSE", {
+  g <- make_graph(~ a - b, c)
+  res <- farthest_vertices(g, unconnected = FALSE)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g, unconnected = FALSE))
+  expect_identical(res$distance, Inf)
 })

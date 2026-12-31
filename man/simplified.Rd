@@ -10,8 +10,8 @@ simplified()
 Constructor modifier to drop multiple and loop edges
 }
 \examples{
-sample_(pa(10, m = 3, algorithm = "bag"))
-sample_(pa(10, m = 3, algorithm = "bag"), simplified())
+sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), simplified())
 }
 \seealso{
 Constructor modifiers (and related functions):
