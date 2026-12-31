@@ -22,7 +22,9 @@ diversity(graph, ..., weights = NULL, vertices = NULL)
 
   `NULL`, or the vector of edge weights to use for the computation. If
   `NULL`, then the ‘weight’ attibute is used. Note that this measure is
-  not defined for unweighted graphs.
+  not defined for unweighted graphs. Unlike in most other functions,
+  `NA` is an error, and so is `NULL` for a graph without a `weight` edge
+  attribute.
 
 - vertices:
 

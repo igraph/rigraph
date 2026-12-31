@@ -104,7 +104,10 @@ coefficient for each clique in the candidate basis.</p>
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>Edge weights. If the graph has a <code>weight</code> edge attribute
 and this argument is <code>NULL</code> (the default), then the <code>weight</code> edge
-attribute is used.</p></dd>
+attribute is used.
+The graphlet functions require weights: unlike in most other functions,
+<code>NA</code> is an error, and so is <code>NULL</code> for a graph without a <code>weight</code> edge
+attribute.</p></dd>
 
 
 <dt id="arg-cliques">cliques<a class="anchor" aria-label="anchor" href="#arg-cliques"></a></dt>
