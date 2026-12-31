@@ -194,6 +194,9 @@ write.graph.fromraw <- function(buffer, file) {
 #'   Any other file and a connection are read as `edgelist`.
 #'   Compressed files, such as `.graphml.gz`, are not recognised:
 #'   decompress them first.
+#'   URLs with a query string, such as `https://example.com/x.graphml?raw=1`,
+#'   are not recognised either and are read as `edgelist`:
+#'   pass `format` explicitly.
 #' @param \dots Additional arguments, see below.
 #' @return A graph object.
 #' @section Edge list format:
