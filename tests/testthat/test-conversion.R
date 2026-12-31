@@ -1120,6 +1120,26 @@ test_that("graph_from_data_frame(vertex_ids = TRUE) infers the vertex count", {
   expect_equal(as_edgelist(g), cbind(c(2, 3), c(3, 5)))
 })
 
+test_that("graph_from_data_frame(vertex_ids = TRUE) accepts zero-row edge lists of any type", {
+  d <- data.frame(from = character(), to = character(), w = numeric())
+  g <- graph_from_data_frame(
+    d,
+    directed = FALSE,
+    vertices = data.frame(a = 1:3),
+    vertex_ids = TRUE
+  )
+  expect_equal(vcount(g), 3)
+  expect_equal(ecount(g), 0)
+  expect_identical(V(g)$a, 1:3)
+  expect_identical(edge_attr_names(g), "w")
+
+  g <- graph_from_data_frame(
+    data.frame(from = logical(), to = logical()),
+    vertex_ids = TRUE
+  )
+  expect_equal(vcount(g), 0)
+})
+
 test_that("graph_from_data_frame(vertex_ids = TRUE) keeps a `name` column", {
   d <- data.frame(from = 1, to = 2)
   v <- data.frame(name = c("x", "y"), size = 1:2)

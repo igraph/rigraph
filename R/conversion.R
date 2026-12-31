@@ -1985,7 +1985,8 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' is returned, in a list with named entries `vertices` and `edges`.
 #'
 #' @param d A data frame containing a symbolic edge list in the first two
-#'   columns. Additional columns are considered as edge attributes.  Since
+#'   columns, or numeric vertex IDs if `vertex_ids` is `TRUE`.
+#'   Additional columns are considered as edge attributes.  Since
 #'   version 0.7 this argument is coerced to a data frame with
 #'   `as.data.frame`.
 #' @param directed Logical, whether or not to create a directed graph.
@@ -2210,7 +2211,7 @@ graph_from_data_frame_ids <- function(
   g <- make_empty_graph(n = 0, directed = directed)
   g <- add_vertices(g, n, attr = as.list(vertices))
 
-  edges <- to_vertex_pairs(d[, 1], d[, 2])
+  edges <- to_vertex_pairs(as.numeric(d[, 1]), as.numeric(d[, 2]))
   add_edges(g, edges, attr = edge_attrs_from_data_frame(d))
 }
 
@@ -2226,9 +2227,11 @@ edge_attrs_from_data_frame <- function(d) {
 
 # Whether `ids` are valid vertex IDs of a graph with `n` vertices:
 # finite positive whole numbers no larger than `n`.
+# An empty vector qualifies whatever its type, e.g. a zero-row CSV.
 are_vertex_ids <- function(ids, n = Inf) {
-  is.numeric(ids) &&
-    all(is.finite(ids) & ids >= 1 & ids <= n & ids == round(ids))
+  length(ids) == 0L ||
+    (is.numeric(ids) &&
+      all(is.finite(ids) & ids >= 1 & ids <= n & ids == round(ids)))
 }
 
 #' Constructor specifications for `make_()` and `sample_()`
