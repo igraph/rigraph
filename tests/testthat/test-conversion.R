@@ -896,6 +896,12 @@ test_that("as_edgelist(flat = TRUE) round-trips through make_graph()", {
     g_undir
   )
 
+  g_multi <- make_graph(c(1, 2, 2, 1, 1, 1, 3, 2, 2, 3), directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_multi, flat = TRUE), directed = FALSE),
+    g_multi
+  )
+
   g_named <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = TRUE)
   flat_named <- as_edgelist(g_named, flat = TRUE)
   expect_identical(flat_named, c("a", "b", "b", "c", "c", "a"))

@@ -570,8 +570,10 @@ as_adj <- function(
 #'   the form that [make_graph()] takes, without the cost of transposing the matrix.
 #' @return If `flat = FALSE`, an `ecount(graph)` by 2 matrix.
 #'   If `flat = TRUE`, a vector of length `2 * ecount(graph)`.
-#'   The entries are vertex names (character) if `names = TRUE` and the graph
-#'   has a `name` vertex attribute, otherwise numeric vertex IDs.
+#'   The entries are the values of the `name` vertex attribute if `names = TRUE`
+#'   and the graph has one, otherwise numeric vertex IDs.
+#'   A round trip through [make_graph()] needs character names or `names = FALSE`,
+#'   because numeric names would be read as vertex IDs.
 #' @seealso [graph_from_adjacency_matrix()], [read_graph()], [make_graph()]
 #' @keywords graphs
 #' @examples
