@@ -110,7 +110,10 @@ add.edges <- function(graph, edges, ..., attr = list()) {
 #' to `edges[4]`, etc.
 #'
 #' If attributes are supplied, and they are not present in the graph,
-#' their values for the original edges of the graph are set to `NA`.
+#' their values for the original edges of the graph are set to a missing value:
+#' `NA` for atomic attributes, `NULL` for list attributes.
+#' Attributes that are present in the graph but not supplied
+#' are set to `NA` for the new edges, also if they are list attributes.
 #'
 #' @param graph The input graph
 #' @param edges The edges to add. Either a two-column matrix or data frame, each
@@ -141,6 +144,12 @@ add.edges <- function(graph, edges, ..., attr = list()) {
 #'   add_edges(c(5, 1), color = "green")
 #' E(g)[[]]
 #' plot(g)
+#'
+#' # Missing values for attributes that only some edges have
+#' g <- make_ring(3) %>%
+#'   set_edge_attr("weight", value = 1:3) %>%
+#'   add_edges(c(1, 1), label = list(c("a", "b")))
+#' edge_attr(g)
 add_edges <- function(graph, edges, ..., attr = list()) {
   ensure_igraph(graph)
 
@@ -179,8 +188,10 @@ add_edges <- function(graph, edges, ..., attr = list()) {
 #' Add vertices to a graph
 #'
 #' If attributes are supplied, and they are not present in the graph,
-#' their values for the original vertices of the graph are set to
-#' `NA`.
+#' their values for the original vertices of the graph are set to a missing value:
+#' `NA` for atomic attributes, `NULL` for list attributes.
+#' Attributes that are present in the graph but not supplied
+#' are set to `NA` for the new vertices, also if they are list attributes.
 #'
 #' @param graph The input graph.
 #' @param nv The number of vertices to add.

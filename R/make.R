@@ -1984,6 +1984,15 @@ full_graph <- function(
 #' `length` and `dim`. In the second form you omit
 #' `dimvector` and supply `length` and `dim`.
 #'
+#' The vertices are ordered with the first dimension varying fastest,
+#' like the rows of [expand.grid()].
+#' In a lattice with `dimvector = c(d1, d2, d3)`, the vertex at position
+#' `(i1, i2, i3)` (counted from 1 in each dimension) has the ID
+#' `i1 + (i2 - 1) * d1 + (i3 - 1) * d1 * d2`, and the same pattern holds for
+#' any number of dimensions.
+#' The graph has no vertex names; the examples show how to add names
+#' that give the position of each vertex.
+#'
 #' @concept Lattice
 #' @param dimvector A vector giving the size of the lattice in each
 #'   dimension.
@@ -2006,6 +2015,13 @@ full_graph <- function(
 #' @examples
 #' make_lattice(c(5, 5, 5))
 #' make_lattice(length = 5, dim = 3)
+#'
+#' # Name the vertices by their position in the lattice
+#' dims <- c(3, 2)
+#' g <- make_lattice(dims)
+#' pos <- expand.grid(row = seq_len(dims[1]), col = seq_len(dims[2]))
+#' V(g)$name <- paste0("(", pos$row, ",", pos$col, ")")
+#' g
 make_lattice <- function(
   dimvector = NULL,
   length = NULL,
