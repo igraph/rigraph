@@ -291,23 +291,12 @@ get.adjacency.dense <- function(
   type <- igraph_match_arg(type)
   loops <- igraph_match_arg(loops)
 
-  if (length(weights) == 0) {
-    res <- get_adjacency_impl(
-      graph,
-      type,
-      weights = numeric(),
-      loops
-    )
-  } else {
-    # faster than a specialized implementation
-    res <- as.matrix(get.adjacency.sparse(
-      graph,
-      type = type,
-      weights = weights,
-      loops = loops,
-      names = names
-    ))
-  }
+  res <- get_adjacency_impl(
+    graph,
+    type,
+    weights = weights,
+    loops
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
     colnames(res) <- rownames(res) <- vertex_attr(graph, "name")

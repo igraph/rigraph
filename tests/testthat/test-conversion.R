@@ -422,6 +422,23 @@ test_that("as_adjacency_matrix() works -- dense + weights", {
   expect_equal(as_unnamed_dense_matrix(A), mat)
 })
 
+test_that("as_adjacency_matrix() dense + weights agrees with sparse", {
+  und <- make_graph(c(1, 1, 1, 2, 1, 2, 2, 3, 3, 3), directed = FALSE)
+  V(und)$name <- c("a", "b", "c")
+  dir <- make_graph(c(1, 1, 1, 2, 1, 2, 2, 1, 2, 3), directed = TRUE)
+  for (g in list(und, dir)) {
+    E(g)$weight <- c(1.5, 2, 4, -3, 0.25)
+    for (type in c("both", "upper", "lower")) {
+      for (loops in c("twice", "once", "none")) {
+        expect_identical(
+          as_adjacency_matrix(g, type, sparse = FALSE, loops = loops),
+          as.matrix(as_adjacency_matrix(g, type, sparse = TRUE, loops = loops))
+        )
+      }
+    }
+  }
+})
+
 test_that("as_biadjacency_matrix() works -- dense + weights", {
   g <- make_bipartite_graph(c(0, 1, 0, 1, 0, 0), c(1, 2, 2, 3, 3, 4))
   E(g)$weight <- c(2, 4, 6)
