@@ -29,8 +29,14 @@ read.graph(
 
   Character constant giving the file format. Right now `edgelist`,
   `pajek`, `ncol`, `lgl`, `graphml`, `dimacs`, `graphdb`, `gml` and `dl`
-  are supported, the default is `edgelist`. As of igraph 0.4 this
-  argument is case insensitive.
+  are supported. This argument is case insensitive. If `format` is not
+  given, it is guessed from the extension of `file`: `.graphml` is read
+  as `graphml`, `.gml` as `gml`, `.net` as `pajek` and `.dl` as `dl`,
+  regardless of case. Any other file and a connection are read as
+  `edgelist`. Compressed files, such as `.graphml.gz`, are not
+  recognised: decompress them first. URLs with a query string, such as
+  `https://example.com/x.graphml?raw=1`, are not recognised either and
+  are read as `edgelist`: pass `format` explicitly.
 
 - ...:
 

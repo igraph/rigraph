@@ -30,7 +30,11 @@ write_graph(
 
   Character string giving the file format. Right now `pajek`, `graphml`,
   `dot`, `gml`, `edgelist`, `lgl`, `ncol`, `leda` and `dimacs` are
-  implemented. As of igraph 0.4 this argument is case insensitive.
+  implemented. This argument is case insensitive. If `format` is not
+  given, it is guessed from the extension of `file`: `.graphml` is
+  written as `graphml`, `.gml` as `gml` and `.net` as `pajek`,
+  regardless of case. Any other file and a connection are written as
+  `edgelist`.
 
 - ...:
 
@@ -38,7 +42,19 @@ write_graph(
 
 ## Value
 
-A \`NULL“, invisibly.
+`NULL`, invisibly.
+
+## Details
+
+The GraphML, GML and DOT formats write all graph, vertex and edge
+attributes that are numeric, logical or character vectors. Factors are
+written as character. Missing values in character and factor attributes
+are written as the string `"NA"`. Numeric attributes with a class, such
+as `Date`, are written as their underlying numbers. Other attributes,
+such as lists, and graph attributes whose length is not one, such as a
+layout matrix stored by
+[`add_layout_()`](https://r.igraph.org/reference/add_layout_.md), are
+skipped with a warning.
 
 ## Edge list format
 
@@ -186,9 +202,9 @@ It is not recommended for data exchange or archival.
 [`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
 [`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## References

@@ -16,9 +16,10 @@ graph.data.frame(d, directed = TRUE, vertices = NULL)
 
 - d:
 
-  A data frame containing a symbolic edge list in the first two columns.
-  Additional columns are considered as edge attributes. Since version
-  0.7 this argument is coerced to a data frame with `as.data.frame`.
+  A data frame containing a symbolic edge list in the first two columns,
+  or numeric vertex IDs if `vertex_ids` is `TRUE`. Additional columns
+  are considered as edge attributes. Since version 0.7 this argument is
+  coerced to a data frame with `as.data.frame`.
 
 - directed:
 

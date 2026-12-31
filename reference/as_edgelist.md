@@ -6,7 +6,7 @@ graph, like an edge list.
 ## Usage
 
 ``` r
-as_edgelist(graph, ..., names = TRUE)
+as_edgelist(graph, ..., names = TRUE, flat = FALSE)
 ```
 
 ## Arguments
@@ -24,9 +24,23 @@ as_edgelist(graph, ..., names = TRUE)
   Whether to return a character matrix containing vertex names (i.e. the
   `name` vertex attribute) if they exist or numeric vertex IDs.
 
+- flat:
+
+  Logical scalar. If `FALSE` (the default), the edges are returned as a
+  two-column matrix with one row per edge. If `TRUE`, they are returned
+  as a vector `c(from1, to1, from2, to2, ...)`, the form that
+  [`make_graph()`](https://r.igraph.org/reference/make_graph.md) takes,
+  without the cost of transposing the matrix.
+
 ## Value
 
-A `ecount(graph)` by 2 numeric matrix.
+If `flat = FALSE`, an `ecount(graph)` by 2 matrix. If `flat = TRUE`, a
+vector of length `2 * ecount(graph)`. The entries are the values of the
+`name` vertex attribute if `names = TRUE` and the graph has one,
+otherwise numeric vertex IDs. A round trip through
+[`make_graph()`](https://r.igraph.org/reference/make_graph.md) needs
+character names or `names = FALSE`, because numeric names would be read
+as vertex IDs.
 
 ## Details
 
@@ -40,7 +54,8 @@ A `ecount(graph)` by 2 numeric matrix.
 ## See also
 
 [`graph_from_adjacency_matrix()`](https://r.igraph.org/reference/graph_from_adjacency_matrix.md),
-[`read_graph()`](https://r.igraph.org/reference/read_graph.md)
+[`read_graph()`](https://r.igraph.org/reference/read_graph.md),
+[`make_graph()`](https://r.igraph.org/reference/make_graph.md)
 
 Other conversion:
 [`as.matrix.igraph()`](https://r.igraph.org/reference/as.matrix.igraph.md),
@@ -83,4 +98,12 @@ as_edgelist(g)
 #>  [7,] "F"  "I" 
 #>  [8,] "B"  "J" 
 #>  [9,] "I"  "J" 
+
+# A flat vector of edges, as taken by make_graph()
+g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+edges <- as_edgelist(g2, flat = TRUE)
+edges
+#> [1] 1 2 2 3 3 4
+identical_graphs(g2, make_graph(edges, directed = TRUE))
+#> [1] TRUE
 ```

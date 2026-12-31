@@ -93,9 +93,17 @@ the file name or URI.</p></dd>
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
 <dd><p>Character constant giving the file format. Right now
 <code>edgelist</code>, <code>pajek</code>, <code>ncol</code>, <code>lgl</code>, <code>graphml</code>,
-<code>dimacs</code>, <code>graphdb</code>, <code>gml</code> and <code>dl</code> are supported,
-the default is <code>edgelist</code>. As of igraph 0.4 this argument is case
-insensitive.</p></dd>
+<code>dimacs</code>, <code>graphdb</code>, <code>gml</code> and <code>dl</code> are supported.
+This argument is case insensitive.
+If <code>format</code> is not given, it is guessed from the extension of <code>file</code>:
+<code>.graphml</code> is read as <code>graphml</code>, <code>.gml</code> as <code>gml</code>, <code>.net</code> as <code>pajek</code>
+and <code>.dl</code> as <code>dl</code>, regardless of case.
+Any other file and a connection are read as <code>edgelist</code>.
+Compressed files, such as <code>.graphml.gz</code>, are not recognised:
+decompress them first.
+URLs with a query string, such as <code>https://example.com/x.graphml?raw=1</code>,
+are not recognised either and are read as <code>edgelist</code>:
+pass <code>format</code> explicitly.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
