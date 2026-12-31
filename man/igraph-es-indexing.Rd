@@ -48,10 +48,16 @@ index is \code{TRUE} are selected.
 to select edges with the given names. Note that a graph may
 have edge names and vertex names, and both can be used to select
 edges. Edge names are simply used as names of the numeric
-edge ID vector. Vertex names effectively only work in graphs without
-multiple edges, and must be separated with a \code{|} bar character
-to select an edges that incident to the two given vertices. See
-examples below.
+edge ID vector. Vertex names must be separated with a \code{|} bar
+character to select an edge between the two given vertices,
+e.g. \code{E(g)["a|b"]}. In graphs without vertex names, vertex IDs
+can be used the same way, e.g. \code{E(g)["1|2"]}. In undirected graphs
+the order of the two vertices does not matter. If there are
+multiple edges between the two vertices, the first one in the
+sequence is selected, which is the one with the lowest edge ID in
+\code{E(g)}. Functions that take \code{"a|b"} edge selectors, such as
+\code{\link[=edge_attr]{edge_attr()}} and \code{\link[=delete_edges]{delete_edges()}}, select the same edge.
+See examples below.
 }
 }
 
@@ -127,6 +133,12 @@ E(g)[[weight < 0]]
 E(g)$x <- E(g)$weight
 x <- 2
 E(g)[.env$x]
+
+# -----------------------------------------------------------------
+# Select edges by their two endpoints
+g <- make_graph(~ a - b, b - c, c - d)
+E(g)[c("a|b", "d|c")]
+E(make_ring(4))["2|3"]
 
 }
 \seealso{
