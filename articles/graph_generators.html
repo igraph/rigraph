@@ -88,7 +88,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Generators for Graphs</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/main/vignettes/articles/graph_generators.Rmd" class="external-link"><code>vignettes/articles/graph_generators.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/igraph/rigraph/blob/docs-isomorphism-lattice-generators/vignettes/articles/graph_generators.Rmd" class="external-link"><code>vignettes/articles/graph_generators.Rmd</code></a></small>
       <div class="d-none name"><code>graph_generators.Rmd</code></div>
     </div>
 
@@ -320,6 +320,69 @@ testing community detection methods.</p>
 <p><code><a href="../reference/sample_islands.html">sample_islands()</a></code> is a simpler alternative with equally
 sized groups.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="specifying-a-graph-with-make_-and-sample_">Specifying a graph with <code>make_()</code> and
+<code>sample_()</code><a class="anchor" aria-label="anchor" href="#specifying-a-graph-with-make_-and-sample_"></a>
+</h2>
+<p>Most <code>make_</code> and <code>sample_</code> functions have a
+short form without the prefix, for example <code><a href="../reference/make_ring.html">ring()</a></code> for
+<code><a href="../reference/make_ring.html">make_ring()</a></code> and <code><a href="../reference/sample_gnp.html">gnp()</a></code> for
+<code><a href="../reference/sample_gnp.html">sample_gnp()</a></code>. A short form does not create a graph: it only
+describes one. <code><a href="../reference/make_.html">make_()</a></code> or <code><a href="../reference/sample_.html">sample_()</a></code> creates
+the graph from this description, and applies <strong>modifiers</strong>
+given as further arguments:</p>
+<ul>
+<li>
+<code><a href="../reference/with_vertex_.html">with_vertex_()</a></code>, <code><a href="../reference/with_edge_.html">with_edge_()</a></code> and
+<code><a href="../reference/with_graph_.html">with_graph_()</a></code> add vertex, edge and graph attributes.</li>
+<li>
+<code><a href="../reference/without_attr.html">without_attr()</a></code> drops all graph, vertex and edge
+attributes, including those that the generator adds, such as the graph
+attribute <code>name</code>.</li>
+<li>
+<code><a href="../reference/without_loops.html">without_loops()</a></code> and <code><a href="../reference/without_multiples.html">without_multiples()</a></code>
+remove loops and multi-edges, and <code><a href="../reference/simplified.html">simplified()</a></code> removes
+both.</li>
+</ul>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_.html">make_</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/make_ring.html">ring</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/with_vertex_.html">with_vertex_</a></span><span class="op">(</span>name <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/with_edge_.html">with_edge_</a></span><span class="op">(</span>weight <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">g</span></span>
+<span><span class="co">#&gt; ── &lt;igraph&gt; Ring graph ────────────────────────────────────────────── 589ef11 ──</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> undirected · named · weighted</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 5 vertices · 5 edges</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Attributes ──────────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; → graph:  <span style="color: #00BB00;">name</span> <span style="color: #0000BB;">&lt;chr&gt;</span>, <span style="color: #00BB00;">mutual</span> <span style="color: #0000BB;">&lt;lgl&gt;</span>, <span style="color: #00BB00;">circular</span> <span style="color: #0000BB;">&lt;lgl&gt;</span></span></span>
+<span><span class="co">#&gt; → vertex: <span style="color: #00BB00;">name</span> <span style="color: #0000BB;">&lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; → edge:   <span style="color: #00BB00;">weight</span> <span style="color: #0000BB;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Edges (vertex names) ────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; [1] A ─ B  B ─ C  C ─ D  D ─ E  A ─ E</span></span>
+<span><span class="fu"><a href="../reference/E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span></span>
+<span><span class="co">#&gt; [1] 1 2 3 4 5</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">g_conf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_.html">sample_</a></span><span class="op">(</span><span class="fu"><a href="../reference/constructor_spec.html">degseq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">10</span><span class="op">)</span>, algorithm <span class="op">=</span> <span class="st">"configuration"</span><span class="op">)</span>, <span class="fu"><a href="../reference/simplified.html">simplified</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/simplify.html">is_simple</a></span><span class="op">(</span><span class="va">g_conf</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p><code><a href="../reference/make_.html">make_()</a></code> and <code><a href="../reference/sample_.html">sample_()</a></code> accept the same
+descriptions, and for almost all of them the result does not depend on
+which of the two you call: <code>make_(gnp(10, 0.2))</code> samples a
+random graph just like <code>sample_(gnp(10, 0.2))</code>. The exception
+is <code><a href="../reference/constructor_spec.html">tree()</a></code>: <code>make_(tree(10))</code> creates a tree in
+which every vertex has (at most) two children with
+<code><a href="../reference/make_tree.html">make_tree()</a></code>, and <code>sample_(tree(10))</code> samples a
+random tree with <code><a href="../reference/sample_tree.html">sample_tree()</a></code>. For <code><a href="../reference/constructor_spec.html">degseq()</a></code>,
+its <code>deterministic</code> argument decides instead:
+<code>degseq(..., deterministic = TRUE)</code> creates a graph with
+<code><a href="../reference/realize_degseq.html">realize_degseq()</a></code>, otherwise <code><a href="../reference/sample_degseq.html">sample_degseq()</a></code> is
+used. Use <code><a href="../reference/make_.html">make_()</a></code> for graphs with a fixed structure and
+<code><a href="../reference/sample_.html">sample_()</a></code> for random graphs, so that the code says what it
+does. See <code><a href="../reference/make_.html">?make_</a></code> and <code><a href="../reference/sample_.html">?sample_</a></code> for details.</p>
 </div>
 <div class="section level2">
 <h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>

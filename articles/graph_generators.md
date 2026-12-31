@@ -265,6 +265,88 @@ plot(g_sbm, vertex.label = NA, vertex.size = 6)
 [`sample_islands()`](https://r.igraph.org/reference/sample_islands.md)
 is a simpler alternative with equally sized groups.
 
+## Specifying a graph with `make_()` and `sample_()`
+
+Most `make_` and `sample_` functions have a short form without the
+prefix, for example
+[`ring()`](https://r.igraph.org/reference/make_ring.md) for
+[`make_ring()`](https://r.igraph.org/reference/make_ring.md) and
+[`gnp()`](https://r.igraph.org/reference/sample_gnp.md) for
+[`sample_gnp()`](https://r.igraph.org/reference/sample_gnp.md). A short
+form does not create a graph: it only describes one.
+[`make_()`](https://r.igraph.org/reference/make_.md) or
+[`sample_()`](https://r.igraph.org/reference/sample_.md) creates the
+graph from this description, and applies **modifiers** given as further
+arguments:
+
+- [`with_vertex_()`](https://r.igraph.org/reference/with_vertex_.md),
+  [`with_edge_()`](https://r.igraph.org/reference/with_edge_.md) and
+  [`with_graph_()`](https://r.igraph.org/reference/with_graph_.md) add
+  vertex, edge and graph attributes.
+- [`without_attr()`](https://r.igraph.org/reference/without_attr.md)
+  drops all graph, vertex and edge attributes, including those that the
+  generator adds, such as the graph attribute `name`.
+- [`without_loops()`](https://r.igraph.org/reference/without_loops.md)
+  and
+  [`without_multiples()`](https://r.igraph.org/reference/without_multiples.md)
+  remove loops and multi-edges, and
+  [`simplified()`](https://r.igraph.org/reference/simplified.md) removes
+  both.
+
+``` r
+
+g <- make_(
+  ring(5),
+  with_vertex_(name = LETTERS[1:5]),
+  with_edge_(weight = 1:5)
+)
+g
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 589ef11 ──
+#> ℹ undirected · named · weighted
+#> ℹ 5 vertices · 5 edges
+#> 
+#> ── Attributes ──────────────────────────────────────────────────────────────────
+#> → graph:  name <chr>, mutual <lgl>, circular <lgl>
+#> → vertex: name <chr>
+#> → edge:   weight <dbl>
+#> 
+#> ── Edges (vertex names) ────────────────────────────────────────────────────────
+#> [1] A ─ B  B ─ C  C ─ D  D ─ E  A ─ E
+E(g)$weight
+#> [1] 1 2 3 4 5
+```
+
+``` r
+
+g_conf <- sample_(degseq(rep(3, 10), algorithm = "configuration"), simplified())
+is_simple(g_conf)
+#> [1] TRUE
+```
+
+[`make_()`](https://r.igraph.org/reference/make_.md) and
+[`sample_()`](https://r.igraph.org/reference/sample_.md) accept the same
+descriptions, and for almost all of them the result does not depend on
+which of the two you call: `make_(gnp(10, 0.2))` samples a random graph
+just like `sample_(gnp(10, 0.2))`. The exception is
+[`tree()`](https://r.igraph.org/reference/constructor_spec.md):
+`make_(tree(10))` creates a tree in which every vertex has (at most) two
+children with
+[`make_tree()`](https://r.igraph.org/reference/make_tree.md), and
+`sample_(tree(10))` samples a random tree with
+[`sample_tree()`](https://r.igraph.org/reference/sample_tree.md). For
+[`degseq()`](https://r.igraph.org/reference/constructor_spec.md), its
+`deterministic` argument decides instead:
+`degseq(..., deterministic = TRUE)` creates a graph with
+[`realize_degseq()`](https://r.igraph.org/reference/realize_degseq.md),
+otherwise
+[`sample_degseq()`](https://r.igraph.org/reference/sample_degseq.md) is
+used. Use [`make_()`](https://r.igraph.org/reference/make_.md) for
+graphs with a fixed structure and
+[`sample_()`](https://r.igraph.org/reference/sample_.md) for random
+graphs, so that the code says what it does. See
+[`?make_`](https://r.igraph.org/reference/make_.md) and
+[`?sample_`](https://r.igraph.org/reference/sample_.md) for details.
+
 ## Further reading
 
 Degree distributions, clustering and distances, the properties that
