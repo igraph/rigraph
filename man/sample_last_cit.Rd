@@ -82,7 +82,7 @@ the \code{k}-th is the preference for citing a vertex of type \code{k}.
 For \code{sample_cit_cit_types()}, it is a square matrix with \code{max(types)} rows and columns;
 the entry in row \code{i} and column \code{j} is the preference of a citing vertex of type \code{i}
 for a cited vertex of type \code{j}.
-The default \code{NULL} uses the decay \eqn{t^{-3}}, \code{(1:(agebins + 1))^-3},
+The default \code{NULL} uses the decay \eqn{t^{-3}}{t^-3}, \code{(1:(agebins + 1))^-3},
 for \code{sample_last_cit()}, and all-one probabilities for the other two.}
 
 \item{directed}{Logical, whether to generate directed networks.}

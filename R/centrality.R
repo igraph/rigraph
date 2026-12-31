@@ -264,7 +264,7 @@ alpha.centrality <- function(
 #' calculates edge betweenness.
 #'
 #' Here \eqn{g_{ij}}{g_ij} is the total number of shortest paths between vertices
-#' \eqn{i} and \eqn{j} while \eqn{g_{ivj}} is the number of those shortest paths
+#' \eqn{i} and \eqn{j} while \eqn{g_{ivj}}{g_ivj} is the number of those shortest paths
 #' which pass though vertex \eqn{v}.
 #'
 #' Both functions allow you to consider only paths of length `cutoff` or
@@ -285,7 +285,7 @@ alpha.centrality <- function(
 #' targets back to sources are not counted in directed graphs. When paths are
 #' treated as undirected (undirected graphs or `directed = FALSE`), the result
 #' is half of that for the directed graph in which each edge is replaced by a
-#' mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+#' mutual pair. Thus an unordered pair \eqn{\{s, t\}}{{s, t}} with both
 #' vertices in both sets counts once, and any other pair counts half.
 #' Subset betweenness has no `cutoff`; combining a finite non-negative `cutoff`
 #' with `sources` or `targets` is an error.
@@ -2558,18 +2558,16 @@ bonpow.sparse <- function(
 #' and is set here (following Bonacich (1987)) such that the sum of squared
 #' scores is equal to the number of vertices.  This allows 1 to be used as a
 #' reference value for the ``middle'' of the centrality range.)  When
-#' \eqn{\beta \rightarrow }{beta->1/lambda_A1}\eqn{
-#' 1/\lambda_{\mathbf{A}1}}{beta->1/lambda_A1} (the reciprocal of the largest
+#' \eqn{\beta \rightarrow 1/\lambda_{\mathbf{A}1}}{beta -> 1/lambda_A1} (the reciprocal of the largest
 #' eigenvalue of \eqn{\mathbf{A}}{A}), this is to within a constant multiple of
 #' the familiar eigenvector centrality score; for other values of \eqn{\beta},
 #' the behavior of the measure is quite different.  In particular, \eqn{\beta}
 #' gives positive and negative weight to even and odd walks, respectively, as
 #' can be seen from the series expansion
 #' \eqn{C_{BP}\left(\alpha,\beta\right)=\alpha \sum_{k=0}^\infty \beta^k
-#' }{C_BP(alpha,beta) = alpha sum( beta^k A^(k+1) 1, k in 0..infinity )}\eqn{
 #' \mathbf{A}^{k+1} \mathbf{1}}{C_BP(alpha,beta) = alpha sum( beta^k A^(k+1) 1,
-#' k in 0..infinity )} which converges so long as \eqn{|\beta|
-#' }{|beta|<1/lambda_A1}\eqn{ < 1/\lambda_{\mathbf{A}1}}{|beta|<1/lambda_A1}.
+#' k in 0..infinity )} which converges so long as
+#' \eqn{|\beta| < 1/\lambda_{\mathbf{A}1}}{|beta| < 1/lambda_A1}.
 #' The magnitude of \eqn{\beta}{beta} controls the influence of distant actors
 #' on ego's centrality score, with larger magnitudes indicating slower rates of
 #' decay.  (High rates, hence, imply a greater sensitivity to edge effects.)

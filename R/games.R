@@ -856,10 +856,10 @@ random.graph.game <- function(
 #'  generate both loop (self) edges and multiple edges. For directed graphs,
 #'  the algorithm is basically the same, but two separate bags are used
 #'  for the in- and out-degrees. Undirected graphs are generated
-#'  with probability proportional to \eqn{(\prod_{i<j} A_{ij} ! \prod_i A_{ii} !!)^{-1}},
+#'  with probability proportional to \eqn{(\prod_{i<j} A_{ij} ! \prod_i A_{ii} !!)^{-1}}{1 / (prod_(i<j) A_ij! prod_i A_ii!!)},
 #'  where A denotes the adjacency matrix and !! denotes the double factorial.
 #'  Here A is assumed to have twice the number of self-loops on its diagonal.
-#'  The corresponding expression for directed graphs is \eqn{(\prod_{i,j} A_{ij}!)^{-1}}.
+#'  The corresponding expression for directed graphs is \eqn{(\prod_{i,j} A_{ij}!)^{-1}}{1 / prod_(i,j) A_ij!}.
 #'   Thus the probability of all simple graphs
 #'   (which only have 0s and 1s in the adjacency matrix)
 #'   is the same, while that of non-simple ones depends on their edge and
@@ -1269,7 +1269,7 @@ growing <- function(n, m = 1, ..., directed = TRUE, citation = FALSE) {
 #' Then in each time step (starting with the second) a new vertex is added and
 #' it initiates a number of edges to the old vertices in the network. The
 #' probability that an old vertex is connected to is proportional to
-#' \deqn{P[i] \sim (c\cdot k_i^\alpha+a)(d\cdot l_i^\beta+b)}.
+#' \deqn{P[i] \sim (c\cdot k_i^\alpha+a)(d\cdot l_i^\beta+b).}{P[i] ~ (c k[i]^alpha + a) (d l[i]^beta + b).}
 #'
 #' Here \eqn{k_i}{k[i]} is the in-degree of vertex \eqn{i} in the current time
 #' step and \eqn{l_i}{l[i]} is the age of vertex \eqn{i}. The age is measured
@@ -3474,7 +3474,7 @@ smallworld <- function(
 #'   For `sample_cit_cit_types()`, it is a square matrix with `max(types)` rows and columns;
 #'   the entry in row `i` and column `j` is the preference of a citing vertex of type `i`
 #'   for a cited vertex of type `j`.
-#'   The default `NULL` uses the decay \eqn{t^{-3}}, `(1:(agebins + 1))^-3`,
+#'   The default `NULL` uses the decay \eqn{t^{-3}}{t^-3}, `(1:(agebins + 1))^-3`,
 #'   for `sample_last_cit()`, and all-one probabilities for the other two.
 #' @param directed Logical, whether to generate directed networks.
 #' @param types Vector of length \sQuote{`n`}, the types of the vertices.
@@ -4940,7 +4940,7 @@ sample_k_regular <- function(
 #' \eqn{w^\text{in}}{w^in}, with equal sums,
 #' \deqn{S = \sum_k w^\text{out}_k = \sum_k w^\text{in}_k.}{S = sum_k w^out_k = sum_k w^in_k.}
 #' The connection probability between \eqn{i} and \eqn{j} is
-#' \deqn{p_{ij} = \frac{w^\text{out}_i w^\text{in}_j.}{S}}{p_ij = w^out_i w^in_j / S.}
+#' \deqn{p_{ij} = \frac{w^\text{out}_i w^\text{in}_j}{S}.}{p_ij = w^out_i w^in_j / S.}
 #'
 #' This model is commonly used to create random graphs with a fixed
 #' \emph{expected} degree sequence. The expected degree of vertex \eqn{i} is
@@ -4973,7 +4973,7 @@ sample_k_regular <- function(
 #' \eqn{q_{ij} = \frac{w_i w_j}{S}}{q_ij = w_i w_j / S}, or
 #' \eqn{q_{ij} = \frac{w^\text{out}_i w^\text{in}_j}{S}}{q_ij = w^out_i w^in_j / S}
 #' in the directed case. All model variants become equivalent in the limit of sparse
-#' graphs where \eqn{q_{ij}} approaches zero. In the original Chung-Lu model,
+#' graphs where \eqn{q_{ij}}{q_ij} approaches zero. In the original Chung-Lu model,
 #' selectable by setting \code{variant} to \dQuote{original}, \eqn{p_{ij} =
 #' \min(q_{ij}, 1)}{p_ij = min(q_ij, 1)}. The \dQuote{maxent} variant,
 #' sometimes referred to as the generalized random graph, uses \eqn{p_{ij} =

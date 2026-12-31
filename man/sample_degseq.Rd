@@ -46,10 +46,10 @@ Then it draws pairs from the bag until the bag becomes empty. This method may
 generate both loop (self) edges and multiple edges. For directed graphs,
 the algorithm is basically the same, but two separate bags are used
 for the in- and out-degrees. Undirected graphs are generated
-with probability proportional to \eqn{(\prod_{i<j} A_{ij} ! \prod_i A_{ii} !!)^{-1}},
+with probability proportional to \eqn{(\prod_{i<j} A_{ij} ! \prod_i A_{ii} !!)^{-1}}{1 / (prod_(i<j) A_ij! prod_i A_ii!!)},
 where A denotes the adjacency matrix and !! denotes the double factorial.
 Here A is assumed to have twice the number of self-loops on its diagonal.
-The corresponding expression for directed graphs is \eqn{(\prod_{i,j} A_{ij}!)^{-1}}.
+The corresponding expression for directed graphs is \eqn{(\prod_{i,j} A_{ij}!)^{-1}}{1 / prod_(i,j) A_ij!}.
 Thus the probability of all simple graphs
 (which only have 0s and 1s in the adjacency matrix)
 is the same, while that of non-simple ones depends on their edge and
