@@ -1908,7 +1908,7 @@ test_that("a defaulted `mode` on a directed graph warns about the coming change 
   g <- make_ring(5, directed = TRUE)
   ug <- make_ring(5)
 
-  expect_snapshot(degree(g))
+  expect_snapshot_igraph(degree(g))
   lifecycle::expect_deprecated(distances(g))
   lifecycle::expect_deprecated(ego(g))
   lifecycle::expect_deprecated(degree_distribution(g))

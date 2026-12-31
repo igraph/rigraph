@@ -839,7 +839,7 @@ test_that("tree and degree-sequence constructors rename `method` to `algorithm`"
 test_that("a defaulted directedness in constructors warns about the coming change (#519)", {
   rlang::local_options(lifecycle_verbosity = "warning")
 
-  expect_snapshot({
+  expect_snapshot_igraph({
     . <- make_tree(7)
     . <- make_graph(c(1, 2))
   })
