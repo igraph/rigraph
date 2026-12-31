@@ -66,12 +66,19 @@ listed in \code{vertices}.
 
 If \code{vertex_ids} is \code{TRUE}, the first two columns of the edge data frame \code{d}
 are interpreted as numeric vertex IDs instead of symbolic vertex names.
-In this case, the rows of \code{vertices} correspond to the vertices in the order
-of their IDs, all columns of \code{vertices} are added as vertex attributes, and
-no \sQuote{\code{name}} attribute is created unless \code{vertices} has a \code{name}
+In this case:
+\itemize{
+\item The IDs must be positive whole numbers.
+\item Row \code{i} of \code{vertices} describes the vertex with ID \code{i},
+so \code{vertices} needs at least as many rows as the largest ID in \code{d}.
+Vertices without edges are kept.
+\item All columns of \code{vertices} are added as vertex attributes.
+No \sQuote{\code{name}} attribute is created unless \code{vertices} has a \code{name}
 column.
-If \code{vertices} is \code{NULL}, the number of vertices is the largest vertex ID in
-\code{d}.
+\item If \code{vertices} is \code{NULL}, the number of vertices is the largest vertex ID
+in \code{d}.
+}
+
 This is the inverse of \code{as_data_frame(what = "both")} for graphs without
 vertex names.
 
