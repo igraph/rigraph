@@ -14,7 +14,7 @@ The changes that can break code or change results are listed first.
 
 - igraph now requires rlang 1.2.0 or later, which exports the type checkers igraph uses (#3232).
 
-- The bundled C library is igraph 1.0 (1.0.1-556-gfee4c9b78), replacing igraph 0.10.
+- The bundled C library is igraph 1.0 (1.0.1-572-g42c54e925), replacing igraph 0.10.
   Randomized functions, such as `sample_islands()`, `layout_with_gem()`, `layout_with_dh()`, `cluster_spinglass()` and the force-directed layouts, give different results for the same seed.
 
 ### Removed and defunct functions
@@ -148,6 +148,7 @@ The changes that can break code or change results are listed first.
   `NaN` parameters in `page_rank()`, `rewire(each_edge())`, `sample_smallworld()`, `sample_islands()`, `sample_forestfire()`, `sample_correlated_gnp()`, `sample_grg()`, `sample_sbm()`, `sample_hierarchical_sbm()`, `layout_with_lgl()`, `layout_with_gem()`, and in the weights of `layout_with_fr()` and `layout_with_drl()`;
   a `NaN` `cutoff`, which meant no cutoff in `closeness()`, `harmonic_centrality()` and `distances()` and gave all zeros in unweighted `betweenness()` and `edge_betweenness()`;
   infinite weights in `page_rank()`, and negative weights when it treats the graph as undirected;
+  infinite weights in `cluster_edge_betweenness()` and `cluster_walktrap()`;
   invalid fitness values in `sample_fitness()`;
   a negative `nei` in `make_lattice()`, where it meant 1;
   `NaN` or infinite coordinates in `align_layout()`;
@@ -222,6 +223,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - `cluster_edge_betweenness(modularity = FALSE)` returns the best partition instead of singletons, and `cluster_optimal()` reports the correct modularity for directed graphs with self-loops.
 
 - `spectrum()` no longer returns wrong eigenvalues for some seeds, and the eigenvector functions handle graphs with two vertices correctly.
+
+- `betweenness()` and `edge_betweenness()` ignore edges with infinite weight, as the distance functions do; scores were wrong unless a finite `cutoff` was used. `transitivity(type = "local")` no longer reads or writes out of bounds when `vertices` holds 100 or more vertices.
 
 - `max_bipartite_match()` reports the correct weight with parallel edges, `ivs_size()` the correct size with self-loops, and `fit_hrg()` a valid model for complete graphs.
 
