@@ -7,16 +7,19 @@
 sample_sphere_surface(dim, n = 1, ..., radius = 1, positive = TRUE)
 }
 \arguments{
-\item{dim}{Integer scalar, the dimension of the random vectors.}
+\item{dim}{Integer scalar, the dimension of the random vectors.
+It must be at least two.}
 
 \item{n}{Integer scalar, the sample size.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{radius}{Numeric scalar, the radius of the sphere to sample.}
+\item{radius}{Numeric scalar, the radius of the sphere to sample.
+It must be positive.}
 
-\item{positive}{Logical, whether to sample from the positive orthant
-of the sphere.}
+\item{positive}{Logical, whether to restrict sampling to the positive orthant,
+i.e. to vectors without negative coordinates.
+This is the default; use \code{FALSE} to sample from the entire sphere.}
 }
 \value{
 A \code{dim} times \code{n} matrix, whose columns are the sample vectors.
@@ -38,7 +41,7 @@ norm of the samples is equal to \code{radius}.
 lpvs.sph <- sample_sphere_surface(dim = 10, n = 20, radius = 1)
 RDP.graph.3 <- sample_dot_product(lpvs.sph)
 vec.norm <- apply(lpvs.sph, 2, function(x) {
-  sum(x^2)
+  sqrt(sum(x^2))
 })
 vec.norm
 }

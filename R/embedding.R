@@ -426,11 +426,14 @@ embed_laplacian_matrix <- function(
 #' norm of the samples is equal to `radius`.
 #'
 #' @param dim Integer scalar, the dimension of the random vectors.
+#'   It must be at least two.
 #' @param n Integer scalar, the sample size.
 #' @inheritParams rlang::args_dots_empty
 #' @param radius Numeric scalar, the radius of the sphere to sample.
-#' @param positive Logical, whether to sample from the positive orthant
-#'   of the sphere.
+#'   It must be positive.
+#' @param positive Logical, whether to restrict sampling to the positive orthant,
+#'   i.e. to vectors without negative coordinates.
+#'   This is the default; use `FALSE` to sample from the entire sphere.
 #' @return A `dim` times `n` matrix, whose columns are the sample vectors.
 #'
 #' @family latent position vector samplers
@@ -440,7 +443,7 @@ embed_laplacian_matrix <- function(
 #' lpvs.sph <- sample_sphere_surface(dim = 10, n = 20, radius = 1)
 #' RDP.graph.3 <- sample_dot_product(lpvs.sph)
 #' vec.norm <- apply(lpvs.sph, 2, function(x) {
-#'   sum(x^2)
+#'   sqrt(sum(x^2))
 #' })
 #' vec.norm
 sample_sphere_surface <- function(
@@ -511,11 +514,14 @@ sample_sphere_surface <- function(
 #' norm of the samples is smaller than or equal to `radius`.
 #'
 #' @param dim Integer scalar, the dimension of the random vectors.
+#'   It must be at least two.
 #' @param n Integer scalar, the sample size.
 #' @inheritParams rlang::args_dots_empty
 #' @param radius Numeric scalar, the radius of the sphere to sample.
-#' @param positive Logical, whether to sample from the positive orthant
-#'   of the sphere.
+#'   It must be positive.
+#' @param positive Logical, whether to restrict sampling to the positive orthant,
+#'   i.e. to vectors without negative coordinates.
+#'   This is the default; use `FALSE` to sample from the entire sphere.
 #' @return A `dim` times `n` matrix, whose columns are the sample vectors.
 #'
 #' @family latent position vector samplers
@@ -525,7 +531,7 @@ sample_sphere_surface <- function(
 #' lpvs.sph.vol <- sample_sphere_volume(dim = 10, n = 20, radius = 1)
 #' RDP.graph.4 <- sample_dot_product(lpvs.sph.vol)
 #' vec.norm <- apply(lpvs.sph.vol, 2, function(x) {
-#'   sum(x^2)
+#'   sqrt(sum(x^2))
 #' })
 #' vec.norm
 sample_sphere_volume <- function(
@@ -598,8 +604,7 @@ sample_sphere_volume <- function(
 #' @param n Integer scalar, the sample size.
 #' @param alpha Numeric vector, the vector of \eqn{\alpha}{alpha} parameter for
 #'   the Dirichlet distribution.
-#' @return A `dim` (length of the `alpha` vector for
-#'   `sample_dirichlet()`) times `n` matrix, whose columns are the sample
+#' @return A `length(alpha)` times `n` matrix, whose columns are the sample
 #'   vectors.
 #'
 #' @family latent position vector samplers
