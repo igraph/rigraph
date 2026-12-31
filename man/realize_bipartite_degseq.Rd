@@ -44,7 +44,7 @@ if one exists. This function uses a Havel-Hakimi style construction
 algorithm.
 }
 \details{
-The \sQuote{method} argument controls in which order the vertices are
+The \code{algorithm} argument controls in which order the vertices are
 selected during the course of the algorithm.
 
 The \dQuote{smallest} method selects the vertex with the smallest remaining

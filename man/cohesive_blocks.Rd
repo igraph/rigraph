@@ -180,7 +180,7 @@ etc. functions.
 for the root vertex it gives 0.
 
 \code{plot_hierarchy()} plots the hierarchy tree of the cohesive blocks on the
-active graphics device, by calling \code{igraph.plot}.
+active graphics device, by calling \code{\link[=plot.igraph]{plot.igraph()}}.
 
 The \code{export_pajek()} function can be used to export the graph and its
 cohesive blocks in Pajek format. It can either export a single Pajek project

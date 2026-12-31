@@ -3768,7 +3768,7 @@ graph_from_lcf <- function(
 #' stubs to other vertices. This step is repeated until all degrees have been
 #' connected up.
 #'
-#' The \sQuote{method} argument controls in which order the vertices are
+#' The `algorithm` argument controls in which order the vertices are
 #' selected during the course of the algorithm.
 #'
 #' The \dQuote{smallest} method selects the vertex with the smallest remaining
@@ -3974,7 +3974,7 @@ realize_degseq <- function(
 #' algorithm.
 #'
 #' @details
-#' The \sQuote{method} argument controls in which order the vertices are
+#' The `algorithm` argument controls in which order the vertices are
 #' selected during the course of the algorithm.
 #'
 #' The \dQuote{smallest} method selects the vertex with the smallest remaining

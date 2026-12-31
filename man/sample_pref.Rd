@@ -92,17 +92,17 @@ Generation of random graphs based on different vertex types.
 \details{
 Both models generate random graphs with given vertex types. For
 \code{sample_pref()} the probability that two vertices will be connected
-depends on their type and is given by the \sQuote{pref.matrix} argument.
+depends on their type and is given by the \code{pref_matrix} argument.
 This matrix should be symmetric to make sense but this is not checked. The
 distribution of the different vertex types is given by the
-\sQuote{type.dist} vector.
+\code{type_dist} vector.
 
 For \code{sample_asym_pref()} each vertex has an in-type and an
 out-type and a directed graph is created. The probability that a directed
 edge is realized from a vertex with a given out-type to a vertex with a
-given in-type is given in the \sQuote{pref.matrix} argument, which can be
+given in-type is given in the \code{pref_matrix} argument, which can be
 asymmetric. The joint distribution for the in- and out-types is given in the
-\sQuote{type.dist.matrix} argument.
+\code{type_dist_matrix} argument.
 
 The types of the generated vertices can be retrieved from the
 \code{type} vertex attribute for \code{sample_pref()} and from the

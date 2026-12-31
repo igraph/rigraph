@@ -52,7 +52,7 @@ These algorithms work by choosing an arbitrary vertex and connecting all its
 stubs to other vertices. This step is repeated until all degrees have been
 connected up.
 
-The \sQuote{method} argument controls in which order the vertices are
+The \code{algorithm} argument controls in which order the vertices are
 selected during the course of the algorithm.
 
 The \dQuote{smallest} method selects the vertex with the smallest remaining
