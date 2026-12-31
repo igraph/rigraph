@@ -436,3 +436,87 @@ test_that("read_graph() and write_graph() work with connections", {
   write_graph(g, gzfile(gz), "graphml")
   expect_isomorphic(read_graph(gzfile(gz), "graphml"), g)
 })
+
+test_that("write_graph() skips attributes it cannot write, with a warning", {
+  # https://github.com/igraph/rigraph/issues/1847
+  # No ring graph: its logical graph attributes warn in GML and DOT.
+  g <- make_graph(c(1, 2, 2, 3, 3, 1), directed = FALSE)
+  g$abc <- c("a", "b", "c")
+  g$m <- matrix(1:4, 2)
+  g$empty <- numeric(0)
+  g$lst <- list(1)
+  g$ok <- "yes"
+  V(g)$lst <- list(1, "a", 3)
+  V(g)$s <- c("x", "y", "z")
+  E(g)$cpx <- complex(real = 1:3, imaginary = 1)
+  E(g)$w <- 1:3
+
+  graphml <- withr::local_tempfile(fileext = ".graphml")
+  expect_snapshot(write_graph(g, graphml, "graphml"))
+  h <- read_graph(graphml, "graphml")
+  expect_identical(graph_attr_names(h), "ok")
+  expect_identical(h$ok, "yes")
+  expect_identical(vertex_attr_names(h), c("s", "id"))
+  expect_identical(V(h)$s, c("x", "y", "z"))
+  expect_identical(edge_attr_names(h), "w")
+  expect_identical(E(h)$w, c(1, 2, 3))
+
+  gml <- withr::local_tempfile(fileext = ".gml")
+  expect_warning(write_graph(g, gml, "gml"), "skipped")
+  lines <- readLines(gml)
+  expect_false(any(grepl("^\\s*(abc|m|empty|lst|cpx)\\b", lines)))
+  expect_true(any(grepl('^\\s*ok "yes"', lines)))
+  expect_true(any(grepl('^\\s*s "x"', lines)))
+
+  dot <- withr::local_tempfile(fileext = ".dot")
+  expect_warning(write_graph(g, dot, "dot"), "skipped")
+  lines <- readLines(dot)
+  expect_false(any(grepl("^\\s*(abc|m|empty)=", lines)))
+  expect_true(any(grepl("^\\s*ok=yes", lines)))
+})
+
+test_that("write_graph() does not warn about attributes it can write", {
+  g <- make_ring(3)
+  g$x <- 1
+  V(g)$name <- c("a", "b", "c")
+  E(g)$weight <- c(1.5, 2, 3)
+  file <- withr::local_tempfile(fileext = ".graphml")
+  expect_no_warning(write_graph(g, file, "graphml"))
+  # Formats that write only selected attributes do not warn.
+  g$m <- matrix(1:4, 2)
+  V(g)$lst <- list(1, 2, 3)
+  expect_no_warning(write_graph(g, file, "edgelist"))
+  expect_no_warning(write_graph(g, file, "pajek"))
+})
+
+test_that("the C writers skip graph attributes whose length is not one", {
+  # write_graph() removes them before; this checks the attribute handler.
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g$abc <- c("a", "b", "c")
+  g$empty <- numeric(0)
+  g$ok <- 1
+  file <- withr::local_tempfile(fileext = ".gml")
+  suppressWarnings(write_graph_gml_impl(g, file, "default", NULL, NULL))
+  lines <- readLines(file)
+  expect_false(any(grepl("^\\s*(abc|empty)\\b", lines)))
+  expect_true(any(grepl("^\\s*ok 1", lines)))
+})
+
+test_that("write_graph() writes factor attributes as character", {
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g$gf <- factor("x")
+  V(g)$vf <- factor(c("a", "b", "a"))
+  E(g)$ef <- factor(c("u", "v"))
+  file <- withr::local_tempfile(fileext = ".graphml")
+  expect_no_warning(write_graph(g, file, "graphml"))
+  h <- read_graph(file, "graphml")
+  expect_identical(h$gf, "x")
+  expect_identical(V(h)$vf, c("a", "b", "a"))
+  expect_identical(E(h)$ef, c("u", "v"))
+  # The caller's graph keeps its factors.
+  expect_true(is.factor(V(g)$vf))
+
+  gml <- withr::local_tempfile(fileext = ".gml")
+  expect_no_warning(write_graph(g, gml, "gml"))
+  expect_true(any(grepl('^\\s*vf "b"', readLines(gml))))
+})
