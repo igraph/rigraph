@@ -563,8 +563,18 @@ as_adj <- function(
 #' @param names Whether to return a character matrix containing vertex
 #'   names (i.e. the `name` vertex attribute) if they exist or numeric
 #'   vertex IDs.
-#' @return A `ecount(graph)` by 2 numeric matrix.
-#' @seealso [graph_from_adjacency_matrix()], [read_graph()]
+#' @param flat Logical scalar.
+#'   If `FALSE` (the default), the edges are returned as a two-column matrix
+#'   with one row per edge.
+#'   If `TRUE`, they are returned as a vector `c(from1, to1, from2, to2, ...)`,
+#'   the form that [make_graph()] takes, without the cost of transposing the matrix.
+#' @return If `flat = FALSE`, an `ecount(graph)` by 2 matrix.
+#'   If `flat = TRUE`, a vector of length `2 * ecount(graph)`.
+#'   The entries are the values of the `name` vertex attribute if `names = TRUE`
+#'   and the graph has one, otherwise numeric vertex IDs.
+#'   A round trip through [make_graph()] needs character names or `names = FALSE`,
+#'   because numeric names would be read as vertex IDs.
+#' @seealso [graph_from_adjacency_matrix()], [read_graph()], [make_graph()]
 #' @keywords graphs
 #' @examples
 #'
@@ -574,12 +584,19 @@ as_adj <- function(
 #' V(g)$name <- LETTERS[seq_len(gorder(g))]
 #' as_edgelist(g)
 #'
+#' # A flat vector of edges, as taken by make_graph()
+#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+#' edges <- as_edgelist(g2, flat = TRUE)
+#' edges
+#' identical_graphs(g2, make_graph(edges, directed = TRUE))
+#'
 #' @family conversion
 #' @export
 as_edgelist <- function(
   graph,
   ...,
-  names = TRUE
+  names = TRUE,
+  flat = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_edgelist, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -622,10 +639,15 @@ as_edgelist <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
-  res <- matrix(get_edgelist_impl(graph = graph, bycol = TRUE), ncol = 2)
-  res <- res + 1
+  check_bool(flat)
+  # bycol = FALSE gives c(from1, to1, from2, to2, ...),
+  # bycol = TRUE gives all sources first, then all targets (column-major matrix).
+  res <- get_edgelist_impl(graph = graph, bycol = !flat) + 1
   if (names && "name" %in% vertex_attr_names(graph)) {
-    res <- matrix(vertex_attr(graph, "name")[res], ncol = 2)
+    res <- vertex_attr(graph, "name")[res]
+  }
+  if (!flat) {
+    res <- matrix(res, ncol = 2)
   }
 
   res

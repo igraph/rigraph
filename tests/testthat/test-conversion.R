@@ -866,6 +866,80 @@ test_that("as_edgelist works", {
   expect_isomorphic(g, g2)
 })
 
+test_that("as_edgelist(flat = TRUE) matches the transposed matrix", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4), directed = TRUE)
+  flat <- as_edgelist(g, flat = TRUE)
+  expect_identical(flat, c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4))
+  expect_identical(flat, as.vector(t(as_edgelist(g))))
+
+  V(g)$name <- letters[1:5]
+  flat_named <- as_edgelist(g, flat = TRUE)
+  expect_identical(flat_named, as.vector(t(as_edgelist(g))))
+  expect_identical(
+    as_edgelist(g, names = FALSE, flat = TRUE),
+    as.vector(t(as_edgelist(g, names = FALSE)))
+  )
+})
+
+test_that("as_edgelist(flat = TRUE) round-trips through make_graph()", {
+  edges <- c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4)
+
+  g_dir <- make_graph(edges, directed = TRUE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_dir, flat = TRUE), directed = TRUE),
+    g_dir
+  )
+
+  g_undir <- make_graph(edges, directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_undir, flat = TRUE), directed = FALSE),
+    g_undir
+  )
+
+  g_multi <- make_graph(c(1, 2, 2, 1, 1, 1, 3, 2, 2, 3), directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_multi, flat = TRUE), directed = FALSE),
+    g_multi
+  )
+
+  g_named <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = TRUE)
+  flat_named <- as_edgelist(g_named, flat = TRUE)
+  expect_identical(flat_named, c("a", "b", "b", "c", "c", "a"))
+  expect_identical_graphs(make_graph(flat_named, directed = TRUE), g_named)
+
+  g_named_undir <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_named_undir, flat = TRUE), directed = FALSE),
+    g_named_undir
+  )
+})
+
+test_that("as_edgelist(flat = TRUE) works on graphs without edges", {
+  g <- make_empty_graph(3, directed = TRUE)
+  expect_identical(as_edgelist(g, flat = TRUE), numeric(0))
+  expect_identical_graphs(
+    make_graph(as_edgelist(g, flat = TRUE), n = 3, directed = TRUE),
+    g
+  )
+
+  V(g)$name <- c("a", "b", "c")
+  expect_identical(as_edgelist(g, flat = TRUE), character(0))
+  expect_identical(dim(as_edgelist(g)), c(0L, 2L))
+})
+
+test_that("as_edgelist() keeps returning a matrix by default", {
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  expect_identical(as_edgelist(g), matrix(c(1, 2, 2, 3), ncol = 2))
+})
+
+test_that("as_edgelist() checks `flat`", {
+  g <- make_graph(c(1, 2), directed = TRUE)
+  expect_snapshot(error = TRUE, {
+    as_edgelist(g, flat = NA)
+    as_edgelist(g, flat = "yes")
+  })
+})
+
 test_that("as_biadjacency_matrix() works -- dense", {
   igraph_local_seed(42)
   biadj_mat <- matrix(sample(0:1, 35, replace = TRUE, prob = c(3, 1)), ncol = 5)

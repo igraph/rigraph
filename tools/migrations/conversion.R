@@ -128,7 +128,8 @@ migrations <- list(
     new = function(
       graph,
       ...,
-      names = TRUE
+      names = TRUE,
+      flat = FALSE
     ) {},
     when = "3.0.0"
   ),

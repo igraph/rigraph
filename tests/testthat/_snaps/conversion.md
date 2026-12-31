@@ -127,6 +127,19 @@
       The `attr` argument of `as_biadjacency_matrix()` is deprecated as of igraph 3.0.0.
       i Please use the `weights` argument instead.
 
+# as_edgelist() checks `flat`
+
+    Code
+      as_edgelist(g, flat = NA)
+    Condition
+      Error in `as_edgelist()`:
+      ! `flat` must be `TRUE` or `FALSE`, not `NA`.
+    Code
+      as_edgelist(g, flat = "yes")
+    Condition
+      Error in `as_edgelist()`:
+      ! `flat` must be `TRUE` or `FALSE`, not the string "yes".
+
 # as_long_data_frame() works correctly with and without names
 
     Code
