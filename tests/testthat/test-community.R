@@ -543,6 +543,27 @@ test_that("cluster_leiden() rejects a positional resolution_parameter", {
   )
 })
 
+test_that("cluster_leiden() recovers legacy abbreviated arguments", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g <- make_graph("Zachary")
+  w <- degree(g)
+
+  # `vert` meant `vertex_weights` before `vertex_in_weights` was added.
+  igraph_local_seed(42)
+  expected <- cluster_leiden(g, resolution = 0.06, vertex_weights = w)
+  igraph_local_seed(42)
+  expect_identical(
+    membership(cluster_leiden(g, resolution = 0.06, vert = w)),
+    membership(expected)
+  )
+
+  # `res` meant `resolution_parameter`, which is defunct.
+  expect_error(
+    cluster_leiden(g, "modularity", res = 1.5),
+    class = "defunctError"
+  )
+})
+
 test_that("cluster_leiden() maximizes directed modularity", {
   igraph_local_seed(42)
   g <- sample_pa(100, m = 2, directed = TRUE)
