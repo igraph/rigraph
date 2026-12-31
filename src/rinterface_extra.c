@@ -2457,6 +2457,14 @@ static void Rx_igraph_nested_frame_enter(Rx_igraph_nested_frame_t *frame) {
   frame->in_r_check = Rx_igraph_in_r_check;
   frame->preserved = Rx_igraph_attribute_preserve_list ?
     CDR(Rx_igraph_attribute_preserve_list) : R_NilValue;
+
+  /* The R code starts from a clean slate, as at top level: otherwise a nested
+   * call would signal the outer pending warning a second time, or take the
+   * outer pending error for its own. */
+  Rx_igraph_errors_count = 0;
+  Rx_igraph_warnings_count = 0;
+  Rx_igraph_in_r_check = false;
+
   IGRAPH_FINALLY_ENTER();
 }
 
@@ -2778,7 +2786,8 @@ igraph_error_t Rx_igraph_progress_handler(const char *message, double percent,
   SEXP l5 = PROTECT(Rf_ScalarReal(percent)); px++;
   SEXP l6 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message)))); px += 2;
   SEXP l7 = PROTECT(Rf_lang3(l4, l5, l6)); px++;
-  PROTECT(ec=Rf_eval(l7, rho)); px++;
+  igraph_rng_R_end();
+  PROTECT(ec=Rx_igraph_eval_callback(l7, rho)); px++;
 
   ecint=INTEGER(ec)[0];
   UNPROTECT(px);
@@ -2796,7 +2805,8 @@ igraph_error_t Rx_igraph_status_handler(const char *message, void *data) {
   SEXP l4 = PROTECT(Rf_install(".igraph.status")); px++;
   SEXP l5 = PROTECT(Rf_ScalarString(PROTECT(Rf_mkChar(message)))); px += 2;
   SEXP l6 = PROTECT(Rf_lang2(l4, l5)); px++;
-  PROTECT(Rf_eval(l6, rho)); px++;
+  igraph_rng_R_end();
+  PROTECT(Rx_igraph_eval_callback(l6, rho)); px++;
 
   UNPROTECT(px);
   return 0;
@@ -5559,10 +5569,21 @@ igraph_error_t Rx_igraph_i_arpack_callback(igraph_real_t *to, const igraph_real_
   PROTECT(R_fcall = Rf_lang3(data->fun, s_from, data->extra));
   igraph_rng_R_end();
   PROTECT(s_to = Rx_igraph_eval_callback(R_fcall, data->rho));
+
+  /* The result is copied into ARPACK's workspace: anything but a numeric
+   * vector of the right length would be read as one. */
+  if ((TYPEOF(s_to) != REALSXP && TYPEOF(s_to) != INTSXP) || XLENGTH(s_to) != n) {
+    UNPROTECT(3);
+    IGRAPH_ERRORF(
+      "The ARPACK multiplication function must return a numeric vector of "
+      "length %d.", IGRAPH_EINVAL, n
+    );
+  }
+  s_to = PROTECT(Rf_coerceVector(s_to, REALSXP));
   memcpy(to, REAL(s_to), sizeof(igraph_real_t) * (size_t) n);
 
-  UNPROTECT(3);
-  return 0;
+  UNPROTECT(4);
+  return IGRAPH_SUCCESS;
 }
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */

@@ -172,3 +172,72 @@ test_that("an attribute combination function may call igraph again even if that 
   expect_equal(E(s)$weight, c(3, 3))
   expect_equal(V(s)$name, c("a", "b", "c"))
 })
+
+test_that("a callback does not signal the outer warning a second time", {
+  # cliques() warns that edge directions are ignored before it runs the
+  # callback; the nested call must not signal that warning again.
+  g <- make_ring(4, directed = TRUE)
+  callback <- function(...) {
+    vcount(make_ring(3))
+    TRUE
+  }
+
+  n <- 0
+  withCallingHandlers(
+    cliques(g, min = 2, max = 2, callback = callback),
+    warning = function(w) {
+      n <<- n + 1
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_equal(n, 1)
+})
+
+test_that("a progress or status handler may call igraph again", {
+  local_igraph_options(verbose = TRUE)
+  # The nested call reports its own status, which must not recurse.
+  nested <- FALSE
+  call_igraph_once <- function() {
+    if (!nested) {
+      nested <<- TRUE
+      on.exit(nested <<- FALSE)
+      vcount(make_ring(3))
+    }
+  }
+  progress <- 0
+  status <- 0
+  local_mocked_bindings(
+    .igraph.progress = function(percent, message, clean = FALSE) {
+      call_igraph_once()
+      progress <<- progress + 1
+      0L
+    },
+    .igraph.status = function(message) {
+      call_igraph_once()
+      status <<- status + 1
+      0L
+    }
+  )
+
+  igraph_local_seed(42)
+  g <- sample_gnp(300, 0.05)
+  expect_equal(
+    betweenness(g),
+    with_igraph_opt(list(verbose = FALSE), betweenness(g))
+  )
+  expect_gt(progress, 0)
+  expect_gt(status, 0)
+})
+
+test_that("an ARPACK multiplication must return a numeric vector of the right length", {
+  options <- list(n = 5, nev = 1, ncv = 3, which = "LM")
+
+  expect_error(
+    arpack(function(x, extra) x[-1], options = options, sym = TRUE),
+    "must return a numeric vector of length 5"
+  )
+  expect_error(
+    arpack(function(x, extra) as.character(x), options = options, sym = TRUE),
+    "must return a numeric vector of length 5"
+  )
+})
