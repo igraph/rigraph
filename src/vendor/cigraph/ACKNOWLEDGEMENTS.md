@@ -50,6 +50,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+
 #### [bliss 0.75](https://users.aalto.fi/~tjunttil/bliss/)
 
 Copyright (c) 2003-2021 Tommi Junttila.
@@ -92,6 +93,7 @@ License: [GNU GPLv2][gpl2] or later
 Copyright (C) 2010-2011 Tamás Nepusz.
 
 License: [GNU GPLv2][gpl2] or later
+
 
 #### DrL
 
@@ -148,7 +150,7 @@ Copyright (C) Christine Solnon.
 License: [CeCILL-B license](https://cecill.info/licences.en.html)
 
 
-#### [LAPACK 3.5.0](http://www.netlib.org/lapack/) and [BLAS 3.12.0](http://www.netlib.org/blas/)
+#### [LAPACK 3.5.0](https://netlib.org/lapack/) and [BLAS 3.12.0](https://netlib.org/blas/)
 
 Copyright (c) 1992-2013 The University of Tennessee and The University of Tennessee Research Foundation.  All rights reserved.
 
@@ -156,7 +158,7 @@ Copyright (c) 2000-2013 The University of California Berkeley. All rights reserv
 
 Copyright (c) 2006-2013 The University of Colorado Denver.  All rights reserved.
 
-License: [New BSD license](http://www.netlib.org/lapack/LICENSE.txt)
+License: [New BSD license](https://netlib.org/lapack/LICENSE.txt)
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -194,7 +196,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-#### [f2c](http://www.netlib.org/f2c/)
+#### [f2c](https://netlib.org/f2c/)
 
 Copyright 1990 - 1997 by AT&T, Lucent Technologies and Bellcore.
 
@@ -218,11 +220,19 @@ other tortious action, arising out of or in connection with the
 use or performance of this software.
 
 
-#### [SuiteSparse](http://www.suitesparse.com)
+#### [SuiteSparse](https://people.engr.tamu.edu/davis/suitesparse.html)
 
- * CXSPARSE: a Concise Sparse Matrix package - Extended. Copyright (c) 2006-2017, Timothy A. Davis.
+CXSPARSE: a Concise Sparse Matrix package - Extended. Copyright (c) 2006-2017, Timothy A. Davis.
 
-   License: [GNU LGPLv2.1][lgpl2] or later
+License: [GNU LGPLv2.1][lgpl2] or later
+
+
+#### [Infomap](https://www.mapequation.org/)
+
+Infomap software package for multi-level network clustering
+Copyright (c) 2013, 2014 Daniel Edler, Anton Holmgren, Martin Rosvall
+
+License: [GNU GPLv3][gpl3] or later
 
 
 #### [GLPK (GNU Linear Programming Kit) Version 5.0](https://www.gnu.org/software/glpk/)
@@ -242,14 +252,41 @@ Copyright (C) Free Software Foundation, Inc.
 License: [GNU LGPLv3][lgpl3] or later; or [GNU GPLv2][gpl2] or later
 
 
-#### [libxml2](http://xmlsoft.org/)
+#### [libxml2](https://gitlab.gnome.org/GNOME/libxml2)
 
 Copyright (C) 1998-2012 Daniel Veillard.
 
 License: [MIT license][mit]
 
 
+#### [nanoflann](https://github.com/jlblancoc/nanoflann)
+
+Copyright 2008-2009  Marius Muja (mariusm@cs.ubc.ca).
+Copyright 2008-2009  David G. Lowe (lowe@cs.ubc.ca).
+Copyright 2011 Jose L. Blanco (joseluisblancoc@gmail.com).
+
+License: [BSD license][bsd]
+
+
+#### [Qhull](http://www.qhull.org/)
+
+Qhull, Copyright (c) 1993-2020
+
+C.B. Barber, Arlington, MA
+
+and
+
+The National Science and Technology Research Center for
+Computation and Visualization of Geometric Structures
+(The Geometry Center)
+University of Minnesota
+
+License: [Qhull license][qhull]
+
+
+ [bsd]:   https://opensource.org/license/BSD-2-Clause
  [mit]:   https://opensource.org/licenses/mit-license.html
+ [qhull]: http://www.qhull.org/COPYING.txt
  [gpl2]:  https://www.gnu.org/licenses/gpl-2.0.html
  [lgpl2]: https://www.gnu.org/licenses/lgpl-2.1.html
  [gpl3]:  https://www.gnu.org/licenses/gpl-3.0.html

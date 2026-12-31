@@ -5,24 +5,26 @@
 \alias{layout_components}
 \title{Merging graph layouts}
 \usage{
-merge_coords(graphs, layouts, ..., method = "dla")
+merge_coords(graphs, layouts, ..., algorithm = "dla")
 
-layout_components(graph, layout = layout_with_kk, ...)
+layout_components(graph, layout = NULL, ...)
 }
 \arguments{
 \item{graphs}{A list of graph objects.}
 
 \item{layouts}{A list of two-column matrices.}
 
-\item{\dots}{Additional arguments to pass to the \code{layout} layout
-function.}
+\item{\dots}{For \code{layout_components()}, additional arguments to pass to
+the \code{layout} layout function. For \code{merge_coords()}, these dots must be
+empty.}
 
-\item{method}{Character constant giving the method to use. Right now only
+\item{algorithm}{Character constant giving the method to use. Right now only
 \code{dla} is implemented.}
 
 \item{graph}{The input graph.}
 
-\item{layout}{A function object, the layout function to use.}
+\item{layout}{A function object, the layout function to use. The default
+\code{NULL} uses \code{layout_with_kk}.}
 }
 \value{
 A matrix with two columns and as many lines as the total number of
@@ -34,7 +36,7 @@ Place several graphs on the same layout
 \details{
 \code{merge_coords()} takes a list of graphs and a list of coordinates and
 places the graphs in a common layout. The method to use is chosen via the
-\code{method} parameter, although right now only the \code{dla} method is
+\code{algorithm} parameter, although right now only the \code{dla} method is
 implemented.
 
 The \code{dla} method covers the graph with circles.  Then it sorts the
@@ -51,7 +53,7 @@ for each component separately. Finally it merges the layouts via calling
 \code{merge_coords()}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_decompose}{\code{decompose()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_merge_dla}{\code{layout_merge_dla()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_decompose}{\code{decompose()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

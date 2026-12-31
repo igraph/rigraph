@@ -7,7 +7,7 @@
 component_wise(merge_method = "dla")
 }
 \arguments{
-\item{merge_method}{Merging algorithm, the \code{method}
+\item{merge_method}{Merging algorithm, the \code{algorithm}
 argument of \code{\link[=merge_coords]{merge_coords()}}.}
 }
 \description{
@@ -16,7 +16,7 @@ to calculate the layout separately for each component
 of the graph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_decompose}{\code{decompose()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_decompose}{\code{decompose()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_merge_dla}{\code{layout_merge_dla()}}
 }
 
 \examples{

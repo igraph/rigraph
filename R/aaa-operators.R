@@ -35,7 +35,7 @@ connect_neighborhood_impl <- function(
 contract_vertices_impl <- function(
   graph,
   mapping,
-  vertex_attr_comb = igraph_opt("vertex.attr.comb")
+  vertex_attr_comb = igraph_opt("vertex_attr_combine")
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -221,13 +221,7 @@ rooted_product_impl <- function(
   # Argument checks
   ensure_igraph(g1)
   ensure_igraph(g2)
-  root <- as_igraph_vs(g2, root)
-  if (length(root) != 1) {
-    cli::cli_abort(
-      "{.arg root} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  root <- as_igraph_single_vs(g2, root, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -245,7 +239,7 @@ simplify_impl <- function(
   graph,
   remove_multiple = TRUE,
   remove_loops = TRUE,
-  edge_attr_comb = igraph_opt("edge.attr.comb")
+  edge_attr_comb = igraph_opt("edge_attr_combine")
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -283,22 +277,6 @@ subgraph_from_edges_impl <- function(
     graph,
     eids - 1,
     delete_vertices
-  )
-
-  res
-}
-
-transitive_closure_dag_impl <- function(
-  graph
-) {
-  # Argument checks
-  ensure_igraph(graph)
-
-  on.exit(.Call(R_igraph_finalizer))
-  # Function call
-  res <- .Call(
-    R_igraph_transitive_closure_dag,
-    graph
   )
 
   res

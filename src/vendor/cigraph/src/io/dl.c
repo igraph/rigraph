@@ -1,6 +1,5 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2005-2020  The igraph development team
 
    This program is free software; you can redistribute it and/or modify
@@ -50,12 +49,12 @@ void igraph_dl_yylex_destroy_wrapper (void *scanner ) {
  * are added as attributes. (If an attribute handler is attached.)
  *
  * </para><para> Note the specification does not mention whether the
- * format is case sensitive or not. For igraph DL files are case
+ * format is case-sensitive or not. For igraph DL files are case
  * sensitive, i.e. \c Larry and \c larry are not the same.
  *
  * \param graph Pointer to an uninitialized graph object.
  * \param instream The stream to read the DL file from.
- * \param directed Boolean, whether to create a directed file.
+ * \param directed Boolean, whether to create a directed graph.
  * \return Error code.
  *
  * Time complexity: linear in terms of the number of edges and
@@ -68,11 +67,12 @@ void igraph_dl_yylex_destroy_wrapper (void *scanner ) {
 igraph_error_t igraph_read_graph_dl(igraph_t *graph, FILE *instream,
                          igraph_bool_t directed) {
 
-    igraph_integer_t n, n2;
+    igraph_int_t n, n2;
     const igraph_strvector_t *namevec = 0;
-    igraph_vector_ptr_t name, weight;
-    igraph_vector_ptr_t *pname = 0, *pweight = 0;
-    igraph_attribute_record_t namerec, weightrec;
+    igraph_attribute_record_list_t name, weight;
+    igraph_attribute_record_list_t *pname = NULL;
+    igraph_attribute_record_list_t *pweight = NULL;
+    igraph_attribute_record_t *namerec, *weightrec;
     const char *namestr = "name", *weightstr = "weight";
     igraph_i_dl_parsedata_t context;
 
@@ -81,6 +81,8 @@ igraph_error_t igraph_read_graph_dl(igraph_t *graph, FILE *instream,
     context.n = -1;
     context.from = 0;
     context.to = 0;
+    context.max_from = 0;
+    context.declared_labels = 0;
     context.errmsg[0] = '\0';
     context.igraph_errno = IGRAPH_SUCCESS;
 
@@ -123,6 +125,13 @@ igraph_error_t igraph_read_graph_dl(igraph_t *graph, FILE *instream,
         IGRAPH_FATALF("Parser returned unexpected error code (%d) when reading DL file.", err);
     }
 
+    /* Check the number of matrix rows. This is done after parsing so that
+     * syntax errors are reported first. */
+    if (context.type == IGRAPH_DL_MATRIX && context.from != context.n) {
+        IGRAPH_ERRORF("The adjacency matrix in the DL file has %" IGRAPH_PRId " rows instead of %" IGRAPH_PRId ".",
+                      IGRAPH_PARSEERROR, context.from, context.n);
+    }
+
     /* Extend the weight vector, if needed */
     n = igraph_vector_size(&context.weights);
     n2 = igraph_vector_int_size(&context.edges) / 2;
@@ -133,14 +142,17 @@ igraph_error_t igraph_read_graph_dl(igraph_t *graph, FILE *instream,
         }
     }
 
-    /* Check number of vertices */
-    if (n2 > 0) {
-        n = igraph_vector_int_max(&context.edges);
-    } else {
-        n = 0;
+    /* Check number of vertices. With embedded labels, each distinct label is a vertex. */
+    n = n2 > 0 ? igraph_vector_int_max(&context.edges) + 1 : 0;
+    if (igraph_trie_size(&context.trie) > n) {
+        n = igraph_trie_size(&context.trie);
     }
-    if (n >= context.n) {
-        IGRAPH_WARNING("More vertices than specified in `DL' file");
+    /* A vertex in a node list may have no neighbors. */
+    if (context.max_from > n) {
+        n = context.max_from;
+    }
+    if (n > context.n) {
+        IGRAPH_WARNING("More vertices than specified in `DL' file.");
         context.n = n;
     }
 
@@ -152,25 +164,34 @@ igraph_error_t igraph_read_graph_dl(igraph_t *graph, FILE *instream,
     } else if (igraph_trie_size(&context.trie) != 0) {
         namevec = igraph_i_trie_borrow_keys(&context.trie);
     }
+    if (namevec && igraph_strvector_size(namevec) != context.n) {
+        IGRAPH_ERRORF("The number of vertex labels (%" IGRAPH_PRId ") does not match "
+                      "the number of vertices (%" IGRAPH_PRId ") in DL file.",
+                      IGRAPH_PARSEERROR, igraph_strvector_size(namevec), context.n);
+    }
     if (namevec) {
-        IGRAPH_CHECK(igraph_vector_ptr_init(&name, 1));
-        IGRAPH_FINALLY(igraph_vector_ptr_destroy, &name);
+        IGRAPH_CHECK(igraph_attribute_record_list_init(&name, 1));
+        IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &name);
+
+        namerec = igraph_attribute_record_list_get_ptr(&name, 0);
+        IGRAPH_CHECK(igraph_attribute_record_set_name(namerec, namestr));
+        IGRAPH_CHECK(igraph_attribute_record_set_type(namerec, IGRAPH_ATTRIBUTE_STRING));
+        IGRAPH_CHECK(igraph_strvector_update(namerec->value.as_strvector, namevec));
+
         pname = &name;
-        namerec.name = namestr;
-        namerec.type = IGRAPH_ATTRIBUTE_STRING;
-        namerec.value = namevec;
-        VECTOR(name)[0] = &namerec;
     }
 
     /* Weights */
     if (igraph_vector_size(&context.weights) != 0) {
-        IGRAPH_CHECK(igraph_vector_ptr_init(&weight, 1));
-        IGRAPH_FINALLY(igraph_vector_ptr_destroy, &weight);
+        IGRAPH_CHECK(igraph_attribute_record_list_init(&weight, 1));
+        IGRAPH_FINALLY(igraph_attribute_record_list_destroy, &weight);
+
+        weightrec = igraph_attribute_record_list_get_ptr(&weight, 0);
+        IGRAPH_CHECK(igraph_attribute_record_set_name(weightrec, weightstr));
+        IGRAPH_CHECK(igraph_attribute_record_set_type(weightrec, IGRAPH_ATTRIBUTE_NUMERIC));
+        igraph_vector_swap(weightrec->value.as_vector, &context.weights);
+
         pweight = &weight;
-        weightrec.name = weightstr;
-        weightrec.type = IGRAPH_ATTRIBUTE_NUMERIC;
-        weightrec.value = &context.weights;
-        VECTOR(weight)[0] = &weightrec;
     }
 
     /* Create graph */
@@ -180,12 +201,12 @@ igraph_error_t igraph_read_graph_dl(igraph_t *graph, FILE *instream,
     IGRAPH_CHECK(igraph_add_edges(graph, &context.edges, pweight));
 
     if (pweight) {
-        igraph_vector_ptr_destroy(pweight);
+        igraph_attribute_record_list_destroy(pweight);
         IGRAPH_FINALLY_CLEAN(1);
     }
 
     if (pname) {
-        igraph_vector_ptr_destroy(pname);
+        igraph_attribute_record_list_destroy(pname);
         IGRAPH_FINALLY_CLEAN(1);
     }
 

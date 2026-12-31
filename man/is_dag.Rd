@@ -22,12 +22,12 @@ graph.
 the graph is a DAG.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_dag}{\code{is_dag()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cycles.html#igraph_is_dag}{\code{is_dag()}}
 }
 
 \examples{
 
-g <- make_tree(10)
+g <- make_tree(10, mode = "out")
 is_dag(g)
 g2 <- g + edge(5, 1)
 is_dag(g2)

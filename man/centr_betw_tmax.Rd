@@ -4,13 +4,19 @@
 \alias{centr_betw_tmax}
 \title{Theoretical maximum for betweenness centralization}
 \usage{
-centr_betw_tmax(graph = NULL, nodes = 0, ..., directed = TRUE)
+centr_betw_tmax(
+  graph = NULL,
+  n = 0,
+  ...,
+  directed = TRUE,
+  nodes = deprecated()
+)
 }
 \arguments{
 \item{graph}{The input graph. It can also be \code{NULL} if
-\code{nodes} and \code{directed} are both given.}
+\code{n} and \code{directed} are both given.}
 
-\item{nodes}{The number of vertices. This is ignored if the graph is
+\item{n}{The number of vertices. This is ignored if the graph is
 given.}
 
 \item{...}{These dots are for future extensions and must be empty.}
@@ -18,6 +24,8 @@ given.}
 \item{directed}{Logical, whether to use directed shortest paths
 for calculating betweenness. Ignored if an undirected graph was
 given.}
+
+\item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{n} instead.}
 }
 \value{
 Real scalar, the theoretical maximum (unnormalized) graph
@@ -28,12 +36,12 @@ parameters.
 See \code{\link[=centralize]{centralize()}} for a summary of graph centralization.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization_betweenness_tmax}{\code{centralization_betweenness_tmax()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_betweenness_tmax}{\code{centralization_betweenness_tmax()}}
 }
 
 \examples{
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
+g <- sample_pa(1000, m = 4, directed = TRUE)
 centr_betw(g, normalized = FALSE)$centralization \%>\%
   `/`(centr_betw_tmax(g))
 centr_betw(g, normalized = TRUE)$centralization

@@ -16,55 +16,61 @@ connect(graph, order, ..., mode = c("all", "out", "in", "total"))
 ego_size(
   graph,
   order = 1,
-  nodes = V(graph),
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in"),
-  mindist = 0
+  mindist = 0,
+  nodes = deprecated()
 )
 
 neighborhood_size(
   graph,
   order = 1,
-  nodes = V(graph),
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in"),
-  mindist = 0
+  mindist = 0,
+  nodes = deprecated()
 )
 
 ego(
   graph,
   order = 1,
-  nodes = V(graph),
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in"),
-  mindist = 0
+  mindist = 0,
+  nodes = deprecated()
 )
 
 neighborhood(
   graph,
   order = 1,
-  nodes = V(graph),
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in"),
-  mindist = 0
+  mindist = 0,
+  nodes = deprecated()
 )
 
 make_ego_graph(
   graph,
   order = 1,
-  nodes = V(graph),
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in"),
-  mindist = 0
+  mindist = 0,
+  nodes = deprecated()
 )
 
 make_neighborhood_graph(
   graph,
   order = 1,
-  nodes = V(graph),
+  vertices = NULL,
   ...,
   mode = c("all", "out", "in"),
-  mindist = 0
+  mindist = 0,
+  nodes = deprecated()
 )
 }
 \arguments{
@@ -83,9 +89,12 @@ vertices from which the source vertex is reachable in at most \code{order}
 steps are counted. \sQuote{"all"} ignores the direction of the edges. This
 argument is ignored for undirected graphs.}
 
-\item{nodes}{The vertices for which the calculation is performed.}
+\item{vertices}{The vertices for which the calculation is performed.
+The default \code{NULL} selects all vertices.}
 
 \item{mindist}{The minimum distance to include the vertex in the result.}
+
+\item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{vertices} instead.}
 }
 \value{
 \itemize{
@@ -125,7 +134,7 @@ the vertex, edge and graph attributes.
 all other vertices in its neighborhood.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_connect_neighborhood}{\code{connect_neighborhood()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_connect_neighborhood}{\code{connect_neighborhood()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_neighborhood_size}{\code{neighborhood_size()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_neighborhood}{\code{neighborhood()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_neighborhood_graphs}{\code{neighborhood_graphs()}}
 }
 
 \examples{

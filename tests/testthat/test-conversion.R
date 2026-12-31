@@ -2,19 +2,31 @@ test_that("as_directed works", {
   igraph_local_seed(42)
   gnp_undirected <- sample_gnp(100, 2 / 100)
   gnp_mutual <- as_directed(gnp_undirected, mode = "mutual")
-  expect_equal(degree(gnp_undirected), degree(gnp_mutual) / 2)
+  expect_equal(
+    degree(gnp_undirected, mode = "all"),
+    degree(gnp_mutual, mode = "all") / 2
+  )
   expect_isomorphic(gnp_undirected, as_undirected(gnp_mutual))
 
   gnp_arbitrary <- as_directed(gnp_undirected, mode = "arbitrary")
-  expect_equal(degree(gnp_undirected), degree(gnp_arbitrary))
+  expect_equal(
+    degree(gnp_undirected, mode = "all"),
+    degree(gnp_arbitrary, mode = "all")
+  )
   expect_isomorphic(gnp_undirected, as_undirected(gnp_arbitrary))
 
   gnp_random <- as_directed(gnp_undirected, mode = "random")
-  expect_equal(degree(gnp_undirected), degree(gnp_random))
+  expect_equal(
+    degree(gnp_undirected, mode = "all"),
+    degree(gnp_random, mode = "all")
+  )
   expect_isomorphic(gnp_undirected, as_undirected(gnp_random))
 
   gnp_acyclic <- as_directed(gnp_undirected, mode = "acyclic")
-  expect_equal(degree(gnp_undirected), degree(gnp_acyclic))
+  expect_equal(
+    degree(gnp_undirected, mode = "all"),
+    degree(gnp_acyclic, mode = "all")
+  )
   expect_isomorphic(gnp_undirected, as_undirected(gnp_acyclic))
 })
 
@@ -49,14 +61,14 @@ test_that("as.directed() deprecation", {
   rlang::local_options(lifecycle_verbosity = "warning")
   igraph_local_seed(42)
   g <- sample_gnp(100, 2 / 100)
-  expect_snapshot(is_directed(as.directed(g, mode = "mutual")))
+  expect_snapshot_igraph(is_directed(as.directed(g, mode = "mutual")))
 })
 
 test_that("as.undirected() deprecation", {
   rlang::local_options(lifecycle_verbosity = "warning")
   igraph_local_seed(42)
   g <- sample_gnp(100, 2 / 100)
-  expect_snapshot(is_directed(as.undirected(g, mode = "collapse")))
+  expect_snapshot_igraph(is_directed(as.undirected(g, mode = "collapse")))
 })
 
 test_that("as_undirected() keeps attributes", {
@@ -152,7 +164,7 @@ test_that("as_adjacency_matrix() errors well -- sparse", {
 test_that("as_adjacency_matrix() works -- sparse undirected", {
   dg <- make_graph(c(1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 2, 4, 2, 4, 2), directed = TRUE)
   ug <- as_undirected(dg, mode = "each")
-  adj_matrix <- as_adjacency_matrix(ug)
+  adj_matrix <- as_adjacency_matrix(ug, loops = "twice")
   expect_s4_class(adj_matrix, "dgCMatrix")
 
   adj_matrix_dense <- as_unnamed_dense_matrix(adj_matrix)
@@ -160,7 +172,7 @@ test_that("as_adjacency_matrix() works -- sparse undirected", {
   expect_equal(
     adj_matrix_dense,
     matrix(
-      c(0, 2, 0, 0, 2, 1, 0, 3, 0, 0, 2, 1, 0, 3, 1, 0),
+      c(0, 2, 0, 0, 2, 2, 0, 3, 0, 0, 4, 1, 0, 3, 1, 0),
       nrow = 4L,
       ncol = 4L
     )
@@ -200,6 +212,123 @@ test_that("as_adjacency_matrix() works -- dense", {
   )
 })
 
+test_that("as_adjacency_matrix() counts an undirected loop twice by default", {
+  # A loop at vertex 1, an edge 1-2, two loops at vertex 3
+  g <- make_graph(c(1, 1, 1, 2, 3, 3, 3, 3), directed = FALSE)
+  E(g)$weight <- c(5, 3, 1, 2)
+
+  for (sparse in c(TRUE, FALSE)) {
+    twice <- as.matrix(as_adjacency_matrix(
+      g,
+      weights = NA,
+      sparse = sparse,
+      loops = "twice"
+    ))
+    expect_equal(diag(twice), c(2, 0, 4))
+    expect_equal(rowSums(twice), degree(g))
+    expect_equal(
+      diag(as.matrix(as_adjacency_matrix(
+        g,
+        weights = NA,
+        sparse = sparse,
+        loops = "once"
+      ))),
+      c(1, 0, 2)
+    )
+    expect_equal(
+      diag(as.matrix(as_adjacency_matrix(
+        g,
+        weights = NA,
+        sparse = sparse,
+        loops = "none"
+      ))),
+      c(0, 0, 0)
+    )
+
+    weighted <- as.matrix(as_adjacency_matrix(
+      g,
+      sparse = sparse,
+      loops = "twice"
+    ))
+    expect_equal(diag(weighted), c(10, 0, 6))
+    expect_equal(rowSums(weighted), strength(g))
+
+    # A triangle holds each loop once, so that it plus its transpose is the
+    # full matrix
+    upper <- as.matrix(as_adjacency_matrix(
+      g,
+      type = "upper",
+      weights = NA,
+      sparse = sparse,
+      loops = "twice"
+    ))
+    expect_equal(diag(upper), c(1, 0, 2))
+    expect_equal(upper + t(upper), twice)
+  }
+
+  # A directed loop is counted once
+  dg <- make_graph(c(1, 1, 1, 2), directed = TRUE)
+  expect_equal(
+    diag(as.matrix(as_adjacency_matrix(dg, sparse = FALSE, loops = "twice"))),
+    c(1, 0)
+  )
+})
+
+test_that("as_adjacency_matrix() warns about the new default only when it matters", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  g <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  expect_snapshot(res <- as_adjacency_matrix(g, sparse = FALSE))
+  expect_equal(diag(res), c(2, 0))
+
+  expect_no_warning(as_adjacency_matrix(g, loops = "twice"))
+  expect_no_warning(as_adjacency_matrix(g, type = "upper"))
+  expect_no_warning(as_adjacency_matrix(make_ring(3)))
+  expect_no_warning(as_adjacency_matrix(make_graph(c(1, 1, 1, 2))))
+})
+
+test_that("as_adjacency_matrix() and graph_from_adjacency_matrix() round-trip loops", {
+  sorted_edges <- function(g) {
+    el <- as_edgelist(g)
+    el <- cbind(pmin(el[, 1], el[, 2]), pmax(el[, 1], el[, 2]))
+    el[order(el[, 1], el[, 2]), ]
+  }
+  igraph_local_seed(42)
+  g <- sample_gnm(8, 30, loops = TRUE)
+  g <- add_edges(g, c(1, 1, 1, 1, 2, 3, 2, 3))
+  E(g)$weight <- seq_len(ecount(g))
+  simple <- simplify(g, remove_loops = FALSE, edge_attr_combine = "sum")
+
+  for (sparse in c(TRUE, FALSE)) {
+    for (loops in c("twice", "once")) {
+      A <- as_adjacency_matrix(g, weights = NA, sparse = sparse, loops = loops)
+      h <- graph_from_adjacency_matrix(A, mode = "undirected", loops = loops)
+      expect_equal(sorted_edges(h), sorted_edges(g))
+
+      for (type in c("upper", "lower")) {
+        A <- as_adjacency_matrix(
+          g,
+          type = type,
+          weights = NA,
+          sparse = sparse,
+          loops = loops
+        )
+        h <- graph_from_adjacency_matrix(A, mode = type, loops = loops)
+        expect_equal(sorted_edges(h), sorted_edges(g))
+      }
+
+      W <- as_adjacency_matrix(simple, sparse = sparse, loops = loops)
+      h <- graph_from_adjacency_matrix(
+        W,
+        mode = "undirected",
+        weighted = TRUE,
+        loops = loops
+      )
+      expect_equal(strength(h), strength(simple))
+      expect_equal(sort(E(h)$weight), sort(E(simple)$weight))
+    }
+  }
+})
+
 test_that("as_adjacency_matrix() errors well -- dense", {
   g <- make_graph(c(1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 2, 4, 2, 4, 2), directed = TRUE)
   expect_snapshot_igraph_error(
@@ -216,12 +345,12 @@ test_that("as_adjacency_matrix() errors well -- dense", {
 test_that("as_adjacency_matrix() works -- dense undirected", {
   dg <- make_graph(c(1, 2, 2, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 2, 4, 2, 4, 2), directed = TRUE)
   ug <- as_undirected(dg, mode = "each")
-  adj_matrix <- as_adjacency_matrix(ug, sparse = FALSE)
+  adj_matrix <- as_adjacency_matrix(ug, sparse = FALSE, loops = "twice")
   dimnames(adj_matrix) <- NULL
   expect_equal(
     adj_matrix,
     matrix(
-      c(0, 2, 0, 0, 2, 1, 0, 3, 0, 0, 2, 1, 0, 3, 1, 0),
+      c(0, 2, 0, 0, 2, 2, 0, 3, 0, 0, 4, 1, 0, 3, 1, 0),
       nrow = 4L, ncol = 4L
     )
   )
@@ -230,13 +359,14 @@ test_that("as_adjacency_matrix() works -- dense undirected", {
   weight_adj_matrix <- as_adjacency_matrix(
     ug,
     sparse = FALSE,
-    weights = "weight"
+    weights = "weight",
+    loops = "twice"
   )
   dimnames(weight_adj_matrix) <- NULL
   expect_equal(
     weight_adj_matrix,
     matrix(
-      c(0, 4.6, 0, 0, 4.6, 2.7, 0, 13.7, 0, 0, 11.6, 0.1, 0, 13.7, 0.1, 0),
+      c(0, 4.6, 0, 0, 4.6, 5.4, 0, 13.7, 0, 0, 23.2, 0.1, 0, 13.7, 0.1, 0),
       nrow = 4L,
       ncol = 4L
     )
@@ -292,6 +422,23 @@ test_that("as_adjacency_matrix() works -- dense + weights", {
   expect_equal(as_unnamed_dense_matrix(A), mat)
 })
 
+test_that("as_adjacency_matrix() dense + weights agrees with sparse", {
+  und <- make_graph(c(1, 1, 1, 2, 1, 2, 2, 3, 3, 3), directed = FALSE)
+  V(und)$name <- c("a", "b", "c")
+  dir <- make_graph(c(1, 1, 1, 2, 1, 2, 2, 1, 2, 3), directed = TRUE)
+  for (g in list(und, dir)) {
+    E(g)$weight <- c(1.5, 2, 4, -3, 0.25)
+    for (type in c("both", "upper", "lower")) {
+      for (loops in c("twice", "once", "none")) {
+        expect_identical(
+          as_adjacency_matrix(g, type, sparse = FALSE, loops = loops),
+          as.matrix(as_adjacency_matrix(g, type, sparse = TRUE, loops = loops))
+        )
+      }
+    }
+  }
+})
+
 test_that("as_biadjacency_matrix() works -- dense + weights", {
   g <- make_bipartite_graph(c(0, 1, 0, 1, 0, 0), c(1, 2, 2, 3, 3, 4))
   E(g)$weight <- c(2, 4, 6)
@@ -303,6 +450,55 @@ test_that("as_biadjacency_matrix() works -- dense + weights", {
     dimnames = list(c("1", "3", "5", "6"), c("2", "4"))
   )
   expect_equal(as_unnamed_dense_matrix(A), as_unnamed_dense_matrix(mat))
+})
+
+test_that("as_biadjacency_matrix() sums the weights of parallel edges -- dense", {
+  g <- make_graph(c(1, 3, 1, 3, 2, 3), directed = FALSE)
+  V(g)$type <- c(FALSE, FALSE, TRUE)
+  E(g)$weight <- c(1, 2, 5)
+
+  A_dense <- as_biadjacency_matrix(g, sparse = FALSE)
+  A_sparse <- as_biadjacency_matrix(g, sparse = TRUE)
+  expect_equal(
+    A_dense,
+    matrix(c(3, 5), ncol = 1, dimnames = list(c("1", "2"), "3"))
+  )
+  expect_equal(A_dense, as.matrix(A_sparse))
+})
+
+test_that("as_biadjacency_matrix() treats all-NA weights alike on both paths", {
+  g <- make_graph(c(1, 3, 2, 3), directed = FALSE)
+  V(g)$type <- c(FALSE, FALSE, TRUE)
+  E(g)$weight <- c(NA_real_, NA_real_)
+
+  A_dense <- as_biadjacency_matrix(g, sparse = FALSE)
+  A_sparse <- as_biadjacency_matrix(g, sparse = TRUE)
+  expect_equal(A_dense, as.matrix(A_sparse))
+  expect_equal(unname(A_dense[, 1]), c(1, 1))
+})
+
+test_that("as_biadjacency_matrix() handles a non-bipartite edge with weights -- dense", {
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  V(g)$type <- c(FALSE, FALSE, TRUE)
+  E(g)$weight <- 7:8
+
+  # Like the unweighted dense matrix, the edge within a partition is ignored.
+  expect_warning(
+    A <- as_biadjacency_matrix(g, sparse = FALSE),
+    "ignored"
+  )
+  expect_equal(
+    A,
+    matrix(c(0, 8), ncol = 1, dimnames = list(c("1", "2"), "3"))
+  )
+  expect_warning(
+    as_biadjacency_matrix(g, weights = NA, sparse = FALSE),
+    "ignored"
+  )
+  expect_error(
+    as_biadjacency_matrix(g, sparse = TRUE),
+    "not a bipartite graph"
+  )
 })
 
 # --- weights parameter: the four input modes -------------------------------
@@ -374,10 +570,64 @@ test_that("as_adjacency_matrix(attr =) is deprecated but still works", {
   g <- make_full_graph(4, directed = FALSE)
   E(g)$weight <- 1:6
   expected <- as_adjacency_matrix(g, weights = "weight", sparse = FALSE)
-  expect_snapshot(
+  expect_snapshot_igraph(
     A <- as_adjacency_matrix(g, attr = "weight", sparse = FALSE)
   )
   expect_equal(A, expected)
+})
+
+test_that("as_adjacency_matrix(attr = NULL) still means unweighted", {
+  # `attr = NULL` was the documented spelling of "give me a plain 0/1 matrix";
+  # `weights = NULL` means the opposite, "use the weight attribute if there is
+  # one". Translating one into the other inverted every call that spelled it
+  # out -- silently, since the graph having a `weight` attribute is exactly the
+  # case where the caller bothers to ask for an unweighted matrix.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  E(g)$weight <- c(0.5, 0.7)
+
+  expect_equal(
+    as_adjacency_matrix(g, attr = NULL, sparse = FALSE),
+    as_adjacency_matrix(g, weights = NA, sparse = FALSE)
+  )
+  expect_true(all(as_adjacency_matrix(g, attr = NULL, sparse = FALSE) %in% 0:1))
+
+  # And the other spellings keep their meanings.
+  expect_equal(
+    as_adjacency_matrix(g, attr = "weight", sparse = FALSE),
+    as_adjacency_matrix(g, weights = "weight", sparse = FALSE)
+  )
+})
+
+test_that("as_biadjacency_matrix(attr = NULL) still means unweighted", {
+  # Same translation, same shared helper -- the second caller of it.
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g <- make_bipartite_graph(c(0, 1, 0, 1), c(1, 2, 3, 4))
+  E(g)$weight <- c(0.5, 0.7)
+
+  expect_equal(
+    as_biadjacency_matrix(g, attr = NULL, sparse = FALSE),
+    as_biadjacency_matrix(g, weights = NA, sparse = FALSE)
+  )
+  expect_true(
+    all(as_biadjacency_matrix(g, attr = NULL, sparse = FALSE) %in% 0:1)
+  )
+})
+
+test_that("the `attr` deprecation warning spells out the NULL translation", {
+  # Following the bare "use `weights` instead" advice literally would turn
+  # `attr = NULL` into `weights = NULL`, which means the opposite thing. The
+  # extra line is only there for the `NULL` case, so both are snapshotted.
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  E(g)$weight <- c(0.5, 0.7)
+
+  expect_snapshot_igraph(
+    A <- as_adjacency_matrix(g, attr = NULL, sparse = FALSE)
+  )
+  expect_snapshot_igraph(
+    B <- as_adjacency_matrix(g, attr = "weight", sparse = FALSE)
+  )
 })
 
 test_that("as_adjacency_matrix() wires up legacy `attr` recovery", {
@@ -440,7 +690,7 @@ test_that("as_biadjacency_matrix(attr =) is deprecated but still works", {
   g <- make_bipartite_graph(c(0, 1, 0, 1, 0, 0), c(1, 2, 2, 3, 3, 4))
   E(g)$weight <- c(2, 4, 6)
   expected <- as_biadjacency_matrix(g, weights = "weight", sparse = FALSE)
-  expect_snapshot(
+  expect_snapshot_igraph(
     A <- as_biadjacency_matrix(g, attr = "weight", sparse = FALSE)
   )
   expect_equal(A, expected)
@@ -490,7 +740,7 @@ test_that("as_adj_list works", {
   expect_isomorphic(
     g,
     g_same,
-    method = "vf2",
+    algorithm = "vf2",
     vertex.color1 = seq_len(vcount(g)),
     vertex.color2 = seq_len(vcount(g_same))
   )
@@ -556,7 +806,7 @@ test_that("as_adj_list works when return.vs.es is FALSE", {
   expect_isomorphic(
     g,
     g2,
-    method = "vf2",
+    algorithm = "vf2",
     vertex.color1 = 1:vcount(g),
     vertex.color2 = 1:vcount(g2)
   )
@@ -612,42 +862,76 @@ test_that("as_edgelist works", {
   igraph_local_seed(42)
   g <- sample_gnp(100, 3 / 100)
   el <- as_edgelist(g)
-  g2 <- make_graph(t(el), n = vcount(g), dir = FALSE)
+  g2 <- make_graph(el, n = vcount(g), dir = FALSE)
   expect_isomorphic(g, g2)
 })
 
-test_that("as_edgelist with as.vector = TRUE works", {
-  # Test basic functionality with numeric vertices
-  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5))
-  edges_vec <- as_edgelist(g, names = FALSE, as.vector = TRUE)
-  expect_equal(edges_vec, c(1, 2, 2, 3, 3, 4, 4, 5))
-  expect_type(edges_vec, "double")
+test_that("as_edgelist(flat = TRUE) matches the transposed matrix", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4), directed = TRUE)
+  flat <- as_edgelist(g, flat = TRUE)
+  expect_identical(flat, c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4))
+  expect_identical(flat, as.vector(t(as_edgelist(g))))
 
-  # Test that we can recreate the graph
-  g2 <- make_graph(edges_vec)
-  expect_identical_graphs(g, g2)
-
-  # Test with named vertices
   V(g)$name <- letters[1:5]
-  edges_vec_named <- as_edgelist(g, names = TRUE, as.vector = TRUE)
-  expect_equal(edges_vec_named, c("a", "b", "b", "c", "c", "d", "d", "e"))
-  expect_type(edges_vec_named, "character")
+  flat_named <- as_edgelist(g, flat = TRUE)
+  expect_identical(flat_named, as.vector(t(as_edgelist(g))))
+  expect_identical(
+    as_edgelist(g, names = FALSE, flat = TRUE),
+    as.vector(t(as_edgelist(g, names = FALSE)))
+  )
+})
 
-  # Test with empty graph
-  g_empty <- make_graph(c(), n = 3)
-  edges_empty <- as_edgelist(g_empty, names = FALSE, as.vector = TRUE)
-  expect_equal(edges_empty, numeric(0))
+test_that("as_edgelist(flat = TRUE) round-trips through make_graph()", {
+  edges <- c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4)
 
-  # Test default behavior unchanged (as.vector = FALSE)
-  el_matrix <- as_edgelist(g, names = FALSE)
-  expect_true(is.matrix(el_matrix))
-  expect_equal(ncol(el_matrix), 2)
+  g_dir <- make_graph(edges, directed = TRUE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_dir, flat = TRUE), directed = TRUE),
+    g_dir
+  )
 
-  # Test that as.vector = TRUE is more efficient than t()
-  g_large <- sample_gnp(100, 3 / 100)
-  edges_direct <- as_edgelist(g_large, names = FALSE, as.vector = TRUE)
-  edges_transpose <- as.vector(t(as_edgelist(g_large, names = FALSE)))
-  expect_equal(edges_direct, edges_transpose)
+  g_undir <- make_graph(edges, directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_undir, flat = TRUE), directed = FALSE),
+    g_undir
+  )
+
+  g_named <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = TRUE)
+  flat_named <- as_edgelist(g_named, flat = TRUE)
+  expect_identical(flat_named, c("a", "b", "b", "c", "c", "a"))
+  expect_identical_graphs(make_graph(flat_named, directed = TRUE), g_named)
+
+  g_named_undir <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_named_undir, flat = TRUE), directed = FALSE),
+    g_named_undir
+  )
+})
+
+test_that("as_edgelist(flat = TRUE) works on graphs without edges", {
+  g <- make_empty_graph(3, directed = TRUE)
+  expect_identical(as_edgelist(g, flat = TRUE), numeric(0))
+  expect_identical_graphs(
+    make_graph(as_edgelist(g, flat = TRUE), n = 3, directed = TRUE),
+    g
+  )
+
+  V(g)$name <- c("a", "b", "c")
+  expect_identical(as_edgelist(g, flat = TRUE), character(0))
+  expect_identical(dim(as_edgelist(g)), c(0L, 2L))
+})
+
+test_that("as_edgelist() keeps returning a matrix by default", {
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  expect_identical(as_edgelist(g), matrix(c(1, 2, 2, 3), ncol = 2))
+})
+
+test_that("as_edgelist() checks `flat`", {
+  g <- make_graph(c(1, 2), directed = TRUE)
+  expect_snapshot(error = TRUE, {
+    as_edgelist(g, flat = NA)
+    as_edgelist(g, flat = "yes")
+  })
 })
 
 test_that("as_biadjacency_matrix() works -- dense", {
@@ -734,7 +1018,7 @@ test_that("graphNEL conversion works", {
   g <- sample_gnp(100, 5 / 100)
   g_graphnel <- as_graphnel(g)
   g2 <- graph_from_graphnel(g_graphnel)
-  gi <- isomorphic(g, g2, method = "vf2")
+  gi <- isomorphic(g, g2, algorithm = "vf2")
   expect_true(gi)
 
   ## Attributes
@@ -979,7 +1263,7 @@ test_that("as_adjacency_matrix() comprehensive snapshot tests", {
 
   # Undirected, unweighted, sparse
   g_undir_unwt <- as_undirected(
-    make_graph(c(1, 2, 2, 3, 3, 1)),
+    make_graph(c(1, 2, 2, 3, 3, 1), directed = TRUE),
     mode = "collapse"
   )
   expect_snapshot(as_adjacency_matrix(g_undir_unwt, sparse = TRUE))
@@ -1095,7 +1379,7 @@ test_that("as_adj_list() covers tail args by name and recovers positional calls"
   )
 
   # The positional mode is visible on a directed path.
-  g_dir <- make_graph(c(1, 2, 2, 3))
+  g_dir <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   lifecycle::expect_deprecated(
     res <- as_adj_list(g_dir, "out")
   )
@@ -1115,13 +1399,50 @@ test_that("as_adj_edge_list() covers tail args by name and recovers positional c
   expect_identical(as.numeric(ael_twice[[1]]), c(4, 4, 1, 3))
   expect_identical(as.numeric(ael_ignore[[1]]), c(1, 3))
 
-  g_dir <- make_graph(c(1, 2, 2, 3))
+  g_dir <- make_graph(c(1, 2, 2, 3), directed = TRUE)
   lifecycle::expect_deprecated(
     res <- as_adj_edge_list(g_dir, "out")
   )
   expect_identical(
     lapply(res, as.numeric),
     lapply(as_adj_edge_list(g_dir, mode = "out"), as.numeric)
+  )
+})
+
+test_that("as_adj_list() and as_adj_edge_list() count a directed loop like degree()", {
+  # A loop at vertex 1 and an edge 1 -> 2
+  g <- make_graph(c(1, 1, 1, 2), directed = TRUE)
+
+  for (mode in c("all", "out", "in")) {
+    for (loops in c("twice", "once", "none")) {
+      deg <- degree(g, mode = mode, loops = loops)
+      al <- as_adj_list(g, mode = mode, loops = loops)
+      ael <- as_adj_edge_list(g, mode = mode, loops = loops)
+      expect_equal(lengths(al), deg, ignore_attr = TRUE)
+      expect_equal(lengths(ael), deg, ignore_attr = TRUE)
+    }
+  }
+
+  # With mode = "all" the loop is listed twice by default, once per end,
+  # as neighbors() lists it
+  expect_equal(as.numeric(as_adj_list(g, mode = "all")[[1]]), c(1, 1, 2))
+  expect_equal(
+    as.numeric(as_adj_list(g, mode = "all")[[1]]),
+    as.numeric(neighbors(g, 1, mode = "all"))
+  )
+  expect_equal(as.numeric(as_adj_edge_list(g, mode = "all")[[1]]), c(1, 1, 2))
+  expect_equal(as.numeric(as_adj_list(g, mode = "out")[[1]]), c(1, 2))
+})
+
+test_that("as_adj_list() and as_adj_edge_list() accept `ignore` as a synonym of `none`", {
+  g <- make_graph(c(1, 1, 1, 2), directed = FALSE)
+  expect_identical(
+    as_adj_list(g, loops = "ignore"),
+    as_adj_list(g, loops = "none")
+  )
+  expect_identical(
+    as_adj_edge_list(g, loops = "ignore"),
+    as_adj_edge_list(g, loops = "none")
   )
 })
 
@@ -1212,7 +1533,7 @@ test_that("graph_from_graphnel() covers tail args by name and recovers positiona
     gnel,
     name = TRUE,
     weight = TRUE,
-    unlist.attrs = TRUE
+    unlist_attrs = TRUE
   )
   expect_isomorphic(g_full, g)
   expect_identical(V(g_full)$name, letters[1:4])
@@ -1224,7 +1545,7 @@ test_that("graph_from_graphnel() covers tail args by name and recovers positiona
     gnel,
     name = FALSE,
     weight = FALSE,
-    unlist.attrs = FALSE
+    unlist_attrs = FALSE
   )
   expect_false("name" %in% vertex_attr_names(g_min))
   expect_false(is_weighted(g_min))
@@ -1235,4 +1556,16 @@ test_that("graph_from_graphnel() covers tail args by name and recovers positiona
     res <- graph_from_graphnel(gnel, FALSE)
   )
   expect_identical_graphs(res, graph_from_graphnel(gnel, name = FALSE))
+})
+
+test_that("graph_from_graphnel(unlist.attrs = ) is renamed to `unlist_attrs`", {
+  skip_if_not_installed("graph")
+  gnel <- as_graphnel(make_ring(5))
+  expect_legacy_arg(
+    graph_from_graphnel,
+    list(gnel),
+    "unlist.attrs",
+    "unlist_attrs",
+    FALSE
+  )
 })

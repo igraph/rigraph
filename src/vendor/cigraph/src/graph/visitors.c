@@ -1,5 +1,5 @@
 /*
-   IGraph library.
+   igraph library.
    Copyright (C) 2006-2023  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
@@ -43,7 +43,7 @@
  * arguments provided by this function to a null pointer.
  *
  * \param graph The input graph.
- * \param root The id of the root vertex. It is ignored if the \c
+ * \param root The ID of the root vertex. It is ignored if the \c
  *        roots argument is not a null pointer.
  * \param roots Pointer to an initialized vector, or a null
  *        pointer. If not a null pointer, then it is a vector
@@ -63,23 +63,23 @@
  * \param restricted If not a null pointer, then it must be a pointer
  *        to a vector containing vertex IDs. The BFS is carried out
  *        only on these vertices.
- * \param order If not null pointer, then the vertex IDs of the graph are
+ * \param order If not a null pointer, then the vertex IDs of the graph are
  *        stored here, in the same order as they were visited.
  * \param rank If not a null pointer, then the rank of each vertex is
  *        stored here.
- * \param parents If not a null pointer, then the id of the parent of
+ * \param parents If not a null pointer, then the ID of the parent of
  *        each vertex is stored here. When a vertex was not visited
  *        during the traversal, -2 will be stored as the ID of its parent.
  *        When a vertex was visited during the traversal and it was one of
  *        the roots of the search trees, -1 will be stored as the ID of
  *        its parent.
- * \param pred If not a null pointer, then the id of vertex that was
+ * \param pred If not a null pointer, then the ID of the vertex that was
  *        visited before the current one is stored here. If there is
  *        no such vertex (the current vertex is the root of a search
  *        tree), then -1 is stored as the predecessor of the vertex.
  *        If the vertex was not visited at all, then -2 is stored for
  *        the predecessor of the vertex.
- * \param succ If not a null pointer, then the id of the vertex that
+ * \param succ If not a null pointer, then the ID of the vertex that
  *        was visited after the current one is stored here. If there
  *        is no such vertex (the current one is the last in a search
  *        tree), then -1 is stored as the successor of the vertex.
@@ -102,7 +102,7 @@
  * \example examples/simple/igraph_bfs_callback.c
  */
 igraph_error_t igraph_bfs(const igraph_t *graph,
-               igraph_integer_t root, const igraph_vector_int_t *roots,
+               igraph_int_t root, const igraph_vector_int_t *roots,
                igraph_neimode_t mode, igraph_bool_t unreachable,
                const igraph_vector_int_t *restricted,
                igraph_vector_int_t *order, igraph_vector_int_t *rank,
@@ -111,21 +111,21 @@ igraph_error_t igraph_bfs(const igraph_t *graph,
                igraph_vector_int_t *dist, igraph_bfshandler_t *callback,
                void *extra) {
 
-    const igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    const igraph_int_t no_of_nodes = igraph_vcount(graph);
 
     igraph_error_t ret;
 
     igraph_dqueue_int_t Q;
-    igraph_integer_t actroot = 0;
+    igraph_int_t actroot = 0;
     igraph_bitset_t added;
 
     igraph_lazy_adjlist_t adjlist;
 
-    igraph_integer_t act_rank = 0;
-    igraph_integer_t pred_vec = -1;
+    igraph_int_t act_rank = 0;
+    igraph_int_t pred_vec = -1;
 
-    igraph_integer_t rootpos = 0;
-    igraph_integer_t noroots = roots ? igraph_vector_int_size(roots) : 1;
+    igraph_int_t rootpos = 0;
+    igraph_int_t noroots = roots ? igraph_vector_int_size(roots) : 1;
 
     if (!roots && (root < 0 || root >= no_of_nodes)) {
         IGRAPH_ERROR("Invalid root vertex in BFS.", IGRAPH_EINVVID);
@@ -158,10 +158,10 @@ igraph_error_t igraph_bfs(const igraph_t *graph,
        found. Special care must be taken for vertices that are not in
        the restricted set, but are to be used as 'root' vertices. */
     if (restricted) {
-        igraph_integer_t i, n = igraph_vector_int_size(restricted);
+        igraph_int_t i, n = igraph_vector_int_size(restricted);
         igraph_bitset_fill(&added, true);
         for (i = 0; i < n; i++) {
-            igraph_integer_t v = VECTOR(*restricted)[i];
+            igraph_int_t v = VECTOR(*restricted)[i];
             IGRAPH_BIT_CLEAR(added, v);
         }
     }
@@ -220,13 +220,13 @@ igraph_error_t igraph_bfs(const igraph_t *graph,
         pred_vec = -1;
 
         while (!igraph_dqueue_int_empty(&Q)) {
-            igraph_integer_t actvect = igraph_dqueue_int_pop(&Q);
-            igraph_integer_t actdist = igraph_dqueue_int_pop(&Q);
-            igraph_integer_t succ_vec;
+            igraph_int_t actvect = igraph_dqueue_int_pop(&Q);
+            igraph_int_t actdist = igraph_dqueue_int_pop(&Q);
+            igraph_int_t succ_vec;
             igraph_vector_int_t *neis = igraph_lazy_adjlist_get(&adjlist, actvect);
 
             IGRAPH_CHECK_OOM(neis, "Failed to query neighbors.");
-            const igraph_integer_t n = igraph_vector_int_size(neis);
+            const igraph_int_t n = igraph_vector_int_size(neis);
 
             if (pred) {
                 VECTOR(*pred)[actvect] = pred_vec;
@@ -241,8 +241,8 @@ igraph_error_t igraph_bfs(const igraph_t *graph,
                 VECTOR(*dist)[actvect] = actdist;
             }
 
-            for (igraph_integer_t i = 0; i < n; i++) {
-                igraph_integer_t nei = VECTOR(*neis)[i];
+            for (igraph_int_t i = 0; i < n; i++) {
+                igraph_int_t nei = VECTOR(*neis)[i];
                 if (! IGRAPH_BIT_TEST(added, nei)) {
                     IGRAPH_BIT_SET(added, nei);
                     IGRAPH_CHECK(igraph_dqueue_int_push(&Q, nei));
@@ -291,14 +291,14 @@ cleanup:
  * Breadth-first search, single-source version
  *
  * An alternative breadth-first search implementation to cater for the
- * simpler use-cases when only a single breadth-first search has to be conducted
+ * simpler use cases when only a single breadth-first search has to be conducted
  * from a source node and most of the output arguments from \ref igraph_bfs
  * are not needed. It is allowed to supply null pointers as
  * the output arguments the user is not interested in, in this case they will
  * be ignored.
  *
  * \param graph The input graph.
- * \param root The id of the root vertex.
+ * \param root The ID of the root vertex.
  * \param mode For directed graphs, it defines which edges to follow.
  *        \c IGRAPH_OUT means following the direction of the edges,
  *        \c IGRAPH_IN means the opposite, and
@@ -326,17 +326,17 @@ cleanup:
  * \example examples/simple/igraph_bfs_simple.c
  */
 igraph_error_t igraph_bfs_simple(
-    const igraph_t *graph, igraph_integer_t root, igraph_neimode_t mode,
+    const igraph_t *graph, igraph_int_t root, igraph_neimode_t mode,
     igraph_vector_int_t *order, igraph_vector_int_t *layers,
     igraph_vector_int_t *parents
 ) {
 
-    const igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    const igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_dqueue_int_t q;
-    igraph_integer_t num_visited = 0;
+    igraph_int_t num_visited = 0;
     igraph_vector_int_t neis;
     igraph_bitset_t added;
-    igraph_integer_t lastlayer = -1;
+    igraph_int_t lastlayer = -1;
 
     if (!igraph_is_directed(graph)) {
         mode = IGRAPH_ALL;
@@ -345,6 +345,10 @@ igraph_error_t igraph_bfs_simple(
     if (mode != IGRAPH_OUT && mode != IGRAPH_IN &&
         mode != IGRAPH_ALL) {
         IGRAPH_ERROR("Invalid mode argument.", IGRAPH_EINVMODE);
+    }
+
+    if (root < 0 || root >= no_of_nodes) {
+        IGRAPH_ERROR("Invalid root vertex in BFS.", IGRAPH_EINVVID);
     }
 
     /* temporary storage */
@@ -382,13 +386,14 @@ igraph_error_t igraph_bfs_simple(
     IGRAPH_BIT_SET(added, root);
 
     while (!igraph_dqueue_int_empty(&q)) {
-        igraph_integer_t actvect = igraph_dqueue_int_pop(&q);
-        igraph_integer_t actdist = igraph_dqueue_int_pop(&q);
-        IGRAPH_CHECK(igraph_neighbors(graph, &neis, actvect,
-                                      mode));
-        igraph_integer_t nei_count = igraph_vector_int_size(&neis);
-        for (igraph_integer_t i = 0; i < nei_count; i++) {
-            const igraph_integer_t neighbor = VECTOR(neis)[i];
+        igraph_int_t actvect = igraph_dqueue_int_pop(&q);
+        igraph_int_t actdist = igraph_dqueue_int_pop(&q);
+        IGRAPH_CHECK(igraph_neighbors(
+            graph, &neis, actvect, mode, IGRAPH_LOOPS, IGRAPH_MULTIPLE
+        ));
+        igraph_int_t nei_count = igraph_vector_int_size(&neis);
+        for (igraph_int_t i = 0; i < nei_count; i++) {
+            const igraph_int_t neighbor = VECTOR(neis)[i];
             if (! IGRAPH_BIT_TEST(added, neighbor)) {
                 IGRAPH_BIT_SET(added, neighbor);
                 if (parents) {
@@ -436,7 +441,7 @@ igraph_error_t igraph_bfs_simple(
  * vertex IDs.
  *
  * \param graph The input graph.
- * \param root The id of the root vertex.
+ * \param root The ID of the root vertex.
  * \param mode For directed graphs, it defines which edges to follow.
  *        \c IGRAPH_OUT means following the direction of the edges,
  *        \c IGRAPH_IN means the opposite, and
@@ -446,7 +451,7 @@ igraph_error_t igraph_bfs_simple(
  *        the vertices that are unreachable from the given root
  *        node(s). If true, then additional searches are performed
  *        until all vertices are visited.
- * \param order If not null pointer, then the vertex IDs of the graph are
+ * \param order If not a null pointer, then the vertex IDs of the graph are
  *        stored here, in the same order as they were discovered. The tail of
  *        the vector will be padded with -1 to ensure that the length of the
  *        vector is the same as the number of vertices, even if some vertices
@@ -456,7 +461,7 @@ igraph_error_t igraph_bfs_simple(
  *        their subtree. The tail of the vector will be padded with -1 to ensure
  *        that the length of the vector is the same as the number of vertices,
  *        even if some vertices were not visited during the traversal.
- * \param parents If not a null pointer, then the id of the parent of
+ * \param parents If not a null pointer, then the ID of the parent of
  *        each vertex is stored here. -1 will be stored for the root of the
  *        search tree; -2 will be stored for vertices that were not visited.
  * \param dist If not a null pointer, then the distance from the root of
@@ -475,7 +480,7 @@ igraph_error_t igraph_bfs_simple(
  * edges.
  */
 
-igraph_error_t igraph_dfs(const igraph_t *graph, igraph_integer_t root,
+igraph_error_t igraph_dfs(const igraph_t *graph, igraph_int_t root,
                igraph_neimode_t mode, igraph_bool_t unreachable,
                igraph_vector_int_t *order,
                igraph_vector_int_t *order_out, igraph_vector_int_t *parents,
@@ -483,18 +488,18 @@ igraph_error_t igraph_dfs(const igraph_t *graph, igraph_integer_t root,
                igraph_dfshandler_t *out_callback,
                void *extra) {
 
-    const igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    const igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_lazy_adjlist_t adjlist;
     igraph_stack_int_t stack;
     igraph_bitset_t added;
     igraph_vector_int_t nptr;
     igraph_error_t ret;
-    igraph_integer_t act_rank = 0;
-    igraph_integer_t rank_out = 0;
-    igraph_integer_t act_dist = 0;
+    igraph_int_t act_rank = 0;
+    igraph_int_t rank_out = 0;
+    igraph_int_t act_dist = 0;
 
     if (root < 0 || root >= no_of_nodes) {
-        IGRAPH_ERROR("Invalid root vertex for DFS.", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Invalid root vertex for DFS.", IGRAPH_EINVVID);
     }
 
     if (mode != IGRAPH_OUT && mode != IGRAPH_IN &&
@@ -553,7 +558,7 @@ igraph_error_t igraph_dfs(const igraph_t *graph, igraph_integer_t root,
         }
     }
 
-    for (igraph_integer_t actroot = 0; actroot < no_of_nodes; ) {
+    for (igraph_int_t actroot = 0; actroot < no_of_nodes; ) {
 
         /* 'root' first, then all other vertices */
         if (igraph_stack_int_empty(&stack)) {
@@ -588,17 +593,17 @@ igraph_error_t igraph_dfs(const igraph_t *graph, igraph_integer_t root,
         }
 
         while (!igraph_stack_int_empty(&stack)) {
-            igraph_integer_t actvect = igraph_stack_int_top(&stack);
-            igraph_integer_t *ptr = igraph_vector_int_get_ptr(&nptr, actvect);
+            igraph_int_t actvect = igraph_stack_int_top(&stack);
+            igraph_int_t *ptr = igraph_vector_int_get_ptr(&nptr, actvect);
 
             igraph_vector_int_t *neis = igraph_lazy_adjlist_get(&adjlist, actvect);
             IGRAPH_CHECK_OOM(neis, "Failed to query neighbors.");
 
-            const igraph_integer_t n = igraph_vector_int_size(neis);
+            const igraph_int_t n = igraph_vector_int_size(neis);
 
             /* Search for a neighbor that was not yet visited */
             igraph_bool_t any = false;
-            igraph_integer_t nei = 0;
+            igraph_int_t nei = 0;
             while (!any && (*ptr) < n) {
                 nei = VECTOR(*neis)[(*ptr)];
                 any = !IGRAPH_BIT_TEST(added, nei);

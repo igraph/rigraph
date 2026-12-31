@@ -126,34 +126,50 @@ is_chordal <- function(
   newgraph = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: is_chordal, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(
-        alpha = alpha,
-        alpham1 = alpham1,
-        fillin = fillin,
-        newgraph = newgraph
-      ),
-      recover_new = c("alpha", "alpham1", "fillin", "newgraph"),
-      recover_old = c("alpha", "alpham1", "fillin", "newgraph"),
-      match_names = c("alpha", "alpham1", "fillin", "newgraph"),
-      match_to = c("alpha", "alpham1", "fillin", "newgraph"),
-      defaults = list(
-        alpha = NULL,
-        alpham1 = NULL,
-        fillin = FALSE,
-        newgraph = FALSE
-      ),
-      head_args = c("graph"),
-      fn_name = "is_chordal"
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("a", "al", "alp", "alph"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn is_chordal}.")
+    # Pre-3.0.0 signature: is_chordal(graph, alpha, alpham1, fillin, newgraph)
+    .old_signature <- function(alpha, alpham1, fillin, newgraph, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn is_chordal}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn is_chordal}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(alpha)) base::c(alpha = "alpha"),
+        if (!base::missing(alpham1)) base::c(alpham1 = "alpham1"),
+        if (!base::missing(fillin)) base::c(fillin = "fillin"),
+        if (!base::missing(newgraph)) base::c(newgraph = "newgraph")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(alpha)) "alpha",
+      if (!base::missing(alpham1)) "alpham1",
+      if (!base::missing(fillin)) "fillin",
+      if (!base::missing(newgraph)) "newgraph"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("alpha", "alpham1", "fillin", "newgraph")[base::pmatch(.arg_tags, base::c("alpha", "alpham1", "fillin", "newgraph"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `is_chordal()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  is_chordal(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    is_chordal(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 

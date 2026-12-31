@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2013  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   igraph library.
+   Copyright (C) 2013-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -26,10 +24,9 @@
 #include "igraph_adjlist.h"
 #include "igraph_dqueue.h"
 #include "igraph_interface.h"
-#include "igraph_memory.h"
 #include "igraph_operators.h"
+#include "igraph_properties.h"
 #include "igraph_stack.h"
-#include "igraph_structural.h"
 
 #include "core/interruption.h"
 
@@ -41,6 +38,7 @@
  * from the local neighborhood of each vertex. For details, see
  * Priebe, C. E., Conroy, J. M., Marchette, D. J., Park, Y. (2005).
  * Scan Statistics on Enron Graphs. Computational and Mathematical Organization Theory.
+ * https://doi.org/10.1007/s10588-005-5378-z
  * </para>
  */
 
@@ -65,46 +63,7 @@
 igraph_error_t igraph_local_scan_0(const igraph_t *graph, igraph_vector_t *res,
                         const igraph_vector_t *weights,
                         igraph_neimode_t mode) {
-    return igraph_strength(graph, res, igraph_vss_all(), mode, /*loops=*/ 1,
-                    weights);
-}
-
-/* This removes loop, multiple edges and edges that point
-   "backwards" according to the rank vector. It works on
-   edge lists */
-
-static igraph_error_t igraph_i_trans4_il_simplify(const igraph_t *graph, igraph_inclist_t *il,
-                                       const igraph_vector_int_t *rank) {
-
-    igraph_integer_t i;
-    igraph_integer_t n = il->length;
-    igraph_vector_int_t mark;
-
-    IGRAPH_VECTOR_INT_INIT_FINALLY(&mark, n);
-
-    for (i = 0; i < n; i++) {
-        igraph_vector_int_t *v = &il->incs[i];
-        igraph_integer_t j, l = igraph_vector_int_size(v);
-        igraph_integer_t irank = VECTOR(*rank)[i];
-        VECTOR(mark)[i] = i + 1;
-        for (j = 0; j < l; /* nothing */) {
-            igraph_integer_t edge = VECTOR(*v)[j];
-            igraph_integer_t e = IGRAPH_OTHER(graph, edge, i);
-            if (VECTOR(*rank)[e] > irank && VECTOR(mark)[e] != i + 1) {
-                VECTOR(mark)[e] = i + 1;
-                j++;
-            } else {
-                VECTOR(*v)[j] = igraph_vector_int_tail(v);
-                igraph_vector_int_pop_back(v);
-                l--;
-            }
-        }
-    }
-
-    igraph_vector_int_destroy(&mark);
-    IGRAPH_FINALLY_CLEAN(1);
-    return IGRAPH_SUCCESS;
-
+    return igraph_strength(graph, res, igraph_vss_all(), mode, IGRAPH_LOOPS, weights);
 }
 
 /* This one handles both weighted and unweighted cases */
@@ -114,9 +73,9 @@ static igraph_error_t igraph_i_local_scan_1_directed(const igraph_t *graph,
                                           const igraph_vector_t *weights,
                                           igraph_neimode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_inclist_t incs;
-    igraph_integer_t i, node;
+    igraph_int_t i, node;
 
     igraph_vector_int_t neis;
 
@@ -130,15 +89,15 @@ static igraph_error_t igraph_i_local_scan_1_directed(const igraph_t *graph,
 
     for (node = 0; node < no_of_nodes; node++) {
         igraph_vector_int_t *edges1 = igraph_inclist_get(&incs, node);
-        igraph_integer_t edgeslen1 = igraph_vector_int_size(edges1);
+        igraph_int_t edgeslen1 = igraph_vector_int_size(edges1);
 
         IGRAPH_ALLOW_INTERRUPTION();
 
         /* Mark neighbors and self */
         VECTOR(neis)[node] = node + 1;
         for (i = 0; i < edgeslen1; i++) {
-            igraph_integer_t e = VECTOR(*edges1)[i];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, e, node);
+            igraph_int_t e = VECTOR(*edges1)[i];
+            igraph_int_t nei = IGRAPH_OTHER(graph, e, node);
             igraph_real_t w = weights ? VECTOR(*weights)[e] : 1;
             VECTOR(neis)[nei] = node + 1;
             VECTOR(*res)[node] += w;
@@ -146,16 +105,16 @@ static igraph_error_t igraph_i_local_scan_1_directed(const igraph_t *graph,
 
         /* Crawl neighbors */
         for (i = 0; i < edgeslen1; i++) {
-            igraph_integer_t e2 = VECTOR(*edges1)[i];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, e2, node);
+            igraph_int_t e2 = VECTOR(*edges1)[i];
+            igraph_int_t nei = IGRAPH_OTHER(graph, e2, node);
             if (nei == node) {
                 break;
             }
             igraph_vector_int_t *edges2 = igraph_inclist_get(&incs, nei);
-            igraph_integer_t j, edgeslen2 = igraph_vector_int_size(edges2);
+            igraph_int_t j, edgeslen2 = igraph_vector_int_size(edges2);
             for (j = 0; j < edgeslen2; j++) {
-                igraph_integer_t e2 = VECTOR(*edges2)[j];
-                igraph_integer_t nei2 = IGRAPH_OTHER(graph, e2, nei);
+                igraph_int_t e2 = VECTOR(*edges2)[j];
+                igraph_int_t nei2 = IGRAPH_OTHER(graph, e2, nei);
                 igraph_real_t w2 = weights ? VECTOR(*weights)[e2] : 1;
                 if (VECTOR(neis)[nei2] == node + 1) {
                     VECTOR(*res)[node] += w2;
@@ -176,9 +135,9 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
                                               igraph_vector_t *res,
                                               const igraph_vector_t *weights) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_inclist_t incs;
-    igraph_integer_t i, node;
+    igraph_int_t i, node;
 
     igraph_vector_int_t neis;
 
@@ -192,7 +151,7 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
 
     for (node = 0; node < no_of_nodes; node++) {
         igraph_vector_int_t *edges1 = igraph_inclist_get(&incs, node);
-        igraph_integer_t edgeslen1 = igraph_vector_int_size(edges1);
+        igraph_int_t edgeslen1 = igraph_vector_int_size(edges1);
 
         IGRAPH_ALLOW_INTERRUPTION();
 
@@ -201,8 +160,8 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
            double count its incident edges later, when we are going over the
            incident edges of ego's neighbors. */
         for (i = 0; i < edgeslen1; i++) {
-            igraph_integer_t e = VECTOR(*edges1)[i];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, e, node);
+            igraph_int_t e = VECTOR(*edges1)[i];
+            igraph_int_t nei = IGRAPH_OTHER(graph, e, node);
             igraph_real_t w = weights ? VECTOR(*weights)[e] : 1;
             VECTOR(neis)[nei] = node + 1;
             VECTOR(*res)[node] += w;
@@ -215,18 +174,18 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
            only crawled once. We count all qualifying edges of ego, and
            then unmark ego to avoid double counting. */
         for (i = 0; i < edgeslen1; i++) {
-            igraph_integer_t e2 = VECTOR(*edges1)[i];
-            igraph_integer_t nei = IGRAPH_OTHER(graph, e2, node);
+            igraph_int_t e2 = VECTOR(*edges1)[i];
+            igraph_int_t nei = IGRAPH_OTHER(graph, e2, node);
             igraph_vector_int_t *edges2;
-            igraph_integer_t j, edgeslen2;
+            igraph_int_t j, edgeslen2;
             if (VECTOR(neis)[nei] != node + 1) {
                 continue;
             }
             edges2 = igraph_inclist_get(&incs, nei);
             edgeslen2 = igraph_vector_int_size(edges2);
             for (j = 0; j < edgeslen2; j++) {
-                igraph_integer_t e2 = VECTOR(*edges2)[j];
-                igraph_integer_t nei2 = IGRAPH_OTHER(graph, e2, nei);
+                igraph_int_t e2 = VECTOR(*edges2)[j];
+                igraph_int_t nei2 = IGRAPH_OTHER(graph, e2, nei);
                 igraph_real_t w2 = weights ? VECTOR(*weights)[e2] : 1;
                 if (VECTOR(neis)[nei2] == node + 1) {
                     VECTOR(*res)[node] += w2;
@@ -248,7 +207,7 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
  * \function igraph_local_scan_1_ecount
  * Local scan-statistics, k=1, edge count and sum of weights
  *
- * Count the number of edges or the sum the edge weights in the
+ * Count the number of edges or the sum of the edge weights in the
  * 1-neighborhood of vertices.
  *
  * \param graph The input graph
@@ -264,6 +223,13 @@ static igraph_error_t igraph_i_local_scan_1_directed_all(const igraph_t *graph,
 igraph_error_t igraph_local_scan_1_ecount(const igraph_t *graph, igraph_vector_t *res,
                                const igraph_vector_t *weights,
                                igraph_neimode_t mode) {
+
+    const igraph_int_t ecount = igraph_ecount(graph);
+
+    if (weights && igraph_vector_size(weights) != ecount) {
+        IGRAPH_ERRORF("Weight vector length (%" IGRAPH_PRId ") does not match number of edges (%" IGRAPH_PRId ").",
+                      IGRAPH_EINVAL, igraph_vector_size(weights), ecount);
+    }
 
     if (igraph_is_directed(graph)) {
         if (mode != IGRAPH_ALL) {
@@ -284,7 +250,7 @@ static igraph_error_t igraph_i_local_scan_0_them_w(const igraph_t *us, const igr
     igraph_t is;
     igraph_vector_int_t map2;
     igraph_vector_t weights;
-    igraph_integer_t i, m;
+    igraph_int_t i, m;
 
     if (!weights_them) {
         IGRAPH_ERROR("Edge weights not given for weighted scan-0",
@@ -325,7 +291,7 @@ static igraph_error_t igraph_i_local_scan_0_them_w(const igraph_t *us, const igr
  * igraph_degree() and \ref igraph_strength().
  *
  * \param us The input graph, to use to extract the neighborhoods.
- * \param them The input graph to use for the actually counting.
+ * \param them The input graph to use for the actual counting.
  * \param res An initialized vector, the results are stored here.
  * \param weights_them Weight vector for weighted graphs, null pointer for
  *        unweighted graphs.
@@ -343,10 +309,10 @@ igraph_error_t igraph_local_scan_0_them(const igraph_t *us, const igraph_t *them
     igraph_t is;
 
     if (igraph_vcount(us) != igraph_vcount(them)) {
-        IGRAPH_ERROR("Number of vertices don't match in scan-0", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Number of vertices doesn't match in scan-0", IGRAPH_EINVAL);
     }
     if (igraph_is_directed(us) != igraph_is_directed(them)) {
-        IGRAPH_ERROR("Directedness don't match in scan-0", IGRAPH_EINVAL);
+        IGRAPH_ERROR("Directedness doesn't match in scan-0", IGRAPH_EINVAL);
     }
 
     if (weights_them) {
@@ -368,11 +334,12 @@ igraph_error_t igraph_local_scan_0_them(const igraph_t *us, const igraph_t *them
  * \function igraph_local_scan_1_ecount_them
  * Local THEM scan-statistics, k=1, edge count and sum of weights
  *
- * Count the number of edges or the sum the edge weights in the
+ * Count the number of edges or the sum of the edge weights in the
  * 1-neighborhood of vertices.
  *
  * \param us The input graph to extract the neighborhoods.
  * \param them The input graph to perform the counting.
+ * \param res An initialized vector, the results are stored here.
  * \param weights_them Weight vector for weighted graphs, null pointer for
  *        unweighted graphs.
  * \param mode Type of the neighborhood, \c IGRAPH_OUT means outgoing,
@@ -387,11 +354,11 @@ igraph_error_t igraph_local_scan_1_ecount_them(const igraph_t *us, const igraph_
                                     const igraph_vector_t *weights_them,
                                     igraph_neimode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(us);
+    igraph_int_t no_of_nodes = igraph_vcount(us);
     igraph_adjlist_t adj_us;
     igraph_inclist_t incs_them;
     igraph_vector_int_t neis;
-    igraph_integer_t node;
+    igraph_int_t node;
 
     if (igraph_vcount(them) != no_of_nodes) {
         IGRAPH_ERROR("Number of vertices must match in scan-1", IGRAPH_EINVAL);
@@ -420,23 +387,23 @@ igraph_error_t igraph_local_scan_1_ecount_them(const igraph_t *us, const igraph_
     for (node = 0; node < no_of_nodes; node++) {
         igraph_vector_int_t *neis_us = igraph_adjlist_get(&adj_us, node);
         igraph_vector_int_t *edges1_them = igraph_inclist_get(&incs_them, node);
-        igraph_integer_t len1_us = igraph_vector_int_size(neis_us);
-        igraph_integer_t len1_them = igraph_vector_int_size(edges1_them);
-        igraph_integer_t i;
+        igraph_int_t len1_us = igraph_vector_int_size(neis_us);
+        igraph_int_t len1_them = igraph_vector_int_size(edges1_them);
+        igraph_int_t i;
 
         IGRAPH_ALLOW_INTERRUPTION();
 
         /* Mark neighbors and self in us */
         VECTOR(neis)[node] = node + 1;
         for (i = 0; i < len1_us; i++) {
-            igraph_integer_t nei = VECTOR(*neis_us)[i];
+            igraph_int_t nei = VECTOR(*neis_us)[i];
             VECTOR(neis)[nei] = node + 1;
         }
 
         /* Crawl neighbors in them, first ego */
         for (i = 0; i < len1_them; i++) {
-            igraph_integer_t e = VECTOR(*edges1_them)[i];
-            igraph_integer_t nei = IGRAPH_OTHER(them, e, node);
+            igraph_int_t e = VECTOR(*edges1_them)[i];
+            igraph_int_t nei = IGRAPH_OTHER(them, e, node);
             if (VECTOR(neis)[nei] == node + 1) {
                 igraph_real_t w = weights_them ? VECTOR(*weights_them)[e] : 1;
                 VECTOR(*res)[node] += w;
@@ -444,12 +411,12 @@ igraph_error_t igraph_local_scan_1_ecount_them(const igraph_t *us, const igraph_
         }
         /* Then the rest */
         for (i = 0; i < len1_us; i++) {
-            igraph_integer_t nei = VECTOR(*neis_us)[i];
+            igraph_int_t nei = VECTOR(*neis_us)[i];
             igraph_vector_int_t *edges2_them = igraph_inclist_get(&incs_them, nei);
-            igraph_integer_t j, len2_them = igraph_vector_int_size(edges2_them);
+            igraph_int_t j, len2_them = igraph_vector_int_size(edges2_them);
             for (j = 0; j < len2_them; j++) {
-                igraph_integer_t e2 = VECTOR(*edges2_them)[j];
-                igraph_integer_t nei2 = IGRAPH_OTHER(them, e2, nei);
+                igraph_int_t e2 = VECTOR(*edges2_them)[j];
+                igraph_int_t nei2 = IGRAPH_OTHER(them, e2, nei);
                 if (VECTOR(neis)[nei2] == node + 1) {
                     igraph_real_t w = weights_them ? VECTOR(*weights_them)[e2] : 1;
                     VECTOR(*res)[node] += w;
@@ -474,7 +441,7 @@ igraph_error_t igraph_local_scan_1_ecount_them(const igraph_t *us, const igraph_
 
 /**
  * \function igraph_local_scan_k_ecount
- * \brief Sum the number of edges or the weights in k-neighborhood of every vertex.
+ * \brief Sums the number of edges or the weights in the k-neighborhood of every vertex.
  *
  * \param graph The input graph.
  * \param k The size of the neighborhood, non-negative integer.
@@ -488,13 +455,13 @@ igraph_error_t igraph_local_scan_1_ecount_them(const igraph_t *us, const igraph_
  *
  */
 
-igraph_error_t igraph_local_scan_k_ecount(const igraph_t *graph, igraph_integer_t k,
+igraph_error_t igraph_local_scan_k_ecount(const igraph_t *graph, igraph_int_t k,
                                igraph_vector_t *res,
                                const igraph_vector_t *weights,
                                igraph_neimode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t node;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t node;
     igraph_dqueue_int_t Q;
     igraph_vector_int_t marked;
     igraph_inclist_t incs;
@@ -533,13 +500,13 @@ igraph_error_t igraph_local_scan_k_ecount(const igraph_t *graph, igraph_integer_
         IGRAPH_CHECK(igraph_dqueue_int_push(&Q, 0));
         VECTOR(marked)[node] = node + 1;
         while (!igraph_dqueue_int_empty(&Q)) {
-            igraph_integer_t act = igraph_dqueue_int_pop(&Q);
-            igraph_integer_t dist = igraph_dqueue_int_pop(&Q) + 1;
+            igraph_int_t act = igraph_dqueue_int_pop(&Q);
+            igraph_int_t dist = igraph_dqueue_int_pop(&Q) + 1;
             igraph_vector_int_t *edges = igraph_inclist_get(&incs, act);
-            igraph_integer_t i, edgeslen = igraph_vector_int_size(edges);
+            igraph_int_t i, edgeslen = igraph_vector_int_size(edges);
             for (i = 0; i < edgeslen; i++) {
-                igraph_integer_t edge = VECTOR(*edges)[i];
-                igraph_integer_t nei = IGRAPH_OTHER(graph, edge, act);
+                igraph_int_t edge = VECTOR(*edges)[i];
+                igraph_int_t nei = IGRAPH_OTHER(graph, edge, act);
                 if (dist <= k || VECTOR(marked)[nei] == node + 1) {
                     igraph_real_t w = weights ? VECTOR(*weights)[edge] : 1;
                     VECTOR(*res)[node] += w;
@@ -570,7 +537,7 @@ igraph_error_t igraph_local_scan_k_ecount(const igraph_t *graph, igraph_integer_
  * \function igraph_local_scan_k_ecount_them
  * \brief Local THEM scan-statistics, edge count or sum of weights.
  *
- * Count the number of edges or the sum the edge weights in the
+ * Count the number of edges or the sum of the edge weights in the
  * k-neighborhood of vertices.
  *
  * \param us The input graph to extract the neighborhoods.
@@ -588,12 +555,12 @@ igraph_error_t igraph_local_scan_k_ecount(const igraph_t *graph, igraph_integer_
  */
 
 igraph_error_t igraph_local_scan_k_ecount_them(const igraph_t *us, const igraph_t *them,
-                                    igraph_integer_t k, igraph_vector_t *res,
+                                    igraph_int_t k, igraph_vector_t *res,
                                     const igraph_vector_t *weights_them,
                                     igraph_neimode_t mode) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(us);
-    igraph_integer_t node;
+    igraph_int_t no_of_nodes = igraph_vcount(us);
+    igraph_int_t node;
     igraph_dqueue_int_t Q;
     igraph_vector_int_t marked;
     igraph_stack_int_t ST;
@@ -651,13 +618,13 @@ igraph_error_t igraph_local_scan_k_ecount_them(const igraph_t *us, const igraph_
         IGRAPH_CHECK(igraph_stack_int_push(&ST, node));
         VECTOR(marked)[node] = node + 1;
         while (!igraph_dqueue_int_empty(&Q)) {
-            igraph_integer_t act = igraph_dqueue_int_pop(&Q);
-            igraph_integer_t dist = igraph_dqueue_int_pop(&Q) + 1;
+            igraph_int_t act = igraph_dqueue_int_pop(&Q);
+            igraph_int_t dist = igraph_dqueue_int_pop(&Q) + 1;
             igraph_vector_int_t *edges = igraph_inclist_get(&incs_us, act);
-            igraph_integer_t i, edgeslen = igraph_vector_int_size(edges);
+            igraph_int_t i, edgeslen = igraph_vector_int_size(edges);
             for (i = 0; i < edgeslen; i++) {
-                igraph_integer_t edge = VECTOR(*edges)[i];
-                igraph_integer_t nei = IGRAPH_OTHER(us, edge, act);
+                igraph_int_t edge = VECTOR(*edges)[i];
+                igraph_int_t nei = IGRAPH_OTHER(us, edge, act);
                 if (dist <= k && VECTOR(marked)[nei] != node + 1) {
                     IGRAPH_CHECK(igraph_dqueue_int_push(&Q, nei));
                     IGRAPH_CHECK(igraph_dqueue_int_push(&Q, dist));
@@ -669,12 +636,12 @@ igraph_error_t igraph_local_scan_k_ecount_them(const igraph_t *us, const igraph_
 
         /* Now check the edges of all nodes in THEM */
         while (!igraph_stack_int_empty(&ST)) {
-            igraph_integer_t act = igraph_stack_int_pop(&ST);
+            igraph_int_t act = igraph_stack_int_pop(&ST);
             igraph_vector_int_t *edges = igraph_inclist_get(&incs_them, act);
-            igraph_integer_t i, edgeslen = igraph_vector_int_size(edges);
+            igraph_int_t i, edgeslen = igraph_vector_int_size(edges);
             for (i = 0; i < edgeslen; i++) {
-                igraph_integer_t edge = VECTOR(*edges)[i];
-                igraph_integer_t nei = IGRAPH_OTHER(them, edge, act);
+                igraph_int_t edge = VECTOR(*edges)[i];
+                igraph_int_t nei = IGRAPH_OTHER(them, edge, act);
                 if (VECTOR(marked)[nei] == node + 1) {
                     igraph_real_t w = weights_them ? VECTOR(*weights_them)[edge] : 1;
                     VECTOR(*res)[node] += w;
@@ -718,8 +685,8 @@ igraph_error_t igraph_local_scan_subset_ecount(const igraph_t *graph,
         const igraph_vector_t *weights,
         const igraph_vector_int_list_t *subsets) {
 
-    igraph_integer_t subset, no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_subsets = igraph_vector_int_list_size(subsets);
+    igraph_int_t subset, no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_subsets = igraph_vector_int_list_size(subsets);
     igraph_inclist_t incs;
     igraph_vector_int_t marked;
     igraph_bool_t directed = igraph_is_directed(graph);
@@ -737,9 +704,9 @@ igraph_error_t igraph_local_scan_subset_ecount(const igraph_t *graph,
 
     for (subset = 0; subset < no_of_subsets; subset++) {
         igraph_vector_int_t *nei = igraph_vector_int_list_get_ptr(subsets, subset);
-        igraph_integer_t i, neilen = igraph_vector_int_size(nei);
+        igraph_int_t i, neilen = igraph_vector_int_size(nei);
         for (i = 0; i < neilen; i++) {
-            igraph_integer_t vertex = VECTOR(*nei)[i];
+            igraph_int_t vertex = VECTOR(*nei)[i];
             if (vertex < 0 || vertex >= no_of_nodes) {
                 IGRAPH_ERROR("Invalid vertex ID in neighborhood list in local scan.",
                              IGRAPH_EINVAL);
@@ -748,12 +715,12 @@ igraph_error_t igraph_local_scan_subset_ecount(const igraph_t *graph,
         }
 
         for (i = 0; i < neilen; i++) {
-            igraph_integer_t vertex = VECTOR(*nei)[i];
+            igraph_int_t vertex = VECTOR(*nei)[i];
             igraph_vector_int_t *edges = igraph_inclist_get(&incs, vertex);
-            igraph_integer_t j, edgeslen = igraph_vector_int_size(edges);
+            igraph_int_t j, edgeslen = igraph_vector_int_size(edges);
             for (j = 0; j < edgeslen; j++) {
-                igraph_integer_t edge = VECTOR(*edges)[j];
-                igraph_integer_t nei2 = IGRAPH_OTHER(graph, edge, vertex);
+                igraph_int_t edge = VECTOR(*edges)[j];
+                igraph_int_t nei2 = IGRAPH_OTHER(graph, edge, vertex);
                 if (VECTOR(marked)[nei2] == subset + 1) {
                     igraph_real_t w = weights ? VECTOR(*weights)[edge] : 1;
                     VECTOR(*res)[subset] += w;
@@ -796,7 +763,7 @@ igraph_error_t igraph_local_scan_neighborhood_ecount(const igraph_t *graph,
         const igraph_vector_t *weights,
         const igraph_vector_int_list_t *neighborhoods) {
 
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
 
     if (igraph_vector_int_list_size(neighborhoods) != no_of_nodes) {
         IGRAPH_ERROR("Invalid neighborhood list length in local scan.",

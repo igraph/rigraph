@@ -134,26 +134,6 @@ list.vertex.attributes <- function(graph) {
   vertex_attr_names(graph = graph)
 } # nocov end
 
-#' List names of graph attributes
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `list.graph.attributes()` was renamed to [graph_attr_names()] to create a more
-#' consistent API.
-#' @inheritParams graph_attr_names
-#' @keywords internal
-#' @export
-list.graph.attributes <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "list.graph.attributes()",
-    "graph_attr_names()"
-  )
-  graph_attr_names(graph = graph)
-} # nocov end
-
 #' List names of edge attributes
 #'
 #' @description
@@ -432,8 +412,9 @@ graph.attributes <- function(graph) {
 #' @param graph The graph.
 #' @param name Name of the attribute to query. If missing, then
 #'   all vertex attributes are returned in a list.
-#' @param index An optional vertex sequence to query the attribute only
-#'   for these vertices.
+#' @param vertices An optional vertex sequence to query the attribute only
+#'   for these vertices. The default `NULL` selects all vertices.
+#' @param index `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @return The value of the vertex attribute, or the list of
 #'   all vertex attributes, if `name` is missing.
 #'
@@ -448,13 +429,28 @@ graph.attributes <- function(graph) {
 #' vertex_attr(g, "label")
 #' vertex_attr(g)
 #' plot(g)
-vertex_attr <- function(graph, name, index = V(graph)) {
+vertex_attr <- function(graph, name, vertices = NULL, index = deprecated()) {
+  if (lifecycle::is_present(index)) {
+    if (!missing(vertices)) {
+      cli::cli_abort(c(
+        "Argument {.arg vertices} of {.fn vertex_attr} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg index}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "vertex_attr(index = )",
+      "vertex_attr(vertices = )"
+    )
+    vertices <- index
+  }
+
   ensure_igraph(graph)
   if (missing(name)) {
-    if (missing(index)) {
+    if (is.null(vertices)) {
       return(vertex.attributes(graph))
     }
-    return(vertex.attributes(graph, index = index))
+    return(vertex.attributes(graph, index = vertices))
   }
 
   check_string(name)
@@ -465,11 +461,19 @@ vertex_attr <- function(graph, name, index = V(graph)) {
       igraph_t_idx_attr,
       igraph_attr_idx_vertex
     )[[name]]
-  if (is_complete_iterator(index)) {
+  # No index means all vertices,
+  # so skip building `V(graph)` just to find out that it is complete.
+  # `V(graph)` also pointed the existing vertex sequences of this graph
+  # at it, which `update_vs_ref()` keeps.
+  if (is.null(vertices)) {
+    update_vs_ref(graph)
     return(myattr)
   }
-  index <- as_igraph_vs(graph, index)
-  myattr[index]
+  if (is_complete_iterator(vertices)) {
+    return(myattr)
+  }
+  vertices <- as_igraph_vs(graph, vertices)
+  myattr[vertices]
 }
 
 #' Set one or more vertex attributes
@@ -478,10 +482,11 @@ vertex_attr <- function(graph, name, index = V(graph)) {
 #' @param name The name of the vertex attribute to set. If missing,
 #'   then `value` must be a named list, and its entries are
 #'   set as vertex attributes.
-#' @param index An optional vertex sequence to set the attributes
-#'   of a subset of vertices.
+#' @param vertices An optional vertex sequence to set the attributes
+#'   of a subset of vertices. The default `NULL` selects all vertices.
+#' @param index `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @param value The new value of the attribute(s) for all
-#'   (or `index`) vertices.
+#'   (or `vertices`) vertices.
 #' @return The graph, with the vertex attribute(s) added or set.
 #'
 #' @aliases vertex.attributes<-
@@ -497,12 +502,55 @@ vertex_attr <- function(graph, name, index = V(graph)) {
 #' vertex_attr(g, "label") <- V(g)$name
 #' g
 #' plot(g)
-`vertex_attr<-` <- function(graph, name, index = V(graph), value) {
+`vertex_attr<-` <- function(
+  graph,
+  name,
+  vertices = NULL,
+  index = deprecated(),
+  value
+) {
+  # BEGIN GENERATED ARG_HANDLE: vertex_attr<-, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(index)) {
+    # Pre-3.0.0 signature: vertex_attr<-(graph, name, index, value)
+    .legacy_signature <- function(graph, name, index, value, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(name)) base::c(name = "name"),
+        if (!base::missing(index)) base::c(vertices = "index"),
+        if (!base::missing(value)) base::c(value = "value")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))
+    if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(graph)
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn vertex_attr<-}.")
+    .arg_explicit <- base::c("graph", "name", "vertices", "value", "index")[base::pmatch(.arg_extra, base::c("graph", "name", "vertices", "value", "index"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn vertex_attr<-}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn vertex_attr<-} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(index)) lifecycle::deprecate_soft("3.0.0", "`vertex_attr<-`(index = )", "`vertex_attr<-`(vertices = )")
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(vertices)) {
+    vertices <- V(graph)
+  }
   if (missing(name)) {
-    `vertex.attributes<-`(graph, index = index, value = value)
+    `vertex.attributes<-`(graph, index = vertices, value = value)
   } else {
     check_string(name)
-    set_vertex_attr(graph, name = name, index = index, value = value)
+    set_vertex_attr(graph, name = name, vertices = vertices, value = value)
   }
 }
 
@@ -511,9 +559,10 @@ vertex_attr <- function(graph, name, index = V(graph)) {
 #'
 #' @param graph The graph.
 #' @param name  The name of the attribute to set.
-#' @param index An optional vertex sequence to set the attributes
-#'   of a subset of vertices.
-#' @param value The new value of the attribute for all (or `index`)
+#' @param vertices An optional vertex sequence to set the attributes
+#'   of a subset of vertices. The default `NULL` selects all vertices.
+#' @param index `r lifecycle::badge("deprecated")` Use `vertices` instead.
+#' @param value The new value of the attribute for all (or `vertices`)
 #'   vertices.
 #'   If `NULL`, the input is returned unchanged.
 #' @return The graph, with the vertex attribute added or set.
@@ -526,11 +575,53 @@ vertex_attr <- function(graph, name, index = V(graph)) {
 #'   set_vertex_attr("label", value = LETTERS[1:10])
 #' g
 #' plot(g)
-set_vertex_attr <- function(graph, name, index = V(graph), value) {
+set_vertex_attr <- function(
+  graph,
+  name,
+  vertices = NULL,
+  value,
+  index = deprecated()
+) {
+  # BEGIN GENERATED ARG_HANDLE: set_vertex_attr, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(index)) {
+    # Pre-3.0.0 signature: set_vertex_attr(graph, name, index, value)
+    .legacy_signature <- function(graph, name, index, value, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(name)) base::c(name = "name"),
+        if (!base::missing(index)) base::c(vertices = "index"),
+        if (!base::missing(value)) base::c(value = "value")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn set_vertex_attr}.")
+    .arg_explicit <- base::c("graph", "name", "vertices", "value", "index")[base::pmatch(.arg_extra, base::c("graph", "name", "vertices", "value", "index"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn set_vertex_attr}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn set_vertex_attr} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(index)) lifecycle::deprecate_soft("3.0.0", "set_vertex_attr(index = )", "set_vertex_attr(vertices = )")
+  }
+  # END GENERATED ARG_HANDLE
+
   call <- rlang::current_env()
   check_string(name)
 
-  if (is_complete_iterator(index)) {
+  if (is.null(vertices)) {
+    vertices <- V(graph)
+  }
+
+  if (is_complete_iterator(vertices)) {
     return(i_set_vertex_attr(
       graph = graph,
       name = name,
@@ -543,7 +634,7 @@ set_vertex_attr <- function(graph, name, index = V(graph), value) {
   i_set_vertex_attr(
     graph = graph,
     name = name,
-    index = index,
+    index = vertices,
     value = value,
     call = call
   )
@@ -553,8 +644,9 @@ set_vertex_attr <- function(graph, name, index = V(graph), value) {
 #'
 #' @param graph The graph.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Named arguments, where the names are the attributes
-#' @param index An optional vertex sequence to set the attributes
-#'   of a subset of vertices.
+#' @param vertices An optional vertex sequence to set the attributes
+#'   of a subset of vertices. The default `NULL` selects all vertices.
+#' @param index `r lifecycle::badge("deprecated")` Use `vertices` instead.
 #' @return The graph, with the vertex attributes added or set.
 #'
 #' @family attributes
@@ -566,9 +658,29 @@ set_vertex_attr <- function(graph, name, index = V(graph), value) {
 #' # use splicing if suplying a list
 #' x <- list(color = "red", name = LETTERS[1:10])
 #' set_vertex_attrs(g, !!!x)
-#' # to set an attribute named "index" use `:=`
-#' set_vertex_attrs(g, color = "blue", index := 10, name = LETTERS[1:10])
-set_vertex_attrs <- function(graph, ..., index = V(graph)) {
+#' # to set an attribute named "vertices" use `:=`
+#' set_vertex_attrs(g, color = "blue", vertices := 10, name = LETTERS[1:10])
+set_vertex_attrs <- function(
+  graph,
+  ...,
+  vertices = NULL,
+  index = deprecated()
+) {
+  if (lifecycle::is_present(index)) {
+    if (!missing(vertices)) {
+      cli::cli_abort(c(
+        "Argument {.arg vertices} of {.fn set_vertex_attrs} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg index}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "set_vertex_attrs(index = )",
+      "set_vertex_attrs(vertices = )"
+    )
+    vertices <- index
+  }
+
   call <- rlang::current_env()
   dots <- rlang::list2(...)
 
@@ -576,12 +688,16 @@ set_vertex_attrs <- function(graph, ..., index = V(graph)) {
     cli::cli_abort("All arguments in `...` must be named.")
   }
 
+  if (is.null(vertices)) {
+    vertices <- V(graph)
+  }
+
   for (attr_name in names(dots)) {
     attr_value <- dots[[attr_name]]
     graph <- i_set_vertex_attr(
       graph,
       name = attr_name,
-      index = index,
+      index = vertices,
       value = attr_value,
       call = call
     )
@@ -660,10 +776,10 @@ i_set_vertex_attr <- function(
 }
 
 #' @export
-vertex.attributes <- function(graph, index = V(graph)) {
+vertex.attributes <- function(graph, index = NULL) {
   ensure_igraph(graph)
 
-  if (!missing(index)) {
+  if (!is.null(index)) {
     index <- as_igraph_vs(graph, index)
   }
 
@@ -674,7 +790,7 @@ vertex.attributes <- function(graph, index = V(graph)) {
     igraph_attr_idx_vertex
   )
 
-  if (!missing(index)) {
+  if (!is.null(index)) {
     if (!index_is_natural_vertex_sequence(index, graph)) {
       for (i in seq_along(res)) {
         res[[i]] <- res[[i]][index]
@@ -742,8 +858,9 @@ set_value_at <- function(value, idx, length_out) {
 #' @param graph The graph
 #' @param name The name of the attribute to query. If missing, then
 #'   all edge attributes are returned in a list.
-#' @param index An optional edge sequence to query edge attributes
-#'   for a subset of edges.
+#' @param edges An optional edge sequence to query edge attributes
+#'   for a subset of edges. The default `NULL` selects all edges.
+#' @param index `r lifecycle::badge("deprecated")` Use `edges` instead.
 #' @return The value of the edge attribute, or the list of all
 #'   edge attributes if `name` is missing.
 #'
@@ -757,14 +874,29 @@ set_value_at <- function(value, idx, length_out) {
 #'   set_edge_attr("color", value = "red")
 #' g
 #' plot(g, edge.width = E(g)$weight)
-edge_attr <- function(graph, name, index = E(graph)) {
+edge_attr <- function(graph, name, edges = NULL, index = deprecated()) {
+  if (lifecycle::is_present(index)) {
+    if (!missing(edges)) {
+      cli::cli_abort(c(
+        "Argument {.arg edges} of {.fn edge_attr} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg index}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "edge_attr(index = )",
+      "edge_attr(edges = )"
+    )
+    edges <- index
+  }
+
   ensure_igraph(graph)
 
   if (missing(name)) {
-    if (missing(index)) {
+    if (is.null(edges)) {
       edge.attributes(graph)
     } else {
-      edge.attributes(graph, index = index)
+      edge.attributes(graph, index = edges)
     }
   } else {
     check_string(name)
@@ -774,11 +906,19 @@ edge_attr <- function(graph, name, index = E(graph)) {
       igraph_t_idx_attr,
       igraph_attr_idx_edge
     )[[name]]
-    if (is_complete_iterator(index)) {
+    # No index means all edges,
+    # so skip building `E(graph)` (and its edge names) just to find out
+    # that it is complete.
+    # `E(graph)` also pointed the existing edge sequences of this graph
+    # at it, which `update_es_ref()` keeps.
+    if (is.null(edges)) {
+      update_es_ref(graph)
+      myattr
+    } else if (is_complete_iterator(edges)) {
       myattr
     } else {
-      index <- as_igraph_es(graph, index)
-      myattr[index]
+      edges <- as_igraph_es(graph, edges)
+      myattr[edges]
     }
   }
 }
@@ -789,10 +929,11 @@ edge_attr <- function(graph, name, index = E(graph)) {
 #' @param name The name of the edge attribute to set. If missing,
 #'   then `value` must be a named list, and its entries are
 #'   set as edge attributes.
-#' @param index An optional edge sequence to set the attributes
-#'   of a subset of edges.
+#' @param edges An optional edge sequence to set the attributes
+#'   of a subset of edges. The default `NULL` selects all edges.
+#' @param index `r lifecycle::badge("deprecated")` Use `edges` instead.
 #' @param value The new value of the attribute(s) for all
-#'   (or `index`) edges.
+#'   (or `edges`) edges.
 #' @return The graph, with the edge attribute(s) added or set.
 #'
 #' @aliases edge.attributes<-
@@ -808,12 +949,55 @@ edge_attr <- function(graph, name, index = E(graph)) {
 #' edge_attr(g, "label") <- E(g)$name
 #' g
 #' plot(g)
-`edge_attr<-` <- function(graph, name, index = E(graph), value) {
+`edge_attr<-` <- function(
+  graph,
+  name,
+  edges = NULL,
+  index = deprecated(),
+  value
+) {
+  # BEGIN GENERATED ARG_HANDLE: edge_attr<-, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(index)) {
+    # Pre-3.0.0 signature: edge_attr<-(graph, name, index, value)
+    .legacy_signature <- function(graph, name, index, value, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(name)) base::c(name = "name"),
+        if (!base::missing(index)) base::c(edges = "index"),
+        if (!base::missing(value)) base::c(value = "value")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name("*tmp*"))
+    if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(graph)
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn edge_attr<-}.")
+    .arg_explicit <- base::c("graph", "name", "edges", "value", "index")[base::pmatch(.arg_extra, base::c("graph", "name", "edges", "value", "index"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn edge_attr<-}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn edge_attr<-} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(index)) lifecycle::deprecate_soft("3.0.0", "`edge_attr<-`(index = )", "`edge_attr<-`(edges = )")
+  }
+  # END GENERATED ARG_HANDLE
+
+  if (is.null(edges)) {
+    edges <- E(graph)
+  }
   if (missing(name)) {
-    `edge.attributes<-`(graph, index = index, value = value)
+    `edge.attributes<-`(graph, index = edges, value = value)
   } else {
     check_string(name)
-    set_edge_attr(graph, name = name, index = index, value = value)
+    set_edge_attr(graph, name = name, edges = edges, value = value)
   }
 }
 
@@ -821,9 +1005,10 @@ edge_attr <- function(graph, name, index = E(graph)) {
 #'
 #' @param graph The graph
 #' @param name  The name of the attribute to set.
-#' @param index An optional edge sequence to set the attributes of
-#'   a subset of edges.
-#' @param value The new value of the attribute for all (or `index`)
+#' @param edges An optional edge sequence to set the attributes of
+#'   a subset of edges. The default `NULL` selects all edges.
+#' @param index `r lifecycle::badge("deprecated")` Use `edges` instead.
+#' @param value The new value of the attribute for all (or `edges`)
 #'   edges.
 #'   If `NULL`, the input is returned unchanged.
 #' @return The graph, with the edge attribute added or set.
@@ -836,10 +1021,51 @@ edge_attr <- function(graph, name, index = E(graph)) {
 #'   set_edge_attr("label", value = LETTERS[1:10])
 #' g
 #' plot(g)
-set_edge_attr <- function(graph, name, index = E(graph), value) {
+set_edge_attr <- function(
+  graph,
+  name,
+  edges = NULL,
+  value,
+  index = deprecated()
+) {
+  # BEGIN GENERATED ARG_HANDLE: set_edge_attr, do not edit, see tools/generate-migrations.R
+  # fmt: skip
+  if (!base::missing(index)) {
+    # Pre-3.0.0 signature: set_edge_attr(graph, name, index, value)
+    .legacy_signature <- function(graph, name, index, value, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(graph)) base::c(graph = "graph"),
+        if (!base::missing(name)) base::c(name = "name"),
+        if (!base::missing(index)) base::c(edges = "index"),
+        if (!base::missing(value)) base::c(value = "value")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn set_edge_attr}.")
+    .arg_explicit <- base::c("graph", "name", "edges", "value", "index")[base::pmatch(.arg_extra, base::c("graph", "name", "edges", "value", "index"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn set_edge_attr}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn set_edge_attr} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(index)) lifecycle::deprecate_soft("3.0.0", "set_edge_attr(index = )", "set_edge_attr(edges = )")
+  }
+  # END GENERATED ARG_HANDLE
+
   call <- rlang::current_env()
   check_string(name)
-  if (is_complete_iterator(index)) {
+  if (is.null(edges)) {
+    edges <- E(graph)
+  }
+  if (is_complete_iterator(edges)) {
     i_set_edge_attr(
       graph = graph,
       name = name,
@@ -851,7 +1077,7 @@ set_edge_attr <- function(graph, name, index = E(graph), value) {
     i_set_edge_attr(
       graph = graph,
       name = name,
-      index = index,
+      index = edges,
       value = value,
       call = call
     )
@@ -928,10 +1154,10 @@ i_set_edge_attr <- function(
 }
 
 #' @export
-edge.attributes <- function(graph, index = E(graph)) {
+edge.attributes <- function(graph, index = NULL) {
   ensure_igraph(graph)
 
-  if (!missing(index)) {
+  if (!is.null(index)) {
     index <- as_igraph_es(graph, index)
   }
 
@@ -943,7 +1169,7 @@ edge.attributes <- function(graph, index = E(graph)) {
   )
 
   if (
-    !missing(index) &&
+    !is.null(index) &&
       !index_is_natural_edge_sequence(index, graph)
   ) {
     for (i in seq_along(res)) {
@@ -1251,6 +1477,38 @@ is_named <- function(graph) {
 #' vertices, etc. Check the manual pages of the functions working with weighted
 #' graphs for details.
 #'
+#' @section The `weights` argument:
+#' Most functions that can use edge weights have a `weights` argument,
+#' which accepts one of the following:
+#' \itemize{
+#'   \item a numeric vector with one weight for each edge, in the order of the
+#'     edge IDs, which is used even if the graph has a `weight` edge attribute;
+#'   \item `NULL`, usually the default: the `weight` edge attribute is used if
+#'     the graph has one, otherwise the edges are unweighted;
+#'   \item `NA`: no weights are used, even if the graph has a `weight` edge
+#'     attribute.
+#' }
+#' So to run a function without weights on a weighted graph, pass
+#' `weights = NA` instead of deleting the attribute.
+#'
+#' A few functions deviate from this convention:
+#' \itemize{
+#'   \item [edge_density()] and [subgraph_centrality()] default to
+#'     `weights = NA`, so they ignore the `weight` edge attribute unless
+#'     `weights = NULL` is given.
+#'   \item [local_scan()] uses weights only with `weighted = TRUE`.
+#'   \item [diversity()], [graphlet_basis()], [graphlet_proj()] and
+#'     [graphlets()] require weights, so `weights = NA` is an error.
+#'   \item [feedback_vertex_set()] takes vertex weights, and uses the
+#'     `weight` vertex attribute by default.
+#'   \item [as_adjacency_matrix()], [as_biadjacency_matrix()],
+#'     [alpha_centrality()] and [power_centrality()] also accept the name of
+#'     an edge attribute.
+#'   \item [write_graph()] (formats `"ncol"` and `"lgl"`) takes the name of
+#'     an edge attribute, `"weight"` by default, and `NULL` writes no weights;
+#'     [read_graph()] (same formats) takes `"auto"`, `"yes"` or `"no"`.
+#' }
+#'
 #' @param graph The input graph.
 #' @return A logical scalar.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
@@ -1261,7 +1519,13 @@ is_named <- function(graph) {
 #' g <- make_ring(10)
 #' shortest_paths(g, 8, 2)
 #' E(g)$weight <- seq_len(ecount(g))
+#' is_weighted(g)
 #' shortest_paths(g, 8, 2)
+#'
+#' # the weight attribute is used by default, NA ignores it
+#' distances(g, 8, 2)
+#' distances(g, 8, 2, weights = NA)
+#' distances(g, 8, 2, weights = rep(1, ecount(g)))
 #'
 is_weighted <- function(graph) {
   ensure_igraph(graph)
@@ -1364,7 +1628,7 @@ igraph.i.attribute.combination <- function(comb, allow_rename = FALSE) {
 #' vertex/edge attributes in these cases.
 #'
 #' The functions that support the combination of attributes have one or two
-#' extra arguments called `vertex.attr.comb` and/or `edge.attr.comb`
+#' extra arguments called `vertex_attr_combine` and/or `edge_attr_combine`
 #' that specify how to perform the mapping of the attributes. E.g.
 #' [contract()] contracts many vertices into a single one, the
 #' attributes of the vertices can be combined and stores as the vertex
@@ -1466,7 +1730,7 @@ igraph.i.attribute.combination <- function(comb, allow_rename = FALSE) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4))
+#' g <- make_graph(c(1, 2, 1, 2, 1, 2, 2, 3, 3, 4), directed = TRUE)
 #' E(g)$weight <- 1:5
 #'
 #' ## print attribute values with the graph
@@ -1475,22 +1739,22 @@ igraph.i.attribute.combination <- function(comb, allow_rename = FALSE) {
 #' igraph_options(print.edge.attributes = TRUE)
 #'
 #' ## new attribute is the sum of the old ones
-#' simplify(g, edge.attr.comb = "sum")
+#' simplify(g, edge_attr_combine = "sum")
 #'
 #' ## collect attributes into a string
-#' simplify(g, edge.attr.comb = toString)
+#' simplify(g, edge_attr_combine = toString)
 #'
 #' ## concatenate them into a vector, this creates a complex
 #' ## attribute
-#' simplify(g, edge.attr.comb = "concat")
+#' simplify(g, edge_attr_combine = "concat")
 #'
 #' E(g)$name <- letters[seq_len(ecount(g))]
 #'
 #' ## both attributes are collected into strings
-#' simplify(g, edge.attr.comb = toString)
+#' simplify(g, edge_attr_combine = toString)
 #'
 #' ## harmonic average of weights, names are dropped
-#' simplify(g, edge.attr.comb = list(
+#' simplify(g, edge_attr_combine = list(
 #'   weight = function(x) length(x) / sum(1 / x),
 #'   name = "ignore"
 #' ))
@@ -1519,13 +1783,20 @@ NULL
   graph_attr(x, name)
 }
 
-#' @param value New value of the graph attribute.
+#' @param value New value of the graph attribute. `NULL` removes the attribute.
 #'
 #' @method $<- igraph
 #' @name igraph-dollar
 #' @export
 `$<-.igraph` <- function(x, name, value) {
   check_string(name)
+  # Like `V(g)$name <- NULL`, assigning `NULL` removes the attribute.
+  if (is.null(value)) {
+    if (name %in% graph_attr_names(x)) {
+      x <- delete_graph_attr(x, name)
+    }
+    return(x)
+  }
   set_graph_attr(x, name, value)
 }
 

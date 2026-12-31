@@ -70,26 +70,6 @@ cluster.distribution <- function(
   )
 } # nocov end
 
-#' Biconnected components
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `biconnected.components()` was renamed to [biconnected_components()] to create a more
-#' consistent API.
-#' @inheritParams biconnected_components
-#' @keywords internal
-#' @export
-biconnected.components <- function(graph) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.0.0",
-    "biconnected.components()",
-    "biconnected_components()"
-  )
-  biconnected_components(graph = graph)
-} # nocov end
-
 #' Articulation points and bridges of a graph
 #'
 #' @description
@@ -137,23 +117,44 @@ articulation.points <- function(graph) {
 #' @rdname components
 #' @param cumulative Logical, if TRUE the cumulative distirubution (relative
 #'   frequency) is calculated.
-#' @param mul.size Logical. If TRUE the relative frequencies will be multiplied
+#' @param mul_size Logical. If TRUE the relative frequencies will be multiplied
 #'   by the cluster sizes.
+#' @param mul.size `r lifecycle::badge("deprecated")` Use `mul_size` instead.
 #' @family components
 #' @export
 #' @importFrom graphics hist
 component_distribution <- function(
   graph,
   cumulative = FALSE,
-  mul.size = FALSE,
-  ...
+  mul_size = FALSE,
+  ...,
+  mul.size = deprecated()
 ) {
+  if (lifecycle::is_present(mul.size)) {
+    if (!missing(mul_size)) {
+      cli::cli_abort(c(
+        "Argument {.arg mul_size} of {.fn component_distribution} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg mul.size}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "component_distribution(mul.size = )",
+      "component_distribution(mul_size = )"
+    )
+    mul_size <- mul.size
+  }
+
   ensure_igraph(graph)
 
   cs <- components(graph, ...)$csize
+  # The null graph has no components, so its distribution is empty
+  if (length(cs) == 0) {
+    return(numeric())
+  }
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
-  if (mul.size) {
-    hi <- hi * 1:max(cs)
+  if (mul_size) {
+    hi <- hi * 0:max(cs)
     hi <- hi / sum(hi)
   }
   if (!cumulative) {
@@ -175,12 +176,12 @@ component_distribution <- function(
 #' @param mode Character constant giving the type of the components, wither
 #'   `weak` for weakly connected components or `strong` for strongly
 #'   connected components.
-#' @param max.comps The maximum number of components to return. The first
-#'   `max.comps` components will be returned (which hold at least
-#'   `min.vertices` vertices, see the next parameter), the others will be
+#' @param max_comps The maximum number of components to return. The first
+#'   `max_comps` components will be returned (which hold at least
+#'   `min_vertices` vertices, see the next parameter), the others will be
 #'   ignored. Supply `NA` here if you don't want to limit the number of
 #'   components.
-#' @param min.vertices The minimum number of vertices a component should
+#' @param min_vertices The minimum number of vertices a component should
 #'   contain in order to place it in the result list. E.g. supply 2 here to ignore
 #'   isolate vertices.
 #' @return A list of graph objects.
@@ -194,57 +195,76 @@ component_distribution <- function(
 #'
 #' # the diameter of each component in a random graph
 #' g <- sample_gnp(1000, 1 / 1000)
-#' components <- decompose(g, min.vertices = 2)
+#' components <- decompose(g, min_vertices = 2)
 #' sapply(components, diameter)
 #'
 decompose <- function(
   graph,
   ...,
   mode = c("weak", "strong"),
-  max.comps = NA,
-  min.vertices = 0
+  max_comps = NA,
+  min_vertices = 0
 ) {
   # BEGIN GENERATED ARG_HANDLE: decompose, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(
-        mode = mode,
-        max.comps = max.comps,
-        min.vertices = min.vertices
-      ),
-      recover_new = c("mode", "max.comps", "min.vertices"),
-      recover_old = c("mode", "max.comps", "min.vertices"),
-      match_names = c("mode", "max.comps", "min.vertices"),
-      match_to = c("mode", "max.comps", "min.vertices"),
-      defaults = list(
-        mode = c("weak", "strong"),
-        max.comps = NA,
-        min.vertices = 0
-      ),
-      head_args = c("graph"),
-      fn_name = "decompose"
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("m"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn decompose}.")
+    # Pre-3.0.0 signature: decompose(graph, mode, max.comps, min.vertices)
+    .old_signature <- function(mode, max.comps, min.vertices, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn decompose}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn decompose}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(max.comps)) base::c(max_comps = "max.comps"),
+        if (!base::missing(min.vertices)) base::c(min_vertices = "min.vertices")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(max_comps)) "max_comps",
+        if (!base::missing(min_vertices)) "min_vertices"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn decompose} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "max.comps", "min.vertices")[base::pmatch(.arg_tags, base::c("mode", "max.comps", "min.vertices"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `decompose()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  decompose(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    decompose(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
   mode <- igraph_match_arg(mode)
 
-  if (is.na(max.comps)) {
-    max.comps <- -1
+  if (is.na(max_comps)) {
+    max_comps <- -1
   }
   decompose_impl(
     graph,
     mode,
-    max.comps,
-    min.vertices
+    max_comps,
+    min_vertices
   )
 }
 
@@ -375,12 +395,7 @@ biconnected_components <- function(graph) {
     res$component.edges <- res$component_edges
   }
   if (igraph_opt("return.vs.es")) {
-    res$components <- lapply(
-      res$components,
-      unsafe_create_vs,
-      graph = graph,
-      verts = V(graph)
-    )
+    res$components <- create_vs_list(graph, res$components)
   }
   if (igraph_opt("return.vs.es")) {
     res$articulation_points <- create_vs(graph, res$articulation_points)
@@ -426,7 +441,6 @@ is_biconnected <- function(graph) {
 
 
 #' @rdname components
-#' @inheritParams rlang::args_dots_empty
 #' @export
 largest_component <- function(
   graph,
@@ -434,24 +448,42 @@ largest_component <- function(
   mode = c("weak", "strong")
 ) {
   # BEGIN GENERATED ARG_HANDLE: largest_component, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(mode = mode),
-      recover_new = c("mode"),
-      recover_old = c("mode"),
-      match_names = c("mode"),
-      match_to = c("mode"),
-      defaults = list(mode = c("weak", "strong")),
-      head_args = c("graph"),
-      fn_name = "largest_component"
+    # Pre-3.0.0 signature: largest_component(graph, mode)
+    .old_signature <- function(mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn largest_component}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn largest_component}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode")[base::pmatch(.arg_tags, base::c("mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `largest_component()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  largest_component(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    largest_component(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 

@@ -10,7 +10,8 @@ as_directed(graph, ..., mode = c("mutual", "arbitrary", "random", "acyclic"))
 as_undirected(
   graph,
   mode = c("collapse", "each", "mutual"),
-  edge.attr.comb = igraph_opt("edge.attr.comb")
+  ...,
+  edge_attr_combine = NULL
 )
 }
 \arguments{
@@ -23,11 +24,11 @@ as_undirected(
 \code{as_undirected()} it can be \code{each}, \code{collapse} or
 \code{mutual}. See details below.}
 
-\item{edge.attr.comb}{Specifies what to do with edge attributes, if
+\item{edge_attr_combine}{Specifies what to do with edge attributes, if
 \code{mode="collapse"} or \code{mode="mutual"}.  In these cases many edges
 might be mapped to a single one in the new graph, and their attributes are
 combined. Please see \code{\link[=attribute.combination]{attribute.combination()}} for details on
-this.}
+this. The default \code{NULL} uses the \code{edge_attr_combine} igraph option.}
 }
 \value{
 A new graph object.
@@ -87,14 +88,14 @@ than one mutual edge pairs between the same pair of vertices.
 }
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_to_directed}{\code{to_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_to_undirected}{\code{to_undirected()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_directed}{\code{to_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected}{\code{to_undirected()}}
 }
 
 \examples{
 
 g <- make_ring(10)
 as_directed(g, "mutual")
-g2 <- make_star(10)
+g2 <- make_star(10, mode = "in")
 as_undirected(g)
 
 # Combining edge attributes
@@ -113,11 +114,11 @@ g4 <- make_graph(c(
   1, 2, 3, 2, 3, 4, 3, 4, 5, 4, 5, 4,
   6, 7, 7, 6, 7, 8, 7, 8, 8, 7, 8, 9, 8, 9,
   9, 8, 9, 8, 9, 9, 10, 10, 10, 10
-))
+), directed = TRUE)
 E(g4)$weight <- seq_len(ecount(g4))
 ug4 <- as_undirected(g4,
   mode = "mutual",
-  edge.attr.comb = list(weight = length)
+  edge_attr_combine = list(weight = length)
 )
 print(ug4, e = TRUE)
 

@@ -2,20 +2,17 @@
 % Please edit documentation in R/layout.R
 \name{layout_as_star}
 \alias{layout_as_star}
-\alias{as_star}
 \title{Generate coordinates to place the vertices of a graph in a star-shape}
 \usage{
-layout_as_star(graph, ..., center = V(graph)[1], order = NULL)
-
-as_star(...)
+layout_as_star(graph, ..., center = NULL, order = NULL)
 }
 \arguments{
 \item{graph}{The graph to layout.}
 
-\item{...}{Arguments to pass to \code{layout_as_star()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
-\item{center}{The ID of the vertex to put in the center. By default it is
-the first vertex.}
+\item{center}{The ID of the vertex to put in the center. The default
+\code{NULL} uses the first vertex.}
 
 \item{order}{Numeric vector, the order of the vertices along the perimeter.
 The default ordering is given by the vertex IDs.}
@@ -33,12 +30,12 @@ It is possible to choose the vertex that will be in the center, and the
 order of the vertices can be also given.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_star}{\code{layout_star()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_circle}{\code{layout_circle()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_star}{\code{layout_star()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_circle}{\code{layout_circle()}}
 }
 
 \examples{
 
-g <- make_star(10)
+g <- make_star(10, mode = "in")
 layout_as_star(g)
 
 ## Alternative form
@@ -47,7 +44,8 @@ layout_(g, as_star())
 \seealso{
 \code{\link[=layout]{layout()}} and \code{\link[=layout_with_drl]{layout_with_drl()}} for other layout
 algorithms, \code{\link[=plot.igraph]{plot.igraph()}} and \code{\link[=tkplot]{tkplot()}} on how to
-plot graphs and \code{\link[=star]{star()}} on how to create ring graphs.
+plot graphs and \code{\link[=star]{star()}} on how to create ring graphs. See \code{\link[=as_star]{as_star()}} to
+build a lazy layout specification for \code{\link[=add_layout_]{add_layout_()}}.
 
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},

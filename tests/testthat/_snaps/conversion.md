@@ -37,6 +37,16 @@
       ! The "bla" edge attribute must be numeric or logical.
       i Pass `weights = NA` to ignore it.
 
+# as_adjacency_matrix() warns about the new default only when it matters
+
+    Code
+      res <- as_adjacency_matrix(g, sparse = FALSE)
+    Condition
+      Warning in `as_adjacency_matrix()`:
+      `as_adjacency_matrix()` counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.
+      i Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops = "once"` the earlier one.
+      This warning is displayed once per session.
+
 # as_adjacency_matrix() errors well -- dense
 
     Code
@@ -89,6 +99,25 @@
       The `attr` argument of `as_adjacency_matrix()` is deprecated as of igraph 3.0.0.
       i Please use the `weights` argument instead.
 
+# the `attr` deprecation warning spells out the NULL translation
+
+    Code
+      A <- as_adjacency_matrix(g, attr = NULL, sparse = FALSE)
+    Condition
+      Warning:
+      The `attr` argument of `as_adjacency_matrix()` is deprecated as of igraph 3.0.0.
+      i Please use the `weights` argument instead.
+      i `attr = NULL` becomes `weights = NA`, not `weights = NULL`.
+
+---
+
+    Code
+      B <- as_adjacency_matrix(g, attr = "weight", sparse = FALSE)
+    Condition
+      Warning:
+      The `attr` argument of `as_adjacency_matrix()` is deprecated as of igraph 3.0.0.
+      i Please use the `weights` argument instead.
+
 # as_biadjacency_matrix(attr =) is deprecated but still works
 
     Code
@@ -97,6 +126,19 @@
       Warning:
       The `attr` argument of `as_biadjacency_matrix()` is deprecated as of igraph 3.0.0.
       i Please use the `weights` argument instead.
+
+# as_edgelist() checks `flat`
+
+    Code
+      as_edgelist(g, flat = NA)
+    Condition
+      Error in `as_edgelist()`:
+      ! `flat` must be `TRUE` or `FALSE`, not `NA`.
+    Code
+      as_edgelist(g, flat = "yes")
+    Condition
+      Error in `as_edgelist()`:
+      ! `flat` must be `TRUE` or `FALSE`, not the string "yes".
 
 # as_long_data_frame() works correctly with and without names
 

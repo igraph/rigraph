@@ -4,14 +4,14 @@
 \alias{reciprocity}
 \title{Reciprocity of graphs}
 \usage{
-reciprocity(graph, ..., ignore.loops = TRUE, mode = c("default", "ratio"))
+reciprocity(graph, ..., ignore_loops = TRUE, mode = c("default", "ratio"))
 }
 \arguments{
 \item{graph}{The graph object.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{ignore.loops}{Logical, whether to ignore loop edges.}
+\item{ignore_loops}{Logical, whether to ignore loop edges.}
 
 \item{mode}{See below.}
 }
@@ -38,7 +38,7 @@ The result is the size of group (3), divided by the sum of group sizes
 (2)+(3). This measure is calculated if \code{mode} is \code{ratio}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_reciprocity}{\code{reciprocity()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_reciprocity}{\code{reciprocity()}}
 }
 
 \examples{

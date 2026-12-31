@@ -4,14 +4,14 @@
 
 migrations <- list(
   layout_as_bipartite = list(
-    old = function(graph, types, hgap, vgap, maxiter) {},
+    old = function(graph, types, hgap, vgap, maxiter = max_iter) {},
     new = function(
       graph,
       types = NULL,
       ...,
       hgap = 1,
       vgap = 1,
-      maxiter = 100
+      max_iter = 100
     ) {},
     when = "3.0.0"
   ),
@@ -21,14 +21,14 @@ migrations <- list(
     new = function(
       graph,
       ...,
-      center = V(graph)[1],
+      center = NULL,
       order = NULL
     ) {},
     when = "3.0.0"
   ),
 
   layout_as_tree = list(
-    old = function(graph, root, circular, rootlevel, mode, flip.y) {},
+    old = function(graph, root, circular, rootlevel, mode, flip.y = flip_y) {},
     new = function(
       graph,
       ...,
@@ -36,7 +36,7 @@ migrations <- list(
       circular = FALSE,
       rootlevel = numeric(),
       mode = c("out", "in", "all"),
-      flip.y = TRUE
+      flip_y = TRUE
     ) {},
     when = "3.0.0"
   ),
@@ -67,39 +67,39 @@ migrations <- list(
     old = function(
       graph,
       coords,
-      maxiter,
-      fineiter,
-      cool.fact,
-      weight.node.dist,
-      weight.border,
-      weight.edge.lengths,
-      weight.edge.crossings,
-      weight.node.edge.dist
+      maxiter = n_iter,
+      fineiter = n_fine_iter,
+      cool.fact = cool_fact,
+      weight.node.dist = weight_node_dist,
+      weight.border = weight_border,
+      weight.edge.lengths = weight_edge_lengths,
+      weight.edge.crossings = weight_edge_crossings,
+      weight.node.edge.dist = weight_node_edge_dist
     ) {},
     new = function(
       graph,
       ...,
       coords = NULL,
-      maxiter = 10,
-      fineiter = max(10, log2(vcount(graph))),
-      cool.fact = 0.75,
-      weight.node.dist = 1.0,
-      weight.border = 0.0,
-      weight.edge.lengths = edge_density(graph) / 10,
-      weight.edge.crossings = 1.0 - sqrt(edge_density(graph)),
-      weight.node.edge.dist = 0.2 * (1 - edge_density(graph))
+      n_iter = 10,
+      n_fine_iter = NULL,
+      cool_fact = 0.75,
+      weight_node_dist = 1.0,
+      weight_border = 0.0,
+      weight_edge_lengths = NULL,
+      weight_edge_crossings = NULL,
+      weight_node_edge_dist = NULL
     ) {},
     when = "3.0.0"
   ),
 
   layout_with_drl = list(
-    old = function(graph, use.seed, seed, options, weights, dim) {},
+    old = function(graph, use.seed = use_seed, seed, options, weights, dim) {},
     new = function(
       graph,
       ...,
-      use.seed = FALSE,
-      seed = matrix(runif(vcount(graph) * 2), ncol = 2),
-      options = drl_defaults$default,
+      use_seed = FALSE,
+      seed = NULL,
+      options = NULL,
       weights = NULL,
       dim = c(2, 3)
     ) {},
@@ -111,8 +111,8 @@ migrations <- list(
       graph,
       coords,
       dim,
-      niter,
-      start.temp,
+      niter = n_iter,
+      start.temp = start_temp,
       grid,
       weights,
       minx,
@@ -125,15 +125,15 @@ migrations <- list(
       maxdelta,
       area,
       repulserad,
-      maxiter
+      maxiter = n_iter
     ) {},
     new = function(
       graph,
       ...,
       coords = NULL,
       dim = c(2, 3),
-      niter = 500,
-      start.temp = sqrt(vcount(graph)),
+      n_iter = 500,
+      start_temp = NULL,
       grid = c("auto", "grid", "nogrid"),
       weights = NULL,
       minx = NULL,
@@ -145,22 +145,28 @@ migrations <- list(
       coolexp = deprecated(),
       maxdelta = deprecated(),
       area = deprecated(),
-      repulserad = deprecated(),
-      maxiter = deprecated()
+      repulserad = deprecated()
     ) {},
     when = "3.0.0"
   ),
 
   layout_with_gem = list(
-    old = function(graph, coords, maxiter, temp.max, temp.min, temp.init) {},
+    old = function(
+      graph,
+      coords,
+      maxiter = max_iter,
+      temp.max = temp_max,
+      temp.min = temp_min,
+      temp.init = temp_init
+    ) {},
     new = function(
       graph,
       ...,
       coords = NULL,
-      maxiter = 40 * vcount(graph)^2,
-      temp.max = max(vcount(graph), 1),
-      temp.min = 1 / 10,
-      temp.init = sqrt(max(vcount(graph), 1))
+      max_iter = NULL,
+      temp_max = NULL,
+      temp_min = 0.1,
+      temp_init = NULL
     ) {},
     when = "3.0.0"
   ),
@@ -169,23 +175,23 @@ migrations <- list(
     old = function(
       graph,
       start,
-      niter,
+      niter = n_iter,
       charge,
       mass,
-      spring.length,
-      spring.constant,
-      max.sa.movement
+      spring.length = spring_length,
+      spring.constant = spring_constant,
+      max.sa.movement = max_sa_movement
     ) {},
     new = function(
       graph,
       ...,
       start = NULL,
-      niter = 500,
+      n_iter = 500,
       charge = 0.001,
       mass = 30,
-      spring.length = 0,
-      spring.constant = 1,
-      max.sa.movement = 5
+      spring_length = 0,
+      spring_constant = 1,
+      max_sa_movement = 5
     ) {},
     when = "3.0.0"
   ),
@@ -195,7 +201,7 @@ migrations <- list(
       graph,
       coords,
       dim,
-      maxiter,
+      maxiter = max_iter,
       epsilon,
       kkconst,
       weights,
@@ -216,9 +222,9 @@ migrations <- list(
       ...,
       coords = NULL,
       dim = c(2, 3),
-      maxiter = 50 * vcount(graph),
+      max_iter = NULL,
       epsilon = 0.0,
-      kkconst = max(vcount(graph), 1),
+      kkconst = NULL,
       weights = NULL,
       minx = NULL,
       maxx = NULL,
@@ -238,7 +244,7 @@ migrations <- list(
   layout_with_lgl = list(
     old = function(
       graph,
-      maxiter,
+      maxiter = max_iter,
       maxdelta,
       area,
       coolexp,
@@ -249,26 +255,34 @@ migrations <- list(
     new = function(
       graph,
       ...,
-      maxiter = 150,
-      maxdelta = vcount(graph),
-      area = vcount(graph)^2,
+      max_iter = 150,
+      maxdelta = NULL,
+      area = NULL,
       coolexp = 1.5,
-      repulserad = area * vcount(graph),
-      cellsize = sqrt(sqrt(area)),
+      repulserad = NULL,
+      cellsize = NULL,
       root = NULL
     ) {},
     when = "3.0.0"
   ),
 
   layout_with_sugiyama = list(
-    old = function(graph, layers, hgap, vgap, maxiter, weights, attributes) {},
+    old = function(
+      graph,
+      layers,
+      hgap,
+      vgap,
+      maxiter = max_iter,
+      weights,
+      attributes
+    ) {},
     new = function(
       graph,
       ...,
       layers = NULL,
       hgap = 1,
       vgap = 1,
-      maxiter = 100,
+      max_iter = 100,
       weights = NULL,
       attributes = c("default", "all", "none")
     ) {},
@@ -276,12 +290,12 @@ migrations <- list(
   ),
 
   merge_coords = list(
-    old = function(graphs, layouts, method) {},
+    old = function(graphs, layouts, method = algorithm) {},
     new = function(
       graphs,
       layouts,
       ...,
-      method = "dla"
+      algorithm = "dla"
     ) {},
     when = "3.0.0"
   ),

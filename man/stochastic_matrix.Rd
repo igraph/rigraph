@@ -7,8 +7,9 @@
 stochastic_matrix(
   graph,
   ...,
-  column.wise = FALSE,
-  sparse = igraph_opt("sparsematrices")
+  weights = NULL,
+  column_wise = FALSE,
+  sparse = NULL
 )
 }
 \arguments{
@@ -16,11 +17,18 @@ stochastic_matrix(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{column.wise}{If \code{FALSE}, then the rows of the stochastic matrix
+\item{weights}{Numeric vector giving edge weights, \code{NULL} or \code{NA}.
+If it is \code{NULL} (the default) and the graph has a \code{weight} edge attribute,
+then that attribute is used.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.
+With weights, \eqn{M} is the weighted adjacency matrix.}
+
+\item{column_wise}{If \code{FALSE}, then the rows of the stochastic matrix
 sum up to one; otherwise it is the columns.}
 
 \item{sparse}{Logical, whether to return a sparse matrix. The
-\code{Matrix} package is needed for sparse matrices.}
+\code{Matrix} package is needed for sparse matrices. The default \code{NULL} uses
+the \code{sparsematrices} igraph option.}
 }
 \value{
 A regular matrix or a matrix of class \code{Matrix} if a
@@ -39,7 +47,7 @@ where it is assumed that \eqn{D} is non-singular.  Column stochastic
 matrices are defined in a symmetric way.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_stochastic}{\code{get_stochastic()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_stochastic_sparse}{\code{get_stochastic_sparse()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_stochastic}{\code{get_stochastic()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_stochastic_sparse}{\code{get_stochastic_sparse()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

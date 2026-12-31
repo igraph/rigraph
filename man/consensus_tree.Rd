@@ -4,7 +4,7 @@
 \alias{consensus_tree}
 \title{Create a consensus tree from several hierarchical random graph models}
 \usage{
-consensus_tree(graph, hrg = NULL, ..., start = FALSE, num.samples = 10000)
+consensus_tree(graph, hrg = NULL, ..., start = FALSE, n_samples = 10000)
 }
 \arguments{
 \item{graph}{The graph the models were fitted to.}
@@ -19,7 +19,7 @@ random starting point.}
 \item{start}{Logical, whether to start the fitting/sampling from the
 supplied \code{igraphHRG} object, or from a random starting point.}
 
-\item{num.samples}{Number of samples to use for consensus generation or
+\item{n_samples}{Number of samples to use for consensus generation or
 missing edge prediction.}
 }
 \value{
@@ -49,9 +49,18 @@ sampling from the given HRG. Otherwise it optimizes the HRG log-likelihood
 first, and then samples starting from the optimum.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-HRG.html#igraph_hrg_consensus}{\code{hrg_consensus()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-HRG.html#igraph_hrg_consensus}{\code{hrg_consensus()}}
 }
 
+\examples{
+# A graph with two dense groups
+g <- sample_gnp(10, p = 1 / 2) + sample_gnp(10, p = 1 / 2)
+hrg <- fit_hrg(g)
+hrg
+
+# The consensus tree for it
+consensus_tree(g, hrg = hrg, start = TRUE, n_samples = 100)
+}
 \seealso{
 Other hierarchical random graph functions:
 \code{\link[=fit_hrg]{fit_hrg()}},

@@ -60,6 +60,12 @@ get_es_graph_id <- get_vs_graph_id <- function(seq) {
 
 #' Decide if two graphs are identical
 #'
+#' `identical_graphs()` compares igraph data structures,
+#' not graphs in the mathematical sense.
+#' It is meant for programming purposes, e.g. in tests.
+#' To check whether two graphs have the same vertices and edges,
+#' regardless of the order in which they are stored, use [equal_graphs()].
+#'
 #' Two graphs are considered identical by this function if and only if
 #' they are represented in exactly the same way in the internal R
 #' representation. This means that the two graphs must have the same
@@ -78,6 +84,8 @@ get_es_graph_id <- get_vs_graph_id <- function(seq) {
 #' @inheritParams rlang::args_dots_empty
 #' @param attrs Whether to compare the attributes of the graphs
 #' @return Logical scalar
+#' @seealso [equal_graphs()] to ignore the order of vertices and edges,
+#'   [isomorphic()] to ignore vertex labels altogether.
 #' @export
 identical_graphs <- function(
   g1,
@@ -86,29 +94,198 @@ identical_graphs <- function(
   attrs = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: identical_graphs, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(attrs = attrs),
-      recover_new = c("attrs"),
-      recover_old = c("attrs"),
-      match_names = c("attrs"),
-      match_to = c("attrs"),
-      defaults = list(attrs = TRUE),
-      head_args = c("g1", "g2"),
-      fn_name = "identical_graphs"
+    # Pre-3.0.0 signature: identical_graphs(g1, g2, attrs)
+    .old_signature <- function(attrs, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn identical_graphs}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn identical_graphs}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(attrs)) base::c(attrs = "attrs")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(attrs)) "attrs"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("attrs")[base::pmatch(.arg_tags, base::c("attrs"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `identical_graphs()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  identical_graphs(", base::paste(base::c("g1", "g2", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    identical_graphs(", base::paste(base::c("g1", "g2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   stopifnot(is_igraph(g1), is_igraph(g2))
   .Call(Rx_igraph_identical_graphs, g1, g2, as.logical(attrs))
+}
+
+#' Decide if two graphs are equal as labelled graphs
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' Two graphs are equal as labelled graphs if they have the same
+#' directedness, the same vertices and the same edges.
+#' `identical_graphs()` and `equal_graphs()` relate to each other like
+#' [identical()] and [all.equal()] in base R:
+#' `equal_graphs()` is the looser check.
+#' Unlike [identical_graphs()], the order in which edges are stored does not
+#' matter, and neither does the order of the vertices when they are matched
+#' by name.
+#' Unlike [isomorphic()], vertices are not relabelled.
+#'
+#' @details
+#' Vertices can be identified by their ID or by their name,
+#' and `use_names` controls which one is used.
+#' If `use_names` is `TRUE` and both graphs have a `name` vertex attribute,
+#' a vertex of `g1` corresponds to the vertex with the same name in `g2`,
+#' wherever it is stored.
+#' Vertex names must be unique in both graphs in this case.
+#' Otherwise, the \eqn{i}-th vertex of `g1` corresponds to the
+#' \eqn{i}-th vertex of `g2`.
+#'
+#' Two graphs have the same edges if every edge occurs equally often in both.
+#' The order of the edges does not matter,
+#' and neither does the order of the two endpoints of an undirected edge.
+#'
+#' Vertex attributes listed in `vertex_attrs` must also be identical,
+#' after matching up the vertices.
+#' They are compared exactly, with [identical()],
+#' so for example the integer `1L` and the double `1` are different values.
+#' Graph and edge attributes are never compared,
+#' and neither are vertex attributes other than those in `vertex_attrs`.
+#'
+#' The three ways of comparing graphs answer different questions:
+#' - [identical_graphs()]: do the two objects store exactly the same data,
+#'   in the same order?
+#'   This is mostly useful in tests,
+#'   or before transferring edge attributes from one graph to the other by
+#'   position.
+#' - `equal_graphs()`: do the same vertices have the same connections?
+#' - [isomorphic()]: is there any way to relabel the vertices of one graph
+#'   so that it becomes the same as the other?
+#'
+#' Each check is stricter than the next one:
+#' graphs that are identical, attributes included, are always equal,
+#' and graphs that are equal are always isomorphic,
+#' but not the other way round.
+#'
+#' @param g1,g2 The two graphs.
+#' @inheritParams rlang::args_dots_empty
+#' @param use_names Logical scalar, whether to identify vertices by their
+#'   names if both graphs have a `name` vertex attribute.
+#' @param vertex_attrs Character vector of vertex attribute names to compare,
+#'   or `NULL` to compare none.
+#'   Every attribute must exist in both graphs.
+#'   Including `"name"` is only meaningful with `use_names = FALSE`,
+#'   otherwise names match by construction.
+#' @return A logical scalar, `TRUE` if the two graphs are equal.
+#' @seealso [identical_graphs()] for comparing the internal representation,
+#'   [isomorphic()] for comparing graphs up to relabelling of the vertices.
+#' @export
+#' @examples
+#' # 1-2, 3-2 and 2-3, 1-2 only differ in the order of the edges and of
+#' # their endpoints, so they are equal.
+#' g1 <- make_graph(c(1, 2, 3, 2), directed = FALSE)
+#' g2 <- make_graph(c(2, 3, 1, 2), directed = FALSE)
+#' identical_graphs(g1, g2)
+#' equal_graphs(g1, g2)
+#'
+#' # 1-3, 2-3 is isomorphic to them, but not equal:
+#' # it contains the edge 1-3, which g1 does not.
+#' g3 <- make_graph(c(1, 3, 2, 3), directed = FALSE)
+#' equal_graphs(g1, g3)
+#' isomorphic(g1, g3)
+#'
+#' # After bringing both graphs into canonical form,
+#' # equal_graphs() tests for isomorphism.
+#' # For named graphs, use `use_names = FALSE`:
+#' # matching vertices by name would undo the reordering.
+#' canon <- function(g) permute(g, canonical_permutation(g)$labeling)
+#' equal_graphs(canon(g1), canon(g3))
+#'
+#' # Named vertices stored in a different order
+#' edges <- data.frame(from = c("a", "b"), to = c("b", "c"))
+#' g4 <- graph_from_data_frame(edges, vertices = c("a", "b", "c"))
+#' g5 <- graph_from_data_frame(edges, vertices = c("c", "b", "a"))
+#' identical_graphs(g4, g5)
+#' equal_graphs(g4, g5)
+#' equal_graphs(g4, g5, use_names = FALSE)
+#'
+#' # Vertex-coloured graphs: same edges, different colours
+#' star <- make_star(4, mode = "undirected")
+#' c1 <- set_vertex_attr(star, "color", value = c(1, 2, 2, 2))
+#' c2 <- set_vertex_attr(star, "color", value = c(1, 3, 3, 3))
+#' equal_graphs(c1, c2)
+#' equal_graphs(c1, c2, vertex_attrs = "color")
+equal_graphs <- function(g1, g2, ..., use_names = TRUE, vertex_attrs = NULL) {
+  check_dots_empty()
+  ensure_igraph(g1)
+  ensure_igraph(g2)
+  check_bool(use_names)
+  check_character(vertex_attrs, allow_na = FALSE, allow_null = TRUE)
+
+  missing1 <- setdiff(vertex_attrs, vertex_attr_names(g1))
+  missing2 <- setdiff(vertex_attrs, vertex_attr_names(g2))
+  if (length(missing1) > 0 || length(missing2) > 0) {
+    cli::cli_abort(c(
+      "All {.arg vertex_attrs} must exist in both graphs.",
+      x = if (length(missing1) > 0) "Missing in {.arg g1}: {.val {missing1}}.",
+      x = if (length(missing2) > 0) "Missing in {.arg g2}: {.val {missing2}}."
+    ))
+  }
+
+  if (use_names && xor(is_named(g1), is_named(g2))) {
+    cli::cli_warn(c(
+      "Only one of the graphs has vertex names, matching vertices by their IDs.",
+      i = "Use {.code use_names = FALSE} to silence this warning."
+    ))
+  }
+
+  if (use_names && is_named(g1) && is_named(g2)) {
+    names1 <- V(g1)$name
+    names2 <- V(g2)$name
+    if (anyDuplicated(names1) || anyDuplicated(names2)) {
+      cli::cli_abort(c(
+        "Vertex names must be unique to match vertices by name.",
+        i = "Use {.code use_names = FALSE} to match vertices by their IDs."
+      ))
+    }
+    if (length(names1) != length(names2) || !setequal(names1, names2)) {
+      return(FALSE)
+    }
+    g2 <- permute(g2, match(names2, names1))
+  }
+
+  if (!is_same_graph_impl(graph1 = g1, graph2 = g2)) {
+    return(FALSE)
+  }
+
+  for (attr in vertex_attrs) {
+    if (!identical(vertex_attr(g1, attr), vertex_attr(g2, attr))) {
+      return(FALSE)
+    }
+  }
+
+  TRUE
 }
 
 add_vses_graph_ref <- function(vses, graph) {
@@ -169,7 +346,7 @@ graph_id.igraph.es <- function(x, ...) {
 }
 
 is_complete_iterator <- function(x) {
-  identical(attr(x, "is_all"), TRUE)
+  isTRUE(attr(x, "is_all"))
 }
 
 set_complete_iterator <- function(x, value = TRUE) {
@@ -178,10 +355,13 @@ set_complete_iterator <- function(x, value = TRUE) {
 }
 
 inside_square_error <- function(fn_name, call = rlang::caller_env()) {
+  # The help links need a qualified topic,
+  # and the qualifier is this package under whatever name it was installed.
+  pkg <- get_package_name()
   cli::cli_abort(
     c(
       "{.fun {fn_name}} must only be used inside index or vertex sequences like {.code E(g)[]} or {.code V(g)[]}.",
-      i = "See {.help [{.fun [.igraph.es}](igraph::`[.igraph.es`)} or {.help [{.fun [.igraph.vs}](igraph::`[.igraph.vs`)}."
+      i = "See {.help [{.fun [.igraph.es}]({pkg}::`[.igraph.es`)} or {.help [{.fun [.igraph.vs}]({pkg}::`[.igraph.vs`)}."
     ),
     call = call
   )
@@ -288,8 +468,7 @@ create_vs <- function(graph, idx, na_ok = FALSE) {
   if (na_ok) {
     idx <- ifelse(idx < 1 | idx > gorder(graph), NA, idx)
   }
-  res <- simple_vs_index(V(graph), idx, na_ok = na_ok)
-  add_vses_graph_ref(res, graph)
+  simple_vs_index(V(graph), idx, na_ok = na_ok)
 }
 
 # Internal function to quickly convert integer vectors to igraph.vs
@@ -300,8 +479,46 @@ unsafe_create_vs <- function(graph, idx, verts = NULL) {
   if (is.null(verts)) {
     verts <- V(graph)
   }
-  res <- simple_vs_index(verts, idx, na_ok = TRUE)
-  add_vses_graph_ref(res, graph)
+  # `idx` are vertex IDs straight from C, and `verts` is the full `V(graph)`,
+  # so `verts[idx]` would just be `idx` again -- skip that copy and use the
+  # IDs directly as the payload. Names are subset from `verts`, and the graph
+  # reference is shared from `verts`. All attributes are set in one
+  # `attributes<-` call to avoid the per-object shallow copies that dominate
+  # when many sequences are built (e.g. `max_cliques()`).
+  vertex_names <- attr(verts, "names")
+  res <- as.integer(idx)
+  attributes(res) <- list(
+    names = if (is.null(vertex_names)) NULL else vertex_names[idx],
+    class = "igraph.vs",
+    env = attr(verts, "env"),
+    graph = attr(verts, "graph")
+  )
+  res
+}
+
+# Build a list of vertex sequences from a list of vertex-ID vectors.
+#
+# This is the batch form of `unsafe_create_vs()` and replaces the
+# `lapply(idx_list, unsafe_create_vs, graph = graph, verts = V(graph))`
+# pattern. The whole per-element loop runs in C, so building many sequences
+# costs no per-object R overhead (no closure call, no `as.integer()`, no
+# `attributes<-`). This is what brings construction of many sequences
+# (e.g. `max_cliques()`) down close to the cost of returning bare indices.
+create_vs_list <- function(graph, idx_list) {
+  # `verts <- V(graph)` is what mints the single shared weak reference and
+  # graph id; build it once and hand the pieces to C, which runs the
+  # per-element construction loop (payload coercion, name subsetting,
+  # attribute setting).
+  verts <- V(graph)
+  .Call(
+    Rx_igraph_vs_list,
+    idx_list,
+    # `Rx_igraph_vs_list` takes character names only; numeric or factor names
+    # would otherwise be dropped. `names<-` coerces the same way.
+    if (is_named(graph)) as.character(vertex_attr(graph)[["name"]]) else NULL,
+    attr(verts, "env"),
+    attr(verts, "graph")
+  )
 }
 
 # Internal function to quickly convert integer vectors to igraph.es
@@ -312,8 +529,9 @@ unsafe_create_es <- function(graph, idx, es = NULL) {
   if (is.null(es)) {
     es <- E(graph)
   }
-  res <- simple_es_index(es, idx, na_ok = TRUE)
-  add_vses_graph_ref(res, graph)
+  # `simple_es_index()` already carries the graph reference over from `es`,
+  # so the weak reference built once by `E(graph)` is shared across calls.
+  simple_es_index(es, idx, na_ok = TRUE)
 }
 
 
@@ -352,7 +570,9 @@ unsafe_create_es <- function(graph, idx, es = NULL) {
 #' @inheritParams rlang::args_dots_empty
 #' @param P A list of vertices to select edges via pairs of vertices.
 #'   The first and second vertices select the first edge, the third
-#'   and fourth the second, etc.
+#'   and fourth the second, etc. Alternatively, a two-column matrix or
+#'   data frame can be given, each row defining the two endpoints of an
+#'   edge to select.
 #' @param path A list of vertices, to select edges along a path.
 #'   Note that this only works reliable for simple graphs. If the graph
 #'   has multiple edges, one of them will be chosen arbitrarily to
@@ -380,24 +600,46 @@ E <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: E, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(P = P, path = path, directed = directed),
-      recover_new = c("P", "path", "directed"),
-      recover_old = c("P", "path", "directed"),
-      match_names = c("P", "path", "directed"),
-      match_to = c("P", "path", "directed"),
-      defaults = list(P = NULL, path = NULL, directed = TRUE),
-      head_args = c("graph"),
-      fn_name = "E"
+    # Pre-3.0.0 signature: E(graph, P, path, directed)
+    .old_signature <- function(P, path, directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn E}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn E}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(P)) base::c(P = "P"),
+        if (!base::missing(path)) base::c(path = "path"),
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(P)) "P",
+      if (!base::missing(path)) "path",
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("P", "path", "directed")[base::pmatch(.arg_tags, base::c("P", "path", "directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `E()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  E(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    E(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -414,6 +656,7 @@ E <- function(
     res <- seq_len(ec)
     res <- set_complete_iterator(res)
   } else if (!is.null(P)) {
+    P <- edge_pairs_arg(P, arg = "P", fn = "E")
     on.exit(.Call(Rx_igraph_finalizer))
     res <- .Call(
       Rx_igraph_es_pairs,
@@ -437,7 +680,7 @@ E <- function(
     names(res) <- edge_attr(graph)$name[res]
   }
   if (is_named(graph)) {
-    el <- ends(graph, es = res)
+    el <- ends(graph, edges = res)
     attr(res, "vnames") <- paste(el[, 1], el[, 2], sep = "|")
   }
 
@@ -449,7 +692,7 @@ create_es <- function(graph, idx, na_ok = FALSE) {
   if (na_ok) {
     idx <- ifelse(idx < 1 | idx > gsize(graph), NA, idx)
   }
-  simple_es_index(E(graph), idx)
+  simple_es_index(E(graph), idx, na_ok = na_ok)
 }
 
 simple_vs_index <- function(x, i, na_ok = FALSE) {
@@ -457,7 +700,19 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
   if (!na_ok && anyNA(res)) {
     cli::cli_abort("Unknown vertex selected.")
   }
-  class(res) <- "igraph.vs"
+  # Set every attribute in a single `attributes<-` call rather than one
+  # `attr<-`/`class<-` at a time: each incremental assignment shallow-copies
+  # the vector, and that copying dominates when many sequences are built
+  # (e.g. `max_cliques()`). `names` is carried over from the subset above;
+  # env/graph are carried from `x`, mirroring `simple_es_index()`, so
+  # sequences derived from one `V(graph)` share its weak reference instead of
+  # each minting a fresh one.
+  attributes(res) <- list(
+    names = attr(res, "names"),
+    class = "igraph.vs",
+    env = attr(x, "env"),
+    graph = attr(x, "graph")
+  )
   res
 }
 
@@ -569,7 +824,7 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
 #'
 #' # -----------------------------------------------------------------
 #' # nei() special function
-#' g <- make_graph(c(1, 2, 2, 3, 2, 4, 4, 2))
+#' g <- make_graph(c(1, 2, 2, 3, 2, 4, 4, 2), directed = TRUE)
 #' V(g)[.nei(c(2, 4))]
 #' V(g)[.nei(c(2, 4), "in")]
 #' V(g)[.nei(c(2, 4), "out")]
@@ -610,15 +865,17 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
     return(x)
   }
 
-  ## Special case: single numeric argument
-  first_arg_is_numericish <- inherits(
-    rlang::quo_get_expr(args[[1]]),
-    "numeric"
-  ) ||
-    inherits(rlang::quo_get_expr(args[[1]]), "integer")
-  if (length(args) == 1 && first_arg_is_numericish) {
-    res <- simple_vs_index(x, rlang::quo_get_expr(args[[1]]), na_ok)
-    return(add_vses_graph_ref(res, get_vs_graph(x)))
+  ## Special case: single literal argument (number, string or logical).
+  ## A literal evaluates to itself in the data mask,
+  ## so building the mask (which copies every vertex attribute) is wasted work.
+  ## A logical vector longer than one can only arrive as a value
+  ## (`do.call()`, `!!`) and still needs the recycling check below.
+  first_arg <- rlang::quo_get_expr(args[[1]])
+  first_arg_is_literal <- is.atomic(first_arg) &&
+    !is.null(first_arg) &&
+    !(is.logical(first_arg) && length(first_arg) != 1)
+  if (length(args) == 1 && first_arg_is_literal) {
+    return(simple_vs_index(x, first_arg, na_ok))
   }
 
   ## Special case: single symbol argument, no such attribute
@@ -628,8 +885,7 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
       !(as.character(rlang::quo_get_expr(args[[1]])) %in%
         vertex_attr_names(graph))
     ) {
-      res <- simple_vs_index(x, rlang::eval_tidy(args[[1]]), na_ok)
-      return(add_vses_graph_ref(res, graph))
+      return(simple_vs_index(x, rlang::eval_tidy(args[[1]]), na_ok))
     }
   }
 
@@ -786,16 +1042,14 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
         )
       }
 
-      ii <- simple_vs_index(x, ii, na_ok)
-      attr(ii, "env") <- attr(x, "env")
-      attr(ii, "graph") <- attr(x, "graph")
-      class(ii) <- class(x)
-      ii
+      simple_vs_index(x, ii, na_ok)
     })
   }
 
   res <- drop_null(res)
-  if (length(res)) {
+  if (length(res) == 1) {
+    res[[1]]
+  } else if (length(res)) {
     do_call(c, res)
   } else {
     x[FALSE]
@@ -889,11 +1143,46 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     wh1 <- structure(seq_along(x), names = names(x))[i]
     wh2 <- structure(seq_along(x), names = attr(x, "vnames"))[i]
     wh <- ifelse(is.na(wh1), wh2, wh1)
+    if (is.character(i) && anyNA(wh)) {
+      # In an undirected graph `"b|a"` names the same edge as `"a|b"`,
+      # but `vnames` stores only one orientation.
+      graph <- get_es_graph(x)
+      if (!is.null(graph) && !is_directed(graph)) {
+        retry <- is.na(wh) & grepl("|", i, fixed = TRUE)
+        reversed <- vapply(
+          strsplit(i[retry], "|", fixed = TRUE),
+          function(p) paste(rev(p), collapse = "|"),
+          character(1)
+        )
+        wh[retry] <- structure(
+          seq_along(x),
+          names = attr(x, "vnames")
+        )[reversed]
+      }
+    }
     res <- unclass(x)[wh]
     names(res) <- names(x)[wh]
     attr(res, "vnames") <- attr(x, "vnames")[wh]
   } else {
     res <- unclass(x)[i]
+    if (is.character(i) && anyNA(res)) {
+      # Without vertex names, `"1|2"` selects an edge by vertex IDs.
+      graph <- get_es_graph(x)
+      retry <- is.na(res) & grepl("|", i, fixed = TRUE)
+      if (!is.null(graph) && any(retry)) {
+        vids <- es_pair_vids(graph, strsplit(i[retry], "|", fixed = TRUE))
+        if (is_complete_iterator(x) && length(x) == ecount(graph)) {
+          # In `E(graph)` positions are edge IDs, so no scan is needed.
+          wh <- es_pair_ids(graph, vids)
+        } else {
+          wh <- es_pair_match(graph, vids, unclass(x))
+        }
+        res[retry] <- unclass(x)[wh]
+        if (!is.null(names(res))) {
+          names(res)[retry] <- names(x)[wh]
+        }
+      }
+    }
   }
   if (!na_ok && anyNA(res)) {
     cli::cli_abort("Unknown edge selected")
@@ -932,10 +1221,16 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #'     to select edges with the given names. Note that a graph may
 #'     have edge names and vertex names, and both can be used to select
 #'     edges. Edge names are simply used as names of the numeric
-#'     edge ID vector. Vertex names effectively only work in graphs without
-#'     multiple edges, and must be separated with a `|` bar character
-#'     to select an edges that incident to the two given vertices. See
-#'     examples below.
+#'     edge ID vector. Vertex names must be separated with a `|` bar
+#'     character to select an edge between the two given vertices,
+#'     e.g. `E(g)["a|b"]`. In graphs without vertex names, vertex IDs
+#'     can be used the same way, e.g. `E(g)["1|2"]`. In undirected graphs
+#'     the order of the two vertices does not matter. If there are
+#'     multiple edges between the two vertices, the first one in the
+#'     sequence is selected, which is the one with the lowest edge ID in
+#'     `E(g)`. Functions that take `"a|b"` edge selectors, such as
+#'     [edge_attr()] and [delete_edges()], select the same edge.
+#'     See examples below.
 #' }
 #'
 #' @section Edge attributes:
@@ -995,7 +1290,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @examples
 #' # -----------------------------------------------------------------
 #' # Special operators for indexing based on graph structure
-#' g <- sample_pa(100, power = 0.3)
+#' g <- sample_pa(100, power = 0.3, directed = TRUE)
 #' E(g)[1:3 %--% 2:6]
 #' E(g)[1:5 %->% 1:6]
 #' E(g)[1:3 %<-% 2:6]
@@ -1017,6 +1312,12 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' E(g)$x <- E(g)$weight
 #' x <- 2
 #' E(g)[.env$x]
+#'
+#' # -----------------------------------------------------------------
+#' # Select edges by their two endpoints
+#' g <- make_graph(~ a - b, b - c, c - d)
+#' E(g)[c("a|b", "d|c")]
+#' E(make_ring(4))["2|3"]
 #'
 `[.igraph.es` <- function(x, ...) {
   args <- rlang::enquos(..., .ignore_empty = "all")
@@ -1132,7 +1433,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
       }
       if (is.logical(ii) && (length(ii) != length(x) && length(ii) != 1)) {
         cli::cli_abort(
-          "Error: Logical index length does not match the number of edges. Recycling is not allowed."
+          "Logical index length does not match the number of edges. Recycling is not allowed."
         )
       }
 
@@ -1197,11 +1498,19 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @name igraph-vs-attributes
 #' @export
 `[[<-.igraph.vs` <- function(x, i, value) {
+  if (!rlang::has_name(attributes(value), "name")) {
+    cli::cli_abort("Can't find {.val name} for vertex attribute.")
+  }
   if (
-    !"name" %in% names(attributes(value)) ||
-      !"value" %in% names(attributes(value))
+    !rlang::has_name(attributes(value), "value") &&
+      !is_complete_iterator(value)
   ) {
-    cli::cli_abort("Invalid indexing.")
+    cli::cli_abort(
+      c(
+        "Can't find {.val value} for vertex attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole vertex sequence, e.g. {.code V(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_vertex_attr}."
+      )
+    )
   }
   if (is.null(get_vs_graph(x))) {
     cli::cli_abort("Graph is unknown.", .internal = TRUE)
@@ -1219,11 +1528,19 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @name igraph-es-attributes
 #' @export
 `[[<-.igraph.es` <- function(x, i, value) {
+  if (!rlang::has_name(attributes(value), "name")) {
+    cli::cli_abort("Can't find {.val name} for edge attribute.")
+  }
   if (
-    !"name" %in% names(attributes(value)) ||
-      !"value" %in% names(attributes(value))
+    !rlang::has_name(attributes(value), "value") &&
+      !is_complete_iterator(value)
   ) {
-    cli::cli_abort("Invalid indexing.")
+    cli::cli_abort(
+      c(
+        "Can't find {.val value} for edge attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole edge sequence, e.g. {.code E(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_edge_attr}."
+      )
+    )
   }
   if (is.null(get_es_graph(x))) {
     cli::cli_abort("Graph is unknown.", .internal = TRUE)
@@ -1292,7 +1609,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 `$.igraph.vs` <- function(x, name) {
   graph <- get_vs_graph(x)
   if (is.null(graph)) {
-    cli::cli_abort("Graph is unknown")
+    cli::cli_abort("Can't find graph.")
   }
   res <- vertex_attr(graph, name, x)
   if (is_single_index(x)) {
@@ -1345,7 +1662,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 `$.igraph.es` <- function(x, name) {
   graph <- get_es_graph(x)
   if (is.null(graph)) {
-    cli::cli_abort("Graph is unknown")
+    cli::cli_abort("Can't find graph.")
   }
   res <- edge_attr(graph, name, x)
   if (is_single_index(x)) {
@@ -1363,7 +1680,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @export
 `$<-.igraph.vs` <- function(x, name, value) {
   if (is.null(get_vs_graph(x))) {
-    cli::cli_abort("Graph is unknown")
+    cli::cli_abort("Can't find graph.")
   }
   attr(x, "name") <- name
   attr(x, "value") <- value
@@ -1378,7 +1695,7 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @family vertex and edge sequences
 `$<-.igraph.es` <- function(x, name, value) {
   if (is.null(get_es_graph(x))) {
-    cli::cli_abort("Graph is unknown")
+    cli::cli_abort("Can't find graph.")
   }
   attr(x, "name") <- name
   attr(x, "value") <- value
@@ -1389,15 +1706,23 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @export
 `V<-` <- function(x, value) {
   ensure_igraph(x)
-  if (
-    !"name" %in% names(attributes(value)) ||
-      !"value" %in% names(attributes(value))
-  ) {
-    cli::cli_abort("invalid indexing")
+  if (!rlang::has_name(attributes(value), "name")) {
+    cli::cli_abort("Can't find {.val name} for vertex attribute.")
+  }
+  if (!rlang::has_name(attributes(value), "value")) {
+    if (is_complete_iterator(value)) {
+      return(delete_vertex_attr(x, attr(value, "name")))
+    }
+    cli::cli_abort(
+      c(
+        "Can't find {.val value} for vertex attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole vertex sequence, e.g. {.code V(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_vertex_attr}."
+      )
+    )
   }
   i_set_vertex_attr(
     x,
-    attr(value, "name"),
+    name = attr(value, "name"),
     index = value,
     value = attr(value, "value"),
     check = FALSE
@@ -1413,15 +1738,23 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
 #' @export
 `E<-` <- function(x, path = NULL, P = NULL, directed = NULL, value) {
   ensure_igraph(x)
-  if (
-    !"name" %in% names(attributes(value)) ||
-      !"value" %in% names(attributes(value))
-  ) {
-    cli::cli_abort("invalid indexing")
+  if (!rlang::has_name(attributes(value), "name")) {
+    cli::cli_abort("Can't find {.val name} for edge attribute.")
+  }
+  if (!rlang::has_name(attributes(value), "value")) {
+    if (is_complete_iterator(value)) {
+      return(delete_edge_attr(x, attr(value, "name")))
+    }
+    cli::cli_abort(
+      c(
+        "Can't find {.val value} for edge attribute {.val {attr(value, 'name')}}.",
+        i = "Removing an attribute is only supported for the whole edge sequence, e.g. {.code E(g)${attr(value, 'name')} <- NULL}, not a subset. Use {.fn delete_edge_attr}."
+      )
+    )
   }
   i_set_edge_attr(
     x,
-    attr(value, "name"),
+    name = attr(value, "name"),
     index = value,
     value = attr(value, "value"),
     check = FALSE
@@ -1479,6 +1812,7 @@ print.igraph.vs <- function(
     return(print_igraph_vs_legacy(x, full = full, id = id, ...))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_vs_cli(x, full = full, id = id, ...)
 }
 
@@ -1520,7 +1854,7 @@ print_igraph_vs_legacy <- function(
     ## Double bracket
     va <- vertex_attr(graph)
     if (all(sapply(va, is.atomic))) {
-      print(as.data.frame(va, stringsAsFactors = FALSE)[
+      print(list2DF(va)[
         as.vector(x),
         ,
         drop = FALSE
@@ -1609,6 +1943,7 @@ print.igraph.es <- function(
     return(print_igraph_es_legacy(x, full = full, id = id, ...))
   }
 
+  local_cli_ascii_under_sweave()
   print_igraph_es_cli(x, full = full, id = id, ...)
 }
 
@@ -1686,7 +2021,7 @@ print_igraph_vs_cli <- function(
     # atomic. If any attribute is list-valued, drop to a named list sliced to
     # the selected vertices instead of forcing it into a table.
     if (all(vapply(vertex_attrs, is.atomic, logical(1)))) {
-      print(as.data.frame(vertex_attrs, stringsAsFactors = FALSE)[
+      print(list2DF(vertex_attrs)[
         as.vector(x),
         ,
         drop = FALSE
@@ -1769,9 +2104,18 @@ print_igraph_es_cli <- function(
 
   if (!is.null(graph)) {
     # Live graph: render endpoints with arrows.
+    # NA entries (e.g. "no inbound edge" from shortest_paths()) have no ends.
     arrow <- edge_arrow_cli(is_directed(graph))
-    endpoints <- ends(graph, x, names = has_vnames || is_named(graph))
-    body <- format_cli_edge_endpoints(endpoints, arrow)
+    ok <- !is.na(x)
+    body <- rep("NA", length(x))
+    if (any(ok)) {
+      endpoints <- ends(
+        graph,
+        as.vector(x)[ok],
+        names = has_vnames || is_named(graph)
+      )
+      body[ok] <- format_cli_edge_endpoints(endpoints, arrow)
+    }
   } else {
     # Graph was deleted: fall back to stored vertex names / ids.
     body <- if (!is.null(attr(x, "vnames"))) {
@@ -1795,7 +2139,7 @@ as_igraph_vs <- function(graph, v, na.ok = FALSE) {
     }
   }
   if (is.character(v) && "name" %in% vertex_attr_names(graph)) {
-    v <- as.numeric(match(v, V(graph)$name))
+    v <- as.numeric(match(v, vertex_attr(graph)$name))
     if (!na.ok && anyNA(v)) {
       cli::cli_abort("Invalid vertex names")
     }
@@ -1815,6 +2159,91 @@ as_igraph_vs <- function(graph, v, na.ok = FALSE) {
   }
 }
 
+# Resolves `v` to the ID of exactly one vertex, for arguments that take a single vertex.
+# A negative ID is rejected instead of being read as R's "all but" indexing,
+# and several vertices are rejected instead of silently using the first one (#699).
+as_igraph_single_vs <- function(
+  graph,
+  v,
+  arg = rlang::caller_arg(v),
+  call = rlang::caller_env()
+) {
+  if (is.numeric(v) && !inherits(v, "igraph.vs") && any(v < 0, na.rm = TRUE)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a positive vertex ID, not a negative one.",
+      call = call
+    )
+  }
+  res <- as_igraph_vs(graph, v)
+  if (length(res) != 1) {
+    cli::cli_abort(
+      "{.arg {arg}} must specify exactly one vertex, not {length(res)}.",
+      call = call
+    )
+  }
+  res
+}
+
+# Resolves each element of the list `x` to the IDs of existing vertices of `graph`,
+# for arguments that take a list of vertex sets.
+# Unlike as_igraph_vs(), every ID is range-checked,
+# because some C functions that take such a list do not check it themselves (#3198),
+# and a negative ID is rejected instead of being read as R's "all but" indexing.
+# `NULL` is rejected: it would reach C as an uninitialised list.
+# Optional arguments are wrapped in `if (!is.null())` by the generated code.
+as_igraph_vs_list <- function(
+  graph,
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!is.list(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a list of vertex sets, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  n <- vcount(graph)
+  # Computed once: a list such as ego() gives can have one element per vertex.
+  graph_id <- if (warn_version(graph)) NA_character_ else get_graph_id(graph)
+  lapply(seq_along(x), function(i) {
+    v <- x[[i]]
+    if (is.null(v)) {
+      # A NULL element is an empty set.
+      return(numeric())
+    }
+    if (inherits(v, "igraph.vs")) {
+      vs_id <- get_vs_graph_id(v)
+      if (!is.na(graph_id) && !is.null(vs_id) && !identical(vs_id, graph_id)) {
+        cli::cli_abort(
+          "Element {i} of {.arg {arg}} is a vertex sequence from another graph.",
+          call = call
+        )
+      }
+      res <- as.numeric(v)
+    } else if (is.numeric(v)) {
+      res <- as.numeric(v)
+    } else if (is.character(v) || is.logical(v)) {
+      res <- suppressWarnings(as_igraph_vs(graph, v, na.ok = TRUE))
+    } else {
+      cli::cli_abort(
+        "Element {i} of {.arg {arg}} must be a vector of vertex IDs or names, not {.obj_type_friendly {v}}.",
+        call = call
+      )
+    }
+    if (anyNA(res) || any(res < 1) || any(res > n) || any(res != trunc(res))) {
+      cli::cli_abort(
+        c(
+          "Element {i} of {.arg {arg}} contains invalid vertices.",
+          i = "Vertex IDs must be whole numbers between 1 and {n}, and vertex names must exist in the graph."
+        ),
+        call = call
+      )
+    }
+    res
+  })
+}
+
 as_igraph_es <- function(graph, e) {
   if (inherits(e, "igraph.es") && !is.null(graph) && !warn_version(graph)) {
     if (get_graph_id(graph) != get_es_graph_id(e)) {
@@ -1831,32 +2260,149 @@ as_igraph_es <- function(graph, e) {
       vv <- strsplit(e[Pairs], "|", fixed = TRUE)
       vl <- lengths(vv)
       if (any(vl != 2)) {
-        cli::cli_abort("Invalid edge name: ", e[Pairs][vl != 2][1])
+        cli::cli_abort("Invalid edge name: {.val {e[Pairs][vl != 2][1]}}.")
       }
-      vp <- unlist(vv)
-      if (!"name" %in% vertex_attr_names(graph)) {
-        vp <- as.numeric(vp)
-      }
-      res[Pairs] <- get_edge_ids(graph, vp)
+      res[Pairs] <- es_pair_ids(graph, es_pair_vids(graph, vv))
     }
 
     ## Based on edge ids/names
     if (length(Names) != 0) {
       if ("name" %in% edge_attr_names(graph)) {
-        res[Names] <- as.numeric(match(e[Names], E(graph)$name))
+        res[Names] <- as.numeric(match(e[Names], edge_attr(graph, "name")))
       } else {
-        res[Names] <- as.numeric(e[Names])
+        # Non-numeric names become `NA` and are reported below.
+        res[Names] <- suppressWarnings(as.numeric(e[Names]))
       }
     }
   } else {
     res <- as.numeric(e)
   }
   if (anyNA(res)) {
+    if (is.character(e)) {
+      cli::cli_abort("Invalid edge names: {.val {e[is.na(res)]}}.")
+    }
     cli::cli_abort("Invalid edge names")
   }
   res
 }
 
+
+# Resolve `"from|to"` edge selectors to edge IDs.
+# `vids` holds their vertex IDs, as returned by `es_pair_vids()`.
+# In undirected graphs the order of the two vertices does not matter.
+# Among parallel edges, the one with the lowest ID is selected,
+# like `E(graph)["from|to"]` does.
+# A pair that names no edge, or a vertex that does not exist, gives `NA`.
+es_pair_ids <- function(graph, vids) {
+  res <- rep(NA_real_, ncol(vids))
+  ok <- !is.na(vids[1, ]) & !is.na(vids[2, ])
+  if (!any(ok)) {
+    return(res)
+  }
+  vids <- vids[, ok, drop = FALSE]
+  ids <- get_edge_ids(graph, c(vids))
+  # `get_edge_ids()` returns 0 for a pair without an edge.
+  ids[ids == 0] <- NA
+  if (any_multiple(graph)) {
+    # `get_edge_ids()` may return any of the parallel edges.
+    found <- which(!is.na(ids))
+    parallel <- found[count_multiple_impl(graph, eids = ids[found]) > 1]
+    if (length(parallel) > max(100, ecount(graph) / 1000)) {
+      # One pass over all edges is faster than many lookups.
+      ids[parallel] <- es_pair_match(
+        graph,
+        vids[, parallel, drop = FALSE],
+        seq_len(ecount(graph))
+      )
+    } else {
+      ids[parallel] <- vapply(
+        parallel,
+        function(k) {
+          min(with_igraph_opt(
+            list(return.vs.es = FALSE),
+            get_all_eids_between_impl(graph, from = vids[1, k], to = vids[2, k])
+          ))
+        },
+        numeric(1)
+      )
+    }
+  }
+  res[ok] <- ids
+  res
+}
+
+# Find the first edge in `edges`, a vector of edge IDs, that connects each of
+# the vertex pairs in `vids`, as returned by `es_pair_vids()`.
+# Returns positions in `edges`, `NA` where there is no such edge.
+es_pair_match <- function(graph, vids, edges) {
+  res <- rep(NA_integer_, ncol(vids))
+  ok <- !is.na(vids[1, ]) & !is.na(vids[2, ])
+  if (!any(ok) || length(edges) == 0) {
+    return(res)
+  }
+  if (
+    length(edges) == ecount(graph) && identical(edges, seq_len(ecount(graph)))
+  ) {
+    el <- as_edgelist(graph, names = FALSE)
+  } else {
+    el <- ends(graph, edges = edges, names = FALSE)
+  }
+  edge_keys <- es_pair_key(el[, 1], el[, 2], vcount(graph))
+  from <- vids[1, ok]
+  to <- vids[2, ok]
+  if (is_directed(graph)) {
+    res[ok] <- match(es_pair_key(from, to, vcount(graph)), edge_keys)
+  } else {
+    keys <- es_pair_key(c(from, to), c(to, from), vcount(graph))
+    if (length(from) == 1) {
+      # `match()` scans linearly for a single value but hashes the table
+      # for more, so two scans beat one hash for a single pair.
+      both <- c(match(keys[[1]], edge_keys), match(keys[[2]], edge_keys))
+    } else {
+      # One call hashes `edge_keys` only once for both orientations.
+      both <- match(keys, edge_keys)
+    }
+    res[ok] <- pmin(both[seq_along(from)], both[-seq_along(from)], na.rm = TRUE)
+  }
+  res
+}
+
+# Encode vertex pairs as single values so that `match()` can compare all
+# pairs at once.
+# A number is faster, but doubles represent `from * (n + 1) + to` exactly
+# only while it stays below 2^53; with more vertices, use strings.
+es_pair_key <- function(from, to, n) {
+  if ((n + 1)^2 < 2^53) {
+    from * (n + 1) + to
+  } else {
+    paste(from, to)
+  }
+}
+
+# Turn `"from|to"` edge selectors, already split at the bar, into vertex IDs:
+# a matrix with the `from` vertices in the first row and the `to` vertices in
+# the second.
+# The vertices are vertex names in a named graph and vertex IDs otherwise.
+# Gives `NA` for a vertex that does not exist and for a selector that is not
+# a pair.
+es_pair_vids <- function(graph, split) {
+  is_pair <- lengths(split) == 2
+  if (all(is_pair)) {
+    vertices <- unlist(split)
+  } else {
+    vertices <- matrix(NA_character_, nrow = 2, ncol = length(split))
+    vertices[, is_pair] <- unlist(split[is_pair])
+  }
+  # One `match()` call for both ends hashes the vertex names only once.
+  if (is_named(graph)) {
+    vids <- match(vertices, vertex_attr(graph, "name"))
+  } else {
+    vids <- suppressWarnings(as.numeric(vertices))
+    invalid <- vids < 1 | vids > vcount(graph) | vids != trunc(vids)
+    vids[!is.na(vids) & invalid] <- NA
+  }
+  matrix(vids, nrow = 2)
+}
 
 is_igraph_vs <- function(x) {
   inherits(x, "igraph.vs")
@@ -1879,13 +2425,6 @@ parse_op_args <- function(..., what, is_fun, as_fun, check_graph = TRUE) {
   graph_id <- sapply(args, get_vs_graph_id) %>%
     unique()
 
-  if (length(graph_id) != 1) {
-    cli::cli_warn(c(
-      "Combining vertex/edge sequences from different graphs.",
-      x = "This will not work in future igraph versions."
-    ))
-  }
-
   graphs <- args %>%
     lapply(get_vs_graph) %>%
     drop_null()
@@ -1894,11 +2433,14 @@ parse_op_args <- function(..., what, is_fun, as_fun, check_graph = TRUE) {
     sapply(function(x) x %&&% address(x)) %>%
     unique()
 
-  if (check_graph && length(addresses) >= 2) {
-    cli::cli_warn(
-      "Combining vertex/edge sequences from different graphs",
+  # Graphs with different IDs usually are different objects too:
+  # warn once, whichever check detects it (#1555).
+  if (length(graph_id) != 1 || (check_graph && length(addresses) >= 2)) {
+    kind <- sub("^an? ", "", what)
+    cli::cli_warn(c(
+      "Combining {kind} sequences from different graphs.",
       x = "This will not work in future igraph versions."
-    )
+    ))
   }
 
   graph <- if (length(graphs)) graphs[[1]]

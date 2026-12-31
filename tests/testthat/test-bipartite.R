@@ -56,15 +56,32 @@ test_that("bipartite_projection can calculate only one projection", {
   expect_equal(edge_attr(proj$proj2), edge_attr(proj_true))
 })
 
+test_that("bipartite_projection() requires `probe1` to be a single vertex", {
+  # One vertex of type FALSE, two of type TRUE.
+  g <- make_bipartite_graph(c(FALSE, TRUE, TRUE), c(1, 2, 1, 3))
+  expect_equal(vcount(bipartite_projection(g)$proj1), 1)
+  expect_equal(vcount(bipartite_projection(g, probe1 = 2)$proj1), 2)
+  expect_equal(vcount(bipartite_projection(g, probe1 = integer())$proj1), 1)
+
+  expect_error(
+    bipartite_projection(g, probe1 = c(2, 1)),
+    "exactly one vertex, not 2"
+  )
+  expect_error(
+    bipartite_projection(g, probe1 = -1),
+    "must be a positive vertex ID"
+  )
+})
+
 test_that("bipartite_projection removes 'type' attribute if requested", {
   g <- make_full_bipartite_graph(10, 5)
   proj <- bipartite_projection(g)
   proj_false <- bipartite_projection(g, which = "true")
   proj_true <- bipartite_projection(g, which = "false")
 
-  proj_rmtype <- bipartite_projection(g, remove.type = FALSE)
-  proj_rm_false <- bipartite_projection(g, which = "true", remove.type = FALSE)
-  proj_rm_true <- bipartite_projection(g, which = "false", remove.type = FALSE)
+  proj_rmtype <- bipartite_projection(g, remove_type = FALSE)
+  proj_rm_false <- bipartite_projection(g, which = "true", remove_type = FALSE)
+  proj_rm_true <- bipartite_projection(g, which = "false", remove_type = FALSE)
 
   expect_false("type" %in% vertex_attr_names(proj[[1]]))
   expect_false("type" %in% vertex_attr_names(proj[[2]]))
@@ -109,7 +126,7 @@ test_that("bipartite_projection() takes all tail arguments by name", {
     g,
     multiplicity = FALSE,
     which = "false",
-    remove.type = FALSE
+    remove_type = FALSE
   )
   expect_true(is_igraph(proj))
   expect_vcount(proj, 3)
@@ -118,13 +135,23 @@ test_that("bipartite_projection() takes all tail arguments by name", {
 
   # `probe1` puts the projection containing that vertex first,
   # reversing the default order (type `FALSE` first).
-  # Current behaviour warns even though both projections are requested.
-  expect_warning(
-    proj_probe <- bipartite_projection(g, probe1 = 4),
-    "probe1"
+  expect_no_warning(
+    proj_probe <- bipartite_projection(g, probe1 = 4)
   )
   expect_vcount(proj_probe[[1]], 2)
   expect_vcount(proj_probe[[2]], 3)
+
+  # `probe1` is ignored when only one projection is requested.
+  expect_warning(
+    proj_true <- bipartite_projection(g, probe1 = 4, which = "true"),
+    "probe1"
+  )
+  expect_vcount(proj_true, 2)
+  expect_warning(
+    proj_false <- bipartite_projection(g, probe1 = 4, which = "false"),
+    "probe1"
+  )
+  expect_vcount(proj_false, 3)
 })
 
 test_that("bipartite_projection() recovers legacy positional arguments", {
@@ -138,4 +165,15 @@ test_that("bipartite_projection() recovers legacy positional arguments", {
   expect_identical_graphs(res[[1]], ref[[1]])
   expect_identical_graphs(res[[2]], ref[[2]])
   expect_false("weight" %in% edge_attr_names(res[[1]]))
+})
+
+test_that("bipartite_projection(remove.type = ) is renamed to `remove_type`", {
+  g <- make_full_bipartite_graph(2, 3)
+  expect_legacy_arg(
+    bipartite_projection,
+    list(g),
+    "remove.type",
+    "remove_type",
+    FALSE
+  )
 })

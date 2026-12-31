@@ -94,7 +94,7 @@ delete_vertices_idx_impl <- function(
   on.exit(.Call(R_igraph_finalizer))
   # Function call
   res <- .Call(
-    R_igraph_delete_vertices_idx,
+    R_igraph_delete_vertices_map,
     graph,
     vertices - 1
   )
@@ -127,7 +127,7 @@ degree_impl <- function(
   graph,
   vids = V(graph),
   mode = c("all", "out", "in", "total"),
-  loops = TRUE
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   ensure_igraph(graph)
@@ -139,7 +139,10 @@ degree_impl <- function(
     "all" = 3L,
     "total" = 3L
   )
-  loops <- as.logical(loops)
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
+  loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -191,18 +194,21 @@ edge_impl <- function(
 
 edges_impl <- function(
   graph,
-  eids
+  eids,
+  bycol = FALSE
 ) {
   # Argument checks
   ensure_igraph(graph)
   eids <- as_igraph_es(graph, eids)
+  bycol <- as.logical(bycol)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
   res <- .Call(
     R_igraph_edges,
     graph,
-    eids - 1
+    eids - 1,
+    bycol
   )
   if (igraph_opt("return.vs.es")) {
     res <- create_vs(graph, res)
@@ -218,20 +224,8 @@ get_all_eids_between_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   directed <- as.logical(directed)
 
   on.exit(.Call(R_igraph_finalizer))
@@ -258,20 +252,8 @@ get_eid_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  from <- as_igraph_vs(graph, from)
-  if (length(from) != 1) {
-    cli::cli_abort(
-      "{.arg from} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  to <- as_igraph_vs(graph, to)
-  if (length(to) != 1) {
-    cli::cli_abort(
-      "{.arg to} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  from <- as_igraph_single_vs(graph, from, call = rlang::caller_env())
+  to <- as_igraph_single_vs(graph, to, call = rlang::caller_env())
   directed <- as.logical(directed)
   error <- as.logical(error)
 
@@ -321,17 +303,12 @@ get_eids_impl <- function(
 incident_impl <- function(
   graph,
   vid,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  loops = c("twice", "none", "once")
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vid <- as_igraph_vs(graph, vid)
-  if (length(vid) != 1) {
-    cli::cli_abort(
-      "{.arg vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -339,6 +316,10 @@ incident_impl <- function(
     "all" = 3L,
     "total" = 3L
   )
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
+  loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -346,7 +327,8 @@ incident_impl <- function(
     R_igraph_incident,
     graph,
     vid - 1,
-    mode
+    mode,
+    loops
   )
   if (igraph_opt("return.vs.es")) {
     res <- create_es(graph, res)
@@ -373,17 +355,13 @@ is_directed_impl <- function(
 neighbors_impl <- function(
   graph,
   vid,
-  mode = c("all", "out", "in", "total")
+  mode = c("all", "out", "in", "total"),
+  loops = c("twice", "none", "once"),
+  multiple = TRUE
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vid <- as_igraph_vs(graph, vid)
-  if (length(vid) != 1) {
-    cli::cli_abort(
-      "{.arg vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -391,6 +369,11 @@ neighbors_impl <- function(
     "all" = 3L,
     "total" = 3L
   )
+  if (is.logical(loops)) {
+    loops <- if (loops) "twice" else "none"
+  }
+  loops <- switch_igraph_arg(loops, "none" = 0L, "twice" = 1L, "once" = 2L)
+  multiple <- as.logical(multiple)
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -398,7 +381,9 @@ neighbors_impl <- function(
     R_igraph_neighbors,
     graph,
     vid - 1,
-    mode
+    mode,
+    loops,
+    multiple
   )
   if (igraph_opt("return.vs.es")) {
     res <- create_vs(graph, res)

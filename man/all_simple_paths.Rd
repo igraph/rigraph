@@ -7,7 +7,7 @@
 all_simple_paths(
   graph,
   from,
-  to = V(graph),
+  to = NULL,
   ...,
   mode = c("out", "in", "all", "total"),
   cutoff = -1
@@ -18,7 +18,8 @@ all_simple_paths(
 
 \item{from}{The source vertex.}
 
-\item{to}{The target vertex of vertices. Defaults to all vertices.}
+\item{to}{The target vertex of vertices. The default \code{NULL} selects all
+vertices.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
@@ -49,7 +50,7 @@ function, if your graph is lattice-like.
 This function ignores multiple and loop edges.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_all_simple_paths}{\code{get_all_simple_paths()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_all_simple_paths}{\code{get_all_simple_paths()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{

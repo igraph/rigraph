@@ -16,7 +16,8 @@ migrations <- list(
       ...,
       weights = NULL,
       names = TRUE,
-      sparse = igraph_opt("sparsematrices"),
+      sparse = NULL,
+      loops = c("twice", "once", "none"),
       edges = deprecated(),
       attr = deprecated()
     ) {},
@@ -43,17 +44,18 @@ migrations <- list(
       mode,
       weighted,
       diag,
-      add.colnames,
-      add.rownames
+      add.colnames = add_colnames,
+      add.rownames = add_rownames
     ) {},
     new = function(
       adjmatrix,
       ...,
       mode = c("directed", "undirected", "max", "min", "upper", "lower", "plus"),
       weighted = NULL,
-      diag = TRUE,
-      add.colnames = NULL,
-      add.rownames = NA
+      loops = c("twice", "once", "none"),
+      add_colnames = NULL,
+      add_rownames = NA,
+      diag = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -64,8 +66,8 @@ migrations <- list(
       mode,
       weighted,
       diag,
-      add.colnames,
-      add.rownames
+      add.colnames = add_colnames,
+      add.rownames = add_rownames
     ) {},
     new = function(
       adjmatrix,
@@ -80,9 +82,10 @@ migrations <- list(
         "plus"
       ),
       weighted = NULL,
-      diag = TRUE,
-      add.colnames = NULL,
-      add.rownames = NA
+      loops = c("twice", "once", "none"),
+      add_colnames = NULL,
+      add_rownames = NA,
+      diag = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -93,7 +96,7 @@ migrations <- list(
       graph,
       ...,
       mode = c("all", "out", "in", "total"),
-      loops = c("twice", "once", "ignore")
+      loops = c("twice", "once", "none", "ignore")
     ) {},
     when = "3.0.0"
   ),
@@ -104,7 +107,7 @@ migrations <- list(
       graph,
       ...,
       mode = c("all", "out", "in", "total"),
-      loops = c("twice", "once", "ignore"),
+      loops = c("twice", "once", "none", "ignore"),
       multiple = TRUE
     ) {},
     when = "3.0.0"
@@ -126,7 +129,7 @@ migrations <- list(
       graph,
       ...,
       names = TRUE,
-      as.vector = FALSE
+      flat = FALSE
     ) {},
     when = "3.0.0"
   ),
@@ -164,19 +167,26 @@ migrations <- list(
   ),
 
   graph_from_graphnel = list(
-    old = function(graphNEL, name, weight, unlist.attrs) {},
+    old = function(graphNEL, name, weight, unlist.attrs = unlist_attrs) {},
     new = function(
       graphNEL,
       ...,
       name = TRUE,
       weight = TRUE,
-      unlist.attrs = TRUE
+      unlist_attrs = TRUE
     ) {},
     when = "3.0.0"
   ),
 
   graph_from_biadjacency_matrix = list(
-    old = function(incidence, directed, mode, multiple, weighted, add.names) {},
+    old = function(
+      incidence,
+      directed,
+      mode,
+      multiple,
+      weighted,
+      add.names = add_names
+    ) {},
     new = function(
       incidence,
       ...,
@@ -184,7 +194,7 @@ migrations <- list(
       mode = c("all", "out", "in", "total"),
       multiple = FALSE,
       weighted = NULL,
-      add.names = NULL
+      add_names = NULL
     ) {},
     when = "3.0.0"
   )

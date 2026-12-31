@@ -56,6 +56,8 @@ minimum.spanning.tree <- function(
 #'   graph. The order is determined by the edge IDs. This is ignored if the
 #'   `unweighted` algorithm is chosen. Edge weights are interpreted as
 #'   distances.
+#'   If this is `NULL` and the graph has a `weight` edge attribute, then the attribute is used.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param algorithm The algorithm to use for calculation. `unweighted` can
 #'   be used for unweighted graphs, and `prim` runs Prim's algorithm for
 #'   weighted graphs.  If this is `NULL` then igraph will select the
@@ -90,21 +92,30 @@ mst <- function(graph, weights = NULL, algorithm = NULL, ...) {
     }
   }
 
+  # Upstream removes igraph_minimum_spanning_tree_prim() and
+  # igraph_minimum_spanning_tree_unweighted() (krlmlr/igraph@116f0e2,
+  # krlmlr/igraph@8bb67ce), which returned the forest as a graph:
+  # igraph_minimum_spanning_tree() returns its edges, and the forest is the
+  # subgraph of these edges, with all vertices, as those functions built it.
   if (algorithm == "unweighted") {
-    minimum_spanning_tree_unweighted_impl(
-      graph = graph
+    edges <- minimum_spanning_tree_impl(
+      graph = graph,
+      weights = NA,
+      method = "unweighted"
     )
   } else if (algorithm == "prim") {
     if (is.null(weights) && !"weight" %in% edge_attr_names(graph)) {
       cli::cli_abort("edges weights must be supplied for Prim's algorithm.")
     } else if (is.null(weights)) {
-      weights <- E(graph)$weight
+      weights <- edge_attr(graph, "weight")
     }
-    minimum_spanning_tree_prim_impl(
+    edges <- minimum_spanning_tree_impl(
       graph = graph,
-      weights = weights
+      weights = weights,
+      method = "prim"
     )
   } else {
     cli::cli_abort("Invalid {.arg algorithm}.")
   }
+  subgraph_from_edges(graph, edges, delete_vertices = FALSE)
 }

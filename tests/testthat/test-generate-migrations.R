@@ -121,38 +121,187 @@ test_that("load_migrations() tolerates empty registries", {
   expect_identical(gen$load_migrations(character(0)), list())
 })
 
-test_that("render_call_arg() wraps a single long item without a stray comma", {
+test_that("default expressions keep air's spacing around binary `/`", {
+  # The constant-defaults rule keeps arithmetic like `n / 7100` out of real
+  # registries, but the renderer must stay air-clean for any deparsed
+  # expression, so exercise the helpers directly.
   gen <- local_generator()
-  long_item <- paste0(
-    "impl = c(\"auto\", \"copy_and_delete\", \"create_from_scratch\")"
-  )
-  out <- gen$render_call_arg("defaults", "list", long_item, "list()")
-  expect_identical(
-    out,
-    c(
-      "    defaults = list(",
-      paste0("      ", long_item),
-      "    ),"
-    )
-  )
-  # and no element is a bare comma
-  expect_false(any(grepl("^\\s*,\\s*$", out)))
+  fmls <- formals(function(agebins = n / 7100, base = "http://a/b") {})
+  expect_identical(gen$default_expr(fmls, "agebins"), "n / 7100")
+  # slashes inside string literals stay untouched
+  expect_identical(gen$default_expr(fmls, "base"), "\"http://a/b\"")
 })
 
-test_that("default expressions keep air's spacing around binary `/`", {
+test_that("is_constant_default() classifies expressions", {
+  gen <- local_generator()
+  const <- alist(
+    NULL,
+    TRUE,
+    1,
+    -1,
+    "out",
+    NA,
+    NA_character_,
+    Inf,
+    c("a", "b"),
+    c(1, -2.5),
+    list(),
+    (2),
+    deprecated(),
+    lifecycle::deprecated(),
+    # typed empty vectors: the canonical spelling of an empty sequence
+    logical(),
+    integer(),
+    numeric(),
+    double(),
+    complex(),
+    character(),
+    raw()
+  )
+  for (e in const) {
+    expect_true(gen$is_constant_default(e), label = deparse(e))
+  }
+  nonconst <- alist(
+    igraph_opt("sparsematrices"),
+    V(graph),
+    bins * 2,
+    new.env(),
+    stats::runif(1),
+    rep(0, 3),
+    sqrt(.Machine$double.eps),
+    .Machine$double.eps,
+    x,
+    T,
+    c(1, n),
+    # not empty constructors: sized or converting calls stay non-constant
+    numeric(2),
+    integer(n),
+    vector("numeric")
+  )
+  for (e in nonconst) {
+    expect_false(gen$is_constant_default(e), label = deparse(e))
+  }
+})
+
+test_that("non-constant defaults are rejected, with no escape hatch", {
   gen <- local_generator()
   entry <- list(
-    old = function(graph, agebins, base) {},
-    new = function(
-      graph,
-      ...,
-      agebins = n / 7100,
-      base = "http://a/b"
-    ) {},
+    old = function(graph, vids) {},
+    new = function(graph, ..., vids = V(graph)) {},
     when = "3.0.0"
   )
-  norm <- gen$normalise_migration("fn_slash", entry)
-  expect_identical(norm$defaults$agebins, "n / 7100")
-  # slashes inside string literals stay untouched
-  expect_identical(norm$defaults$base, "\"http://a/b\"")
+  expect_error(
+    gen$normalise_migration("fn_nc", entry),
+    "non-constant default"
+  )
+
+  # the constant replacement passes
+  entry$new <- function(graph, ..., vids = NULL) {}
+  expect_silent(norm <- gen$normalise_migration("fn_nc", entry))
+  expect_identical(norm$tail, "vids")
+
+  # the retired grandfather field is called out explicitly
+  entry$nonconst_defaults <- "vids"
+  expect_error(
+    gen$normalise_migration("fn_nc", entry),
+    "not supported"
+  )
+})
+
+test_that("head renames are derived from the deprecated formals", {
+  gen <- local_generator()
+  norm <- gen$normalise_migration(
+    "fn_hr",
+    list(
+      old = function(graph, index, value) {},
+      new = function(
+        graph,
+        vertices = NULL,
+        value,
+        ...,
+        index = deprecated()
+      ) {}
+    )
+  )
+  expect_identical(norm$head_renames, c(index = "vertices"))
+  expect_identical(
+    norm$old_to_new,
+    c(graph = "graph", index = "vertices", value = "value")
+  )
+
+  # A head slot renamed without a deprecated formal is no head rename: the old
+  # name could not be passed any more, so there is nothing to re-match.
+  norm <- gen$normalise_migration(
+    "fn_hr",
+    list(
+      old = function(graph, index, value) {},
+      new = function(graph, vertices = NULL, value, ...) {}
+    )
+  )
+  expect_length(norm$head_renames, 0L)
+})
+
+test_that("a migration without `...` must be a head rename", {
+  gen <- local_generator()
+  norm <- gen$normalise_migration(
+    "fn_nd",
+    list(
+      old = function(graph, index, value) {},
+      new = function(graph, vertices = NULL, value, index = deprecated()) {}
+    )
+  )
+  expect_false(norm$has_dots)
+  expect_identical(norm$head, c("graph", "vertices", "value"))
+  expect_identical(norm$tail, "index")
+
+  expect_error(
+    gen$normalise_migration(
+      "fn_nd",
+      list(old = function(graph, x) {}, new = function(graph, x) {})
+    ),
+    "must rename a head argument"
+  )
+  expect_error(
+    gen$normalise_migration(
+      "fn_nd",
+      list(
+        old = function(graph, index, value, extra) {},
+        new = function(graph, vertices = NULL, value, index = deprecated()) {}
+      )
+    ),
+    "must not be longer than its head"
+  )
+  expect_error(
+    gen$normalise_migration(
+      "fn_nd",
+      list(old = function(graph, ...) {}, new = function(graph, ...) {})
+    ),
+    "must not contain `...`"
+  )
+})
+
+test_that("a head rename with nothing past the head renders no `...` recovery", {
+  gen <- local_generator()
+  entry <- gen$normalise_migration(
+    "fn_hd",
+    list(
+      old = function(out.w, in.w) {},
+      new = function(
+        out_w,
+        in_w = NULL,
+        ...,
+        loops = TRUE,
+        out.w = deprecated(),
+        in.w = deprecated()
+      ) {}
+    )
+  )
+  block <- gen$render_arg_handle(entry)
+  expect_true(any(grepl(
+    "!base::missing(out.w) || !base::missing(in.w)",
+    block,
+    fixed = TRUE
+  )))
+  expect_false(any(grepl("...length() > 0L) {", block, fixed = TRUE)))
+  expect_identical(block[[length(block)]], "}")
 })

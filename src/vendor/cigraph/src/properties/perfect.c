@@ -1,7 +1,6 @@
-/* -*- mode: C -*-  */
 /*
-   IGraph library.
-   Copyright (C) 2021  The igraph development team <igraph@igraph.org>
+   igraph library.
+   Copyright (C) 2021-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -17,13 +16,16 @@
    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "igraph_structural.h"
+#include "igraph_coloring.h"
 
 #include "igraph_bipartite.h"
+#include "igraph_chordality.h"
 #include "igraph_constructors.h"
+#include "igraph_cycles.h"
 #include "igraph_interface.h"
+#include "igraph_isomorphism.h"
 #include "igraph_operators.h"
-#include "igraph_topology.h"
+#include "igraph_properties.h"
 
 #include "core/interruption.h"
 
@@ -51,16 +53,16 @@
  * \param perfect Pointer to an integer, the result will be stored here.
  * \return Error code.
  *
- * Time complexity: worst case exponenital, often faster in practice.
+ * Time complexity: worst-case exponential, often faster in practice.
  */
 igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) {
 
     igraph_bool_t is_bipartite, is_chordal, iso, is_simple;
     igraph_real_t girth, comp_girth;
-    igraph_integer_t no_of_nodes = igraph_vcount(graph);
-    igraph_integer_t no_of_edges = igraph_ecount(graph);
-    igraph_integer_t start;
-    igraph_integer_t cycle_len;
+    igraph_int_t no_of_nodes = igraph_vcount(graph);
+    igraph_int_t no_of_edges = igraph_ecount(graph);
+    igraph_int_t start;
+    igraph_int_t cycle_len;
     igraph_t comp_graph, cycle;
 
     // If the graph is directed return error.
@@ -69,7 +71,7 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
     }
 
     // If the graph isn't simple then return an error.
-    IGRAPH_CHECK(igraph_is_simple(graph, &is_simple));
+    IGRAPH_CHECK(igraph_is_simple(graph, &is_simple, IGRAPH_DIRECTED));
     if (!is_simple) {
         IGRAPH_ERROR("Perfect graph testing is implemented for simple graphs only. Simplify the graph.", IGRAPH_EINVAL);
     }
@@ -93,7 +95,7 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
     }
 
     // Chordal and bipartite graph types are perfect.
-    // Possibly more optimizations found here: http://www.or.uni-bonn.de/~hougardy/paper/ClassesOfPerfectGraphs.pdf
+    // Possibly more optimizations found here: https://www.or.uni-bonn.de/~hougardy/paper/ClassesOfPerfectGraphs.pdf
     IGRAPH_CHECK(igraph_is_bipartite(graph, &is_bipartite, NULL));
     if (is_bipartite) {
         *perfect = true;
@@ -127,16 +129,16 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
     // of the graph and its complementer (to be stored in girth and comp_girth)
     // are both guaranteed to be finite.
 
-    // If the girth (or the smallest circle in the graph) is bigger than 3 and have odd number of vertices then
+    // If the girth (or the smallest cycle in the graph) is bigger than 3 and have odd number of vertices then
     // the graph isn't perfect.
     IGRAPH_CHECK(igraph_girth(graph, &girth, NULL));
-    if ((girth > 3) && (((igraph_integer_t)girth) % 2 == 1)) {
+    if ((girth > 3) && (((igraph_int_t)girth) % 2 == 1)) {
         *perfect = false;
         goto clean1;
     }
 
     IGRAPH_CHECK(igraph_girth(&comp_graph, &comp_girth, NULL));
-    if ((comp_girth > 3) && (((igraph_integer_t)comp_girth) % 2 == 1)) {
+    if ((comp_girth > 3) && (((igraph_int_t)comp_girth) % 2 == 1)) {
         *perfect = false;
         goto clean1;
     }
@@ -146,7 +148,7 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
     // Strong perfect graph theorem:
     // A graph is perfect iff neither it or its complement contains an induced odd cycle of length >= 5
     // (i.e. an odd hole). TODO: Find a more efficient way to check for odd holes.
-    start = (igraph_integer_t) (girth < comp_girth ? girth : comp_girth);
+    start = (igraph_int_t) (girth < comp_girth ? girth : comp_girth);
     start = start % 2 == 0 ? start + 1 : start + 2;
     for (cycle_len = start; cycle_len <= no_of_nodes ; cycle_len += 2) {
 
@@ -156,7 +158,7 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
         IGRAPH_FINALLY(igraph_destroy, &cycle);
 
         if (cycle_len > girth) {
-            IGRAPH_CHECK(igraph_subisomorphic_lad(&cycle, graph, NULL, &iso, NULL, NULL, /* induced */ 1, 0));
+            IGRAPH_CHECK(igraph_subisomorphic_lad(&cycle, graph, NULL, &iso, NULL, NULL, /* induced */ 1));
             if (iso) {
                 *perfect = false;
                 goto clean2;
@@ -164,7 +166,7 @@ igraph_error_t igraph_is_perfect(const igraph_t *graph, igraph_bool_t *perfect) 
         }
 
         if (cycle_len > comp_girth) {
-            IGRAPH_CHECK(igraph_subisomorphic_lad(&cycle, &comp_graph, NULL, &iso, NULL, NULL, /* induced */ 1, 0));
+            IGRAPH_CHECK(igraph_subisomorphic_lad(&cycle, &comp_graph, NULL, &iso, NULL, NULL, /* induced */ 1));
             if (iso) {
                 *perfect = false;
                 goto clean2;

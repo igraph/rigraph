@@ -13,26 +13,19 @@ sample_last_cit(
   n,
   edges = 1,
   ...,
-  agebins = n/7100,
-  pref = (1:(agebins + 1))^-3,
+  agebins = NULL,
+  pref = NULL,
   directed = TRUE
 )
 
-last_cit(
-  n,
-  edges = 1,
-  ...,
-  agebins = n/7100,
-  pref = (1:(agebins + 1))^-3,
-  directed = TRUE
-)
+last_cit(n, edges = 1, ..., agebins = NULL, pref = NULL, directed = TRUE)
 
 sample_cit_types(
   n,
   edges = 1,
-  types = rep(0, n),
+  types = NULL,
   ...,
-  pref = rep(1, length(types)),
+  pref = NULL,
   directed = TRUE,
   attr = TRUE
 )
@@ -40,9 +33,9 @@ sample_cit_types(
 cit_types(
   n,
   edges = 1,
-  types = rep(0, n),
+  types = NULL,
   ...,
-  pref = rep(1, length(types)),
+  pref = NULL,
   directed = TRUE,
   attr = TRUE
 )
@@ -50,9 +43,9 @@ cit_types(
 sample_cit_cit_types(
   n,
   edges = 1,
-  types = rep(0, n),
+  types = NULL,
   ...,
-  pref = matrix(1, nrow = length(types), ncol = length(types)),
+  pref = NULL,
   directed = TRUE,
   attr = TRUE
 )
@@ -60,9 +53,9 @@ sample_cit_cit_types(
 cit_cit_types(
   n,
   edges = 1,
-  types = rep(0, n),
+  types = NULL,
   ...,
-  pref = matrix(1, nrow = length(types), ncol = length(types)),
+  pref = NULL,
   directed = TRUE,
   attr = TRUE
 )
@@ -74,16 +67,29 @@ cit_cit_types(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{agebins}{Number of aging bins.}
+\item{agebins}{Number of aging bins, a whole number of at least one.
+The default \code{NULL} takes \code{length(pref) - 1} when \code{pref} is given,
+and \code{max(1, round(n / 7100))} otherwise.
+Choosing \code{agebins} and \code{pref} explicitly is recommended.}
 
-\item{pref}{Vector (\code{sample_last_cit()} and \code{sample_cit_types()} or
+\item{pref}{Vector (\code{sample_last_cit()} and \code{sample_cit_types()}) or
 matrix (\code{sample_cit_cit_types()}) giving the (unnormalized) citation
-probabilities for the different vertex types.}
+probabilities for the different vertex types.
+For \code{sample_last_cit()}, it has \code{agebins + 1} entries:
+one per age bin of the last citation, then one for vertices never cited.
+For \code{sample_cit_types()}, it has at least \code{max(types)} entries:
+the \code{k}-th is the preference for citing a vertex of type \code{k}.
+For \code{sample_cit_cit_types()}, it is a square matrix with \code{max(types)} rows and columns;
+the entry in row \code{i} and column \code{j} is the preference of a citing vertex of type \code{i}
+for a cited vertex of type \code{j}.
+The default \code{NULL} uses the decay \eqn{t^{-3}}, \code{(1:(agebins + 1))^-3},
+for \code{sample_last_cit()}, and all-one probabilities for the other two.}
 
 \item{directed}{Logical, whether to generate directed networks.}
 
 \item{types}{Vector of length \sQuote{\code{n}}, the types of the vertices.
-Types are numbered from zero.}
+Types are 1-based, numbered from one.
+The default \code{NULL} gives all vertices type one.}
 
 \item{attr}{Logical, whether to add the vertex types to the generated
 graph as a vertex attribute called \sQuote{\code{type}}.}
@@ -105,7 +111,7 @@ but the probability of an edge depends on the (potentially) cited
 vertex only.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_lastcit_game}{\code{lastcit_game()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_cited_type_game}{\code{cited_type_game()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_citing_cited_type_game}{\code{citing_cited_type_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_lastcit_game}{\code{lastcit_game()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_cited_type_game}{\code{cited_type_game()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_citing_cited_type_game}{\code{citing_cited_type_game()}}
 }
 
 \seealso{

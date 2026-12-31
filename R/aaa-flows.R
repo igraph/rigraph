@@ -17,7 +17,7 @@ cohesive_blocks_impl <- function(
     graph
   )
   if (igraph_opt("return.vs.es")) {
-    res$blocks <- lapply(res$blocks, unsafe_create_vs, graph = graph, verts = V(graph))
+    res$blocks <- create_vs_list(graph, res$blocks)
   }
   class(res) <- "cohesiveBlocks"
   res
@@ -51,20 +51,8 @@ st_edge_connectivity_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -86,20 +74,8 @@ st_vertex_connectivity_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   neighbors <- switch_igraph_arg(
     neighbors,
     "error" = 0L,
@@ -149,20 +125,8 @@ all_st_cuts_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -176,7 +140,7 @@ all_st_cuts_impl <- function(
     res$cuts <- lapply(res$cuts, unsafe_create_es, graph = graph, es = E(graph))
   }
   if (igraph_opt("return.vs.es")) {
-    res$partition1s <- lapply(res$partition1s, unsafe_create_vs, graph = graph, verts = V(graph))
+    res$partition1s <- create_vs_list(graph, res$partition1s)
   }
   res
 }
@@ -189,22 +153,10 @@ all_st_mincuts_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -225,7 +177,7 @@ all_st_mincuts_impl <- function(
     res$cuts <- lapply(res$cuts, unsafe_create_es, graph = graph, es = E(graph))
   }
   if (igraph_opt("return.vs.es")) {
-    res$partition1s <- lapply(res$partition1s, unsafe_create_vs, graph = graph, verts = V(graph))
+    res$partition1s <- create_vs_list(graph, res$partition1s)
   }
   res
 }
@@ -237,7 +189,7 @@ gomory_hu_tree_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -263,7 +215,7 @@ mincut_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -297,7 +249,7 @@ mincut_value_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -324,22 +276,10 @@ st_mincut_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -376,22 +316,10 @@ st_mincut_value_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -421,20 +349,8 @@ edge_disjoint_paths_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -455,20 +371,8 @@ vertex_disjoint_paths_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -531,13 +435,7 @@ dominator_tree_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  root <- as_igraph_vs(graph, root)
-  if (length(root) != 1) {
-    cli::cli_abort(
-      "{.arg root} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  root <- as_igraph_single_vs(graph, root, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -568,22 +466,10 @@ maxflow_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -620,22 +506,10 @@ maxflow_value_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  source <- as_igraph_vs(graph, source)
-  if (length(source) != 1) {
-    cli::cli_abort(
-      "{.arg source} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  target <- as_igraph_vs(graph, target)
-  if (length(target) != 1) {
-    cli::cli_abort(
-      "{.arg target} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  source <- as_igraph_single_vs(graph, source, call = rlang::caller_env())
+  target <- as_igraph_single_vs(graph, target, call = rlang::caller_env())
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -664,7 +538,7 @@ residual_graph_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
@@ -693,7 +567,7 @@ reverse_residual_graph_impl <- function(
   # Argument checks
   ensure_igraph(graph)
   if (is.null(capacity) && "capacity" %in% edge_attr_names(graph)) {
-    capacity <- E(graph)$capacity
+    capacity <- edge_attr(graph, "capacity")
   }
   if (!is.null(capacity) && !all(is.na(capacity))) {
     capacity <- as.numeric(capacity)
