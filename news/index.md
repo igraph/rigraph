@@ -1,5 +1,28 @@
 # Changelog
 
+## igraph 2.99.99.9066
+
+### Bug fixes
+
+- C library is now 1.0.1-572-g42c54e925.
+
+- [`betweenness()`](https://r.igraph.org/reference/betweenness.md) and
+  [`edge_betweenness()`](https://r.igraph.org/reference/betweenness.md)
+  ignore edges with infinite weight, as the distance functions do;
+  scores were wrong before unless a finite `cutoff` was used.
+
+- [`cluster_edge_betweenness()`](https://r.igraph.org/reference/cluster_edge_betweenness.md)
+  and
+  [`cluster_walktrap()`](https://r.igraph.org/reference/cluster_walktrap.md)
+  error on infinite edge weights; before, they returned meaningless
+  communities, and
+  [`cluster_walktrap()`](https://r.igraph.org/reference/cluster_walktrap.md)
+  occasionally crashed.
+
+- `transitivity(type = "local")`, and `type = "barrat"` without weights,
+  no longer read or write out of bounds when `vertices` holds 100 or
+  more vertices, which could crash R.
+
 ## igraph 2.99.99.9065
 
 ### Bug fixes

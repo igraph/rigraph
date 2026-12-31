@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9065.16</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9066</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,16 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9066" id="igraph-299999066">igraph 2.99.99.9066<a class="anchor" aria-label="anchor" href="#igraph-299999066"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9066">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9066"></a></h3>
+<ul><li><p>C library is now 1.0.1-572-g42c54e925.</p></li>
+<li><p><code><a href="../reference/betweenness.html">betweenness()</a></code> and <code><a href="../reference/betweenness.html">edge_betweenness()</a></code> ignore edges with infinite weight, as the distance functions do; scores were wrong before unless a finite <code>cutoff</code> was used.</p></li>
+<li><p><code><a href="../reference/cluster_edge_betweenness.html">cluster_edge_betweenness()</a></code> and <code><a href="../reference/cluster_walktrap.html">cluster_walktrap()</a></code> error on infinite edge weights; before, they returned meaningless communities, and <code><a href="../reference/cluster_walktrap.html">cluster_walktrap()</a></code> occasionally crashed.</p></li>
+<li><p><code>transitivity(type = "local")</code>, and <code>type = "barrat"</code> without weights, no longer read or write out of bounds when <code>vertices</code> holds 100 or more vertices, which could crash R.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9065" id="igraph-299999065">igraph 2.99.99.9065<a class="anchor" aria-label="anchor" href="#igraph-299999065"></a></h2>
 <div class="section level3">
