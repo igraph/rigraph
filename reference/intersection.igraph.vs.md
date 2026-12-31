@@ -49,6 +49,6 @@ Other vertex and edge sequence operations:
 ``` r
 g <- make_(ring(10), with_vertex_(name = LETTERS[1:10]))
 intersection(E(g)[1:6], E(g)[5:9])
-#> ── <edge sequence> 2/10 · vertex names · from 118b26b ──────────────────────────
+#> ── <edge sequence> 2/10 · vertex names · from d024cc1 ──────────────────────────
 #> [1] E ─ F  F ─ G 
 ```

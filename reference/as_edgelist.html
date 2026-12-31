@@ -69,7 +69,7 @@ graph, like an edge list.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">as_edgelist</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, names <span class="op">=</span> <span class="cn">TRUE</span>, flat <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">as_edgelist</span><span class="op">(</span><span class="va">graph</span>, <span class="va">...</span>, names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -89,23 +89,10 @@ graph, like an edge list.</p>
 names (i.e. the <code>name</code> vertex attribute) if they exist or numeric
 vertex IDs.</p></dd>
 
-
-<dt id="arg-flat">flat<a class="anchor" aria-label="anchor" href="#arg-flat"></a></dt>
-<dd><p>Logical scalar.
-If <code>FALSE</code> (the default), the edges are returned as a two-column matrix
-with one row per edge.
-If <code>TRUE</code>, they are returned as a vector <code>c(from1, to1, from2, to2, ...)</code>,
-the form that <code><a href="make_graph.html">make_graph()</a></code> takes, without the cost of transposing the matrix.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>If <code>flat = FALSE</code>, an <code>ecount(graph)</code> by 2 matrix.
-If <code>flat = TRUE</code>, a vector of length <code>2 * ecount(graph)</code>.
-The entries are the values of the <code>name</code> vertex attribute if <code>names = TRUE</code>
-and the graph has one, otherwise numeric vertex IDs.
-A round trip through <code><a href="make_graph.html">make_graph()</a></code> needs character names or <code>names = FALSE</code>,
-because numeric names would be read as vertex IDs.</p>
+    <p>A <code>ecount(graph)</code> by 2 numeric matrix.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -117,7 +104,7 @@ because numeric names would be read as vertex IDs.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="graph_from_adjacency_matrix.html">graph_from_adjacency_matrix()</a></code>, <code><a href="read_graph.html">read_graph()</a></code>, <code><a href="make_graph.html">make_graph()</a></code></p>
+    <div class="dont-index"><p><code><a href="graph_from_adjacency_matrix.html">graph_from_adjacency_matrix()</a></code>, <code><a href="read_graph.html">read_graph()</a></code></p>
 <p>Other conversion:
 <code><a href="as.matrix.igraph.html">as.matrix.igraph()</a></code>,
 <code><a href="as_adj_list.html">as_adj_list()</a></code>,
@@ -159,14 +146,6 @@ because numeric names would be read as vertex IDs.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [7,] "F"  "I" </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [8,] "B"  "J" </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [9,] "I"  "J" </span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># A flat vector of edges, as taken by make_graph()</span></span></span>
-<span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">edges</span> <span class="op">&lt;-</span> <span class="fu">as_edgelist</span><span class="op">(</span><span class="va">g2</span>, flat <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">edges</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 2 2 3 3 4</span>
-<span class="r-in"><span><span class="fu"><a href="identical_graphs.html">identical_graphs</a></span><span class="op">(</span><span class="va">g2</span>, <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="va">edges</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
