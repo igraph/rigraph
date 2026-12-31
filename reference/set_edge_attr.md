@@ -39,10 +39,14 @@ The graph, with the edge attribute added or set.
 ## Related documentation in the C library
 
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
+[`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
+[`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## See also
 
@@ -72,7 +76,7 @@ Vertex, edge and graph attributes:
 g <- make_ring(10) %>%
   set_edge_attr("label", value = LETTERS[1:10])
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── f3f0b5b ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── d7e9e54 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

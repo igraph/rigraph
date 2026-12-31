@@ -108,10 +108,14 @@ following extra arguments:
 
 [`subisomorphic_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_subisomorphic_vf2),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
+[`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
+[`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## References
 
@@ -154,105 +158,105 @@ domains <- list(
 )
 subgraph_isomorphisms(pattern, target)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 2 1 7 6 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 8 4 5 6 9
 #> 
 #> [[5]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 5 4 8 9 6
 #> 
 #> [[6]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 9 4 5 7 6
 #> 
 #> [[7]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 5 4 6 7
 #> 
 #> [[8]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 #> [[9]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 4 5 1 7 6
 #> 
 #> [[10]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 7 5 4 9 6
 #> 
 #> [[11]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[12]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 6 5 2 1 7
 #> 
 #> [[13]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 2 5 6 7 1
 #> 
 #> [[14]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 9 6 7 5 4
 #> 
 #> [[15]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 5 6 9 8 4
 #> 
 #> [[16]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 4 6 7 1 5
 #> 
 #> [[17]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 7 6 9 4 5
 #> 
 #> [[18]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 7 6 4 5
 #> 
 #> [[19]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 6 7 1 2 5
 #> 
 #> [[20]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 8 9 6 5 4
 #> 
 subgraph_isomorphisms(pattern, target, induced = TRUE)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 subgraph_isomorphisms(pattern, target, domains = domains)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 780ba7c ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 4bbfeba ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 

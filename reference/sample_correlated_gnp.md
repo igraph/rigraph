@@ -66,10 +66,14 @@ Please see the reference given below.
 [`correlated_game()`](https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_correlated_game),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`density()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_density),
+[`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
+[`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
+[`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
+[`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## References
 
@@ -115,7 +119,7 @@ g2 <- sample_correlated_gnp(g, corr = 0.5)
 cor(as.vector(g[]), as.vector(g2[]))
 #> [1] 0.502682
 g
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 19d77ea ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 410d7ba ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49904 edges
 #> 
@@ -135,7 +139,7 @@ g
 #>    [55] 29 ─ 32     14 ─ 33     27 ─ 33     32 ─ 33     10 ─ 34     11 ─ 34    
 #> + ... omitted several edges
 g2
-#> ── <igraph> Correlated random graph ───────────────────────────────── ef248b0 ──
+#> ── <igraph> Correlated random graph ───────────────────────────────── 1caa34b ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49818 edges
 #> 

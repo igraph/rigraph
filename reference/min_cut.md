@@ -104,10 +104,14 @@ is used to calculate the minimum cut.
 [`st_mincut()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_st_mincut),
 [`st_mincut_value()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_st_mincut_value),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
+[`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
+[`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
+[`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
+[`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist)
 
 ## References
 
@@ -139,11 +143,11 @@ min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #> [1] 2
 #> 
 #> $partition1
-#> ── <vertex sequence> 1/100 · from 948e2e7 ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from a2f09db ──────────────────────────────────────
 #> [1] 2
 #> 
 #> $partition2
-#> ── <vertex sequence> 99/100 · from 948e2e7 ─────────────────────────────────────
+#> ── <vertex sequence> 99/100 · from a2f09db ─────────────────────────────────────
 #>  [1]   1   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19  20
 #> [20]  21  22  23  24  25  26  27  28  29  30  31  32  33  34  35  36  37  38  39
 #> [39]  40  41  42  43  44  45  46  47  48  49  50  51  52  53  54  55  56  57  58
@@ -152,7 +156,7 @@ min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #> [96]  97  98  99 100
 #> 
 #> $cut
-#> ── <edge sequence> 2/100 · from 948e2e7 ────────────────────────────────────────
+#> ── <edge sequence> 2/100 · from a2f09db ────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3 
 #> 
 
@@ -163,15 +167,15 @@ min_cut(g2, value_only = FALSE)
 #> [1] 1
 #> 
 #> $partition1
-#> ── <vertex sequence> 1/6 · from 301ec66 ────────────────────────────────────────
+#> ── <vertex sequence> 1/6 · from 35041bf ────────────────────────────────────────
 #> [1] 2
 #> 
 #> $partition2
-#> ── <vertex sequence> 5/6 · from 301ec66 ────────────────────────────────────────
+#> ── <vertex sequence> 5/6 · from 35041bf ────────────────────────────────────────
 #> [1] 1 3 4 5 6
 #> 
 #> $cut
-#> ── <edge sequence> 1/7 · from 301ec66 ──────────────────────────────────────────
+#> ── <edge sequence> 1/7 · from 35041bf ──────────────────────────────────────────
 #> [1] 2 → 3 
 #> 
 ```

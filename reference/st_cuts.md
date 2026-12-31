@@ -51,9 +51,13 @@ after removing these edges from \\G\\ there is no directed path from
 [`all_st_cuts()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_all_st_cuts),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
+[`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
+[`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
+[`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
+[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
 
 ## References
 
@@ -87,37 +91,37 @@ g <- graph_from_literal(a -+ b -+ c -+ d -+ e)
 st_cuts(g, source = "a", target = "e")
 #> $cuts
 #> $cuts[[1]]
-#> ── <edge sequence> 1/4 · vertex names · from e82cd9a ───────────────────────────
+#> ── <edge sequence> 1/4 · vertex names · from ca2375e ───────────────────────────
 #> [1] a → b 
 #> 
 #> $cuts[[2]]
-#> ── <edge sequence> 1/4 · vertex names · from e82cd9a ───────────────────────────
+#> ── <edge sequence> 1/4 · vertex names · from ca2375e ───────────────────────────
 #> [1] b → c 
 #> 
 #> $cuts[[3]]
-#> ── <edge sequence> 1/4 · vertex names · from e82cd9a ───────────────────────────
+#> ── <edge sequence> 1/4 · vertex names · from ca2375e ───────────────────────────
 #> [1] c → d 
 #> 
 #> $cuts[[4]]
-#> ── <edge sequence> 1/4 · vertex names · from e82cd9a ───────────────────────────
+#> ── <edge sequence> 1/4 · vertex names · from ca2375e ───────────────────────────
 #> [1] d → e 
 #> 
 #> 
 #> $partition1s
 #> $partition1s[[1]]
-#> ── <vertex sequence> 1/5 · named · from e82cd9a ────────────────────────────────
+#> ── <vertex sequence> 1/5 · named · from ca2375e ────────────────────────────────
 #> [1] a
 #> 
 #> $partition1s[[2]]
-#> ── <vertex sequence> 2/5 · named · from e82cd9a ────────────────────────────────
+#> ── <vertex sequence> 2/5 · named · from ca2375e ────────────────────────────────
 #> [1] a b
 #> 
 #> $partition1s[[3]]
-#> ── <vertex sequence> 3/5 · named · from e82cd9a ────────────────────────────────
+#> ── <vertex sequence> 3/5 · named · from ca2375e ────────────────────────────────
 #> [1] a b c
 #> 
 #> $partition1s[[4]]
-#> ── <vertex sequence> 4/5 · named · from e82cd9a ────────────────────────────────
+#> ── <vertex sequence> 4/5 · named · from ca2375e ────────────────────────────────
 #> [1] a b c d
 #> 
 #> 
@@ -130,93 +134,93 @@ g2 <- graph_from_literal(
 st_cuts(g2, source = "s", target = "t")
 #> $cuts
 #> $cuts[[1]]
-#> ── <edge sequence> 2/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 2/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → a  s → b 
 #> 
 #> $cuts[[2]]
-#> ── <edge sequence> 2/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 2/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → a  b → t 
 #> 
 #> $cuts[[3]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 1  a → 2  a → 3 
 #> 
 #> $cuts[[4]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 1  a → 2  3 → b 
 #> 
 #> $cuts[[5]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 1  a → 3  2 → b 
 #> 
 #> $cuts[[6]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 1  2 → b  3 → b 
 #> 
 #> $cuts[[7]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 2  a → 3  1 → b 
 #> 
 #> $cuts[[8]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 2  1 → b  3 → b 
 #> 
 #> $cuts[[9]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  a → 3  1 → b  2 → b 
 #> 
 #> $cuts[[10]]
-#> ── <edge sequence> 5/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 5/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] s → b  a → t  1 → b  2 → b  3 → b 
 #> 
 #> $cuts[[11]]
-#> ── <edge sequence> 2/10 · vertex names · from b3f8754 ──────────────────────────
+#> ── <edge sequence> 2/10 · vertex names · from 4f588a3 ──────────────────────────
 #> [1] a → t  b → t 
 #> 
 #> 
 #> $partition1s
 #> $partition1s[[1]]
-#> ── <vertex sequence> 1/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 1/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s
 #> 
 #> $partition1s[[2]]
-#> ── <vertex sequence> 2/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 2/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s b
 #> 
 #> $partition1s[[3]]
-#> ── <vertex sequence> 2/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 2/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a
 #> 
 #> $partition1s[[4]]
-#> ── <vertex sequence> 3/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 3/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 3
 #> 
 #> $partition1s[[5]]
-#> ── <vertex sequence> 3/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 3/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 2
 #> 
 #> $partition1s[[6]]
-#> ── <vertex sequence> 4/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 4/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 2 3
 #> 
 #> $partition1s[[7]]
-#> ── <vertex sequence> 3/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 3/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 1
 #> 
 #> $partition1s[[8]]
-#> ── <vertex sequence> 4/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 4/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 1 3
 #> 
 #> $partition1s[[9]]
-#> ── <vertex sequence> 4/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 4/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 1 2
 #> 
 #> $partition1s[[10]]
-#> ── <vertex sequence> 5/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 5/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 1 2 3
 #> 
 #> $partition1s[[11]]
-#> ── <vertex sequence> 6/7 · named · from b3f8754 ────────────────────────────────
+#> ── <vertex sequence> 6/7 · named · from 4f588a3 ────────────────────────────────
 #> [1] s a 1 2 3 b
 #> 
 #> 

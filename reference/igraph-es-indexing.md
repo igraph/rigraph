@@ -52,10 +52,17 @@ numeric vectors, logical vectors, character vectors:
 - Named graphs can be indexed with character vectors, to select edges
   with the given names. Note that a graph may have edge names and vertex
   names, and both can be used to select edges. Edge names are simply
-  used as names of the numeric edge ID vector. Vertex names effectively
-  only work in graphs without multiple edges, and must be separated with
-  a `|` bar character to select an edges that incident to the two given
-  vertices. See examples below.
+  used as names of the numeric edge ID vector. Vertex names must be
+  separated with a `|` bar character to select an edge between the two
+  given vertices, e.g. `E(g)["a|b"]`. In graphs without vertex names,
+  vertex IDs can be used the same way, e.g. `E(g)["1|2"]`. In undirected
+  graphs the order of the two vertices does not matter. If there are
+  multiple edges between the two vertices, the first one in the sequence
+  is selected, which is the one with the lowest edge ID in `E(g)`.
+  Functions that take `"a|b"` edge selectors, such as
+  [`edge_attr()`](https://r.igraph.org/reference/edge_attr.md) and
+  [`delete_edges()`](https://r.igraph.org/reference/delete_edges.md),
+  select the same edge. See examples below.
 
 ## Edge attributes
 
@@ -152,13 +159,13 @@ Other vertex and edge sequence operations:
 # Special operators for indexing based on graph structure
 g <- sample_pa(100, power = 0.3, directed = TRUE)
 E(g)[1:3 %--% 2:6]
-#> ── <edge sequence> 5/99 · from 94fe4c8 ─────────────────────────────────────────
+#> ── <edge sequence> 5/99 · from 4657e92 ─────────────────────────────────────────
 #> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 2 
 E(g)[1:5 %->% 1:6]
-#> ── <edge sequence> 4/99 · from 94fe4c8 ─────────────────────────────────────────
+#> ── <edge sequence> 4/99 · from 4657e92 ─────────────────────────────────────────
 #> [1] 2 → 1  3 → 1  4 → 1  5 → 2 
 E(g)[1:3 %<-% 2:6]
-#> ── <edge sequence> 5/99 · from 94fe4c8 ─────────────────────────────────────────
+#> ── <edge sequence> 5/99 · from 4657e92 ─────────────────────────────────────────
 #> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 2 
 
 # -----------------------------------------------------------------
@@ -166,7 +173,7 @@ E(g)[1:3 %<-% 2:6]
 g <- sample_pa(100, directed = FALSE)
 d <- get_diameter(g)
 E(g, path = d)
-#> ── <edge sequence> 12/99 · from edb7362 ────────────────────────────────────────
+#> ── <edge sequence> 12/99 · from f902626 ────────────────────────────────────────
 #>  [1] 50 ─ 86  25 ─ 50  19 ─ 25  9 ─ 19   7 ─ 9    2 ─ 7    1 ─ 2    1 ─ 6   
 #>  [9] 6 ─ 14   14 ─ 51  51 ─ 60  60 ─ 96 
 
@@ -175,7 +182,7 @@ E(g, path = d)
 g <- sample_gnp(20, 3 / 20) %>%
   set_edge_attr("weight", value = rnorm(gsize(.)))
 E(g)[[weight < 0]]
-#> ── <edge sequence> 16/27 · from 53bfeab ────────────────────────────────────────
+#> ── <edge sequence> 16/27 · from 5974fd2 ────────────────────────────────────────
 #>    tail head tid hid     weight
 #> 1     2    4   2   4 -0.5666468
 #> 3     4    6   4   6 -0.5710605
@@ -199,6 +206,16 @@ E(g)[[weight < 0]]
 E(g)$x <- E(g)$weight
 x <- 2
 E(g)[.env$x]
-#> ── <edge sequence> 1/27 · from 53bfeab ─────────────────────────────────────────
+#> ── <edge sequence> 1/27 · from 5974fd2 ─────────────────────────────────────────
 #> [1] 3 ─ 6 
+
+# -----------------------------------------------------------------
+# Select edges by their two endpoints
+g <- make_graph(~ a - b, b - c, c - d)
+E(g)[c("a|b", "d|c")]
+#> ── <edge sequence> 2/3 · vertex names · from 82f591a ───────────────────────────
+#> [1] a ─ b  c ─ d 
+E(make_ring(4))["2|3"]
+#> ── <edge sequence> 1/4 · from cb77fe1 ──────────────────────────────────────────
+#> [1] 2 ─ 3 
 ```
