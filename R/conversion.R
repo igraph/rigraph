@@ -1944,12 +1944,17 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #'
 #' If `vertex_ids` is `TRUE`, the first two columns of the edge data frame `d`
 #' are interpreted as numeric vertex IDs instead of symbolic vertex names.
-#' In this case, the rows of `vertices` correspond to the vertices in the order
-#' of their IDs, all columns of `vertices` are added as vertex attributes, and
-#' no \sQuote{`name`} attribute is created unless `vertices` has a `name`
-#' column.
-#' If `vertices` is `NULL`, the number of vertices is the largest vertex ID in
-#' `d`.
+#' In this case:
+#' * The IDs must be positive whole numbers.
+#' * Row `i` of `vertices` describes the vertex with ID `i`,
+#'   so `vertices` needs at least as many rows as the largest ID in `d`.
+#'   Vertices without edges are kept.
+#' * All columns of `vertices` are added as vertex attributes.
+#'   No \sQuote{`name`} attribute is created unless `vertices` has a `name`
+#'   column.
+#' * If `vertices` is `NULL`, the number of vertices is the largest vertex ID
+#'   in `d`.
+#'
 #' This is the inverse of `as_data_frame(what = "both")` for graphs without
 #' vertex names.
 #'
@@ -2140,7 +2145,7 @@ graph_from_data_frame <- function(
     if (!all(names2 %in% names)) {
       cli::cli_abort(c(
         "Some vertex names in {.arg d} are not listed in {.arg vertices}",
-        i = if (looks_like_vertex_ids(d, nrow(vertices))) {
+        i = if (are_vertex_ids(c(d[, 1], d[, 2]), nrow(vertices))) {
           "Use {.code vertex_ids = TRUE} if {.arg d} contains numeric vertex IDs."
         }
       ))
@@ -2187,7 +2192,7 @@ graph_from_data_frame_ids <- function(
   call = caller_env()
 ) {
   ids <- c(d[, 1], d[, 2])
-  if (!is.numeric(ids) || any(ids < 1) || any(ids != round(ids))) {
+  if (!are_vertex_ids(ids)) {
     cli::cli_abort(
       "The first two columns of {.arg d} must contain positive whole numbers if {.code vertex_ids = TRUE}.",
       call = call
@@ -2219,9 +2224,11 @@ edge_attrs_from_data_frame <- function(d) {
   attrs
 }
 
-looks_like_vertex_ids <- function(d, n) {
-  ids <- c(d[, 1], d[, 2])
-  is.numeric(ids) && all(ids >= 1 & ids <= n & ids == round(ids))
+# Whether `ids` are valid vertex IDs of a graph with `n` vertices:
+# finite positive whole numbers no larger than `n`.
+are_vertex_ids <- function(ids, n = Inf) {
+  is.numeric(ids) &&
+    all(is.finite(ids) & ids >= 1 & ids <= n & ids == round(ids))
 }
 
 #' Constructor specifications for `make_()` and `sample_()`

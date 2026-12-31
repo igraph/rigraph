@@ -175,6 +175,16 @@
       Error in `graph_from_data_frame()`:
       ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
     Code
+      graph_from_data_frame(data.frame(from = 0, to = 2), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
+    Code
+      graph_from_data_frame(data.frame(from = Inf, to = 2), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
+    Code
       graph_from_data_frame(data.frame(from = 1, to = 4), vertices = data.frame(a = 1:
         3), vertex_ids = TRUE)
     Condition

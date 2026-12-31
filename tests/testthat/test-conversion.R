@@ -1072,9 +1072,34 @@ test_that("graph_from_data_frame(vertex_ids = TRUE) round-trips unnamed graphs (
   expect_identical(as_data_frame(r, what = "both"), df)
 })
 
+test_that("graph_from_data_frame(vertex_ids = TRUE) round-trips directed rings (#223)", {
+  for (directed in c(FALSE, TRUE)) {
+    g <- make_ring(4, directed = directed)
+    g <- delete_graph_attr(g, "name")
+    g <- delete_graph_attr(g, "mutual")
+    g <- delete_graph_attr(g, "circular")
+    V(g)$a <- letters[1:4]
+    E(g)$w <- 4:1
+
+    df <- as_data_frame(g, what = "both")
+    r <- graph_from_data_frame(
+      df$edges,
+      directed = directed,
+      vertices = df$vertices,
+      vertex_ids = TRUE
+    )
+
+    expect_identical_graphs(g, r)
+    expect_identical(is_directed(r), directed)
+    expect_identical(as_edgelist(r), as_edgelist(g))
+    expect_identical(V(r)$a, letters[1:4])
+    expect_identical(E(r)$w, 4:1)
+  }
+})
+
 test_that("graph_from_data_frame(vertex_ids = TRUE) works without attributes", {
   # Graph without any attributes and with an isolated vertex
-  g <- make_empty_graph(6)
+  g <- make_empty_graph(6, directed = TRUE)
   g <- add_edges(g, c(1, 2, 2, 3, 3, 1, 4, 5))
 
   df <- as_data_frame(g, what = "both")
@@ -1111,6 +1136,14 @@ test_that("graph_from_data_frame(vertex_ids = TRUE) errors", {
     )
     graph_from_data_frame(
       data.frame(from = 1.5, to = 2),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = 0, to = 2),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = Inf, to = 2),
       vertex_ids = TRUE
     )
     graph_from_data_frame(
