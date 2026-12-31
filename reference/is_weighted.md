@@ -95,7 +95,7 @@ g <- make_ring(10)
 shortest_paths(g, 8, 2)
 #> $vpath
 #> $vpath[[1]]
-#> ── <vertex sequence> 5/10 · from 2827706 ───────────────────────────────────────
+#> ── <vertex sequence> 5/10 · from c925a0a ───────────────────────────────────────
 #> [1]  8  9 10  1  2
 #> 
 #> 
@@ -114,7 +114,7 @@ is_weighted(g)
 shortest_paths(g, 8, 2)
 #> $vpath
 #> $vpath[[1]]
-#> ── <vertex sequence> 7/10 · from 2827706 ───────────────────────────────────────
+#> ── <vertex sequence> 7/10 · from c925a0a ───────────────────────────────────────
 #> [1] 8 7 6 5 4 3 2
 #> 
 #> 
