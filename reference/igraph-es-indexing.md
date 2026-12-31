@@ -159,13 +159,13 @@ Other vertex and edge sequence operations:
 # Special operators for indexing based on graph structure
 g <- sample_pa(100, power = 0.3, directed = TRUE)
 E(g)[1:3 %--% 2:6]
-#> ── <edge sequence> 5/99 · from 9310c88 ─────────────────────────────────────────
+#> ── <edge sequence> 5/99 · from 79759b8 ─────────────────────────────────────────
 #> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 2 
 E(g)[1:5 %->% 1:6]
-#> ── <edge sequence> 4/99 · from 9310c88 ─────────────────────────────────────────
+#> ── <edge sequence> 4/99 · from 79759b8 ─────────────────────────────────────────
 #> [1] 2 → 1  3 → 1  4 → 1  5 → 2 
 E(g)[1:3 %<-% 2:6]
-#> ── <edge sequence> 5/99 · from 9310c88 ─────────────────────────────────────────
+#> ── <edge sequence> 5/99 · from 79759b8 ─────────────────────────────────────────
 #> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 2 
 
 # -----------------------------------------------------------------
@@ -173,7 +173,7 @@ E(g)[1:3 %<-% 2:6]
 g <- sample_pa(100, directed = FALSE)
 d <- get_diameter(g)
 E(g, path = d)
-#> ── <edge sequence> 12/99 · from 9ed9aa0 ────────────────────────────────────────
+#> ── <edge sequence> 12/99 · from f7f3c2a ────────────────────────────────────────
 #>  [1] 50 ─ 86  25 ─ 50  19 ─ 25  9 ─ 19   7 ─ 9    2 ─ 7    1 ─ 2    1 ─ 6   
 #>  [9] 6 ─ 14   14 ─ 51  51 ─ 60  60 ─ 96 
 
@@ -182,7 +182,7 @@ E(g, path = d)
 g <- sample_gnp(20, 3 / 20) %>%
   set_edge_attr("weight", value = rnorm(gsize(.)))
 E(g)[[weight < 0]]
-#> ── <edge sequence> 16/27 · from bbdd9d8 ────────────────────────────────────────
+#> ── <edge sequence> 16/27 · from 0778225 ────────────────────────────────────────
 #>    tail head tid hid     weight
 #> 1     2    4   2   4 -0.5666468
 #> 3     4    6   4   6 -0.5710605
@@ -206,16 +206,16 @@ E(g)[[weight < 0]]
 E(g)$x <- E(g)$weight
 x <- 2
 E(g)[.env$x]
-#> ── <edge sequence> 1/27 · from bbdd9d8 ─────────────────────────────────────────
+#> ── <edge sequence> 1/27 · from 0778225 ─────────────────────────────────────────
 #> [1] 3 ─ 6 
 
 # -----------------------------------------------------------------
 # Select edges by their two endpoints
 g <- make_graph(~ a - b, b - c, c - d)
 E(g)[c("a|b", "d|c")]
-#> ── <edge sequence> 2/3 · vertex names · from bb9dd57 ───────────────────────────
+#> ── <edge sequence> 2/3 · vertex names · from 196ef57 ───────────────────────────
 #> [1] a ─ b  c ─ d 
 E(make_ring(4))["2|3"]
-#> ── <edge sequence> 1/4 · from 3241c63 ──────────────────────────────────────────
+#> ── <edge sequence> 1/4 · from 4c04dda ──────────────────────────────────────────
 #> [1] 2 ─ 3 
 ```
