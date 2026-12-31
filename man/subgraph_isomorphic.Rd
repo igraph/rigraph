@@ -2,8 +2,6 @@
 % Please edit documentation in R/topology.R
 \name{subgraph_isomorphic}
 \alias{subgraph_isomorphic}
-\alias{graph.subisomorphic.vf2}
-\alias{graph.subisomorphic.lad}
 \alias{is_subgraph_isomorphic_to}
 \title{Decide if a graph is subgraph isomorphic to another one}
 \usage{
@@ -42,6 +40,9 @@ mutual edges.}
 \value{
 Logical scalar, \code{TRUE} if the \code{pattern} is
 isomorphic to a (possibly induced) subgraph of \code{target}.
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}} and \code{\link[=graph.subisomorphic.vf2]{graph.subisomorphic.vf2()}} also return
+one mapping between the vertices of \code{pattern} and \code{target},
+and \code{\link[=subgraph_isomorphisms]{subgraph_isomorphisms()}} returns all of them.
 }
 \description{
 Decide if a graph is subgraph isomorphic to another one
@@ -139,6 +140,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

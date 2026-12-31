@@ -4,8 +4,6 @@
 \alias{isomorphic}
 \alias{graph.isomorphic}
 \alias{graph.isomorphic.34}
-\alias{graph.isomorphic.vf2}
-\alias{graph.isomorphic.bliss}
 \alias{is_isomorphic_to}
 \title{Decide if two graphs are isomorphic}
 \usage{
@@ -40,6 +38,9 @@ below.}
 }
 \value{
 Logical scalar, \code{TRUE} if the graphs are isomorphic.
+\code{\link[=graph.isomorphic.vf2]{graph.isomorphic.vf2()}} and \code{\link[=graph.isomorphic.bliss]{graph.isomorphic.bliss()}} also return
+one mapping between the vertices of the two graphs, and
+\code{\link[=isomorphisms]{isomorphisms()}} returns all of them.
 }
 \description{
 Decide if two graphs are isomorphic
@@ -150,6 +151,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},
 \code{\link[=isomorphisms]{isomorphisms()}},
