@@ -25,7 +25,9 @@ The graph, with the vertices (and attributes) added.
 \description{
 If attributes are supplied, and they are not present in the graph,
 their values for the original vertices of the graph are set to
-\code{NA}.
+\code{NA} for atomic attributes and \code{NULL} for list attributes.
+Attributes that are present in the graph but not supplied
+are set to \code{NA} for the new vertices, also if they are list attributes.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_vertices}{\code{add_vertices()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
