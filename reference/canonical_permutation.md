@@ -140,6 +140,7 @@ deciding graph isomorphism, possibly based on canonical labels.
 Other graph isomorphism:
 [`count_isomorphisms()`](https://r.igraph.org/reference/count_isomorphisms.md),
 [`count_subgraph_isomorphisms()`](https://r.igraph.org/reference/count_subgraph_isomorphisms.md),
+[`graph.subisomorphic.lad()`](https://r.igraph.org/reference/isomorphism_mapping.md),
 [`graph_from_isomorphism_class()`](https://r.igraph.org/reference/graph_from_isomorphism_class.md),
 [`isomorphic()`](https://r.igraph.org/reference/isomorphic.md),
 [`isomorphism_class()`](https://r.igraph.org/reference/isomorphism_class.md),

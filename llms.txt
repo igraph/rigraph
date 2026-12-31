@@ -1090,6 +1090,11 @@ specification. Contributions of any kind are welcome!
   Decide if two graphs are isomorphic
 - [`isomorphism_class()`](https://r.igraph.org/reference/isomorphism_class.md)
   : Isomorphism class of a graph
+- [`graph.subisomorphic.lad()`](https://r.igraph.org/reference/isomorphism_mapping.md)
+  [`graph.isomorphic.bliss()`](https://r.igraph.org/reference/isomorphism_mapping.md)
+  [`graph.isomorphic.vf2()`](https://r.igraph.org/reference/isomorphism_mapping.md)
+  [`graph.subisomorphic.vf2()`](https://r.igraph.org/reference/isomorphism_mapping.md)
+  : Isomorphism tests that also return a mapping
 - [`isomorphisms()`](https://r.igraph.org/reference/isomorphisms.md) :
   Calculate all isomorphic mappings between the vertices of two graphs
 - [`subgraph_isomorphic()`](https://r.igraph.org/reference/subgraph_isomorphic.md)
