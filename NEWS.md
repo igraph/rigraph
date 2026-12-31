@@ -8,11 +8,9 @@
 
 - `betweenness()` and `edge_betweenness()` ignore edges with infinite weight, as the distance functions do; scores were wrong before unless a finite `cutoff` was used.
 
-- `cluster_edge_betweenness()` and `cluster_walktrap()` error on infinite edge weights instead of returning meaningless communities or crashing.
+- `cluster_edge_betweenness()` and `cluster_walktrap()` error on infinite edge weights; before, they returned meaningless communities, and `cluster_walktrap()` occasionally crashed.
 
-- `transitivity(type = "local")` no longer reads or writes out of bounds when `vids` holds 100 or more vertices, which could crash R.
-
-- Remove two `layout_with_sugiyama()` patches that duplicated fixes now in the C library (#3133).
+- `transitivity(type = "local")`, and `type = "barrat"` without weights, no longer read or write out of bounds when `vertices` holds 100 or more vertices, which could crash R.
 
 
 # igraph 2.99.99.9065
