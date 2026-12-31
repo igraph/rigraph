@@ -50,6 +50,67 @@ test_that("read.graph.toraw() returns every byte, in order", {
   }
 })
 
+test_that("write_graph() and read_graph() guess the format from the extension", {
+  # https://github.com/igraph/rigraph/issues/511
+  # No ring graph: its logical graph attributes warn in GML.
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1), directed = FALSE)
+  V(g)$name <- c("a", "b", "c", "d")
+  E(g)$weight <- c(1.5, 2, 3, 4)
+
+  formats <- c(gml = "gml", net = "pajek", NET = "pajek")
+  if (has_graphml()) {
+    formats <- c(formats, graphml = "graphml", GraphML = "graphml")
+  }
+  for (ext in names(formats)) {
+    format <- formats[[ext]]
+    guessed <- withr::local_tempfile(fileext = paste0(".", ext))
+    explicit <- withr::local_tempfile(fileext = ".txt")
+    write_graph(g, guessed)
+    write_graph(g, explicit, format = format)
+    expect_identical(readLines(guessed), readLines(explicit))
+    expect_identical_graphs(
+      read_graph(guessed),
+      read_graph(explicit, format = format)
+    )
+  }
+})
+
+test_that("read_graph() guesses the DL format from the extension", {
+  file <- withr::local_tempfile(fileext = ".dl")
+  writeLines(c("DL n=3", "format = edgelist1", "data:", "1 2", "2 3"), file)
+  expect_identical_graphs(read_graph(file), read_graph(file, format = "dl"))
+  expect_identical(vcount(read_graph(file)), 3)
+})
+
+test_that("write_graph() and read_graph() fall back to the edge list format", {
+  g <- make_ring(4)
+  edgelist <- withr::local_tempfile()
+  write_graph(g, edgelist, format = "edgelist")
+
+  # Unknown and missing extensions.
+  for (ext in c("", ".txt", ".graphml.gz")) {
+    file <- withr::local_tempfile(fileext = ext)
+    write_graph(g, file)
+    expect_identical(readLines(file), readLines(edgelist))
+    expect_isomorphic(read_graph(file, directed = FALSE), g)
+  }
+
+  # DL can be read but not written.
+  dl <- withr::local_tempfile(fileext = ".dl")
+  write_graph(g, dl)
+  expect_identical(readLines(dl), readLines(edgelist))
+
+  # An explicit format wins over the extension.
+  gml <- withr::local_tempfile(fileext = ".gml")
+  write_graph(g, gml, format = "edgelist")
+  expect_identical(readLines(gml), readLines(edgelist))
+  expect_isomorphic(read_graph(gml, "edgelist", directed = FALSE), g)
+
+  # Connections have no extension.
+  write_graph(g, file(gml))
+  expect_identical(readLines(gml), readLines(edgelist))
+})
+
 test_that("read_graph() and write_graph() through `~` match a plain path", {
   # A `~` in the path, or a connection, routes the file through
   # read.graph.toraw(). Only a leading `~` is expanded, so files stay in `dir`.

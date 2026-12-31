@@ -84,6 +84,24 @@ read.graph <- function(
 # Reading foreign file formats
 ###################################################################
 
+# The format a file name's extension implies, among `formats`, or NULL.
+# Only extensions that unambiguously name one format are recognised
+# (https://github.com/igraph/rigraph/issues/511).
+format_from_file_extension <- function(file, formats) {
+  if (!is.character(file) || length(file) != 1 || is.na(file)) {
+    return(NULL)
+  }
+  format <- switch(
+    tolower(tools::file_ext(file)),
+    "graphml" = "graphml",
+    "gml" = "gml",
+    "net" = "pajek",
+    "dl" = "dl",
+    NULL
+  )
+  if (!is.null(format) && format %in% formats) format else NULL
+}
+
 read.graph.toraw <- function(filename) {
   # The connection is read to the end and then closed, even if the caller
   # opened it.
@@ -168,9 +186,17 @@ write.graph.fromraw <- function(buffer, file) {
 #'   the file name or URI.
 #' @param format Character constant giving the file format. Right now
 #'   `edgelist`, `pajek`, `ncol`, `lgl`, `graphml`,
-#'   `dimacs`, `graphdb`, `gml` and `dl` are supported,
-#'   the default is `edgelist`. As of igraph 0.4 this argument is case
-#'   insensitive.
+#'   `dimacs`, `graphdb`, `gml` and `dl` are supported.
+#'   This argument is case insensitive.
+#'   If `format` is not given, it is guessed from the extension of `file`:
+#'   `.graphml` is read as `graphml`, `.gml` as `gml`, `.net` as `pajek`
+#'   and `.dl` as `dl`, regardless of case.
+#'   Any other file and a connection are read as `edgelist`.
+#'   Compressed files, such as `.graphml.gz`, are not recognised:
+#'   decompress them first.
+#'   URLs with a query string, such as `https://example.com/x.graphml?raw=1`,
+#'   are not recognised either and are read as `edgelist`:
+#'   pass `format` explicitly.
 #' @param \dots Additional arguments, see below.
 #' @return A graph object.
 #' @section Edge list format:
@@ -312,6 +338,13 @@ read_graph <- function(
   ),
   ...
 ) {
+  if (missing(format)) {
+    format <- format_from_file_extension(
+      file,
+      c("graphml", "gml", "pajek", "dl")
+    ) %||%
+      "edgelist"
+  }
   if (
     !is.character(file) ||
       length(grep("://", file, fixed = TRUE)) > 0 ||
@@ -349,8 +382,12 @@ read_graph <- function(
 #'   to.
 #' @param format Character string giving the file format. Right now
 #'   `pajek`, `graphml`, `dot`, `gml`, `edgelist`,
-#'   `lgl`, `ncol`, `leda` and `dimacs` are implemented. As of igraph 0.4
-#'   this argument is case insensitive.
+#'   `lgl`, `ncol`, `leda` and `dimacs` are implemented.
+#'   This argument is case insensitive.
+#'   If `format` is not given, it is guessed from the extension of `file`:
+#'   `.graphml` is written as `graphml`, `.gml` as `gml` and `.net` as
+#'   `pajek`, regardless of case.
+#'   Any other file and a connection are written as `edgelist`.
 #' @param \dots Other, format specific arguments, see below.
 #' @return A `NULL``, invisibly.
 #' @section Edge list format: The `edgelist` format is a simple text file,
@@ -473,6 +510,13 @@ write_graph <- function(
   ...
 ) {
   ensure_igraph(graph)
+  if (missing(format)) {
+    format <- format_from_file_extension(
+      file,
+      c("graphml", "gml", "pajek")
+    ) %||%
+      "edgelist"
+  }
   if (
     !is.character(file) ||
       length(grep("://", file, fixed = TRUE)) > 0 ||

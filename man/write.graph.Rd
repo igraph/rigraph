@@ -20,8 +20,12 @@ to.}
 
 \item{format}{Character string giving the file format. Right now
 \code{pajek}, \code{graphml}, \code{dot}, \code{gml}, \code{edgelist},
-\code{lgl}, \code{ncol}, \code{leda} and \code{dimacs} are implemented. As of igraph 0.4
-this argument is case insensitive.}
+\code{lgl}, \code{ncol}, \code{leda} and \code{dimacs} are implemented.
+This argument is case insensitive.
+If \code{format} is not given, it is guessed from the extension of \code{file}:
+\code{.graphml} is written as \code{graphml}, \code{.gml} as \code{gml} and \code{.net} as
+\code{pajek}, regardless of case.
+Any other file and a connection are written as \code{edgelist}.}
 
 \item{...}{Other, format specific arguments, see below.}
 }
