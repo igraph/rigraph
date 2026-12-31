@@ -30,11 +30,23 @@ Any other file and a connection are written as \code{edgelist}.}
 \item{\dots}{Other, format specific arguments, see below.}
 }
 \value{
-A `NULL``, invisibly.
+\code{NULL}, invisibly.
 }
 \description{
 \code{write_graph()} is a general function for exporting graphs to foreign
 file formats. The recommended formats for data exchange are GraphML and GML.
+}
+\details{
+The GraphML, GML and DOT formats write all graph, vertex and edge
+attributes that are numeric, logical or character vectors.
+Factors are written as character.
+Missing values in character and factor attributes are written as the
+string \code{"NA"}.
+Numeric attributes with a class, such as \code{Date}, are written as their
+underlying numbers.
+Other attributes, such as lists, and graph attributes whose length is not
+one, such as a layout matrix stored by \code{\link[=add_layout_]{add_layout_()}}, are skipped with a
+warning.
 }
 \section{Edge list format}{
  The \code{edgelist} format is a simple text file,
@@ -145,7 +157,7 @@ data exchange or archival.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_edgelist}{\code{write_graph_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_pajek}{\code{write_graph_pajek()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_graphml}{\code{write_graph_graphml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_gml}{\code{write_graph_gml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_dot}{\code{write_graph_dot()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_leda}{\code{write_graph_leda()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_edgelist}{\code{write_graph_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_pajek}{\code{write_graph_pajek()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_graphml}{\code{write_graph_graphml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_gml}{\code{write_graph_gml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_dot}{\code{write_graph_dot()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_leda}{\code{write_graph_leda()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

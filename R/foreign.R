@@ -149,6 +149,69 @@ warn_logical_na_attrs <- function(attrs) {
   }
 }
 
+# GraphML, GML and DOT store one numeric, logical or string value per graph,
+# vertex or edge. Factors become character; the C attribute handler would
+# report them as numeric and then fail to read them. Remove every other
+# attribute (graph attributes whose length is not one, lists, complex
+# vectors, ...) with one warning that names them all, before the C writers
+# see them: those would warn about the first such attribute only (GML, DOT)
+# or not at all (GraphML).
+prepare_attrs_for_export <- function(graph, format) {
+  for (name in names(Filter(is.factor, graph_attr(graph)))) {
+    graph <- set_graph_attr(graph, name, as.character(graph_attr(graph, name)))
+  }
+  for (name in names(Filter(is.factor, vertex_attr(graph)))) {
+    graph <- set_vertex_attr(
+      graph,
+      name,
+      value = as.character(vertex_attr(graph, name))
+    )
+  }
+  for (name in names(Filter(is.factor, edge_attr(graph)))) {
+    graph <- set_edge_attr(
+      graph,
+      name,
+      value = as.character(edge_attr(graph, name))
+    )
+  }
+
+  writable_type <- function(x) {
+    typeof(x) %in% c("double", "integer", "logical", "character")
+  }
+  unwritable <- function(attrs) names(Filter(Negate(writable_type), attrs))
+
+  gattrs <- graph_attr(graph)
+  g_writable <- vapply(gattrs, writable_type, logical(1))
+  g_names <- names(gattrs)[!g_writable | lengths(gattrs) != 1]
+  v_names <- unwritable(vertex_attr(graph))
+  e_names <- unwritable(edge_attr(graph))
+  if (length(c(g_names, v_names, e_names)) == 0) {
+    return(graph)
+  }
+
+  cli::cli_warn(c(
+    "Some attributes cannot be written in {format} format and are skipped:",
+    "*" = if (length(g_names)) "Graph attribute{?s} {.val {g_names}}.",
+    "*" = if (length(v_names)) "Vertex attribute{?s} {.val {v_names}}.",
+    "*" = if (length(e_names)) "Edge attribute{?s} {.val {e_names}}.",
+    "i" = paste(
+      "Only numeric, logical and character vectors can be written,",
+      "and graph attributes must have length one."
+    )
+  ))
+
+  for (name in g_names) {
+    graph <- delete_graph_attr(graph, name)
+  }
+  for (name in v_names) {
+    graph <- delete_vertex_attr(graph, name)
+  }
+  for (name in e_names) {
+    graph <- delete_edge_attr(graph, name)
+  }
+  graph
+}
+
 write.graph.fromraw <- function(buffer, file) {
   # A connection is closed again only if it was opened here.
   if (is.character(file)) {
@@ -377,6 +440,17 @@ read_graph <- function(
 #' `write_graph()` is a general function for exporting graphs to foreign
 #' file formats. The recommended formats for data exchange are GraphML and GML.
 #'
+#' The GraphML, GML and DOT formats write all graph, vertex and edge
+#' attributes that are numeric, logical or character vectors.
+#' Factors are written as character.
+#' Missing values in character and factor attributes are written as the
+#' string `"NA"`.
+#' Numeric attributes with a class, such as `Date`, are written as their
+#' underlying numbers.
+#' Other attributes, such as lists, and graph attributes whose length is not
+#' one, such as a layout matrix stored by [add_layout_()], are skipped with a
+#' warning.
+#'
 #' @param graph The graph to export.
 #' @param file A connection or a string giving the file name to write the graph
 #'   to.
@@ -389,7 +463,7 @@ read_graph <- function(
 #'   `pajek`, regardless of case.
 #'   Any other file and a connection are written as `edgelist`.
 #' @param \dots Other, format specific arguments, see below.
-#' @return A `NULL``, invisibly.
+#' @return `NULL`, invisibly.
 #' @section Edge list format: The `edgelist` format is a simple text file,
 #' with one edge per line, the two zero-based numerical vertex IDs separated
 #' by a space character. Note that vertices are indexed starting with zero.
@@ -531,6 +605,7 @@ write_graph <- function(
 
   format <- igraph_match_arg(format)
   if (format %in% c("graphml", "gml", "dot")) {
+    graph <- prepare_attrs_for_export(graph, format)
     warn_logical_na_attrs(c(
       graph_attr(graph),
       vertex_attr(graph),

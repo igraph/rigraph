@@ -1289,7 +1289,13 @@ igraph_error_t Rx_igraph_attribute_get_info(const igraph_t *graph,
       igraph_vector_int_resize(t, Rf_xlength(al));
       for (igraph_integer_t j=0; j < Rf_xlength(al); j++) {
         SEXP a=VECTOR_ELT(al, j);
-        if (TYPEOF(a)==REALSXP || TYPEOF(a)==INTSXP) {
+        if (i == 0 && Rf_xlength(a) != 1) {
+          /* A graph attribute is exported as a single value. One that does
+             not have exactly one element is reported as an object, which
+             the writers skip, instead of having its first element written
+             (or, for length zero, reading past its end). */
+          igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_OBJECT);
+        } else if (TYPEOF(a)==REALSXP || TYPEOF(a)==INTSXP) {
           igraph_vector_int_set(t, j, IGRAPH_ATTRIBUTE_NUMERIC);
         } else if (IS_LOGICAL(a)) {
           igraph_vector_int_set(t, j, Rx_igraph_i_logical_has_na(a) ?
@@ -1377,6 +1383,14 @@ static igraph_error_t Rx_igraph_attribute_gettype_export(const igraph_t *graph,
                                       igraph_attribute_elemtype_t elemtype,
                                       const char *name) {
   IGRAPH_CHECK(Rx_igraph_attribute_gettype(graph, type, elemtype, name));
+  if (elemtype == IGRAPH_ATTRIBUTE_GRAPH) {
+    /* As in Rx_igraph_attribute_get_info(). */
+    SEXP res=Rx_igraph_getListElement(VECTOR_ELT(graph->attr, 1), name);
+    if (Rf_xlength(res) != 1) {
+      *type=IGRAPH_ATTRIBUTE_OBJECT;
+      return IGRAPH_SUCCESS;
+    }
+  }
   if (*type == IGRAPH_ATTRIBUTE_BOOLEAN) {
     igraph_integer_t attrnum=elemtype == IGRAPH_ATTRIBUTE_GRAPH ? 1 :
       elemtype == IGRAPH_ATTRIBUTE_VERTEX ? 2 : 3;
