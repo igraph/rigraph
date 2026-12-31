@@ -116,6 +116,20 @@ and \code{vertex.color2} and \code{edge.color2} to \code{pattern}.
 \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2_callback}{\code{get_subisomorphisms_vf2_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2}{\code{get_subisomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
+\references{
+LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+for matching large graphs, \emph{Proc. of the 3rd IAPR TC-15 Workshop
+on Graph-based Representations in Pattern Recognition}, 149--159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, \emph{IEEE Transactions on Pattern Analysis
+and Machine Intelligence} 26(10):1367--1372, 2004.
+\doi{10.1109/TPAMI.2004.75}
+
+C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
+\emph{Artificial Intelligence} 174(12-13):850--864, 2010.
+\doi{10.1016/j.artint.2010.05.002}
+}
 \seealso{
 Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},

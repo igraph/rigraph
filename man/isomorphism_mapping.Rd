@@ -197,15 +197,22 @@ graph.subisomorphic.lad(pattern, target, domains = domains, all.maps = TRUE)$map
 \references{
 LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 for matching large graphs, \emph{Proc. of the 3rd IAPR TC-15 Workshop
-on Graphbased Representations in Pattern Recognition}, 149--159, 2001.
+on Graph-based Representations in Pattern Recognition}, 149--159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, \emph{IEEE Transactions on Pattern Analysis
+and Machine Intelligence} 26(10):1367--1372, 2004.
+\doi{10.1109/TPAMI.2004.75}
 
 Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 Labeling Tool for Large and Sparse Graphs, \emph{Proceedings of the
 Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
 Workshop on Analytic Algorithms and Combinatorics.} 2007.
+\doi{10.1137/1.9781611972870.13}
 
 C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 \emph{Artificial Intelligence} 174(12-13):850--864, 2010.
+\doi{10.1016/j.artint.2010.05.002}
 }
 \seealso{
 Other graph isomorphism:

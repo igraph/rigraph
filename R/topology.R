@@ -295,10 +295,16 @@ graph.subisomorphic.lad <- function(
 #'  Labeling Tool for Large and Sparse Graphs, *Proceedings of the
 #'  Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
 #'  Workshop on Analytic Algorithms and Combinatorics.* 2007.
+#'  \doi{10.1137/1.9781611972870.13}
 #'
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #' @export
 #' @family graph isomorphism
@@ -551,15 +557,22 @@ graph.isomorphic.bliss <- function(
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #'  Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 #'  Labeling Tool for Large and Sparse Graphs, *Proceedings of the
 #'  Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
 #'  Workshop on Analytic Algorithms and Combinatorics.* 2007.
+#'  \doi{10.1137/1.9781611972870.13}
 #'
 #'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 #'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @name isomorphism_mapping
 #' @rdname isomorphism_mapping
@@ -824,10 +837,16 @@ is_isomorphic_to <- isomorphic
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 #'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @export
 #' @family graph isomorphism
@@ -928,7 +947,12 @@ is_subgraph_isomorphic_to <- subgraph_isomorphic
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #' @export
 #' @family graph isomorphism
@@ -1125,10 +1149,16 @@ graph.count.isomorphisms.vf2 <- function(
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 #'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @export
 #' @family graph isomorphism
@@ -1292,6 +1322,16 @@ check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
 #'
 #' @aliases graph.get.isomorphisms.vf2
 #'
+#' @references
+#'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+#'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
+#'
 #' @export
 #' @family graph isomorphism
 isomorphisms <- function(
@@ -1440,6 +1480,20 @@ isomorphisms <- function(
 #'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.subisomorphisms.vf2
+#'
+#' @references
+#'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+#'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
+#'
+#'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
+#'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @export
 #' @family graph isomorphism
