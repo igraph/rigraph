@@ -29,7 +29,8 @@ are taken from the \sQuote{\code{type}} vertex attribute, if present.}
 attribute called \sQuote{\code{weight}}, and this argument is
 \code{NULL}, then the edge attribute is used automatically.
 In weighted matching, the weights of the edges must match as
-much as possible.}
+much as possible.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{eps}{A small real number used in equality tests in the weighted
 bipartite matching algorithm. Two real numbers are considered equal in
@@ -92,7 +93,7 @@ algorithm with greedy initialization and a global relabeling after every
 \eqn{n/2} steps where \eqn{n} is the number of vertices in the graph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_matching}{\code{is_matching()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maximum_bipartite_matching}{\code{maximum_bipartite_matching()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_maximal_matching}{\code{is_maximal_matching()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_matching}{\code{is_matching()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_maximum_bipartite_matching}{\code{maximum_bipartite_matching()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_maximal_matching}{\code{is_maximal_matching()}}
 }
 
 \examples{

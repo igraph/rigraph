@@ -343,7 +343,10 @@ disjoint_union <- function(
   }
   vertex.attributes(res) <- attr
 
-  if ("name" %in% names(attr) && anyDuplicated(attr$name) > 0) {
+  # Vertices from unnamed graphs get NA names, which are not duplicates.
+  if (
+    "name" %in% names(attr) && anyDuplicated(attr$name, incomparables = NA) > 0
+  ) {
     cli::cli_warn("Duplicate vertex names in disjoint union.")
   }
 
@@ -382,6 +385,17 @@ disjoint_union <- function(
 #' @family functions for manipulating graph structure
 "%du%" <- function(x, y) {
   disjoint_union(x, y)
+}
+
+# Adds the vertices whose names are in `names` but not yet in `graph`.
+# Goes through add_vertices() rather than `+`,
+# because `+` reads numeric names as a vertex count.
+add_missing_named_vertices <- function(graph, names) {
+  missing <- setdiff(names, V(graph)$name)
+  if (length(missing) == 0) {
+    return(graph)
+  }
+  add_vertices(graph, length(missing), name = missing)
 }
 
 .igraph.graph.union.or.intersection <- function(
@@ -435,13 +449,13 @@ disjoint_union <- function(
     if (keep.all.vertices) {
       uninames <- unique(unlist(allnames))
       newgraphs <- lapply(graphs, function(g) {
-        g <- g + setdiff(uninames, V(g)$name)
+        g <- add_missing_named_vertices(g, uninames)
         permute(g, match(V(g)$name, uninames))
       })
     } else {
       uninames <- Reduce(intersect, allnames)
       newgraphs <- lapply(graphs, function(g) {
-        g <- g - setdiff(V(g)$name, uninames)
+        g <- delete_vertices(g, which(!V(g)$name %in% uninames))
         permute(g, match(V(g)$name, uninames))
       })
     }
@@ -830,7 +844,7 @@ difference.igraph <- function(big, small, byname = "auto", ...) {
     bnames <- V(big)$name
     snames <- V(small)$name
     if (!all(snames %in% bnames)) {
-      small <- small - setdiff(snames, bnames)
+      small <- delete_vertices(small, which(!snames %in% bnames))
       snames <- V(small)$name
     }
     perm <- match(bnames, snames)
@@ -1103,10 +1117,10 @@ compose <- function(
   if (byname) {
     uninames <- unique(c(V(g1)$name, V(g2)$name))
     if (vcount(g1) < length(uninames)) {
-      g1 <- g1 + setdiff(uninames, V(g1)$name)
+      g1 <- add_missing_named_vertices(g1, uninames)
     }
     if (vcount(g2) < length(uninames)) {
-      g2 <- g2 + setdiff(uninames, V(g2)$name)
+      g2 <- add_missing_named_vertices(g2, uninames)
     }
     if (any(uninames != V(g1)$name)) {
       g1 <- permute(g1, match(V(g1)$name, uninames))

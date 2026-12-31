@@ -32,7 +32,9 @@ realize_bipartite_degseq(
 \item{method}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{algorithm} instead.}
 }
 \value{
-The new graph object.
+The new graph object. Its \code{type} vertex attribute is \code{FALSE} for
+the vertices of the first partition and \code{TRUE} for the second, as in
+\code{\link[=make_bipartite_graph]{make_bipartite_graph()}}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

@@ -311,6 +311,26 @@ V(g)$gender
 
 If you want to save a graph in R with all the attributes use `saveRDS()` (and then `readRDS()` to retrieve it).
 
+### Edge weights
+
+The edge attribute called `weight` is special: igraph treats it as the edge weights, and `is_weighted()` checks whether a graph has it.
+Most functions that can use weights have a `weights` argument that accepts
+
+- a numeric vector with one weight for each edge, which is used even if the graph has a `weight` attribute;
+- `NULL`, usually the default, which uses the `weight` attribute if the graph has one;
+- `NA`, which uses no weights, even if the graph has a `weight` attribute.
+
+```{r echo = TRUE}
+g_weighted <- make_ring(5)
+E(g_weighted)$weight <- c(1, 1, 1, 1, 10)
+is_weighted(g_weighted)
+distances(g_weighted, 1, 5)
+distances(g_weighted, 1, 5, weights = NA)
+```
+
+What a weight means depends on the function: shortest path functions treat it as a length, community detection functions as the strength of a connection.
+A few functions deviate from this convention, for instance `edge_density()` ignores the `weight` attribute unless asked to use it; the help page of `is_weighted()` lists them.
+
 ## Structural properties of graphs
 
 `igraph` provides a large set of functions to calculate various structural properties of graphs. It is beyond the scope of this tutorial to document all of them, hence this section will only introduce a few of them for illustrative purposes. We will work on the small social network constructed in the previous section.

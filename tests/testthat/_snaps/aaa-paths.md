@@ -93,6 +93,14 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+# get_all_shortest_paths_impl rejects a negative vertex ID
+
+    Code
+      get_all_shortest_paths_impl(graph = g, from = -1, to = V(g))
+    Condition
+      Error:
+      ! `from` must be a positive vertex ID, not a negative one.
+
 # get_all_shortest_paths_dijkstra_impl basic
 
     Code

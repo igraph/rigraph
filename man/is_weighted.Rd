@@ -28,12 +28,52 @@ finding methods use it as the strength of the relationship between two
 vertices, etc. Check the manual pages of the functions working with weighted
 graphs for details.
 }
+\section{The \code{weights} argument}{
+
+Most functions that can use edge weights have a \code{weights} argument,
+which accepts one of the following:
+\itemize{
+\item a numeric vector with one weight for each edge, in the order of the
+edge IDs, which is used even if the graph has a \code{weight} edge attribute;
+\item \code{NULL}, usually the default: the \code{weight} edge attribute is used if
+the graph has one, otherwise the edges are unweighted;
+\item \code{NA}: no weights are used, even if the graph has a \code{weight} edge
+attribute.
+}
+So to run a function without weights on a weighted graph, pass
+\code{weights = NA} instead of deleting the attribute.
+
+A few functions deviate from this convention:
+\itemize{
+\item \code{\link[=edge_density]{edge_density()}} and \code{\link[=subgraph_centrality]{subgraph_centrality()}} default to
+\code{weights = NA}, so they ignore the \code{weight} edge attribute unless
+\code{weights = NULL} is given.
+\item \code{\link[=local_scan]{local_scan()}} uses weights only with \code{weighted = TRUE}.
+\item \code{\link[=diversity]{diversity()}}, \code{\link[=graphlet_basis]{graphlet_basis()}}, \code{\link[=graphlet_proj]{graphlet_proj()}} and
+\code{\link[=graphlets]{graphlets()}} require weights, so \code{weights = NA} is an error.
+\item \code{\link[=feedback_vertex_set]{feedback_vertex_set()}} takes vertex weights, and uses the
+\code{weight} vertex attribute by default.
+\item \code{\link[=as_adjacency_matrix]{as_adjacency_matrix()}}, \code{\link[=as_biadjacency_matrix]{as_biadjacency_matrix()}},
+\code{\link[=alpha_centrality]{alpha_centrality()}} and \code{\link[=power_centrality]{power_centrality()}} also accept the name of
+an edge attribute.
+\item \code{\link[=write_graph]{write_graph()}} (formats \code{"ncol"} and \code{"lgl"}) takes the name of
+an edge attribute, \code{"weight"} by default, and \code{NULL} writes no weights;
+\code{\link[=read_graph]{read_graph()}} (same formats) takes \code{"auto"}, \code{"yes"} or \code{"no"}.
+}
+}
+
 \examples{
 
 g <- make_ring(10)
 shortest_paths(g, 8, 2)
 E(g)$weight <- seq_len(ecount(g))
+is_weighted(g)
 shortest_paths(g, 8, 2)
+
+# the weight attribute is used by default, NA ignores it
+distances(g, 8, 2)
+distances(g, 8, 2, weights = NA)
+distances(g, 8, 2, weights = rep(1, ecount(g)))
 
 }
 \author{

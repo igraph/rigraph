@@ -3,6 +3,20 @@ test_that("dfs() uses 1-based root vertex index", {
   expect_equal(dfs(g, root = 1)$root, 1)
 })
 
+test_that("dfs() requires exactly one, non-negative root vertex", {
+  g <- make_ring(4)
+  expect_error(dfs(g, root = c(1, 2)), "exactly one vertex, not 2")
+  expect_error(dfs(g, root = integer()), "exactly one vertex, not 0")
+  expect_error(dfs(g, root = -1), "must be a positive vertex ID")
+  # On a two-vertex graph, `-1` would otherwise select vertex 2 alone.
+  expect_error(dfs(make_ring(2), root = -1), "must be a positive vertex ID")
+
+  V(g)$name <- letters[1:4]
+  expect_equal(dfs(g, root = "c")$root, 3)
+  expect_error(dfs(g, root = c("a", "b")), "exactly one vertex")
+  expect_equal(dfs(g, root = V(g)[2])$root, 2)
+})
+
 test_that("dfs() does not pad order", {
   g <- make_star(3, mode = "in")
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
@@ -485,6 +499,26 @@ test_that("shortest_paths() works", {
   expect_true(s1$vpath %in% all1)
 })
 
+test_that("shortest_paths() requires exactly one, non-negative `from` vertex", {
+  g <- make_ring(4)
+  expect_snapshot(error = TRUE, {
+    shortest_paths(g, from = c(1, 2), to = 3)
+    shortest_paths(g, from = -1, to = 3)
+  })
+  expect_error(shortest_paths(g, from = integer(), to = 3), "not 0")
+  expect_error(
+    shortest_paths(make_ring(2), from = -1, to = 1),
+    "must be a positive vertex ID"
+  )
+
+  V(g)$name <- letters[1:4]
+  expect_equal(
+    as.integer(shortest_paths(g, from = "a", to = "c")$vpath[[1]]),
+    c(1L, 2L, 3L)
+  )
+  expect_error(shortest_paths(g, from = c("a", "b"), to = "c"), "not 2")
+})
+
 test_that("distances() and shortest_paths() treat any all-NA `weights` as unweighted", {
   g <- make_ring(4)
   E(g)$weight <- c(0.5, 0.7, 0.2, 0.9)
@@ -538,6 +572,29 @@ test_that("k_shortest_paths() works with weights", {
   expect_equal(as.numeric(res$epaths[[1]]), c(2, 3))
   expect_equal(as.numeric(res$vpaths[[2]]), c(1, 2))
   expect_equal(as.numeric(res$epaths[[2]]), c(1))
+})
+
+test_that("k_shortest_paths() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  E(g)$weight <- c(1, 1, 1, 1, 10)
+  # A positional `weights` would otherwise be dropped silently.
+  expect_snapshot(error = TRUE, k_shortest_paths(g, 1, 5, k = 1, rep(1, 5)))
+  expect_error(
+    k_shortest_paths(g, 1, 5, k = 1, wieghts = NA),
+    class = "rlib_error_dots_nonempty"
+  )
+})
+
+test_that("max_degree() rejects arguments in `...` (#3206)", {
+  g <- make_ring(5)
+  expect_error(
+    max_degree(g, foo = 1, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    max_degree(g, 1:2, mode = "all"),
+    class = "rlib_error_dots_nonempty"
+  )
 })
 
 test_that("transitivity() works", {
@@ -1336,6 +1393,15 @@ test_that("subcomponent() needs exactly one vertex", {
   expect_snapshot(error = TRUE, subcomponent(g, integer()))
 })
 
+test_that("subcomponent() rejects a negative vertex ID", {
+  # On a 2-vertex graph, -1 used to select "all but vertex 1" (#3215).
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot(error = TRUE, subcomponent(g, -1, mode = "all"))
+  expect_equal(as.numeric(subcomponent(g, 2, mode = "all")), c(2, 1))
+  V(g)$name <- c("a", "b")
+  expect_equal(as_ids(subcomponent(g, "b", mode = "all")), c("b", "a"))
+})
+
 test_that("subcomponent() tail arguments and legacy positional recovery", {
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
 
@@ -1842,7 +1908,7 @@ test_that("a defaulted `mode` on a directed graph warns about the coming change 
   g <- make_ring(5, directed = TRUE)
   ug <- make_ring(5)
 
-  expect_snapshot(degree(g))
+  expect_snapshot_igraph(degree(g))
   lifecycle::expect_deprecated(distances(g))
   lifecycle::expect_deprecated(ego(g))
   lifecycle::expect_deprecated(degree_distribution(g))
@@ -1860,4 +1926,26 @@ test_that("a defaulted `mode` on a directed graph warns about the coming change 
     suppressWarnings(degree_distribution(g, FALSE, V(g), "out")),
     degree_distribution(g, mode = "out")
   )
+})
+
+test_that("degree_distribution() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  expect_equal(degree_distribution(g), numeric())
+  expect_equal(degree_distribution(g, cumulative = TRUE), numeric())
+})
+
+test_that("farthest_vertices() works on the null graph", {
+  g <- make_empty_graph(0, directed = FALSE)
+  res <- farthest_vertices(g)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g))
+  expect_identical(res$distance, NaN)
+})
+
+test_that("farthest_vertices() handles a disconnected graph with unconnected = FALSE", {
+  g <- make_graph(~ a - b, c)
+  res <- farthest_vertices(g, unconnected = FALSE)
+  expect_length(res$vertices, 0)
+  expect_equal(res$distance, diameter(g, unconnected = FALSE))
+  expect_identical(res$distance, Inf)
 })

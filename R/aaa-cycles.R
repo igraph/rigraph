@@ -144,13 +144,7 @@ fundamental_cycles_impl <- function(
     weights <- NULL
   }
   if (!is.null(start)) {
-    start <- as_igraph_vs(graph, start)
-    if (length(start) != 1) {
-      cli::cli_abort(
-        "{.arg start} must specify exactly one vertex",
-        call = rlang::caller_env()
-      )
-    }
+    start <- as_igraph_single_vs(graph, start, call = rlang::caller_env())
   }
   bfs_cutoff <- as.numeric(bfs_cutoff)
 

@@ -75,6 +75,30 @@
       ! Undirected graph with negative weight. Negative cycle detected while calculating shortest paths
       Source: <file>:<line>
 
+# shortest_paths() requires exactly one, non-negative `from` vertex
+
+    Code
+      shortest_paths(g, from = c(1, 2), to = 3)
+    Condition
+      Error in `shortest_paths()`:
+      ! `from` must specify exactly one vertex, not 2.
+    Code
+      shortest_paths(g, from = -1, to = 3)
+    Condition
+      Error in `shortest_paths()`:
+      ! `from` must be a positive vertex ID, not a negative one.
+
+# k_shortest_paths() rejects arguments in `...` (#3206)
+
+    Code
+      k_shortest_paths(g, 1, 5, k = 1, rep(1, 5))
+    Condition
+      Error in `k_shortest_paths()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = rep(1, 5)
+      i Did you forget to name an argument?
+
 # laplacian_matrix() works
 
     Code
@@ -108,7 +132,7 @@
       subcomponent(g, 1:2)
     Condition
       Error in `subcomponent()`:
-      ! `vertex` must specify exactly one vertex.
+      ! `vertex` must specify exactly one vertex, not 2.
 
 ---
 
@@ -116,7 +140,15 @@
       subcomponent(g, integer())
     Condition
       Error in `subcomponent()`:
-      ! `vertex` must specify exactly one vertex.
+      ! `vertex` must specify exactly one vertex, not 0.
+
+# subcomponent() rejects a negative vertex ID
+
+    Code
+      subcomponent(g, -1, mode = "all")
+    Condition
+      Error in `subcomponent()`:
+      ! `vertex` must be a positive vertex ID, not a negative one.
 
 # degree(v = ) is deprecated but still works
 

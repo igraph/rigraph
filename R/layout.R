@@ -1730,6 +1730,7 @@ with_dh <- function(...) layout_spec(layout_with_dh, ...)
 #'   attraction along the edges will be multiplied by the given edge weights.
 #'   This places vertices connected with a highly weighted edge closer to
 #'   each other. Weights must be positive.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param minx Numeric vector that gives lower boundaries
 #'   for the \sQuote{x} coordinates of the vertices.
 #'   The length of the vector must match the number of vertices in the graph.
@@ -1922,10 +1923,7 @@ layout_with_fr <- function(
     lifecycle::deprecate_stop("0.8.0", "layout_with_fr(repulserad = )")
   }
 
-  # The _impl functions mishandle `coords = NULL`; an empty matrix with
-  # `use_seed = FALSE` asks for the same random start.
   use_seed <- !is.null(coords)
-  coords <- coords %||% matrix(numeric(), 0, 0)
   if (dim == 2) {
     res <- layout_fruchterman_reingold_impl(
       graph = graph,
@@ -2294,6 +2292,8 @@ with_graphopt <- function(...) layout_spec(layout_with_graphopt, ...)
 #' @param weights Edge weights, larger values will result in longer edges.
 #'   Note that this is the opposite of [layout_with_fr()], which produces
 #'   shorter edges for larger weights. Weights must be positive.
+#'   The `weight` edge attribute is used by default, if present.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param minx Numeric vector that gives lower boundaries
 #'   for the \sQuote{x} coordinates of the vertices.
 #'   The length of the vector must match the number of vertices in the graph.
@@ -2728,7 +2728,7 @@ layout_with_lgl <- function(
   if (is.null(root)) {
     root <- -1
   } else {
-    root <- as_igraph_vs(graph, root) - 1
+    root <- as_igraph_single_vs(graph, root) - 1
   }
 
   layout_lgl_impl(
@@ -3561,6 +3561,11 @@ layout_components <- function(graph, layout = NULL, ...) {
 
   if (is.null(layout)) {
     layout <- layout_with_kk
+  }
+
+  # The null graph has no components to lay out
+  if (vcount(graph) == 0) {
+    return(matrix(numeric(), nrow = 0, ncol = 2))
   }
 
   V(graph)$id <- seq(vcount(graph))

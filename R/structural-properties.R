@@ -558,13 +558,14 @@ average.path.length <- function(
 #' @param directed Logical, whether directed or undirected paths are to be
 #'   considered. This is ignored for undirected graphs.
 #' @param unconnected Logical, what to do if the graph is unconnected. If
-#'   FALSE, the function will return a number that is one larger the largest
-#'   possible diameter, which is always the number of vertices. If TRUE, the
+#'   FALSE, the diameter is `Inf`, and `get_diameter()` and
+#'   `farthest_vertices()` return no vertices. If TRUE, the
 #'   diameters of the connected components will be calculated and the largest one
 #'   will be returned.
 #' @param weights Optional positive weight vector for calculating weighted
 #'   distances. If the graph has a `weight` edge attribute, then this is
 #'   used by default.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @return A numeric constant for `diameter()`, a numeric vector for
 #'   `get_diameter()`. `farthest_vertices()` returns a list with two
 #'   entries:
@@ -576,6 +577,9 @@ average.path.length <- function(
 #'       Their distance.
 #'     }
 #'   }
+#'   If no pair of vertices exists (the null graph, or a disconnected graph
+#'   with `unconnected = FALSE`), `vertices` is empty and `distance` equals
+#'   `diameter()` (`NaN` or `Inf`).
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [distances()]
 #' @family paths
@@ -824,7 +828,17 @@ farthest_vertices <- function(
     as.logical(unconnected),
     weights
   )
-  res <- list(vertices = res[1:2] + 1L, distance = res[3])
+  if (is.na(res[[1]])) {
+    # igraph_diameter() finds no vertex pair for the null graph, where the
+    # diameter is NaN, nor for a disconnected graph with `unconnected = FALSE`,
+    # where it is Inf; the distance follows diameter() in both cases.
+    res <- list(
+      vertices = numeric(),
+      distance = if (vcount(graph) == 0) NaN else Inf
+    )
+  } else {
+    res <- list(vertices = res[1:2] + 1L, distance = res[3])
+  }
 
   if (igraph_opt("return.vs.es")) {
     res$vertices <- create_vs(graph, res$vertices)
@@ -1077,6 +1091,8 @@ max_degree <- function(
   loops = TRUE,
   v = deprecated()
 ) {
+  rlang::check_dots_empty()
+
   if (missing(mode)) {
     warn_mode_default(graph, "max_degree")
   }
@@ -1182,6 +1198,10 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
     dots$mode <- "all"
   }
   cs <- inject(degree(graph, !!!dots))
+  # No vertices (the null graph or an empty `v`) give an empty distribution
+  if (length(cs) == 0) {
+    return(numeric())
+  }
   hi <- hist(cs, -1:max(cs), plot = FALSE)$density
   if (!cumulative) {
     res <- hi
@@ -1272,6 +1292,7 @@ degree_distribution <- function(graph, cumulative = FALSE, ...) {
 #'   attribute is used. If this is `NA` then no weights are used (even if
 #'   the graph has a `weight` attribute). In a weighted graph, the length
 #'   of a path is the sum of the weights of its constituent edges.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param algorithm Which algorithm to use for the calculation. By default
 #'   igraph tries to select the fastest suitable algorithm. If there are no
 #'   weights, then an unweighted breadth-first search is used, otherwise if all
@@ -1662,6 +1683,7 @@ shortest_paths <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
+  from <- as_igraph_single_vs(graph, from)
   if (is.null(to)) {
     to <- V(graph)
   }
@@ -1701,7 +1723,7 @@ shortest_paths <- function(
   res <- .Call(
     Rx_igraph_get_shortest_paths,
     graph,
-    as_igraph_vs(graph, from) - 1,
+    from - 1,
     to,
     as.numeric(mode),
     as.numeric(length(to)),
@@ -1889,6 +1911,8 @@ k_shortest_paths <- function(
   weights = NULL,
   mode = c("out", "in", "all", "total")
 ) {
+  rlang::check_dots_empty()
+
   get_k_shortest_paths_impl(
     graph = graph,
     from = from,
@@ -2019,10 +2043,7 @@ subcomponent <- function(
   }
 
   ensure_igraph(graph)
-  vertex <- as_igraph_vs(graph, vertex)
-  if (length(vertex) != 1) {
-    cli::cli_abort("{.arg vertex} must specify exactly one vertex.")
-  }
+  vertex <- as_igraph_single_vs(graph, vertex)
   mode <- igraph_match_arg(mode)
 
   subcomponent_impl(
@@ -2388,6 +2409,7 @@ subgraph.edges <- function(graph, eids, delete.vertices = TRUE) {
 #' @param weights Optional weights for weighted transitivity. It is ignored for
 #'   other transitivity measures. If it is `NULL` (the default) and the
 #'   graph has a `weight` edge attribute, then it is used automatically.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param isolates Character scalar, for local versions of transitivity, it
 #'   defines how to treat vertices with degree zero and one.
 #'   If it is \sQuote{`NaN`} then their local transitivity is
@@ -2636,6 +2658,7 @@ transitivity <- function(
 #' @param weights The weights of the edges. If this is `NULL` and there is
 #'   a `weight` edge attribute this is used. If there is no such edge
 #'   attribute all edges will have the same weight.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @return A numeric vector of constraint scores
 #' @author Jeroen Bruggeman
 #' (<https://sites.google.com/site/jebrug/jeroen-bruggeman-social-science>)
@@ -3637,6 +3660,7 @@ topo_sort <- function(
 #'   `NULL`, then the edge attribute is used automatically. The goal of
 #'   the feedback arc set problem is to find a feedback arc set with the smallest
 #'   total weight.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param algorithm Specifies the algorithm to use. \dQuote{`exact_ip`} solves
 #'   the feedback arc set problem with an exact integer programming algorithm that
 #'   guarantees that the total weight of the removed edges is as small as possible.
@@ -3732,6 +3756,9 @@ feedback_arc_set <- function(
 #'   `NULL`, then the vertex attribute is used automatically. The goal of
 #'   the feedback vertex set problem is to find a feedback vertex set with
 #'   the smallest total weight.
+#'   Set this to `NA` to ignore the `weight` vertex attribute.
+#'   Unlike in most other functions, these are vertex weights, and the
+#'   `weight` edge attribute is not used.
 #' @param algorithm Specifies the algorithm to use. Currently, \dQuote{`exact_ip`},
 #'   which solves the feedback vertex set problem with an exact integer
 #'   programming approach, is the only option.
@@ -4590,7 +4617,7 @@ dfs <- function(
     lifecycle::deprecate_stop("2.2.0", "dfs(father = )", "dfs(parent = )")
   }
 
-  root <- as_igraph_vs(graph, root) - 1
+  root <- as_igraph_single_vs(graph, root) - 1
   mode <- switch(
     igraph_match_arg(mode),
     "out" = 1,
@@ -5241,6 +5268,7 @@ laplacian_matrix <- function(
 #'   `NULL`, then the edge attribute is used automatically.
 #'   In weighted matching, the weights of the edges must match as
 #'   much as possible.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param eps A small real number used in equality tests in the weighted
 #'   bipartite matching algorithm. Two real numbers are considered equal in
 #'   the algorithm if their difference is smaller than `eps`. This is
@@ -5570,6 +5598,7 @@ which_mutual <- function(
 #'   normal vertex degree.
 #'   Weights are are used to calculate a weighted degree (also called
 #'   [strength()]) instead of the degree.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @return A list with two members:
 #'   \describe{
 #'     \item{knn}{

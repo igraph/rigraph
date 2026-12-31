@@ -1508,6 +1508,72 @@ test_that("subgraph_centrality(), power_centrality() and alpha_centrality() coun
   }
 })
 
+test_that("power_centrality() and alpha_centrality() drop loops with a weights vector (#3205)", {
+  # The loop 1-1 comes first, so the weights vector has one entry per edge,
+  # loop included.
+  g <- make_graph(c(1, 1, 1, 2, 2, 3, 3, 4, 4, 1), directed = TRUE)
+  w <- c(100, 1:4)
+
+  # Without the loop, the loop weight must not matter.
+  g_noloop <- delete_edges(g, 1)
+  w_noloop <- w[-1]
+
+  for (sparse in c(TRUE, FALSE)) {
+    expect_equal(
+      alpha_centrality(g, weights = w, alpha = 0.1, sparse = sparse),
+      alpha_centrality(
+        g_noloop,
+        weights = w_noloop,
+        alpha = 0.1,
+        sparse = sparse
+      )
+    )
+    expect_equal(
+      power_centrality(g, weights = w, exponent = 0.1, sparse = sparse),
+      power_centrality(
+        g_noloop,
+        weights = w_noloop,
+        exponent = 0.1,
+        sparse = sparse
+      )
+    )
+  }
+
+  # With `loops = TRUE`, sparse and dense agree as well.
+  expect_equal(
+    alpha_centrality(
+      g,
+      weights = w,
+      alpha = 0.001,
+      loops = TRUE,
+      sparse = TRUE
+    ),
+    alpha_centrality(
+      g,
+      weights = w,
+      alpha = 0.001,
+      loops = TRUE,
+      sparse = FALSE
+    )
+  )
+  expect_equal(
+    power_centrality(
+      g,
+      weights = w,
+      exponent = 0.001,
+      loops = TRUE,
+      sparse = TRUE
+    ),
+    power_centrality(
+      g,
+      weights = w,
+      exponent = 0.001,
+      loops = TRUE,
+      sparse = FALSE
+    )
+  )
+})
+
 test_that("subgraph_centrality() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   # A square with a loop on vertex 1, so that `diag` has a visible effect.
@@ -1782,4 +1848,17 @@ test_that("eigen_centrality() takes `mode`; `directed` maps onto it (#3146)", {
     eigen_centrality(g, mode = "out", directed = TRUE)
     eigen_centrality(g, directed = NA)
   })
+})
+
+test_that("subgraph_centrality() works on the null graph", {
+  expect_equal(
+    subgraph_centrality(make_empty_graph(0, directed = FALSE)),
+    numeric()
+  )
+})
+
+test_that("alpha_centrality() works on the null graph", {
+  g <- make_empty_graph(0, directed = TRUE)
+  expect_equal(alpha_centrality(g), numeric())
+  expect_equal(alpha_centrality(g, sparse = FALSE), numeric())
 })

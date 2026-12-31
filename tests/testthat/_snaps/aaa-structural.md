@@ -110,7 +110,7 @@
     Condition
       Warning in `transitivity_barrat_impl()`:
       No weights given for Barrat's transitivity, unweighted version is used.
-      Source: properties/triangles.c:888
+      Source: properties/triangles.c:900
     Output
       [1] NaN   0 NaN
 
@@ -121,7 +121,7 @@
     Condition
       Warning in `transitivity_barrat_impl()`:
       No weights given for Barrat's transitivity, unweighted version is used.
-      Source: properties/triangles.c:888
+      Source: properties/triangles.c:900
     Output
       [1] 0 0 0
 
@@ -1574,6 +1574,24 @@
       Error in `ensure_igraph()`:
       ! Must provide a graph object (provided `NULL`).
 
+---
+
+    Code
+      local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = list(1:2, 2:3, c(
+        3, 99), 4))
+    Condition
+      Error:
+      ! Element 3 of `neighborhoods` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
+
+---
+
+    Code
+      local_scan_neighborhood_ecount_impl(graph = g, neighborhoods = NULL)
+    Condition
+      Error:
+      ! `neighborhoods` must be a list of vertex sets, not NULL.
+
 # local_scan_subset_ecount_impl basic
 
     Code
@@ -1594,8 +1612,18 @@
     Code
       local_scan_subset_ecount_impl(graph = g, subsets = list(1:2, letters[2:3]))
     Condition
-      Error in `.x - 1`:
-      ! non-numeric argument to binary operator
+      Error:
+      ! Element 2 of `subsets` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
+
+---
+
+    Code
+      local_scan_subset_ecount_impl(graph = g, subsets = list(c(0, 1), c(2, 3)))
+    Condition
+      Error:
+      ! Element 1 of `subsets` contains invalid vertices.
+      i Vertex IDs must be whole numbers between 1 and 4, and vertex names must exist in the graph.
 
 # is_matching_impl basic
 
@@ -1820,6 +1848,22 @@
     Output
       + 3/6 vertices, named:
       [1] A B C
+
+# subcomponent_impl rejects a negative vertex ID
+
+    Code
+      subcomponent_impl(graph = g, vid = -1)
+    Condition
+      Error:
+      ! `vid` must be a positive vertex ID, not a negative one.
+
+---
+
+    Code
+      subcomponent_impl(graph = g, vid = 1:2)
+    Condition
+      Error:
+      ! `vid` must specify exactly one vertex, not 2.
 
 # decompose_impl basic
 

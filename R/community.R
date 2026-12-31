@@ -422,6 +422,11 @@ contract.vertices <- function(
 #' [as.dendrogram()] converts a hierarchical community structure to a
 #' `dendrogram` object. It only works for hierarchical methods, and gives
 #' an error message to others. See [stats::dendrogram()] for details.
+#' It also gives an error for [cluster_leading_eigen()] results:
+#' their merges join communities rather than vertices,
+#' so they cannot be drawn as a vertex dendrogram;
+#' use `membership()` or `cut_at()` for those.
+#' The same holds for [stats::as.hclust()], [ape::as.phylo()] and [plot_dendrogram()].
 #'
 #' [stats::as.hclust()] is similar to [as.dendrogram()], but converts a
 #' hierarchical community structure to a `hclust` object.
@@ -827,6 +832,7 @@ modularity <- function(x, ...) {
 #'   If it is `NULL` (the default) and the graph has a `weight` edge attribute,
 #'   then that attribute is used.
 #'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param resolution The resolution parameter. Must be greater than or equal to
 #'   0. Set it to 1 to use the classical definition of modularity.
 #' @param directed Whether to use the directed or undirected version of
@@ -1029,6 +1035,31 @@ is_hierarchical <- function(communities) {
   !is.null(communities$merges)
 }
 
+# The leading eigenvector method's `merges` join communities, not vertices,
+# so the vertex-level dendrogram converters would build a wrong tree (#797).
+check_vertex_dendrogram <- function(comm, call = rlang::caller_env()) {
+  if (!is_hierarchical(comm)) {
+    cli::cli_abort("Not a hierarchical community structure", call = call)
+  }
+  if (isTRUE(comm$algorithm == "leading eigenvector")) {
+    cli::cli_abort(
+      c(
+        "Can't build a dendrogram from a leading eigenvector community structure.",
+        i = "Its merges join communities, not vertices.",
+        i = "Use {.fn membership} or {.fn cut_at} instead."
+      ),
+      call = call
+    )
+  }
+  # A dendrogram, like `stats::hclust()`, needs at least two leaves.
+  if (isTRUE(comm$vcount < 2)) {
+    cli::cli_abort(
+      "Can't build a dendrogram from a graph with fewer than two vertices.",
+      call = call
+    )
+  }
+}
+
 complete.dend <- function(comm, use.modularity) {
   merges <- comm$merges
   if (nrow(merges) < comm$vcount - 1) {
@@ -1037,7 +1068,7 @@ complete.dend <- function(comm, use.modularity) {
         "{.arg use.modularity} requires a full dendrogram, i.e. a connected graph"
       )
     }
-    miss <- seq_len(comm$vcount + nrow(merges))[-as.vector(merges)]
+    miss <- setdiff(seq_len(comm$vcount + nrow(merges)), as.vector(merges))
     miss <- c(miss, seq_len(length(miss) - 2) + comm$vcount + nrow(merges))
     miss <- matrix(miss, byrow = TRUE, ncol = 2)
     merges <- rbind(merges, miss)
@@ -1059,9 +1090,7 @@ as.dendrogram.communities <- function(
   use.modularity = FALSE,
   ...
 ) {
-  if (!is_hierarchical(object)) {
-    cli::cli_abort("Not a hierarchical community structure")
-  }
+  check_vertex_dendrogram(object)
 
   .memberDend <- function(x) {
     r <- attr(x, "x.member")
@@ -1161,13 +1190,12 @@ as.dendrogram.communities <- function(
 #' @method as.hclust communities
 #' @export
 as.hclust.communities <- function(x, hang = -1, use.modularity = FALSE, ...) {
+  check_vertex_dendrogram(x)
   as.hclust(as.dendrogram(x, hang = hang, use.modularity = use.modularity))
 }
 
 as.phylo.communities <- function(x, use.modularity = FALSE, ...) {
-  if (!is_hierarchical(x)) {
-    cli::cli_abort("Not a hierarchical community structure")
-  }
+  check_vertex_dendrogram(x)
 
   ## If multiple components, then we merge them in arbitrary order
   merges <- complete.dend(x, use.modularity)
@@ -2966,6 +2994,7 @@ cluster_label_prop0 <- function(
 #'   weights. Set this to `NA` if the graph was a \sQuote{weight} edge
 #'   attribute, but you don't want to use it for community detection. A larger
 #'   edge weight means a stronger connection for this function.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param resolution Optional resolution parameter that allows the user to
 #'   adjust the resolution parameter of the modularity function that the algorithm
 #'   uses internally. Lower values typically yield fewer, larger clusters. The
@@ -3209,6 +3238,7 @@ cluster_optimal <- function(
 #'   \sQuote{`weight`} edge attribute is used as weights. If it is not
 #'   present, then all edges are considered to have the same weight.
 #'   Larger edge weights correspond to stronger connections.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param vertex_weights Numeric vector of vertex
 #'   weights. The length must match the number of vertices in the graph.  By
 #'   default (`NULL`) the \sQuote{`weight`} vertex attribute is used as weights. If
@@ -3438,6 +3468,7 @@ plot_dendrogram.communities <- function(
   use.modularity = FALSE,
   palette = categorical_pal(8)
 ) {
+  check_vertex_dendrogram(x)
   if (is.null(mode)) {
     mode <- igraph_opt("dend.plot.type")
   }
@@ -3755,12 +3786,12 @@ split_join_distance <- function(comm1, comm2) {
   comm1 <- if (inherits(comm1, "communities")) {
     as.numeric(membership(comm1))
   } else {
-    as.numeric(comm1)
+    as.numeric(as.factor(comm1))
   }
   comm2 <- if (inherits(comm2, "communities")) {
     as.numeric(membership(comm2))
   } else {
-    as.numeric(comm2)
+    as.numeric(as.factor(comm2))
   }
   res <- split_join_distance_impl(
     comm1 = comm1,
@@ -3962,6 +3993,8 @@ contract <- function(
 #'   \describe{
 #'     \item{membership}{
 #'       numeric vector giving the cluster ID to which each vertex belongs.
+#'       Cluster `i` belongs to the `i`-th generator vertex. Vertices that
+#'       cannot be reached from any generator get `NA`.
 #'     }
 #'     \item{distances}{
 #'       numeric vector giving the distance of each vertex from its generator
@@ -3985,11 +4018,18 @@ voronoi_cells <- function(
   mode = c("out", "in", "all", "total"),
   tiebreaker = c("random", "first", "last")
 ) {
-  voronoi_impl(
+  rlang::check_dots_empty()
+
+  res <- voronoi_impl(
     graph = graph,
     generators = generators,
     weights = weights,
     mode = mode,
     tiebreaker = tiebreaker
   )
+  # The C core numbers cells from 0 and marks unreachable vertices with -1
+  membership <- res$membership + 1
+  membership[membership == 0] <- NA
+  res$membership <- membership
+  res
 }

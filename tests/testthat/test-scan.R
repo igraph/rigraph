@@ -198,3 +198,60 @@ test_that("local_scan(graph.us = , graph.them = ) are renamed", {
   )
   expect_legacy_arg(local_scan, list(g1), "graph.them", "graph_them", g2)
 })
+
+test_that("local_scan() with `neighborhoods` and `FUN` avoids deprecated functions (#3205)", {
+  # Turn any deprecation, such as the one of `induced.subgraph()`, into an error.
+  rlang::local_options(lifecycle_verbosity = "error")
+  g <- make_ring(5)
+  nbhd <- ego(g, 1, mode = "all")
+  expect_no_error(res <- local_scan(g, neighborhoods = nbhd, FUN = ecount))
+  expect_equal(res, rep(2, 5))
+
+  g2 <- make_star(5, mode = "undirected")
+  expect_no_error(
+    res2 <- local_scan(g, g2, neighborhoods = nbhd, FUN = ecount)
+  )
+  expect_equal(res2, c(2, 2, 0, 0, 2))
+})
+
+test_that("local_scan(weights = NA) ignores the weights", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  unweighted <- local_scan(g, k = 1)
+  expect_equal(local_scan(g, k = 1, weighted = TRUE, weights = NA), unweighted)
+  expect_equal(
+    local_scan(g, k = 0, weighted = TRUE, weights = NA),
+    local_scan(g, k = 0)
+  )
+  # A graph without a weight attribute is accepted too
+  expect_equal(
+    local_scan(make_ring(5), k = 1, weighted = TRUE, weights = NA),
+    unweighted
+  )
+})
+
+test_that("local_scan(weights = numeric(0)) still errors", {
+  g <- make_ring(5)
+  E(g)$weight <- 1:5
+  expect_error(local_scan(g, k = 1, weighted = TRUE, weights = numeric(0)))
+})
+
+test_that("local_scan(weighted = TRUE) accepts `weights` on a graph without a weight attribute", {
+  g <- make_ring(5)
+  g_weighted <- g
+  E(g_weighted)$weight <- 1:5
+  expect_equal(
+    local_scan(g, k = 1, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, k = 1, weighted = TRUE)
+  )
+  expect_equal(
+    local_scan(g, k = 0, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, k = 0, weighted = TRUE)
+  )
+  expect_equal(
+    local_scan(g, g, k = 1, weighted = TRUE, weights = 1:5),
+    local_scan(g_weighted, g_weighted, k = 1, weighted = TRUE)
+  )
+  # Without weights, the graph still needs a weight attribute
+  expect_error(local_scan(g, k = 1, weighted = TRUE))
+})

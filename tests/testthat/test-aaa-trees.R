@@ -151,3 +151,10 @@ test_that("random_spanning_tree_impl errors", {
     vid = 1
   ))
 })
+
+test_that("random_spanning_tree_impl rejects a negative vertex ID", {
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot_igraph_error(random_spanning_tree_impl(graph = g, vid = -1))
+  igraph_local_seed(42)
+  expect_length(random_spanning_tree_impl(graph = g, vid = 2), 1)
+})

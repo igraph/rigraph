@@ -976,6 +976,12 @@ test_that("layout_with_lgl() calculates its defaults from the area", {
   )
 })
 
+test_that("layout_with_lgl() requires `root` to be a single vertex", {
+  g <- make_ring(5)
+  expect_error(layout_with_lgl(g, root = c(1, 2)), "exactly one vertex, not 2")
+  expect_error(layout_with_lgl(g, root = -1), "must be a positive vertex ID")
+})
+
 test_that("layout_with_lgl() rejects a non-positive area", {
   g <- make_ring(5)
   expect_error(layout_with_lgl(g, area = 0), "must be a single positive number")
@@ -1271,4 +1277,9 @@ test_that("layout_with_sugiyama() routes long edges of all components", {
   res <- layout_with_sugiyama(g, layers = c(2, 3, 4, 3, 4, 5, 1))
   expect_equal(tabulate(E(res$extd_graph)$orig, 6), c(1, 1, 2, 1, 1, 2))
   expect_equal(nrow(res$layout.dummy), 2)
+})
+
+test_that("layout_components() works on the null graph", {
+  l <- layout_components(make_empty_graph(0, directed = FALSE))
+  expect_equal(l, matrix(numeric(), nrow = 0, ncol = 2))
 })

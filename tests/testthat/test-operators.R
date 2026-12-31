@@ -395,6 +395,24 @@ test_that("disjoint union gives warning for non-unique vertex names", {
 })
 
 
+test_that("disjoint union of named and unnamed graphs does not warn (#1946)", {
+  g1 <- make_ring(3)
+  V(g1)$name <- letters[1:3]
+  g2 <- make_ring(2)
+
+  expect_no_warning(res <- disjoint_union(g1, g2))
+  expect_equal(V(res)$name, c(letters[1:3], NA, NA))
+  expect_no_warning(res <- disjoint_union(g2, g1, g2))
+  expect_equal(V(res)$name, c(NA, NA, letters[1:3], NA, NA))
+
+  g3 <- make_ring(2)
+  V(g3)$name <- c("c", "d")
+  expect_warning(
+    disjoint_union(g1, g2, g3),
+    "Duplicate vertex names in disjoint union"
+  )
+})
+
 test_that("union of unnamed graphs works", {
   g1 <- make_ring(10)
   g2 <- make_ring(13)
@@ -677,6 +695,64 @@ test_that("difference of named graphs works", {
 })
 
 
+test_that("set operations work on graphs with numeric vertex names (#1250)", {
+  sorted_edges <- function(g) {
+    el <- as_edgelist(g)
+    sort(paste(el[, 1], el[, 2], sep = "->"))
+  }
+
+  # Names are deliberately not 1:n, so that reading them as vertex IDs
+  # would hit the wrong vertices.
+  g1 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5), directed = TRUE)
+  V(g1)$name <- 5:1
+  V(g1)$a1 <- letters[1:5]
+  E(g1)$w <- 1:4
+  g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+  V(g2)$name <- c(3L, 2L, 7L, 6L)
+  V(g2)$a2 <- LETTERS[1:4]
+
+  u <- union(g1, g2)
+  expect_identical(V(u)$name, c(5:1, 7L, 6L))
+  expect_equal(V(u)$a1, c(letters[1:5], NA, NA))
+  expect_equal(V(u)$a2, c(NA, NA, "A", "B", NA, "C", "D"))
+  expect_equal(
+    sorted_edges(u),
+    sort(c("5->4", "4->3", "3->2", "2->1", "2->7", "7->6"))
+  )
+  expect_equal(E(u)[c("5|4", "3|2", "2|7")]$w, c(1, 3, NA))
+
+  i_all <- intersection(g1, g2)
+  expect_identical(V(i_all)$name, c(5:1, 7L, 6L))
+  expect_equal(sorted_edges(i_all), "3->2")
+
+  i <- intersection(g1, g2, keep.all.vertices = FALSE)
+  expect_identical(V(i)$name, c(3L, 2L))
+  expect_equal(V(i)$a1, c("c", "d"))
+  expect_equal(V(i)$a2, c("A", "B"))
+  expect_equal(sorted_edges(i), "3->2")
+  expect_equal(E(i)$w, 3)
+
+  d <- difference(g1, g2)
+  expect_identical(V(d)$name, 5:1)
+  expect_equal(V(d)$a1, letters[1:5])
+  expect_equal(sorted_edges(d), sort(c("5->4", "4->3", "2->1")))
+  expect_equal(E(d)[c("5|4", "4|3", "2|1")]$w, c(1, 2, 4))
+
+  cmp <- compose(g1, g2)
+  expect_identical(V(cmp)$name, c(5:1, 7L, 6L))
+  expect_equal(sorted_edges(cmp), sort(c("4->2", "3->7")))
+})
+
+test_that("`+` combines graphs with numeric vertex names (#1250)", {
+  gg <- make_empty_graph(directed = TRUE) +
+    vertices(c(1, 2, 3, 4)) +
+    edges(c("1", "2", "3", "4"))
+  res <- gg + gg
+  expect_identical(V(res)$name, c(1, 2, 3, 4))
+  expect_ecount(res, 2)
+  expect_setequal(as_ids(E(res)), c("1|2", "3|4"))
+})
+
 test_that("intersection of non-named graphs keeps attributes properly", {
   igraph_local_seed(42)
 
@@ -806,6 +882,25 @@ test_that("c on detached vs, names", {
   expect_equal(names(c(vg5, vg5)), names(vg6))
 })
 
+
+test_that("c() warns once when combining sequences from different graphs", {
+  g <- make_ring(5)
+  h <- make_ring(5)
+  expect_snapshot({
+    vs <- c(V(g)[1:2], V(h)[3])
+    es <- c(E(g)[1], E(h)[2])
+  })
+  expect_equal(as.vector(vs), 1:3)
+  expect_equal(as.vector(es), 1:2)
+
+  # A reloaded copy keeps the graph ID but is a different object.
+  path <- withr::local_tempfile(fileext = ".rds")
+  saveRDS(g, path)
+  g_loaded <- readRDS(path)
+  expect_snapshot(vs <- c(V(g)[1], V(g_loaded)[2]))
+
+  expect_no_warning(c(V(g)[1], V(g)[2]))
+})
 
 test_that("union on attached vs", {
   g <- make_ring(10)

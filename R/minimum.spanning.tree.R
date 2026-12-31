@@ -56,6 +56,8 @@ minimum.spanning.tree <- function(
 #'   graph. The order is determined by the edge IDs. This is ignored if the
 #'   `unweighted` algorithm is chosen. Edge weights are interpreted as
 #'   distances.
+#'   If this is `NULL` and the graph has a `weight` edge attribute, then the attribute is used.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param algorithm The algorithm to use for calculation. `unweighted` can
 #'   be used for unweighted graphs, and `prim` runs Prim's algorithm for
 #'   weighted graphs.  If this is `NULL` then igraph will select the

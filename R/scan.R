@@ -57,7 +57,7 @@
 #'   argument is ignored if `k` is zero.
 #' @param weighted Logical, TRUE if the edge weights should be used
 #'   for computation of the scan statistic. If TRUE, the graph should be
-#'   weighted.  Note that this argument is ignored if `FUN` is not
+#'   weighted, or `weights` must be given.  Note that this argument is ignored if `FUN` is not
 #'   `NULL`, `"ecount"` and `"sumweights"`.
 #' @param mode Character scalar, the kind of neighborhoods to use for the
 #'   calculation. One of \sQuote{`out`}, \sQuote{`in`},
@@ -72,7 +72,14 @@
 #'   calculated on `graph_us` and used with multiple graphs. In
 #'   practice, this is currently slower than simply using `graph_them`
 #'   multiple times.
-#' @param weights Numeric vector, edge weights to use for the scan instead of the edge attribute weight. If `NULL` (the default) the edge weight attribute is used.
+#' @param weights Numeric vector, edge weights to use for the scan instead of
+#'   the `weight` edge attribute.
+#'   Unlike in most other functions, weights are used only with
+#'   `weighted = TRUE`, and ignored otherwise.
+#'   If `NULL` (the default) the `weight` edge attribute is used.
+#'   If `NA`, the weights are ignored, and the scan is unweighted even if
+#'   `weighted = TRUE`.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param \dots Arguments passed to `FUN`, the function that computes
 #'   the local statistics.
 #' @return For `local_scan()` typically a numeric vector containing the
@@ -176,9 +183,16 @@ local_scan <- function(
   ## Logical
   stopifnot(is.logical(weighted), length(weighted) == 1)
 
-  ## If weighted, then the graph(s) must be weighted
+  # `weights = NA` ignores the weights, as elsewhere in igraph
+  if (length(weights) > 0 && all(is.na(weights))) {
+    weighted <- FALSE
+    weights <- NULL
+  }
+
+  ## If weighted without explicit weights, then the graph(s) must be weighted
   stopifnot(
     !weighted ||
+      !is.null(weights) ||
       (is_weighted(graph_us) &&
         (is.null(graph_them) ||
           is_weighted(graph_them)))
@@ -237,7 +251,7 @@ local_scan <- function(
         )
       } else {
         sapply(
-          lapply(neighborhoods, induced.subgraph, graph = graph_us),
+          lapply(neighborhoods, induced_subgraph, graph = graph_us),
           FUN,
           ...
         )
@@ -290,7 +304,7 @@ local_scan <- function(
         )
       } else {
         sapply(
-          lapply(neighborhoods, induced.subgraph, graph = graph_them),
+          lapply(neighborhoods, induced_subgraph, graph = graph_them),
           FUN,
           ...
         )

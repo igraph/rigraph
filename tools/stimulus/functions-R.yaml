@@ -684,6 +684,12 @@ igraph_write_graph_gml:
         GRAPH graph, OUTFILE outstream, WRITE_GML_SW options=DEFAULT,
         OPTIONAL VECTOR id, OPTIONAL CSTRING creator
 
+# NULL writes no vertex or edge values, without the C library's warning.
+igraph_write_graph_leda:
+    PARAMS: |-
+        GRAPH graph, OUTFILE outstream, OPTIONAL CSTRING names="name",
+        OPTIONAL CSTRING weights="weight"
+
 # TODO: temporarily disabled
 igraph_write_graph_dimacs_flow:
     DEPS: source ON graph, target ON graph
@@ -761,6 +767,18 @@ igraph_subisomorphic_lad:
         OPTIONAL OUT BOOLEAN iso, OUT INDEX_VECTOR map,
         OPTIONAL OUT VECTOR_INT_LIST maps, BOOLEAN induced,
         DEPRECATED time_limit
+    # domains lists vertices of the target graph, validated in R (#3198).
+    DEPS: domains ON target
+
+# The vertex lists are validated in R against the graph (#3198).
+igraph_graphlets_project:
+    DEPS: weights ON graph, cliques ON graph
+
+igraph_local_scan_neighborhood_ecount:
+    DEPS: weights ON graph, neighborhoods ON graph
+
+igraph_local_scan_subset_ecount:
+    DEPS: weights ON graph, subsets ON graph
 
 igraph_get_subisomorphisms_vf2_callback_closure:
     PARAMS: |-

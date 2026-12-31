@@ -310,6 +310,8 @@ alpha.centrality <- function(
 #'   betweenness. If the graph has a `weight` edge attribute, then this is
 #'   used by default. Weights are used to calculate weighted shortest paths,
 #'   so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param normalized Logical, whether to normalize the betweenness
 #'   scores. If `TRUE`, then the score of each vertex is divided by the number
 #'   of ordered or unordered pairs of other vertices in directed and undirected
@@ -720,6 +722,7 @@ subset_betweenness_vs <- function(
 #'   closeness. If the graph has a `weight` edge attribute, then this is
 #'   used by default. Weights are used for calculating weighted shortest
 #'   paths, so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param cutoff The maximum path length to consider when calculating the
 #'   closeness. If zero or negative then there is no such limit.
 #' @return Numeric vector with the closeness values of all the vertices in
@@ -1345,6 +1348,12 @@ subgraph_centrality <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  ensure_igraph(graph)
+  # eigen() rejects the 0 x 0 adjacency matrix of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
+
   # A loop of an undirected graph counts twice, as in as_adjacency_matrix()
   A <- as_adjacency_matrix(graph, weights = weights, loops = "twice")
   if (!diag) {
@@ -1849,6 +1858,8 @@ strength <- function(
 #' @param weights `NULL`, or the vector of edge weights to use for the
 #'   computation. If `NULL`, then the \sQuote{weight} attibute is used. Note
 #'   that this measure is not defined for unweighted graphs.
+#'   Unlike in most other functions, `NA` is an error, and so is `NULL` for a
+#'   graph without a `weight` edge attribute.
 #' @param vertices The vertex IDs for which to calculate the measure.
 #'   The default `NULL` selects all vertices.
 #' @return A numeric vector, its length is the number of vertices.
@@ -2170,6 +2181,7 @@ hub_score <- function(
 #'   This function interprets edge weights as connection strengths. In the
 #'   random surfer model, an edge with a larger weight is more likely to be
 #'   selected by the surfer.
+#'   See [is_weighted()] for how igraph functions use `weights`.
 #' @param options A named list, to override some ARPACK options. See
 #'   [arpack()] for details. This argument is ignored if the PRPACK
 #'   implementation is used.
@@ -2321,6 +2333,7 @@ page_rank <- function(
 #'   harmonic centrality. If the graph has a `weight` edge attribute, then
 #'   this is used by default. Weights are used for calculating weighted shortest
 #'   paths, so they are interpreted as distances.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
 #' @param cutoff The maximum path length to consider when calculating the
 #'   harmonic centrality. There is no such limit when the cutoff is negative. Note that
 #'   zero cutoff means that only paths of at most length 0 are considered.
@@ -2500,20 +2513,20 @@ bonpow.sparse <- function(
   tol = 1e-07,
   weights = NULL
 ) {
-  ## remove loops if requested
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
   vg <- vcount(graph)
 
   ## sparse adjacency matrix
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
   d <- as_adjacency_matrix(
     graph,
     weights = weights,
     sparse = TRUE,
     loops = "twice"
   )
+  if (!loops) {
+    Matrix::diag(d) <- 0
+  }
 
   ## sparse identity matrix
   id <- as(Matrix::Matrix(diag(vg), doDiag = FALSE), "generalMatrix")
@@ -2839,16 +2852,17 @@ alpha.centrality.sparse <- function(
 
   vc <- vcount(graph)
 
-  if (!loops) {
-    graph <- simplify(graph, remove_multiple = FALSE, remove_loops = TRUE)
-  }
-
+  # Loops are dropped from the matrix, not the graph,
+  # so that a `weights` vector still matches the edges of `graph`.
   M <- Matrix::t(as_adjacency_matrix(
     graph,
     weights = weights,
     sparse = TRUE,
     loops = "twice"
   ))
+  if (!loops) {
+    Matrix::diag(M) <- 0
+  }
 
   ## Create an identity matrix
   M2 <- Matrix::sparseMatrix(
@@ -3035,6 +3049,12 @@ alpha_centrality <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  ensure_igraph(graph)
+  # The sparse and dense solvers both fail on the 0 x 0 system of the null graph
+  if (vcount(graph) == 0) {
+    return(numeric())
+  }
 
   if (is.null(vertices)) {
     vertices <- V(graph)

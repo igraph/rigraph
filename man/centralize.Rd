@@ -58,7 +58,7 @@ a graph-level score from vertex-level scores.
 g <- sample_pa(1000, m = 4, directed = TRUE)
 centr_degree(g, mode = "all")$centralization
 centr_clo(g, mode = "all")$centralization
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 
 # Calculate centralization from pre-computed scores
 deg <- degree(g, mode = "all")

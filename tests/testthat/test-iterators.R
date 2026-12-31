@@ -894,3 +894,115 @@ test_that("vertex sequence lists keep non-character vertex names", {
   V(g)$name <- factor(c("a", "b", "c", "d"))
   expect_equal(names(ego(g, order = 1, vertices = 1)[[1]]), c("a", "b", "d"))
 })
+
+test_that("non-existent `from|to` edge names are an error, not dropped", {
+  g <- make_graph(~ a - b, b - c, c - d)
+  E(g)$w <- 1:3
+
+  expect_error(edge_attr(g, "w", c("a|c", "c|d")), "Invalid edge name")
+  expect_error(set_edge_attr(g, "w", "a|c", 99), "Invalid edge name")
+  expect_error(delete_edges(g, "a|c"), "Invalid edge name")
+  expect_error(delete_edges(make_ring(4), "1|3"), "Invalid edge name")
+  expect_error(delete_edges(g, "a|b|c"), "Invalid edge name")
+  expect_no_warning(
+    expect_error(delete_edges(g, c("a|b", "nope")), "Invalid edge name")
+  )
+})
+
+test_that("`from|to` edge names ignore the orientation only in undirected graphs", {
+  g <- make_graph(~ a - b, b - c, c - d)
+  E(g)$w <- 1:3
+
+  expect_equal(as.vector(E(g)["b|a"]), as.vector(E(g)["a|b"]))
+  expect_equal(as.vector(E(g)[c("d|c", "b|a")]), c(3, 1))
+  expect_equal(as.vector(E(g)[2:3]["c|b"]), 2)
+  expect_equal(edge_attr(g, "w", "b|a"), 1)
+  expect_equal(E(set_edge_attr(g, "w", "c|b", 99))$w, c(1, 99, 3))
+  expect_equal(ecount(delete_edges(g, "b|a")), 2)
+
+  dg <- make_graph(~ a -+ b, b -+ c)
+  expect_error(E(dg)["b|a"], "Unknown edge selected")
+  expect_error(delete_edges(dg, "b|a"), "Invalid edge name")
+})
+
+test_that("`from|to` edge names use vertex IDs in graphs without vertex names", {
+  g <- make_ring(4)
+  E(g)$w <- 1:4
+
+  expect_equal(as.vector(E(g)["1|2"]), 1)
+  expect_equal(as.vector(E(g)["2|1"]), 1)
+  expect_equal(as.vector(E(g)[c("4|3", "1|4")]), c(3, 4))
+  expect_equal(as.vector(E(g)[2:3]["4|3"]), 3)
+  expect_error(E(g)[2:3]["1|2"], "Unknown edge selected")
+  expect_error(E(g)["1|3"], "Unknown edge selected")
+  expect_error(E(g)["5|6"], "Unknown edge selected")
+  expect_equal(edge_attr(g, "w", "2|1"), 1)
+  expect_equal(E(delete_edges(g, "2|1"))$w, 2:4)
+
+  dg <- make_ring(4, directed = TRUE)
+  expect_equal(as.vector(E(dg)["1|2"]), 1)
+  expect_error(E(dg)["2|1"], "Unknown edge selected")
+  expect_error(edge_attr(dg, "x", "2|1"), "Invalid edge name")
+})
+
+test_that("`from|to` edge names select the lowest edge ID among parallel edges", {
+  m <- make_graph(c("a", "b", "b", "c", "b", "a", "a", "b"), directed = FALSE)
+  E(m)$w <- 1:4
+
+  for (pair in c("a|b", "b|a")) {
+    expect_equal(as.vector(E(m)[pair]), 1)
+    expect_equal(edge_attr(m, "w", pair), 1)
+    expect_equal(E(set_edge_attr(m, "w", pair, 99))$w, c(99, 2:4))
+    expect_equal(E(delete_edges(m, pair))$w, 2:4)
+  }
+  expect_equal(as.vector(E(m)[3:4]["a|b"]), 3)
+
+  um <- delete_vertex_attr(m, "name")
+  for (pair in c("1|2", "2|1")) {
+    expect_equal(as.vector(E(um)[pair]), 1)
+    expect_equal(edge_attr(um, "w", pair), 1)
+    expect_equal(E(delete_edges(um, pair))$w, 2:4)
+  }
+  expect_equal(as.vector(E(um)[3:4]["2|1"]), 3)
+
+  # Many parallel pairs are resolved in one pass over the edges.
+  ring <- make_ring(150)
+  doubled <- add_edges(ring, c(t(ends(ring, edges = E(ring))[, 2:1])))
+  E(doubled)$w <- seq_len(ecount(doubled))
+  pairs <- paste(1:150, c(2:150, 1), sep = "|")
+  expect_equal(edge_attr(doubled, "w", pairs), 1:150)
+  expect_equal(edge_attr(doubled, "w", pairs[1:3]), 1:3)
+
+  dm <- make_graph(c("a", "b", "b", "a", "a", "b"), directed = TRUE)
+  E(dm)$w <- 1:3
+  expect_equal(as.vector(E(dm)["b|a"]), 2)
+  expect_equal(edge_attr(dm, "w", "b|a"), 2)
+  expect_equal(edge_attr(dm, "w", "a|b"), 1)
+  expect_equal(E(delete_edges(dm, "a|b"))$w, 2:3)
+})
+
+test_that("`from|to` edge names with non-existent vertices are an error", {
+  g <- make_ring(4)
+
+  expect_error(edge_attr(g, "x", "5|6"), "Invalid edge names")
+  expect_error(edge_attr(g, "x", "0|1"), "Invalid edge names")
+  expect_error(edge_attr(g, "x", "1.5|2"), "Invalid edge names")
+  expect_error(edge_attr(g, "x", "a|b"), "Invalid edge names")
+  expect_error(delete_edges(g, "4|5"), "Invalid edge names")
+  expect_error(
+    edge_attr(make_graph(~ a - b), "x", "a|zz"),
+    "Invalid edge names"
+  )
+})
+
+test_that("`from|to` pair keys stay distinct for large vertex counts", {
+  # Small graphs use exact numeric keys.
+  expect_equal(es_pair_key(2, 3, 10), 25)
+
+  # With this many vertices, numeric keys `n * (n + 1) + 1` and
+  # `n * (n + 1) + 2` round to the same double.
+  n <- 2^30
+  keys <- es_pair_key(c(n, n, 1), c(1, 2, n), n)
+  expect_equal(anyDuplicated(keys), 0L)
+  expect_equal(match(es_pair_key(n, 2, n), keys), 2L)
+})

@@ -1,3 +1,21 @@
+# dendrogram converters reject cluster_leading_eigen() results
+
+    Code
+      as.dendrogram(lec)
+    Condition
+      Error in `as.dendrogram()`:
+      ! Can't build a dendrogram from a leading eigenvector community structure.
+      i Its merges join communities, not vertices.
+      i Use `membership()` or `cut_at()` instead.
+
+# dendrogram converters give a clear error for a single vertex
+
+    Code
+      as.dendrogram(fg)
+    Condition
+      Error in `as.dendrogram()`:
+      ! Can't build a dendrogram from a graph with fewer than two vertices.
+
 # cluster_leiden() rejects the defunct resolution_parameter argument
 
     Code

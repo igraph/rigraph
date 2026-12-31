@@ -977,13 +977,7 @@ layout_star_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  center <- as_igraph_vs(graph, center)
-  if (length(center) != 1) {
-    cli::cli_abort(
-      "{.arg center} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  center <- as_igraph_single_vs(graph, center, call = rlang::caller_env())
   if (!is.null(order)) {
     order <- as.numeric(order) - 1
   }
