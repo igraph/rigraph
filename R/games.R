@@ -5536,8 +5536,8 @@ sample_fitness_pl <- function(
 
 #' Forest Fire Network Model
 #'
-#' This is a growing network model, which resembles of how the forest fire
-#' spreads by igniting trees close by.
+#' This is a growing network model, which resembles how a forest fire spreads
+#' by igniting trees close by.
 #'
 #' The forest fire model intends to reproduce the following network
 #' characteristics, observed in real networks: \itemize{ \item Heavy-tailed
@@ -5547,14 +5547,17 @@ sample_fitness_pl <- function(
 #' of the network decreases in time.  }
 #'
 #' The network is generated in the following way. One vertex is added at a
-#' time. This vertex connects to (cites) `ambs` vertices already present
-#' in the network, chosen uniformly random. Now, for each cited vertex \eqn{v}
+#' time. This vertex connects to (cites) one or more vertices already present
+#' in the network, called ambassadors. These are chosen by drawing `ambs`
+#' vertices uniformly at random, with replacement. Vertices that are drawn more
+#' than once are cited only once, therefore the number of distinct ambassadors
+#' may be smaller than `ambs`. Now, for each cited vertex \eqn{v}
 #' we do the following procedure: \enumerate{ \item We generate two random
-#' number, \eqn{x} and \eqn{y}, that are geometrically distributed with means
-#' \eqn{p/(1-p)} and \eqn{rp(1-rp)}. (\eqn{p} is `fw_prob`, \eqn{r} is
+#' numbers, \eqn{x} and \eqn{y}, that are geometrically distributed with means
+#' \eqn{p/(1-p)} and \eqn{rp/(1-rp)}. (\eqn{p} is `fw_prob`, \eqn{r} is
 #' `bw_factor`.) The new vertex cites \eqn{x} outgoing neighbors and
 #' \eqn{y} incoming neighbors of \eqn{v}, from those which are not yet cited by
-#' the new vertex. If there are less than \eqn{x} or \eqn{y} such vertices
+#' the new vertex. If there are fewer than \eqn{x} or \eqn{y} such vertices
 #' available then we cite all of them.  \item The same procedure is applied to
 #' all the newly cited vertices.  }
 #'
@@ -5564,30 +5567,38 @@ sample_fitness_pl <- function(
 #' @param fw.prob `r lifecycle::badge("deprecated")` Use `fw_prob` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @param bw_factor The backward burning ratio. The backward burning
-#'   probability is calculated as `bw.factor*fw.prob`.
-#' @param ambs The number of ambassador vertices.
+#'   probability is calculated as `bw_factor * fw_prob`.
+#' @param ambs The number of random draws used to select the ambassador
+#'   vertices of each new vertex. Since draws are made with replacement, the
+#'   number of distinct ambassadors may be smaller. If zero, the result is a
+#'   graph with no edges.
 #' @inheritParams sample_k_regular
 #' @return A simple graph, possibly directed if the `directed` argument is
 #'   `TRUE`.
-#' @note The version of the model in the published paper is incorrect in the
-#' sense that it cannot generate the kind of graphs the authors claim. A
-#' corrected version is available from
-#' <https://www.cs.cmu.edu/~jure/pubs/powergrowth-tkdd.pdf>, our
-#' implementation is based on this.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [sample_pa()] for the basic preferential attachment
 #' model.
-#' @references Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graphs over
-#' time: densification laws, shrinking diameters and possible explanations.
-#' *KDD '05: Proceeding of the eleventh ACM SIGKDD international
-#' conference on Knowledge discovery in data mining*, 177--187, 2005.
+#' @references Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graph
+#' evolution: Densification and shrinking diameters. *ACM Transactions on
+#' Knowledge Discovery from Data* 1(1), 2 (2007).
+#' \doi{10.1145/1217299.1217301}
+#'
+#' The model was first described in the following paper, but with incorrect
+#' means for the geometric distributions. igraph implements the corrected
+#' version from the paper above.
+#'
+#' Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graphs over time:
+#' Densification laws, shrinking diameters and possible explanations.
+#' *KDD '05: Proceedings of the eleventh ACM SIGKDD international conference on
+#' Knowledge discovery in data mining*, 177--187 (2005).
+#' \doi{10.1145/1081870.1081893}
 #' @family games
 #' @keywords graphs
 #' @export
 #' @examples
 #'
 #' fire <- sample_forestfire(50, fw_prob = 0.37, bw_factor = 0.32 / 0.37)
-#' plot(fire)
+#' plot(fire, vertex.size = 5, vertex.label = NA, edge.arrow.size = 0.5)
 #'
 #' g <- sample_forestfire(10000, fw_prob = 0.37, bw_factor = 0.32 / 0.37)
 #' dd1 <- degree_distribution(g, mode = "in")
