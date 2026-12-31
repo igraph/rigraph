@@ -2067,8 +2067,6 @@ graph_from_data_frame <- function(
   # BEGIN GENERATED ARG_HANDLE: graph_from_data_frame, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("v", "ve", "ver", "vert"))
-    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn graph_from_data_frame}.")
     # Pre-3.0.0 signature: graph_from_data_frame(d, directed, vertices)
     .old_signature <- function(vertices, ...) {
       if (...length() > 0L) {
