@@ -2413,94 +2413,95 @@ void Rx_igraph_set_in_r_check(bool set) {
   Rx_igraph_in_r_check = set;
 }
 
-/* How many R callbacks a running algorithm is waiting on.
- *
- * R code that igraph reaches from inside an algorithm -- a search callback, an
- * attribute combination function, an ARPACK multiplication -- can find its way
- * back into igraph without meaning to: `length()` on a graph calls `vcount()`,
- * and lifecycle gets there through `rlang::trace_back()` while it assembles a
- * backtrace for a deprecation warning. While that is going on the "finally"
- * stack belongs to the algorithm that is still running, and the nested call
- * must not unwind it (see R_igraph_finalizer()). */
-static int Rx_igraph_running_callbacks = 0;
-
-/* HELPER: internal C; must use IGRAPH_CHECK */
-bool Rx_igraph_callback_running(void) {
-  return Rx_igraph_running_callbacks > 0;
-}
-
-typedef struct Rx_igraph_i_callback_t {
-  SEXP call;
-  SEXP rho;
-} Rx_igraph_i_callback_t;
-
-/* HELPER: internal C; must use IGRAPH_CHECK */
-static SEXP Rx_igraph_i_eval_callback(void *data) {
-  Rx_igraph_i_callback_t *callback = data;
-  return Rf_eval(callback->call, callback->rho);
-}
-
-/* HELPER: internal C; must use IGRAPH_CHECK */
-static void Rx_igraph_i_left_callback(void *data, Rboolean jump) {
-  (void) data;
-  (void) jump;
-  Rx_igraph_running_callbacks--;
-}
-
-/* HELPER: internal C; must use IGRAPH_CHECK */
-SEXP Rx_igraph_eval_callback(SEXP call, SEXP rho) {
-  Rx_igraph_i_callback_t callback = { call, rho };
-  SEXP continuation = PROTECT(R_MakeUnwindCont());
-  SEXP result;
-
-  Rx_igraph_running_callbacks++;
-  /* R_UnwindProtect() rather than a plain decrement afterwards: a callback
-   * that raises an error unwinds past us, and a count left standing would
-   * silence R_igraph_finalizer() for the rest of the session. */
-  result = R_UnwindProtect(
-    Rx_igraph_i_eval_callback, &callback,
-    Rx_igraph_i_left_callback, NULL,
-    continuation
-  );
-
-  UNPROTECT(1);
-  return result;
-}
-
 /* HELPER: internal C; must use IGRAPH_CHECK */
 void Rx_igraph_error(void) {
   Rx_igraph_errors_count = 0;
   Rf_error("%s", Rx_igraph_error_reason);
 }
 
-/* Signalling a warning runs R code -- calling handlers, a testthat or knitr
- * capture, `options(warn = 1)` printing -- while the C function that raised it
- * is still on the stack: its vectors are registered on the finally stack,
- * and the attributes of a graph it is about to return are kept alive only by
- * the preserve list. That R code may call igraph again, and the nested call
- * would free the outer vectors (`R_igraph_finalizer()` calls
- * IGRAPH_FINALLY_FREE()), drop the preserve list and overwrite a pending
- * error. The frame below saves that state, opens a new finally stack level so
- * that nested calls only ever free their own entries, and restores everything
- * once the warning has been signalled, also when a handler jumps out. */
+/* R code that runs while a C function of igraph is still on the stack may call
+ * igraph again. That happens when a warning is signalled -- calling handlers,
+ * a testthat or knitr capture, `options(warn = 1)` printing -- and whenever an
+ * algorithm hands control to R: a search callback, an attribute combination
+ * function, an ARPACK multiplication. It is easy to do without meaning to:
+ * `length()` on a graph calls `vcount()`, and lifecycle gets there through
+ * `rlang::trace_back()` while it assembles a backtrace for a deprecation
+ * warning (#253).
+ *
+ * The outer function's vectors are registered on the finally stack, and the
+ * attributes of a graph it is about to return are kept alive only by the
+ * preserve list. A nested call would free the outer vectors
+ * (`R_igraph_finalizer()` and Rx_igraph_error_handler() call
+ * IGRAPH_FINALLY_FREE()), drop the preserve list, overwrite a pending error or
+ * warning and clear the in_r_check flag. The frame below saves that state,
+ * opens a new finally stack level so that nested calls only ever free their
+ * own entries, and restores everything once the R code has returned, also
+ * when it jumps out. */
 typedef struct {
-  char message[sizeof(Rx_igraph_warning_reason)];
   char error_reason[sizeof(Rx_igraph_error_reason)];
   int errors_count;
+  char warning_reason[sizeof(Rx_igraph_warning_reason)];
+  int warnings_count;
   bool in_r_check;
   SEXP preserved;
+} Rx_igraph_nested_frame_t;
+
+/* Saves the state and opens the finally stack level. The caller must PROTECT
+ * frame->preserved until Rx_igraph_nested_frame_leave() has run. */
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static void Rx_igraph_nested_frame_enter(Rx_igraph_nested_frame_t *frame) {
+  memcpy(frame->error_reason, Rx_igraph_error_reason, sizeof(frame->error_reason));
+  frame->errors_count = Rx_igraph_errors_count;
+  memcpy(frame->warning_reason, Rx_igraph_warning_reason, sizeof(frame->warning_reason));
+  frame->warnings_count = Rx_igraph_warnings_count;
+  frame->in_r_check = Rx_igraph_in_r_check;
+  frame->preserved = Rx_igraph_attribute_preserve_list ?
+    CDR(Rx_igraph_attribute_preserve_list) : R_NilValue;
+  IGRAPH_FINALLY_ENTER();
+}
+
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static void Rx_igraph_nested_frame_leave(Rx_igraph_nested_frame_t *frame, Rboolean jump) {
+  /* A nested call that left without its finalizer leaves entries
+   * at this level; they belong to nobody else. */
+  IGRAPH_FINALLY_FREE();
+  IGRAPH_FINALLY_EXIT();
+
+  /* Jumping out (tryCatch(), stop(), a restart) unwinds the C function that
+   * ran the R code, whose vectors are still registered on the finally stack.
+   * Free them now, while that frame is still on the stack: the R wrapper's
+   * on.exit() finalizer would otherwise destroy them after the frame is gone,
+   * reading freed stack memory. This mirrors Rx_igraph_error_handler(), which
+   * frees before Rf_error() jumps. */
+  if (jump) {
+    IGRAPH_FINALLY_FREE();
+  }
+
+  if (Rx_igraph_attribute_preserve_list) {
+    SETCDR(Rx_igraph_attribute_preserve_list, frame->preserved);
+  }
+  memcpy(Rx_igraph_error_reason, frame->error_reason, sizeof(Rx_igraph_error_reason));
+  Rx_igraph_errors_count = frame->errors_count;
+  memcpy(Rx_igraph_warning_reason, frame->warning_reason, sizeof(Rx_igraph_warning_reason));
+  Rx_igraph_warnings_count = frame->warnings_count;
+  Rx_igraph_in_r_check = frame->in_r_check;
+}
+
+typedef struct {
+  Rx_igraph_nested_frame_t frame;
+  char message[sizeof(Rx_igraph_warning_reason)];
 } Rx_igraph_warning_frame_t;
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 static SEXP Rx_igraph_warning_signal(void *data) {
-  Rx_igraph_warning_frame_t *frame = (Rx_igraph_warning_frame_t *) data;
+  Rx_igraph_warning_frame_t *warning = (Rx_igraph_warning_frame_t *) data;
   /* Rf_warning() would take its call from the innermost context, which is
    * now the one R_UnwindProtect() opened, and so lose the call of the R
    * function that called into C unless that function is byte-compiled.
    * base::warning() names the closure below it, as Rf_warning() did
    * before; domain = NA leaves the message untranslated, as Rf_warning()
    * does. */
-  SEXP message = PROTECT(Rf_mkString(frame->message));
+  SEXP message = PROTECT(Rf_mkString(warning->message));
   SEXP domain = PROTECT(Rf_ScalarLogical(NA_LOGICAL));
   SEXP expr = PROTECT(Rf_lang3(Rf_install("warning"), message, domain));
   SET_TAG(CDDR(expr), Rf_install("domain"));
@@ -2511,29 +2512,8 @@ static SEXP Rx_igraph_warning_signal(void *data) {
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
 static void Rx_igraph_warning_restore(void *data, Rboolean jump) {
-  Rx_igraph_warning_frame_t *frame = (Rx_igraph_warning_frame_t *) data;
-
-  /* A nested call that left without its finalizer leaves entries
-   * at this level; they belong to nobody else. */
-  IGRAPH_FINALLY_FREE();
-  IGRAPH_FINALLY_EXIT();
-
-  /* A handler that jumps out (tryCatch(), stop(), a restart) unwinds the
-   * C function that warned, whose vectors are still registered on the
-   * finally stack. Free them now, while that frame is still on the stack:
-   * the R wrapper's on.exit() finalizer would otherwise destroy them after
-   * the frame is gone, reading freed stack memory. This mirrors
-   * Rx_igraph_error_handler(), which frees before Rf_error() jumps. */
-  if (jump) {
-    IGRAPH_FINALLY_FREE();
-  }
-
-  if (Rx_igraph_attribute_preserve_list) {
-    SETCDR(Rx_igraph_attribute_preserve_list, frame->preserved);
-  }
-  memcpy(Rx_igraph_error_reason, frame->error_reason, sizeof(Rx_igraph_error_reason));
-  Rx_igraph_errors_count = frame->errors_count;
-  Rx_igraph_in_r_check = frame->in_r_check;
+  Rx_igraph_warning_frame_t *warning = (Rx_igraph_warning_frame_t *) data;
+  Rx_igraph_nested_frame_leave(&warning->frame, jump);
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
@@ -2543,23 +2523,57 @@ void Rx_igraph_warning(void) {
   }
   Rx_igraph_warnings_count = 0;
 
-  Rx_igraph_warning_frame_t frame;
-  memcpy(frame.message, Rx_igraph_warning_reason, sizeof(frame.message));
-  memcpy(frame.error_reason, Rx_igraph_error_reason, sizeof(frame.error_reason));
-  frame.errors_count = Rx_igraph_errors_count;
-  frame.in_r_check = Rx_igraph_in_r_check;
-  frame.preserved = Rx_igraph_attribute_preserve_list ?
-    CDR(Rx_igraph_attribute_preserve_list) : R_NilValue;
-  PROTECT(frame.preserved);
+  Rx_igraph_warning_frame_t warning;
+  memcpy(warning.message, Rx_igraph_warning_reason, sizeof(warning.message));
 
   SEXP cont = PROTECT(R_MakeUnwindCont());
-  IGRAPH_FINALLY_ENTER();
+  Rx_igraph_nested_frame_enter(&warning.frame);
+  PROTECT(warning.frame.preserved);
   R_UnwindProtect(
-    Rx_igraph_warning_signal, &frame,
-    Rx_igraph_warning_restore, &frame,
+    Rx_igraph_warning_signal, &warning,
+    Rx_igraph_warning_restore, &warning,
     cont
   );
   UNPROTECT(2);
+}
+
+typedef struct {
+  Rx_igraph_nested_frame_t frame;
+  SEXP call;
+  SEXP rho;
+} Rx_igraph_callback_frame_t;
+
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static SEXP Rx_igraph_callback_eval(void *data) {
+  Rx_igraph_callback_frame_t *callback = (Rx_igraph_callback_frame_t *) data;
+  return Rf_eval(callback->call, callback->rho);
+}
+
+/* HELPER: internal C; must use IGRAPH_CHECK */
+static void Rx_igraph_callback_restore(void *data, Rboolean jump) {
+  Rx_igraph_callback_frame_t *callback = (Rx_igraph_callback_frame_t *) data;
+  Rx_igraph_nested_frame_leave(&callback->frame, jump);
+}
+
+/* Evaluates R code that a running algorithm hands control to: every handler
+ * in rcallback.c, Rx_igraph_safe_eval_in_env() and the ARPACK multiplication
+ * go through here, so that the R code may call igraph again. */
+/* HELPER: internal C; must use IGRAPH_CHECK */
+SEXP Rx_igraph_eval_callback(SEXP call, SEXP rho) {
+  Rx_igraph_callback_frame_t callback;
+  callback.call = call;
+  callback.rho = rho;
+
+  SEXP cont = PROTECT(R_MakeUnwindCont());
+  Rx_igraph_nested_frame_enter(&callback.frame);
+  PROTECT(callback.frame.preserved);
+  SEXP result = R_UnwindProtect(
+    Rx_igraph_callback_eval, &callback,
+    Rx_igraph_callback_restore, &callback,
+    cont
+  );
+  UNPROTECT(2);
+  return result;
 }
 
 /* HELPER: internal C; must use IGRAPH_CHECK */
@@ -2946,19 +2960,6 @@ SEXP Rx_igraph_set_verbose(SEXP verbose) {
 
 /* TOP-LEVEL: called from R via .Call; must use IGRAPH_R_CHECK */
 SEXP R_igraph_finalizer(void) {
-  /* Every igraph function calls this on exit, to clean up after an algorithm
-   * that was left half-way. One reached from a callback is not that case: the
-   * "finally" stack then holds the structures of the algorithm that is still
-   * running, and freeing them leaves it working on destroyed memory -- the
-   * algorithm carries on and trips over an assertion, or takes R down with it.
-   * The algorithm cleans up after itself when it finishes, and the error path
-   * of the callback frees the stack before it aborts. R's RNG state is still
-   * saved, as below: the callback may go on to draw from R's RNG itself. */
-  if (Rx_igraph_callback_running()) {
-    igraph_rng_R_end();
-    return R_NilValue;
-  }
-
   IGRAPH_FINALLY_FREE();
   /* Saves R's RNG state if a draw outside IGRAPH_R_CHECK() left it loaded. */
   igraph_rng_R_end();

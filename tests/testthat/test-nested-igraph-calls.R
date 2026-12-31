@@ -15,8 +15,8 @@ test_that("a search callback may call igraph again", {
   g <- make_ring(5, directed = TRUE)
 
   expect_no_error(bfs(g, root = 1, callback = call_igraph_again))
-  expect_no_error(dfs(g, root = 1, in.callback = call_igraph_again))
-  expect_no_error(dfs(g, root = 1, out.callback = call_igraph_again))
+  expect_no_error(dfs(g, root = 1, in_callback = call_igraph_again))
+  expect_no_error(dfs(g, root = 1, out_callback = call_igraph_again))
 })
 
 test_that("a clique callback may call igraph again", {
@@ -44,7 +44,7 @@ test_that("an isomorphism callback may call igraph again", {
 
   expect_no_error(isomorphisms(g, h, callback = call_igraph_again))
   expect_no_error(
-    subgraph_isomorphisms(g, h, method = "vf2", callback = call_igraph_again)
+    subgraph_isomorphisms(g, h, algorithm = "vf2", callback = call_igraph_again)
   )
 })
 
@@ -73,14 +73,14 @@ test_that("an attribute combination function may call igraph again", {
     sum(x)
   }
 
-  g <- make_graph(c(1, 2, 1, 2))
+  g <- make_graph(c(1, 2, 1, 2), directed = TRUE)
   E(g)$weight <- c(1, 2)
-  expect_no_error(simplify(g, edge.attr.comb = list(weight = combine)))
+  expect_no_error(simplify(g, edge_attr_combine = list(weight = combine)))
 
   h <- make_ring(5)
   V(h)$size <- 1:5
   expect_no_error(
-    contract(h, c(1, 1, 2, 2, 3), vertex.attr.comb = list(size = combine))
+    contract(h, c(1, 1, 2, 2, 3), vertex_attr_combine = list(size = combine))
   )
 })
 
@@ -102,7 +102,7 @@ test_that("a callback may signal a deprecation", {
 })
 
 test_that("a callback may look at the graph it is given (#253)", {
-  g <- set_vertex_attr(make_tree(10), "xx", value = 10:19)
+  g <- set_vertex_attr(make_tree(10, mode = "out"), "xx", value = 10:19)
   callback <- function(graph, data, extra) {
     V(graph)[data[["vid"]]]$xx
     format(graph)
@@ -121,4 +121,54 @@ test_that("an error in a callback still reaches the caller", {
   }
 
   expect_error(bfs(g, root = 1, callback = callback), "from the callback")
+})
+
+test_that("a callback may call igraph again even if that call fails (#253)", {
+  # The failing call frees what it registered for cleanup, and only that: the
+  # search that runs the callback keeps its own structures.
+  g <- make_tree(10, mode = "out")
+  callback <- function(graph, data, extra) {
+    try(neighbors(graph, 100), silent = TRUE)
+    FALSE
+  }
+
+  expect_equal(
+    as.vector(bfs(g, root = 1, callback = callback)$order),
+    as.vector(bfs(g, root = 1)$order)
+  )
+  expect_equal(
+    as.vector(dfs(g, root = 1, in_callback = callback)$order),
+    as.vector(dfs(g, root = 1)$order)
+  )
+  expect_equal(
+    as.vector(dfs(g, root = 1, out_callback = callback)$order),
+    as.vector(dfs(g, root = 1)$order)
+  )
+})
+
+test_that("a callback may run another search with a callback", {
+  g <- make_tree(10, mode = "out")
+  outer <- function(graph, data, extra) {
+    bfs(graph, root = 1, callback = call_igraph_again)
+    FALSE
+  }
+
+  expect_equal(
+    as.vector(bfs(g, root = 1, callback = outer)$order),
+    as.vector(bfs(g, root = 1)$order)
+  )
+})
+
+test_that("an attribute combination function may call igraph again even if that call fails", {
+  combine <- function(x) {
+    try(neighbors(make_ring(3), 100), silent = TRUE)
+    sum(x)
+  }
+
+  g <- make_graph(c(1, 2, 1, 2, 2, 3), directed = TRUE)
+  E(g)$weight <- 1:3
+  V(g)$name <- c("a", "b", "c")
+  s <- simplify(g, edge_attr_combine = list(weight = combine))
+  expect_equal(E(s)$weight, c(3, 3))
+  expect_equal(V(s)$name, c("a", "b", "c"))
 })
