@@ -76,7 +76,7 @@ Online: \url{https://arxiv.org/abs/1209.0367}
 \code{\link[=sample_correlated_gnp]{sample_correlated_gnp()}},\code{\link[=sample_correlated_gnp_pair]{sample_correlated_gnp_pair()}}
 }
 \author{
-Vince Lyzinski \url{https://www.ams.jhu.edu/~lyzinski/}
+Vince Lyzinski \url{https://www.math.umd.edu/~vlyzinsk/}
 }
 \concept{sgm}
 \keyword{graphs}

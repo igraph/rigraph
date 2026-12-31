@@ -65,7 +65,7 @@ It includes [experimental functions](https://r.igraph.org/reference/index.html#e
 ## Contributions
 
 Please read our
-[contribution guide](https://github.com/igraph/rigraph/blob/dev/CONTRIBUTING.md).
+[contribution guide](https://github.com/igraph/rigraph/blob/main/CONTRIBUTING.md).
 
 ## License
 

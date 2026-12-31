@@ -1574,7 +1574,7 @@ graph_from_isomorphism_class <- function(
 #' graphs have the same canonical form.
 #'
 #' See the paper below for the details about BLISS. This and more information
-#' is available at <http://www.tcs.hut.fi/Software/bliss/index.html>.
+#' is available at <https://users.aalto.fi/~tjunttil/bliss/>.
 #'
 #' The possible values for the `sh` argument are:
 #' \describe{
@@ -1802,7 +1802,7 @@ graph.isomorphic <- function(graph1, graph2) {
 #'
 #' This function calculates the number of automorphism of a graph using the
 #' BLISS algorithm. See also the BLISS homepage at
-#' <http://www.tcs.hut.fi/Software/bliss/index.html>. If you need the
+#' <https://users.aalto.fi/~tjunttil/bliss/>. If you need the
 #' automorphisms themselves, use [automorphism_group()] to obtain
 #' a compact representation of the automorphism group.
 #'
@@ -1852,7 +1852,7 @@ graph.isomorphic <- function(graph1, graph2) {
 #'       Maximum level.
 #'     }
 #'   }
-#' @author Tommi Junttila (<https://users.ics.aalto.fi/tjunttil/>) for BLISS
+#' @author Tommi Junttila (<https://users.aalto.fi/~tjunttil/>) for BLISS
 #' and Gabor Csardi \email{csardi.gabor@@gmail.com} for the igraph glue code
 #' and this manual page.
 #' @seealso [canonical_permutation()], [permute()],
@@ -1942,7 +1942,7 @@ count_automorphisms <- function(
 #'
 #' This function calculates a possible generating set of the automorphism of
 #' a graph using the BLISS algorithm. See also the BLISS homepage at
-#' <http://www.tcs.hut.fi/Software/bliss/index.html>. The calculated
+#' <https://users.aalto.fi/~tjunttil/bliss/>. The calculated
 #' generating set is not necessarily minimal, and it may depend on the splitting
 #' heuristics used by BLISS.
 #'
@@ -1984,7 +1984,7 @@ count_automorphisms <- function(
 #'       See [count_automorphisms()] for more details.
 #'     }
 #'   }
-#' @author Tommi Junttila (<https://users.ics.aalto.fi/tjunttil/>) for BLISS,
+#' @author Tommi Junttila (<https://users.aalto.fi/~tjunttil/>) for BLISS,
 #' Gabor Csardi \email{csardi.gabor@@gmail.com} for the igraph glue code and
 #' Tamas Nepusz \email{ntamas@@gmail.com} for this manual page.
 #' @seealso [canonical_permutation()], [permute()],

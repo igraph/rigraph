@@ -74,7 +74,7 @@ graph into itself.
 
 This function calculates the number of automorphism of a graph using the
 BLISS algorithm. See also the BLISS homepage at
-\url{http://www.tcs.hut.fi/Software/bliss/index.html}. If you need the
+\url{https://users.aalto.fi/~tjunttil/bliss/}. If you need the
 automorphisms themselves, use \code{\link[=automorphism_group]{automorphism_group()}} to obtain
 a compact representation of the automorphism group.
 }
@@ -109,7 +109,7 @@ Other graph automorphism:
 \code{\link[=automorphism_group]{automorphism_group()}}
 }
 \author{
-Tommi Junttila (\url{https://users.ics.aalto.fi/tjunttil/}) for BLISS
+Tommi Junttila (\url{https://users.aalto.fi/~tjunttil/}) for BLISS
 and Gabor Csardi \email{csardi.gabor@gmail.com} for the igraph glue code
 and this manual page.
 }
