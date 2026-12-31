@@ -60,6 +60,16 @@ forms. In the first form you only supply \code{dimvector}, but not
 \code{length} and \code{dim}. In the second form you omit
 \code{dimvector} and supply \code{length} and \code{dim}.
 }
+\details{
+The vertices are ordered with the first dimension varying fastest,
+like the rows of \code{\link[=expand.grid]{expand.grid()}}.
+In a lattice with \code{dimvector = c(d1, d2, d3)}, the vertex at position
+\verb{(i1, i2, i3)} (counted from 1 in each dimension) has the ID
+\code{i1 + (i2 - 1) * d1 + (i3 - 1) * d1 * d2}, and the same pattern holds for
+any number of dimensions.
+The graph has no vertex names; the examples show how to add names
+that give the position of each vertex.
+}
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_square_lattice}{\code{square_lattice()}}
 }
@@ -67,6 +77,13 @@ forms. In the first form you only supply \code{dimvector}, but not
 \examples{
 make_lattice(c(5, 5, 5))
 make_lattice(length = 5, dim = 3)
+
+# Name the vertices by their position in the lattice
+dims <- c(3, 2)
+g <- make_lattice(dims)
+pos <- expand.grid(row = seq_len(dims[1]), col = seq_len(dims[2]))
+V(g)$name <- paste0("(", pos$row, ",", pos$col, ")")
+g
 }
 \seealso{
 Other deterministic constructors:

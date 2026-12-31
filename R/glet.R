@@ -20,6 +20,9 @@
 #' @param weights Edge weights. If the graph has a `weight` edge attribute
 #'   and this argument is `NULL` (the default), then the `weight` edge
 #'   attribute is used.
+#'   The graphlet functions require weights: unlike in most other functions,
+#'   `NA` is an error, and so is `NULL` for a graph without a `weight` edge
+#'   attribute.
 #' @param n_iter Integer scalar, the number of iterations to perform.
 #' @param cliques A list of vertex IDs, the graphlet basis to use for the
 #'   projection.
@@ -60,7 +63,7 @@
 #' D3[2:5, 2:5] <- 1
 #'
 #' g <- simplify(graph_from_adjacency_matrix(D1 + D2 + D3,
-#'   mode = "undirected", weighted = TRUE
+#'   mode = "undirected", weighted = TRUE, loops = "none"
 #' ))
 #' V(g)$color <- "white"
 #' E(g)$label <- E(g)$weight
@@ -202,18 +205,11 @@ graphlet_proj <- function(
 
   # Argument checks
   ensure_igraph(graph)
+  cliques <- as_igraph_vs_list(graph, cliques)
   if (is.null(mu)) {
     mu <- rep(1, length(cliques))
   }
 
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (!is.null(weights) && !all(is.na(weights))) {
-    weights <- as.numeric(weights)
-  } else {
-    weights <- NULL
-  }
   mu <- as.numeric(mu)
   n_iter <- as.numeric(n_iter)
 
@@ -222,6 +218,7 @@ graphlet_proj <- function(
     weights = weights,
     cliques = cliques,
     Muc = mu,
+    startMu = TRUE,
     niter = n_iter
   )
 }
@@ -265,7 +262,8 @@ function() {
   g <- graph_from_adjacency_matrix(
     D1 + D2 + D3,
     mode = "undirected",
-    weighted = TRUE
+    weighted = TRUE,
+    loops = "none"
   )
   gl <- graphlets(g, iter = 1000)
 

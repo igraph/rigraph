@@ -32,8 +32,8 @@ vertices and undirected graphs with 3 to 6 vertices.
 
 \examples{
 # create some non-isomorphic graphs
-g1 <- graph_from_isomorphism_class(3, 10)
-g2 <- graph_from_isomorphism_class(3, 11)
+g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 isomorphism_class(g1)
 isomorphism_class(g2)
 isomorphic(g1, g2)
@@ -43,6 +43,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphisms]{isomorphisms()}},

@@ -70,15 +70,15 @@ and returned a sequence of length \code{steps} instead of \code{steps + 1}.
 This has changed to improve consistency with the underlying C library.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Visitors.html#igraph_random_walk}{\code{random_walk()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Visitors.html#igraph_random_walk}{\code{random_walk()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}
 }
 
 \examples{
 ## Stationary distribution of a Markov chain
 g <- make_ring(10, directed = TRUE) \%u\%
-  make_star(11, center = 11) + edge(11, 1)
+  make_star(11, center = 11, mode = "in") + edge(11, 1)
 
-ec <- eigen_centrality(g, directed = TRUE)$vector
+ec <- eigen_centrality(g, mode = "out")$vector
 pg <- page_rank(g, damping = 0.999)$vector
 w <- random_walk(g, start = 1, steps = 10000)
 

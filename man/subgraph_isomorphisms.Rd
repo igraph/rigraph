@@ -31,7 +31,8 @@ mutual edges.}
 \item{callback}{Optional callback function to call for each subisomorphism found.
 If provided, the function should accept two arguments: \code{map12} (integer vector
 mapping vertex IDs from pattern to target, 1-based indexing) and \code{map21}
-(integer vector mapping vertex IDs from target to pattern, 1-based indexing).
+(integer vector mapping vertex IDs from target to pattern, 1-based indexing,
+with 0 for target vertices outside the mapped subgraph).
 The function should return \code{FALSE} to continue the search or \code{TRUE} to stop it.
 If \code{NULL} (the default), all subisomorphisms are collected and returned as a list.
 Only supported for \code{algorithm = "vf2"}.
@@ -46,8 +47,10 @@ use collector mode (the default) and process results afterward.}
 }
 \value{
 If \code{callback} is \code{NULL}, returns a list of vertex sequences, corresponding
-to all mappings from the pattern graph to the target graph. If \code{callback} is
-provided, returns \code{NULL} invisibly.
+to all mappings from the pattern graph to the target graph:
+the \code{i}-th element of each is the vertex of \code{target} that vertex \code{i} of \code{pattern} maps to,
+the same mapping as \code{map12} in the callback.
+If \code{callback} is provided, returns \code{NULL} invisibly.
 }
 \description{
 All isomorphic mappings between a graph and subgraphs of another graph
@@ -93,10 +96,12 @@ If they are not given, but the graph has a \dQuote{color} edge attribute, then i
 If you want to ignore these attributes, then supply \code{NULL} for both of these arguments.
 }
 }
+\code{vertex.color1} and \code{edge.color1} belong to \code{target},
+and \code{vertex.color2} and \code{edge.color2} to \code{pattern}.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2_callback}{\code{get_subisomorphisms_vf2_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2}{\code{get_subisomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2_callback}{\code{get_subisomorphisms_vf2_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2}{\code{get_subisomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \seealso{
@@ -104,6 +109,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

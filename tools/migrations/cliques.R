@@ -9,7 +9,7 @@ migrations <- list(
       graph,
       ...,
       min = 0,
-      max = 0,
+      max = Inf,
       maximal = FALSE
     ) {},
     when = "3.0.0"
@@ -19,8 +19,8 @@ migrations <- list(
     old = function(graph, min, max, subset) {},
     new = function(
       graph,
-      min = NULL,
-      max = NULL,
+      min = 0,
+      max = Inf,
       ...,
       subset = NULL
     ) {},
@@ -71,7 +71,7 @@ migrations <- list(
       ...,
       vertex_weights = NULL,
       min_weight = 0,
-      max_weight = 0,
+      max_weight = Inf,
       maximal = FALSE
     ) {},
     when = "3.0.0"

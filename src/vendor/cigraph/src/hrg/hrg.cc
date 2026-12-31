@@ -1,8 +1,7 @@
 /* -*- mode: C++ -*-  */
 /*
    igraph library.
-   Copyright (C) 2010-2012  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2010-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -25,7 +24,7 @@
 #include "igraph_attributes.h"
 #include "igraph_hrg.h"
 #include "igraph_random.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 
 #include "hrg/dendro.h"
 #include "hrg/graph.h"
@@ -363,7 +362,8 @@ igraph_int_t igraph_hrg_size(const igraph_hrg_t *hrg) {
  */
 
 igraph_error_t igraph_hrg_resize(igraph_hrg_t *hrg, igraph_int_t newsize) {
-    igraph_int_t origsize = igraph_hrg_size(hrg);
+    /* The vectors have one element fewer than the number of leaves. */
+    const igraph_int_t origsize = igraph_vector_int_size(&hrg->left);
 
     /* The data structure must be left in a consistent state if resizing fails. */
 
@@ -730,7 +730,7 @@ igraph_error_t igraph_hrg_consensus(const igraph_t *graph,
     } else {
         IGRAPH_CHECK(d.setGraph(graph));
         if (hrg) {
-            igraph_hrg_resize(hrg, igraph_vcount(graph));
+            IGRAPH_CHECK(igraph_hrg_resize(hrg, igraph_vcount(graph)));
         }
         MCMCEquilibrium_Find(d, hrg);
     }
@@ -889,7 +889,7 @@ igraph_error_t igraph_hrg_predict(const igraph_t *graph,
         d.importDendrogramStructure(hrg);
     } else {
         if (hrg) {
-            igraph_hrg_resize(hrg, igraph_vcount(graph));
+            IGRAPH_CHECK(igraph_hrg_resize(hrg, igraph_vcount(graph)));
         }
         MCMCEquilibrium_Find(d, hrg);
     }

@@ -22,6 +22,11 @@ REAL:
     DEFAULT:
         ECROSSW: 1.0 - sqrt(edge_density(graph))
         ELENW: edge_density(graph) / 10
+        # Defaults of igraph_layout_lgl(). All but LGL_AREA follow its `area` argument.
+        LGL_AREA: vcount(graph)^2
+        LGL_CELLSIZE: 1.5 * sqrt(area / vcount(graph))
+        LGL_MAXDELTA: 2 * sqrt(area / vcount(graph))
+        LGL_REPULSERAD: area * vcount(graph)
         NEDISTW: 0.2 * (1 - edge_density(graph))
         VCOUNT: vcount
         # IGRAPH_UNLIMITED: a negative bound means no bound.
@@ -97,16 +102,6 @@ NEIMODE:
         OUT: c("out", "in", "all", "total")
         TOTAL: c("total", "out", "in", "all")
     INCONV: '%I% <- switch_igraph_arg(%I%, "out" = 1L, "in" = 2L, "all" = 3L, "total" = 3L)'
-
-NEIMODE_DIRECTED:
-    # A logical directed argument, kept where upstream replaced it with an
-    # igraph_neimode_t mode: TRUE follows edge directions as directed = TRUE
-    # did (IGRAPH_OUT), FALSE ignores them (IGRAPH_ALL).
-    DEFAULT:
-        'False': 'FALSE'
-        'True': 'TRUE'
-    INCONV:
-        IN: '%I% <- as.logical(%I%)'
 
 TODIRECTED:
     DEFAULT:
@@ -208,14 +203,7 @@ INT:
 
 VERTEX:
     CALL: '%I% - 1'
-    INCONV: |-
-        %I% <- as_igraph_vs(%I1%, %I%)
-        if (length(%I%) != 1) {
-          cli::cli_abort(
-            "{.arg %I%} must specify exactly one vertex",
-            call = rlang::caller_env()
-          )
-        }
+    INCONV: '%I% <- as_igraph_single_vs(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
@@ -241,14 +229,7 @@ EDGE:
 
 VERTEX_ROOT:
     CALL: '%I% - 1'
-    INCONV: |-
-        %I% <- as_igraph_vs(%I1%, %I%)
-        if (length(%I%) != 1) {
-          cli::cli_abort(
-            "{.arg %I%} must specify exactly one vertex",
-            call = rlang::caller_env()
-          )
-        }
+    INCONV: '%I% <- as_igraph_single_vs(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es") && vcount(%I1%) != 0) {
@@ -489,13 +470,7 @@ ISOMORPHISM_FUNC:
 VERTEXSET_LIST:
     CALL: if (!is.null(%I%)) lapply(%I%, function(.x) .x - 1)
     INCONV:
-        IN: |-
-            if (!is.null(%I%) && !is.list(%I%)) {
-              cli::cli_abort(
-                "{.arg %I%} must be a list or NULL",
-                call = rlang::caller_env()
-              )
-            }
+        IN: '%I% <- as_igraph_vs_list(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
@@ -505,13 +480,7 @@ VERTEXSET_LIST:
 VERTEX_INDICES_LIST:
     CALL: if (!is.null(%I%)) lapply(%I%, function(.x) .x - 1)
     INCONV:
-        IN: |-
-            if (!is.null(%I%) && !is.list(%I%)) {
-              cli::cli_abort(
-                "{.arg %I%} must be a list or NULL",
-                call = rlang::caller_env()
-              )
-            }
+        IN: '%I% <- as_igraph_vs_list(%I1%, %I%, call = rlang::caller_env())'
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
@@ -683,18 +652,6 @@ PAGERANKOPT:
 DEPRECATED:
     CALL: {}
     INCONV: if (!missing(%I%)) { warning("Argument `%I%' is deprecated and has no effect") }
-
-BLOCK_SIZES_SUM:
-    # A vertex count that igraph no longer takes because it is the sum of the
-    # block sizes (igraph_sbm_game() since krlmlr/igraph@17177c7): kept in R
-    # and checked against that sum, with the error igraph raised.
-    CALL: {}
-    INCONV: |-
-        if (as.numeric(%I%) != sum(%I1%)) {
-          cli::cli_abort(
-            "Sum of the block sizes ({sum(%I1%)}) must equal the number of vertices ({%I%})."
-          )
-        }
 
 LSETYPE:
     DEFAULT:

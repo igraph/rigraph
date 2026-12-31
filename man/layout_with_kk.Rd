@@ -53,7 +53,9 @@ The default \code{NULL} uses the number of vertices.}
 
 \item{weights}{Edge weights, larger values will result in longer edges.
 Note that this is the opposite of \code{\link[=layout_with_fr]{layout_with_fr()}}, which produces
-shorter edges for larger weights. Weights must be positive.}
+shorter edges for larger weights. Weights must be positive.
+The \code{weight} edge attribute is used by default, if present.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{minx}{Numeric vector that gives lower boundaries
 for the \sQuote{x} coordinates of the vertices.
@@ -95,7 +97,7 @@ This function was rewritten from scratch in igraph version 0.8.0 and it
 follows truthfully the original publication by Kamada and Kawai now.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_kamada_kawai_3d}{\code{layout_kamada_kawai_3d()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_kamada_kawai}{\code{layout_kamada_kawai()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

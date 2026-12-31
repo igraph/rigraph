@@ -33,7 +33,8 @@ average_local_efficiency(
 
 \item{weights}{The edge weights. All edge weights must be non-negative;
 additionally, no edge weight may be NaN. If it is \code{NULL} (the default)
-and the graph has a \code{weight} edge attribute, then it is used automatically.}
+and the graph has a \code{weight} edge attribute, then it is used automatically.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{directed}{Logical, whether to consider directed paths. Ignored
 for undirected graphs.}
@@ -98,7 +99,7 @@ efficiency above.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_global_efficiency}{\code{global_efficiency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_local_efficiency}{\code{local_efficiency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_average_local_efficiency}{\code{average_local_efficiency()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_global_efficiency}{\code{global_efficiency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_local_efficiency}{\code{local_efficiency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_average_local_efficiency}{\code{average_local_efficiency()}}
 }
 
 \examples{

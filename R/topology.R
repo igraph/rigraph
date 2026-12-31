@@ -53,7 +53,11 @@ graph.get.isomorphisms.vf2 <- function(
     edge_color2 = edge.color2
   )
 
-  lapply(res, function(.x) V(graph2)[.x + 1])
+  # The C function returns each mapping from `graph2` to `graph1`, as the
+  # `graph1` vertex ID of each `graph2` vertex.
+  # Every mapping is a permutation, so order() inverts it into the mapping
+  # from `graph1` to `graph2` that isomorphisms() documents.
+  lapply(res, function(.x) V(graph2)[order(.x)])
 }
 
 #' @export
@@ -91,6 +95,7 @@ graph.isoclass.subgraph <- function(graph, vids) {
   res
 }
 
+#' @rdname isomorphism_mapping
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.subisomorphic.lad <- function(
@@ -267,9 +272,11 @@ graph.subisomorphic.lad <- function(
 #' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the graphs are isomorphic.
+#'   [graph.isomorphic.vf2()] and [graph.isomorphic.bliss()] also return
+#'   one mapping between the vertices of the two graphs, and
+#'   [isomorphisms()] returns all of them.
 #'
-#' @aliases graph.isomorphic graph.isomorphic.34 graph.isomorphic.vf2
-#' @aliases   graph.isomorphic.bliss
+#' @aliases graph.isomorphic graph.isomorphic.34
 #'
 #' @references
 #'  Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
@@ -285,8 +292,8 @@ graph.subisomorphic.lad <- function(
 #' @family graph isomorphism
 #' @examples
 #' # create some non-isomorphic graphs
-#' g1 <- graph_from_isomorphism_class(3, 10)
-#' g2 <- graph_from_isomorphism_class(3, 11)
+#' g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+#' g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 #' isomorphic(g1, g2)
 #'
 #' # create two isomorphic graphs, by permuting the vertices of the first
@@ -359,6 +366,7 @@ isomorphic <- function(
   }
 }
 
+#' @rdname isomorphism_mapping
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.isomorphic.bliss <- function(
@@ -423,6 +431,139 @@ graph.isomorphic.bliss <- function(
     sh = sh
   )
 }
+
+#' Isomorphism tests that also return a mapping
+#'
+#' @description
+#' These functions decide whether two graphs are isomorphic,
+#' or whether one graph is isomorphic to a subgraph of another,
+#' like [isomorphic()] and [subgraph_isomorphic()] do.
+#' Unlike those, they return a list that also contains a mapping
+#' between the vertices of the two graphs, if one exists.
+#'
+#' * `graph.isomorphic.vf2()` decides isomorphism with the VF2 algorithm.
+#'   It supports vertex and edge colors.
+#' * `graph.isomorphic.bliss()` decides isomorphism with the BLISS algorithm.
+#'   It supports vertex colors.
+#' * `graph.subisomorphic.vf2()` decides whether `graph2` is isomorphic
+#'   to a subgraph of `graph1`, with the VF2 algorithm.
+#'   It supports vertex and edge colors.
+#' * `graph.subisomorphic.lad()` decides whether `pattern` is isomorphic
+#'   to a subgraph of `target`, with the LAD algorithm.
+#'   It can restrict the vertices each `pattern` vertex may be matched to,
+#'   search for induced subgraphs, and return all mappings instead of one.
+#'
+#' Note the order of the graphs: `graph.subisomorphic.vf2()` takes the
+#' larger graph first, `graph.subisomorphic.lad()` the smaller one.
+#'
+#' To count or list all mappings, use [count_isomorphisms()],
+#' [isomorphisms()], [count_subgraph_isomorphisms()] and
+#' [subgraph_isomorphisms()].
+#'
+#' @param graph1,graph2 The two graphs.
+#'   For `graph.subisomorphic.vf2()`, `graph1` is the larger graph and `graph2`
+#'   the smaller one, which is searched for in `graph1`.
+#' @param vertex.color1,vertex.color2 Optional integer vectors giving the
+#'   vertex colors of `graph1` and `graph2`, for colored graph isomorphism.
+#'   If the argument is omitted, the \dQuote{color} vertex attribute
+#'   of the graph is used, if there is one.
+#'   Supply `NULL` explicitly for both to ignore vertex colors.
+#' @param edge.color1,edge.color2 Optional integer vectors giving the edge
+#'   colors of `graph1` and `graph2`, for edge-colored graph isomorphism.
+#'   If the argument is omitted, the \dQuote{color} edge attribute
+#'   of the graph is used, if there is one.
+#'   Supply `NULL` explicitly for both to ignore edge colors.
+#' @param colors1,colors2 Optional integer vectors giving the vertex colors
+#'   of `graph1` and `graph2`.
+#'   They are used in the same way as `vertex.color1` and `vertex.color2`.
+#' @param sh Character constant, the heuristic to use in the BLISS algorithm,
+#'   for both graphs.
+#'   See the `sh` argument of [canonical_permutation()] for the possible values.
+#' @param pattern The smaller graph, which is searched for in `target`.
+#' @param target The larger graph.
+#' @param domains Matching restrictions, or `NULL` for none.
+#'   A list of `target` vertex sets, given as numeric vertex IDs or vertex names.
+#'   It has one element for each vertex of `pattern`,
+#'   which gives the `target` vertices it may be matched to.
+#' @param induced Logical scalar, whether to search for an induced subgraph.
+#' @param map Logical scalar, whether to return one mapping in `map`.
+#' @param all.maps Logical scalar, whether to return all mappings in `maps`.
+#' @param time.limit CPU time limit for the LAD search, in seconds.
+#'   `Inf` (the default) means no limit.
+#'
+#' @return A named list.
+#'   For `graph.isomorphic.vf2()`, `graph.isomorphic.bliss()` and
+#'   `graph.subisomorphic.vf2()`, it has the following elements:
+#'   \describe{
+#'     \item{iso}{Logical scalar, the result of the test.}
+#'     \item{map12}{Numeric vector with one element for each vertex of
+#'       `graph1`, giving the ID of the `graph2` vertex it is mapped to.
+#'       For `graph.subisomorphic.vf2()`, vertices of `graph1` that are not
+#'       part of the subgraph are mapped to zero.
+#'       An empty vector if `iso` is `FALSE`.}
+#'     \item{map21}{Numeric vector with one element for each vertex of
+#'       `graph2`, giving the ID of the `graph1` vertex it is mapped to.
+#'       An empty vector if `iso` is `FALSE`.}
+#'   }
+#'   `graph.isomorphic.bliss()` also returns `info1` and `info2`,
+#'   statistics about the BLISS computation for the two graphs,
+#'   as described for [canonical_permutation()].
+#'
+#'   For `graph.subisomorphic.lad()`, it has the following elements:
+#'   \describe{
+#'     \item{iso}{Logical scalar, the result of the test.}
+#'     \item{map}{If `map` is `TRUE`, a numeric vector with one element
+#'       for each vertex of `pattern`, giving the ID of the `target` vertex it
+#'       is mapped to.
+#'       It is named by the names of the `target` vertices if `target` has vertex
+#'       names and the `add.vertex.names` option is `TRUE`,
+#'       see [igraph_options()].
+#'       An empty vector if `iso` is `FALSE`, and `NULL` if `map` is `FALSE`.}
+#'     \item{maps}{If `all.maps` is `TRUE`, a list of all mappings,
+#'       each a vertex sequence of `target`, in the order of the
+#'       `pattern` vertices.
+#'       `NULL` if `all.maps` is `FALSE`.}
+#'   }
+#'
+#' @references
+#'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+#'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
+#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
+#'  Labeling Tool for Large and Sparse Graphs, *Proceedings of the
+#'  Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
+#'  Workshop on Analytic Algorithms and Combinatorics.* 2007.
+#'
+#'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
+#'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'
+#' @name isomorphism_mapping
+#' @rdname isomorphism_mapping
+#' @family graph isomorphism
+#' @examples
+#' # Isomorphism, with a mapping
+#' g1 <- make_ring(5)
+#' g2 <- permute(g1, c(3, 1, 5, 2, 4))
+#' res <- graph.isomorphic.vf2(g1, g2)
+#' res
+#' # map12 maps g1 to g2: permuting g1 by it gives the same edges as g2
+#' g1_mapped <- permute(g1, res$map12)
+#' all(as_adjacency_matrix(g1_mapped, sparse = FALSE) ==
+#'   as_adjacency_matrix(g2, sparse = FALSE))
+#'
+#' graph.isomorphic.bliss(g1, g2)[c("iso", "map12", "map21")]
+#'
+#' # Subgraph isomorphism: find a 4-cycle in a 3 x 3 grid
+#' pattern <- make_ring(4)
+#' target <- make_lattice(c(3, 3))
+#' graph.subisomorphic.vf2(target, pattern)
+#' res <- graph.subisomorphic.lad(pattern, target)
+#' res$map
+#'
+#' # All mappings, restricted to those that map pattern vertex 1 to vertex 5
+#' domains <- c(list(5), rep(list(V(target)), 3))
+#' graph.subisomorphic.lad(pattern, target, domains = domains, all.maps = TRUE)$maps
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.isomorphic.vf2 <- function(
@@ -499,6 +640,7 @@ graph.isomorphic.vf2 <- function(
     edge_color2 = if (missing(edge.color2)) missing_arg() else edge.color2
   )
 }
+#' @rdname isomorphism_mapping
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.subisomorphic.vf2 <- function(
@@ -625,6 +767,8 @@ is_isomorphic_to <- isomorphic
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -638,8 +782,9 @@ is_isomorphic_to <- isomorphic
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the `pattern` is
 #'   isomorphic to a (possibly induced) subgraph of `target`.
-#'
-#' @aliases graph.subisomorphic.vf2 graph.subisomorphic.lad
+#'   [graph.subisomorphic.lad()] and [graph.subisomorphic.vf2()] also return
+#'   one mapping between the vertices of `pattern` and `target`,
+#'   and [subgraph_isomorphisms()] returns all of them.
 #'
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
@@ -901,6 +1046,8 @@ graph.count.isomorphisms.vf2 <- function(
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -1035,6 +1182,18 @@ graph.count.subisomorphisms.vf2 <- function(
   )
 }
 
+# The callback paths of isomorphisms() and subgraph_isomorphisms() take the
+# colors from `...`; reject anything else, as the collector paths do.
+check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
+  known <- c("vertex.color1", "vertex.color2", "edge.color1", "edge.color2")
+  dot_names <- rlang::names2(dots)
+  dot_names[dot_names == ""] <- "<unnamed>"
+  bad <- setdiff(dot_names, known)
+  if (length(bad) > 0) {
+    cli::cli_abort("Unused argument{?s}: {.arg {bad}}.", call = call)
+  }
+}
+
 #' Calculate all isomorphic mappings between the vertices of two graphs
 #'
 #' @param graph1 The first graph.
@@ -1057,8 +1216,10 @@ graph.count.subisomorphisms.vf2 <- function(
 #'   any needed graph information before calling the function with a callback, or
 #'   use collector mode (the default) and process results afterward.
 #' @return If `callback` is `NULL`, returns a list of vertex sequences, corresponding
-#'   to all mappings from the first graph to the second. If `callback` is provided,
-#'   returns `NULL` invisibly.
+#'   to all mappings from the first graph to the second:
+#'   the `i`-th element of each is the vertex of `graph2` that vertex `i` of `graph1` maps to,
+#'   the same mapping as `map12` in the callback.
+#'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.isomorphisms.vf2
 #'
@@ -1098,41 +1259,25 @@ isomorphisms <- function(
   if (is.null(callback)) {
     graph.get.isomorphisms.vf2(graph1, graph2, ...)
   } else {
-    # Extract color parameters from ... if present
-    dots <- list(...)
-    vertex.color1 <- dots$vertex.color1 %||% NULL
-    vertex.color2 <- dots$vertex.color2 %||% NULL
-    edge.color1 <- dots$edge.color1 %||% NULL
-    edge.color2 <- dots$edge.color2 %||% NULL
-
-    # Validate graphs
     ensure_igraph(graph1)
     ensure_igraph(graph2)
 
-    # Handle default vertex colors from attributes
-    if (is.null(vertex.color1) && "color" %in% vertex_attr_names(graph1)) {
-      vertex.color1 <- V(graph1)$color
-    }
-    if (is.null(vertex.color2) && "color" %in% vertex_attr_names(graph2)) {
-      vertex.color2 <- V(graph2)$color
-    }
-
-    # Handle default edge colors from attributes
-    if (is.null(edge.color1) && "color" %in% edge_attr_names(graph1)) {
-      edge.color1 <- E(graph1)$color
-    }
-    if (is.null(edge.color2) && "color" %in% edge_attr_names(graph2)) {
-      edge.color2 <- E(graph2)$color
+    # Colors not given fall back to the "color" attributes in the
+    # _impl() function, and an explicit `NULL` ignores them, as in the
+    # collector path.
+    dots <- list(...)
+    check_vf2_color_dots(dots)
+    color_arg <- function(name) {
+      if (name %in% names(dots)) dots[[name]] else missing_arg()
     }
 
-    # Call the closure implementation
     get_isomorphisms_vf2_callback_closure_impl(
       graph1 = graph1,
       graph2 = graph2,
-      vertex_color1 = vertex.color1,
-      vertex_color2 = vertex.color2,
-      edge_color1 = edge.color1,
-      edge_color2 = edge.color2,
+      vertex_color1 = color_arg("vertex.color1"),
+      vertex_color2 = color_arg("vertex.color2"),
+      edge_color1 = color_arg("edge.color1"),
+      edge_color2 = color_arg("edge.color2"),
       callback = callback
     )
     invisible(NULL)
@@ -1180,6 +1325,8 @@ isomorphisms <- function(
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
 #'   }
+#' `vertex.color1` and `edge.color1` belong to `target`,
+#' and `vertex.color2` and `edge.color2` to `pattern`.
 #'
 #' @param pattern The smaller graph, it might be directed or
 #'   undirected. Undirected graphs are treated as directed graphs with
@@ -1194,7 +1341,8 @@ isomorphisms <- function(
 #' @param callback Optional callback function to call for each subisomorphism found.
 #'   If provided, the function should accept two arguments: `map12` (integer vector
 #'   mapping vertex IDs from pattern to target, 1-based indexing) and `map21`
-#'   (integer vector mapping vertex IDs from target to pattern, 1-based indexing).
+#'   (integer vector mapping vertex IDs from target to pattern, 1-based indexing,
+#'   with 0 for target vertices outside the mapped subgraph).
 #'   The function should return `FALSE` to continue the search or `TRUE` to stop it.
 #'   If `NULL` (the default), all subisomorphisms are collected and returned as a list.
 #'   Only supported for `algorithm = "vf2"`.
@@ -1205,8 +1353,10 @@ isomorphisms <- function(
 #'   any needed graph information before calling the function with a callback, or
 #'   use collector mode (the default) and process results afterward.
 #' @return If `callback` is `NULL`, returns a list of vertex sequences, corresponding
-#'   to all mappings from the pattern graph to the target graph. If `callback` is
-#'   provided, returns `NULL` invisibly.
+#'   to all mappings from the pattern graph to the target graph:
+#'   the `i`-th element of each is the vertex of `target` that vertex `i` of `pattern` maps to,
+#'   the same mapping as `map12` in the callback.
+#'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.subisomorphisms.vf2
 #'
@@ -1249,43 +1399,34 @@ subgraph_isomorphisms <- function(
     if (is.null(callback)) {
       graph.get.subisomorphisms.vf2(target, pattern, ...)
     } else {
-      # Extract color parameters from ... if present
-      dots <- list(...)
-      vertex.color1 <- dots$vertex.color1 %||% NULL
-      vertex.color2 <- dots$vertex.color2 %||% NULL
-      edge.color1 <- dots$edge.color1 %||% NULL
-      edge.color2 <- dots$edge.color2 %||% NULL
-
-      # Validate graphs
       ensure_igraph(pattern)
       ensure_igraph(target)
 
-      # Handle default vertex colors from attributes
-      # Note: pattern is graph1, target is graph2 in the underlying function
-      if (is.null(vertex.color1) && "color" %in% vertex_attr_names(pattern)) {
-        vertex.color1 <- V(pattern)$color
-      }
-      if (is.null(vertex.color2) && "color" %in% vertex_attr_names(target)) {
-        vertex.color2 <- V(target)$color
-      }
-
-      # Handle default edge colors from attributes
-      if (is.null(edge.color1) && "color" %in% edge_attr_names(pattern)) {
-        edge.color1 <- E(pattern)$color
-      }
-      if (is.null(edge.color2) && "color" %in% edge_attr_names(target)) {
-        edge.color2 <- E(target)$color
+      # As in the collector path, `target` is graph1 and `pattern` is graph2:
+      # VF2 searches graph1 for subgraphs isomorphic to graph2.
+      # So `vertex.color1` and `edge.color1` belong to `target`.
+      # Colors not given fall back to the "color" attributes in the
+      # _impl() function, and an explicit `NULL` ignores them.
+      dots <- list(...)
+      check_vf2_color_dots(dots)
+      color_arg <- function(name) {
+        if (name %in% names(dots)) dots[[name]] else missing_arg()
       }
 
-      # Call the closure implementation
+      # The C callback receives the mapping from `target` to `pattern` first;
+      # swap them so that `map12` maps `pattern` to `target`, as documented.
       get_subisomorphisms_vf2_callback_closure_impl(
-        graph1 = pattern,
-        graph2 = target,
-        vertex_color1 = vertex.color1,
-        vertex_color2 = vertex.color2,
-        edge_color1 = edge.color1,
-        edge_color2 = edge.color2,
-        callback = callback
+        graph1 = target,
+        graph2 = pattern,
+        vertex_color1 = color_arg("vertex.color1"),
+        vertex_color2 = color_arg("vertex.color2"),
+        edge_color1 = color_arg("edge.color1"),
+        edge_color2 = color_arg("edge.color2"),
+        callback = if (is.function(callback)) {
+          function(map12, map21) callback(map21, map12)
+        } else {
+          callback
+        }
       )
       invisible(NULL)
     }
@@ -1313,8 +1454,8 @@ subgraph_isomorphisms <- function(
 #' @family graph isomorphism
 #' @examples
 #' # create some non-isomorphic graphs
-#' g1 <- graph_from_isomorphism_class(3, 10)
-#' g2 <- graph_from_isomorphism_class(3, 11)
+#' g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+#' g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 #' isomorphism_class(g1)
 #' isomorphism_class(g2)
 #' isomorphic(g1, g2)
@@ -1410,6 +1551,10 @@ graph_from_isomorphism_class <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("graph_from_isomorphism_class")
+  }
 
   isoclass_create_impl(
     size = size,
@@ -1941,7 +2086,7 @@ automorphism_group <- function(
 #' @examples
 #'
 #' # Directed graph
-#' g <- make_graph(c(1, 2, 2, 3, 3, 4))
+#' g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
 #' tc <- transitive_closure(g)
 #' # The closure has edges 1->2, 1->3, 1->4, 2->3, 2->4, 3->4
 #' print_all(tc)

@@ -114,6 +114,8 @@ edge.connectivity <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
+#'   Capacities must not be negative or `NaN`; a vector of only `NA` values
+#'   means unit capacities.
 #' @param value_only Logical, if `TRUE` only the minimum cut value
 #'   is returned, if `FALSE` the edges in the cut and a the two (or more)
 #'   partitions are also returned.
@@ -147,7 +149,7 @@ edge.connectivity <- function(
 #' min_cut(g, capacity = rep(1, vcount(g)))
 #' min_cut(g, value_only = FALSE, capacity = rep(1, vcount(g)))
 #'
-#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
 #' E(g2)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
 #' min_cut(g2, value_only = FALSE)
 #' @family flow
@@ -211,10 +213,9 @@ min_cut <- function(
   }
 
   if (xor(is.null(source), is.null(target))) {
-    cli::cli_abort(c(
-      "{.arg source} and {.arg target} must not be specified at the same time.",
-      i = "Specify either {.arg source} or {.arg target} or neither."
-    ))
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must be given together, or both omitted."
+    )
   }
 
   if (!is.null(capacity)) {
@@ -300,13 +301,19 @@ min_cut <- function(
 #' @param \dots For `vertex_connectivity()`, these dots must be empty. For
 #'   `cohesion()`, unused, present for S3 method consistency but may be used
 #'   by other methods that implement it.
-#' @param checks Logical. Whether to check that the graph is connected
-#'   and also the degree of the vertices. If the graph is not (strongly)
-#'   connected then the connectivity is obviously zero. Otherwise if the minimum
-#'   degree is one then the vertex connectivity is also one. It is a good idea to
-#'   perform these checks, as they can be done quickly compared to the
-#'   connectivity calculation itself.  They were suggested by Peter McMahan,
-#'   thanks Peter.
+#' @param checks Logical. Whether to check if the graph is connected or
+#'   complete and also the degree of the vertices.
+#'   If the graph is not (strongly) connected then the connectivity is
+#'   obviously zero.
+#'   Otherwise if the minimum degree is one then the vertex connectivity is also
+#'   one.
+#'   If the graph is complete, the connectivity is the number of vertices minus
+#'   one.
+#'   If a (strongly) connected graph can be disconnected by removing a single
+#'   vertex, the connectivity is one.
+#'   It is a good idea to perform these checks, as they can be done quickly
+#'   compared to the connectivity calculation itself.
+#'   They were suggested by Peter McMahan, thanks Peter.
 #' @return A scalar real value.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @references White, Douglas R and Frank Harary 2001. The Cohesiveness of
@@ -317,9 +324,9 @@ min_cut <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100, m = 1)
+#' g <- sample_pa(100, m = 1, directed = TRUE)
 #' g <- delete_edges(g, E(g)[100 %--% 1])
-#' g2 <- sample_pa(100, m = 5)
+#' g2 <- sample_pa(100, m = 5, directed = TRUE)
 #' g2 <- delete_edges(g2, E(g2)[100 %--% 1])
 #' vertex_connectivity(g, 100, 1)
 #' vertex_connectivity(g2, 100, 1)
@@ -327,7 +334,7 @@ min_cut <- function(
 #'
 #' g <- sample_gnp(50, 5 / 50)
 #' g <- as_directed(g)
-#' g <- induced_subgraph(g, subcomponent(g, 1))
+#' g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 #' cohesion(g)
 #'
 vertex_connectivity <- function(
@@ -388,10 +395,9 @@ vertex_connectivity <- function(
       target = target
     )
   } else {
-    cli::cli_abort(c(
-      "{.arg source} and {.arg target} must not be specified at the same time.",
-      i = "Specify either {.arg source} or {.arg target} or neither."
-    ))
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must be given together, or both omitted."
+    )
   }
 }
 
@@ -464,15 +470,15 @@ vertex_connectivity <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_pa(100, m = 1)
-#' g2 <- sample_pa(100, m = 5)
+#' g <- sample_pa(100, m = 1, directed = TRUE)
+#' g2 <- sample_pa(100, m = 5, directed = TRUE)
 #' edge_connectivity(g, 100, 1)
 #' edge_connectivity(g2, 100, 1)
 #' edge_disjoint_paths(g2, 100, 1)
 #'
 #' g <- sample_gnp(50, 5 / 50)
 #' g <- as_directed(g)
-#' g <- induced_subgraph(g, subcomponent(g, 1))
+#' g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 #' adhesion(g)
 #'
 edge_connectivity <- function(
@@ -533,10 +539,9 @@ edge_connectivity <- function(
       target = target
     )
   } else {
-    cli::cli_abort(c(
-      "{.arg source} and {.arg target} must not be specified at the same time.",
-      i = "Specify either {.arg source} or {.arg target} or neither."
-    ))
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must be given together, or both omitted."
+    )
   }
 }
 
@@ -706,10 +711,11 @@ st_cuts <- function(graph, source, target) {
 #' @param target The ID of the target vertex.
 #' @inheritParams rlang::args_dots_empty
 #' @param capacity Numeric vector giving the edge capacities. If this is
-#'   `NULL` and the graph has a `weight` edge attribute, then this
+#'   `NULL` and the graph has a `capacity` edge attribute, then this
 #'   attribute defines the edge capacities. For forcing unit edge capacities,
-#'   even for graphs that have a `weight` edge attribute, supply `NA`
+#'   even for graphs that have a `capacity` edge attribute, supply `NA`
 #'   here.
+#'   Capacities must be strictly positive.
 #' @return A list with entries:
 #'   \describe{
 #'     \item{value}{
@@ -925,8 +931,12 @@ dominator_tree <- function(
     res$leftout <- create_vs(graph, res$leftout)
   }
 
-  # Replace 0 with -1 in `res$dom' to conform with documentation
+  # The C core uses -2 for unreachable vertices and -1 for the root,
+  # which are -1 and 0 here after the shift to 1-based IDs.
+  # Map them to `NaN` and -1, as documented.
+  unreachable <- res$dom == -1
   res$dom[res$dom == 0] <- -1
+  res$dom[unreachable] <- NaN
 
   res
 }
@@ -1009,6 +1019,8 @@ min_st_separators <- function(graph) {
 #' @param capacity Vector giving the capacity of the edges. If this is
 #'   `NULL` (the default) then the `capacity` edge attribute is used.
 #'   Note that the `weight` edge attribute is not used by this function.
+#'   Capacities must not be negative or `NaN`; a vector of only `NA` values
+#'   means unit capacities.
 #' @return A named list with components:
 #'   \describe{
 #'     \item{value}{

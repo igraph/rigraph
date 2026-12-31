@@ -40,6 +40,18 @@ test_that("random_walk_impl errors", {
   ))
 })
 
+test_that("random_walk_impl rejects a negative start vertex", {
+  g <- make_ring(2, directed = FALSE)
+  expect_snapshot_igraph_error(random_walk_impl(
+    graph = g,
+    start = -1,
+    steps = 2
+  ))
+  igraph_local_seed(42)
+  res <- random_walk_impl(graph = g, start = 2, steps = 2, mode = "all")
+  expect_equal(as.numeric(res$vertices), c(2, 1, 2))
+})
+
 # 164. bfs_simple_impl
 
 test_that("bfs_simple_impl basic", {

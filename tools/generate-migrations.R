@@ -543,7 +543,15 @@ quote_items <- function(x) {
 # resolved uniquely before the migration and must keep resolving, under the
 # soft deprecation, afterwards.
 ambiguous_tags <- function(entry) {
-  names <- entry$match_names
+  # Tail names that exist only in the new API (neither an old formal nor a
+  # rename target, e.g. `graph_from_data_frame(vertex_ids =)`) were not seen
+  # by the pre-migration matcher and are never recovered from `...`: an
+  # abbreviation shared with them still meant the old argument before, and
+  # must keep being recovered as such.
+  new_only <- setdiff(entry$tail, c(entry$old, entry$recover_new))
+  keep <- !(entry$match_names %in% new_only)
+  names <- entry$match_names[keep]
+  entry$match_to <- entry$match_to[keep]
   if (length(names) == 0L) {
     return(character(0))
   }
@@ -722,7 +730,10 @@ render_arg_handle <- function(entry) {
 # the caller's frame, so `...` forwarded by a wrapper expands there and every
 # argument becomes a fresh promise evaluated at most once (the host's own
 # promises are never forced). Each old formal the call supplied is then bound to
-# its new name, lazily, as `render_dots()` does.
+# its new name, lazily, as `render_dots()` does. A replacement function is the
+# exception: its call names the assignment target `*tmp*`, which byte-compiled
+# code does not bind in the caller's frame, so that argument is replaced by the
+# value the host's first formal already holds.
 #
 # Named arguments the old signature did not know -- new names past `...` -- land
 # in its own `...` and keep the binding the host gave them; anything else there
@@ -775,6 +786,21 @@ render_legacy_call <- function(entry) {
     "  }",
     "  .arg_call <- base::sys.call()",
     "  .arg_call[[1L]] <- .legacy_signature",
+    if (endsWith(fn, "<-")) {
+      # In a complex assignment the call names its target `*tmp*`, which
+      # byte-compiled callers never bind: hand over the value already bound to
+      # the first formal instead.
+      # Only then: a direct call such as `f<-`(make(), ...) must not
+      # evaluate its first argument a second time.
+      c(
+        "  .arg_tmp <- base::vapply(base::as.list(.arg_call), base::identical, NA, base::as.name(\"*tmp*\"))",
+        paste0(
+          "  if (base::any(.arg_tmp)) .arg_call[.arg_tmp] <- base::list(",
+          entry$new_args[[1L]],
+          ")"
+        )
+      )
+    },
     "  .arg_handle <- base::eval(.arg_call, base::parent.frame())",
     "  .arg_extra <- .arg_handle$extra",
     if (entry$passthrough_dots) {

@@ -67,6 +67,7 @@ migrations <- list(
     new = function(
       graph,
       ...,
+      weights = NULL,
       column_wise = FALSE,
       sparse = NULL
     ) {},

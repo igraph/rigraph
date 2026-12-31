@@ -84,12 +84,41 @@ read.graph <- function(
 # Reading foreign file formats
 ###################################################################
 
+# The format a file name's extension implies, among `formats`, or NULL.
+# Only extensions that unambiguously name one format are recognised
+# (https://github.com/igraph/rigraph/issues/511).
+format_from_file_extension <- function(file, formats) {
+  if (!is.character(file) || length(file) != 1 || is.na(file)) {
+    return(NULL)
+  }
+  format <- switch(
+    tolower(tools::file_ext(file)),
+    "graphml" = "graphml",
+    "gml" = "gml",
+    "net" = "pajek",
+    "dl" = "dl",
+    NULL
+  )
+  if (!is.null(format) && format %in% formats) format else NULL
+}
+
 read.graph.toraw <- function(filename) {
+  # The connection is read to the end and then closed, even if the caller
+  # opened it.
   if (is.character(filename)) {
     filename <- file(filename, open = "rb")
-  }
-  if (!isOpen(filename)) {
+  } else if (!isOpen(filename)) {
     open(filename, open = "rb")
+  }
+  on.exit(close(filename))
+
+  # readBin() refuses connections opened in text mode.
+  if (identical(summary(filename)$text, "text")) {
+    lines <- readLines(filename, warn = FALSE)
+    if (length(lines) == 0) {
+      return(raw(0))
+    }
+    return(charToRaw(paste0(paste(lines, collapse = "\n"), "\n")))
   }
 
   tmpbufsize <- 20000
@@ -102,27 +131,102 @@ read.graph.toraw <- function(filename) {
       break
     }
   }
-  close(filename)
 
   unlist(chunks, use.names = FALSE)
 }
 
+# igraph's boolean attribute type has no missing value, so the C attribute
+# handler exports a logical attribute containing NA as numeric
+# (TRUE = 1, FALSE = 0, NA = NaN). Say so once per attribute.
+warn_logical_na_attrs <- function(attrs) {
+  for (name in names(attrs)) {
+    value <- attrs[[name]]
+    if (is.logical(value) && anyNA(value)) {
+      cli::cli_warn(
+        "Logical attribute {.val {name}} contains {.code NA} and is written as numeric."
+      )
+    }
+  }
+}
+
+# GraphML, GML and DOT store one numeric, logical or string value per graph,
+# vertex or edge. Factors become character; the C attribute handler would
+# report them as numeric and then fail to read them. Remove every other
+# attribute (graph attributes whose length is not one, lists, complex
+# vectors, ...) with one warning that names them all, before the C writers
+# see them: those would warn about the first such attribute only (GML, DOT)
+# or not at all (GraphML).
+prepare_attrs_for_export <- function(graph, format) {
+  for (name in names(Filter(is.factor, graph_attr(graph)))) {
+    graph <- set_graph_attr(graph, name, as.character(graph_attr(graph, name)))
+  }
+  for (name in names(Filter(is.factor, vertex_attr(graph)))) {
+    graph <- set_vertex_attr(
+      graph,
+      name,
+      value = as.character(vertex_attr(graph, name))
+    )
+  }
+  for (name in names(Filter(is.factor, edge_attr(graph)))) {
+    graph <- set_edge_attr(
+      graph,
+      name,
+      value = as.character(edge_attr(graph, name))
+    )
+  }
+
+  writable_type <- function(x) {
+    typeof(x) %in% c("double", "integer", "logical", "character")
+  }
+  unwritable <- function(attrs) names(Filter(Negate(writable_type), attrs))
+
+  gattrs <- graph_attr(graph)
+  g_writable <- vapply(gattrs, writable_type, logical(1))
+  g_names <- names(gattrs)[!g_writable | lengths(gattrs) != 1]
+  v_names <- unwritable(vertex_attr(graph))
+  e_names <- unwritable(edge_attr(graph))
+  if (length(c(g_names, v_names, e_names)) == 0) {
+    return(graph)
+  }
+
+  cli::cli_warn(c(
+    "Some attributes cannot be written in {format} format and are skipped:",
+    "*" = if (length(g_names)) "Graph attribute{?s} {.val {g_names}}.",
+    "*" = if (length(v_names)) "Vertex attribute{?s} {.val {v_names}}.",
+    "*" = if (length(e_names)) "Edge attribute{?s} {.val {e_names}}.",
+    "i" = paste(
+      "Only numeric, logical and character vectors can be written,",
+      "and graph attributes must have length one."
+    )
+  ))
+
+  for (name in g_names) {
+    graph <- delete_graph_attr(graph, name)
+  }
+  for (name in v_names) {
+    graph <- delete_vertex_attr(graph, name)
+  }
+  for (name in e_names) {
+    graph <- delete_edge_attr(graph, name)
+  }
+  graph
+}
+
 write.graph.fromraw <- function(buffer, file) {
-  closeit <- FALSE
+  # A connection is closed again only if it was opened here.
   if (is.character(file)) {
-    file <- file(file, open = "w+b")
-    closeit <- TRUE
+    file <- file(file, open = "wb")
+    on.exit(close(file))
+  } else if (!isOpen(file)) {
+    open(file, open = "wb")
+    on.exit(close(file))
   }
 
-  if (!isOpen(file)) {
-    file <- open(file)
-    closeit <- TRUE
-  }
-
-  writeBin(buffer, file)
-
-  if (closeit) {
-    close(file)
+  # writeBin() refuses connections opened in text mode.
+  if (identical(summary(file)$text, "text")) {
+    writeLines(rawToChar(buffer), file, sep = "")
+  } else {
+    writeBin(buffer, file)
   }
 
   invisible(NULL)
@@ -145,9 +249,17 @@ write.graph.fromraw <- function(buffer, file) {
 #'   the file name or URI.
 #' @param format Character constant giving the file format. Right now
 #'   `edgelist`, `pajek`, `ncol`, `lgl`, `graphml`,
-#'   `dimacs`, `graphdb`, `gml` and `dl` are supported,
-#'   the default is `edgelist`. As of igraph 0.4 this argument is case
-#'   insensitive.
+#'   `dimacs`, `graphdb`, `gml` and `dl` are supported.
+#'   This argument is case insensitive.
+#'   If `format` is not given, it is guessed from the extension of `file`:
+#'   `.graphml` is read as `graphml`, `.gml` as `gml`, `.net` as `pajek`
+#'   and `.dl` as `dl`, regardless of case.
+#'   Any other file and a connection are read as `edgelist`.
+#'   Compressed files, such as `.graphml.gz`, are not recognised:
+#'   decompress them first.
+#'   URLs with a query string, such as `https://example.com/x.graphml?raw=1`,
+#'   are not recognised either and are read as `edgelist`:
+#'   pass `format` explicitly.
 #' @param \dots Additional arguments, see below.
 #' @return A graph object.
 #' @section Edge list format:
@@ -183,6 +295,8 @@ write.graph.fromraw <- function(buffer, file) {
 #'       their appearance in the .ncol file.
 #'       If it is not `character(0)` and some unknown vertex names are found
 #'       in the .ncol file then new vertex IDs will be assigned to them.
+#'       Names in `predef` that do not appear in the file become isolated
+#'       vertices.
 #'     }
 #'     \item{names}{
 #'       Logical value, if `TRUE` (the default)
@@ -243,6 +357,7 @@ write.graph.fromraw <- function(buffer, file) {
 #' In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
+#' For MAX problems, the source and target vertices are stored in the `source` and `target` graph attributes, as one-based vertex IDs.
 #' \describe{
 #'   \item{directed}{Logical, whether to create a directed graph. Default is TRUE.}
 #' }
@@ -286,6 +401,13 @@ read_graph <- function(
   ),
   ...
 ) {
+  if (missing(format)) {
+    format <- format_from_file_extension(
+      file,
+      c("graphml", "gml", "pajek", "dl")
+    ) %||%
+      "edgelist"
+  }
   if (
     !is.character(file) ||
       length(grep("://", file, fixed = TRUE)) > 0 ||
@@ -318,15 +440,34 @@ read_graph <- function(
 #' `write_graph()` is a general function for exporting graphs to foreign
 #' file formats. The recommended formats for data exchange are GraphML and GML.
 #'
+#' The GraphML, GML and DOT formats write all graph, vertex and edge
+#' attributes that are numeric, logical or character vectors.
+#' Factors are written as character.
+#' Missing values in character and factor attributes are written as the
+#' string `"NA"`.
+#' Missing values (`NA` and `NaN`) in numeric and logical attributes are
+#' omitted from the file.
+#' A logical attribute that contains `NA` is written as numeric, with 1 for
+#' `TRUE` and 0 for `FALSE`.
+#' Numeric attributes with a class, such as `Date`, are written as their
+#' underlying numbers.
+#' Other attributes, such as lists, and graph attributes whose length is not
+#' one, such as a layout matrix stored by [add_layout_()], are skipped with a
+#' warning.
+#'
 #' @param graph The graph to export.
 #' @param file A connection or a string giving the file name to write the graph
 #'   to.
 #' @param format Character string giving the file format. Right now
 #'   `pajek`, `graphml`, `dot`, `gml`, `edgelist`,
-#'   `lgl`, `ncol`, `leda` and `dimacs` are implemented. As of igraph 0.4
-#'   this argument is case insensitive.
+#'   `lgl`, `ncol`, `leda` and `dimacs` are implemented.
+#'   This argument is case insensitive.
+#'   If `format` is not given, it is guessed from the extension of `file`:
+#'   `.graphml` is written as `graphml`, `.gml` as `gml` and `.net` as
+#'   `pajek`, regardless of case.
+#'   Any other file and a connection are written as `edgelist`.
 #' @param \dots Other, format specific arguments, see below.
-#' @return A `NULL``, invisibly.
+#' @return `NULL`, invisibly.
 #' @section Edge list format: The `edgelist` format is a simple text file,
 #' with one edge per line, the two zero-based numerical vertex IDs separated
 #' by a space character. Note that vertices are indexed starting with zero.
@@ -374,19 +515,11 @@ read_graph <- function(
 #'  integer node label. Nodes for which no explicit label was specified will use their index as label.
 #' In EDGE problems, each edge is specified as an edge line (e).
 #' \describe{
-#'   \item{source}{Numeric ID of the source vertex.}
-#'   \item{target}{Numeric ID of the target vertex.}
+#'   \item{source}{Numeric ID of the source vertex (one-based, like all vertex IDs in R).}
+#'   \item{target}{Numeric ID of the target vertex (one-based, like all vertex IDs in R).}
 #'   \item{capacity}{The name of an edge attribute to use for edge capacities,
 #'     or NULL to use the "capacity" attribute if it exists.}
 #' }
-#'
-#' @section Attributes in GraphML, GML and DOT files:
-#' Missing values (`NA` and `NaN`) in numeric and logical attributes are omitted
-#' from the file. A logical attribute that contains `NA` is written as numeric,
-#' with 1 for `TRUE` and 0 for `FALSE`.
-#'
-#' Graph attributes whose length is not one, such as a layout matrix stored by
-#' [add_layout_()], are not written.
 #'
 #' @section GML format:
 #' GML is a quite general textual format.
@@ -454,6 +587,13 @@ write_graph <- function(
   ...
 ) {
   ensure_igraph(graph)
+  if (missing(format)) {
+    format <- format_from_file_extension(
+      file,
+      c("graphml", "gml", "pajek")
+    ) %||%
+      "edgelist"
+  }
   if (
     !is.character(file) ||
       length(grep("://", file, fixed = TRUE)) > 0 ||
@@ -467,6 +607,14 @@ write_graph <- function(
   }
 
   format <- igraph_match_arg(format)
+  if (format %in% c("graphml", "gml", "dot")) {
+    graph <- prepare_attrs_for_export(graph, format)
+    warn_logical_na_attrs(c(
+      graph_attr(graph),
+      vertex_attr(graph),
+      edge_attr(graph)
+    ))
+  }
   res <- switch(
     format,
     "pajek" = write.graph.pajek(graph, file, ...),
@@ -493,12 +641,10 @@ write_graph <- function(
 ################################################################
 
 read.graph.edgelist <- function(file, n = 0, directed = TRUE) {
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_edgelist,
-    file,
-    as.numeric(n),
-    as.logical(directed)
+  read_graph_edgelist_impl(
+    instream = file,
+    n = n,
+    directed = directed
   )
 }
 
@@ -520,20 +666,14 @@ read.graph.ncol <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_ncol,
-    file,
-    as.character(predef),
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  predef <- as.character(predef)
+  read_graph_ncol_impl(
+    instream = file,
+    predefnames = if (length(predef) > 0) predef,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -568,19 +708,12 @@ read.graph.lgl <- function(
   weights = c("auto", "yes", "no"),
   directed = FALSE
 ) {
-  weights <- switch(
-    igraph_match_arg(weights),
-    "no" = 0L,
-    "yes" = 1L,
-    "auto" = 2L
-  )
-  on.exit(.Call(Rx_igraph_finalizer))
-  .Call(
-    Rx_igraph_read_graph_lgl,
-    file,
-    as.logical(names),
-    weights,
-    as.logical(directed)
+  weights <- igraph_match_arg(weights)
+  read_graph_lgl_impl(
+    instream = file,
+    names = names,
+    weights = weights,
+    directed = directed
   )
 }
 
@@ -635,8 +768,9 @@ read.graph.dimacs <- function(file, directed = TRUE) {
   if (res[[1]][1] == "max") {
     graph <- res[[2]]
     graph <- set_graph_attr(graph, "problem", res[[1]])
-    graph <- set_graph_attr(graph, "source", res[[3]])
-    graph <- set_graph_attr(graph, "target", res[[4]])
+    # The C reader returns zero-based vertex IDs
+    graph <- set_graph_attr(graph, "source", res[[3]] + 1)
+    graph <- set_graph_attr(graph, "target", res[[4]] + 1)
     E(graph)$capacity <- res[[5]]
     graph
   } else if (res[[1]][1] == "edge") {
@@ -663,14 +797,35 @@ write.graph.dimacs <- function(
   if (is.null(capacity)) {
     capacity <- edge_attr(graph, "capacity")
   }
+  if (is.null(source) || is.null(target)) {
+    cli::cli_abort(c(
+      "{.arg source} and {.arg target} are required to write a DIMACS file.",
+      i = "Pass them as arguments or set the {.code source} and {.code target} graph attributes."
+    ))
+  }
+  n <- vcount(graph)
+  is_vertex_id <- function(x) {
+    is.numeric(x) &&
+      length(x) == 1 &&
+      !is.na(x) &&
+      x >= 1 &&
+      x <= n &&
+      x == round(x)
+  }
+  if (!is_vertex_id(source) || !is_vertex_id(target)) {
+    cli::cli_abort(
+      "{.arg source} and {.arg target} must each be a single vertex ID between 1 and {n}."
+    )
+  }
 
+  # The C writer expects zero-based vertex IDs
   on.exit(.Call(Rx_igraph_finalizer))
   .Call(
     Rx_igraph_write_graph_dimacs,
     graph,
     file,
-    as.numeric(source),
-    as.numeric(target),
+    as.numeric(source) - 1,
+    as.numeric(target) - 1,
     as.numeric(capacity)
   )
 }
@@ -983,16 +1138,20 @@ write.graph.leda <- function(
   vertex.attr = NULL,
   edge.attr = NULL
 ) {
-  if (!is.null(vertex.attr)) {
-    vertex.attr <- as.character(vertex.attr)
-  } else {
+  check_string(vertex.attr, allow_null = TRUE)
+  check_string(edge.attr, allow_null = TRUE)
+  # By default, write "name" and "weight" only if the graph has them,
+  # so that graphs without them export without a warning.
+  if (is.null(vertex.attr) && "name" %in% vertex_attr_names(graph)) {
     vertex.attr <- "name"
   }
-  if (!is.null(edge.attr)) {
-    edge.attr <- as.character(edge.attr)
-  } else {
+  if (is.null(edge.attr) && "weight" %in% edge_attr_names(graph)) {
     edge.attr <- "weight"
   }
+  warn_logical_na_attrs(c(
+    vertex_attr(graph)[intersect(vertex.attr, vertex_attr_names(graph))],
+    edge_attr(graph)[intersect(edge.attr, edge_attr_names(graph))]
+  ))
   write_graph_leda_impl(
     graph = graph,
     outstream = file,

@@ -348,11 +348,8 @@ subisomorphic_lad_impl <- function(
   # Argument checks
   ensure_igraph(pattern)
   ensure_igraph(target)
-  if (!is.null(domains) && !is.list(domains)) {
-    cli::cli_abort(
-      "{.arg domains} must be a list or NULL",
-      call = rlang::caller_env()
-    )
+  if (!is.null(domains)) {
+    domains <- as_igraph_vs_list(target, domains, call = rlang::caller_env())
   }
   induced <- as.logical(induced)
   if (!missing(time_limit)) { warning("Argument `time_limit' is deprecated and has no effect") }

@@ -47,6 +47,7 @@ SEXP Rx_igraph_add_env(SEXP graph);
 
 void Rx_igraph_attribute_clean_preserve_list(void);
 void Rx_igraph_set_in_r_check(bool set);
+SEXP Rx_igraph_eval_callback(SEXP call, SEXP rho);
 void Rx_igraph_error(void);
 void Rx_igraph_warning(void);
 void Rx_igraph_interrupt(void);
@@ -146,6 +147,7 @@ void igraph_vector_destroy_pv(void *pv_ptr);
 void igraph_vector_int_destroy_pv(void *pv_ptr);
 void igraph_vector_bool_destroy_pv(void *pv_ptr);
 void igraph_vector_int_list_destroy_pv(void *pv_ptr);
+void fclose_pv(void *pv_ptr);
 
 #define IGRAPH_R_CHECK_INT(v) R_check_int_scalar(v)
 #define IGRAPH_R_CHECK_REAL(v) R_check_real_scalar(v)

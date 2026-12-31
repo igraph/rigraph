@@ -1,7 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2013  Gabor Csardi <csardi.gabor@gmail.com>
-   334 Harvard street, Cambridge, MA 02139 USA
+   Copyright (C) 2013-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,14 +21,12 @@
 
 #include "igraph_graphlets.h"
 
-#include "igraph_conversion.h"
-#include "igraph_constructors.h"
 #include "igraph_cliques.h"
 #include "igraph_interface.h"
 #include "igraph_memory.h"
 #include "igraph_operators.h"
+#include "igraph_properties.h"
 #include "igraph_qsort.h"
-#include "igraph_structural.h"
 
 /**
  * \section graphlets_intro Introduction
@@ -75,6 +72,7 @@ typedef struct {
     igraph_t *result;
     igraph_vector_t *resultweights;
     igraph_int_t nc;
+    igraph_vector_t *next_thr; /* may be NULL */
 } igraph_i_subclique_next_free_t;
 
 static void igraph_i_subclique_next_free(void *ptr) {
@@ -97,6 +95,9 @@ static void igraph_i_subclique_next_free(void *ptr) {
             igraph_vector_destroy(&data->resultweights[i]);
         }
         IGRAPH_FREE(data->resultweights);
+    }
+    if (data->next_thr) {
+        igraph_vector_destroy(data->next_thr);
     }
 }
 
@@ -138,7 +139,7 @@ static igraph_error_t igraph_i_subclique_next(const igraph_t *graph,
     igraph_int_t c, nc = igraph_vector_int_list_size(cliques);
     igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_int_t no_of_edges = igraph_ecount(graph);
-    igraph_i_subclique_next_free_t freedata = { NULL, NULL, NULL, nc };
+    igraph_i_subclique_next_free_t freedata = { NULL, NULL, NULL, nc, NULL };
 
     if (igraph_vector_size(weights) != no_of_edges) {
         IGRAPH_ERROR("Invalid length of weight vector", IGRAPH_EINVAL);
@@ -186,6 +187,7 @@ static igraph_error_t igraph_i_subclique_next(const igraph_t *graph,
         igraph_vector_int_t *newids = (*resultids) + c;
         igraph_vector_t *neww = (*resultweights) + c;
         igraph_t *newgraph = (*result) + c;
+        igraph_t new_graph;
 
         igraph_vector_int_clear(&edges);
         igraph_vector_int_clear(&newedges);
@@ -266,7 +268,10 @@ static igraph_error_t igraph_i_subclique_next(const igraph_t *graph,
             }
         }
 
-        IGRAPH_CHECK(igraph_create(newgraph, &newedges, nov, IGRAPH_UNDIRECTED));
+        /* 'newgraph' is destroyed by igraph_i_subclique_next_free() on error,
+         * so it may only be set once the graph was created successfully. */
+        IGRAPH_CHECK(igraph_create(&new_graph, &newedges, nov, IGRAPH_UNDIRECTED));
+        *newgraph = new_graph;
 
         /* --------------------------------------------------- */
 
@@ -314,7 +319,15 @@ static igraph_error_t igraph_i_graphlets(const igraph_t *graph,
     igraph_vector_t *newweights = NULL;
     igraph_vector_int_t *newids = NULL;
     igraph_vector_t clique_thr, next_thr;
-    igraph_i_subclique_next_free_t freedata = { NULL, NULL, NULL, 0 };
+    igraph_i_subclique_next_free_t freedata = { NULL, NULL, NULL, 0, &next_thr };
+
+    /* 'next_thr' and the results of igraph_i_subclique_next() are needed until
+     * the end, so they must be on the finally stack below 'mycliques' and
+     * 'clique_thr', which are destroyed earlier. They share a single entry, to
+     * keep the finally stack small in deep recursion. The results are added to
+     * 'freedata' once igraph_i_subclique_next() succeeds. */
+    IGRAPH_CHECK(igraph_vector_init(&next_thr, 0));
+    IGRAPH_FINALLY(igraph_i_subclique_next_free, &freedata);
 
     IGRAPH_VECTOR_INT_LIST_INIT_FINALLY(&mycliques, 0);
     IGRAPH_VECTOR_INT_INIT_FINALLY(&subv, 0);
@@ -335,7 +348,6 @@ static igraph_error_t igraph_i_graphlets(const igraph_t *graph,
     const igraph_int_t nocliques = igraph_vector_int_list_size(&mycliques);
 
     /* Get the next cliques and thresholds */
-    IGRAPH_VECTOR_INIT_FINALLY(&next_thr, 0);
     IGRAPH_VECTOR_INIT_FINALLY(&clique_thr, 0);
 
     IGRAPH_CHECK(igraph_i_subclique_next(
@@ -347,7 +359,6 @@ static igraph_error_t igraph_i_graphlets(const igraph_t *graph,
     freedata.resultids = newids;
     freedata.resultweights = newweights;
     freedata.nc = nocliques;
-    IGRAPH_FINALLY(igraph_i_subclique_next_free, &freedata);
 
     /* Store cliques at the current level */
 
@@ -356,7 +367,13 @@ static igraph_error_t igraph_i_graphlets(const igraph_t *graph,
     igraph_vector_destroy(&clique_thr);
     IGRAPH_FINALLY_CLEAN(1);
 
-    IGRAPH_CHECK(igraph_vector_ptr_resize(cliques, igraph_vector_ptr_size(cliques) + nocliques));
+    const igraph_int_t old_clique_count = igraph_vector_ptr_size(cliques);
+    IGRAPH_CHECK(igraph_vector_ptr_resize(cliques, old_clique_count + nocliques));
+    /* The new slots are filled from the end. Set them to NULL first, so that
+     * the destructor of 'cliques' skips any slot not yet filled on error. */
+    for (igraph_int_t j = old_clique_count; j < old_clique_count + nocliques; j++) {
+        VECTOR(*cliques)[j] = NULL;
+    }
     for (igraph_int_t i = 0, j = igraph_vector_ptr_size(cliques) - 1; i < nocliques; i++, j--) {
         igraph_vector_int_t *cl = IGRAPH_CALLOC(1, igraph_vector_int_t);
         IGRAPH_CHECK_OOM(cl, "Cannot find graphlets.");
@@ -390,9 +407,8 @@ static igraph_error_t igraph_i_graphlets(const igraph_t *graph,
         }
     }
 
-    igraph_vector_destroy(&next_thr);
     igraph_i_subclique_next_free(&freedata);
-    IGRAPH_FINALLY_CLEAN(2);
+    IGRAPH_FINALLY_CLEAN(1);
 
     return IGRAPH_SUCCESS;
 }
@@ -601,12 +617,39 @@ igraph_error_t igraph_graphlets_candidate_basis(const igraph_t *graph,
     return IGRAPH_SUCCESS;
 }
 
-/* TODO: not made static because it is used by the R interface */
-igraph_error_t igraph_i_graphlets_project(
-    const igraph_t *graph, const igraph_vector_t *weights,
-    const igraph_vector_int_list_t *cliques, igraph_vector_t *Mu, igraph_bool_t startMu,
-    igraph_int_t niter, igraph_int_t vid1
-) {
+/**
+ * \function igraph_graphlets_project
+ * \brief Projects a graph onto a graphlet basis.
+ *
+ * Note that the graph being projected does not have to be the one used to
+ * calculate the graphlet basis, but it is assumed that the two graphs have
+ * the same number of vertices and matching vertex IDs.
+ *
+ * \param graph The input graph. It must be a simple graph. Edge directions are
+ *        ignored.
+ * \param weights Weights of the edges in the input graph, a vector.
+ * \param cliques An initialized list of integer vectors. The graphlet basis is
+ *        stored here. Each element of the list is an integer vector of
+ *        vertex IDs, encoding a single basis subgraph.
+ * \param Mu An initialized vector, the weights of the graphlets will
+ *        be stored here. This vector is also used to initialize the
+ *        weight vector for the iterative algorithm, if the
+ *        \p startMu argument is \c true.
+ * \param startMu If true, then the supplied \p Mu vector is
+ *        used as the starting point of the iteration. Otherwise, a
+ *        vector of ones is used.
+ * \param niter The number of iterations to perform.
+ * \return Error code.
+ *
+ * \sa \ref igraph_graphlets() and
+ * \ref igraph_graphlets_candidate_basis().
+ */
+
+igraph_error_t igraph_graphlets_project(const igraph_t *graph,
+                             const igraph_vector_t *weights,
+                             const igraph_vector_int_list_t *cliques,
+                             igraph_vector_t *Mu, igraph_bool_t startMu,
+                             igraph_int_t niter) {
 
     igraph_int_t no_of_nodes = igraph_vcount(graph);
     igraph_int_t no_of_edges = igraph_ecount(graph);
@@ -651,7 +694,10 @@ igraph_error_t igraph_i_graphlets_project(
         total_edges += n * (n - 1) / 2;
         VECTOR(celidx)[i + 2] = total_edges;
         for (j = 0; j < n; j++) {
-            igraph_int_t vv = VECTOR(*v)[j] - vid1;
+            igraph_int_t vv = VECTOR(*v)[j];
+            if (vv < 0 || vv >= no_of_nodes) {
+                IGRAPH_ERROR("Invalid vertex ID in graphlet basis.", IGRAPH_EINVVID);
+            }
             VECTOR(vclidx)[vv + 2] += 1;
         }
     }
@@ -668,7 +714,7 @@ igraph_error_t igraph_i_graphlets_project(
         igraph_vector_int_t *v = igraph_vector_int_list_get_ptr(cliques, i);
         igraph_int_t j, n = igraph_vector_int_size(v);
         for (j = 0; j < n; j++) {
-            igraph_int_t vv = VECTOR(*v)[j] - vid1;
+            igraph_int_t vv = VECTOR(*v)[j];
             igraph_int_t p = VECTOR(vclidx)[vv + 1];
             VECTOR(vcl)[p] = i;
             VECTOR(vclidx)[vv + 1] += 1;
@@ -761,44 +807,6 @@ igraph_error_t igraph_i_graphlets_project(
     IGRAPH_FINALLY_CLEAN(8);
 
     return IGRAPH_SUCCESS;
-}
-
-/**
- * \function igraph_graphlets_project
- * \brief Projects a graph onto a graphlet basis.
- *
- * Note that the graph being projected does not have to be the one used to
- * calculate the graphlet basis, but it is assumed that the two graphs have
- * the same number of vertices and matching vertex IDs.
- *
- * \param graph The input graph. It must be a simple graph. Edge directions are
- *        ignored.
- * \param weights Weights of the edges in the input graph, a vector.
- * \param cliques An initialized list of integer vectors. The graphlet basis is
- *        stored here. Each element of the list is an integer vector of
- *        vertex IDs, encoding a single basis subgraph.
- * \param Mu An initialized vector, the weights of the graphlets will
- *        be stored here. This vector is also used to initialize the
- *        weight vector for the iterative algorithm, if the
- *        \p startMu argument is \c true.
- * \param startMu If true, then the supplied \p Mu vector is
- *        used as the starting point of the iteration. Otherwise, a
- *        vector of ones is used.
- * \param niter The number of iterations to perform.
- * \return Error code.
- *
- * \sa \ref igraph_graphlets() and
- * \ref igraph_graphlets_candidate_basis().
- */
-
-igraph_error_t igraph_graphlets_project(const igraph_t *graph,
-                             const igraph_vector_t *weights,
-                             const igraph_vector_int_list_t *cliques,
-                             igraph_vector_t *Mu, igraph_bool_t startMu,
-                             igraph_int_t niter) {
-
-    return igraph_i_graphlets_project(graph, weights, cliques, Mu, startMu,
-                                      niter, /*vid1=*/ 0);
 }
 
 typedef struct igraph_i_graphlets_order_t {

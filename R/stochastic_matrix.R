@@ -33,6 +33,11 @@
 #'
 #' @param graph The input graph. Must be of class `igraph`.
 #' @inheritParams rlang::args_dots_empty
+#' @param weights Numeric vector giving edge weights, `NULL` or `NA`.
+#'   If it is `NULL` (the default) and the graph has a `weight` edge attribute,
+#'   then that attribute is used.
+#'   Set this to `NA` to ignore the `weight` edge attribute.
+#'   With weights, \eqn{M} is the weighted adjacency matrix.
 #' @param column_wise If `FALSE`, then the rows of the stochastic matrix
 #'   sum up to one; otherwise it is the columns.
 #' @param sparse Logical, whether to return a sparse matrix. The
@@ -60,6 +65,7 @@
 stochastic_matrix <- function(
   graph,
   ...,
+  weights = NULL,
   column_wise = FALSE,
   sparse = NULL
 ) {
@@ -132,14 +138,14 @@ stochastic_matrix <- function(
     res <- get_stochastic_sparse_impl(
       graph = graph,
       column_wise = column_wise,
-      weights = NULL
+      weights = weights
     )
     res <- igraph.i.spMatrix(res)
   } else {
     res <- get_stochastic_impl(
       graph = graph,
       column_wise = column_wise,
-      weights = NULL
+      weights = weights
     )
   }
 

@@ -592,8 +592,13 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
     } else if (m$id == "simplified") {
       graph <- simplify(graph)
     } else if (m$id == "with_vertex_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       vattrs <- vertex.attributes(graph)
       n <- vcount(graph)
       for (nm in names(m$args)) {
@@ -617,8 +622,13 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
       }
       vertex.attributes(graph) <- vattrs
     } else if (m$id == "with_edge_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       eattrs <- edge.attributes(graph)
       n <- ecount(graph)
       for (nm in names(m$args)) {
@@ -642,8 +652,13 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
       }
       edge.attributes(graph) <- eattrs
     } else if (m$id == "with_graph_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       graph.attributes(graph) <- modify_list(graph.attributes(graph), m$args)
     }
   }
@@ -829,8 +844,8 @@ without_loops <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), without_multiples())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), without_multiples())
 without_multiples <- function() {
   constructor_modifier(
     id = "without_multiples"
@@ -844,8 +859,8 @@ without_multiples <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), simplified())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), simplified())
 simplified <- function() {
   constructor_modifier(
     id = "simplified"
@@ -871,7 +886,7 @@ simplified <- function() {
 #' ) %>%
 #'   plot()
 with_vertex_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_vertex_",
@@ -897,7 +912,7 @@ with_vertex_ <- function(...) {
 #' ) %>%
 #'   plot()
 with_edge_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_edge_",
@@ -916,7 +931,7 @@ with_edge_ <- function(...) {
 #' @examples
 #' make_(ring(10), with_graph_(name = "10-ring"))
 with_graph_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_graph_",
@@ -1203,26 +1218,45 @@ make_graph <- function(
         cli::cli_warn("{.arg isolates} ignored for numeric edge list.")
       }
 
-      old_graph <- function(edges, n = max(edges), directed = TRUE) {
-        if (missing(n) && (is.null(edges) || length(edges) == 0)) {
-          n <- 0
+      # Pre-3.0.0 calls could pass `n` and `directed` by position.
+      extra <- list(...)
+      if (length(extra) > 0) {
+        if (any(nzchar(names2(extra)))) {
+          cli::cli_abort(
+            "Unexpected argument passed to {.fn make_graph}: {.arg {names2(extra)[nzchar(names2(extra))]}}."
+          )
         }
-        create_impl(
-          edges - 1,
-          n,
-          directed
+        if (length(extra) > 2) {
+          cli::cli_abort("Too many arguments passed to {.fn make_graph}.")
+        }
+        if (!is.null(n)) {
+          cli::cli_abort(
+            "{.arg n} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        if (length(extra) == 2 && !missing(directed)) {
+          cli::cli_abort(
+            "{.arg directed} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        lifecycle::deprecate_soft(
+          "3.0.0",
+          I("Passing `n` and `directed` to `make_graph()` by position"),
+          details = "Use `n = ` and `directed = ` instead."
         )
+        n <- extra[[1]]
+        if (length(extra) == 2) {
+          directed <- extra[[2]]
+        }
       }
 
-      args <- list(edges, ...)
-      if (!is.null(n)) {
-        args <- c(args, list(n = n))
+      if (is.null(n)) {
+        n <- if (length(edges) == 0) 0 else max(edges)
       }
-      if (!missing(directed)) {
-        args <- c(args, list(directed = directed))
+      if (missing(directed) && is.null(dir) && length(extra) < 2) {
+        warn_directed_default("make_graph")
       }
-
-      do.call(old_graph, args)
+      create_impl(edges - 1, n, directed)
     } else if (is.character(edges)) {
       if (!is.null(n)) {
         cli::cli_warn("{.arg n} is ignored for edge list with vertex names.")
@@ -1231,6 +1265,9 @@ make_graph <- function(
         cli::cli_abort("Extra arguments in make_graph")
       }
 
+      if (missing(directed) && is.null(dir)) {
+        warn_directed_default("make_graph")
+      }
       el <- matrix(edges, ncol = 2, byrow = TRUE)
       res <- graph_from_edgelist(el, directed = directed)
       if (!is.null(isolates)) {
@@ -1300,7 +1337,7 @@ undirected_graph <- function(...) constructor_spec(make_undirected_graph, ...)
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_empty_graph(n = 10)
+#' make_empty_graph(n = 10, directed = TRUE)
 #' make_empty_graph(n = 5, directed = FALSE)
 make_empty_graph <- function(
   n = 0,
@@ -1355,6 +1392,9 @@ make_empty_graph <- function(
       "{.arg directed} must be a logical, not {.obj_type_friendly {directed}}."
     )
   }
+  if (missing(directed)) {
+    warn_directed_default("make_empty_graph")
+  }
   empty_impl(
     n = n,
     directed = directed
@@ -1408,6 +1448,10 @@ empty_graph <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("empty_graph")
+  }
 
   constructor_spec(make_empty_graph, n = n, directed = directed)
 }
@@ -1723,6 +1767,10 @@ make_star <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_directed_default("make_star", "mode", '"in"', '"undirected"')
+  }
+
   mode <- igraph_match_arg(mode)
 
   res <- star_impl(
@@ -1788,6 +1836,10 @@ star <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("star", "mode", '"in"', '"undirected"')
+  }
 
   constructor_spec(make_star, n = n, mode = mode, center = center)
 }
@@ -1932,6 +1984,15 @@ full_graph <- function(
 #' `length` and `dim`. In the second form you omit
 #' `dimvector` and supply `length` and `dim`.
 #'
+#' The vertices are ordered with the first dimension varying fastest,
+#' like the rows of [expand.grid()].
+#' In a lattice with `dimvector = c(d1, d2, d3)`, the vertex at position
+#' `(i1, i2, i3)` (counted from 1 in each dimension) has the ID
+#' `i1 + (i2 - 1) * d1 + (i3 - 1) * d1 * d2`, and the same pattern holds for
+#' any number of dimensions.
+#' The graph has no vertex names; the examples show how to add names
+#' that give the position of each vertex.
+#'
 #' @concept Lattice
 #' @param dimvector A vector giving the size of the lattice in each
 #'   dimension.
@@ -1954,6 +2015,13 @@ full_graph <- function(
 #' @examples
 #' make_lattice(c(5, 5, 5))
 #' make_lattice(length = 5, dim = 3)
+#'
+#' # Name the vertices by their position in the lattice
+#' dims <- c(3, 2)
+#' g <- make_lattice(dims)
+#' pos <- expand.grid(row = seq_len(dims[1]), col = seq_len(dims[2]))
+#' V(g)$name <- paste0("(", pos$row, ",", pos$col, ")")
+#' g
 make_lattice <- function(
   dimvector = NULL,
   length = NULL,
@@ -2217,7 +2285,12 @@ make_wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("make_wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
+  mode <- igraph_match_arg(mode)
   res <- wheel_impl(
     n = n,
     mode = mode,
@@ -2225,7 +2298,7 @@ make_wheel <- function(
   )
   if (igraph_opt("add.params")) {
     res$name <- switch(
-      igraph_match_arg(mode),
+      mode,
       "in" = "In-wheel",
       "out" = "Out-wheel",
       "Wheel"
@@ -2244,6 +2317,10 @@ wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
   constructor_spec(make_wheel, n, mode = mode, center = center)
 }
@@ -2272,7 +2349,7 @@ wheel <- function(
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_tree(10, 2)
+#' make_tree(10, 2, mode = "out")
 #' make_tree(10, 3, mode = "undirected")
 make_tree <- function(
   n,
@@ -2319,6 +2396,10 @@ make_tree <- function(
     }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("make_tree", "mode", '"out"', '"undirected"')
+  }
 
   mode <- igraph_match_arg(mode)
 
@@ -2447,7 +2528,7 @@ tree <- function(...) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #' @family trees
 #' @export
@@ -3014,6 +3095,11 @@ make_full_bipartite_graph <- function(
   n1 <- as.numeric(n1)
   n2 <- as.numeric(n2)
   directed <- as.logical(directed)
+  # full_bipartite_impl() accepts "total" as a synonym of "all".
+  if (is.character(mode) && length(mode) == 1 && tolower(mode) == "total") {
+    mode <- "all"
+  }
+  mode <- igraph_match_arg(mode)
 
   res <- full_bipartite_impl(
     n1 = n1,
@@ -3023,9 +3109,9 @@ make_full_bipartite_graph <- function(
   )
   if (igraph_opt("add.params")) {
     res$graph$name <- "Full bipartite graph"
-    res$n1 <- n1
-    res$n2 <- n2
-    res$mode <- mode
+    res$graph$n1 <- n1
+    res$graph$n2 <- n2
+    res$graph$mode <- mode
   }
   set_vertex_attr(res$graph, "type", value = res$types)
 }
@@ -3741,7 +3827,7 @@ graph_from_lcf <- function(
 #' @examples
 #'
 #' g <- realize_degseq(rep(2, 100))
-#' degree(g)
+#' degree(g, mode = "all")
 #' is_simple(g)
 #'
 #' ## Exponential degree distribution, with high positive assortativity.
@@ -3904,7 +3990,9 @@ realize_degseq <- function(
 #'
 #' The \dQuote{index} method selects the vertices in order of their index.
 #'
-#' @return The new graph object.
+#' @return The new graph object. Its `type` vertex attribute is `FALSE` for
+#'   the vertices of the first partition and `TRUE` for the second, as in
+#'   [make_bipartite_graph()].
 #' @param degrees1 The degrees of the first partition.
 #' @param degrees2 The degrees of the second partition.
 #' @param allowed_edge_types Character, specifies the types of allowed edges.
@@ -3919,7 +4007,7 @@ realize_degseq <- function(
 #' @keywords graphs
 #' @examples
 #' g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-#' degree(g)
+#' degree(g, mode = "all")
 realize_bipartite_degseq <- function(
   degrees1,
   degrees2,
@@ -3974,6 +4062,6 @@ realize_bipartite_degseq <- function(
     g$allowed.edge.types <- g$allowed_edge_types
   }
 
-  V(g)$type <- c(rep(TRUE, length(degrees1)), rep(FALSE, length(degrees2)))
+  V(g)$type <- c(rep(FALSE, length(degrees1)), rep(TRUE, length(degrees2)))
   g
 }

@@ -60,7 +60,7 @@
       IGRAPH D--- 5 8 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 2->2 1->2 3->3 3->3 3->3 1->2 2->2 5->4
+      [1] 2->1 2->2 3->2 2->2 1->1 2->1 5->3 3->3
 
 ---
 
@@ -70,7 +70,7 @@
       IGRAPH U--- 5 8 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 1--2 1--2 2--3 1--3 1--4 2--4 1--5 4--5
+      [1] 1--2 1--2 1--3 1--3 1--4 3--4 4--5 2--5
 
 ---
 
@@ -80,7 +80,7 @@
       IGRAPH D--- 10 9 -- Growing random graph
       + attr: name (g/c), m (g/n), citation (g/l)
       + edges:
-      [1] 2->2 2->3 4->4 4->4 3->2 1->3 1->8 5->6 5->4
+      [1] 2->1 3->3 4->3 3->3 1->1 2->1 8->5 5->5 4->4
 
 # growing_random_game_impl errors
 
@@ -356,7 +356,7 @@
 # sbm_game_impl basic
 
     Code
-      sbm_game_impl(n = 5, pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3))
+      sbm_game_impl(pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3))
     Output
       IGRAPH U--- 5 6 -- Stochastic block model
       + attr: name (g/c), loops (g/l)
@@ -366,8 +366,8 @@
 ---
 
     Code
-      sbm_game_impl(n = 5, pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3),
-      directed = TRUE, loops = TRUE)
+      sbm_game_impl(pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3), directed = TRUE,
+      loops = TRUE)
     Output
       IGRAPH D--- 5 14 -- Stochastic block model
       + attr: name (g/c), loops (g/l)
@@ -377,10 +377,11 @@
 # sbm_game_impl errors
 
     Code
-      sbm_game_impl(n = -1, pref_matrix = matrix(0.5, 2, 2), block_sizes = c(2, 3))
+      sbm_game_impl(pref_matrix = matrix(0.5, 2, 3), block_sizes = c(2, 3))
     Condition
       Error in `sbm_game_impl()`:
-      ! Sum of the block sizes (5) must equal the number of vertices (-1).
+      ! Preference matrix is not square. Invalid value
+      Source: <file>:<line>
 
 # hsbm_game_impl basic
 
@@ -496,7 +497,7 @@
     Condition
       Warning in `dot_product_game_impl()`:
       Greater than 1 connection probability in dot-product graph.
-      Source: games/dotproduct.c:86
+      Source: games/dotproduct.c:85
     Output
       IGRAPH U--- 2 1 -- 
       + edge:
@@ -509,7 +510,7 @@
     Condition
       Warning in `dot_product_game_impl()`:
       Greater than 1 connection probability in dot-product graph.
-      Source: games/dotproduct.c:86
+      Source: games/dotproduct.c:85
     Output
       IGRAPH D--- 2 2 -- 
       + edges:

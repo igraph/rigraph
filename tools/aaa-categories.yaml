@@ -541,6 +541,7 @@ structural:
   mutual-edges:
     - igraph_has_mutual
     - igraph_is_mutual
+    - igraph_is_reciprocal
     - igraph_reciprocity
   neighborhood-of-a-vertex:
     - igraph_neighborhood

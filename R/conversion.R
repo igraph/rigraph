@@ -283,46 +283,20 @@ get.adjacency.dense <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
-  loops = c("once", "twice", "ignore"),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
-
-  if (is.logical(loops)) {
-    loops <- ifelse(loops, "once", "ignore")
-    lifecycle::deprecate_warn(
-      "2.1.0",
-      "get.adjacency.dense(loops = 'must be a character')",
-      details = sprintf(
-        "Converting to get.adjacency.dense (loops = '%s')",
-        loops
-      )
-    )
-  }
   loops <- igraph_match_arg(loops)
-  # Map "ignore" to "none" for get_adjacency_impl
-  if (loops == "ignore") {
-    loops <- "none"
-  }
 
-  if (length(weights) == 0) {
-    res <- get_adjacency_impl(
-      graph,
-      type,
-      weights = numeric(),
-      loops
-    )
-  } else {
-    # faster than a specialized implementation
-    res <- as.matrix(get.adjacency.sparse(
-      graph,
-      type = type,
-      weights = weights,
-      names = names
-    ))
-  }
+  res <- get_adjacency_impl(
+    graph,
+    type,
+    weights = weights,
+    loops
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
     colnames(res) <- rownames(res) <- vertex_attr(graph, "name")
@@ -334,18 +308,20 @@ get.adjacency.sparse <- function(
   graph,
   type = c("both", "upper", "lower"),
   weights = numeric(),
+  loops = c("twice", "once", "none"),
   names = TRUE
 ) {
   ensure_igraph(graph)
 
   type <- igraph_match_arg(type)
+  loops <- igraph_match_arg(loops)
 
   # Use the library implementation
   sparse_adjacency <- get_adjacency_sparse_impl(
     graph,
     type,
     weights,
-    loops = "once"
+    loops = loops
   )
 
   # Convert to proper Matrix object
@@ -385,8 +361,19 @@ get.adjacency.sparse <- function(
 #'     \item A character scalar: the name of an edge attribute whose values are
 #'       used as weights. The attribute must be numeric or logical.
 #'   }
-#'   If multiple edges share endpoints, the value of an arbitrarily chosen edge
-#'   is included in the matrix.
+#'   If multiple edges share endpoints, their weights are summed.
+#' @param loops Character scalar, how a loop edge enters the diagonal of an
+#'   undirected graph: `"twice"` (the default) counts it twice, so that the
+#'   row sums are the degrees that [degree()] gives, `"once"` counts it once,
+#'   and `"none"` leaves it out. A weighted loop contributes twice its weight
+#'   with `"twice"`, as in [strength()]. In a directed graph and with
+#'   `type = "upper"` or `"lower"`, a loop is counted once on the diagonal
+#'   unless `loops = "none"`. See [graph_from_adjacency_matrix()] for the
+#'   reverse conversion; with the same `loops` it gives back the graph.
+#'
+#'   Before igraph 3.0.0, a loop was counted once; a warning, given once per
+#'   session, points this out when the result has a loop of an undirected
+#'   graph on its diagonal and `loops` is not given.
 #' @param attr `r lifecycle::badge("deprecated")` Use `weights` instead. A
 #'   character edge attribute name is forwarded to `weights` unchanged; `NULL`
 #'   becomes `weights = NA`, since `attr = NULL` asked for a traditional
@@ -421,6 +408,7 @@ as_adjacency_matrix <- function(
   weights = NULL,
   names = TRUE,
   sparse = NULL,
+  loops = c("twice", "once", "none"),
   edges = deprecated(),
   attr = deprecated()
 ) {
@@ -492,17 +480,45 @@ as_adjacency_matrix <- function(
     fn = "as_adjacency_matrix"
   )
 
+  type <- igraph_match_arg(type)
+  if (missing(loops)) {
+    if (type == "both" && !is_directed(graph) && any_loop(graph)) {
+      warn_loops_twice("as_adjacency_matrix")
+    }
+  }
+  loops <- igraph_match_arg(loops)
+
   if (sparse) {
-    get.adjacency.sparse(graph, type = type, weights = weights, names = names)
+    get.adjacency.sparse(
+      graph,
+      type = type,
+      weights = weights,
+      loops = loops,
+      names = names
+    )
   } else {
     get.adjacency.dense(
       graph,
       type = type,
       weights = weights,
-      names = names,
-      loops = "once"
+      loops = loops,
+      names = names
     )
   }
+}
+
+# Once per session: a loop of an undirected graph counts twice on the diagonal
+# of an adjacency matrix as of igraph 3.0.0, where it counted once
+warn_loops_twice <- function(fn, call = rlang::caller_env()) {
+  cli::cli_warn(
+    c(
+      "{.fn {fn}} counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.",
+      i = "Give {.arg loops} to choose: {.code loops = \"twice\"} keeps the new behavior, {.code loops = \"once\"} the earlier one."
+    ),
+    .frequency = "once",
+    .frequency_id = paste0("igraph_loops_twice_", fn),
+    call = call
+  )
 }
 
 #' Convert a graph to an adjacency matrix
@@ -547,8 +563,18 @@ as_adj <- function(
 #' @param names Whether to return a character matrix containing vertex
 #'   names (i.e. the `name` vertex attribute) if they exist or numeric
 #'   vertex IDs.
-#' @return A `ecount(graph)` by 2 numeric matrix.
-#' @seealso [graph_from_adjacency_matrix()], [read_graph()]
+#' @param flat Logical scalar.
+#'   If `FALSE` (the default), the edges are returned as a two-column matrix
+#'   with one row per edge.
+#'   If `TRUE`, they are returned as a vector `c(from1, to1, from2, to2, ...)`,
+#'   the form that [make_graph()] takes, without the cost of transposing the matrix.
+#' @return If `flat = FALSE`, an `ecount(graph)` by 2 matrix.
+#'   If `flat = TRUE`, a vector of length `2 * ecount(graph)`.
+#'   The entries are the values of the `name` vertex attribute if `names = TRUE`
+#'   and the graph has one, otherwise numeric vertex IDs.
+#'   A round trip through [make_graph()] needs character names or `names = FALSE`,
+#'   because numeric names would be read as vertex IDs.
+#' @seealso [graph_from_adjacency_matrix()], [read_graph()], [make_graph()]
 #' @keywords graphs
 #' @examples
 #'
@@ -558,12 +584,19 @@ as_adj <- function(
 #' V(g)$name <- LETTERS[seq_len(gorder(g))]
 #' as_edgelist(g)
 #'
+#' # A flat vector of edges, as taken by make_graph()
+#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+#' edges <- as_edgelist(g2, flat = TRUE)
+#' edges
+#' identical_graphs(g2, make_graph(edges, directed = TRUE))
+#'
 #' @family conversion
 #' @export
 as_edgelist <- function(
   graph,
   ...,
-  names = TRUE
+  names = TRUE,
+  flat = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_edgelist, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -606,10 +639,15 @@ as_edgelist <- function(
   # END GENERATED ARG_HANDLE
 
   ensure_igraph(graph)
-  res <- matrix(get_edgelist_impl(graph = graph, bycol = TRUE), ncol = 2)
-  res <- res + 1
+  check_bool(flat)
+  # bycol = FALSE gives c(from1, to1, from2, to2, ...),
+  # bycol = TRUE gives all sources first, then all targets (column-major matrix).
+  res <- get_edgelist_impl(graph = graph, bycol = !flat) + 1
   if (names && "name" %in% vertex_attr_names(graph)) {
-    res <- matrix(vertex_attr(graph, "name")[res], ncol = 2)
+    res <- vertex_attr(graph, "name")[res]
+  }
+  if (!flat) {
+    res <- matrix(res, ncol = 2)
   }
 
   res
@@ -687,7 +725,7 @@ as_edgelist <- function(
 #'
 #' g <- make_ring(10)
 #' as_directed(g, "mutual")
-#' g2 <- make_star(10)
+#' g2 <- make_star(10, mode = "in")
 #' as_undirected(g)
 #'
 #' # Combining edge attributes
@@ -709,7 +747,7 @@ as_edgelist <- function(
 #'   1, 2, 3, 2, 3, 4, 3, 4, 5, 4, 5, 4,
 #'   6, 7, 7, 6, 7, 8, 7, 8, 8, 7, 8, 9, 8, 9,
 #'   9, 8, 9, 8, 9, 9, 10, 10, 10, 10
-#' ))
+#' ), directed = TRUE)
 #' E(g4)$weight <- seq_len(ecount(g4))
 #' ug4 <- as_undirected(g4,
 #'   mode = "mutual",
@@ -860,9 +898,11 @@ as_undirected <- function(
 #'   to include in the lists. \sQuote{`out`} is for outgoing edges/vertices,
 #'   \sQuote{`in`} is for incoming edges/vertices, \sQuote{`all`} is
 #'   for both. This argument is ignored for undirected graphs.
-#' @param loops Character scalar, one of `"ignore"` (to omit loops), `"twice"`
-#'   (to include loop edges twice) and `"once"` (to include them once). `"twice"`
-#'   is not allowed for directed graphs and will be replaced with `"once"`.
+#' @param loops Character scalar, how to list a loop edge: `"twice"` (the
+#'   default), `"once"`, or `"none"` to omit loops. `"ignore"` is a synonym of
+#'   `"none"`. In a directed graph a loop is listed once with `mode = "out"` or
+#'   `"in"`, and twice with `mode = "all"` unless `loops = "once"`, the same as
+#'   in [neighbors()] and [degree()].
 #' @param multiple Logical, set to `FALSE` to use only one representative
 #'   of each set of parallel edges.
 #' @return A list of `igraph.vs` or a list of numeric vectors depending on
@@ -886,7 +926,7 @@ as_adj_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore"),
+  loops = c("twice", "once", "none", "ignore"),
   multiple = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_list, do not edit, see tools/generate-migrations.R
@@ -935,16 +975,22 @@ as_adj_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   multiple <- if (multiple) 1 else 0
   on.exit(.Call(Rx_igraph_finalizer))
@@ -966,7 +1012,7 @@ as_adj_edge_list <- function(
   graph,
   ...,
   mode = c("all", "out", "in", "total"),
-  loops = c("twice", "once", "ignore")
+  loops = c("twice", "once", "none", "ignore")
 ) {
   # BEGIN GENERATED ARG_HANDLE: as_adj_edge_list, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -1010,16 +1056,22 @@ as_adj_edge_list <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  if (missing(mode)) {
+    warn_mode_default(graph, "as_adj_edge_list")
+  }
+
   ensure_igraph(graph)
 
   mode <- igraph_match_arg(mode)
   mode <- as.numeric(switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3))
   loops <- igraph_match_arg(loops)
-  loops <- as.numeric(switch(loops, "ignore" = 0, "twice" = 1, "once" = 2))
-
-  if (is_directed(graph) && loops == 1) {
-    loops <- 2
-  }
+  loops <- as.numeric(switch(
+    loops,
+    "none" = 0,
+    "ignore" = 0,
+    "twice" = 1,
+    "once" = 2
+  ))
 
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(Rx_igraph_get_adjedgelist, graph, mode, loops)
@@ -1315,60 +1367,23 @@ get.incidence.dense <- function(
   names,
   weights = numeric()
 ) {
-  if (length(weights) == 0) {
-    # Upstream can weigh the matrix by edge weights (krlmlr/igraph@829b348),
-    # which get_biadjacency_impl() takes from the weight attribute:
-    # NA ignores them here, and the weighted matrix is built below.
-    res <- get_biadjacency_impl(
-      graph = graph,
-      types = types,
-      weights = NA
-    )
-
-    if (names && "name" %in% vertex_attr_names(graph)) {
-      rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
-      colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
-    } else {
-      rownames(res$res) <- res$row_ids
-      colnames(res$res) <- res$col_ids
-    }
-    return(res$res)
-  }
-
-  types <- handle_vertex_type_arg(types, graph)
-
-  vc <- vcount(graph)
-  n1 <- sum(!types)
-  n2 <- vc - n1
-  res <- matrix(0, n1, n2)
-
-  recode <- numeric(vc)
-  # move from 1..n indexing to 1..n1 row indices for type == FALSE
-  # and 1..n2 col indices for type == TRUE
-  # recode holds the mapping [1..n] -> [1..n1,1..n2]
-  recode[!types] <- seq_len(n1)
-  recode[types] <- seq_len(n2)
-
-  el <- as_edgelist(graph, names = FALSE)
-  idx <- types[el[, 1]]
-  el[] <- recode[el]
-
-  # switch order of source/target such that nodes with
-  # type == FALSE are in el[ ,1]
-  el[idx, ] <- el[idx, 2:1]
-  # el[ ,1] only holds values 1..n1 and el[ ,2] values 1..n2
-  # and we can populate the matrix
-  res[el] <- weights
+  # get_biadjacency_impl() falls back to the `weight` edge attribute
+  # when `weights` is NULL; NA switches that off for the unweighted matrix.
+  # With weights, it sums those of parallel edges.
+  res <- get_biadjacency_impl(
+    graph = graph,
+    types = types,
+    weights = if (length(weights) == 0) NA else weights
+  )
 
   if (names && "name" %in% vertex_attr_names(graph)) {
-    rownames(res) <- vertex_attr(graph, "name")[which(!types)]
-    colnames(res) <- vertex_attr(graph, "name")[which(types)]
+    rownames(res$res) <- vertex_attr(graph, "name")[res$row_ids]
+    colnames(res$res) <- vertex_attr(graph, "name")[res$col_ids]
   } else {
-    rownames(res) <- which(!types)
-    colnames(res) <- which(types)
+    rownames(res$res) <- res$row_ids
+    colnames(res$res) <- res$col_ids
   }
-
-  res
+  res$res
 }
 
 get.incidence.sparse <- function(
@@ -1404,7 +1419,12 @@ get.incidence.sparse <- function(
   el[change, ] <- el[change, 2:1]
   el[, 2] <- el[, 2] - n1
 
-  value <- if (length(weights) == 0) rep(1, nrow(el)) else weights
+  # All-NA weights mean unweighted, as in get_biadjacency_impl() on the dense path.
+  value <- if (length(weights) == 0 || all(is.na(weights))) {
+    rep(1, nrow(el))
+  } else {
+    weights
+  }
 
   res <- Matrix::spMatrix(n1, n2, i = el[, 1], j = el[, 2], x = value)
 
@@ -1944,6 +1964,22 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' symbolic edge list given in `d` is checked to contain only vertex names
 #' listed in `vertices`.
 #'
+#' If `vertex_ids` is `TRUE`, the first two columns of the edge data frame `d`
+#' are interpreted as numeric vertex IDs instead of symbolic vertex names.
+#' In this case:
+#' * The IDs must be positive whole numbers.
+#' * Row `i` of `vertices` describes the vertex with ID `i`,
+#'   so `vertices` needs at least as many rows as the largest ID in `d`.
+#'   Vertices without edges are kept.
+#' * All columns of `vertices` are added as vertex attributes.
+#'   No \sQuote{`name`} attribute is created unless `vertices` has a `name`
+#'   column.
+#' * If `vertices` is `NULL`, the number of vertices is the largest vertex ID
+#'   in `d`.
+#'
+#' This is the inverse of `as_data_frame(what = "both")` for graphs without
+#' vertex names.
+#'
 #' Typically, the data frames are exported from some spreadsheet software like
 #' Excel and are imported into R via [read.table()],
 #' [read.delim()] or [read.csv()].
@@ -1971,7 +2007,8 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' is returned, in a list with named entries `vertices` and `edges`.
 #'
 #' @param d A data frame containing a symbolic edge list in the first two
-#'   columns. Additional columns are considered as edge attributes.  Since
+#'   columns, or numeric vertex IDs if `vertex_ids` is `TRUE`.
+#'   Additional columns are considered as edge attributes.  Since
 #'   version 0.7 this argument is coerced to a data frame with
 #'   `as.data.frame`.
 #' @param directed Logical, whether or not to create a directed graph.
@@ -1979,6 +2016,9 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' @param vertices A data frame with vertex metadata, or `NULL`. See
 #'   details below. Since version 0.7 this argument is coerced to a data frame
 #'   with `as.data.frame`, if not `NULL`.
+#' @param vertex_ids Logical, whether the first two columns of `d` contain
+#'   numeric vertex IDs rather than symbolic vertex names.
+#'   See details below.
 #' @return An igraph graph object for `graph_from_data_frame()`, and either a
 #'   data frame or a list of two data frames named `edges` and
 #'   `vertices` for `as.data.frame`.
@@ -2025,12 +2065,26 @@ graph.data.frame <- function(d, directed = TRUE, vertices = NULL) {
 #' as_data_frame(g, what = "vertices")
 #' as_data_frame(g, what = "edges")
 #'
+#' ## Round trip for a graph without vertex names,
+#' ## including the isolated vertex 5
+#' g2 <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1), n = 5, directed = FALSE)
+#' V(g2)$color <- c("red", "green", "blue", "red", "green")
+#' df <- as_data_frame(g2, what = "both")
+#' g3 <- graph_from_data_frame(
+#'   df$edges,
+#'   directed = FALSE,
+#'   vertices = df$vertices,
+#'   vertex_ids = TRUE
+#' )
+#' identical_graphs(g2, g3)
+#'
 #' @export
 graph_from_data_frame <- function(
   d,
   directed = TRUE,
   ...,
-  vertices = NULL
+  vertices = NULL,
+  vertex_ids = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: graph_from_data_frame, do not edit, see tools/generate-migrations.R
   # fmt: skip
@@ -2072,6 +2126,8 @@ graph_from_data_frame <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  check_bool(vertex_ids)
+
   d <- as.data.frame(d)
   if (!is.null(vertices)) {
     vertices <- as.data.frame(vertices)
@@ -2084,28 +2140,36 @@ graph_from_data_frame <- function(
   ## Handle if some elements are 'NA' (first two columns are interpreted as from/to)
   ensure_no_na(d[, 1:2], "edge data frame")
 
-  if (!is.null(vertices) && anyNA(vertices[, 1])) {
-    cli::cli_warn(
-      "In {.code vertices[,1]}, {.code NA} elements were replaced with string {.str NA}."
-    )
-    vertices[, 1][is.na(vertices[, 1])] <- "NA"
+  if (vertex_ids) {
+    return(graph_from_data_frame_ids(d, directed, vertices))
   }
 
   names <- unique(c(as.character(d[, 1]), as.character(d[, 2])))
   if (!is.null(vertices)) {
     names2 <- names
-    vertices <- as.data.frame(vertices)
     if (ncol(vertices) < 1) {
-      cli::cli_abort("{.arg vertices} contains no rows")
+      cli::cli_abort(c(
+        "{.arg vertices} contains no columns.",
+        i = "Use {.code vertex_ids = TRUE} if {.arg d} contains numeric vertex IDs."
+      ))
+    }
+    if (anyNA(vertices[, 1])) {
+      cli::cli_warn(
+        "In {.code vertices[,1]}, {.code NA} elements were replaced with string {.str NA}."
+      )
+      vertices[, 1][is.na(vertices[, 1])] <- "NA"
     }
     names <- as.character(vertices[, 1])
     if (anyDuplicated(names) > 0) {
       cli::cli_abort("{.arg vertices} contains duplicated vertex names")
     }
     if (!all(names2 %in% names)) {
-      cli::cli_abort(
-        "Some vertex names in {.arg d} are not listed in {.arg vertices}"
-      )
+      cli::cli_abort(c(
+        "Some vertex names in {.arg d} are not listed in {.arg vertices}",
+        i = if (are_vertex_ids(c(d[, 1], d[, 2]), nrow(vertices))) {
+          "Use {.code vertex_ids = TRUE} if {.arg d} contains numeric vertex IDs."
+        }
+      ))
     }
   }
 
@@ -2132,17 +2196,62 @@ graph_from_data_frame <- function(
   edges <- to_vertex_pairs(match(from, names), match(to, names))
 
   # edge attributes
-  attrs <- list()
-  if (ncol(d) > 2) {
-    for (i in 3:ncol(d)) {
-      newval <- d[, i]
-      attrs[[names(d)[i]]] <- newval
-    }
-  }
+  attrs <- edge_attrs_from_data_frame(d)
 
   # add the edges
   g <- add_edges(g, edges, attr = attrs)
   g
+}
+
+# `vertex_ids = TRUE`: the first two columns of `d` are vertex IDs,
+# and every column of `vertices` is a vertex attribute, so no `name` is created.
+# This is the inverse of `as_data_frame(what = "both")` for unnamed graphs.
+graph_from_data_frame_ids <- function(
+  d,
+  directed,
+  vertices,
+  call = caller_env()
+) {
+  ids <- c(d[, 1], d[, 2])
+  if (!are_vertex_ids(ids)) {
+    cli::cli_abort(
+      "The first two columns of {.arg d} must contain positive whole numbers if {.code vertex_ids = TRUE}.",
+      call = call
+    )
+  }
+
+  n <- if (is.null(vertices)) max(ids, 0) else nrow(vertices)
+  if (any(ids > n)) {
+    cli::cli_abort(
+      "Some vertex IDs in {.arg d} are larger than the number of rows in {.arg vertices} ({n}).",
+      call = call
+    )
+  }
+
+  g <- make_empty_graph(n = 0, directed = directed)
+  g <- add_vertices(g, n, attr = as.list(vertices))
+
+  edges <- to_vertex_pairs(as.numeric(d[, 1]), as.numeric(d[, 2]))
+  add_edges(g, edges, attr = edge_attrs_from_data_frame(d))
+}
+
+edge_attrs_from_data_frame <- function(d) {
+  attrs <- list()
+  if (ncol(d) > 2) {
+    for (i in 3:ncol(d)) {
+      attrs[[names(d)[i]]] <- d[, i]
+    }
+  }
+  attrs
+}
+
+# Whether `ids` are valid vertex IDs of a graph with `n` vertices:
+# finite positive whole numbers no larger than `n`.
+# An empty vector qualifies whatever its type, e.g. a zero-row CSV.
+are_vertex_ids <- function(ids, n = Inf) {
+  length(ids) == 0L ||
+    (is.numeric(ids) &&
+      all(is.finite(ids) & ids >= 1 & ids <= n & ids == round(ids)))
 }
 
 #' Constructor specifications for `make_()` and `sample_()`

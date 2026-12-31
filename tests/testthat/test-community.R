@@ -415,6 +415,65 @@ test_that("cut_at handles cluster_leading_eigen with deeper dendrograms", {
   }
 })
 
+test_that("dendrogram converters reject cluster_leading_eigen() results", {
+  igraph_local_seed(42)
+  # Merges of a leading eigenvector result join communities, not vertices.
+  g <- make_graph(c(1, 5, 1, 6, 6, 5, 5, 4, 2, 4, 4, 3, 2, 3), directed = FALSE)
+  lec <- cluster_leading_eigen(g)
+  expect_equal(as.vector(membership(lec)), c(1, 2, 2, 2, 1, 1))
+  expect_true(is_hierarchical(lec))
+
+  expect_snapshot(error = TRUE, as.dendrogram(lec))
+  expect_error(as.hclust(lec), "leading eigenvector", class = "rlang_error")
+  expect_error(plot_dendrogram(lec), "leading eigenvector")
+  skip_if_not_installed("ape")
+  expect_error(ape::as.phylo(lec), "leading eigenvector")
+
+  # The supported routes still work and agree with the membership.
+  expect_equal(cut_at(lec, no = 2), as.vector(membership(lec)))
+  expect_equal(length(unique(cut_at(lec, no = 1))), 1)
+})
+
+test_that("dendrogram converters still work for other hierarchical methods", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+  fg <- cluster_fast_greedy(karate)
+  hc <- as.hclust(fg)
+  expect_s3_class(hc, "hclust")
+  expect_s3_class(as.dendrogram(fg), "dendrogram")
+  # `cutree()` on the hclust agrees with `cut_at()` up to label permutation.
+  tab <- table(stats::cutree(hc, 3), cut_at(fg, no = 3))
+  expect_equal(sum(tab > 0), 3)
+
+  expect_error(as.dendrogram(cluster_louvain(karate)), "Not a hierarchical")
+})
+
+test_that("dendrogram converters work for graphs without edges (#3205)", {
+  g <- make_empty_graph(3, directed = FALSE)
+
+  fg <- cluster_fast_greedy(g)
+  dend <- as.dendrogram(fg)
+  expect_s3_class(dend, "dendrogram")
+  expect_equal(attr(dend, "members"), 3)
+  hc <- as.hclust(fg)
+  expect_s3_class(hc, "hclust")
+  expect_equal(nrow(hc$merge), 2)
+
+  wt <- cluster_walktrap(g)
+  expect_s3_class(as.dendrogram(wt), "dendrogram")
+  expect_equal(nrow(as.hclust(wt)$merge), 2)
+
+  # A single missing merge, between two isolated vertices
+  g2 <- make_empty_graph(2, directed = FALSE)
+  expect_equal(nrow(as.hclust(cluster_fast_greedy(g2))$merge), 1)
+})
+
+test_that("dendrogram converters give a clear error for a single vertex", {
+  fg <- cluster_fast_greedy(make_empty_graph(1, directed = FALSE))
+  expect_snapshot(error = TRUE, as.dendrogram(fg))
+  expect_error(as.hclust(fg), "fewer than two vertices", class = "rlang_error")
+})
+
 test_that("cluster_leiden works", {
   igraph_local_seed(42)
 
@@ -484,22 +543,181 @@ test_that("cluster_leiden() rejects a positional resolution_parameter", {
   )
 })
 
-test_that("cluster_leiden() rejects directed graphs", {
-  ring <- make_ring(6, directed = TRUE)
-  expect_error(
-    cluster_leiden(ring, objective_function = "modularity"),
-    "only implemented for undirected graphs"
-  )
-  expect_error(
-    cluster_leiden(ring, objective_function = "CPM"),
-    "only implemented for undirected graphs"
+test_that("cluster_leiden() recovers legacy abbreviated arguments", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g <- make_graph("Zachary")
+  w <- degree(g)
+
+  # `vert` meant `vertex_weights` before `vertex_in_weights` was added.
+  igraph_local_seed(42)
+  expected <- cluster_leiden(g, resolution = 0.06, vertex_weights = w)
+  igraph_local_seed(42)
+  expect_identical(
+    membership(cluster_leiden(g, resolution = 0.06, vert = w)),
+    membership(expected)
   )
 
-  E(ring)$weight <- seq_len(ecount(ring))
+  # `res` meant `resolution_parameter`, which is defunct.
   expect_error(
-    cluster_leiden(ring, objective_function = "modularity"),
-    "only implemented for undirected graphs"
+    cluster_leiden(g, "modularity", res = 1.5),
+    class = "defunctError"
   )
+})
+
+test_that("cluster_leiden() maximizes directed modularity", {
+  igraph_local_seed(42)
+  g <- sample_pa(100, m = 2, directed = TRUE)
+  E(g)$weight <- sample(1:3, ecount(g), replace = TRUE)
+
+  res <- cluster_leiden(g, "modularity")
+  expect_equal(res$quality, modularity(g, membership(res), directed = TRUE))
+
+  # The same objective with explicit out- and in-weights
+  igraph_local_seed(42)
+  custom <- cluster_leiden(
+    g,
+    "modularity",
+    vertex_weights = strength(g, mode = "out"),
+    vertex_in_weights = strength(g, mode = "in")
+  )
+  igraph_local_seed(42)
+  res <- cluster_leiden(g, "modularity")
+  expect_equal(membership(custom), membership(res))
+  expect_equal(custom$quality, res$quality)
+})
+
+test_that("cluster_leiden() takes self-loops into account for modularity", {
+  karate <- make_graph("Zachary")
+  karate <- add_edges(karate, cbind(1:10, 1:10))
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity")
+  expect_equal(res$quality, modularity(karate, membership(res)))
+})
+
+test_that("cluster_leiden(weights = NA) ignores the weight attribute", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  unweighted <- cluster_leiden(karate, "modularity")
+
+  E(karate)$weight <- rep(c(1, 10), length.out = ecount(karate))
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity", weights = NA)
+  expect_equal(membership(res), membership(unweighted))
+  expect_equal(res$quality, unweighted$quality)
+})
+
+test_that("cluster_leiden() ignores a weight vertex attribute", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  plain <- cluster_leiden(karate, "CPM", resolution = 0.05)
+
+  V(karate)$weight <- rep(c(1, 100), length.out = vcount(karate))
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "CPM", resolution = 0.05)
+  expect_equal(membership(res), membership(plain))
+
+  # Nor as `vertex_in_weights` when only `vertex_weights` is given
+  igraph_local_seed(42)
+  custom <- cluster_leiden(
+    karate,
+    "modularity",
+    vertex_weights = degree(karate)
+  )
+  V(karate)$weight <- NULL
+  igraph_local_seed(42)
+  custom_plain <- cluster_leiden(
+    karate,
+    "modularity",
+    vertex_weights = degree(karate)
+  )
+  expect_equal(membership(custom), membership(custom_plain))
+
+  foodweb <- make_graph(c(1, 2, 2, 3, 3, 1, 3, 4, 4, 5, 5, 6, 6, 4), directed = TRUE)
+  w <- degree(foodweb, mode = "out")
+  igraph_local_seed(42)
+  directed_plain <- cluster_leiden(foodweb, "modularity", vertex_weights = w)
+  V(foodweb)$weight <- 1:6
+  igraph_local_seed(42)
+  directed_attr <- cluster_leiden(foodweb, "modularity", vertex_weights = w)
+  expect_equal(membership(directed_attr), membership(directed_plain))
+})
+
+test_that("cluster_leiden() scales the resolution for custom vertex weights with modularity", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity", resolution = 0.8)
+  igraph_local_seed(42)
+  custom <- cluster_leiden(
+    karate,
+    "modularity",
+    resolution = 0.8,
+    vertex_weights = degree(karate)
+  )
+  expect_equal(membership(custom), membership(res))
+  expect_equal(custom$quality, res$quality)
+})
+
+test_that("cluster_leiden() with ER equals CPM at the density resolution", {
+  karate <- make_graph("Zachary")
+  p <- 2 * ecount(karate) / vcount(karate)^2
+  igraph_local_seed(42)
+  er <- cluster_leiden(karate, "ER", resolution = 0.5)
+  igraph_local_seed(42)
+  cpm <- cluster_leiden(karate, "CPM", resolution = 0.5 * p)
+  expect_equal(membership(er), membership(cpm))
+  expect_equal(er$quality, cpm$quality)
+})
+
+test_that("cluster_leiden() warns when CPM is used without a resolution", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  expect_snapshot(res <- cluster_leiden(karate))
+  expect_no_warning(cluster_leiden(karate, resolution = 1))
+  expect_no_warning(cluster_leiden(karate, "modularity"))
+})
+
+test_that("cluster_leiden() errors", {
+  karate <- make_graph("Zachary")
+  E(karate)$weight <- c(-1, rep(1, ecount(karate) - 1))
+  expect_snapshot_igraph_error(cluster_leiden(karate, "modularity"))
+  expect_snapshot_igraph_error(
+    cluster_leiden(karate, "ER", weights = NA, vertex_weights = degree(karate))
+  )
+  expect_snapshot_igraph_error(
+    cluster_leiden(
+      karate,
+      "CPM",
+      resolution = 0.1,
+      vertex_in_weights = degree(karate)
+    )
+  )
+  expect_snapshot_igraph_error(
+    cluster_leiden(karate, "modularity", vertex_weights = c(NA, 2:34))
+  )
+  expect_snapshot_igraph_error(
+    cluster_leiden(
+      karate,
+      "modularity",
+      weights = c(NA, 2:78),
+      vertex_weights = 1:34
+    )
+  )
+})
+
+test_that("cluster_leiden(n_iter = 0) iterates until convergence", {
+  karate <- make_graph("Zachary")
+  igraph_local_seed(42)
+  res <- cluster_leiden(karate, "modularity", n_iter = 0)
+  expect_equal(res$quality, modularity(karate, membership(res)))
+  # A converged partition does not change in a further iteration
+  igraph_local_seed(1)
+  again <- cluster_leiden(
+    karate,
+    "modularity",
+    initial_membership = membership(res),
+    n_iter = 1
+  )
+  expect_equal(membership(again), membership(res))
 })
 
 test_that("cluster_leiden() reports modularity as its quality", {
@@ -709,6 +927,19 @@ test_that("split_join_distance works", {
   expect_equal(com_sjd, c(0, 17))
 })
 
+test_that("split_join_distance() accepts character memberships (#3205)", {
+  m <- c(1, 1, 2, 2, 3)
+  expect_equal(unname(split_join_distance(letters[m], letters[m])), c(0, 0))
+  expect_equal(
+    split_join_distance(letters[m], rep("x", 5)),
+    split_join_distance(m, rep(1, 5))
+  )
+  expect_equal(
+    sum(split_join_distance(letters[m], c("a", "b", "b", "a", "c"))),
+    compare(letters[m], c("a", "b", "b", "a", "c"), measure = "split.join")
+  )
+})
+
 test_that("groups works", {
   g <- make_ring(10) + make_full_graph(5)
   gr <- groups(components(g))
@@ -737,14 +968,33 @@ test_that("groups works", {
 
 test_that("voronoi works", {
   res <- voronoi_cells(make_ring(10), c(1, 6))
-  expect_equal(res$membership, c(0, 0, 0, 1, 1, 1, 1, 1, 0, 0))
+  expect_equal(res$membership, c(1, 1, 1, 2, 2, 2, 2, 2, 1, 1))
   expect_equal(res$distances, c(0, 1, 2, 2, 1, 0, 1, 2, 2, 1))
 })
 
 test_that("voronoi works with weights", {
   res <- voronoi_cells(make_ring(10), c(1, 6), weights = 1:10)
-  expect_equal(res$membership, c(0, 0, 0, 0, 1, 1, 1, 1, 0, 0))
+  expect_equal(res$membership, c(1, 1, 1, 1, 2, 2, 2, 2, 1, 1))
   expect_equal(res$distances, c(0, 1, 3, 6, 5, 0, 6, 13, 19, 10))
+})
+
+test_that("voronoi_cells() gives NA membership to unreachable vertices", {
+  g <- make_graph(c(1, 2, 3, 4), directed = FALSE)
+  res <- voronoi_cells(g, 1)
+  expect_equal(res$membership, c(1, 1, NA, NA))
+  expect_equal(res$distances, c(0, 1, Inf, Inf))
+})
+
+test_that("voronoi_cells() rejects arguments in `...` (#3206)", {
+  g <- make_ring(6)
+  expect_error(
+    voronoi_cells(g, c(1, 4), foo = 1),
+    class = "rlib_error_dots_nonempty"
+  )
+  expect_error(
+    voronoi_cells(g, c(1, 4), 1:6),
+    class = "rlib_error_dots_nonempty"
+  )
 })
 
 test_that("contract works", {
@@ -759,14 +1009,15 @@ test_that("contract works", {
 
   expect_equal(g2$name, g$name)
   expect_equal(V(g2)$name, c("a, b", "c, d", "e, f", "g, h", "i, j"))
+  # A loop counts twice on the diagonal
   expect_equal(
     as_unnamed_dense_matrix(g2[]),
     cbind(
-      c(10, 9, 0, 0, 7),
-      c(9, 3, 6, 0, 0),
-      c(0, 6, 4, 8, 0),
-      c(0, 0, 8, 5, 1),
-      c(7, 0, 0, 1, 2)
+      c(20, 9, 0, 0, 7),
+      c(9, 6, 6, 0, 0),
+      c(0, 6, 8, 8, 0),
+      c(0, 0, 8, 10, 1),
+      c(7, 0, 0, 1, 4)
     )
   )
 })
@@ -1059,6 +1310,131 @@ test_that("cluster_spinglass() covers migrated tail args and positional recovery
   expect_identical(res_legacy, cluster_spinglass(karate, weights = w))
 })
 
+test_that("cluster_spinglass() returns the optimized value as `quality`", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+
+  res <- cluster_spinglass(karate, gamma = 2)
+  expect_equal(
+    res$quality,
+    modularity(karate, membership(res), resolution = 2)
+  )
+  expect_identical(modularity(res), res$quality)
+})
+
+test_that("cluster_spinglass() ignores edge directions with the original implementation", {
+  igraph_local_seed(42)
+  directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
+  # A mutual pair, which the undirected graph has as two parallel edges.
+  directed <- add_edges(directed, c(2, 1))
+  E(directed)$weight <- seq_len(ecount(directed))
+  undirected <- graph_from_edgelist(as_edgelist(directed), directed = FALSE)
+  E(undirected)$weight <- E(directed)$weight
+
+  set.seed(1)
+  res_directed <- cluster_spinglass(directed)
+  set.seed(1)
+  res_undirected <- cluster_spinglass(undirected)
+  expect_identical(res_directed, res_undirected)
+
+  expect_identical(
+    cluster_spinglass(directed, vertex = 1),
+    cluster_spinglass(undirected, vertex = 1)
+  )
+  expect_identical(
+    cluster_spinglass(directed, vertex = V(directed)[1]),
+    cluster_spinglass(undirected, vertex = 1)
+  )
+})
+
+test_that("cluster_spinglass() sums the weights of a mutual pair with `vertex`", {
+  # Two triangles joined by the edge 3-4; 1 -> 2 and 2 -> 1 have weights 1 and 2.
+  g <- make_graph(
+    c(1, 2, 2, 1, 2, 3, 3, 1, 4, 5, 5, 6, 6, 4, 3, 4),
+    directed = TRUE
+  )
+  E(g)$weight <- c(1, 2, 1, 1, 1, 1, 1, 1)
+
+  res <- cluster_spinglass(g, vertex = 1)
+  expect_identical(sort(res$community), c(1, 2, 3))
+  expect_identical(res$inner.links, 5)
+  expect_identical(res$outer.links, 1)
+})
+
+test_that("cluster_spinglass() requires a single `vertex`", {
+  expect_error(
+    cluster_spinglass(make_graph("Zachary"), vertex = 1:2),
+    "exactly one vertex"
+  )
+})
+
+test_that("cluster_spinglass() takes directed graphs into account with the neg implementation", {
+  igraph_local_seed(42)
+  directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
+
+  res <- cluster_spinglass(directed, algorithm = "neg")
+  expect_s3_class(res, "communities")
+  expect_length(membership(res), vcount(directed))
+})
+
+test_that("cluster_spinglass() rejects self-loops", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 1, 1, 1), directed = FALSE)
+
+  expect_error(cluster_spinglass(g), "self-loops")
+  expect_error(cluster_spinglass(g, vertex = 1), "self-loops")
+})
+
+test_that("cluster_spinglass() accepts disconnected graphs", {
+  igraph_local_seed(42)
+  g <- make_full_graph(4) %du% make_full_graph(4)
+
+  res <- cluster_spinglass(g)
+  expect_length(membership(res), vcount(g))
+  expect_identical(
+    sort(cluster_spinglass(g, vertex = 5)$community),
+    c(5, 6, 7, 8)
+  )
+})
+
+test_that("cluster_spinglass() treats the `random` update rule as `simple`", {
+  igraph_local_seed(42)
+  karate <- make_graph("Zachary")
+
+  set.seed(1)
+  res_random <- cluster_spinglass(karate, update_rule = "random")
+  set.seed(1)
+  res_simple <- cluster_spinglass(karate, update_rule = "simple")
+  expect_identical(res_random, res_simple)
+
+  expect_error(
+    cluster_spinglass(karate, update_rule = "random", algorithm = "neg"),
+    "configuration model"
+  )
+  expect_error(
+    cluster_spinglass(karate, vertex = 1, update_rule = "random"),
+    "configuration model"
+  )
+})
+
+test_that("cluster_spinglass() returns a community that contains `vertex`", {
+  karate <- make_graph("Zachary")
+  V(karate)$name <- paste0("v", seq_len(vcount(karate)))
+
+  for (v in c(1, 17, 34)) {
+    res <- cluster_spinglass(karate, vertex = v)
+    expect_named(
+      res,
+      c("community", "cohesion", "adhesion", "inner.links", "outer.links"),
+      ignore.order = TRUE
+    )
+    expect_true(v %in% res$community)
+  }
+  expect_identical(
+    cluster_spinglass(karate, vertex = "v17"),
+    cluster_spinglass(karate, vertex = 17)
+  )
+})
+
 test_that("cluster_walktrap() covers migrated tail args and positional recovery", {
   rlang::local_options(lifecycle_verbosity = "warning")
   karate <- make_graph("Zachary")
@@ -1212,4 +1588,98 @@ test_that("cluster_infomap() code length on the karate graph", {
   karate <- make_graph("Zachary")
   res <- cluster_infomap(karate, n_trials = 1)
   expect_equal(code_len(res), 4.382363, tolerance = 1e-6)
+})
+
+test_that("community functions ignore the `weight` attribute with `weights = NA`", {
+  # The weights strongly favor groups that cut across the two cliques.
+  unweighted <- make_full_graph(4) %du% make_full_graph(4)
+  unweighted <- add_edges(unweighted, c(1, 5, 2, 6))
+  weighted <- unweighted
+  E(weighted)$weight <- 1
+  E(weighted)[c(1, 5) %--% c(1, 5)]$weight <- 100
+  E(weighted)[c(2, 6) %--% c(2, 6)]$weight <- 100
+
+  expect_ignores_weight <- function(fun) {
+    set.seed(42)
+    expected <- fun(unweighted)
+    set.seed(42)
+    ignored <- fun(weighted, weights = NA)
+    set.seed(42)
+    used <- fun(weighted)
+    expect_equal(ignored, expected)
+    expect_false(isTRUE(all.equal(used, expected)))
+  }
+  modularity_of <- function(cluster) {
+    function(...) modularity(cluster(...))
+  }
+
+  expect_ignores_weight(modularity_of(cluster_louvain))
+  expect_ignores_weight(modularity_of(cluster_leading_eigen))
+  expect_ignores_weight(modularity_matrix)
+
+  skip_if_no_glpk()
+  expect_ignores_weight(modularity_of(cluster_optimal))
+})
+
+test_that("membership() of a result without membership picks the best level", {
+  karate <- make_graph("Zachary")
+
+  wt <- cluster_walktrap(karate)
+  wt_nomemb <- cluster_walktrap(karate, membership = FALSE)
+  expect_null(wt_nomemb$membership)
+  expect_equal(membership(wt_nomemb), membership(wt))
+
+  fg <- cluster_fast_greedy(karate)
+  fg_nomemb <- cluster_fast_greedy(karate, membership = FALSE)
+  expect_null(fg_nomemb$membership)
+  expect_equal(membership(fg_nomemb), membership(fg))
+
+  eb <- cluster_edge_betweenness(karate)
+  eb_nomemb <- cluster_edge_betweenness(karate, membership = FALSE)
+  expect_null(eb_nomemb$membership)
+  # Same partition; the C core numbers the communities differently.
+  canonical <- function(x) match(x, unique(x))
+  expect_equal(
+    canonical(membership(eb_nomemb)),
+    canonical(membership(eb))
+  )
+})
+
+test_that("cluster_edge_betweenness() leaves skipped components NULL", {
+  karate <- make_graph("Zachary")
+  eb <- cluster_edge_betweenness(
+    karate,
+    merges = FALSE,
+    bridges = FALSE,
+    membership = FALSE
+  )
+  expect_null(eb$merges)
+  expect_null(eb$bridges)
+  expect_null(eb$membership)
+})
+
+test_that("cluster_fast_greedy() finds a single community in a triangle", {
+  triangle <- make_ring(3)
+
+  fg <- cluster_fast_greedy(triangle)
+  expect_equal(as.vector(membership(fg)), c(1, 1, 1))
+  expect_equal(modularity(fg), 0)
+
+  fg_nomemb <- cluster_fast_greedy(triangle, membership = FALSE)
+  expect_equal(membership(fg_nomemb), membership(fg))
+})
+
+test_that("cluster_fast_greedy() with all-zero weights has NaN modularity", {
+  g <- make_ring(5)
+
+  fg <- cluster_fast_greedy(g, weights = rep(0, ecount(g)))
+  expect_true(all(is.nan(fg$modularity)))
+  expect_equal(as.vector(membership(fg)), 1:5)
+
+  fg_nomemb <- cluster_fast_greedy(
+    g,
+    weights = rep(0, ecount(g)),
+    membership = FALSE
+  )
+  expect_equal(membership(fg_nomemb), membership(fg))
 })

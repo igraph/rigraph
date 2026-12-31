@@ -385,14 +385,10 @@ print.cohesiveBlocks <- function(x, ...) {
     if (x$vcount <= options("width")$width - 40 && b != 1) {
       o <- rep(".", x$vcount)
       o[myb[[b]]] <- "o"
-      oo <- character()
-      for (i in 1:floor(x$vcount / 10)) {
-        oo <- c(oo, o[((i - 1) * 10 + 1):(i * 10)], " ")
-      }
-      if (x$vcount %% 10) {
-        oo <- c(oo, o[(i * 10 + 1):length(o)])
-      }
-      cat("  ", paste(oo, collapse = ""), "\n")
+      # Show the vertices in groups of ten; the last group may be shorter.
+      group <- (seq_along(o) - 1) %/% 10
+      oo <- tapply(o, group, paste, collapse = "")
+      cat("  ", paste(oo, collapse = " "), "\n")
     } else {
       cat("\n")
     }

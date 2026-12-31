@@ -1,6 +1,6 @@
 /*
    igraph library.
-   Copyright (C) 2023  The igraph development team <igraph@igraph.org>
+   Copyright (C) 2023-2026  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 #include "igraph_iterators.h"
 #include "igraph_nongraph.h"
 #include "igraph_paths.h"
-#include "igraph_structural.h"
+#include "igraph_properties.h"
 #include "igraph_transitivity.h"
 
 #include "core/indheap.h"
@@ -274,6 +274,10 @@ static igraph_error_t estimate_minmax_r(
      * incident edge of a generator point, but underestimating the minimum distance does not affect
      * the radius optimization negatively. */
     *minr = igraph_vector_min(lengths);
+    if (*minr == IGRAPH_INFINITY) {
+        /* All lengths are infinite. The radius has no effect, but it must be finite. */
+        *minr = 0;
+    }
 
     /* To determine the maximum distance, we run a generator selection with r=INFINITY,
      * and record the longest actual distance encountered in the process. */
@@ -484,26 +488,29 @@ static igraph_error_t get_modularity(igraph_real_t r, igraph_real_t *modularity,
  * https://doi.org/10.1088/1367-2630/16/6/063007
  *
  * </para><para>
- * Molnár et al., Community Detection in Directed Weighted Networks using Voronoi Partitioning,
- * Scientific Reports 14, 8124 (2024)
+ * Molnár et al., Community Detection in Directed Weighted Networks using
+ * Voronoi Partitioning, Scientific Reports 14, 8124 (2024)
  * https://doi.org/10.1038/s41598-024-58624-4
  *
  * \param graph The input graph. It must be simple.
  * \param membership If not \c NULL, the membership of each vertex is returned here.
- * \param generators If not \c NULL, the generator points used for Voronoi partitioning are returned here.
- * \param modularity If not \c NULL, the modularity score of the partitioning is returned here.
- *   It is NaN for graphs with no edges.
- * \param lengths Edge lengths, or \c NULL to consider all edges as having unit length.
- *   Voronoi partitioning will use edge lengths equal to lengths / ECC where ECC is the edge
- *   clustering coefficient.
- * \param weights Edge weights, or \c NULL to consider all edges as having unit weight.
- *   Weights are used when selecting generator points, as well as for computing modularity.
- * \param mode If \c IGRAPH_OUT, distances from generator points to all other nodes are considered.
- *   If \c IGRAPH_IN, the reverse distances are used. If \c IGRAPH_ALL, edge directions are ignored.
- *   This parameter is ignored for undirected graphs.
- * \param r The radius/resolution to use when selecting generator points. The larger this value, the
- *   fewer partitions there will be. Pass in a negative value to automatically select the radius
- *   that maximizes modularity.
+ * \param generators If not \c NULL, the generator points used for Voronoi
+ *   partitioning are returned here.
+ * \param modularity If not \c NULL, the modularity score of the partitioning is
+ *   returned here. It is NaN for graphs with no edges.
+ * \param lengths Edge lengths, or \c NULL to consider all edges as having unit
+ *   length. Voronoi partitioning will use edge lengths equal to lengths / ECC
+ *   where ECC is the edge clustering coefficient.
+ * \param weights Edge weights, or \c NULL to consider all edges as having unit
+ *   weight. Weights are used when selecting generator points, as well as for
+ *   computing modularity.
+ * \param mode If \c IGRAPH_OUT, distances from generator points to all other
+ *   nodes are considered. If \c IGRAPH_IN, the reverse distances are used. If
+ *   \c IGRAPH_ALL, edge directions are ignored. This parameter is ignored for
+ *   undirected graphs.
+ * \param r The radius/resolution to use when selecting generator points. The
+ *   larger this value, the fewer partitions there will be. Pass in a negative
+ *   value to automatically select the radius that maximizes modularity.
  * \return Error code.
  *
  * \sa \ref igraph_voronoi(), \ref igraph_ecc().
@@ -601,12 +608,11 @@ igraph_error_t igraph_community_voronoi(
     IGRAPH_VECTOR_INIT_FINALLY(&lengths2, 0);
     IGRAPH_CHECK(igraph_ecc(graph, &lengths2, igraph_ess_all(IGRAPH_EDGEORDER_ID), 3, true, true));
 
-    /* Note: ECC is never NaN but it may be Inf */
+    /* Note: ECC is never NaN but it may be Inf. Infinite lengths must stay
+     * infinite in this case, instead of becoming Inf / Inf = NaN. */
     for (igraph_int_t i=0; i < no_of_edges; i++) {
-        VECTOR(lengths2)[i] = 1 / (VECTOR(lengths2)[i]);
-    }
-    if (lengths) {
-        IGRAPH_CHECK(igraph_vector_mul(&lengths2, lengths));
+        const igraph_real_t length = lengths ? VECTOR(*lengths)[i] : 1.0;
+        VECTOR(lengths2)[i] = length == IGRAPH_INFINITY ? length : length / VECTOR(lengths2)[i];
     }
 
     if (r < 0) {

@@ -30,6 +30,8 @@ migrations <- list(
       weights = NULL,
       normalized = FALSE,
       cutoff = -1,
+      sources = NULL,
+      targets = NULL,
       v = deprecated()
     ) {},
     when = "3.0.0"
@@ -69,8 +71,25 @@ migrations <- list(
       ...,
       directed = TRUE,
       weights = NULL,
+      normalized = FALSE,
       cutoff = -1,
+      sources = NULL,
+      targets = NULL,
       e = deprecated()
+    ) {},
+    when = "3.0.0"
+  ),
+
+  eigen_centrality = list(
+    old = function(graph, directed, scale, weights, options) {},
+    new = function(
+      graph,
+      ...,
+      mode = c("all", "out", "in", "total"),
+      weights = NULL,
+      options = NULL,
+      directed = deprecated(),
+      scale = deprecated()
     ) {},
     when = "3.0.0"
   ),
@@ -160,6 +179,7 @@ migrations <- list(
     new = function(
       graph,
       ...,
+      weights = NA,
       diag = FALSE
     ) {},
     when = "3.0.0"

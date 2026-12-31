@@ -43,7 +43,7 @@ migrations <- list(
     new = function(
       graph,
       ...,
-      vertex = 0
+      vertex = NULL
     ) {},
     when = "3.0.0"
   )

@@ -9,7 +9,7 @@
 \alias{is_ivs}
 \title{Independent vertex sets}
 \usage{
-ivs(graph, min = NULL, max = NULL)
+ivs(graph, min = 0, max = Inf)
 
 largest_ivs(graph)
 
@@ -25,10 +25,11 @@ is_ivs(graph, candidate)
 \item{graph}{The input graph.}
 
 \item{min}{Numeric constant, limit for the minimum size of the independent
-vertex sets to find. \code{NULL} means no limit.}
+vertex sets to find. The default \code{0} means no limit.}
 
 \item{max}{Numeric constant, limit for the maximum size of the independent
-vertex sets to find. \code{NULL} means no limit.}
+vertex sets to find. The default \code{Inf} means no limit.
+\code{NULL} and \code{0} also mean no limit.}
 
 \item{candidate}{The vertex set to test for being an independent set.}
 }
@@ -73,7 +74,7 @@ reference below.
 \code{is_ivs()} tests if no pairs within a vertex set are connected.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_largest_independent_vertex_sets}{\code{largest_independent_vertex_sets()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_maximal_independent_vertex_sets}{\code{maximal_independent_vertex_sets()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_independence_number}{\code{independence_number()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_is_independent_vertex_set}{\code{is_independent_vertex_set()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_independent_vertex_sets}{\code{independent_vertex_sets()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_largest_independent_vertex_sets}{\code{largest_independent_vertex_sets()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_maximal_independent_vertex_sets}{\code{maximal_independent_vertex_sets()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_independence_number}{\code{independence_number()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Cliques.html#igraph_is_independent_vertex_set}{\code{is_independent_vertex_set()}}
 }
 
 \examples{

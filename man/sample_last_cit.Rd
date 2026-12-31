@@ -67,19 +67,29 @@ cit_cit_types(
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{agebins}{Number of aging bins. The default \code{NULL} uses \code{n / 7100}.}
+\item{agebins}{Number of aging bins, a whole number of at least one.
+The default \code{NULL} takes \code{length(pref) - 1} when \code{pref} is given,
+and \code{max(1, round(n / 7100))} otherwise.
+Choosing \code{agebins} and \code{pref} explicitly is recommended.}
 
-\item{pref}{Vector (\code{sample_last_cit()} and \code{sample_cit_types()} or
+\item{pref}{Vector (\code{sample_last_cit()} and \code{sample_cit_types()}) or
 matrix (\code{sample_cit_cit_types()}) giving the (unnormalized) citation
-probabilities for the different vertex types. The default \code{NULL} uses
-\code{(1:(agebins + 1))^-3} for \code{sample_last_cit()} and all-one probabilities
-for the other two.}
+probabilities for the different vertex types.
+For \code{sample_last_cit()}, it has \code{agebins + 1} entries:
+one per age bin of the last citation, then one for vertices never cited.
+For \code{sample_cit_types()}, it has at least \code{max(types)} entries:
+the \code{k}-th is the preference for citing a vertex of type \code{k}.
+For \code{sample_cit_cit_types()}, it is a square matrix with \code{max(types)} rows and columns;
+the entry in row \code{i} and column \code{j} is the preference of a citing vertex of type \code{i}
+for a cited vertex of type \code{j}.
+The default \code{NULL} uses the decay \eqn{t^{-3}}, \code{(1:(agebins + 1))^-3},
+for \code{sample_last_cit()}, and all-one probabilities for the other two.}
 
 \item{directed}{Logical, whether to generate directed networks.}
 
 \item{types}{Vector of length \sQuote{\code{n}}, the types of the vertices.
-Types are numbered from zero. The default \code{NULL} gives all vertices
-type zero.}
+Types are 1-based, numbered from one.
+The default \code{NULL} gives all vertices type one.}
 
 \item{attr}{Logical, whether to add the vertex types to the generated
 graph as a vertex attribute called \sQuote{\code{type}}.}

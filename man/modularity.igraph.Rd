@@ -23,7 +23,11 @@ modularity_matrix(
 \item{membership}{Numeric vector, one value for each vertex, the membership
 vector of the community structure.}
 
-\item{weights}{Numeric vector giving edge weights. Default: \code{NULL}.}
+\item{weights}{Numeric vector giving edge weights, \code{NULL} or \code{NA}.
+If it is \code{NULL} (the default) and the graph has a \code{weight} edge attribute,
+then that attribute is used.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.
+See \code{\link[=is_weighted]{is_weighted()}} for how igraph functions use \code{weights}.}
 
 \item{resolution}{The resolution parameter. Must be greater than or equal to
 0. Set it to 1 to use the classical definition of modularity.}
@@ -87,7 +91,7 @@ and \eqn{m} is the number of edges (or the total weights in the graph, if it
 is weighed).
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity}{\code{modularity()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity_matrix}{\code{modularity_matrix()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity}{\code{modularity()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity_matrix}{\code{modularity_matrix()}}
 }
 
 \examples{

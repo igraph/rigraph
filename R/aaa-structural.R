@@ -11,20 +11,8 @@ are_adjacent_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  v1 <- as_igraph_vs(graph, v1)
-  if (length(v1) != 1) {
-    cli::cli_abort(
-      "{.arg v1} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
-  v2 <- as_igraph_vs(graph, v2)
-  if (length(v2) != 1) {
-    cli::cli_abort(
-      "{.arg v2} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  v1 <- as_igraph_single_vs(graph, v1, call = rlang::caller_env())
+  v2 <- as_igraph_single_vs(graph, v2, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -477,13 +465,7 @@ subcomponent_impl <- function(
 ) {
   # Argument checks
   ensure_igraph(graph)
-  vid <- as_igraph_vs(graph, vid)
-  if (length(vid) != 1) {
-    cli::cli_abort(
-      "{.arg vid} must specify exactly one vertex",
-      call = rlang::caller_env()
-    )
-  }
+  vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   mode <- switch_igraph_arg(
     mode,
     "out" = 1L,
@@ -1228,6 +1210,22 @@ is_mutual_impl <- function(
   res
 }
 
+is_reciprocal_impl <- function(
+  graph
+) {
+  # Argument checks
+  ensure_igraph(graph)
+
+  on.exit(.Call(R_igraph_finalizer))
+  # Function call
+  res <- .Call(
+    R_igraph_is_reciprocal,
+    graph
+  )
+
+  res
+}
+
 reciprocity_impl <- function(
   graph,
   ignore_loops = TRUE,
@@ -1560,12 +1558,7 @@ local_scan_neighborhood_ecount_impl <- function(
   } else {
     weights <- NULL
   }
-  if (!is.null(neighborhoods) && !is.list(neighborhoods)) {
-    cli::cli_abort(
-      "{.arg neighborhoods} must be a list or NULL",
-      call = rlang::caller_env()
-    )
-  }
+  neighborhoods <- as_igraph_vs_list(graph, neighborhoods, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call
@@ -1594,12 +1587,7 @@ local_scan_subset_ecount_impl <- function(
   } else {
     weights <- NULL
   }
-  if (!is.null(subsets) && !is.list(subsets)) {
-    cli::cli_abort(
-      "{.arg subsets} must be a list or NULL",
-      call = rlang::caller_env()
-    )
-  }
+  subsets <- as_igraph_vs_list(graph, subsets, call = rlang::caller_env())
 
   on.exit(.Call(R_igraph_finalizer))
   # Function call

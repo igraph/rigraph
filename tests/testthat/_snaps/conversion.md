@@ -37,6 +37,16 @@
       ! The "bla" edge attribute must be numeric or logical.
       i Pass `weights = NA` to ignore it.
 
+# as_adjacency_matrix() warns about the new default only when it matters
+
+    Code
+      res <- as_adjacency_matrix(g, sparse = FALSE)
+    Condition
+      Warning in `as_adjacency_matrix()`:
+      `as_adjacency_matrix()` counts a loop of an undirected graph twice on the diagonal of the adjacency matrix as of igraph 3.0.0; it counted once before.
+      i Give `loops` to choose: `loops = "twice"` keeps the new behavior, `loops = "once"` the earlier one.
+      This warning is displayed once per session.
+
 # as_adjacency_matrix() errors well -- dense
 
     Code
@@ -117,6 +127,19 @@
       The `attr` argument of `as_biadjacency_matrix()` is deprecated as of igraph 3.0.0.
       i Please use the `weights` argument instead.
 
+# as_edgelist() checks `flat`
+
+    Code
+      as_edgelist(g, flat = NA)
+    Condition
+      Error in `as_edgelist()`:
+      ! `flat` must be `TRUE` or `FALSE`, not `NA`.
+    Code
+      as_edgelist(g, flat = "yes")
+    Condition
+      Error in `as_edgelist()`:
+      ! `flat` must be `TRUE` or `FALSE`, not the string "yes".
+
 # as_long_data_frame() works correctly with and without names
 
     Code
@@ -151,6 +174,63 @@
       1    1  2    3         a          A       b        B
       2    2  3    2         b          B       c        C
       3    1  3    1         a          A       c        C
+
+# graph_from_data_frame(vertex_ids = TRUE) errors
+
+    Code
+      graph_from_data_frame(data.frame(from = "a", to = "b"), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
+    Code
+      graph_from_data_frame(data.frame(from = 1.5, to = 2), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
+    Code
+      graph_from_data_frame(data.frame(from = 0, to = 2), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
+    Code
+      graph_from_data_frame(data.frame(from = Inf, to = 2), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! The first two columns of `d` must contain positive whole numbers if `vertex_ids = TRUE`.
+    Code
+      graph_from_data_frame(data.frame(from = 1, to = 4), vertices = data.frame(a = 1:
+        3), vertex_ids = TRUE)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! Some vertex IDs in `d` are larger than the number of rows in `vertices` (3).
+    Code
+      graph_from_data_frame(data.frame(from = 1, to = 2), vertex_ids = NA)
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! `vertex_ids` must be `TRUE` or `FALSE`, not `NA`.
+
+# graph_from_data_frame() hints at `vertex_ids` for numeric edges
+
+    Code
+      graph_from_data_frame(data.frame(from = 2, to = 3), vertices = data.frame(a = letters[
+        1:4]))
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! Some vertex names in `d` are not listed in `vertices`
+      i Use `vertex_ids = TRUE` if `d` contains numeric vertex IDs.
+    Code
+      graph_from_data_frame(data.frame(from = 1, to = 2), vertices = data.frame(
+        row.names = 1:2))
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! `vertices` contains no columns.
+      i Use `vertex_ids = TRUE` if `d` contains numeric vertex IDs.
+    Code
+      graph_from_data_frame(data.frame(from = "x", to = "y"), vertices = data.frame(
+        name = c("a", "b")))
+    Condition
+      Error in `graph_from_data_frame()`:
+      ! Some vertex names in `d` are not listed in `vertices`
 
 # graph_from_edgelist errors for NAs
 

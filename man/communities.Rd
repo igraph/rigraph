@@ -213,6 +213,11 @@ non-hierarchical method.
 \code{\link[=as.dendrogram]{as.dendrogram()}} converts a hierarchical community structure to a
 \code{dendrogram} object. It only works for hierarchical methods, and gives
 an error message to others. See \code{\link[stats:dendrogram]{stats::dendrogram()}} for details.
+It also gives an error for \code{\link[=cluster_leading_eigen]{cluster_leading_eigen()}} results:
+their merges join communities rather than vertices,
+so they cannot be drawn as a vertex dendrogram;
+use \code{membership()} or \code{cut_at()} for those.
+The same holds for \code{\link[stats:as.hclust]{stats::as.hclust()}}, \code{\link[ape:as.phylo]{ape::as.phylo()}} and \code{\link[=plot_dendrogram]{plot_dendrogram()}}.
 
 \code{\link[stats:as.hclust]{stats::as.hclust()}} is similar to \code{\link[=as.dendrogram]{as.dendrogram()}}, but converts a
 hierarchical community structure to a \code{hclust} object.
@@ -238,7 +243,7 @@ corresponding to the communities. It passes additional arguments to
 \link{igraph.plotting} on how to change the plot.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_le_community_to_membership}{\code{le_community_to_membership()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_to_membership}{\code{community_to_membership()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_le_community_to_membership}{\code{le_community_to_membership()}}
 }
 
 \examples{

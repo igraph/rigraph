@@ -420,6 +420,46 @@ test_that("ambiguous_tags() only flags prefixes with distinct targets", {
   expect_identical(gen_env$ambiguous_tags(norm), "d")
 })
 
+test_that("ambiguous_tags() ignores tail names that exist only in the new API", {
+  gen_env <- migration_generator_env()
+
+  # `vertex_ids` is new: no old call could use it, and `...` never recovers
+  # it, so `vert` still means `vertices` as it did before the migration.
+  norm <- gen_env$normalise_migration(
+    "new_only_tail",
+    list(
+      old = function(d, directed, vertices) {},
+      new = function(
+        d,
+        directed = TRUE,
+        ...,
+        vertices = NULL,
+        vertex_ids = FALSE
+      ) {},
+      when = "3.0.0"
+    )
+  )
+  expect_identical(gen_env$ambiguous_tags(norm), character(0))
+
+  # Old names keep their ambiguity: `d` prefixes `damping` and `directed`,
+  # while the new-only `dense` adds no `de`/`den` tags.
+  norm <- gen_env$normalise_migration(
+    "renamed_tail",
+    list(
+      old = function(graph, damping, directed) {},
+      new = function(
+        graph,
+        ...,
+        damping = 0.85,
+        directed = TRUE,
+        dense = FALSE
+      ) {},
+      when = "3.0.0"
+    )
+  )
+  expect_identical(gen_env$ambiguous_tags(norm), "d")
+})
+
 test_that("normalise_migration() handles head/recoverable prefix overlaps", {
   # Head args are matched by base R (with partial matching) before `...`.
   # Exact matching protects full names, so prefix overlaps are allowed; the
@@ -732,6 +772,30 @@ test_that("a replacement function keeps the old order too", {
   lifecycle::expect_deprecated(
     migration_fixture_rename(x, "a", index = 2) <- 9
   )
+  expect_equal(x$a, list(vertices = 2, value = 9))
+})
+
+test_that("a replacement function called from compiled code finds its target", {
+  # Compiled code does not bind the `*tmp*` named in the call of a complex
+  # assignment, so the old signature is matched without evaluating it.
+  set_a <- compiler::cmpfun(function(x) {
+    migration_fixture_rename(x, "a", index = 2) <- 9
+    x
+  })
+  lifecycle::expect_deprecated(x <- set_a(list()))
+  expect_equal(x$a, list(vertices = 2, value = 9))
+})
+
+test_that("a replacement function called directly evaluates its target once", {
+  n <- 0
+  make <- function() {
+    n <<- n + 1
+    list()
+  }
+  lifecycle::expect_deprecated(
+    x <- `migration_fixture_rename<-`(make(), "a", index = 2, value = 9)
+  )
+  expect_equal(n, 1)
   expect_equal(x$a, list(vertices = 2, value = 9))
 })
 

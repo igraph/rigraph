@@ -105,18 +105,12 @@ minimum_spanning_tree_impl <- function(
 
 random_spanning_tree_impl <- function(
   graph,
-  vid = 0
+  vid = NULL
 ) {
   # Argument checks
   ensure_igraph(graph)
   if (!is.null(vid)) {
-    vid <- as_igraph_vs(graph, vid)
-    if (length(vid) != 1) {
-      cli::cli_abort(
-        "{.arg vid} must specify exactly one vertex",
-        call = rlang::caller_env()
-      )
-    }
+    vid <- as_igraph_single_vs(graph, vid, call = rlang::caller_env())
   }
 
   on.exit(.Call(R_igraph_finalizer))

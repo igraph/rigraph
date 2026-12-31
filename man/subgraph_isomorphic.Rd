@@ -2,8 +2,6 @@
 % Please edit documentation in R/topology.R
 \name{subgraph_isomorphic}
 \alias{subgraph_isomorphic}
-\alias{graph.subisomorphic.vf2}
-\alias{graph.subisomorphic.lad}
 \alias{is_subgraph_isomorphic_to}
 \title{Decide if a graph is subgraph isomorphic to another one}
 \usage{
@@ -42,6 +40,9 @@ mutual edges.}
 \value{
 Logical scalar, \code{TRUE} if the \code{pattern} is
 isomorphic to a (possibly induced) subgraph of \code{target}.
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}} and \code{\link[=graph.subisomorphic.vf2]{graph.subisomorphic.vf2()}} also return
+one mapping between the vertices of \code{pattern} and \code{target},
+and \code{\link[=subgraph_isomorphisms]{subgraph_isomorphisms()}} returns all of them.
 }
 \description{
 Decide if a graph is subgraph isomorphic to another one
@@ -93,10 +94,12 @@ If they are not given, but the graph has a \dQuote{color} edge attribute, then i
 If you want to ignore these attributes, then supply \code{NULL} for both of these arguments.
 }
 }
+\code{vertex.color1} and \code{edge.color1} belong to \code{target},
+and \code{vertex.color2} and \code{edge.color2} to \code{pattern}.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_subisomorphic_vf2}{\code{subisomorphic_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_subisomorphic_vf2}{\code{subisomorphic_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
@@ -137,6 +140,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

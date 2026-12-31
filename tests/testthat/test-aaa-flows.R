@@ -69,6 +69,12 @@ test_that("maxflow_impl errors", {
   ))
 })
 
+test_that("maxflow_impl rejects a negative vertex ID", {
+  g <- make_graph(c(1, 2), directed = TRUE)
+  expect_snapshot_igraph_error(maxflow_impl(graph = g, source = 1, target = -1))
+  expect_equal(maxflow_impl(graph = g, source = 1, target = 2)$value, 1)
+})
+
 # 266. residual_graph_impl
 
 test_that("residual_graph_impl basic", {

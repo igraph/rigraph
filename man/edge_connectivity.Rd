@@ -89,15 +89,15 @@ included only for having more descriptive function names.
 
 \examples{
 
-g <- sample_pa(100, m = 1)
-g2 <- sample_pa(100, m = 5)
+g <- sample_pa(100, m = 1, directed = TRUE)
+g2 <- sample_pa(100, m = 5, directed = TRUE)
 edge_connectivity(g, 100, 1)
 edge_connectivity(g2, 100, 1)
 edge_disjoint_paths(g2, 100, 1)
 
 g <- sample_gnp(50, 5 / 50)
 g <- as_directed(g)
-g <- induced_subgraph(g, subcomponent(g, 1))
+g <- induced_subgraph(g, subcomponent(g, 1, mode = "all"))
 adhesion(g)
 
 }

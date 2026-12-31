@@ -456,8 +456,8 @@
       realize_degree_sequence_impl(out_deg = c(2, 2, 2))
     Output
       IGRAPH U--- 3 3 -- Graph from degree sequence
-      + attr: name (g/c), out_deg (g/n), in_deg (g/x), allowed_edge_types
-      | (g/n), method (g/n)
+      + attr: name (g/c), out_deg (g/n), allowed_edge_types (g/n), method
+      | (g/n)
       + edges:
       [1] 2--3 1--3 1--2
 

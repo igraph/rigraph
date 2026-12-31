@@ -1,7 +1,7 @@
 # vertices() works
 
     Code
-      make_empty_graph(1) + vertices("a", "b", foo = 5:7)
+      make_empty_graph(1, directed = TRUE) + vertices("a", "b", foo = 5:7)
     Condition
       Error:
       ! Can't recycle `name` (size 2) to match `foo` (size 3).
@@ -25,7 +25,7 @@
 ---
 
     Code
-      make_empty_graph(1) + vertices("a", "b", name = "c", name = "d")
+      make_empty_graph(1, directed = TRUE) + vertices("a", "b", name = "c", name = "d")
     Condition
       Error in `vertices()`:
       ! Duplicate attribute name in `vertices()`: "name".
@@ -37,6 +37,30 @@
     Condition
       Error in `vertices()`:
       ! Duplicate attribute names in `vertices()`: "foo" and "bar".
+
+# c() warns once when combining sequences from different graphs
+
+    Code
+      vs <- c(V(g)[1:2], V(h)[3])
+    Condition
+      Warning:
+      Combining vertex sequences from different graphs.
+      x This will not work in future igraph versions.
+    Code
+      es <- c(E(g)[1], E(h)[2])
+    Condition
+      Warning:
+      Combining edge sequences from different graphs.
+      x This will not work in future igraph versions.
+
+---
+
+    Code
+      vs <- c(V(g)[1], V(g_loaded)[2])
+    Condition
+      Warning:
+      Combining vertex sequences from different graphs.
+      x This will not work in future igraph versions.
 
 # arithmetic operators name the unsupported operand type
 

@@ -95,7 +95,7 @@ extern SEXP R_igraph_community_fluid_communities(SEXP, SEXP);
 extern SEXP R_igraph_community_infomap(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_community_label_propagation(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_community_leading_eigenvector_callback_closure(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_igraph_community_leiden(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP R_igraph_community_leiden(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_community_leiden_simple(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_community_multilevel(SEXP, SEXP, SEXP);
 extern SEXP R_igraph_community_optimal_modularity(SEXP, SEXP, SEXP);
@@ -288,6 +288,7 @@ extern SEXP R_igraph_is_multiple(SEXP, SEXP);
 extern SEXP R_igraph_is_mutual(SEXP, SEXP, SEXP);
 extern SEXP R_igraph_is_perfect(SEXP);
 extern SEXP R_igraph_is_potentially_connected(SEXP, SEXP, SEXP, SEXP);
+extern SEXP R_igraph_is_reciprocal(SEXP);
 extern SEXP R_igraph_is_same_graph(SEXP, SEXP);
 extern SEXP R_igraph_is_separator(SEXP, SEXP);
 extern SEXP R_igraph_is_simple(SEXP, SEXP);
@@ -511,7 +512,6 @@ extern SEXP R_igraph_write_graph_leda(SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_write_graph_lgl(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_write_graph_ncol(SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_igraph_write_graph_pajek(SEXP, SEXP);
-extern SEXP Rx_igraph_add_edges_manual(SEXP, SEXP);
 extern SEXP Rx_igraph_add_env(SEXP);
 extern SEXP Rx_igraph_add_myid_to_env(SEXP);
 extern SEXP Rx_igraph_add_version_to_env(SEXP);
@@ -523,14 +523,12 @@ extern SEXP Rx_igraph_bfs(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, 
 extern SEXP Rx_igraph_bipartite_projection(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_community_edge_betweenness(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_community_fastgreedy(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_community_to_membership2(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_compose(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_copy_env(SEXP);
 extern SEXP Rx_igraph_copy_from(SEXP);
 extern SEXP Rx_igraph_copy_to(SEXP);
 extern SEXP Rx_igraph_dfs(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_diameter(SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_disjoint_union(SEXP);
 extern SEXP Rx_igraph_es_adj(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_pairs(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_path(SEXP, SEXP, SEXP);
@@ -543,24 +541,11 @@ extern SEXP Rx_igraph_get_attr_mode(SEXP, SEXP);
 extern SEXP Rx_igraph_get_diameter(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_get_graph_id(SEXP);
 extern SEXP Rx_igraph_get_shortest_paths(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_girth(SEXP, SEXP);
 extern SEXP Rx_igraph_graph_version(SEXP);
-extern SEXP Rx_igraph_grg_game(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_identical_graphs(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_incident_edges(SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_independent_vertex_sets(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_intersection(SEXP, SEXP);
 extern SEXP Rx_igraph_is_chordal(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_drl(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_drl_3d(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_fruchterman_reingold(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_fruchterman_reingold_3d(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_graphopt(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_kamada_kawai(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_kamada_kawai_3d(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_lgl(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_layout_merge_dla(SEXP, SEXP);
-extern SEXP Rx_igraph_layout_reingold_tilford(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_make_weak_ref(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_maximal_cliques(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_maximal_cliques_count(SEXP, SEXP, SEXP, SEXP);
@@ -570,21 +555,11 @@ extern SEXP Rx_igraph_mybracket2_copy(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_mybracket2_names(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_mybracket2_set(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_mybracket3_set(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_neighborhood(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_neighborhood_graphs(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_neighborhood_size(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_no_components(SEXP, SEXP);
 extern SEXP Rx_igraph_power_law_fit_new(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_read_graph_dimacs(SEXP, SEXP);
-extern SEXP Rx_igraph_read_graph_edgelist(SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_read_graph_lgl(SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_read_graph_ncol(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_set_namespace(SEXP);
 extern SEXP Rx_igraph_set_verbose(SEXP);
 extern SEXP Rx_igraph_shortest_paths(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_spinglass_community(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_spinglass_my_community(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_subcomponent(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_subisomorphic_lad(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_test_error_with_source(void);
 extern SEXP Rx_igraph_transitivity_local_undirected_all(SEXP, SEXP);
@@ -674,7 +649,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_igraph_community_infomap",                              (DL_FUNC) &R_igraph_community_infomap,                               6},
     {"R_igraph_community_label_propagation",                    (DL_FUNC) &R_igraph_community_label_propagation,                     6},
     {"R_igraph_community_leading_eigenvector_callback_closure", (DL_FUNC) &R_igraph_community_leading_eigenvector_callback_closure, 10},
-    {"R_igraph_community_leiden",                               (DL_FUNC) &R_igraph_community_leiden,                                8},
+    {"R_igraph_community_leiden",                               (DL_FUNC) &R_igraph_community_leiden,                                9},
     {"R_igraph_community_leiden_simple",                        (DL_FUNC) &R_igraph_community_leiden_simple,                         8},
     {"R_igraph_community_multilevel",                           (DL_FUNC) &R_igraph_community_multilevel,                            3},
     {"R_igraph_community_optimal_modularity",                   (DL_FUNC) &R_igraph_community_optimal_modularity,                    3},
@@ -867,6 +842,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_igraph_is_mutual",                                      (DL_FUNC) &R_igraph_is_mutual,                                       3},
     {"R_igraph_is_perfect",                                     (DL_FUNC) &R_igraph_is_perfect,                                      1},
     {"R_igraph_is_potentially_connected",                       (DL_FUNC) &R_igraph_is_potentially_connected,                        4},
+    {"R_igraph_is_reciprocal",                                  (DL_FUNC) &R_igraph_is_reciprocal,                                   1},
     {"R_igraph_is_same_graph",                                  (DL_FUNC) &R_igraph_is_same_graph,                                   2},
     {"R_igraph_is_separator",                                   (DL_FUNC) &R_igraph_is_separator,                                    2},
     {"R_igraph_is_simple",                                      (DL_FUNC) &R_igraph_is_simple,                                       2},
@@ -1090,7 +1066,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_igraph_write_graph_lgl",                                (DL_FUNC) &R_igraph_write_graph_lgl,                                 5},
     {"R_igraph_write_graph_ncol",                               (DL_FUNC) &R_igraph_write_graph_ncol,                                4},
     {"R_igraph_write_graph_pajek",                              (DL_FUNC) &R_igraph_write_graph_pajek,                               2},
-    {"Rx_igraph_add_edges_manual",                              (DL_FUNC) &Rx_igraph_add_edges_manual,                               2},
     {"Rx_igraph_add_env",                                       (DL_FUNC) &Rx_igraph_add_env,                                        1},
     {"Rx_igraph_add_myid_to_env",                               (DL_FUNC) &Rx_igraph_add_myid_to_env,                                1},
     {"Rx_igraph_add_version_to_env",                            (DL_FUNC) &Rx_igraph_add_version_to_env,                             1},
@@ -1102,14 +1077,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_bipartite_projection",                          (DL_FUNC) &Rx_igraph_bipartite_projection,                           4},
     {"Rx_igraph_community_edge_betweenness",                    (DL_FUNC) &Rx_igraph_community_edge_betweenness,                     9},
     {"Rx_igraph_community_fastgreedy",                          (DL_FUNC) &Rx_igraph_community_fastgreedy,                           5},
-    {"Rx_igraph_community_to_membership2",                      (DL_FUNC) &Rx_igraph_community_to_membership2,                       3},
     {"Rx_igraph_compose",                                       (DL_FUNC) &Rx_igraph_compose,                                        3},
     {"Rx_igraph_copy_env",                                      (DL_FUNC) &Rx_igraph_copy_env,                                       1},
     {"Rx_igraph_copy_from",                                     (DL_FUNC) &Rx_igraph_copy_from,                                      1},
     {"Rx_igraph_copy_to",                                       (DL_FUNC) &Rx_igraph_copy_to,                                        1},
     {"Rx_igraph_dfs",                                           (DL_FUNC) &Rx_igraph_dfs,                                           12},
     {"Rx_igraph_diameter",                                      (DL_FUNC) &Rx_igraph_diameter,                                       4},
-    {"Rx_igraph_disjoint_union",                                (DL_FUNC) &Rx_igraph_disjoint_union,                                 1},
     {"Rx_igraph_es_adj",                                        (DL_FUNC) &Rx_igraph_es_adj,                                         4},
     {"Rx_igraph_es_pairs",                                      (DL_FUNC) &Rx_igraph_es_pairs,                                       3},
     {"Rx_igraph_es_path",                                       (DL_FUNC) &Rx_igraph_es_path,                                        3},
@@ -1122,24 +1095,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_get_diameter",                                  (DL_FUNC) &Rx_igraph_get_diameter,                                   4},
     {"Rx_igraph_get_graph_id",                                  (DL_FUNC) &Rx_igraph_get_graph_id,                                   1},
     {"Rx_igraph_get_shortest_paths",                            (DL_FUNC) &Rx_igraph_get_shortest_paths,                            10},
-    {"Rx_igraph_girth",                                         (DL_FUNC) &Rx_igraph_girth,                                          2},
     {"Rx_igraph_graph_version",                                 (DL_FUNC) &Rx_igraph_graph_version,                                  1},
-    {"Rx_igraph_grg_game",                                      (DL_FUNC) &Rx_igraph_grg_game,                                       4},
     {"Rx_igraph_identical_graphs",                              (DL_FUNC) &Rx_igraph_identical_graphs,                               3},
     {"Rx_igraph_incident_edges",                                (DL_FUNC) &Rx_igraph_incident_edges,                                 3},
-    {"Rx_igraph_independent_vertex_sets",                       (DL_FUNC) &Rx_igraph_independent_vertex_sets,                        3},
     {"Rx_igraph_intersection",                                  (DL_FUNC) &Rx_igraph_intersection,                                   2},
     {"Rx_igraph_is_chordal",                                    (DL_FUNC) &Rx_igraph_is_chordal,                                     5},
-    {"Rx_igraph_layout_drl",                                    (DL_FUNC) &Rx_igraph_layout_drl,                                     5},
-    {"Rx_igraph_layout_drl_3d",                                 (DL_FUNC) &Rx_igraph_layout_drl_3d,                                  5},
-    {"Rx_igraph_layout_fruchterman_reingold",                   (DL_FUNC) &Rx_igraph_layout_fruchterman_reingold,                   10},
-    {"Rx_igraph_layout_fruchterman_reingold_3d",                (DL_FUNC) &Rx_igraph_layout_fruchterman_reingold_3d,                11},
-    {"Rx_igraph_layout_graphopt",                               (DL_FUNC) &Rx_igraph_layout_graphopt,                                8},
-    {"Rx_igraph_layout_kamada_kawai",                           (DL_FUNC) &Rx_igraph_layout_kamada_kawai,                           10},
-    {"Rx_igraph_layout_kamada_kawai_3d",                        (DL_FUNC) &Rx_igraph_layout_kamada_kawai_3d,                        12},
-    {"Rx_igraph_layout_lgl",                                    (DL_FUNC) &Rx_igraph_layout_lgl,                                     8},
-    {"Rx_igraph_layout_merge_dla",                              (DL_FUNC) &Rx_igraph_layout_merge_dla,                               2},
-    {"Rx_igraph_layout_reingold_tilford",                       (DL_FUNC) &Rx_igraph_layout_reingold_tilford,                        5},
     {"Rx_igraph_make_weak_ref",                                 (DL_FUNC) &Rx_igraph_make_weak_ref,                                  3},
     {"Rx_igraph_maximal_cliques",                               (DL_FUNC) &Rx_igraph_maximal_cliques,                                4},
     {"Rx_igraph_maximal_cliques_count",                         (DL_FUNC) &Rx_igraph_maximal_cliques_count,                          4},
@@ -1149,21 +1109,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_mybracket2_names",                              (DL_FUNC) &Rx_igraph_mybracket2_names,                               3},
     {"Rx_igraph_mybracket2_set",                                (DL_FUNC) &Rx_igraph_mybracket2_set,                                 4},
     {"Rx_igraph_mybracket3_set",                                (DL_FUNC) &Rx_igraph_mybracket3_set,                                 5},
-    {"Rx_igraph_neighborhood",                                  (DL_FUNC) &Rx_igraph_neighborhood,                                   5},
-    {"Rx_igraph_neighborhood_graphs",                           (DL_FUNC) &Rx_igraph_neighborhood_graphs,                            5},
-    {"Rx_igraph_neighborhood_size",                             (DL_FUNC) &Rx_igraph_neighborhood_size,                              5},
-    {"Rx_igraph_no_components",                                 (DL_FUNC) &Rx_igraph_no_components,                                  2},
     {"Rx_igraph_power_law_fit_new",                             (DL_FUNC) &Rx_igraph_power_law_fit_new,                              5},
     {"Rx_igraph_read_graph_dimacs",                             (DL_FUNC) &Rx_igraph_read_graph_dimacs,                              2},
-    {"Rx_igraph_read_graph_edgelist",                           (DL_FUNC) &Rx_igraph_read_graph_edgelist,                            3},
-    {"Rx_igraph_read_graph_lgl",                                (DL_FUNC) &Rx_igraph_read_graph_lgl,                                 4},
-    {"Rx_igraph_read_graph_ncol",                               (DL_FUNC) &Rx_igraph_read_graph_ncol,                                5},
     {"Rx_igraph_set_namespace",                                 (DL_FUNC) &Rx_igraph_set_namespace,                                  1},
     {"Rx_igraph_set_verbose",                                   (DL_FUNC) &Rx_igraph_set_verbose,                                    1},
     {"Rx_igraph_shortest_paths",                                (DL_FUNC) &Rx_igraph_shortest_paths,                                 6},
-    {"Rx_igraph_spinglass_community",                           (DL_FUNC) &Rx_igraph_spinglass_community,                           11},
-    {"Rx_igraph_spinglass_my_community",                        (DL_FUNC) &Rx_igraph_spinglass_my_community,                         6},
-    {"Rx_igraph_subcomponent",                                  (DL_FUNC) &Rx_igraph_subcomponent,                                   3},
     {"Rx_igraph_subisomorphic_lad",                             (DL_FUNC) &Rx_igraph_subisomorphic_lad,                              7},
     {"Rx_igraph_test_error_with_source",                        (DL_FUNC) &Rx_igraph_test_error_with_source,                         0},
     {"Rx_igraph_transitivity_local_undirected_all",             (DL_FUNC) &Rx_igraph_transitivity_local_undirected_all,              2},

@@ -4,8 +4,6 @@
 \alias{isomorphic}
 \alias{graph.isomorphic}
 \alias{graph.isomorphic.34}
-\alias{graph.isomorphic.vf2}
-\alias{graph.isomorphic.bliss}
 \alias{is_isomorphic_to}
 \title{Decide if two graphs are isomorphic}
 \usage{
@@ -40,6 +38,9 @@ below.}
 }
 \value{
 Logical scalar, \code{TRUE} if the graphs are isomorphic.
+\code{\link[=graph.isomorphic.vf2]{graph.isomorphic.vf2()}} and \code{\link[=graph.isomorphic.bliss]{graph.isomorphic.bliss()}} also return
+one mapping between the vertices of the two graphs, and
+\code{\link[=isomorphisms]{isomorphisms()}} returns all of them.
 }
 \description{
 Decide if two graphs are isomorphic
@@ -103,13 +104,13 @@ Character constant, the heuristics to use in the BLISS algorithm for \code{graph
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic}{\code{isomorphic()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_bliss}{\code{isomorphic_bliss()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_vf2}{\code{isomorphic_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic}{\code{isomorphic()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_bliss}{\code{isomorphic_bliss()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_vf2}{\code{isomorphic_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 # create some non-isomorphic graphs
-g1 <- graph_from_isomorphism_class(3, 10)
-g2 <- graph_from_isomorphism_class(3, 11)
+g1 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+g2 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
 isomorphic(g1, g2)
 
 # create two isomorphic graphs, by permuting the vertices of the first
@@ -150,6 +151,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},
 \code{\link[=isomorphisms]{isomorphisms()}},
