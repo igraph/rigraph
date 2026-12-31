@@ -543,7 +543,15 @@ quote_items <- function(x) {
 # resolved uniquely before the migration and must keep resolving, under the
 # soft deprecation, afterwards.
 ambiguous_tags <- function(entry) {
-  names <- entry$match_names
+  # Tail names that exist only in the new API (neither an old formal nor a
+  # rename target, e.g. `graph_from_data_frame(vertex_ids =)`) were not seen
+  # by the pre-migration matcher and are never recovered from `...`: an
+  # abbreviation shared with them still meant the old argument before, and
+  # must keep being recovered as such.
+  new_only <- setdiff(entry$tail, c(entry$old, entry$recover_new))
+  keep <- !(entry$match_names %in% new_only)
+  names <- entry$match_names[keep]
+  entry$match_to <- entry$match_to[keep]
   if (length(names) == 0L) {
     return(character(0))
   }
