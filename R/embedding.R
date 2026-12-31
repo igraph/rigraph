@@ -421,9 +421,9 @@ embed_laplacian_matrix <- function(
 #' Sample finite-dimensional vectors to use as latent position vectors in
 #' random dot product graphs
 #'
-#' `sample_sphere_surface()` generates uniform samples from \eqn{S^{dim-1}}
-#' (the `(dim-1)`-sphere) with radius `radius`, i.e. the Euclidean
-#' norm of the samples equal `radius`.
+#' `sample_sphere_surface()` generates uniform samples from the surface of a
+#' sphere with radius `radius` in `dim`-dimensional space, i.e. the Euclidean
+#' norm of the samples is equal to `radius`.
 #'
 #' @param dim Integer scalar, the dimension of the random vectors.
 #' @param n Integer scalar, the sample size.
@@ -431,9 +431,7 @@ embed_laplacian_matrix <- function(
 #' @param radius Numeric scalar, the radius of the sphere to sample.
 #' @param positive Logical, whether to sample from the positive orthant
 #'   of the sphere.
-#' @return A `dim` (length of the `alpha` vector for
-#'   `sample_dirichlet()`) times `n` matrix, whose columns are the sample
-#'   vectors.
+#' @return A `dim` times `n` matrix, whose columns are the sample vectors.
 #'
 #' @family latent position vector samplers
 #'
@@ -508,9 +506,9 @@ sample_sphere_surface <- function(
 #' Sample finite-dimensional vectors to use as latent position vectors in
 #' random dot product graphs
 #'
-#' `sample_sphere_volume()` generates uniform samples from \eqn{S^{dim-1}}
-#' (the `(dim-1)`-sphere) i.e. the Euclidean norm of the samples is
-#' smaller or equal to `radius`.
+#' `sample_sphere_volume()` generates uniform samples from the volume of a
+#' sphere with radius `radius` in `dim`-dimensional space, i.e. the Euclidean
+#' norm of the samples is smaller than or equal to `radius`.
 #'
 #' @param dim Integer scalar, the dimension of the random vectors.
 #' @param n Integer scalar, the sample size.
@@ -518,9 +516,7 @@ sample_sphere_surface <- function(
 #' @param radius Numeric scalar, the radius of the sphere to sample.
 #' @param positive Logical, whether to sample from the positive orthant
 #'   of the sphere.
-#' @return A `dim` (length of the `alpha` vector for
-#'   `sample_dirichlet()`) times `n` matrix, whose columns are the sample
-#'   vectors.
+#' @return A `dim` times `n` matrix, whose columns are the sample vectors.
 #'
 #' @family latent position vector samplers
 #'

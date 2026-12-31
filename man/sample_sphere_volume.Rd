@@ -19,18 +19,16 @@ sample_sphere_volume(dim, n = 1, ..., radius = 1, positive = TRUE)
 of the sphere.}
 }
 \value{
-A \code{dim} (length of the \code{alpha} vector for
-\code{sample_dirichlet()}) times \code{n} matrix, whose columns are the sample
-vectors.
+A \code{dim} times \code{n} matrix, whose columns are the sample vectors.
 }
 \description{
 Sample finite-dimensional vectors to use as latent position vectors in
 random dot product graphs
 }
 \details{
-\code{sample_sphere_volume()} generates uniform samples from \eqn{S^{dim-1}}
-(the \code{(dim-1)}-sphere) i.e. the Euclidean norm of the samples is
-smaller or equal to \code{radius}.
+\code{sample_sphere_volume()} generates uniform samples from the volume of a
+sphere with radius \code{radius} in \code{dim}-dimensional space, i.e. the Euclidean
+norm of the samples is smaller than or equal to \code{radius}.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Nongraph.html#igraph_rng_sample_sphere_volume}{\code{rng_sample_sphere_volume()}}
