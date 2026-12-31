@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup, message = FALSE}
-library(igraph)
+library(igraph.dev)
 ```
 
 Centrality measures assign a score to each vertex that reflects how important it is in the network.

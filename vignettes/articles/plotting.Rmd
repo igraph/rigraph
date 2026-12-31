@@ -15,7 +15,7 @@ set.seed(42) # stable force-directed layouts across rebuilds
 ```
 
 ```{r setup}
-library(igraph)
+library(igraph.dev)
 ```
 
 `igraph` ships a native, dependency-light plotting engine built on base R

@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r setup, message = FALSE}
-library(igraph)
+library(igraph.dev)
 ```
 
 A **bipartite** (or two-mode) network has two kinds of vertices, and edges only connect vertices of different kinds.
