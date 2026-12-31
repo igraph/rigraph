@@ -277,7 +277,7 @@ form does not create a graph: it only describes one.
 [`make_()`](https://r.igraph.org/reference/make_.md) or
 [`sample_()`](https://r.igraph.org/reference/sample_.md) creates the
 graph from this description, and applies **modifiers** given as further
-arguments:
+arguments, in the order they are given:
 
 - [`with_vertex_()`](https://r.igraph.org/reference/with_vertex_.md),
   [`with_edge_()`](https://r.igraph.org/reference/with_edge_.md) and
@@ -285,7 +285,10 @@ arguments:
   vertex, edge and graph attributes.
 - [`without_attr()`](https://r.igraph.org/reference/without_attr.md)
   drops all graph, vertex and edge attributes, including those that the
-  generator adds, such as the graph attribute `name`.
+  generator adds, such as the graph attribute `name`, and those that
+  modifiers before it, such as
+  [`with_vertex_()`](https://r.igraph.org/reference/with_vertex_.md),
+  have added.
 - [`without_loops()`](https://r.igraph.org/reference/without_loops.md)
   and
   [`without_multiples()`](https://r.igraph.org/reference/without_multiples.md)
@@ -301,7 +304,7 @@ g <- make_(
   with_edge_(weight = 1:5)
 )
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 589ef11 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── c36d6b6 ──
 #> ℹ undirected · named · weighted
 #> ℹ 5 vertices · 5 edges
 #> 
@@ -329,8 +332,8 @@ descriptions, and for almost all of them the result does not depend on
 which of the two you call: `make_(gnp(10, 0.2))` samples a random graph
 just like `sample_(gnp(10, 0.2))`. The exception is
 [`tree()`](https://r.igraph.org/reference/constructor_spec.md):
-`make_(tree(10))` creates a tree in which every vertex has (at most) two
-children with
+`make_(tree(10))` creates a directed out-tree in which every vertex has
+at most two children, with
 [`make_tree()`](https://r.igraph.org/reference/make_tree.md), and
 `sample_(tree(10))` samples a random tree with
 [`sample_tree()`](https://r.igraph.org/reference/sample_tree.md). For

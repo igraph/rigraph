@@ -79,7 +79,7 @@ is_forest(g, details = TRUE)
 #> [1] TRUE
 #> 
 #> $roots
-#> ── <vertex sequence> 2/8 · from e5473c7 ────────────────────────────────────────
+#> ── <vertex sequence> 2/8 · from fd9a004 ────────────────────────────────────────
 #> [1] 1 4
 #> 
 ```
