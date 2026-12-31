@@ -195,10 +195,11 @@ Most `make_` and `sample_` functions have a short form without the prefix,
 for example `ring()` for `make_ring()` and `gnp()` for `sample_gnp()`.
 A short form does not create a graph: it only describes one.
 `make_()` or `sample_()` creates the graph from this description,
-and applies **modifiers** given as further arguments:
+and applies **modifiers** given as further arguments, in the order they are given:
 
 - `with_vertex_()`, `with_edge_()` and `with_graph_()` add vertex, edge and graph attributes.
-- `without_attr()` drops all graph, vertex and edge attributes, including those that the generator adds, such as the graph attribute `name`.
+- `without_attr()` drops all graph, vertex and edge attributes, including those that the generator adds, such as the graph attribute `name`,
+  and those that modifiers before it, such as `with_vertex_()`, have added.
 - `without_loops()` and `without_multiples()` remove loops and multi-edges, and `simplified()` removes both.
 
 ```{r make_}
@@ -219,7 +220,7 @@ is_simple(g_conf)
 `make_()` and `sample_()` accept the same descriptions,
 and for almost all of them the result does not depend on which of the two you call:
 `make_(gnp(10, 0.2))` samples a random graph just like `sample_(gnp(10, 0.2))`.
-The exception is `tree()`: `make_(tree(10))` creates a tree in which every vertex has (at most) two children with `make_tree()`,
+The exception is `tree()`: `make_(tree(10))` creates a directed out-tree in which every vertex has at most two children, with `make_tree()`,
 and `sample_(tree(10))` samples a random tree with `sample_tree()`.
 For `degseq()`, its `deterministic` argument decides instead:
 `degseq(..., deterministic = TRUE)` creates a graph with `realize_degseq()`, otherwise `sample_degseq()` is used.

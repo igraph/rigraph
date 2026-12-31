@@ -431,6 +431,7 @@ graph.isomorphic.bliss <- function(
     sh = sh
   )
 }
+
 #' Isomorphism tests that also return a mapping
 #'
 #' @description
@@ -535,6 +536,7 @@ graph.isomorphic.bliss <- function(
 #'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 #'  *Artificial Intelligence* 174(12-13):850--864, 2010.
 #'
+#' @name isomorphism_mapping
 #' @rdname isomorphism_mapping
 #' @family graph isomorphism
 #' @examples

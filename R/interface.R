@@ -110,8 +110,8 @@ add.edges <- function(graph, edges, ..., attr = list()) {
 #' to `edges[4]`, etc.
 #'
 #' If attributes are supplied, and they are not present in the graph,
-#' their values for the original edges of the graph are set to a missing value:
-#' `NA` for atomic attributes, `NULL` for list attributes.
+#' their values for the original edges of the graph are set to
+#' `NA` for atomic attributes and `NULL` for list attributes.
 #' Attributes that are present in the graph but not supplied
 #' are set to `NA` for the new edges, also if they are list attributes.
 #'
@@ -188,8 +188,8 @@ add_edges <- function(graph, edges, ..., attr = list()) {
 #' Add vertices to a graph
 #'
 #' If attributes are supplied, and they are not present in the graph,
-#' their values for the original vertices of the graph are set to a missing value:
-#' `NA` for atomic attributes, `NULL` for list attributes.
+#' their values for the original vertices of the graph are set to
+#' `NA` for atomic attributes and `NULL` for list attributes.
 #' Attributes that are present in the graph but not supplied
 #' are set to `NA` for the new vertices, also if they are list attributes.
 #'
