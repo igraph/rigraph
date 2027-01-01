@@ -230,6 +230,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - `write_graph()` no longer crashes or fails on graph attributes of length zero (#1847, #3257).
 
+- `V()` and `E()` no longer leak memory when called many times on the same graph, as in a loop that passes `V(g)[...]` to `shortest_paths()`; each call kept a small object alive until the graph was freed, and `gc()` got slower (#288, #3279).
+
 - `cohesive_blocks()` finds all cohesive blocks, and only maximal ones. `st_cuts()` and `st_min_cuts()` no longer recurse infinitely on graphs with more than 32 vertices. `min_cut()` handles zero-capacity cuts in undirected graphs, and the flow and cut functions reject negative and `NaN` capacities.
 
 - Layouts: `layout_as_tree()` no longer takes exponential time on some graphs and handles `mode = "in"` with several roots; `layout_with_drl()`, `layout_with_lgl()`, `layout_with_fr()` and `layout_with_sugiyama()` received several fixes from the C library.
