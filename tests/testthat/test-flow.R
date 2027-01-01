@@ -1,7 +1,7 @@
 test_that("min_cut() works -- value.only=FALSE", {
-  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
   E(g_twosquares)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-  mc <- min_cut(g_twosquares, value.only = FALSE)
+  mc <- min_cut(g_twosquares, value_only = FALSE)
 
   expect_equal(mc$value, 1)
   expect_equal(as.vector(mc$cut), 2)
@@ -10,17 +10,17 @@ test_that("min_cut() works -- value.only=FALSE", {
 })
 
 test_that("min_cut() works -- value.only=TRUE", {
-  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
   E(g_twosquares)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-  mc <- min_cut(g_twosquares, value.only = TRUE)
+  mc <- min_cut(g_twosquares, value_only = TRUE)
 
   expect_equal(mc, 1)
 })
 
 test_that("min_cut() works -- value.only=FALSE source/target", {
-  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
   E(g_twosquares)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-  mc <- min_cut(g_twosquares, source = 1, target = 4, value.only = FALSE)
+  mc <- min_cut(g_twosquares, source = 1, target = 4, value_only = FALSE)
 
   expect_equal(mc$value, 2)
   expect_equal(as.vector(mc$cut), c(2, 5))
@@ -29,9 +29,9 @@ test_that("min_cut() works -- value.only=FALSE source/target", {
 })
 
 test_that("min_cut() works -- value.only=TRUE", {
-  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+  g_twosquares <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
   E(g_twosquares)$capacity <- c(3, 1, 2, 10, 1, 3, 2)
-  mc <- min_cut(g_twosquares, source = 1, target = 4, value.only = TRUE)
+  mc <- min_cut(g_twosquares, source = 1, target = 4, value_only = TRUE)
 
   expect_equal(mc, 2)
 })
@@ -42,6 +42,38 @@ test_that("min_cut() errors work", {
   E(g_ring)$capacity <- c(1, 2, 3, 4, 5)
   expect_error(min_cut(g_ring, source = 1))
   expect_error(min_cut(g_ring, target = 1))
+})
+
+test_that("min_cut() error says source and target go together (#3206)", {
+  g_ring <- make_ring(5)
+  expect_snapshot(error = TRUE, min_cut(g_ring, source = 1))
+  expect_snapshot(error = TRUE, min_cut(g_ring, target = 1))
+})
+
+test_that("min_cut() returns a valid partition for a zero-capacity cut", {
+  # igraph/igraph@866bcf898: an undirected zero-capacity minimum cut made the
+  # partition read past the end of the merge history. The path with a
+  # zero-capacity edge is the regression check; the disconnected graph also
+  # passed before the fix.
+  sorted_partitions <- function(mc) {
+    parts <- list(
+      sort(as.vector(mc$partition1)),
+      sort(as.vector(mc$partition2))
+    )
+    parts[order(vapply(parts, min, numeric(1)))]
+  }
+
+  g_disconnected <- make_graph(c(1, 2, 3, 4), directed = FALSE)
+  mc <- min_cut(g_disconnected, value_only = FALSE)
+  expect_equal(mc$value, 0)
+  expect_length(mc$cut, 0)
+  expect_equal(sorted_partitions(mc), list(c(1, 2), c(3, 4)))
+
+  g_path <- make_graph(c(1, 2, 2, 3, 3, 4), directed = FALSE)
+  mc <- min_cut(g_path, capacity = c(1, 0, 1), value_only = FALSE)
+  expect_equal(mc$value, 0)
+  expect_equal(as.vector(mc$cut), 2)
+  expect_equal(sorted_partitions(mc), list(c(1, 2), c(3, 4)))
 })
 
 test_that("st_cuts() works", {
@@ -95,6 +127,22 @@ test_that("st_cuts() works", {
   )
 })
 
+test_that("st_cuts() and st_min_cuts() work on graphs with more than 32 vertices", {
+  # igraph/igraph@decaae3dc: with R's int-based igraph_bool_t, the upper half
+  # of a 64-bit mask was lost, so these recursed infinitely beyond 32 vertices.
+  g_path <- make_ring(40, directed = TRUE, circular = FALSE)
+
+  all_cuts <- st_cuts(g_path, source = 1, target = 40)
+  expect_length(all_cuts$cuts, 39)
+  expect_setequal(unlist(unvs(all_cuts$cuts)), 1:39)
+  expect_setequal(lengths(all_cuts$partition1s), 1:39)
+
+  min_cuts <- st_min_cuts(g_path, source = 1, target = 40)
+  expect_equal(min_cuts$value, 1)
+  expect_length(min_cuts$cuts, 39)
+  expect_setequal(unlist(unvs(min_cuts$cuts)), 1:39)
+})
+
 test_that("st_cuts errors work", {
   g_path <- graph_from_literal(a -+ b -+ c -+ d -+ e)
 
@@ -125,6 +173,22 @@ test_that("max_flow works", {
   expect_setequal(as.vector(flow$cut), c(2, 4))
   expect_setequal(as.vector(flow$partition1), 1:2)
   expect_setequal(as.vector(flow$partition2), 3:6)
+})
+
+test_that("vertex_connectivity() of the null and the singleton graph is 0", {
+  # igraph/igraph@b3a069a2c: the null graph gave -1 with checks = FALSE, a
+  # directed singleton with a self-loop gave 1 with checks = TRUE.
+  # Upstream notes that these values may be revised.
+  graphs <- list(
+    make_empty_graph(0, directed = FALSE),
+    make_empty_graph(0, directed = TRUE),
+    make_empty_graph(1, directed = FALSE),
+    make_graph(c(1, 1), directed = TRUE)
+  )
+  for (g in graphs) {
+    expect_equal(vertex_connectivity(g, checks = TRUE), 0)
+    expect_equal(vertex_connectivity(g, checks = FALSE), 0)
+  }
 })
 
 test_that("vertex_connectivity() works", {
@@ -241,6 +305,13 @@ test_that("dominator_tree works", {
   dom_tree_one <- dominator_tree(g_one_vertex, 1)
 
   expect_equal(dom_tree_one$dom[1], -1)
+})
+
+test_that("dominator_tree() gives NaN for unreachable vertices (#3205)", {
+  g <- graph_from_literal(A -+ B, B -+ C, A -+ C, D -+ E)
+  res <- dominator_tree(g, root = "A")
+  expect_equal(res$dom, c(-1, 1, 1, NaN, NaN))
+  expect_true(all(is.nan(res$dom[as.vector(res$leftout)])))
 })
 
 test_that("dominator_tree errors work", {
@@ -364,18 +435,18 @@ test_that("adhesion works", {
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("min_cut() tail arguments and legacy positional recovery", {
-  g <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1))
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 1, 6, 6, 5, 5, 4, 4, 1), directed = TRUE)
   cap <- c(3, 1, 2, 10, 1, 3, 2)
 
   # The capacity argument is used directly, no capacity edge attribute needed.
-  res <- min_cut(g, source = 1, target = 4, capacity = cap, value.only = FALSE)
+  res <- min_cut(g, source = 1, target = 4, capacity = cap, value_only = FALSE)
   expect_equal(res$value, 2)
   expect_equal(as.vector(res$cut), c(2, 5))
 
   lifecycle::expect_deprecated(res2 <- min_cut(g, 1, 4, cap, FALSE))
   expect_equal(
     res2,
-    min_cut(g, source = 1, target = 4, capacity = cap, value.only = FALSE)
+    min_cut(g, source = 1, target = 4, capacity = cap, value_only = FALSE)
   )
 })
 
@@ -456,4 +527,9 @@ test_that("dominator_tree() tail arguments and legacy positional recovery", {
   ref <- dominator_tree(g, root = 4, mode = "in")
   expect_identical(res2$dom, ref$dom)
   expect_identical_graphs(res2$domtree, ref$domtree)
+})
+
+test_that("min_cut(value.only = ) is renamed to `value_only`", {
+  g <- make_ring(5)
+  expect_legacy_arg(min_cut, list(g), "value.only", "value_only", FALSE)
 })

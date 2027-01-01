@@ -5,7 +5,7 @@
 \alias{seeded.graph.match}
 \title{Match Graphs given a seeding of vertex correspondences}
 \usage{
-match_vertices(A, B, m, start, iteration)
+match_vertices(A, B, m, start, max_iter, iteration = deprecated())
 }
 \arguments{
 \item{A}{a numeric matrix, the adjacency matrix of the first graph}
@@ -18,7 +18,9 @@ matched.}
 \item{start}{a numeric matrix, the permutation matrix estimate is
 initialized with \code{start}}
 
-\item{iteration}{The number of iterations for the Frank-Wolfe algorithm}
+\item{max_iter}{The number of iterations for the Frank-Wolfe algorithm}
+
+\item{iteration}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{max_iter} instead.}
 }
 \value{
 A numeric matrix which is the permutation matrix that determines the
@@ -42,9 +44,9 @@ It is assumed that for the two supplied adjacency matrices \code{A} and
 \code{B}, both of size \eqn{n\times n}{n*n}, the first \eqn{m} rows(and
 columns) of \code{A} and \code{B} correspond to the same vertices in both
 graphs. That is, the \eqn{n \times n}{n*n} permutation matrix that defines
-the bijection is \eqn{I_{m} \bigoplus P} for a \eqn{(n-m)\times
+the bijection is \eqn{I_m \oplus P}{diag(I_m, P)} for a \eqn{(n-m)\times
 (n-m)}{(n-m)*(n-m)} permutation matrix \eqn{P} and \eqn{m} times \eqn{m}
-identity matrix \eqn{I_{m}}. The function \code{match_vertices()} estimates
+identity matrix \eqn{I_m}. The function \code{match_vertices()} estimates
 the permutation matrix \eqn{P} via an optimization algorithm based on the
 Frank-Wolfe algorithm.
 
@@ -74,7 +76,7 @@ Online: \url{https://arxiv.org/abs/1209.0367}
 \code{\link[=sample_correlated_gnp]{sample_correlated_gnp()}},\code{\link[=sample_correlated_gnp_pair]{sample_correlated_gnp_pair()}}
 }
 \author{
-Vince Lyzinski \url{https://www.ams.jhu.edu/~lyzinski/}
+Vince Lyzinski \url{https://www.math.umd.edu/~vlyzinsk/}
 }
 \concept{sgm}
 \keyword{graphs}

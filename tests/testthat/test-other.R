@@ -17,9 +17,12 @@ test_that("convex_hull uses 1-based indexing, #613", {
 })
 
 test_that("can create graphs when igraph is not attached", {
-  g <- callr::r(function() {
-    igraph::make_ring(3, directed = TRUE)
-  })
+  # The subprocess is handed the package name, so that a flavor checks itself
+  # rather than whichever `igraph` the library holds.
+  g <- callr::r(
+    function(pkg) asNamespace(pkg)$make_ring(3, directed = TRUE),
+    list(pkg = get_package_name())
+  )
   g2 <- make_ring(3, directed = TRUE)
   expect_identical(
     unclass(g)[-igraph_t_idx_env],
@@ -61,6 +64,60 @@ test_that("serialization works", {
     g
     gs
   })
+})
+
+test_that("restoring the native pointer of a corrupted graph errors cleanly, #829", {
+  # Modify one field of the R representation and drop the native pointer,
+  # so the next C call rebuilds the graph from the modified fields.
+  corrupt_graph <- function(idx, value) {
+    gx <- unclass(make_ring(3))
+    if (!is.null(idx)) {
+      gx[[idx]] <- value
+    }
+    env <- as.environment(as.list(gx[[igraph_t_idx_env]], all.names = TRUE))
+    env$igraph <- NULL
+    gx[[igraph_t_idx_env]] <- env
+    structure(gx, class = "igraph")
+  }
+
+  # Intact fields restore fine.
+  expect_equal(degree(corrupt_graph(NULL)), c(2, 2, 2))
+
+  for (value in list(c(NaN, 1, 0), c(1e30, 1, 0), c(0.5, 1, 0), "a")) {
+    expect_error(
+      degree(corrupt_graph(igraph_t_idx_from, value)),
+      "not representable as an integer|Expected numeric or integer vector"
+    )
+    expect_error(
+      degree(corrupt_graph(igraph_t_idx_to, value)),
+      "not representable as an integer|Expected numeric or integer vector"
+    )
+  }
+
+  # Out-of-range vertex IDs are rejected by igraph_add_edges().
+  for (value in list(c(1e12, 1, 0), c(-5, 1, 0), c(2^32 + 1, 1, 0))) {
+    expect_error(
+      degree(corrupt_graph(igraph_t_idx_from, value)),
+      "Invalid vertex ID|Out-of-range vertex IDs"
+    )
+  }
+
+  expect_error(
+    degree(corrupt_graph(igraph_t_idx_to, c(1, 2))),
+    "differ in length"
+  )
+  for (value in list(NaN, -1, 2.5, 1e30, c(3, 3), "3")) {
+    expect_error(
+      degree(corrupt_graph(igraph_t_idx_n, value)),
+      "number of vertices must be a non-negative integer"
+    )
+  }
+  for (value in list(NA, c(TRUE, FALSE), 1)) {
+    expect_error(
+      degree(corrupt_graph(igraph_t_idx_directed, value)),
+      "directedness must be TRUE or FALSE"
+    )
+  }
 })
 
 # The old-format `karate_oldstyle` fixture (and its `karate_oldstyle_names`)

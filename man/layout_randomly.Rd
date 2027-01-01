@@ -2,17 +2,14 @@
 % Please edit documentation in R/layout.R
 \name{layout_randomly}
 \alias{layout_randomly}
-\alias{randomly}
 \title{Randomly place vertices on a plane or in 3d space}
 \usage{
 layout_randomly(graph, ..., dim = c(2, 3))
-
-randomly(...)
 }
 \arguments{
 \item{graph}{The input graph.}
 
-\item{...}{Parameters to pass to \code{layout_randomly()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{dim}{Integer scalar, the dimension of the space to use. It must be 2
 or 3.}
@@ -30,10 +27,13 @@ is probably a useless layout, but it can use as a starting point for other
 layout generators.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_random_3d}{\code{layout_random_3d()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Layout.html#igraph_layout_random}{\code{layout_random()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_random_3d}{\code{layout_random_3d()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_random}{\code{layout_random()}}
 }
 
 \seealso{
+\code{\link[=randomly]{randomly()}} to build a lazy layout specification for
+\code{\link[=add_layout_]{add_layout_()}}.
+
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},
 \code{\link[=component_wise]{component_wise()}},

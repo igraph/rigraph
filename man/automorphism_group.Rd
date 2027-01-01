@@ -20,7 +20,8 @@ vertices having the same color are allowed to match each other in an
 automorphism. When omitted, igraph uses the \code{color} attribute of the
 vertices, or, if there is no such vertex attribute, it simply assumes that
 all vertices have the same color. Pass NULL explicitly if the graph has a
-\code{color} vertex attribute but you do not want to use it.}
+\code{color} vertex attribute but you do not want to use it.
+Colors can be numbers, strings or factors.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
@@ -70,12 +71,12 @@ permutations are called the generating set of the automorphism group.
 
 This function calculates a possible generating set of the automorphism of
 a graph using the BLISS algorithm. See also the BLISS homepage at
-\url{http://www.tcs.hut.fi/Software/bliss/index.html}. The calculated
+\url{https://users.aalto.fi/~tjunttil/bliss/}. The calculated
 generating set is not necessarily minimal, and it may depend on the splitting
 heuristics used by BLISS.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_automorphism_group}{\code{automorphism_group()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_automorphism_group}{\code{automorphism_group()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
@@ -99,7 +100,7 @@ Other graph automorphism:
 \code{\link[=count_automorphisms]{count_automorphisms()}}
 }
 \author{
-Tommi Junttila (\url{https://users.ics.aalto.fi/tjunttil/}) for BLISS,
+Tommi Junttila (\url{https://users.aalto.fi/~tjunttil/}) for BLISS,
 Gabor Csardi \email{csardi.gabor@gmail.com} for the igraph glue code and
 Tamas Nepusz \email{ntamas@gmail.com} for this manual page.
 }

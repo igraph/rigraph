@@ -139,7 +139,7 @@ warn_version <- function(graph) {
   if (pkg_graph_version > their_version) {
     cli::cli_inform(c(
       "This graph was created by an old(er) igraph version.",
-      i = "Call {.fun igraph::upgrade_graph} on it to use with the current igraph version.",
+      i = "Call {.fun upgrade_graph} on it to use with the current igraph version.",
       "For now we convert it on the fly..."
     ))
 
@@ -176,24 +176,10 @@ oldsamples <- function() {
 clear_native_ptr <- function(g) {
   gx <- unclass(g)
   gx[[igraph_t_idx_env]]$igraph <- NULL
+  # The weak reference `V()` and `E()` cache is session state too.
+  gx[[igraph_t_idx_env]]$.weak_ref <- NULL
   g
 }
-
-#' Query igraph's version string
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `igraph.version()` was renamed to [igraph_version()] to create a more
-#' consistent API.
-#'
-#' @keywords internal
-#' @export
-igraph.version <- function() {
-  # nocov start
-  lifecycle::deprecate_warn("2.0.0", "igraph.version()", "igraph_version()")
-  igraph_version()
-} # nocov end
 
 
 # R_igraph_vers -----------------------------------------------------------------------
@@ -213,7 +199,7 @@ igraph.version <- function() {
 #' igraph_version()
 #'
 igraph_version <- function() {
-  r_version <- getNamespaceInfo("igraph", "spec")[["version"]]
+  r_version <- getNamespaceInfo(get_package_name(), "spec")[["version"]]
 
   version <- structure(
     r_version,
@@ -221,7 +207,7 @@ igraph_version <- function() {
     c_version = c_version()
   )
 
-  invisible(version)
+  version
 }
 
 #' @export

@@ -2,7 +2,6 @@
 % Please edit documentation in R/layout.R
 \name{layout_with_fr}
 \alias{layout_with_fr}
-\alias{with_fr}
 \title{The Fruchterman-Reingold layout algorithm}
 \usage{
 layout_with_fr(
@@ -10,8 +9,8 @@ layout_with_fr(
   ...,
   coords = NULL,
   dim = c(2, 3),
-  niter = 500,
-  start.temp = sqrt(vcount(graph)),
+  n_iter = 500,
+  start_temp = NULL,
   grid = c("auto", "grid", "nogrid"),
   weights = NULL,
   minx = NULL,
@@ -23,16 +22,13 @@ layout_with_fr(
   coolexp = deprecated(),
   maxdelta = deprecated(),
   area = deprecated(),
-  repulserad = deprecated(),
-  maxiter = deprecated()
+  repulserad = deprecated()
 )
-
-with_fr(...)
 }
 \arguments{
 \item{graph}{The graph to lay out. Edge directions are ignored.}
 
-\item{...}{Passed to \code{layout_with_fr()}.}
+\item{...}{These dots are for future extensions and must be empty.}
 
 \item{coords}{Optional starting positions for the vertices. If this argument
 is not \code{NULL} then it should be an appropriate matrix of starting
@@ -42,11 +38,12 @@ coordinates.}
 dimensional layouts are places on a plane, three dimensional ones in the 3d
 space.}
 
-\item{niter}{Integer scalar, the number of iterations to perform.}
+\item{n_iter}{Integer scalar, the number of iterations to perform.}
 
-\item{start.temp}{Real scalar, the start temperature. This is the maximum
+\item{start_temp}{Real scalar, the start temperature. This is the maximum
 amount of movement alloved along one axis, within one step, for a vertex.
-Currently it is decreased linearly to zero during the iteration.}
+Currently it is decreased linearly to zero during the iteration. The
+default \code{NULL} uses \code{sqrt(vcount(graph))}.}
 
 \item{grid}{Character scalar, whether to use the faster, but less accurate
 grid based implementation of the algorithm. By default (\dQuote{auto}), the
@@ -57,7 +54,8 @@ vertices.}
 attribute is used by default, if present. If weights are given, then the
 attraction along the edges will be multiplied by the given edge weights.
 This places vertices connected with a highly weighted edge closer to
-each other. Weights must be positive.}
+each other. Weights must be positive.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{minx}{Numeric vector that gives lower boundaries
 for the \sQuote{x} coordinates of the vertices.
@@ -81,8 +79,6 @@ Default: \code{NULL}.}
 \item{coolexp, maxdelta, area, repulserad}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} These
 arguments are not supported from igraph version 0.8.0 and are ignored
 (with a warning).}
-
-\item{maxiter}{A deprecated synonym of \code{niter}, for compatibility.}
 }
 \value{
 A two- or three-column matrix, each row giving the coordinates of a
@@ -98,13 +94,13 @@ See the referenced paper below for the details of the algorithm.
 This function was rewritten from scratch in igraph version 0.8.0.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_fruchterman_reingold_3d}{\code{layout_fruchterman_reingold_3d()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Layout.html#igraph_layout_fruchterman_reingold}{\code{layout_fruchterman_reingold()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 
 # Fixing ego
-g <- sample_pa(20, m = 2)
+g <- sample_pa(20, m = 2, directed = TRUE)
 minC <- rep(-Inf, vcount(g))
 maxC <- rep(Inf, vcount(g))
 minC[1] <- maxC[1] <- 0
@@ -130,7 +126,8 @@ Force-directed Placement. \emph{Software - Practice and Experience},
 }
 \seealso{
 \code{\link[=layout_with_drl]{layout_with_drl()}}, \code{\link[=layout_with_kk]{layout_with_kk()}} for
-other layout algorithms.
+other layout algorithms. See \code{\link[=with_fr]{with_fr()}} to build a lazy layout
+specification for \code{\link[=add_layout_]{add_layout_()}}.
 
 Other graph layouts:
 \code{\link[=add_layout_]{add_layout_()}},

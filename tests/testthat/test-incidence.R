@@ -235,11 +235,11 @@ test_that("graph_from_biadjacency_matrix() covers add.names by name and recovers
   rownames(inc) <- c("r1", "r2")
   colnames(inc) <- c("c1", "c2", "c3")
 
-  g_label <- graph_from_biadjacency_matrix(inc, add.names = "label")
+  g_label <- graph_from_biadjacency_matrix(inc, add_names = "label")
   expect_identical(V(g_label)$label, c("r1", "r2", "c1", "c2", "c3"))
   expect_false("name" %in% vertex_attr_names(g_label))
 
-  g_anon <- graph_from_biadjacency_matrix(inc, add.names = NA)
+  g_anon <- graph_from_biadjacency_matrix(inc, add_names = NA)
   expect_identical(vertex_attr_names(g_anon), "type")
 
   lifecycle::expect_deprecated(
@@ -250,4 +250,93 @@ test_that("graph_from_biadjacency_matrix() covers add.names by name and recovers
     graph_from_biadjacency_matrix(inc, directed = TRUE)
   )
   expect_true(is_directed(res))
+})
+
+test_that("graph_from_biadjacency_matrix(add.names = ) is renamed to `add_names`", {
+  m <- matrix(c(1, 0, 1, 1), 2, dimnames = list(c("a", "b"), c("x", "y")))
+  expect_legacy_arg(
+    graph_from_biadjacency_matrix,
+    list(m),
+    "add.names",
+    "add_names",
+    NA
+  )
+})
+
+# upstream igraph@28547aac0: walks a dense biadjacency matrix column by column,
+# so the edges no longer come row by row; that pin is replaced by the next.
+
+test_that("graph_from_biadjacency_matrix() creates edges column by column", {
+  # Pins the edge order of the C core for dense unweighted input.
+  m <- matrix(c(1, 1, 1, 0), 2)
+  g <- graph_from_biadjacency_matrix(m)
+  expect_equal(as_edgelist(g), rbind(c(1, 3), c(2, 3), c(1, 4)))
+})
+
+test_that("graph_from_biadjacency_matrix() treats dense and sparse input alike", {
+  m <- matrix(c(2, 0, 1, 3), 2)
+  sm <- Matrix::Matrix(m, sparse = TRUE)
+
+  g_dense <- graph_from_biadjacency_matrix(m, multiple = FALSE)
+  g_sparse <- graph_from_biadjacency_matrix(sm, multiple = FALSE)
+  expect_equal(ecount(g_dense), 3)
+  expect_equal(ecount(g_sparse), 3)
+  expect_true(is_simple(g_sparse))
+
+  expect_equal(ecount(graph_from_biadjacency_matrix(m, multiple = TRUE)), 6)
+  expect_equal(ecount(graph_from_biadjacency_matrix(sm, multiple = TRUE)), 6)
+
+  g_dir <- graph_from_biadjacency_matrix(
+    sm,
+    directed = TRUE,
+    mode = "all",
+    multiple = FALSE
+  )
+  expect_equal(ecount(g_dir), 6)
+})
+
+test_that("graph_from_biadjacency_matrix(multiple = TRUE) drops the fractional part", {
+  m <- matrix(c(0.5, 2.5, 1.9), 1)
+  expect_equal(ecount(graph_from_biadjacency_matrix(m, multiple = TRUE)), 3)
+  expect_equal(
+    ecount(
+      graph_from_biadjacency_matrix(
+        Matrix::Matrix(m, sparse = TRUE),
+        multiple = TRUE
+      )
+    ),
+    3
+  )
+})
+
+test_that("graph_from_biadjacency_matrix(multiple = TRUE) rejects negative sparse entries", {
+  m <- matrix(c(-1, 2), 1)
+  expect_error(
+    graph_from_biadjacency_matrix(m, multiple = TRUE),
+    "non-negative"
+  )
+  expect_error(
+    graph_from_biadjacency_matrix(
+      Matrix::Matrix(m, sparse = TRUE),
+      multiple = TRUE
+    ),
+    "non-negative"
+  )
+  expect_snapshot(
+    graph_from_biadjacency_matrix(
+      Matrix::Matrix(m, sparse = TRUE),
+      multiple = TRUE
+    ),
+    error = TRUE
+  )
+  # Without `multiple`, any non-zero entry is an edge.
+  expect_equal(
+    ecount(
+      graph_from_biadjacency_matrix(
+        Matrix::Matrix(m, sparse = TRUE),
+        multiple = FALSE
+      )
+    ),
+    2
+  )
 })

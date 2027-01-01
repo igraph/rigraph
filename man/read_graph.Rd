@@ -24,9 +24,17 @@ the file name or URI.}
 
 \item{format}{Character constant giving the file format. Right now
 \code{edgelist}, \code{pajek}, \code{ncol}, \code{lgl}, \code{graphml},
-\code{dimacs}, \code{graphdb}, \code{gml} and \code{dl} are supported,
-the default is \code{edgelist}. As of igraph 0.4 this argument is case
-insensitive.}
+\code{dimacs}, \code{graphdb}, \code{gml} and \code{dl} are supported.
+This argument is case insensitive.
+If \code{format} is not given, it is guessed from the extension of \code{file}:
+\code{.graphml} is read as \code{graphml}, \code{.gml} as \code{gml}, \code{.net} as \code{pajek}
+and \code{.dl} as \code{dl}, regardless of case.
+Any other file and a connection are read as \code{edgelist}.
+Compressed files, such as \code{.graphml.gz}, are not recognised:
+decompress them first.
+URLs with a query string, such as \verb{https://example.com/x.graphml?raw=1},
+are not recognised either and are read as \code{edgelist}:
+pass \code{format} explicitly.}
 
 \item{\dots}{Additional arguments, see below.}
 }
@@ -83,6 +91,8 @@ then vertex IDs will be assigned to vertex names in the order of
 their appearance in the .ncol file.
 If it is not \code{character(0)} and some unknown vertex names are found
 in the .ncol file then new vertex IDs will be assigned to them.
+Names in \code{predef} that do not appear in the file become isolated
+vertices.
 }
 \item{names}{
 Logical value, if \code{TRUE} (the default)
@@ -151,6 +161,7 @@ Arc lines start with a and have three fields: the source vertex, the target vert
 In EDGE problems, there may be a node line (n) for each node. It specifies the node index and an
 integer node label. Nodes for which no explicit label was specified will use their index as label.
 In EDGE problems, each edge is specified as an edge line (e).
+For MAX problems, the source and target vertices are stored in the \code{source} and \code{target} graph attributes, as one-based vertex IDs.
 \describe{
 \item{directed}{Logical, whether to create a directed graph. Default is TRUE.}
 }
@@ -184,7 +195,7 @@ This is a binary format, used in the ARG Graph Database for isomorphism testing.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_read_graph_pajek}{\code{read_graph_pajek()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_read_graph_graphml}{\code{read_graph_graphml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_read_graph_gml}{\code{read_graph_gml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_read_graph_dl}{\code{read_graph_dl()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_read_graph_graphdb}{\code{read_graph_graphdb()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_edgelist}{\code{read_graph_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_ncol}{\code{read_graph_ncol()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_lgl}{\code{read_graph_lgl()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_pajek}{\code{read_graph_pajek()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_graphml}{\code{read_graph_graphml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_gml}{\code{read_graph_gml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_dl}{\code{read_graph_dl()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_graphdb}{\code{read_graph_graphdb()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \seealso{

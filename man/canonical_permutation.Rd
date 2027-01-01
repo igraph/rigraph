@@ -19,7 +19,8 @@ vertices having the same color are allowed to match each other in an
 automorphism. When omitted, igraph uses the \code{color} attribute of the
 vertices, or, if there is no such vertex attribute, it simply assumes that
 all vertices have the same color. Pass NULL explicitly if the graph has a
-\code{color} vertex attribute but you do not want to use it.}
+\code{color} vertex attribute but you do not want to use it.
+Colors can be numbers, strings or factors.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
@@ -70,7 +71,7 @@ into canonical form, as defined by the BLISS algorithm.  All isomorphic
 graphs have the same canonical form.
 
 See the paper below for the details about BLISS. This and more information
-is available at \url{http://www.tcs.hut.fi/Software/bliss/index.html}.
+is available at \url{https://users.aalto.fi/~tjunttil/bliss/}.
 
 The possible values for the \code{sh} argument are:
 \describe{
@@ -97,7 +98,7 @@ See the paper in references for details
 about these.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_canonical_permutation}{\code{canonical_permutation()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_canonical_permutation}{\code{canonical_permutation()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
@@ -133,6 +134,7 @@ based on canonical labels.
 Other graph isomorphism:
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

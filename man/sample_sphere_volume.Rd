@@ -7,40 +7,41 @@
 sample_sphere_volume(dim, n = 1, ..., radius = 1, positive = TRUE)
 }
 \arguments{
-\item{dim}{Integer scalar, the dimension of the random vectors.}
+\item{dim}{Integer scalar, the dimension of the random vectors.
+It must be at least two.}
 
 \item{n}{Integer scalar, the sample size.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
-\item{radius}{Numeric scalar, the radius of the sphere to sample.}
+\item{radius}{Numeric scalar, the radius of the sphere to sample.
+It must be positive.}
 
-\item{positive}{Logical, whether to sample from the positive orthant
-of the sphere.}
+\item{positive}{Logical, whether to restrict sampling to the positive orthant,
+i.e. to vectors without negative coordinates.
+This is the default; use \code{FALSE} to sample from the entire sphere.}
 }
 \value{
-A \code{dim} (length of the \code{alpha} vector for
-\code{sample_dirichlet()}) times \code{n} matrix, whose columns are the sample
-vectors.
+A \code{dim} times \code{n} matrix, whose columns are the sample vectors.
 }
 \description{
 Sample finite-dimensional vectors to use as latent position vectors in
 random dot product graphs
 }
 \details{
-\code{sample_sphere_volume()} generates uniform samples from \eqn{S^{dim-1}}
-(the \code{(dim-1)}-sphere) i.e. the Euclidean norm of the samples is
-smaller or equal to \code{radius}.
+\code{sample_sphere_volume()} generates uniform samples from the volume of a
+sphere with radius \code{radius} in \code{dim}-dimensional space, i.e. the Euclidean
+norm of the samples is smaller than or equal to \code{radius}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_sample_sphere_volume}{\code{sample_sphere_volume()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Nongraph.html#igraph_rng_sample_sphere_volume}{\code{rng_sample_sphere_volume()}}
 }
 
 \examples{
 lpvs.sph.vol <- sample_sphere_volume(dim = 10, n = 20, radius = 1)
 RDP.graph.4 <- sample_dot_product(lpvs.sph.vol)
 vec.norm <- apply(lpvs.sph.vol, 2, function(x) {
-  sum(x^2)
+  sqrt(sum(x^2))
 })
 vec.norm
 }

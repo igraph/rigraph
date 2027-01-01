@@ -37,7 +37,7 @@
 #' g %>%
 #'   rewire(each_edge(p = 0.1, loops = FALSE)) %>%
 #'   plot(layout = layout_in_circle)
-#' print_all(rewire(g, with = keeping_degseq(niter = vcount(g) * 10)))
+#' print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
 rewire <- function(graph, with) {
   if (!is(with, "igraph_rewiring_method")) {
     cli::cli_abort(
@@ -60,7 +60,8 @@ rewire <- function(graph, with) {
 #' edges.
 #'
 #' @param loops Whether to allow destroying and creating loop edges.
-#' @param niter Number of rewiring trials to perform.
+#' @param n_iter Number of rewiring trials to perform.
+#' @param niter `r lifecycle::badge("deprecated")` Use `n_iter` instead.
 #'
 #' @author Tamas Nepusz \email{ntamas@@gmail.com} and Gabor Csardi
 #' \email{csardi.gabor@@gmail.com}
@@ -71,25 +72,42 @@ rewire <- function(graph, with) {
 #' @examples
 #' g <- make_ring(10)
 #' g %>%
-#'   rewire(keeping_degseq(niter = 20)) %>%
+#'   rewire(keeping_degseq(n_iter = 20)) %>%
 #'   degree()
-#' print_all(rewire(g, with = keeping_degseq(niter = vcount(g) * 10)))
-keeping_degseq <- function(loops = FALSE, niter = 100) {
+#' print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
+keeping_degseq <- function(loops = FALSE, n_iter = 100, niter = deprecated()) {
+  if (lifecycle::is_present(niter)) {
+    if (!missing(n_iter)) {
+      cli::cli_abort(c(
+        "Argument {.arg n_iter} of {.fn keeping_degseq} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg niter}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "keeping_degseq(niter = )",
+      "keeping_degseq(n_iter = )"
+    )
+    n_iter <- niter
+  }
+
   method <- list(
     fun = rewire_keeping_degseq,
-    args = list(loops = loops, niter = niter)
+    args = list(loops = loops, niter = n_iter)
   )
   add_class(method, "igraph_rewiring_method")
 }
 
 rewire_keeping_degseq <- function(graph, loops, niter) {
   loops <- as.logical(loops)
-  mode <- if (loops) "simple_loops" else "simple"
+  # Upstream (igraph@2bd0802) takes the edge types to allow instead of a
+  # rewiring mode: "loops" for what was "simple_loops".
+  allowed_edge_types <- if (loops) "loops" else "simple"
 
   rewire_impl(
     rewire = graph,
     n = niter,
-    mode = mode
+    allowed_edge_types = allowed_edge_types
   )
 }
 
@@ -126,7 +144,7 @@ rewire_keeping_degseq <- function(graph, loops, niter) {
 #'
 #' # Rewiring the start of each directed edge preserves the in-degree distribution
 #' # but not the out-degree distribution
-#' g <- sample_pa(1000)
+#' g <- sample_pa(1000, directed = TRUE)
 #' g2 <- g %>% rewire(each_edge(mode = "in", multiple = TRUE, prob = 0.2))
 #' degree(g, mode = "in") == degree(g2, mode = "in")
 each_edge <- function(
@@ -137,28 +155,48 @@ each_edge <- function(
   mode = c("all", "out", "in", "total")
 ) {
   # BEGIN GENERATED ARG_HANDLE: each_edge, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(loops = loops, multiple = multiple, mode = mode),
-      recover_new = c("loops", "multiple", "mode"),
-      recover_old = c("loops", "multiple", "mode"),
-      match_names = c("loops", "multiple", "mode"),
-      match_to = c("loops", "multiple", "mode"),
-      defaults = list(
-        loops = FALSE,
-        multiple = FALSE,
-        mode = c("all", "out", "in", "total")
-      ),
-      head_args = c("prob"),
-      fn_name = "each_edge"
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("m"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn each_edge}.")
+    # Pre-3.0.0 signature: each_edge(prob, loops, multiple, mode)
+    .old_signature <- function(loops, multiple, mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn each_edge}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn each_edge}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(loops)) base::c(loops = "loops"),
+        if (!base::missing(multiple)) base::c(multiple = "multiple"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(loops)) "loops",
+      if (!base::missing(multiple)) "multiple",
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("loops", "multiple", "mode")[base::pmatch(.arg_tags, base::c("loops", "multiple", "mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `each_edge()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  each_edge(", base::paste(base::c("prob", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    each_edge(", base::paste(base::c("prob", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -185,11 +223,23 @@ each_edge <- function(
 }
 
 rewire_each_edge <- function(graph, prob, loops, multiple) {
+  # Upstream (igraph@eb3a92b) takes the edge types to allow as one switch
+  # instead of `loops` and `multiple`.
+  loops <- as.logical(loops)
+  multiple <- as.logical(multiple)
+  allowed_edge_types <- if (loops && multiple) {
+    "all"
+  } else if (loops) {
+    "loops"
+  } else if (multiple) {
+    "multi"
+  } else {
+    "simple"
+  }
   rewire_edges_impl(
     graph = graph,
     prob = prob,
-    loops = loops,
-    multiple = multiple
+    allowed_edge_types = allowed_edge_types
   )
 }
 

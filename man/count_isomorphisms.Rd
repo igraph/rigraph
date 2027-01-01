@@ -5,17 +5,25 @@
 \alias{graph.count.isomorphisms.vf2}
 \title{Count the number of isomorphic mappings between two graphs}
 \usage{
-count_isomorphisms(graph1, graph2, method = "vf2", ...)
+count_isomorphisms(
+  graph1,
+  graph2,
+  algorithm = "vf2",
+  ...,
+  method = deprecated()
+)
 }
 \arguments{
-\item{graph1}{The first graph.}
+\item{graph1}{The first graph. Must be simple.}
 
-\item{graph2}{The second graph.}
+\item{graph2}{The second graph. Must be simple.}
 
-\item{method}{Currently only \sQuote{vf2} is supported, see
+\item{algorithm}{Currently only \sQuote{vf2} is supported, see
 \code{\link[=isomorphic]{isomorphic()}} for details about it and extra arguments.}
 
 \item{...}{Passed to the individual methods.}
+
+\item{method}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{algorithm} instead.}
 }
 \value{
 Number of isomorphic mappings between the two graphs.
@@ -23,8 +31,19 @@ Number of isomorphic mappings between the two graphs.
 \description{
 Count the number of isomorphic mappings between two graphs
 }
+\details{
+Both graphs must be simple.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use \code{\link[=any_multiple]{any_multiple()}} to test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs with \code{\link[=simplify_and_colorize]{simplify_and_colorize()}} first.
+This stores the edge and self-loop multiplicities in the \code{color} edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+}
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_count_isomorphisms_vf2}{\code{count_isomorphisms_vf2()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_count_isomorphisms_vf2}{\code{count_isomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
@@ -46,12 +65,18 @@ count_isomorphisms(g1, g2,
 \references{
 LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 for matching large graphs, \emph{Proc. of the 3rd IAPR TC-15 Workshop
-on Graphbased Representations in Pattern Recognition}, 149--159, 2001.
+on Graph-based Representations in Pattern Recognition}, 149--159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, \emph{IEEE Transactions on Pattern Analysis
+and Machine Intelligence} 26(10):1367--1372, 2004.
+\doi{10.1109/TPAMI.2004.75}
 }
 \seealso{
 Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

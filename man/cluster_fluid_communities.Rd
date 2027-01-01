@@ -4,15 +4,21 @@
 \alias{cluster_fluid_communities}
 \title{Community detection algorithm based on interacting fluids}
 \usage{
-cluster_fluid_communities(graph, no.of.communities)
+cluster_fluid_communities(
+  graph,
+  n_communities,
+  no.of.communities = deprecated()
+)
 }
 \arguments{
 \item{graph}{The input graph. The graph must be simple and connected.
 Empty graphs are not supported as well as single vertex graphs.
 Edge directions are ignored. Weights are not considered.}
 
-\item{no.of.communities}{The number of communities to be found. Must be
+\item{n_communities}{The number of communities to be found. Must be
 greater than 0 and fewer than number of vertices in the graph.}
+
+\item{no.of.communities}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{n_communities} instead.}
 }
 \value{
 \code{cluster_fluid_communities()} returns a \code{\link[=communities]{communities()}}
@@ -25,7 +31,7 @@ several fluids interacting in a non-homogeneous environment
 interaction and density.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Community.html#igraph_community_fluid_communities}{\code{community_fluid_communities()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_fluid_communities}{\code{community_fluid_communities()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
@@ -37,7 +43,7 @@ Parés F, Gasulla DG, et. al. (2018) Fluid Communities: A Competitive,
 Scalable and Diverse Community Detection Algorithm. In: Complex Networks
 & Their Applications VI: Proceedings of Complex Networks 2017 (The Sixth
 International Conference on Complex Networks and Their Applications),
-Springer, vol 689, p 229, doi: 10.1007/978-3-319-72150-7_19
+Springer, vol 689, p 229, \doi{10.1007/978-3-319-72150-7_19}
 }
 \seealso{
 See \code{\link[=communities]{communities()}} for extracting the membership,

@@ -6,23 +6,34 @@
 \usage{
 centr_eigen_tmax(
   graph = NULL,
-  nodes = 0,
-  directed = FALSE,
-  scale = deprecated()
+  n = 0,
+  ...,
+  mode = c("all", "out", "in", "total"),
+  directed = deprecated(),
+  scale = deprecated(),
+  nodes = deprecated()
 )
 }
 \arguments{
 \item{graph}{The input graph. It can also be \code{NULL}, if
-\code{nodes} is given.}
+\code{n} is given.}
 
-\item{nodes}{The number of vertices. This is ignored if the graph is
+\item{n}{The number of vertices. This is ignored if the graph is
 given.}
 
-\item{directed}{Logical, whether to consider edge directions
-during the calculation. Ignored in undirected graphs.}
+\item{...}{These dots are for future extensions and must be empty.}
 
-\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored. Computing
+\item{mode}{How to treat edge directions in directed graphs,
+see \code{\link[=eigen_centrality]{eigen_centrality()}}.
+The default \code{"all"} will change to \code{"out"} in a later release.}
+
+\item{directed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mode} instead:
+\code{directed = TRUE} is \code{mode = "out"}, \code{directed = FALSE} is \code{mode = "all"}.}
+
+\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#defunct}{\figure{lifecycle-defunct.svg}{options: alt='[Defunct]'}}}{\strong{[Defunct]}} Passing it is an error. Computing
 eigenvector centralization requires normalized eigenvector centrality scores.}
+
+\item{nodes}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{n} instead.}
 }
 \value{
 Real scalar, the theoretical maximum (unnormalized) graph
@@ -33,15 +44,15 @@ other parameters.
 See \code{\link[=centralize]{centralize()}} for a summary of graph centralization.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization_eigenvector_centrality_tmax}{\code{centralization_eigenvector_centrality_tmax()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_eigenvector_centrality_tmax}{\code{centralization_eigenvector_centrality_tmax()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_eigen(g, normalized = FALSE)$centralization \%>\%
-  `/`(centr_eigen_tmax(g))
-centr_eigen(g, normalized = TRUE)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_eigen(g, normalized = FALSE, mode = "all")$centralization \%>\%
+  `/`(centr_eigen_tmax(g, mode = "all"))
+centr_eigen(g, normalized = TRUE, mode = "all")$centralization
 }
 \seealso{
 Other centralization related:

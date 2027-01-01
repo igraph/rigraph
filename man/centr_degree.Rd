@@ -48,16 +48,16 @@ then the result was divided by this number.
 See \code{\link[=centralize]{centralize()}} for a summary of graph centralization.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_centralization_degree}{\code{centralization_degree()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_centralization_degree}{\code{centralization_degree()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
 \examples{
 # A BA graph is quite centralized
-g <- sample_pa(1000, m = 4)
-centr_degree(g)$centralization
+g <- sample_pa(1000, m = 4, directed = TRUE)
+centr_degree(g, mode = "all")$centralization
 centr_clo(g, mode = "all")$centralization
 centr_betw(g, directed = FALSE)$centralization
-centr_eigen(g, directed = FALSE)$centralization
+centr_eigen(g, mode = "all")$centralization
 }
 \seealso{
 Other centralization related:

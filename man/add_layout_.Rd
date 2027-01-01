@@ -21,7 +21,7 @@ The input graph, with the layout added.
 Add layout to graph
 }
 \examples{
-(make_star(11) + make_star(11)) \%>\%
+(make_star(11, mode = "in") + make_star(11, mode = "in")) \%>\%
   add_layout_(as_star(), component_wise()) \%>\%
   plot()
 }

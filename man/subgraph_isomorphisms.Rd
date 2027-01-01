@@ -8,9 +8,10 @@
 subgraph_isomorphisms(
   pattern,
   target,
-  method = c("lad", "vf2"),
+  algorithm = c("lad", "vf2"),
   ...,
-  callback = NULL
+  callback = NULL,
+  method = deprecated()
 )
 }
 \arguments{
@@ -22,7 +23,7 @@ mutual edges.}
 undirected. Undirected graphs are treated as directed graphs with
 mutual edges.}
 
-\item{method}{The method to use. Possible values: \sQuote{auto},
+\item{algorithm}{The method to use. Possible values: \sQuote{auto},
 \sQuote{lad}, \sQuote{vf2}. See their details below.}
 
 \item{...}{Additional arguments, passed to the various methods.}
@@ -30,21 +31,26 @@ mutual edges.}
 \item{callback}{Optional callback function to call for each subisomorphism found.
 If provided, the function should accept two arguments: \code{map12} (integer vector
 mapping vertex IDs from pattern to target, 1-based indexing) and \code{map21}
-(integer vector mapping vertex IDs from target to pattern, 1-based indexing).
+(integer vector mapping vertex IDs from target to pattern, 1-based indexing,
+with 0 for target vertices outside the mapped subgraph).
 The function should return \code{FALSE} to continue the search or \code{TRUE} to stop it.
 If \code{NULL} (the default), all subisomorphisms are collected and returned as a list.
-Only supported for \code{method = "vf2"}.
+Only supported for \code{algorithm = "vf2"}.
 
 \strong{Important limitation:} Callback functions must NOT call any igraph
 functions (including simple queries like \code{vcount()} or \code{ecount()}). Doing
 so will cause R to crash due to reentrancy issues. Extract
 any needed graph information before calling the function with a callback, or
 use collector mode (the default) and process results afterward.}
+
+\item{method}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{algorithm} instead.}
 }
 \value{
 If \code{callback} is \code{NULL}, returns a list of vertex sequences, corresponding
-to all mappings from the pattern graph to the target graph. If \code{callback} is
-provided, returns \code{NULL} invisibly.
+to all mappings from the pattern graph to the target graph:
+the \code{i}-th element of each is the vertex of \code{target} that vertex \code{i} of \code{pattern} maps to,
+the same mapping as \code{map12} in the callback.
+If \code{callback} is provided, returns \code{NULL} invisibly.
 }
 \description{
 All isomorphic mappings between a graph and subgraphs of another graph
@@ -75,32 +81,65 @@ It defaults to \code{Inf}, which means no limit.
 \section{\sQuote{vf2} method}{
 
 This method uses the VF2 algorithm by Cordella, Foggia et al., see
-references below. It supports vertex and edge colors and have the
-following extra arguments:
+references below.
+
+Both graphs must be simple.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use \code{\link[=any_multiple]{any_multiple()}} to test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs with \code{\link[=simplify_and_colorize]{simplify_and_colorize()}} first.
+This stores the edge and self-loop multiplicities in the \code{color} edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+In subgraph searches, multiplicities must then match exactly: for example, a single edge in \code{pattern} does not match a double edge in \code{target}.
+
+VF2 supports vertex and edge colors, and has the following extra arguments:
 \describe{
 \item{vertex.color1, vertex.color2}{
-Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+Optional vectors giving the colors of the vertices for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 If you want to ignore these attributes, then supply \code{NULL} for both of these arguments.
 See also examples below.
 }
 \item{edge.color1, edge.color2}{
-Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 If you want to ignore these attributes, then supply \code{NULL} for both of these arguments.
 }
 }
+\code{vertex.color1} and \code{edge.color1} belong to \code{target},
+and \code{vertex.color2} and \code{edge.color2} to \code{pattern}.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2}{\code{get_subisomorphisms_vf2()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2_callback}{\code{get_subisomorphisms_vf2_callback()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_get_subisomorphisms_vf2}{\code{get_subisomorphisms_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
+\references{
+LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+for matching large graphs, \emph{Proc. of the 3rd IAPR TC-15 Workshop
+on Graph-based Representations in Pattern Recognition}, 149--159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, \emph{IEEE Transactions on Pattern Analysis
+and Machine Intelligence} 26(10):1367--1372, 2004.
+\doi{10.1109/TPAMI.2004.75}
+
+C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
+\emph{Artificial Intelligence} 174(12-13):850--864, 2010.
+\doi{10.1016/j.artint.2010.05.002}
+}
 \seealso{
 Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

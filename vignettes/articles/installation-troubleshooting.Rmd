@@ -40,7 +40,7 @@ Note that the pre-compiled binaries on CRAN are only compatible with the R distr
 If you decide to try to compile from sources anyway, basic requirements are listed below. It is assumed that you are comfortable compiling software from sources and resolving basic issues as they arise. Otherwise, please use the binaries.
 
  - Make sure you have a compatible toolchain installed, including a Fortran compiler. On macOS, make sure you have Xcode and [`gfortran` from here](https://cran.r-project.org/bin/macosx/tools/). For Windows, you will need Rtools.
- - On Windows, see the [instructions for installing Rtools for your version of R](https://cran.r-project.org/bin/windows/Rtools/). Check the "Using pacman" link in the [Rtools 4.0 instructions](https://cran.r-project.org/bin/windows/Rtools/rtools40.html). You will find a [copyable pacman command for installing all dependencies](https://github.com/igraph/rigraph/#installation).
+ - On Windows, see the [instructions for installing Rtools for your version of R](https://cran.r-project.org/bin/windows/Rtools/). Check the "Using pacman" link in the [Rtools 4.0 instructions](https://cran-archive.r-project.org/bin/windows/Rtools/rtools40.html). You will find a [copyable pacman command for installing all dependencies](https://github.com/igraph/rigraph/#installation).
  - On Windows, make sure you have the GLPK C library installed. This is not the same as the Rglpk R package. Instructions for installing libraries for Rtools4 on Windows are [here](https://cran.r-project.org/bin/windows/Rtools/)
 
 ## Cannot compile igraph from sources on Linux
@@ -52,7 +52,7 @@ Since CRAN does not provide binary packages for Linux, Linux users usually need 
 
 If you have an Anaconda environment active, deactivate it _before_ compiling igraph. Having conda environments active are known to cause a number of issues, both during compilation and later during usage.
 
-Set up your Anaconda installation so no environment is active by default. Make sure that Anaconda's `bin` directory is _not_ present in your `PATH` environment variable. [Do not add this directory to the path manually. Instead, let Anaconda manage it using `conda init`, as recommended by Anaconda.](https://docs.anaconda.com/anaconda/user-guide/faq/#distribution-faq-linux-path) Only Anaconda's `condabin`, _but not `bin`_, should be present in the `PATH`.
+Set up your Anaconda installation so no environment is active by default. Make sure that Anaconda's `bin` directory is _not_ present in your `PATH` environment variable. [Do not add this directory to the path manually. Instead, let Anaconda manage it using `conda init`, as recommended by Anaconda.](https://www.anaconda.com/docs/getting-started/reference/faq#should-i-add-anaconda-to-the-macos-or-linux-path) Only Anaconda's `condabin`, _but not `bin`_, should be present in the `PATH`.
 
 ## fatal error: glpk.h: No such file or directory
 
@@ -64,7 +64,7 @@ If you are using Linux, please refer to [Cannot compile igraph from sources on L
 
 This problem occurs when there are multiple incompatible gfortran versions on your machine. Most commonly, one of them comes from an active Anaconda environment. Always deactivate all Anaconda environments using `conda deactivate` before installing igraph using `install.packages()`.
 
-Set up your Anaconda installation so no environment is active by default. Make sure that Anaconda's `bin` directory is _not_ present in your `PATH` environment variable. [Do not add this directory to the path manually. Instead, let Anaconda manage it using `conda init`, as recommended by Anaconda.](https://docs.anaconda.com/anaconda/user-guide/faq/#distribution-faq-linux-path) Only Anaconda's `condabin`, _but not `bin`_, should be present in the `PATH`.
+Set up your Anaconda installation so no environment is active by default. Make sure that Anaconda's `bin` directory is _not_ present in your `PATH` environment variable. [Do not add this directory to the path manually. Instead, let Anaconda manage it using `conda init`, as recommended by Anaconda.](https://www.anaconda.com/docs/getting-started/reference/faq#should-i-add-anaconda-to-the-macos-or-linux-path) Only Anaconda's `condabin`, _but not `bin`_, should be present in the `PATH`.
 
 ## libmkl_rt.so.1: cannot open shared object file: No such file or directory
 
@@ -74,7 +74,7 @@ This issue typically occurs when an Anaconda environment containing conflicting 
 
 This error will occur on Linux systems when igraph was compiled with GLPK support, but GLPK is not currently installed on the system. To resolve it, install GLPK. On Debian-based systems, simply use `sudo apt install libglpk40`.
 
-This may happen when a binary version of igraph is installed from https://packagemanager.rstudio.com. These binaries assume that GLPK is present on your system.
+This may happen when a binary version of igraph is installed from https://packagemanager.posit.co. These binaries assume that GLPK is present on your system.
 
 ## GLPK is not available, Unimplemented function call
 

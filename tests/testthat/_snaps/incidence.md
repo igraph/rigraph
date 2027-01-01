@@ -6,7 +6,7 @@
       IGRAPH UN-B 8 7 -- 
       + attr: type (v/l), name (v/c)
       + edges (vertex names):
-      [1] A--c A--d B--b B--c B--e C--b C--d
+      [1] B--b C--b A--c B--c A--d C--d B--e
 
 ---
 
@@ -26,7 +26,7 @@
       IGRAPH UN-B 8 10 -- 
       + attr: type (v/l), name (v/c)
       + edges (vertex names):
-       [1] A--c A--d A--d A--e B--b B--e C--b C--c C--c C--e
+       [1] B--b C--b A--c C--c C--c A--d A--d A--e B--e C--e
 
 # graph_from_biadjacency_matrix() works -- sparse
 
@@ -92,4 +92,12 @@
     Condition
       Error in `graph_from_biadjacency_matrix()`:
       ! Cannot create a graph object because the biadjacency matrix contains NAs.
+
+# graph_from_biadjacency_matrix(multiple = TRUE) rejects negative sparse entries
+
+    Code
+      graph_from_biadjacency_matrix(Matrix::Matrix(m, sparse = TRUE), multiple = TRUE)
+    Condition
+      Error in `graph_from_biadjacency_matrix()`:
+      ! Bipartite adjacency matrix elements should be non-negative, found -1.
 

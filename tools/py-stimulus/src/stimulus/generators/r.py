@@ -21,8 +21,21 @@ from .utils import create_indentation_function
 
 indent = create_indentation_function("  ")
 
+# An optional argument converted under `if (!Rf_isNull(...))` gets an
+# `else` branch from here that leaves the C variable in the same state as the
+# conversion would: initialized and on the finally stack. This is needed when
+# the C variable is passed to igraph and destroyed regardless of `NULL`, as for
+# the output side of an INOUT argument. Keyed by C type, then by mode, because
+# the IN conversion of some types (MATRIX) is a non-owning view that is never
+# destroyed.
 init_functions = {
-    "igraph_vector_int_t": "IGRAPH_R_CHECK(igraph_vector_int_init(&%C%, 0));\nIGRAPH_FINALLY(igraph_vector_int_destroy, &%C%);"
+    "igraph_vector_int_t": {
+        "IN": "IGRAPH_R_CHECK(igraph_vector_int_init(&%C%, 0));\nIGRAPH_FINALLY(igraph_vector_int_destroy, &%C%);",
+        "INOUT": "IGRAPH_R_CHECK(igraph_vector_int_init(&%C%, 0));\nIGRAPH_FINALLY(igraph_vector_int_destroy, &%C%);",
+    },
+    "igraph_matrix_t": {
+        "INOUT": "IGRAPH_R_CHECK(igraph_matrix_init(&%C%, 0, 0));\nIGRAPH_FINALLY(igraph_matrix_destroy, &%C%);",
+    },
 }
 
 
@@ -32,7 +45,7 @@ def get_r_parameter_name(param: ParamSpec) -> str:
     return result
 
 
-def optional_wrapper_c(conv: str, c_type: str) -> str:
+def optional_wrapper_c(conv: str, c_type: str, mode: str) -> str:
     # Workaround for legacy types in R which have Rf_isNull
     # TODO: refactoring types in R
     if "Rf_isNull" in conv:
@@ -40,8 +53,9 @@ def optional_wrapper_c(conv: str, c_type: str) -> str:
     result = ""
     optional_template = ["if (!Rf_isNull(%I%)) {\n", indent(conv), "\n}"]
 
-    if c_type in init_functions:
-        optional_template += [" else {\n", indent(init_functions[c_type]), "\n}"]
+    init = init_functions.get(c_type, {}).get(mode)
+    if init:
+        optional_template += [" else {\n", indent(init), "\n}"]
 
     return result.join(optional_template)
 
@@ -523,26 +537,50 @@ class RCCodeGenerator(SingleBlockCodeGenerator):
         def do_par(spec: ParamSpec) -> str:
             type_desc = self.get_type_descriptor(spec.type)
             try:
-                return type_desc.declare_c_variable(f"c_{spec.name}", mode=spec.mode)
+                decl = type_desc.declare_c_variable(f"c_{spec.name}", mode=spec.mode)
             except NoSuchTypeError:
                 return f"/* {spec.name} has no corresponding C type */"
 
+            # An optional input passed by value is only assigned when it is
+            # not NULL, and only read when it is not NULL either (see
+            # chunk_call()), but the compiler cannot tell that the two
+            # Rf_isNull() calls agree and warns with -Wmaybe-uninitialized.
+            call = type_desc.get("CALL", "%C%")
+            if isinstance(call, dict):
+                call = call.get(spec.mode_str, "")
+            if (
+                spec.is_optional
+                and spec.is_input
+                and not spec.is_output
+                and call == "%C%"
+                and decl.endswith(";")
+                and "=" not in decl
+            ):
+                decl = decl[:-1] + " = 0;"
+            return decl
+
+        def has_c_type(spec: ParamSpec) -> bool:
+            return self.get_type_descriptor(spec.type).get_c_type(spec.mode) is not None
+
         inout = [do_par(spec) for spec in desc.iter_parameters()]
+        # Only the outputs with a C counterpart are converted and returned
+        # (see chunk_outconv()); declaring the others leaves unused variables.
         out = [
             f"SEXP {spec.name};"
             for spec in desc.iter_parameters()
-            if spec.mode is ParamMode.OUT
+            if spec.mode is ParamMode.OUT and has_c_type(spec)
         ]
 
-        retpars = [spec.name for spec in desc.iter_output_parameters()]
+        all_retpars = list(desc.iter_output_parameters())
+        retpars = [spec for spec in all_retpars if has_c_type(spec)]
 
         return_type_desc = self.get_type_descriptor(desc.return_type)
-        if retpars or return_type_desc.name in ("VOID", "ERROR"):
+        if all_retpars or return_type_desc.name in ("VOID", "ERROR"):
             retdecl = ""
         else:
             retdecl = return_type_desc.declare_c_variable("c_result")
 
-        if len(retpars) == 0 and desc.return_type == "ERROR":
+        if len(all_retpars) == 0 and desc.return_type == "ERROR":
             res = "\n".join(inout + out + [retdecl])
         elif len(retpars) <= 1:
             res = "\n".join(inout + out + [retdecl] + ["SEXP r_result;"])
@@ -574,7 +612,7 @@ class RCCodeGenerator(SingleBlockCodeGenerator):
                     inconv = f"%C% = ({c_type}) Rf_asInteger(%I%);"
 
             if param.is_optional and param.is_input and inconv:
-                inconv = optional_wrapper_c(inconv, c_type)
+                inconv = optional_wrapper_c(inconv, c_type, param.mode_str)
 
             # Replace the tokens in the type specification
             for i, dep in enumerate(param.dependencies):

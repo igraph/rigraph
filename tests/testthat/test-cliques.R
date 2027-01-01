@@ -48,13 +48,13 @@ test_that("weighted_cliques works", {
   }
 
   expect_equal(
-    lapply(largest_weighted_cliques(g, vertex.weights = weights), as.numeric),
+    lapply(largest_weighted_cliques(g, vertex_weights = weights), as.numeric),
     list(c(1, 2, 3))
   )
 
   V(g)$weight <- weights
   cl <- sapply(
-    weighted_cliques(g, min.weight = 9),
+    weighted_cliques(g, min_weight = 9),
     is_clique_weight,
     graph = g,
     min_weight = 9
@@ -64,7 +64,7 @@ test_that("weighted_cliques works", {
   karate <- make_graph("zachary")
   weights <- rep(1, vcount(karate))
   weights[c(1, 2, 3, 4, 14)] <- 3
-  expect_equal(weighted_clique_num(karate, vertex.weights = weights), 15)
+  expect_equal(weighted_clique_num(karate, vertex_weights = weights), 15)
 
   V(karate)$weight <- weights * 2
   expect_equal(weighted_clique_num(karate), 30)
@@ -215,6 +215,29 @@ test_that("max_cliques() work for subsets", {
   cl2 <- mysort(c(c1, c2))
 
   expect_identical(cl1, cl2)
+})
+
+test_that("max_cliques() uses the correct subset when writing to a file", {
+  g <- make_ring(5, circular = FALSE)
+  V(g)$name <- letters[1:5]
+
+  file <- withr::local_tempfile()
+  # Vertex IDs in the file are zero-based.
+  max_cliques(g, subset = 1, file = file)
+  expect_setequal(scan(file, quiet = TRUE), c(0, 1))
+  max_cliques(g, subset = "b", file = file)
+  expect_setequal(scan(file, quiet = TRUE), c(1, 2))
+  # Used to be out of range
+  expect_no_error(max_cliques(g, subset = 5, file = file))
+})
+
+test_that("max_cliques() and count_max_cliques() signal C warnings themselves", {
+  g <- make_ring(5, directed = TRUE)
+  file <- withr::local_tempfile()
+
+  expect_warning(max_cliques(g), "Edge directions are ignored")
+  expect_warning(max_cliques(g, file = file), "Edge directions are ignored")
+  expect_warning(count_max_cliques(g), "Edge directions are ignored")
 })
 
 test_that("count_max_cliques works", {
@@ -522,19 +545,19 @@ test_that("weighted_cliques() covers all tail arguments", {
   # Under the attribute weights only the edge satisfies the weight bounds.
   res_attr <- weighted_cliques(
     g,
-    min.weight = 6,
-    max.weight = 9,
+    min_weight = 6,
+    max_weight = 9,
     maximal = TRUE
   )
   expect_identical(lapply(res_attr, as.numeric), list(c(4, 5)))
 
-  # An explicit `vertex.weights` overrides the attribute,
+  # An explicit `vertex_weights` overrides the attribute,
   # flipping the selection to the triangle.
   res <- weighted_cliques(
     g,
-    vertex.weights = w,
-    min.weight = 6,
-    max.weight = 9,
+    vertex_weights = w,
+    min_weight = 6,
+    max_weight = 9,
     maximal = TRUE
   )
   expect_identical(lapply(res, as.numeric), list(c(1, 2, 3)))
@@ -543,21 +566,50 @@ test_that("weighted_cliques() covers all tail arguments", {
   lifecycle::expect_deprecated(
     res <- weighted_cliques(g, w, 6)
   )
-  expect_identical(res, weighted_cliques(g, vertex.weights = w, min.weight = 6))
+  expect_identical(res, weighted_cliques(g, vertex_weights = w, min_weight = 6))
 })
 
-test_that("largest_weighted_cliques() covers vertex.weights", {
+test_that("weighted_cliques(vertex.weights = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_weighted_clique_graph()
+  w <- c(3, 3, 3, 1, 1)
+
+  expect_snapshot_igraph(
+    res <- weighted_cliques(g, vertex.weights = w, min.weight = 6)
+  )
+  expect_identical(res, weighted_cliques(g, vertex_weights = w, min_weight = 6))
+
+  lifecycle::expect_deprecated(
+    res_max <- weighted_cliques(g, vertex_weights = w, max.weight = 6)
+  )
+  expect_identical(
+    res_max,
+    weighted_cliques(g, vertex_weights = w, max_weight = 6)
+  )
+
+  lifecycle::expect_deprecated(
+    res_num <- weighted_clique_num(g, vertex.weights = w)
+  )
+  expect_identical(res_num, weighted_clique_num(g, vertex_weights = w))
+
+  lifecycle::expect_deprecated(
+    res_largest <- largest_weighted_cliques(g, vertex.weights = w)
+  )
+  expect_identical(res_largest, largest_weighted_cliques(g, vertex_weights = w))
+})
+
+test_that("largest_weighted_cliques() covers vertex_weights", {
   g <- make_weighted_clique_graph()
   w <- c(3, 3, 3, 1, 1)
 
   # Attribute weights favor the edge,
-  # the explicit `vertex.weights` vector overrides them.
+  # the explicit `vertex_weights` vector overrides them.
   expect_identical(
     lapply(largest_weighted_cliques(g), as.numeric),
     list(c(4, 5))
   )
   expect_identical(
-    lapply(largest_weighted_cliques(g, vertex.weights = w), as.numeric),
+    lapply(largest_weighted_cliques(g, vertex_weights = w), as.numeric),
     list(c(1, 2, 3))
   )
 
@@ -565,21 +617,50 @@ test_that("largest_weighted_cliques() covers vertex.weights", {
   lifecycle::expect_deprecated(
     res <- largest_weighted_cliques(g, w)
   )
-  expect_identical(res, largest_weighted_cliques(g, vertex.weights = w))
+  expect_identical(res, largest_weighted_cliques(g, vertex_weights = w))
 })
 
-test_that("weighted_clique_num() covers vertex.weights", {
+test_that("weighted_clique_num() covers vertex_weights", {
   g <- make_weighted_clique_graph()
   w <- c(3, 3, 3, 1, 1)
 
   # Attribute weights favor the edge,
-  # the explicit `vertex.weights` vector overrides them.
+  # the explicit `vertex_weights` vector overrides them.
   expect_equal(weighted_clique_num(g), 8)
-  expect_equal(weighted_clique_num(g, vertex.weights = w), 9)
+  expect_equal(weighted_clique_num(g, vertex_weights = w), 9)
 
   # Legacy positional `vertex.weights` is recovered with a deprecation warning.
   lifecycle::expect_deprecated(
     res <- weighted_clique_num(g, w)
   )
-  expect_identical(res, weighted_clique_num(g, vertex.weights = w))
+  expect_identical(res, weighted_clique_num(g, vertex_weights = w))
+})
+
+test_that("clique bounds default to 0 and Inf, meaning no limit (#2789)", {
+  g <- make_full_graph(5) + make_ring(4)
+
+  expect_equal(lengths(cliques(g)), lengths(cliques(g, min = 0, max = Inf)))
+  expect_equal(lengths(cliques(g, max = Inf)), lengths(cliques(g, max = NULL)))
+  expect_equal(max(lengths(cliques(g, min = 3, max = Inf))), 5)
+
+  expect_equal(
+    lengths(max_cliques(g, max = Inf)),
+    lengths(max_cliques(g, max = NULL))
+  )
+  expect_equal(count_max_cliques(g, max = Inf), count_max_cliques(g))
+  expect_equal(
+    clique_size_counts(g, max = Inf),
+    clique_size_counts(g, min = 0, max = 0)
+  )
+  expect_equal(lengths(ivs(g, max = Inf)), lengths(ivs(g, max = NULL)))
+
+  # `Inf` means no limit only as an upper bound
+  expect_error(cliques(g, min = Inf))
+  expect_error(ivs(g, min = Inf))
+
+  wg <- set_vertex_attr(g, "weight", value = 1)
+  expect_equal(
+    lengths(weighted_cliques(wg, max_weight = Inf)),
+    lengths(weighted_cliques(wg, max_weight = 0))
+  )
 })

@@ -20,17 +20,37 @@ to.}
 
 \item{format}{Character string giving the file format. Right now
 \code{pajek}, \code{graphml}, \code{dot}, \code{gml}, \code{edgelist},
-\code{lgl}, \code{ncol}, \code{leda} and \code{dimacs} are implemented. As of igraph 0.4
-this argument is case insensitive.}
+\code{lgl}, \code{ncol}, \code{leda} and \code{dimacs} are implemented.
+This argument is case insensitive.
+If \code{format} is not given, it is guessed from the extension of \code{file}:
+\code{.graphml} is written as \code{graphml}, \code{.gml} as \code{gml} and \code{.net} as
+\code{pajek}, regardless of case.
+Any other file and a connection are written as \code{edgelist}.}
 
 \item{\dots}{Other, format specific arguments, see below.}
 }
 \value{
-A `NULL``, invisibly.
+\code{NULL}, invisibly.
 }
 \description{
 \code{write_graph()} is a general function for exporting graphs to foreign
 file formats. The recommended formats for data exchange are GraphML and GML.
+}
+\details{
+The GraphML, GML and DOT formats write all graph, vertex and edge
+attributes that are numeric, logical or character vectors.
+Factors are written as character.
+Missing values in character and factor attributes are written as the
+string \code{"NA"}.
+Missing values (\code{NA} and \code{NaN}) in numeric and logical attributes are
+omitted from the file.
+A logical attribute that contains \code{NA} is written as numeric, with 1 for
+\code{TRUE} and 0 for \code{FALSE}.
+Numeric attributes with a class, such as \code{Date}, are written as their
+underlying numbers.
+Other attributes, such as lists, and graph attributes whose length is not
+one, such as a layout matrix stored by \code{\link[=add_layout_]{add_layout_()}}, are skipped with a
+warning.
 }
 \section{Edge list format}{
  The \code{edgelist} format is a simple text file,
@@ -91,8 +111,8 @@ In EDGE problems, there may be a node line (n) for each node. It specifies the n
 integer node label. Nodes for which no explicit label was specified will use their index as label.
 In EDGE problems, each edge is specified as an edge line (e).
 \describe{
-\item{source}{Numeric ID of the source vertex.}
-\item{target}{Numeric ID of the target vertex.}
+\item{source}{Numeric ID of the source vertex (one-based, like all vertex IDs in R).}
+\item{target}{Numeric ID of the target vertex (one-based, like all vertex IDs in R).}
 \item{capacity}{The name of an edge attribute to use for edge capacities,
 or NULL to use the "capacity" attribute if it exists.}
 }
@@ -110,7 +130,6 @@ GML is a quite general textual format.
 \section{GraphML format}{
 
 GraphML is an XML-based file format for representing various types of graphs.
-When a numerical attribute value is NaN, it will be omitted from the file.
 This function assumes that non-ASCII characters in attribute names and string
 attribute values are UTF-8 encoded. If this is not the case, the resulting XML file will be invalid. Control characters, i.e. character codes up to and including 31 (with the exception of tab, cr and lf), are not allowed.
 \describe{
@@ -141,7 +160,7 @@ data exchange or archival.
 }
 
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_edgelist}{\code{write_graph_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_pajek}{\code{write_graph_pajek()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_graphml}{\code{write_graph_graphml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_gml}{\code{write_graph_gml()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_dot}{\code{write_graph_dot()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Foreign.html#igraph_write_graph_leda}{\code{write_graph_leda()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_edgelist}{\code{write_graph_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_pajek}{\code{write_graph_pajek()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_graphml}{\code{write_graph_graphml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_gml}{\code{write_graph_gml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_dot}{\code{write_graph_dot()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_write_graph_leda}{\code{write_graph_leda()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

@@ -52,7 +52,7 @@ test_that("isomorphisms() works", {
   motif_iso <- isomorphisms(
     motif,
     motif,
-    method = "vf2",
+    algorithm = "vf2",
     vertex.color1 = 2:1,
     vertex.color2 = 1:2
   )
@@ -67,7 +67,7 @@ test_that("subgraph_isomorphisms works", {
   out <- subgraph_isomorphisms(
     target = motif,
     pattern = motif,
-    method = "vf2",
+    algorithm = "vf2",
     vertex.color1 = 2:1,
     vertex.color2 = 1:2
   )
@@ -87,7 +87,7 @@ test_that("VF2 isomorphism considers colors", {
   path <- make_ring(3, circular = FALSE)
   V(full)$color <- c(1, 1, 2)
   V(path)$color <- c(1, 2, 1)
-  n <- count_subgraph_isomorphisms(path, full, method = "vf2")
+  n <- count_subgraph_isomorphisms(path, full, algorithm = "vf2")
   expect_equal(n, 2)
 })
 
@@ -111,9 +111,30 @@ test_that("canonical_permutation works", {
   expect_equal(el1, el2)
 })
 
+test_that("permute() accepts integer and integer-valued double permutations", {
+  ring <- make_ring(4)
+  expected <- matrix(c(1, 1, 3, 2, 2, 3, 4, 4), ncol = 2)
+
+  expect_equal(as_edgelist(permute(ring, c(2, 1, 3, 4))), expected)
+  expect_equal(as_edgelist(permute(ring, c(2L, 1L, 3L, 4L))), expected)
+  expect_vcount(permute(make_empty_graph(0, directed = TRUE), numeric()), 0)
+})
+
+test_that("permute() validates the permutation", {
+  ring <- make_ring(4)
+
+  expect_snapshot_igraph_error(permute(ring, letters[1:4]))
+  expect_snapshot_igraph_error(permute(ring, c(1, 2, 3)))
+  expect_snapshot_igraph_error(permute(ring, c(NA, 2, NA, 4)))
+  expect_snapshot_igraph_error(permute(ring, c(1.5, 2, 3, 4)))
+  expect_snapshot_igraph_error(permute(ring, c(-1, 2, 3, 4)))
+  expect_snapshot_igraph_error(permute(ring, c(0, 1, 2, 5)))
+  expect_snapshot_igraph_error(permute(ring, c(1, 1, 2, 2)))
+})
+
 test_that("isomorphism_class works", {
-  g_iso10 <- graph_from_isomorphism_class(3, 10)
-  g_iso11 <- graph_from_isomorphism_class(3, 11)
+  g_iso10 <- graph_from_isomorphism_class(3, 10, directed = TRUE)
+  g_iso11 <- graph_from_isomorphism_class(3, 11, directed = TRUE)
   expect_equal(isomorphism_class(g_iso10), 10)
   expect_equal(isomorphism_class(g_iso11), 11)
 
@@ -141,18 +162,18 @@ test_that("graph.subisomorphic, method = 'lad' works", {
     `4` = c(1, 3, 9),
     `5` = c(2, 4, 8, 9)
   )
-  sub_iso1 <- subgraph_isomorphic(pattern, target, method = "lad")
+  sub_iso1 <- subgraph_isomorphic(pattern, target, algorithm = "lad")
   sub_iso2 <- subgraph_isomorphic(
     pattern,
     target,
     induced = TRUE,
-    method = "lad"
+    algorithm = "lad"
   )
   sub_iso3 <- subgraph_isomorphic(
     pattern,
     target,
     domains = domains,
-    method = "lad"
+    algorithm = "lad"
   )
 
   expect_true(sub_iso1)
@@ -168,7 +189,12 @@ test_that("LAD stress test", {
     target <- sample_gnp(20, 0.5)
     pn <- sample(4:18, 1)
     pattern <- induced_subgraph(target, sample(vcount(target), pn))
-    iso <- subgraph_isomorphic(pattern, target, induced = TRUE, method = "lad")
+    iso <- subgraph_isomorphic(
+      pattern,
+      target,
+      induced = TRUE,
+      algorithm = "lad"
+    )
     expect_true(iso)
   }
 
@@ -178,9 +204,84 @@ test_that("LAD stress test", {
     target <- sample_gnp(20, 1 / 20)
     pn <- sample(5:18, 1)
     pattern <- sample_gnp(pn, 0.6)
-    iso <- subgraph_isomorphic(pattern, target, induced = TRUE, method = "lad")
+    iso <- subgraph_isomorphic(
+      pattern,
+      target,
+      induced = TRUE,
+      algorithm = "lad"
+    )
     expect_false(iso)
   }
+})
+
+test_that("LAD time.limit stops a long search", {
+  skip_on_cran()
+  igraph_local_seed(42)
+  pattern <- make_full_graph(11)
+  target <- sample_gnp(100, 0.5)
+
+  # Without a limit, this search takes about half a minute.
+  time <- system.time(
+    expect_error(
+      subgraph_isomorphic(pattern, target, algorithm = "lad", time.limit = 1),
+      "LAD CPU time exceeded"
+    )
+  )
+  expect_gte(time[["user.self"]] + time[["sys.self"]], 0.9)
+  expect_lt(time[["elapsed"]], 10)
+
+  expect_error(
+    count_subgraph_isomorphisms(
+      pattern,
+      target,
+      algorithm = "lad",
+      time.limit = 1
+    ),
+    "LAD CPU time exceeded"
+  )
+  expect_error(
+    subgraph_isomorphisms(pattern, target, algorithm = "lad", time.limit = 1),
+    "LAD CPU time exceeded"
+  )
+
+  # The deadline does not outlive the call.
+  expect_true(
+    subgraph_isomorphic(make_ring(3), target, algorithm = "lad")
+  )
+})
+
+test_that("LAD time.limit does not stop searches within the limit", {
+  skip_on_cran()
+  igraph_local_seed(42)
+  target <- sample_gnp(70, 0.5)
+
+  expect_true(
+    subgraph_isomorphic(
+      make_full_graph(4),
+      target,
+      algorithm = "lad",
+      time.limit = 1
+    )
+  )
+  expect_equal(
+    count_subgraph_isomorphisms(
+      make_ring(3),
+      make_full_graph(5),
+      algorithm = "lad",
+      time.limit = 1
+    ),
+    60
+  )
+
+  # This search takes more than a second, Inf means no limit.
+  expect_false(
+    subgraph_isomorphic(
+      make_full_graph(10),
+      target,
+      algorithm = "lad",
+      time.limit = Inf
+    )
+  )
 })
 
 test_that("graph.subisomorphic.vf2 works", {
@@ -205,15 +306,15 @@ test_that("graph.subisomorphic.vf2 works", {
 test_that("isomorphic", {
   g1 <- graph_from_literal(A - B - C - A)
   expect_isomorphic(g1, g1)
-  expect_isomorphic(g1, g1, method = "direct")
-  expect_isomorphic(g1, g1, method = "vf2")
-  expect_isomorphic(g1, g1, method = "bliss")
+  expect_isomorphic(g1, g1, algorithm = "direct")
+  expect_isomorphic(g1, g1, algorithm = "vf2")
+  expect_isomorphic(g1, g1, algorithm = "bliss")
 
   g2 <- graph_from_literal(A - B - C)
   expect_not_isomorphic(g1, g2)
-  expect_not_isomorphic(g1, g2, method = "direct")
-  expect_not_isomorphic(g1, g2, method = "vf2")
-  expect_not_isomorphic(g1, g2, method = "bliss")
+  expect_not_isomorphic(g1, g2, algorithm = "direct")
+  expect_not_isomorphic(g1, g2, algorithm = "vf2")
+  expect_not_isomorphic(g1, g2, algorithm = "bliss")
 })
 
 test_that("subgraph_isomorphic", {
@@ -221,13 +322,13 @@ test_that("subgraph_isomorphic", {
   g2 <- graph_from_literal(A - B - C - D)
 
   expect_true(subgraph_isomorphic(g2, g1))
-  expect_true(subgraph_isomorphic(g2, g1, method = "vf2"))
-  expect_true(subgraph_isomorphic(g2, g1, method = "lad"))
+  expect_true(subgraph_isomorphic(g2, g1, algorithm = "vf2"))
+  expect_true(subgraph_isomorphic(g2, g1, algorithm = "lad"))
 
   g3 <- graph_from_literal(A - B - C - A)
   expect_false(subgraph_isomorphic(g3, g1))
-  expect_false(subgraph_isomorphic(g3, g1, method = "vf2"))
-  expect_false(subgraph_isomorphic(g3, g1, method = "lad"))
+  expect_false(subgraph_isomorphic(g3, g1, algorithm = "vf2"))
+  expect_false(subgraph_isomorphic(g3, g1, algorithm = "lad"))
 })
 
 test_that("count_isomorphisms", {
@@ -247,7 +348,7 @@ test_that("count_isomorphisms_with_colors", {
       edge.color2 = c(2, 2, 2),
       vertex.color1 = c(3, 3, 3),
       vertex.color2 = c(3, 3, 3),
-      method = "vf2"
+      algorithm = "vf2"
     ),
     6
   )
@@ -260,7 +361,7 @@ test_that("count_isomorphisms_with_colors", {
       edge.color2 = c(2, 2, 2),
       vertex.color1 = c(1, 2, 3),
       vertex.color2 = c(1, 2, 3),
-      method = "vf2"
+      algorithm = "vf2"
     ),
     1
   )
@@ -273,7 +374,7 @@ test_that("count_isomorphisms_with_colors", {
       edge.color2 = c(3, 2, 2),
       vertex.color1 = c(3, 3, 3),
       vertex.color2 = c(3, 3, 3),
-      method = "vf2"
+      algorithm = "vf2"
     ),
     2
   )
@@ -283,12 +384,12 @@ test_that("count_subgraph_isomorphisms", {
   g1 <- graph_from_literal(A - B - C - D - A)
   g2 <- graph_from_literal(A - B - C - D)
 
-  expect_equal(count_subgraph_isomorphisms(g2, g1, method = "lad"), 8)
-  expect_equal(count_subgraph_isomorphisms(g2, g1, method = "vf2"), 8)
+  expect_equal(count_subgraph_isomorphisms(g2, g1, algorithm = "lad"), 8)
+  expect_equal(count_subgraph_isomorphisms(g2, g1, algorithm = "vf2"), 8)
 
   g3 <- graph_from_literal(A - B - C - A)
-  expect_equal(count_subgraph_isomorphisms(g3, g1, method = "lad"), 0)
-  expect_equal(count_subgraph_isomorphisms(g3, g1, method = "vf2"), 0)
+  expect_equal(count_subgraph_isomorphisms(g3, g1, algorithm = "lad"), 0)
+  expect_equal(count_subgraph_isomorphisms(g3, g1, algorithm = "vf2"), 0)
 })
 
 test_that("isomorphisms", {
@@ -299,10 +400,10 @@ test_that("isomorphisms", {
     V(g2)[1, 2, 3, 4],
     V(g2)[1, 4, 3, 2],
     V(g2)[2, 1, 4, 3],
-    V(g2)[2, 3, 4, 1],
+    V(g2)[4, 1, 2, 3],
     V(g2)[3, 2, 1, 4],
     V(g2)[3, 4, 1, 2],
-    V(g2)[4, 1, 2, 3],
+    V(g2)[2, 3, 4, 1],
     V(g2)[4, 3, 2, 1]
   )
 
@@ -329,12 +430,12 @@ test_that("subgraph_isomorphisms, lad", {
 
   expect_equal(
     ignore_attr = TRUE,
-    subgraph_isomorphisms(g2, g1, method = "lad"),
+    subgraph_isomorphisms(g2, g1, algorithm = "lad"),
     res
   )
 
   g3 <- graph_from_literal(X - Y - Z - X)
-  expect_equal(subgraph_isomorphisms(g3, g1, method = "lad"), list())
+  expect_equal(subgraph_isomorphisms(g3, g1, algorithm = "lad"), list())
 })
 
 test_that("subgraph_isomorphisms, vf2", {
@@ -354,17 +455,255 @@ test_that("subgraph_isomorphisms, vf2", {
 
   expect_equal(
     ignore_attr = TRUE,
-    subgraph_isomorphisms(g2, g1, method = "vf2"),
+    subgraph_isomorphisms(g2, g1, algorithm = "vf2"),
     res
   )
 
   g3 <- graph_from_literal(X - Y - Z - X)
-  expect_equal(subgraph_isomorphisms(g3, g1, method = "vf2"), list())
+  expect_equal(subgraph_isomorphisms(g3, g1, algorithm = "vf2"), list())
+})
+
+# Graphs with a trivial automorphism group, so that each pair of isomorphic
+# graphs has exactly one mapping, and a mapping in the wrong direction shows.
+asymmetric_directed_graph <- function() {
+  make_graph(c(1, 2, 2, 3, 3, 4, 1, 3), directed = TRUE)
+}
+asymmetric_undirected_graph <- function() {
+  make_graph(c(1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 2, 4), directed = FALSE)
+}
+
+maps_preserve_edges <- function(graph1, graph2, map12) {
+  el <- as_edgelist(graph1, names = FALSE)
+  all(
+    get_edge_ids(graph2, as.vector(rbind(map12[el[, 1]], map12[el[, 2]]))) > 0
+  )
+}
+
+test_that("isomorphisms() maps the first graph to the second", {
+  g1 <- asymmetric_directed_graph()
+  # permute() moves vertex i to position perm[i], so perm is the mapping
+  perm <- c(3, 1, 4, 2)
+  g2 <- permute(g1, perm)
+
+  res <- isomorphisms(g1, g2)
+  expect_length(res, 1)
+  expect_equal(as.integer(res[[1]]), perm)
+  expect_true(maps_preserve_edges(g1, g2, as.integer(res[[1]])))
+
+  # Named graphs: the result is a vertex sequence of graph2
+  V(g1)$name <- c("a", "b", "c", "d")
+  V(g2)$name <- c("w", "x", "y", "z")
+  res <- isomorphisms(g1, g2)
+  expect_equal(names(res[[1]]), c("y", "w", "z", "x"))
+})
+
+test_that("isomorphisms() agrees with map12 of the callback", {
+  igraph_local_seed(42)
+  for (directed in c(FALSE, TRUE)) {
+    g1 <- sample_gnp(8, 0.4, directed = directed)
+    g2 <- permute(g1, sample(vcount(g1)))
+    V(g1)$name <- letters[1:8]
+    V(g2)$name <- LETTERS[1:8]
+
+    res <- isomorphisms(g1, g2)
+    expect_gt(length(res), 0)
+    for (m in res) {
+      expect_true(maps_preserve_edges(g1, g2, as.integer(m)))
+    }
+
+    maps12 <- list()
+    maps21 <- list()
+    isomorphisms(g1, g2, callback = function(map12, map21) {
+      maps12[[length(maps12) + 1]] <<- map12
+      maps21[[length(maps21) + 1]] <<- map21
+      FALSE
+    })
+    expect_equal(lapply(res, as.integer), maps12)
+    expect_equal(lapply(maps12, order), maps21)
+  }
+})
+
+test_that("isomorphisms() with a callback handles colors like the collector", {
+  g1 <- make_ring(6)
+  g2 <- make_ring(6)
+  V(g1)$color <- rep(1:2, 3)
+  V(g2)$color <- rep(2:1, 3)
+
+  count_callback <- function(...) {
+    n <- 0
+    isomorphisms(g1, g2, ..., callback = function(map12, map21) {
+      n <<- n + 1
+      FALSE
+    })
+    n
+  }
+
+  expect_equal(count_callback(), length(isomorphisms(g1, g2)))
+  expect_equal(count_callback(), 6)
+  # An explicit NULL ignores the color attributes
+  expect_equal(
+    count_callback(vertex.color1 = NULL, vertex.color2 = NULL),
+    length(isomorphisms(g1, g2, vertex.color1 = NULL, vertex.color2 = NULL))
+  )
+  expect_equal(count_callback(vertex.color1 = NULL, vertex.color2 = NULL), 12)
+})
+
+test_that("callback paths reject unknown arguments", {
+  g <- make_ring(4)
+  cb <- function(map12, map21) FALSE
+  expect_error(
+    isomorphisms(g, g, vertex.colour1 = 1:4, callback = cb),
+    "Unused argument: `vertex.colour1`"
+  )
+  expect_error(
+    isomorphisms(g, g, "vf2", 1:4, callback = cb),
+    "Unused argument"
+  )
+  expect_error(
+    subgraph_isomorphisms(
+      make_ring(3),
+      make_full_graph(4),
+      algorithm = "vf2",
+      vertex.colour1 = 1:4,
+      edge.colour2 = 1:3,
+      callback = cb
+    ),
+    "Unused arguments: `vertex.colour1` and `edge.colour2`"
+  )
+  # Known color arguments still pass
+  expect_null(isomorphisms(g, g, vertex.color1 = NULL, callback = cb))
+})
+
+test_that("isomorphic mappings from vf2 and bliss map the first graph to the second", {
+  perm <- c(5, 3, 6, 1, 2, 4)
+  g1 <- asymmetric_undirected_graph()
+  g2 <- permute(g1, perm)
+
+  res <- graph.isomorphic.vf2(g1, g2)
+  expect_equal(as.integer(res$map12), perm)
+  expect_equal(as.integer(res$map21), order(perm))
+
+  res <- graph.isomorphic.bliss(g1, g2)
+  expect_equal(as.integer(res$map12), perm)
+  expect_equal(as.integer(res$map21), order(perm))
+
+  expect_equal(as.integer(isomorphisms(g1, g2)[[1]]), perm)
+})
+
+test_that("subgraph isomorphisms map the pattern to the target", {
+  target <- permute(asymmetric_directed_graph(), c(3, 1, 4, 2))
+  V(target)$name <- c("w", "x", "y", "z")
+  pattern <- make_graph(c("a", "b", "b", "c"), directed = TRUE)
+
+  vf2 <- subgraph_isomorphisms(pattern, target, algorithm = "vf2")
+  lad <- subgraph_isomorphisms(pattern, target, algorithm = "lad")
+  expected <- list(c("w", "z", "x"), c("y", "w", "z"), c("y", "z", "x"))
+
+  sort_maps <- function(maps) {
+    maps <- lapply(maps, names)
+    maps[order(vapply(maps, paste, "", collapse = ""))]
+  }
+  expect_equal(sort_maps(vf2), expected)
+  expect_equal(sort_maps(lad), expected)
+
+  map <- graph.subisomorphic.vf2(target, pattern)
+  expect_true(maps_preserve_edges(pattern, target, as.integer(map$map21)))
+  map <- graph.subisomorphic.lad(pattern, target, map = TRUE)
+  expect_true(maps_preserve_edges(pattern, target, as.integer(map$map)))
+})
+
+test_that("subgraph_isomorphisms() with a callback finds the same mappings", {
+  pattern <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  target <- permute(asymmetric_directed_graph(), c(3, 1, 4, 2))
+  n_target <- vcount(target)
+
+  maps12 <- list()
+  maps21 <- list()
+  subgraph_isomorphisms(
+    pattern,
+    target,
+    algorithm = "vf2",
+    callback = function(map12, map21) {
+      maps12[[length(maps12) + 1]] <<- map12
+      maps21[[length(maps21) + 1]] <<- map21
+      FALSE
+    }
+  )
+
+  res <- subgraph_isomorphisms(pattern, target, algorithm = "vf2")
+  expect_equal(maps12, lapply(res, as.integer))
+  for (i in seq_along(maps12)) {
+    expected21 <- integer(n_target)
+    expected21[maps12[[i]]] <- seq_along(maps12[[i]])
+    expect_equal(maps21[[i]], expected21)
+  }
+
+  # The issue example: a triangle has 24 mappings into K4
+  n <- 0
+  subgraph_isomorphisms(
+    make_ring(3),
+    make_full_graph(4),
+    algorithm = "vf2",
+    callback = function(map12, map21) {
+      n <<- n + 1
+      FALSE
+    }
+  )
+  expect_equal(n, 24)
+})
+
+test_that("subgraph_isomorphisms() with a callback handles colors like the collector", {
+  pattern <- make_ring(3, circular = FALSE)
+  target <- make_full_graph(4)
+  V(pattern)$color <- c(1, 2, 1)
+  V(target)$color <- c(1, 1, 2, 2)
+
+  count_callback <- function(...) {
+    n <- 0
+    subgraph_isomorphisms(
+      pattern,
+      target,
+      algorithm = "vf2",
+      ...,
+      callback = function(map12, map21) {
+        n <<- n + 1
+        FALSE
+      }
+    )
+    n
+  }
+  count_collector <- function(...) {
+    length(subgraph_isomorphisms(pattern, target, algorithm = "vf2", ...))
+  }
+
+  expect_equal(count_callback(), count_collector())
+  expect_equal(count_callback(), 4)
+  expect_equal(
+    count_collector(),
+    count_subgraph_isomorphisms(pattern, target, algorithm = "vf2")
+  )
+
+  # Colors 1 belong to the target, colors 2 to the pattern
+  expect_equal(
+    count_callback(vertex.color1 = c(1, 2, 2, 2), vertex.color2 = c(2, 1, 2)),
+    count_collector(vertex.color1 = c(1, 2, 2, 2), vertex.color2 = c(2, 1, 2))
+  )
+  expect_equal(
+    count_collector(vertex.color1 = c(1, 2, 2, 2), vertex.color2 = c(2, 1, 2)),
+    6
+  )
+
+  # An explicit NULL ignores the color attributes
+  expect_equal(
+    count_callback(vertex.color1 = NULL, vertex.color2 = NULL),
+    count_collector(vertex.color1 = NULL, vertex.color2 = NULL)
+  )
+  expect_equal(count_callback(vertex.color1 = NULL, vertex.color2 = NULL), 24)
 })
 
 test_that("transitive_closure works for directed graphs", {
   # Simple directed path
-  g <- make_graph(c(1, 2, 2, 3, 3, 4))
+  g <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
   tc <- transitive_closure(g)
 
   # Should have edges for all reachable pairs
@@ -410,7 +749,7 @@ test_that("transitive_closure works for undirected graphs", {
 
 test_that("transitive_closure handles graphs with cycles", {
   # Directed cycle
-  g <- make_graph(c(1, 2, 2, 3, 3, 1))
+  g <- make_graph(c(1, 2, 2, 3, 3, 1), directed = TRUE)
   tc <- transitive_closure(g)
 
   # Should be fully connected
@@ -420,7 +759,7 @@ test_that("transitive_closure handles graphs with cycles", {
 
 test_that("transitive_closure preserves isolated vertices", {
   # Graph with isolated vertex
-  g <- make_graph(c(1, 2, 2, 3), n = 5)
+  g <- make_graph(c(1, 2, 2, 3), n = 5, directed = TRUE)
   tc <- transitive_closure(g)
 
   # Isolated vertices should remain
@@ -440,7 +779,7 @@ test_that("isomorphisms works with callback", {
   # Count isomorphisms using callback
   count <- 0
 
-  isomorphisms(g1, g2, method = "vf2", callback = function(map12, map21) {
+  isomorphisms(g1, g2, algorithm = "vf2", callback = function(map12, map21) {
     count <<- count + 1
     if (count >= 10) {
       return(FALSE)
@@ -461,7 +800,7 @@ test_that("isomorphisms can stop early", {
   # Stop after finding 3 isomorphisms
   count <- 0
 
-  isomorphisms(g1, g2, method = "vf2", callback = function(map12, map21) {
+  isomorphisms(g1, g2, algorithm = "vf2", callback = function(map12, map21) {
     count <<- count + 1
     if (count >= 3) {
       TRUE # stop after 3 isomorphisms
@@ -483,7 +822,7 @@ test_that("isomorphisms receives correct arguments", {
   n2 <- vcount(g2)
 
   # Check argument types
-  isomorphisms(g1, g2, method = "vf2", callback = function(map12, map21) {
+  isomorphisms(g1, g2, algorithm = "vf2", callback = function(map12, map21) {
     expect_type(map12, "integer")
     expect_type(map21, "integer")
     expect_length(map12, n1)
@@ -498,7 +837,7 @@ test_that("isomorphisms handles errors in callback", {
 
   # Callback that throws an error
   expect_error(
-    isomorphisms(g1, g2, method = "vf2", callback = function(map12, map21) {
+    isomorphisms(g1, g2, algorithm = "vf2", callback = function(map12, map21) {
       stop("Intentional error in callback")
     }),
     "Error in R callback function"
@@ -518,7 +857,7 @@ test_that("subisomorphisms works with callback works", {
   subgraph_isomorphisms(
     g1,
     g2,
-    method = "vf2",
+    algorithm = "vf2",
     callback = function(map12, map21) {
       count <<- count + 1
       if (count >= 5) {
@@ -535,8 +874,8 @@ test_that("subisomorphisms works with callback works", {
 
 test_that("subisomorphisms works with callback can stop early", {
   # Find triangles in a complete graph
-  g1 <- make_full_graph(6)
-  g2 <- make_ring(3) # triangle
+  g1 <- make_ring(3) # triangle
+  g2 <- make_full_graph(6)
 
   # Stop after finding 3 subisomorphisms
   count <- 0
@@ -544,7 +883,7 @@ test_that("subisomorphisms works with callback can stop early", {
   subgraph_isomorphisms(
     g1,
     g2,
-    method = "vf2",
+    algorithm = "vf2",
     callback = function(map12, map21) {
       count <<- count + 1
       if (count >= 3) {
@@ -559,8 +898,8 @@ test_that("subisomorphisms works with callback can stop early", {
 })
 
 test_that("subisomorphisms works with callback receives correct arguments", {
-  g1 <- make_full_graph(5)
-  g2 <- make_ring(3)
+  g1 <- make_ring(3)
+  g2 <- make_full_graph(5)
 
   # Extract graph information before callback (cannot call igraph functions from callback)
   n1 <- vcount(g1)
@@ -570,21 +909,19 @@ test_that("subisomorphisms works with callback receives correct arguments", {
   subgraph_isomorphisms(
     g1,
     g2,
-    method = "vf2",
+    algorithm = "vf2",
     callback = function(map12, map21) {
       expect_type(map12, "integer")
       expect_type(map21, "integer")
+      # map12 maps pattern vertices to target vertices, map21 the other way
       expect_length(map12, n1)
       expect_length(map21, n2)
-      FALSE # stop after first subisomorphism
+      TRUE # stop after first subisomorphism
     }
   )
 })
 
 test_that("subisomorphisms works with callback handles errors in callback", {
-  skip(
-    "FIXME: Errors in callback are silently gobbled, check with v1.0 and report upstream"
-  )
   g1 <- make_ring(3)
   g2 <- make_full_graph(5)
 
@@ -593,7 +930,7 @@ test_that("subisomorphisms works with callback handles errors in callback", {
     subgraph_isomorphisms(
       g1,
       g2,
-      method = "vf2",
+      algorithm = "vf2",
       callback = function(map12, map21) {
         stop("Intentional error in callback")
       }
@@ -862,4 +1199,168 @@ test_that("automorphism_group() tail arguments and legacy positional recovery", 
   )
   ref <- automorphism_group(ring, NULL, sh = "fl")
   expect_identical(lapply(res2, as.vector), lapply(ref, as.vector))
+})
+
+test_that("isomorphism functions rename `method` to `algorithm`", {
+  g1 <- make_ring(5)
+  g2 <- permute(g1, c(2, 3, 4, 5, 1))
+  p <- make_ring(3)
+  t <- make_full_graph(4)
+  expect_legacy_arg(isomorphic, list(g1, g2), "method", "algorithm", "vf2")
+  expect_legacy_arg(
+    is_isomorphic_to,
+    list(g1, g2),
+    "method",
+    "algorithm",
+    "bliss"
+  )
+  expect_legacy_arg(
+    subgraph_isomorphic,
+    list(p, t),
+    "method",
+    "algorithm",
+    "vf2"
+  )
+  expect_legacy_arg(
+    is_subgraph_isomorphic_to,
+    list(p, t),
+    "method",
+    "algorithm",
+    "lad"
+  )
+  expect_legacy_arg(
+    count_isomorphisms,
+    list(g1, g2),
+    "method",
+    "algorithm",
+    "vf2"
+  )
+  expect_legacy_arg(
+    count_subgraph_isomorphisms,
+    list(p, t),
+    "method",
+    "algorithm",
+    "lad"
+  )
+  expect_legacy_arg(isomorphisms, list(g1, g2), "method", "algorithm", "vf2")
+  expect_legacy_arg(
+    subgraph_isomorphisms,
+    list(p, t),
+    "method",
+    "algorithm",
+    "lad"
+  )
+  # positional calls keep working without a warning
+  expect_true(isomorphic(g1, g2, "vf2"))
+  expect_snapshot_igraph_error(isomorphic(
+    g1,
+    g2,
+    algorithm = "vf2",
+    method = "bliss"
+  ))
+})
+
+test_that("isomorphism_class(v = ) is deprecated but still works", {
+  rlang::local_options(lifecycle_verbosity = "warning")
+  g <- make_graph("zachary")
+  lifecycle::expect_deprecated(res_legacy <- isomorphism_class(g, v = 1:3))
+  expect_identical(res_legacy, isomorphism_class(g, vertices = 1:3))
+})
+
+test_that("isomorphism functions accept character colors (#3260)", {
+  # A 4-cycle with alternating vertex and edge colors has two automorphisms
+  # that respect both: the identity and the rotation by two.
+  g <- make_ring(4, directed = FALSE)
+  V(g)$color <- c("red", "blue", "red", "blue")
+  E(g)$color <- c("a", "b", "a", "b")
+
+  expect_true(isomorphic(g, g, algorithm = "vf2"))
+  expect_true(isomorphic(g, g, algorithm = "bliss"))
+  expect_equal(count_isomorphisms(g, g), 2)
+  expect_length(isomorphisms(g, g), 2)
+  expect_equal(count_subgraph_isomorphisms(g, g, algorithm = "vf2"), 2)
+  expect_length(subgraph_isomorphisms(g, g, algorithm = "vf2"), 2)
+  expect_true(subgraph_isomorphic(g, g, algorithm = "vf2"))
+  expect_equal(count_automorphisms(g)$group_size, "4")
+  expect_length(automorphism_group(g), 2)
+  expect_length(canonical_permutation(g)$labeling, 4)
+
+  n <- 0
+  isomorphisms(g, g, callback = function(map12, map21) {
+    n <<- n + 1
+    FALSE
+  })
+  expect_equal(n, 2)
+  n <- 0
+  subgraph_isomorphisms(
+    g,
+    g,
+    algorithm = "vf2",
+    callback = function(map12, map21) {
+      n <<- n + 1
+      FALSE
+    }
+  )
+  expect_equal(n, 2)
+
+  # Different color classes.
+  g2 <- g
+  V(g2)$color <- c("red", "red", "red", "blue")
+  expect_false(isomorphic(g, g2, algorithm = "vf2"))
+  expect_false(isomorphic(g, g2, algorithm = "bliss"))
+  expect_equal(count_isomorphisms(g, g2), 0)
+})
+
+test_that("colors are coded jointly over both graphs (#3260)", {
+  # The same strings in a different order of first appearance.
+  g1 <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g2 <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  V(g1)$color <- c("red", "blue", "blue")
+  V(g2)$color <- c("blue", "blue", "red")
+  expect_true(isomorphic(g1, g2, algorithm = "vf2"))
+  expect_true(isomorphic(g1, g2, algorithm = "bliss"))
+  expect_equal(count_isomorphisms(g1, g2), 1)
+
+  # Factors whose levels are in a different order.
+  V(g1)$color <- factor(c("red", "blue", "blue"))
+  V(g2)$color <- factor(c("red", "blue", "blue"), levels = c("red", "blue"))
+  expect_true(isomorphic(g1, g2, algorithm = "vf2"))
+  expect_true(isomorphic(g1, g2, algorithm = "bliss"))
+})
+
+test_that("explicit colors override the color attribute, NULL ignores it (#3260)", {
+  g <- make_ring(4, directed = FALSE)
+  V(g)$color <- c("red", "blue", "red", "blue")
+  expect_equal(
+    count_isomorphisms(g, g, vertex.color1 = NULL, vertex.color2 = NULL),
+    8
+  )
+  expect_equal(
+    count_isomorphisms(
+      g,
+      g,
+      vertex.color1 = c("x", "x", "x", "y"),
+      vertex.color2 = c("x", "y", "x", "x")
+    ),
+    2
+  )
+  expect_equal(count_automorphisms(g, colors = NULL)$group_size, "8")
+})
+
+test_that("missing colors give a clear error (#3260)", {
+  g <- make_ring(4, directed = FALSE)
+  expect_error(
+    isomorphic(
+      g,
+      g,
+      algorithm = "vf2",
+      vertex.color1 = c("a", NA, "a", "b"),
+      vertex.color2 = c("a", "b", "a", "b")
+    ),
+    "missing values"
+  )
+  expect_error(
+    canonical_permutation(g, colors = c(1, NA, 1, 2)),
+    "missing values"
+  )
 })

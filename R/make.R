@@ -299,87 +299,6 @@ graph.ring <- function(n, directed = FALSE, mutual = FALSE, circular = TRUE) {
   res
 } # nocov end
 
-#' Create tree graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.tree()` was renamed to [make_tree()] to create a more
-#' consistent API.
-#' @inheritParams make_tree
-#' @keywords internal
-#' @export
-graph.tree <- function(n, children = 2, mode = c("out", "in", "undirected")) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.tree()", "make_tree()")
-  mode <- igraph_match_arg(mode)
-
-  res <- kary_tree_impl(
-    n,
-    children,
-    mode
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- "Tree"
-    res$children <- children
-    res$mode <- mode
-  }
-  res
-} # nocov end
-
-#' Create a star graph, a tree with n vertices and n - 1 leaves
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.star()` was renamed to [make_star()] to create a more
-#' consistent API.
-#' @inheritParams make_star
-#' @keywords internal
-#' @export
-graph.star <- function(
-  n,
-  mode = c("in", "out", "mutual", "undirected"),
-  center = 1
-) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.star()", "make_star()")
-  mode <- igraph_match_arg(mode)
-
-  res <- star_impl(
-    n,
-    mode,
-    center - 1
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- switch(mode, "in" = "In-star", "out" = "Out-star", "Star")
-    res$mode <- mode
-    res$center <- center
-  }
-  res
-} # nocov end
-
-#' Creating a graph from LCF notation
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.lcf()` was renamed to [graph_from_lcf()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_lcf
-#' @keywords internal
-#' @export
-graph.lcf <- function(n, shifts, repeats = 1) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.lcf()", "graph_from_lcf()")
-  # Use the _impl function
-  lcf_vector_impl(
-    n = n,
-    shifts = shifts,
-    repeats = repeats
-  )
-} # nocov end
-
 #' Create a lattice graph
 #'
 #' @description
@@ -447,99 +366,6 @@ graph.lattice <- function(
   res
 } # nocov end
 
-#' Kautz graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.kautz()` was renamed to [make_kautz_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_kautz_graph
-#' @keywords internal
-#' @export
-graph.kautz <- function(m, n) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.kautz()", "make_kautz_graph()")
-  res <- kautz_impl(
-    m = m,
-    n = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("Kautz graph %i-%i", m, n)
-    res$m <- m
-    res$n <- n
-  }
-  res
-} # nocov end
-
-#' Create a complete (full) citation graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.full.citation()` was renamed to [make_full_citation_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_full_citation_graph
-#' @keywords internal
-#' @export
-graph.full.citation <- function(n, directed = TRUE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.full.citation()",
-    "make_full_citation_graph()"
-  )
-  # Function call
-  res <- full_citation_impl(
-    n = n,
-    directed = directed
-  )
-
-  res <- set_graph_attr(res, "name", "Full citation graph")
-  res
-} # nocov end
-
-#' Create a full bipartite graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.full.bipartite()` was renamed to [make_full_bipartite_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_full_bipartite_graph
-#' @keywords internal
-#' @export
-graph.full.bipartite <- function(
-  n1,
-  n2,
-  directed = FALSE,
-  mode = c("all", "out", "in")
-) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.full.bipartite()",
-    "make_full_bipartite_graph()"
-  )
-  n1 <- as.numeric(n1)
-  n2 <- as.numeric(n2)
-  directed <- as.logical(directed)
-
-  res <- full_bipartite_impl(
-    n1 = n1,
-    n2 = n2,
-    directed = directed,
-    mode = mode
-  )
-  if (igraph_opt("add.params")) {
-    res$graph$name <- "Full bipartite graph"
-    res$n1 <- n1
-    res$n2 <- n2
-    res$mode <- mode
-  }
-  set_vertex_attr(res$graph, "type", value = res$types)
-} # nocov end
-
 #' Create a full graph
 #'
 #' @description
@@ -582,35 +408,6 @@ graph.formula <- function(..., simplify = TRUE) {
   graph_from_literal_i(mf)
 } # nocov end
 
-#' Create an extended chordal ring graph
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.extended.chordal.ring()` was renamed to [make_chordal_ring()] to create a more
-#' consistent API.
-#' @inheritParams make_chordal_ring
-#' @keywords internal
-#' @export
-graph.extended.chordal.ring <- function(n, w, directed = FALSE) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.extended.chordal.ring()",
-    "make_chordal_ring()"
-  )
-  res <- extended_chordal_ring_impl(
-    nodes = n,
-    W = as.matrix(w),
-    directed = directed
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- "Extended chordal ring"
-    res$w <- w
-  }
-  res
-} # nocov end
-
 #' A graph with no edges
 #'
 #' @description
@@ -630,35 +427,6 @@ graph.empty <- function(n = 0, directed = TRUE) {
     directed = directed
   )
 
-  res
-} # nocov end
-
-#' De Bruijn graphs
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.de.bruijn()` was renamed to [make_de_bruijn_graph()] to create a more
-#' consistent API.
-#' @inheritParams make_de_bruijn_graph
-#' @keywords internal
-#' @export
-graph.de.bruijn <- function(m, n) {
-  # nocov start
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph.de.bruijn()",
-    "make_de_bruijn_graph()"
-  )
-  res <- de_bruijn_impl(
-    m = m,
-    n = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("De-Bruijn graph %i-%i", m, n)
-    res$m <- m
-    res$n <- n
-  }
   res
 } # nocov end
 
@@ -710,29 +478,6 @@ graph.bipartite <- function(types, edges, directed = FALSE) {
     res <- set_vertex_attr(res, "name", value = vertex.names)
   }
 
-  res
-} # nocov end
-
-#' Create a graph from the Graph Atlas
-#'
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' `graph.atlas()` was renamed to [graph_from_atlas()] to create a more
-#' consistent API.
-#' @inheritParams graph_from_atlas
-#' @keywords internal
-#' @export
-graph.atlas <- function(n) {
-  # nocov start
-  lifecycle::deprecate_warn("2.1.0", "graph.atlas()", "graph_from_atlas()")
-  res <- atlas_impl(
-    number = n
-  )
-  if (igraph_opt("add.params")) {
-    res$name <- sprintf("Graph from the Atlas #%i", n)
-    res$n <- n
-  }
   res
 } # nocov end
 
@@ -841,14 +586,19 @@ graph.atlas <- function(n) {
       vertex.attributes(graph) <- structure(list(), names = character(0))
       edge.attributes(graph) <- structure(list(), names = character(0))
     } else if (m$id == "without_loops") {
-      graph <- simplify(graph, remove.loops = TRUE, remove.multiple = FALSE)
+      graph <- simplify(graph, remove_loops = TRUE, remove_multiple = FALSE)
     } else if (m$id == "without_multiples") {
-      graph <- simplify(graph, remove.loops = FALSE, remove.multiple = TRUE)
+      graph <- simplify(graph, remove_loops = FALSE, remove_multiple = TRUE)
     } else if (m$id == "simplified") {
       graph <- simplify(graph)
     } else if (m$id == "with_vertex_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       vattrs <- vertex.attributes(graph)
       n <- vcount(graph)
       for (nm in names(m$args)) {
@@ -872,8 +622,13 @@ graph.atlas <- function(n) {
       }
       vertex.attributes(graph) <- vattrs
     } else if (m$id == "with_edge_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       eattrs <- edge.attributes(graph)
       n <- ecount(graph)
       for (nm in names(m$args)) {
@@ -897,8 +652,13 @@ graph.atlas <- function(n) {
       }
       edge.attributes(graph) <- eattrs
     } else if (m$id == "with_graph_") {
-      m$args <- lapply(m$args, eval)
-      stopifnot(!is.null(names(m$args)))
+      m$args <- lapply(m$args, rlang::eval_tidy)
+      if (!rlang::is_named(m$args)) {
+        cli::cli_abort(
+          "All arguments of {.fn {m$id}} must be named.",
+          call = call
+        )
+      }
       graph.attributes(graph) <- modify_list(graph.attributes(graph), m$args)
     }
   }
@@ -938,7 +698,7 @@ graph.atlas <- function(n) {
 #' r2 <- make_(ring(10), with_vertex_(color = "red", name = LETTERS[1:10]))
 #' l2 <- make_(lattice(c(3, 3, 3)), with_edge_(weight = 2))
 #'
-#' ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), method = "configuration"), simplified())
+#' ran <- sample_(degseq(c(3, 3, 3, 3, 3, 3), algorithm = "configuration"), simplified())
 #' degree(ran)
 #' is_simple(ran)
 #' @family deterministic constructors
@@ -991,12 +751,12 @@ make_ <- function(...) {
 #' @examples
 #' pref_matrix <- cbind(c(0.8, 0.1), c(0.1, 0.7))
 #' blocky <- sample_(sbm(
-#'   n = 20, pref.matrix = pref_matrix,
-#'   block.sizes = c(10, 10)
+#'   n = 20, pref_matrix = pref_matrix,
+#'   block_sizes = c(10, 10)
 #' ))
 #'
 #' blocky2 <- pref_matrix %>%
-#'   sample_sbm(n = 20, block.sizes = c(10, 10))
+#'   sample_sbm(n = 20, block_sizes = c(10, 10))
 #' @family games
 #' @family constructor modifiers
 sample_ <- function(...) {
@@ -1018,50 +778,8 @@ sample_ <- function(...) {
   .apply_modifiers(res, extracted$mods)
 }
 
-#' Convert object to a graph
-#'
-#' This is a generic function to convert R objects to igraph graphs.
-#'
-#' @details
-#' TODO
-#'
-#' @param ... Parameters, see details below.
-#'
-#' @export
-#' @examples
-#' ## These are equivalent
-#' graph_(cbind(1:5, 2:6), from_edgelist(directed = FALSE))
-#' graph_(cbind(1:5, 2:6), from_edgelist(), directed = FALSE)
-graph_ <- function(...) {
-  lifecycle::deprecate_warn(
-    "2.1.0",
-    "graph_()",
-    details = c(
-      "Please use constructors directly, for instance graph_from_edgelist().",
-      "graph_() will be removed in a future version of igraph."
-    )
-  )
-  me <- attr(sys.function(), "name") %||% "construct"
-  extracted <- .extract_constructor_and_modifiers(
-    ...,
-    .operation = me,
-    .variant = "graph"
-  )
-  cons <- extracted$cons
-
-  if (cons$lazy) {
-    cons_args <- lapply(cons$args, rlang::quo_get_expr)
-  } else {
-    cons_args <- lapply(cons$args, rlang::eval_tidy)
-  }
-
-  res <- do_call(cons$fun, cons_args, extracted$args)
-  .apply_modifiers(res, extracted$mods)
-}
-
 attr(make_, "name") <- "make_"
 attr(sample_, "name") <- "sample_"
-attr(graph_, "name") <- "graph_"
 
 constructor_spec <- function(fun, ..., .lazy = FALSE) {
   structure(
@@ -1126,8 +844,8 @@ without_loops <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), without_multiples())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), without_multiples())
 without_multiples <- function() {
   constructor_modifier(
     id = "without_multiples"
@@ -1141,8 +859,8 @@ without_multiples <- function() {
 #'
 #' @export
 #' @examples
-#' sample_(pa(10, m = 3, algorithm = "bag"))
-#' sample_(pa(10, m = 3, algorithm = "bag"), simplified())
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
+#' sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), simplified())
 simplified <- function() {
   constructor_modifier(
     id = "simplified"
@@ -1168,7 +886,7 @@ simplified <- function() {
 #' ) %>%
 #'   plot()
 with_vertex_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_vertex_",
@@ -1194,7 +912,7 @@ with_vertex_ <- function(...) {
 #' ) %>%
 #'   plot()
 with_edge_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_edge_",
@@ -1213,7 +931,7 @@ with_edge_ <- function(...) {
 #' @examples
 #' make_(ring(10), with_graph_(name = "10-ring"))
 with_graph_ <- function(...) {
-  args <- grab_args()
+  args <- rlang::enquos(...)
 
   constructor_modifier(
     id = "with_graph_",
@@ -1374,7 +1092,8 @@ with_graph_ <- function(...) {
 #'   from the first element to the second, the second edge from the third
 #'   to the fourth, etc. For a numeric vector, these are interpreted
 #'   as internal vertex IDs. For character vectors, they are interpreted
-#'   as vertex names.
+#'   as vertex names. Alternatively, a two-column matrix or data frame
+#'   can be given, each row defining the two endpoints of an edge.
 #'
 #'   Alternatively, this can be a character scalar, the name of a
 #'   notable graph. See Notable graphs below. The name is case
@@ -1393,7 +1112,8 @@ with_graph_ <- function(...) {
 #'   ignored (with a warning) if `edges` are symbolic vertex names. It
 #'   is also ignored if there is a bigger vertex ID in `edges`. This
 #'   means that for this function it is safe to supply zero here if the
-#'   vertex with the largest ID is not an isolate.
+#'   vertex with the largest ID is not an isolate. The default `NULL` uses
+#'   the largest vertex ID in `edges`.
 #' @param isolates Character vector, names of isolate vertices,
 #'   for symbolic edge lists. It is ignored for numeric edge lists.
 #' @param directed Whether to create a directed graph.
@@ -1427,14 +1147,14 @@ with_graph_ <- function(...) {
 make_graph <- function(
   edges,
   ...,
-  n = max(edges),
+  n = NULL,
   isolates = NULL,
   directed = TRUE,
-  dir = directed,
+  dir = NULL,
   simplify = TRUE
 ) {
   if (inherits(edges, "formula")) {
-    if (!missing(n)) {
+    if (!is.null(n)) {
       cli::cli_abort("{.arg n} should not be given for graph literals")
     }
     if (!missing(isolates)) {
@@ -1452,16 +1172,18 @@ make_graph <- function(
       cli::cli_abort("{.arg simplify} should only be used for graph literals")
     }
 
-    if (!missing(dir) && !missing(directed)) {
+    if (!is.null(dir) && !missing(directed)) {
       cli::cli_abort("Only give one of {.arg dir} and {.arg directed}")
     }
 
-    if (!missing(dir) && missing(directed)) {
+    if (!is.null(dir) && missing(directed)) {
       directed <- dir
     }
 
+    edges <- edge_pairs_arg(edges, arg = "edges", fn = "make_graph")
+
     if (is.character(edges) && length(edges) == 1) {
-      if (!missing(n)) {
+      if (!is.null(n)) {
         cli::cli_warn("{.arg n} is ignored for the {.str {edges}} graph.")
       }
       if (!missing(isolates)) {
@@ -1474,7 +1196,7 @@ make_graph <- function(
           "{.arg directed} is ignored for the {.str {edges}} graph."
         )
       }
-      if (!missing(dir)) {
+      if (!is.null(dir)) {
         cli::cli_warn("{.arg dir} is ignored for the {.str {edges}} graph.")
       }
       if (length(list(...))) {
@@ -1496,34 +1218,56 @@ make_graph <- function(
         cli::cli_warn("{.arg isolates} ignored for numeric edge list.")
       }
 
-      old_graph <- function(edges, n = max(edges), directed = TRUE) {
-        if (missing(n) && (is.null(edges) || length(edges) == 0)) {
-          n <- 0
+      # Pre-3.0.0 calls could pass `n` and `directed` by position.
+      extra <- list(...)
+      if (length(extra) > 0) {
+        if (any(nzchar(names2(extra)))) {
+          cli::cli_abort(
+            "Unexpected argument passed to {.fn make_graph}: {.arg {names2(extra)[nzchar(names2(extra))]}}."
+          )
         }
-        create_impl(
-          edges - 1,
-          n,
-          directed
+        if (length(extra) > 2) {
+          cli::cli_abort("Too many arguments passed to {.fn make_graph}.")
+        }
+        if (!is.null(n)) {
+          cli::cli_abort(
+            "{.arg n} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        if (length(extra) == 2 && !missing(directed)) {
+          cli::cli_abort(
+            "{.arg directed} of {.fn make_graph} was supplied more than once."
+          )
+        }
+        lifecycle::deprecate_soft(
+          "3.0.0",
+          I("Passing `n` and `directed` to `make_graph()` by position"),
+          details = "Use `n = ` and `directed = ` instead."
         )
+        n <- extra[[1]]
+        if (length(extra) == 2) {
+          directed <- extra[[2]]
+        }
       }
 
-      args <- list(edges, ...)
-      if (!missing(n)) {
-        args <- c(args, list(n = n))
+      if (is.null(n)) {
+        n <- if (length(edges) == 0) 0 else max(edges)
       }
-      if (!missing(directed)) {
-        args <- c(args, list(directed = directed))
+      if (missing(directed) && is.null(dir) && length(extra) < 2) {
+        warn_directed_default("make_graph")
       }
-
-      do.call(old_graph, args)
+      create_impl(edges - 1, n, directed)
     } else if (is.character(edges)) {
-      if (!missing(n)) {
+      if (!is.null(n)) {
         cli::cli_warn("{.arg n} is ignored for edge list with vertex names.")
       }
       if (length(list(...))) {
         cli::cli_abort("Extra arguments in make_graph")
       }
 
+      if (missing(directed) && is.null(dir)) {
+        warn_directed_default("make_graph")
+      }
       el <- matrix(edges, ncol = 2, byrow = TRUE)
       res <- graph_from_edgelist(el, directed = directed)
       if (!is.null(isolates)) {
@@ -1552,8 +1296,9 @@ make_famous_graph <- function(name) {
 
 #' @rdname make_graph
 #' @export
-make_directed_graph <- function(edges, n = max(edges)) {
-  if (missing(n)) {
+make_directed_graph <- function(edges, n = NULL) {
+  edges <- edge_pairs_arg(edges, arg = "edges", fn = "make_directed_graph")
+  if (is.null(n)) {
     make_graph(edges, directed = TRUE)
   } else {
     make_graph(edges, n = n, directed = TRUE)
@@ -1562,8 +1307,9 @@ make_directed_graph <- function(edges, n = max(edges)) {
 
 #' @rdname make_graph
 #' @export
-make_undirected_graph <- function(edges, n = max(edges)) {
-  if (missing(n)) {
+make_undirected_graph <- function(edges, n = NULL) {
+  edges <- edge_pairs_arg(edges, arg = "edges", fn = "make_undirected_graph")
+  if (is.null(n)) {
     make_graph(edges, directed = FALSE)
   } else {
     make_graph(edges, n = n, directed = FALSE)
@@ -1591,7 +1337,7 @@ undirected_graph <- function(...) constructor_spec(make_undirected_graph, ...)
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_empty_graph(n = 10)
+#' make_empty_graph(n = 10, directed = TRUE)
 #' make_empty_graph(n = 5, directed = FALSE)
 make_empty_graph <- function(
   n = 0,
@@ -1599,24 +1345,42 @@ make_empty_graph <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_empty_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = TRUE),
-      head_args = c("n"),
-      fn_name = "make_empty_graph"
+    # Pre-3.0.0 signature: make_empty_graph(n, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_empty_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_empty_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_empty_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_empty_graph(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_empty_graph(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -1627,6 +1391,9 @@ make_empty_graph <- function(
     cli::cli_abort(
       "{.arg directed} must be a logical, not {.obj_type_friendly {directed}}."
     )
+  }
+  if (missing(directed)) {
+    warn_directed_default("make_empty_graph")
   }
   empty_impl(
     n = n,
@@ -1643,26 +1410,48 @@ empty_graph <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: empty_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = TRUE),
-      head_args = c("n"),
-      fn_name = "empty_graph"
+    # Pre-3.0.0 signature: empty_graph(n, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn empty_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn empty_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `empty_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  empty_graph(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    empty_graph(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(directed)) {
+    warn_directed_default("empty_graph")
+  }
 
   constructor_spec(make_empty_graph, n = n, directed = directed)
 }
@@ -1887,7 +1676,14 @@ graph_from_literal_i <- function(mf) {
   ids <- seq(along.with = v)
   names(ids) <- v
   res <- make_graph(unname(ids[edges]), n = length(v), directed = directed)
-  if (simplify) {
+  # `!is_simple()` is what keeps the formula's edge order when there is nothing
+  # to simplify (#824, #1981): `simplify()` rebuilds the graph sorted by
+  # endpoint, and a formula that declares no loops and no multiple edges has no
+  # reason to be rebuilt. The check belongs here rather than inside
+  # `simplify()`, where it also suppressed `edge_attr_combine` -- see the note
+  # there. `res` has no attributes yet, so skipping is unobservable beyond the
+  # order.
+  if (simplify && !is_simple(res)) {
     res <- simplify(res)
   }
   res <- set_vertex_attr(res, "name", value = v)
@@ -1930,29 +1726,50 @@ make_star <- function(
   center = 1
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_star, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(mode = mode, center = center),
-      recover_new = c("mode", "center"),
-      recover_old = c("mode", "center"),
-      match_names = c("mode", "center"),
-      match_to = c("mode", "center"),
-      defaults = list(
-        mode = c("in", "out", "mutual", "undirected"),
-        center = 1
-      ),
-      head_args = c("n"),
-      fn_name = "make_star"
+    # Pre-3.0.0 signature: make_star(n, mode, center)
+    .old_signature <- function(mode, center, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_star}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_star}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(center)) base::c(center = "center")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(center)) "center"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "center")[base::pmatch(.arg_tags, base::c("mode", "center"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_star()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_star(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_star(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("make_star", "mode", '"in"', '"undirected"')
+  }
 
   mode <- igraph_match_arg(mode)
 
@@ -1979,29 +1796,50 @@ star <- function(
   center = 1
 ) {
   # BEGIN GENERATED ARG_HANDLE: star, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(mode = mode, center = center),
-      recover_new = c("mode", "center"),
-      recover_old = c("mode", "center"),
-      match_names = c("mode", "center"),
-      match_to = c("mode", "center"),
-      defaults = list(
-        mode = c("in", "out", "mutual", "undirected"),
-        center = 1
-      ),
-      head_args = c("n"),
-      fn_name = "star"
+    # Pre-3.0.0 signature: star(n, mode, center)
+    .old_signature <- function(mode, center, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn star}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn star}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode"),
+        if (!base::missing(center)) base::c(center = "center")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode",
+      if (!base::missing(center)) "center"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode", "center")[base::pmatch(.arg_tags, base::c("mode", "center"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `star()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  star(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    star(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("star", "mode", '"in"', '"undirected"')
+  }
 
   constructor_spec(make_star, n = n, mode = mode, center = center)
 }
@@ -2029,24 +1867,44 @@ make_full_graph <- function(
   loops = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_full_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, loops = loops),
-      recover_new = c("directed", "loops"),
-      recover_old = c("directed", "loops"),
-      match_names = c("directed", "loops"),
-      match_to = c("directed", "loops"),
-      defaults = list(directed = FALSE, loops = FALSE),
-      head_args = c("n"),
-      fn_name = "make_full_graph"
+    # Pre-3.0.0 signature: make_full_graph(n, directed, loops)
+    .old_signature <- function(directed, loops, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_full_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_full_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(loops)) base::c(loops = "loops")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(loops)) "loops"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_full_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_full_graph(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_full_graph(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2072,24 +1930,44 @@ full_graph <- function(
   loops = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: full_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, loops = loops),
-      recover_new = c("directed", "loops"),
-      recover_old = c("directed", "loops"),
-      match_names = c("directed", "loops"),
-      match_to = c("directed", "loops"),
-      defaults = list(directed = FALSE, loops = FALSE),
-      head_args = c("n"),
-      fn_name = "full_graph"
+    # Pre-3.0.0 signature: full_graph(n, directed, loops)
+    .old_signature <- function(directed, loops, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn full_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn full_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(loops)) base::c(loops = "loops")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(loops)) "loops"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "loops")[base::pmatch(.arg_tags, base::c("directed", "loops"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `full_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  full_graph(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    full_graph(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2105,6 +1983,15 @@ full_graph <- function(
 #' forms. In the first form you only supply `dimvector`, but not
 #' `length` and `dim`. In the second form you omit
 #' `dimvector` and supply `length` and `dim`.
+#'
+#' The vertices are ordered with the first dimension varying fastest,
+#' like the rows of [expand.grid()].
+#' In a lattice with `dimvector = c(d1, d2, d3)`, the vertex at position
+#' `(i1, i2, i3)` (counted from 1 in each dimension) has the ID
+#' `i1 + (i2 - 1) * d1 + (i3 - 1) * d1 * d2`, and the same pattern holds for
+#' any number of dimensions.
+#' The graph has no vertex names; the examples show how to add names
+#' that give the position of each vertex.
 #'
 #' @concept Lattice
 #' @param dimvector A vector giving the size of the lattice in each
@@ -2128,6 +2015,13 @@ full_graph <- function(
 #' @examples
 #' make_lattice(c(5, 5, 5))
 #' make_lattice(length = 5, dim = 3)
+#'
+#' # Name the vertices by their position in the lattice
+#' dims <- c(3, 2)
+#' g <- make_lattice(dims)
+#' pos <- expand.grid(row = seq_len(dims[1]), col = seq_len(dims[2]))
+#' V(g)$name <- paste0("(", pos$row, ",", pos$col, ")")
+#' g
 make_lattice <- function(
   dimvector = NULL,
   length = NULL,
@@ -2139,12 +2033,11 @@ make_lattice <- function(
   circular = deprecated()
 ) {
   if (lifecycle::is_present(circular)) {
-    lifecycle::deprecate_warn(
+    lifecycle::deprecate_stop(
       "2.0.3",
       "make_lattice(circular = 'use periodic argument instead')",
       details = c("`circular` is now deprecated, use `periodic` instead.")
     )
-    periodic <- circular
   }
 
   if (is.numeric(length) && length != floor(length)) {
@@ -2233,24 +2126,46 @@ make_ring <- function(
   circular = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_ring, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, mutual = mutual, circular = circular),
-      recover_new = c("directed", "mutual", "circular"),
-      recover_old = c("directed", "mutual", "circular"),
-      match_names = c("directed", "mutual", "circular"),
-      match_to = c("directed", "mutual", "circular"),
-      defaults = list(directed = FALSE, mutual = FALSE, circular = TRUE),
-      head_args = c("n"),
-      fn_name = "make_ring"
+    # Pre-3.0.0 signature: make_ring(n, directed, mutual, circular)
+    .old_signature <- function(directed, mutual, circular, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_ring}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_ring}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mutual)) base::c(mutual = "mutual"),
+        if (!base::missing(circular)) base::c(circular = "circular")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mutual)) "mutual",
+      if (!base::missing(circular)) "circular"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mutual", "circular")[base::pmatch(.arg_tags, base::c("directed", "mutual", "circular"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_ring()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_ring(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_ring(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2279,24 +2194,46 @@ ring <- function(
   circular = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: ring, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, mutual = mutual, circular = circular),
-      recover_new = c("directed", "mutual", "circular"),
-      recover_old = c("directed", "mutual", "circular"),
-      match_names = c("directed", "mutual", "circular"),
-      match_to = c("directed", "mutual", "circular"),
-      defaults = list(directed = FALSE, mutual = FALSE, circular = TRUE),
-      head_args = c("n"),
-      fn_name = "ring"
+    # Pre-3.0.0 signature: ring(n, directed, mutual, circular)
+    .old_signature <- function(directed, mutual, circular, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn ring}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn ring}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mutual)) base::c(mutual = "mutual"),
+        if (!base::missing(circular)) base::c(circular = "circular")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mutual)) "mutual",
+      if (!base::missing(circular)) "circular"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mutual", "circular")[base::pmatch(.arg_tags, base::c("directed", "mutual", "circular"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `ring()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  ring(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    ring(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2348,7 +2285,12 @@ make_wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("make_wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
+  mode <- igraph_match_arg(mode)
   res <- wheel_impl(
     n = n,
     mode = mode,
@@ -2356,7 +2298,7 @@ make_wheel <- function(
   )
   if (igraph_opt("add.params")) {
     res$name <- switch(
-      igraph_match_arg(mode),
+      mode,
       "in" = "In-wheel",
       "out" = "Out-wheel",
       "Wheel"
@@ -2375,6 +2317,10 @@ wheel <- function(
   mode = c("in", "out", "mutual", "undirected"),
   center = 1
 ) {
+  if (missing(mode)) {
+    warn_directed_default("wheel", "mode", '"in"', '"undirected"')
+  }
+
   check_dots_empty()
   constructor_spec(make_wheel, n, mode = mode, center = center)
 }
@@ -2397,11 +2343,13 @@ wheel <- function(
 #'   to their parents, while `undirected` creates an undirected
 #'   graph.
 #' @return An igraph graph
+#' @seealso [tree()] to build a lazy constructor specification for
+#'   [make_()] or [sample_()].
 #'
 #' @family deterministic constructors
 #' @export
 #' @examples
-#' make_tree(10, 2)
+#' make_tree(10, 2, mode = "out")
 #' make_tree(10, 3, mode = "undirected")
 make_tree <- function(
   n,
@@ -2410,26 +2358,48 @@ make_tree <- function(
   mode = c("out", "in", "undirected")
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_tree, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(mode = mode),
-      recover_new = c("mode"),
-      recover_old = c("mode"),
-      match_names = c("mode"),
-      match_to = c("mode"),
-      defaults = list(mode = c("out", "in", "undirected")),
-      head_args = c("n", "children"),
-      fn_name = "make_tree"
+    # Pre-3.0.0 signature: make_tree(n, children, mode)
+    .old_signature <- function(mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_tree}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_tree}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("mode")[base::pmatch(.arg_tags, base::c("mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_tree()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_tree(", base::paste(base::c("n", "children", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_tree(", base::paste(base::c("n", "children", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
+
+  if (missing(mode)) {
+    warn_directed_default("make_tree", "mode", '"out"', '"undirected"')
+  }
 
   mode <- igraph_match_arg(mode)
 
@@ -2458,7 +2428,7 @@ make_tree <- function(
 #' @inheritParams rlang::args_dots_empty
 #' @param directed Whether to create a directed tree. The edges of the tree are
 #'   oriented away from the root.
-#' @param method The algorithm to use to generate the tree. \sQuote{prufer}
+#' @param algorithm The algorithm to use to generate the tree. \sQuote{prufer}
 #'   samples Prüfer sequences uniformly and then converts the sampled sequence to
 #'   a tree. \sQuote{lerw} performs a loop-erased random walk on the complete
 #'   graph to uniformly sampleits spanning trees. (This is also known as Wilson's
@@ -2470,46 +2440,68 @@ make_tree <- function(
 #' @keywords graphs
 #' @examples
 #'
-#' g <- sample_tree(100, method = "lerw")
+#' g <- sample_tree(100, algorithm = "lerw")
 #'
 #' @export
 sample_tree <- function(
   n,
   ...,
   directed = FALSE,
-  method = c("lerw", "prufer")
+  algorithm = c("lerw", "prufer")
 ) {
   # BEGIN GENERATED ARG_HANDLE: sample_tree, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, method = method),
-      recover_new = c("directed", "method"),
-      recover_old = c("directed", "method"),
-      match_names = c("directed", "method"),
-      match_to = c("directed", "method"),
-      defaults = list(directed = FALSE, method = c("lerw", "prufer")),
-      head_args = c("n"),
-      fn_name = "sample_tree"
+    # Pre-3.0.0 signature: sample_tree(n, directed, method)
+    .old_signature <- function(directed, method, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn sample_tree}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn sample_tree}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(method)) base::c(algorithm = "method")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(algorithm)) "algorithm"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn sample_tree} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "method")[base::pmatch(.arg_tags, base::c("directed", "method"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `sample_tree()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  sample_tree(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    sample_tree(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   tree_game_impl(
     n = n,
     directed = directed,
-    method = method
+    method = algorithm
   )
 }
 
-#' @rdname make_tree
-#' @param ... Passed to `make_tree()` or `sample_tree()`.
+#' @rdname constructor_spec
 #' @export
 tree <- function(...) {
   constructor_spec(list(make = make_tree, sample = sample_tree), ...)
@@ -2536,7 +2528,7 @@ tree <- function(...) {
 #' @keywords graphs
 #' @examples
 #'
-#' g <- make_tree(13, 3)
+#' g <- make_tree(13, 3, mode = "out")
 #' to_prufer(g)
 #' @family trees
 #' @export
@@ -2635,24 +2627,42 @@ make_chordal_ring <- function(
   directed = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_chordal_ring, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = FALSE),
-      head_args = c("n", "w"),
-      fn_name = "make_chordal_ring"
+    # Pre-3.0.0 signature: make_chordal_ring(n, w, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_chordal_ring}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_chordal_ring}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_chordal_ring()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_chordal_ring(", base::paste(base::c("n", "w", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_chordal_ring(", base::paste(base::c("n", "w", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2678,24 +2688,42 @@ chordal_ring <- function(
   directed = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: chordal_ring, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = FALSE),
-      head_args = c("n", "w"),
-      fn_name = "chordal_ring"
+    # Pre-3.0.0 signature: chordal_ring(n, w, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn chordal_ring}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn chordal_ring}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `chordal_ring()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  chordal_ring(", base::paste(base::c("n", "w", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    chordal_ring(", base::paste(base::c("n", "w", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2706,9 +2734,9 @@ chordal_ring <- function(
 
 #' Create a circulant graph
 #'
-#' A circulant graph \eqn{C_n^{\textrm{shifts}}} consists of \eqn{n} vertices
-#' \eqn{v_0, \ldots, v_{n-1}} such that for each \eqn{s_i} in the list of offsets
-#' `shifts`, \eqn{v_j} is connected to \eqn{v_{(j + s_i) \mod n}} for all \eqn{j}.
+#' A circulant graph \eqn{C_n^{\textrm{shifts}}}{C_n^shifts} consists of \eqn{n} vertices
+#' \eqn{v_0, \ldots, v_{n-1}}{v_0, ..., v_(n-1)} such that for each \eqn{s_i} in the list of offsets
+#' `shifts`, \eqn{v_j} is connected to \eqn{v_{(j + s_i) \bmod n}}{v_((j + s_i) mod n)} for all \eqn{j}.
 #'
 #' The function can generate either directed or undirected graphs.
 #' It does not generate multi-edges or self-loops.
@@ -2736,24 +2764,42 @@ make_circulant <- function(
   directed = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_circulant, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = FALSE),
-      head_args = c("n", "shifts"),
-      fn_name = "make_circulant"
+    # Pre-3.0.0 signature: make_circulant(n, shifts, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_circulant}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_circulant}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_circulant()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_circulant(", base::paste(base::c("n", "shifts", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_circulant(", base::paste(base::c("n", "shifts", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2774,24 +2820,42 @@ circulant <- function(
   directed = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: circulant, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = FALSE),
-      head_args = c("n", "shifts"),
-      fn_name = "circulant"
+    # Pre-3.0.0 signature: circulant(n, shifts, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn circulant}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn circulant}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `circulant()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  circulant(", base::paste(base::c("n", "shifts", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    circulant(", base::paste(base::c("n", "shifts", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -2987,30 +3051,55 @@ make_full_bipartite_graph <- function(
   mode = c("all", "out", "in")
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_full_bipartite_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, mode = mode),
-      recover_new = c("directed", "mode"),
-      recover_old = c("directed", "mode"),
-      match_names = c("directed", "mode"),
-      match_to = c("directed", "mode"),
-      defaults = list(directed = FALSE, mode = c("all", "out", "in")),
-      head_args = c("n1", "n2"),
-      fn_name = "make_full_bipartite_graph"
+    # Pre-3.0.0 signature: make_full_bipartite_graph(n1, n2, directed, mode)
+    .old_signature <- function(directed, mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_full_bipartite_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_full_bipartite_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mode")[base::pmatch(.arg_tags, base::c("directed", "mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_full_bipartite_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_full_bipartite_graph(", base::paste(base::c("n1", "n2", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_full_bipartite_graph(", base::paste(base::c("n1", "n2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   n1 <- as.numeric(n1)
   n2 <- as.numeric(n2)
   directed <- as.logical(directed)
+  # full_bipartite_impl() accepts "total" as a synonym of "all".
+  if (is.character(mode) && length(mode) == 1 && tolower(mode) == "total") {
+    mode <- "all"
+  }
+  mode <- igraph_match_arg(mode)
 
   res <- full_bipartite_impl(
     n1 = n1,
@@ -3020,9 +3109,9 @@ make_full_bipartite_graph <- function(
   )
   if (igraph_opt("add.params")) {
     res$graph$name <- "Full bipartite graph"
-    res$n1 <- n1
-    res$n2 <- n2
-    res$mode <- mode
+    res$graph$n1 <- n1
+    res$graph$n2 <- n2
+    res$graph$mode <- mode
   }
   set_vertex_attr(res$graph, "type", value = res$types)
 }
@@ -3038,24 +3127,44 @@ full_bipartite_graph <- function(
   mode = c("all", "out", "in")
 ) {
   # BEGIN GENERATED ARG_HANDLE: full_bipartite_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, mode = mode),
-      recover_new = c("directed", "mode"),
-      recover_old = c("directed", "mode"),
-      match_names = c("directed", "mode"),
-      match_to = c("directed", "mode"),
-      defaults = list(directed = FALSE, mode = c("all", "out", "in")),
-      head_args = c("n1", "n2"),
-      fn_name = "full_bipartite_graph"
+    # Pre-3.0.0 signature: full_bipartite_graph(n1, n2, directed, mode)
+    .old_signature <- function(directed, mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn full_bipartite_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn full_bipartite_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mode")[base::pmatch(.arg_tags, base::c("directed", "mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `full_bipartite_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  full_bipartite_graph(", base::paste(base::c("n1", "n2", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    full_bipartite_graph(", base::paste(base::c("n1", "n2", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3119,24 +3228,42 @@ make_bipartite_graph <- function(
   directed = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_bipartite_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = FALSE),
-      head_args = c("types", "edges"),
-      fn_name = "make_bipartite_graph"
+    # Pre-3.0.0 signature: make_bipartite_graph(types, edges, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_bipartite_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_bipartite_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_bipartite_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_bipartite_graph(", base::paste(base::c("types", "edges", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_bipartite_graph(", base::paste(base::c("types", "edges", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3184,24 +3311,42 @@ bipartite_graph <- function(
   directed = FALSE
 ) {
   # BEGIN GENERATED ARG_HANDLE: bipartite_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = FALSE),
-      head_args = c("types", "edges"),
-      fn_name = "bipartite_graph"
+    # Pre-3.0.0 signature: bipartite_graph(types, edges, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn bipartite_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn bipartite_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `bipartite_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  bipartite_graph(", base::paste(base::c("types", "edges", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    bipartite_graph(", base::paste(base::c("types", "edges", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3250,24 +3395,44 @@ make_full_multipartite <- function(
   mode = c("all", "out", "in")
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_full_multipartite, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, mode = mode),
-      recover_new = c("directed", "mode"),
-      recover_old = c("directed", "mode"),
-      match_names = c("directed", "mode"),
-      match_to = c("directed", "mode"),
-      defaults = list(directed = FALSE, mode = c("all", "out", "in")),
-      head_args = c("n"),
-      fn_name = "make_full_multipartite"
+    # Pre-3.0.0 signature: make_full_multipartite(n, directed, mode)
+    .old_signature <- function(directed, mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_full_multipartite}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_full_multipartite}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mode")[base::pmatch(.arg_tags, base::c("directed", "mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_full_multipartite()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_full_multipartite(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_full_multipartite(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3301,24 +3466,44 @@ full_multipartite <- function(
   mode = c("all", "out", "in")
 ) {
   # BEGIN GENERATED ARG_HANDLE: full_multipartite, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed, mode = mode),
-      recover_new = c("directed", "mode"),
-      recover_old = c("directed", "mode"),
-      match_names = c("directed", "mode"),
-      match_to = c("directed", "mode"),
-      defaults = list(directed = FALSE, mode = c("all", "out", "in")),
-      head_args = c("n"),
-      fn_name = "full_multipartite"
+    # Pre-3.0.0 signature: full_multipartite(n, directed, mode)
+    .old_signature <- function(directed, mode, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn full_multipartite}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn full_multipartite}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed"),
+        if (!base::missing(mode)) base::c(mode = "mode")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed",
+      if (!base::missing(mode)) "mode"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed", "mode")[base::pmatch(.arg_tags, base::c("directed", "mode"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `full_multipartite()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  full_multipartite(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    full_multipartite(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3407,24 +3592,42 @@ make_full_citation_graph <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: make_full_citation_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = TRUE),
-      head_args = c("n"),
-      fn_name = "make_full_citation_graph"
+    # Pre-3.0.0 signature: make_full_citation_graph(n, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn make_full_citation_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn make_full_citation_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `make_full_citation_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  make_full_citation_graph(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    make_full_citation_graph(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3447,24 +3650,42 @@ full_citation_graph <- function(
   directed = TRUE
 ) {
   # BEGIN GENERATED ARG_HANDLE: full_citation_graph, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(directed = directed),
-      recover_new = c("directed"),
-      recover_old = c("directed"),
-      match_names = c("directed"),
-      match_to = c("directed"),
-      defaults = list(directed = TRUE),
-      head_args = c("n"),
-      fn_name = "full_citation_graph"
+    # Pre-3.0.0 signature: full_citation_graph(n, directed)
+    .old_signature <- function(directed, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn full_citation_graph}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn full_citation_graph}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(directed)) base::c(directed = "directed")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(directed)) "directed"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("directed")[base::pmatch(.arg_tags, base::c("directed"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `full_citation_graph()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  full_citation_graph(", base::paste(base::c("n", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    full_citation_graph(", base::paste(base::c("n", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
@@ -3547,7 +3768,7 @@ graph_from_lcf <- function(
 #' stubs to other vertices. This step is repeated until all degrees have been
 #' connected up.
 #'
-#' The \sQuote{method} argument controls in which order the vertices are
+#' The `algorithm` argument controls in which order the vertices are
 #' selected during the course of the algorithm.
 #'
 #' The \dQuote{smallest} method selects the vertex with the smallest remaining
@@ -3564,15 +3785,17 @@ graph_from_lcf <- function(
 #'
 #' The \dQuote{index} method selects the vertices in order of their index.
 #'
-#' @param out.deg Numeric vector, the sequence of degrees (for undirected
+#' @param out_deg Numeric vector, the sequence of degrees (for undirected
 #'   graphs) or out-degrees (for directed graphs). For undirected graphs its sum
 #'   should be even. For directed graphs its sum should be the same as the sum of
-#'   `in.deg`.
-#' @param in.deg For directed graph, the in-degree sequence. By default this is
+#'   `in_deg`.
+#' @param out.deg `r lifecycle::badge("deprecated")` Use `out_deg` instead.
+#' @param in_deg For directed graph, the in-degree sequence. By default this is
 #'   `NULL` and an undirected graph is created.
-#' @param method Character, the method for generating the graph; see below.
+#' @param in.deg `r lifecycle::badge("deprecated")` Use `in_deg` instead.
+#' @param algorithm Character, the method for generating the graph; see below.
 #' @inheritParams rlang::args_dots_empty
-#' @param allowed.edge.types Character, specifies the types of allowed edges.
+#' @param allowed_edge_types Character, specifies the types of allowed edges.
 #'   \dQuote{simple} allows simple graphs only (no loops, no multiple edges).
 #'   \dQuote{multiple} allows multiple edges but disallows loop.
 #'   \dQuote{loops} allows loop edges but disallows multiple edges (currently
@@ -3584,7 +3807,7 @@ graph_from_lcf <- function(
 #' @references V. Havel,
 #' Poznámka o existenci konečných grafů (A remark on the existence of finite graphs),
 #' Časopis pro pěstování matematiky 80, 477-480 (1955).
-#' https://eudml.org/doc/19050
+#' <https://eudml.org/doc/19050>
 #'
 #' S. L. Hakimi,
 #' On Realizability of a Set of Integers as Degrees of the Vertices of a Linear Graph,
@@ -3604,7 +3827,7 @@ graph_from_lcf <- function(
 #' @examples
 #'
 #' g <- realize_degseq(rep(2, 100))
-#' degree(g)
+#' degree(g, mode = "all")
 #' is_simple(g)
 #'
 #' ## Exponential degree distribution, with high positive assortativity.
@@ -3614,7 +3837,7 @@ graph_from_lcf <- function(
 #' if (sum(degs) %% 2 != 0) {
 #'   degs[1] <- degs[1] + 1
 #' }
-#' g4 <- realize_degseq(degs, method = "largest", allowed.edge.types = "all")
+#' g4 <- realize_degseq(degs, algorithm = "largest", allowed_edge_types = "all")
 #' all(degree(g4) == degs)
 #'
 #' ## Power-law degree distribution, no loops allowed but multiple edges
@@ -3624,45 +3847,110 @@ graph_from_lcf <- function(
 #' if (sum(degs) %% 2 != 0) {
 #'   degs[1] <- degs[1] + 1
 #' }
-#' g5 <- realize_degseq(degs, allowed.edge.types = "multi")
+#' g5 <- realize_degseq(degs, allowed_edge_types = "multi")
 #' all(degree(g5) == degs)
 realize_degseq <- function(
-  out.deg,
-  in.deg = NULL,
+  out_deg,
+  in_deg = NULL,
   ...,
-  allowed.edge.types = c("simple", "loops", "multi", "all"),
-  method = c("smallest", "largest", "index")
+  allowed_edge_types = c("simple", "loops", "multi", "all"),
+  algorithm = c("smallest", "largest", "index"),
+  out.deg = deprecated(),
+  in.deg = deprecated()
 ) {
   # BEGIN GENERATED ARG_HANDLE: realize_degseq, do not edit, see tools/generate-migrations.R
-  if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(allowed.edge.types = allowed.edge.types, method = method),
-      recover_new = c("allowed.edge.types", "method"),
-      recover_old = c("allowed.edge.types", "method"),
-      match_names = c("allowed.edge.types", "method"),
-      match_to = c("allowed.edge.types", "method"),
-      defaults = list(
-        allowed.edge.types = c("simple", "loops", "multi", "all"),
-        method = c("smallest", "largest", "index")
-      ),
-      head_args = c("out.deg", "in.deg"),
-      fn_name = "realize_degseq"
-    )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+  # fmt: skip
+  if (!base::missing(out.deg) || !base::missing(in.deg)) {
+    # Pre-3.0.0 signature: realize_degseq(out.deg, in.deg, allowed.edge.types, method)
+    .legacy_signature <- function(out.deg, in.deg, allowed.edge.types, method, ...) {
+      base::list(env = base::environment(), n_extra = ...length(), extra = base::as.character(base::names(base::substitute(...()))), recovered = base::c(
+        if (!base::missing(out.deg)) base::c(out_deg = "out.deg"),
+        if (!base::missing(in.deg)) base::c(in_deg = "in.deg"),
+        if (!base::missing(allowed.edge.types)) base::c(allowed_edge_types = "allowed.edge.types"),
+        if (!base::missing(method)) base::c(algorithm = "method")
+      ))
+    }
+    .arg_call <- base::sys.call()
+    .arg_call[[1L]] <- .legacy_signature
+    .arg_handle <- base::eval(.arg_call, base::parent.frame())
+    .arg_extra <- .arg_handle$extra
+    if (.arg_handle$n_extra > base::sum(base::nzchar(.arg_extra))) cli::cli_abort("Too many arguments passed to {.fn realize_degseq}.")
+    .arg_explicit <- base::c("out_deg", "in_deg", "allowed_edge_types", "algorithm", "out.deg", "in.deg")[base::pmatch(.arg_extra, base::c("out_deg", "in_deg", "allowed_edge_types", "algorithm", "out.deg", "in.deg"), duplicates.ok = TRUE)]
+    if (base::anyNA(.arg_explicit)) cli::cli_abort("Unexpected argument passed to {.fn realize_degseq}: {.arg {(.arg_extra[base::is.na(.arg_explicit)])}}.")
+    .arg_recovered <- .arg_handle$recovered
+    .arg_names <- base::names(.arg_recovered)
+    .arg_conflict <- base::intersect(.arg_names, .arg_explicit)
+    if (base::length(.arg_conflict) > 0L) {
+      .arg_conflict <- .arg_conflict[[1L]]
+      .arg_via <- .arg_recovered[[.arg_conflict]]
+      cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn realize_degseq} was supplied more than once.", i = if (base::is.element(.arg_via, base::names(.arg_call))) "It was also supplied via its legacy name {.arg {(.arg_via)}}." else "It was also passed by position, as {.arg {(.arg_via)}} of the old signature."))
+    }
+    for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+    if (!base::missing(out.deg)) lifecycle::deprecate_soft("3.0.0", "realize_degseq(out.deg = )", "realize_degseq(out_deg = )")
+    if (!base::missing(in.deg)) lifecycle::deprecate_soft("3.0.0", "realize_degseq(in.deg = )", "realize_degseq(in_deg = )")
+    .arg_tail <- .arg_recovered[base::is.element(.arg_recovered, base::c("allowed.edge.types", "method"))]
+    .arg_tail <- .arg_tail[!base::is.element(.arg_tail, base::names(.arg_call)) | base::names(.arg_tail) != .arg_tail]
+    if (base::length(.arg_tail) > 0L) {
+      .arg_shown <- base::ifelse(base::is.element(.arg_tail, base::names(.arg_call)), base::paste0(.arg_tail, " = "), .arg_tail)
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `realize_degseq()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  realize_degseq(", base::paste(base::c("out_deg", "in_deg", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    realize_degseq(", base::paste(base::c("out_deg", "in_deg", base::paste0(base::names(.arg_tail), " = ")), collapse = ", "), ")")
+        )
+      )
+    }
+  } else if (...length() > 0L) {
+    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("i", "in", "o", "ou", "out"))
+    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn realize_degseq}.", i = "Spell out the full argument name."))
+    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("a", "al"))
+    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn realize_degseq}.")
+    # Pre-3.0.0 signature: realize_degseq(out.deg, in.deg, allowed.edge.types, method)
+    .old_signature <- function(allowed.edge.types, method, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn realize_degseq}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn realize_degseq}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(allowed.edge.types)) base::c(allowed_edge_types = "allowed.edge.types"),
+        if (!base::missing(method)) base::c(algorithm = "method")
+      ))
+    }
+    .arg_handle <- .old_signature(...)
+    .arg_recovered <- .arg_handle$recovered
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      .arg_conflict <- base::intersect(.arg_names, base::c(
+        if (!base::missing(allowed_edge_types)) "allowed_edge_types",
+        if (!base::missing(algorithm)) "algorithm"
+      ))
+      if (base::length(.arg_conflict) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_conflict)}} of {.fn realize_degseq} was supplied more than once.", i = "Pass it exactly once, by its new name {.arg {(.arg_conflict)}}."))
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("allowed.edge.types", "method")[base::pmatch(.arg_tags, base::c("allowed.edge.types", "method"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `realize_degseq()` with positional, abbreviated or renamed arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  realize_degseq(", base::paste(base::c("out_deg", "in_deg", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    realize_degseq(", base::paste(base::c("out_deg", "in_deg", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
   res <- realize_degree_sequence_impl(
-    out_deg = out.deg,
-    in_deg = in.deg,
-    allowed_edge_types = allowed.edge.types,
-    method = method
+    out_deg = out_deg,
+    in_deg = in_deg,
+    allowed_edge_types = allowed_edge_types,
+    method = algorithm
   )
 
   # Add backward-compatible dotted names
@@ -3686,7 +3974,7 @@ realize_degseq <- function(
 #' algorithm.
 #'
 #' @details
-#' The \sQuote{method} argument controls in which order the vertices are
+#' The `algorithm` argument controls in which order the vertices are
 #' selected during the course of the algorithm.
 #'
 #' The \dQuote{smallest} method selects the vertex with the smallest remaining
@@ -3702,35 +3990,71 @@ realize_degseq <- function(
 #'
 #' The \dQuote{index} method selects the vertices in order of their index.
 #'
-#' @return The new graph object.
+#' @return The new graph object. Its `type` vertex attribute is `FALSE` for
+#'   the vertices of the first partition and `TRUE` for the second, as in
+#'   [make_bipartite_graph()].
 #' @param degrees1 The degrees of the first partition.
 #' @param degrees2 The degrees of the second partition.
-#' @param allowed.edge.types Character, specifies the types of allowed edges.
+#' @param allowed_edge_types Character, specifies the types of allowed edges.
 #'   \dQuote{simple} allows simple graphs only (no multiple edges).
 #'   \dQuote{multiple} allows multiple edges.
-#' @param method Character, the method for generating the graph; see below.
+#' @param allowed.edge.types `r lifecycle::badge("deprecated")` Use `allowed_edge_types` instead.
+#' @param algorithm Character, the method for generating the graph; see below.
+#' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @inheritParams rlang::args_dots_empty
 #' @seealso [realize_degseq()] to create a not necessarily bipartite graph.
 #' @export
 #' @keywords graphs
 #' @examples
 #' g <- realize_bipartite_degseq(c(3, 3, 2, 1, 1), c(2, 2, 2, 2, 2))
-#' degree(g)
+#' degree(g, mode = "all")
 realize_bipartite_degseq <- function(
   degrees1,
   degrees2,
   ...,
-  allowed.edge.types = c("simple", "multiple"),
-  method = c("smallest", "largest", "index")
+  allowed_edge_types = c("simple", "multiple"),
+  algorithm = c("smallest", "largest", "index"),
+  allowed.edge.types = deprecated(),
+  method = deprecated()
 ) {
   check_dots_empty()
-  allowed.edge.types <- igraph_match_arg(allowed.edge.types)
-  method <- igraph_match_arg(method)
+  if (lifecycle::is_present(method)) {
+    if (!missing(algorithm)) {
+      cli::cli_abort(c(
+        "Argument {.arg algorithm} of {.fn realize_bipartite_degseq} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg method}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "realize_bipartite_degseq(method = )",
+      "realize_bipartite_degseq(algorithm = )"
+    )
+    algorithm <- method
+  }
+
+  if (lifecycle::is_present(allowed.edge.types)) {
+    if (!missing(allowed_edge_types)) {
+      cli::cli_abort(c(
+        "Argument {.arg allowed_edge_types} of {.fn realize_bipartite_degseq} was supplied more than once.",
+        i = "It was also supplied via its legacy name {.arg allowed.edge.types}."
+      ))
+    }
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      "realize_bipartite_degseq(allowed.edge.types = )",
+      "realize_bipartite_degseq(allowed_edge_types = )"
+    )
+    allowed_edge_types <- allowed.edge.types
+  }
+
+  allowed_edge_types <- igraph_match_arg(allowed_edge_types)
+  algorithm <- igraph_match_arg(algorithm)
   g <- realize_bipartite_degree_sequence_impl(
     degrees1 = degrees1,
     degrees2 = degrees2,
-    allowed_edge_types = allowed.edge.types,
-    method = method
+    allowed_edge_types = allowed_edge_types,
+    method = algorithm
   )
 
   # Add backward-compatible dotted names
@@ -3738,6 +4062,6 @@ realize_bipartite_degseq <- function(
     g$allowed.edge.types <- g$allowed_edge_types
   }
 
-  V(g)$type <- c(rep(TRUE, length(degrees1)), rep(FALSE, length(degrees2)))
+  V(g)$type <- c(rep(FALSE, length(degrees1)), rep(TRUE, length(degrees2)))
   g
 }

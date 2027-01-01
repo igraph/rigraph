@@ -27,7 +27,7 @@ isomorphism class. Currently it can handle directed graphs with 3 or 4
 vertices and undirected graphd with 3 to 6 vertices.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Isomorphism.html#igraph_isoclass_create}{\code{isoclass_create()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isoclass_create}{\code{isoclass_create()}}
 }
 
 \seealso{
@@ -35,6 +35,7 @@ Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},
 \code{\link[=isomorphisms]{isomorphisms()}},

@@ -13,8 +13,7 @@ sample_dirichlet(n, alpha)
 the Dirichlet distribution.}
 }
 \value{
-A \code{dim} (length of the \code{alpha} vector for
-\code{sample_dirichlet()}) times \code{n} matrix, whose columns are the sample
+A \code{length(alpha)} times \code{n} matrix, whose columns are the sample
 vectors.
 }
 \description{
@@ -27,7 +26,7 @@ with given \eqn{\alpha}{alpha} parameter. The sample is drawn from
 \code{length(alpha)-1}-simplex.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Nongraph.html#igraph_sample_dirichlet}{\code{sample_dirichlet()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Nongraph.html#igraph_rng_sample_dirichlet}{\code{rng_sample_dirichlet()}}
 }
 
 \examples{

@@ -6,20 +6,26 @@
 \usage{
 eigen_centrality(
   graph,
-  directed = FALSE,
-  scale = deprecated(),
+  ...,
+  mode = c("all", "out", "in", "total"),
   weights = NULL,
-  options = arpack_defaults()
+  options = NULL,
+  directed = deprecated(),
+  scale = deprecated()
 )
 }
 \arguments{
 \item{graph}{Graph to be analyzed.}
 
-\item{directed}{Logical, whether to consider direction of the edges
-in directed graphs. It is ignored for undirected graphs.}
+\item{...}{These dots are for future extensions and must be empty.}
 
-\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Normalization will always take
-place.}
+\item{mode}{Character string, how to treat edge directions in directed
+graphs. \code{"out"} follows them: the centrality of a vertex is proportional
+to the sum of centralities of vertices pointing to it. \code{"all"} ignores
+them. \code{"in"} reverses them. It is ignored for undirected graphs.
+The default \code{"all"} is the behavior of the earlier default
+\code{directed = FALSE}; for directed graphs it will change to \code{"out"} in a
+later release, and relying on it gives a soft deprecation warning.}
 
 \item{weights}{A numerical vector or \code{NULL}. This argument can be used
 to give edge weights for calculating the weighted eigenvector centrality of
@@ -34,16 +40,23 @@ This function interprets weights as connection strength. Higher
 weights spread the centrality better.}
 
 \item{options}{A named list, to override some ARPACK options. See
-\code{\link[=arpack]{arpack()}} for details.}
+\code{\link[=arpack]{arpack()}} for details. \code{NULL} means \code{\link[=arpack_defaults]{arpack_defaults()}}.}
+
+\item{directed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mode} instead:
+\code{directed = TRUE} is \code{mode = "out"}, \code{directed = FALSE} is \code{mode = "all"}.}
+
+\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#defunct}{\figure{lifecycle-defunct.svg}{options: alt='[Defunct]'}}}{\strong{[Defunct]}} Passing it is an error.
+Normalization always takes place.}
 }
 \value{
 A named list with components:
 \describe{
 \item{vector}{
-A vector containing the centrality scores.
+A numeric vector containing the centrality scores, scaled so that the largest
+one is 1.
 }
 \item{value}{
-The eigenvalue corresponding to the calculated eigenvector, i.e. the centrality scores.
+The eigenvalue that belongs to the centrality scores.
 }
 \item{options}{
 A named list, information about the underlying ARPACK computation. See \code{\link[=arpack]{arpack()}} for the details.
@@ -51,61 +64,72 @@ A named list, information about the underlying ARPACK computation. See \code{\li
 }
 }
 \description{
-\code{eigen_centrality()} takes a graph (\code{graph}) and returns the
-eigenvector centralities of the vertices \code{v} within it.
+Eigenvector centrality measures the importance of a vertex based on the
+importance of its neighbors: the score of each vertex is proportional to the
+sum of the scores of its neighbors.
 }
 \details{
-Eigenvector centrality scores correspond to the values of the principal
-eigenvector of the graph's adjacency matrix; these scores may, in turn, be
-interpreted as arising from a reciprocal process in which the centrality of
-each actor is proportional to the sum of the centralities of those actors to
-whom he or she is connected.  In general, vertices with high eigenvector
-centralities are those which are connected to many other vertices which are,
-in turn, connected to many others (and so on).  The perceptive may realize
-that this implies that the largest values will be obtained by individuals in
-large cliques (or high-density substructures).  This is also intelligible
-from an algebraic point of view, with the first eigenvector being closely
-related to the best rank-1 approximation of the adjacency matrix (a
-relationship which is easy to see in the special case of a diagonalizable
-symmetric real matrix via the \eqn{SLS^-1}{$S \Lambda S^{-1}$}
-decomposition).
+Connections to high-scoring vertices contribute more to the score of a vertex
+than connections to low-scoring ones. Vertices thus tend to have high scores
+when they are connected to many vertices which are, in turn, connected to many
+others, as in large cliques and other dense parts of the graph.
 
-The adjacency matrix used in the eigenvector centrality calculation assumes
-that loop edges are counted \emph{twice} in undirected graphs; this is because
-each loop edge has \emph{two} endpoints that are both connected to the same vertex,
-and you could traverse the loop edge via either endpoint.
+The centralities \eqn{c_i} satisfy
+\deqn{\lambda c_j = \sum_i w_{ij} c_i,}{lambda c_j = sum_i w_ij c_i,}
+where \eqn{w_{ij}}{w_ij} is the total weight of the edges from vertex \eqn{i}
+to vertex \eqn{j}, or the number of these edges if the graph is not weighted.
+In other words, they form an eigenvector of the adjacency matrix. The one that
+belongs to the largest eigenvalue \eqn{\lambda} is used, as it is guaranteed to
+have no negative elements when the weights are not negative. The scores are
+scaled so that the largest one is 1.
 
-In the directed case, the left eigenvector of the adjacency matrix is
-calculated. In other words, the centrality of a vertex is proportional to
-the sum of centralities of vertices pointing to it.
+In undirected graphs, self-loops are counted \emph{twice} in the adjacency matrix,
+as each has \emph{two} endpoints connected to the same vertex. In directed graphs,
+they are counted once.
+
+With \code{mode = "out"}, the left eigenvector of the adjacency matrix is
+calculated, as in the formula above. \code{mode = "in"} uses the right
+eigenvector instead.
 
 Eigenvector centrality is meaningful only for (strongly) connected graphs.
 Undirected graphs that are not connected should be decomposed into connected
 components, and the eigenvector centrality calculated for each separately.
-This function does not verify that the graph is connected. If it is not, in
-the undirected case the scores of all but one component will be zeros.
+This function does not directly verify that the graph is connected. If it is
+not, in the undirected case the scores of all but one component will typically
+be zeros. A warning is given when some scores are nearly zero.
 
-Also note that the adjacency matrix of a directed acyclic graph or the
-adjacency matrix of an empty graph does not possess positive eigenvalues,
-therefore the eigenvector centrality is not defined for these graphs.
-igraph will return an eigenvalue of zero in such cases. The eigenvector
-centralities will all be equal for an empty graph and will all be zeros for
-a directed acyclic graph. Such pathological cases can be detected by checking
-whether the eigenvalue is very close to zero.
+When working with directed graphs, consider \code{\link[=hits_scores]{hits_scores()}} as well. Hub
+and authority scores are different measures, based on similar ideas, and are
+often a better choice for directed graphs, which are frequently not strongly
+connected.
 
-From igraph version 0.5 this function uses ARPACK for the underlying
-computation, see \code{\link[=arpack]{arpack()}} for more about ARPACK in igraph.
+The adjacency matrix of a directed acyclic graph or of a graph without edges
+has no positive eigenvalues, therefore eigenvector centrality is not
+meaningful for these graphs. igraph gives a warning and returns an eigenvalue
+of zero in such cases. In a graph without edges, all scores will be 1. In a
+directed acyclic graph, the scores will be 1 for vertices without outgoing
+edges (\code{mode = "out"}) or without incoming edges (\code{mode = "in"}), and 0
+for the others.
+
+Eigenvector centrality was developed for non-negative edge weights. The
+calculation is carried out with negative weights as well, but a warning is
+given, and some scores may be negative.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_eigenvector_centrality}{\code{eigenvector_centrality()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_eigenvector_centrality}{\code{eigenvector_centrality()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
 
-# Generate some test data
-g <- make_ring(10, directed = FALSE)
-# Compute eigenvector centrality scores
-eigen_centrality(g)
+karate <- make_graph("Zachary")
+ec <- eigen_centrality(karate)
+ec$value
+plot(karate, vertex.size = 25 * ec$vector)
+
+# Compare incoming and outgoing directions
+g <- make_graph(~ A -+ B -+ C -+ A, A -+ C, B -+ D -+ A, D -+ C)
+eigen_centrality(g, mode = "out")$vector
+eigen_centrality(g, mode = "in")$vector
 }
 \references{
 Bonacich, P.  (1987).  Power and Centrality: A Family of
@@ -128,7 +152,7 @@ Centrality measures:
 }
 \author{
 Gabor Csardi \email{csardi.gabor@gmail.com} and Carter T. Butts
-(\url{https://www.faculty.uci.edu/profile.cfm?faculty_id=5057}) for the
+(\url{https://www.faculty.uci.edu/profile/?facultyId=5057}) for the
 manual page.
 }
 \concept{centrality}

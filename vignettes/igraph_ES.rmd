@@ -47,7 +47,7 @@ Ahora tienes todas las funciones de `igraph` disponibles.
 `igraph` ofrece muchas formas de crear un grafo. La más sencilla es con la función `make_empty_graph()`:
 
 ```{r}
-g <- make_empty_graph()
+g <- make_empty_graph(directed = TRUE)
 ```
 
 La forma más común de crear un grafo es con `make_graph()`, que construye un grafo basado en especificar las aristas. Por ejemplo, Para hacer un grafo con 10 nodos (numerados `1` a `10`) y dos aristas que conecten los nodos `1-2` y `1-5`:
@@ -340,13 +340,13 @@ degree(g, 7)
 ```
 
 ```{r echo = TRUE}
-degree(g, v = c(3,4,5))
+degree(g, vertices = c(3,4,5))
 ```
 
 La mayoría de las funciones que aceptan los IDs de los vértices también aceptan los "nombres" de los vértices (es decir, los valores del atributo `name` del vértice) siempre que los nombres sean únicos:
 
 ```{r echo = TRUE}
-degree(g, v = c("Carmina", "Moshe", "Nang"))
+degree(g, vertices = c("Carmina", "Moshe", "Nang"))
 ```
 
 También funciona para vértices individuales:
@@ -389,7 +389,7 @@ which.max(degree(g))
 Otro ejemplo sería seleccionar sólo los vértices que tienen IDs impares, utilizando la función `V()`:
 
 ```{r echo = TRUE}
-graph <- graph.full(n=10)
+graph <- make_full_graph(n=10)
 only_odd_vertices <- which(V(graph)%%2==1)
 length(only_odd_vertices)
 ```
@@ -642,7 +642,7 @@ Ningún módulo de grafos estaría completo sin algún tipo de funcionalidad de 
 | Formato                                                                     | Nombre corto | Método de lectura                                                                                                                                                                         | Método de escritura                                |
 |-----------------|-----------------|-------------------|-------------------|
 | Lista de adyacencia (a.k.a. [LGL](https://lgl.sourceforge.net/#FileFormat)) | `lgl`        | `read_graph(file, format = c("lgl"))`                                                                                                                                                     | `write_graph(graph, file, format = c("lgl"))`      |
-| Matriz de adyacencia                                                        | `adjacency`  | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, diag = TRUE, add.colnames = NULL, add.rownames = NA)` | `as.matrix(graph, "adjacency")`                    |
+| Matriz de adyacencia                                                        | `adjacency`  | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, loops = "twice", add_colnames = NULL, add_rownames = NA)` | `as.matrix(graph, "adjacency")`                    |
 | DIMACS                                                                      | `dimacs`     | `read_graph(file, format = c("dimacs"))`                                                                                                                                                  | `write_graph(graph, file, format = c("dimacs"))`   |
 | Edge list                                                                   | `edgelist`   | `read_graph(file, format = c("edgelist"))`                                                                                                                                                | `write_graph(graph, file, format = c("edgelist"))` |
 | [GraphViz](https://www.graphviz.org)                                        | `dot`        | not supported yet                                                                                                                                                                         | `write_graph(graph, file, format = c("dot"))`     |

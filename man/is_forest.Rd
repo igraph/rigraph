@@ -47,12 +47,12 @@ By convention, the null graph (i.e. the graph with no vertices) is considered
 to be a forest.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_forest}{\code{is_forest()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_forest}{\code{is_forest()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
 
-g <- make_tree(3) + make_tree(5, 3)
+g <- make_tree(3, mode = "out") + make_tree(5, 3, mode = "out")
 is_forest(g)
 is_forest(g, details = TRUE)
 

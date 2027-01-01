@@ -4,7 +4,7 @@
 \alias{as_edgelist}
 \title{Convert a graph to an edge list}
 \usage{
-as_edgelist(graph, ..., names = TRUE)
+as_edgelist(graph, ..., names = TRUE, flat = FALSE)
 }
 \arguments{
 \item{graph}{The graph to convert.}
@@ -14,9 +14,20 @@ as_edgelist(graph, ..., names = TRUE)
 \item{names}{Whether to return a character matrix containing vertex
 names (i.e. the \code{name} vertex attribute) if they exist or numeric
 vertex IDs.}
+
+\item{flat}{Logical scalar.
+If \code{FALSE} (the default), the edges are returned as a two-column matrix
+with one row per edge.
+If \code{TRUE}, they are returned as a vector \code{c(from1, to1, from2, to2, ...)},
+the form that \code{\link[=make_graph]{make_graph()}} takes, without the cost of transposing the matrix.}
 }
 \value{
-A \code{ecount(graph)} by 2 numeric matrix.
+If \code{flat = FALSE}, an \code{ecount(graph)} by 2 matrix.
+If \code{flat = TRUE}, a vector of length \code{2 * ecount(graph)}.
+The entries are the values of the \code{name} vertex attribute if \code{names = TRUE}
+and the graph has one, otherwise numeric vertex IDs.
+A round trip through \code{\link[=make_graph]{make_graph()}} needs character names or \code{names = FALSE},
+because numeric names would be read as vertex IDs.
 }
 \description{
 Sometimes it is useful to work with a standard representation of a
@@ -26,7 +37,7 @@ graph, like an edge list.
 \code{as_edgelist()} returns the list of edges in a graph.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}
 }
 
 \examples{
@@ -37,9 +48,15 @@ as_edgelist(g)
 V(g)$name <- LETTERS[seq_len(gorder(g))]
 as_edgelist(g)
 
+# A flat vector of edges, as taken by make_graph()
+g2 <- make_graph(c(1, 2, 2, 3, 3, 4), directed = TRUE)
+edges <- as_edgelist(g2, flat = TRUE)
+edges
+identical_graphs(g2, make_graph(edges, directed = TRUE))
+
 }
 \seealso{
-\code{\link[=graph_from_adjacency_matrix]{graph_from_adjacency_matrix()}}, \code{\link[=read_graph]{read_graph()}}
+\code{\link[=graph_from_adjacency_matrix]{graph_from_adjacency_matrix()}}, \code{\link[=read_graph]{read_graph()}}, \code{\link[=make_graph]{make_graph()}}
 
 Other conversion:
 \code{\link[=as.matrix.igraph]{as.matrix.igraph()}},

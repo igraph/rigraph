@@ -11,7 +11,7 @@ graph_from_biadjacency_matrix(
   mode = c("all", "out", "in", "total"),
   multiple = FALSE,
   weighted = NULL,
-  add.names = NULL
+  add_names = NULL
 )
 }
 \arguments{
@@ -41,7 +41,7 @@ attribute named by the \code{weighted} argument. If it is \code{TRUE} then a
 weighted graph is created and the name of the edge attribute will be
 \sQuote{\code{weight}}.}
 
-\item{add.names}{A character constant, \code{NA} or \code{NULL}.
+\item{add_names}{A character constant, \code{NA} or \code{NULL}.
 \code{graph_from_biadjacency_matrix()} can add the row and column names of the incidence
 matrix as vertex attributes. If this argument is \code{NULL} (the default)
 and the bipartite adjacency matrix has both row and column names, then these are added
@@ -66,16 +66,18 @@ this is boolean and \code{FALSE} for the vertices of the first kind and
 \code{graph_from_biadjacency_matrix()} can operate in two modes, depending on the
 \code{multiple} argument. If it is \code{FALSE} then a single edge is
 created for every non-zero element in the bipartite adjacency matrix. If
-\code{multiple} is \code{TRUE}, then the matrix elements are rounded up to
-the closest non-negative integer to get the number of edges to create
-between a pair of vertices.
+\code{multiple} is \code{TRUE}, then the matrix elements give the number of edges
+to create between a pair of vertices.
+They must be non-negative, and their fractional part is discarded.
+
+No guarantees are given about the ordering of edges in the resulting graph.
 
 Some authors refer to the bipartite adjacency matrix as the
 "bipartite incidence matrix". igraph 1.6.0 and later does not use
 this naming to avoid confusion with the edge-vertex incidence matrix.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Bipartite.html#igraph_biadjacency}{\code{biadjacency()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Bipartite.html#igraph_biadjacency}{\code{biadjacency()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_add_edges}{\code{add_edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_create}{\code{create()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_empty}{\code{empty()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_famous}{\code{famous()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Operators.html#igraph_simplify}{\code{simplify()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_is_simple}{\code{is_simple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{

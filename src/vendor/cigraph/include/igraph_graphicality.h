@@ -1,8 +1,6 @@
-/* -*- mode: C -*-  */
-/* vim:set ts=4 sw=4 sts=4 et: */
 /*
-   IGraph library.
-   Copyright (C) 2009-2020  Gabor Csardi <csardi.gabor@gmail.com>
+   igraph library.
+   Copyright (C) 2020-2025  The igraph development team <igraph@igraph.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,34 +20,29 @@
 #define IGRAPH_GRAPHICALITY_H
 
 #include "igraph_decls.h"
+#include "igraph_constants.h"
 #include "igraph_error.h"
+#include "igraph_types.h"
 #include "igraph_vector.h"
 
-__BEGIN_DECLS
-
-typedef unsigned int igraph_edge_type_sw_t;
-
-/*
- * bit 0: self-loops alowed?
- * bit 1: more than one edge allowed between distinct vertices?
- * bit 2: more than one self-loop allowed (assuming bit 0 is set)?
- */
-enum {
-  IGRAPH_SIMPLE_SW = 0x00, /* 000 */
-  IGRAPH_LOOPS_SW  = 0x01, /* 001 */
-  IGRAPH_MULTI_SW  = 0x06  /* 110 */
-};
+IGRAPH_BEGIN_C_DECLS
 
 IGRAPH_EXPORT igraph_error_t igraph_is_graphical(const igraph_vector_int_t *out_degrees,
                                       const igraph_vector_int_t *in_degrees,
-                                      const igraph_edge_type_sw_t allowed_edge_types,
+                                      igraph_edge_type_sw_t allowed_edge_types,
                                       igraph_bool_t *res);
 
 IGRAPH_EXPORT igraph_error_t igraph_is_bigraphical(const igraph_vector_int_t *degrees1,
                                         const igraph_vector_int_t *degrees2,
-                                        const igraph_edge_type_sw_t allowed_edge_types,
+                                        igraph_edge_type_sw_t allowed_edge_types,
                                         igraph_bool_t *res);
 
-__END_DECLS
+IGRAPH_EXPERIMENTAL IGRAPH_EXPORT igraph_error_t igraph_is_potentially_connected(const igraph_vector_int_t *out_degrees,
+                                        const igraph_vector_int_t *in_degrees,
+                                        igraph_edge_type_sw_t allowed_edge_types,
+                                        igraph_connectedness_t mode,
+                                        igraph_bool_t *res);
+
+IGRAPH_END_C_DECLS
 
 #endif // IGRAPH_GRAPHICALITY_H

@@ -8,8 +8,27 @@
 # (devtools::test(), covr). The generator only rewrites a file when its block
 # actually changes, so a clean tree stays clean. CI additionally guards against
 # committed drift (see .github/workflows/custom/before-install).
+# The migration generator. tools/ is excluded from the built package, so it
+# only exists in a source checkout.
+migration_generator_path <- function() {
+  testthat::test_path("..", "..", "tools", "generate-migrations.R")
+}
+
+# The generator's functions, sourced into a fresh environment, for tests of
+# the generator itself. Skips the test when the generator is not available.
+migration_generator_env <- function() {
+  generator <- migration_generator_path()
+  testthat::skip_if_not(
+    file.exists(generator),
+    "tools/generate-migrations.R is only available in a source checkout"
+  )
+  gen_env <- new.env()
+  sys.source(generator, envir = gen_env)
+  gen_env
+}
+
 local({
-  generator <- testthat::test_path("..", "..", "tools", "generate-migrations.R")
+  generator <- migration_generator_path()
   if (!file.exists(generator)) {
     return(invisible())
   }

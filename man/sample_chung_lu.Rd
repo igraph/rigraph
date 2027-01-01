@@ -6,27 +6,31 @@
 \title{Random graph with given expected degrees}
 \usage{
 sample_chung_lu(
-  out.weights,
-  in.weights = NULL,
+  out_weights,
+  in_weights = NULL,
   ...,
   loops = TRUE,
-  variant = c("original", "maxent", "nr")
+  variant = c("original", "maxent", "nr"),
+  out.weights = deprecated(),
+  in.weights = deprecated()
 )
 
 chung_lu(
-  out.weights,
-  in.weights = NULL,
+  out_weights,
+  in_weights = NULL,
   ...,
   loops = TRUE,
-  variant = c("original", "maxent", "nr")
+  variant = c("original", "maxent", "nr"),
+  out.weights = deprecated(),
+  in.weights = deprecated()
 )
 }
 \arguments{
-\item{out.weights}{A vector of non-negative vertex weights (or out-weights).
+\item{out_weights}{A vector of non-negative vertex weights (or out-weights).
 In sparse graphs, these will be approximately equal to the expected
 (out-)degrees.}
 
-\item{in.weights}{A vector of non-negative in-weights, approximately equal to
+\item{in_weights}{A vector of non-negative in-weights, approximately equal to
 the expected in-degrees in sparse graphs. May be set to \code{NULL}, in
 which case undirected graphs are generated.}
 
@@ -53,6 +57,10 @@ maximum entropy model with fixed expected degrees,
 Norros and Reittu's model, \eqn{p_{ij} = 1 - \exp(-q_{ij})}{p_ij = 1 - exp(-q_ij)}.
 }
 }}
+
+\item{out.weights}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{out_weights} instead.}
+
+\item{in.weights}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{in_weights} instead.}
 }
 \value{
 An igraph graph.
@@ -75,7 +83,7 @@ out-weights, \eqn{w^\text{out}}{w^out}, and in-weights,
 \eqn{w^\text{in}}{w^in}, with equal sums,
 \deqn{S = \sum_k w^\text{out}_k = \sum_k w^\text{in}_k.}{S = sum_k w^out_k = sum_k w^in_k.}
 The connection probability between \eqn{i} and \eqn{j} is
-\deqn{p_{ij} = \frac{w^\text{out}_i w^\text{in}_j.}{S}}{p_ij = w^out_i w^in_j / S.}
+\deqn{p_{ij} = \frac{w^\text{out}_i w^\text{in}_j}{S}.}{p_ij = w^out_i w^in_j / S.}
 
 This model is commonly used to create random graphs with a fixed
 \emph{expected} degree sequence. The expected degree of vertex \eqn{i} is
@@ -108,7 +116,7 @@ the model, with modified expressions for the connection probability
 \eqn{q_{ij} = \frac{w_i w_j}{S}}{q_ij = w_i w_j / S}, or
 \eqn{q_{ij} = \frac{w^\text{out}_i w^\text{in}_j}{S}}{q_ij = w^out_i w^in_j / S}
 in the directed case. All model variants become equivalent in the limit of sparse
-graphs where \eqn{q_{ij}} approaches zero. In the original Chung-Lu model,
+graphs where \eqn{q_{ij}}{q_ij} approaches zero. In the original Chung-Lu model,
 selectable by setting \code{variant} to \dQuote{original}, \eqn{p_{ij} =
 \min(q_{ij}, 1)}{p_ij = min(q_ij, 1)}. The \dQuote{maxent} variant,
 sometimes referred to as the generalized random graph, uses \eqn{p_{ij} =
@@ -127,7 +135,7 @@ variants, see Section 16.4 of Bollobás, Janson, Riordan (2007), as well as
 Van Der Hofstad (2013).
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Generators.html#igraph_chung_lu_game}{\code{chung_lu_game()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_chung_lu_game}{\code{chung_lu_game()}}
 }
 
 \examples{

@@ -115,6 +115,11 @@
 #'
 #'   The default value is \dQuote{\code{SkyBlue2}}.
 #' }
+#' \item{alpha}{
+#'   Opacity of the vertex fill, a number (or vector) in `[0, 1]`, multiplied
+#'   into any alpha already present in `color`. `1` (the default) means fully
+#'   opaque. Frame colour, pie slices and labels are not affected.
+#' }
 #' \item{frame.color}{
 #'   The color of the frame of the vertices, the same formats are allowed as for the fill color.
 #'
@@ -231,6 +236,21 @@
 #' \item{label.adj}{
 #'   one or two numeric values, giving the horizontal and vertical adjustment of the vertex labels. See also `adj` in [graphics::text()].
 #' }
+#' \item{label.repel}{
+#'   Logical scalar. If `TRUE`, overlapping vertex labels are iteratively nudged
+#'   apart (in the spirit of \pkg{ggrepel}) and a thin leader line connects each
+#'   moved label to its original position. The default is `FALSE`.
+#' }
+#' \item{label.halo}{
+#'   The colour of a legibility halo (outline) drawn behind the vertex label
+#'   text, so labels remain readable over edges and other vertices. The halo is
+#'   drawn shadowtext-style: the glyphs are repeated, offset in a ring, in this
+#'   colour, with the real label on top. `NA` (the default) draws no halo.
+#' }
+#' \item{label.halo.width}{
+#'   The width of the label halo, as a fraction of the label height. Only has an
+#'   effect when `label.halo` is not `NA`. The default is `0.15`.
+#' }
 
 #' \item{size.scaling}{
 #'   Switches between absolute vertex sizing (FALSE,default) and relative (TRUE).
@@ -298,6 +318,15 @@
 #' \item{label.color}{
 #'   The color of the edge labels, see the `color` vertex parameters on how to specify colors.
 #' }
+#' \item{label.halo}{
+#'   The colour of a legibility halo (outline) drawn behind the edge label text.
+#'   See the vertex parameter with the same name for details. `NA` (the default)
+#'   draws no halo.
+#' }
+#' \item{label.halo.width}{
+#'   The width of the edge label halo, as a fraction of the label height. Only
+#'   has an effect when `label.halo` is not `NA`. The default is `0.15`.
+#' }
 #' \item{label.x}{
 #'   The horizontal `NA` elements will be replaced by automatically calculated coordinates.
 #'   If `NULL`, then all edge horizontal coordinates are calculated automatically.
@@ -323,6 +352,32 @@
 #'   The default value is `FALSE`.
 #'
 #'   This parameter is currently ignored by [rglplot()].
+#' }
+#' \item{style}{
+#'   The routing style for (non-loop) edges, a character scalar or vector,
+#'   replicated to the number of edges. One of:
+#'   \describe{
+#'     \item{`"auto"`}{(default) straight, unless `curved` is non-zero (in which
+#'       case an arc), reproducing the historical behaviour.}
+#'     \item{`"straight"`}{a straight segment.}
+#'     \item{`"arc"`}{a curved arc; the strength is taken from `curved` if it is
+#'       non-zero, otherwise a default is used.}
+#'     \item{`"elbow"`}{a two-corner orthogonal (right-angle) connector.}
+#'     \item{`"diagonal"`}{a smooth S-curve with axis-aligned ends.}
+#'   }
+#'   This parameter is ignored for loop edges and by [rglplot()].
+#' }
+#' \item{alpha}{
+#'   Opacity of the edge, a number (or vector) in `[0, 1]`, multiplied into any
+#'   alpha already present in `color` (and in the gradient endpoint colours).
+#'   `1` (the default) means fully opaque.
+#' }
+#' \item{gradient}{
+#'   Logical scalar or vector. If `TRUE`, the edge is drawn as a colour gradient
+#'   running from its source vertex's colour to its target vertex's colour (a
+#'   direction cue), and the arrowhead takes the target colour; `color` is then
+#'   ignored for that edge's shaft. The default is `FALSE`. Ignored for loop
+#'   edges and by [rglplot()].
 #' }
 #' \item{arrow.mode}{
 #'   This parameter can be used to specify for which edges should arrows be drawn.
@@ -383,6 +438,8 @@
 #'       it is a numeric vector of length four.
 #'       Usually values between 0 and 0.5 are meaningful, but negative values are also possible,
 #'       that will make the plot zoom in to a part of the graph.
+#'       With a non-negative margin, the plot is extended further where a self-loop would not fit,
+#'       unless `xlim` or `ylim` is given.
 #'       If it is shorter than four then it is recycled.
 #'       [rglplot()] does not support this parameter, as it can zoom in and out the graph in a more flexible way.
 #'       Its default value is 0.
@@ -468,8 +525,8 @@
 #'
 #' # draw a bunch of trees, fix layout
 #' igraph_options(plot.layout = layout_as_tree)
-#' plot(make_tree(20, 2))
-#' plot(make_tree(50, 3), vertex.size = 3, vertex.label = NA)
+#' plot(make_tree(20, 2, mode = "out"))
+#' plot(make_tree(50, 3, mode = "out"), vertex.size = 3, vertex.label = NA)
 #' tkplot(make_tree(50, 2, mode = "undirected"),
 #'   vertex.size = 10,
 #'   vertex.color = "green"
@@ -527,7 +584,21 @@ autocurve.edges <- function(graph, start = 0.5) {
 # Common functions for plot and tkplot
 ###################################################################
 
-i.parse.plot.params <- function(graph, params) {
+# Resolve plotting parameters on demand. The returned closure `func(type, name)`
+# looks a parameter up with the following precedence, highest first:
+#   1. an explicit argument passed to plot() (vertex./edge./plain prefix)
+#   2. a matching graph attribute (vertex_attr / edge_attr / graph_attr)
+#   3. the corresponding igraph option (igraph_opt("<type>.<name>"))
+#   4. the hard-coded default in i.default.values
+# Function-valued defaults are evaluated with the graph; NAs in a resolved
+# attribute are replaced with the default (or "" for labels).
+#
+# This closure is part of the public contract: user shapes registered via
+# add_shape() receive it as their `params` argument and call params("vertex", .).
+# `na_warned` records which parameters already warned about NAs. Pass the one
+# from a previous `params()` closure when rebuilding it, so that a single plot
+# warns once.
+i.parse.plot.params <- function(graph, params, na_warned = new.env()) {
   ## store the arguments
   p <- list(vertex = list(), edge = list(), plot = list())
   for (n in names(params)) {
@@ -591,10 +662,14 @@ i.parse.plot.params <- function(graph, params) {
     if (!is.function(p[[type]][[name]])) {
       if (anyNA(p[[type]][[name]])) {
         if (name != "label") {
-          cli::cli_warn(
-            "{type} attribute {name} contains NAs. Replacing with default value {i.default.values[[type]][[name]]
+          key <- paste(type, name, sep = ".")
+          if (is.null(na_warned[[key]])) {
+            na_warned[[key]] <- TRUE
+            cli::cli_warn(
+              "{type} attribute {name} contains NAs. Replacing with default value {i.default.values[[type]][[name]]
         }"
-          )
+            )
+          }
           p[[type]][[name]][is.na(p[[type]][[name]])] <- i.default.values[[
             type
           ]][[name]]
@@ -724,7 +799,7 @@ i.postprocess.layout <- function(maybe_layout) {
 #' g <- make_graph(c(
 #'   0, 1, 1, 0, 1, 2, 1, 3, 1, 3, 1, 3,
 #'   2, 3, 2, 3, 2, 3, 2, 3, 0, 1
-#' ) + 1)
+#' ) + 1, directed = TRUE)
 #'
 #' curve_multiple(g)
 #'
@@ -737,27 +812,46 @@ curve_multiple <- function(
   start = 0.5
 ) {
   # BEGIN GENERATED ARG_HANDLE: curve_multiple, do not edit, see tools/generate-migrations.R
+  # fmt: skip
   if (...length() > 0L) {
-    .arg_handle <- migrate_recover_args(
-      list(...),
-      current = list(start = start),
-      recover_new = c("start"),
-      recover_old = c("start"),
-      match_names = c("start"),
-      match_to = c("start"),
-      defaults = list(start = 0.5),
-      head_args = c("graph"),
-      fn_name = "curve_multiple"
+    # Pre-3.0.0 signature: curve_multiple(graph, start)
+    .old_signature <- function(start, ...) {
+      if (...length() > 0L) {
+        .arg_extra <- base::names(base::substitute(...()))
+        .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
+        if (base::length(.arg_extra) == 0L) cli::cli_abort("Too many arguments passed to {.fn curve_multiple}.", call = base::parent.frame())
+        cli::cli_abort(base::c("Unexpected argument passed to {.fn curve_multiple}: {.arg {(.arg_extra)}}.", i = "Arguments after {.arg ...} must be spelled out in full."), call = base::parent.frame())
+      }
+      base::list(env = base::environment(), recovered = base::c(
+        if (!base::missing(start)) base::c(start = "start")
+      ))
+    }
+    .arg_given <- base::c(
+      if (!base::missing(start)) "start"
     )
-    list2env(.arg_handle$values, environment())
-    lifecycle::deprecate_soft(
-      "3.0.0",
-      what = I(.arg_handle$what),
-      details = .arg_handle$details
-    )
+    .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
+    .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
+    if (base::length(.arg_recovered) > 0L) {
+      .arg_names <- base::names(.arg_recovered)
+      for (.arg_i in base::seq_along(.arg_recovered)) base::do.call(base::delayedAssign, base::list(.arg_names[[.arg_i]], base::call("[[", .arg_handle$env, .arg_recovered[[.arg_i]]), base::baseenv(), base::environment()))
+      .arg_dots <- base::substitute(...())
+      .arg_tags <- base::as.character(base::names(.arg_dots))
+      .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("start")[base::pmatch(.arg_tags, base::c("start"), duplicates.ok = TRUE)])]
+      .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
+      lifecycle::deprecate_soft(
+        "3.0.0",
+        what = base::I("Calling `curve_multiple()` with positional or abbreviated arguments"),
+        details = base::c(
+          i = base::paste0("Detected call:  curve_multiple(", base::paste(base::c("graph", .arg_shown), collapse = ", "), ")"),
+          i = base::paste0("Use instead:    curve_multiple(", base::paste(base::c("graph", base::paste0(.arg_names, " = ")), collapse = ", "), ")")
+        )
+      )
+    }
   }
   # END GENERATED ARG_HANDLE
 
+  # jarl-ignore apply_paste: as_edgelist() returns a matrix, not a data frame
   el <- apply(as_edgelist(graph, names = FALSE), 1, paste, collapse = ":")
   ave(rep(NA, length(el)), el, FUN = function(x) {
     if (length(x) == 1) {
@@ -4886,6 +4980,10 @@ i.vertex.default <- list(
   label.cex = 1,
   label.angle = 0,
   label.adj = NULL,
+  label.repel = FALSE,
+  label.halo = NA,
+  label.halo.width = 0.15,
+  alpha = 1,
   frame.color = "black",
   frame.width = 1,
   shape = "circle",
@@ -4917,21 +5015,29 @@ i.edge.default <- list(
   label.font = 1,
   label.cex = 1,
   label.color = "darkblue",
+  label.halo = NA,
+  label.halo.width = 0.15,
   label.x = NULL,
   label.y = NULL,
   arrow.size = 1,
   arrow.mode = i.get.arrow.mode,
   curved = curve_multiple,
-  arrow.width = 1
+  arrow.width = 1,
+  style = "auto",
+  alpha = 1,
+  gradient = FALSE
 )
 
+# Note: there is intentionally no `frame` default. plot.igraph() reads
+# `frame.plot`, which falls back to `axes` when unset
+# (ifelse(is.null(frame.plot), axes, frame.plot)); a `frame = FALSE` entry here
+# was dead config that was never read.
 i.plot.default <- list(
   palette = categorical_pal(8),
   layout = layout_nicely,
   margin = c(0, 0, 0, 0),
   rescale = TRUE,
   asp = 1,
-  frame = FALSE,
   main = i.get.main,
   sub = "",
   xlab = i.get.xlab,
@@ -4972,9 +5078,6 @@ i.rescale.vertex <- function(
 
   return(size)
 }
-
-i.default.values[["edge"]] <- i.edge.default
-i.default.values[["plot"]] <- i.plot.default
 
 #' Using pie charts as vertices in graph plots
 #'

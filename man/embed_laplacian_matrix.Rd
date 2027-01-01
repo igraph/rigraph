@@ -12,7 +12,7 @@ embed_laplacian_matrix(
   which = c("lm", "la", "sa"),
   type = c("default", "D-A", "DAD", "I-DAD", "OAP"),
   scaled = TRUE,
-  options = arpack_defaults()
+  options = NULL
 )
 }
 \arguments{
@@ -29,7 +29,8 @@ spectral embedding.}
 embedding. If the graph has a \code{weight} edge attribute, then this is
 used by default. For weighted embedding, edge weights are used instead
 of the binary adjacency matrix, and vertex strength (see
-\code{\link[=strength]{strength()}}) is used instead of the degrees.}
+\code{\link[=strength]{strength()}}) is used instead of the degrees.
+Set this to \code{NA} to ignore the \code{weight} edge attribute.}
 
 \item{which}{Which eigenvalues (or singular values, for directed graphs) to
 use. \sQuote{lm} means the ones with the largest magnitude, \sQuote{la} is
@@ -61,8 +62,8 @@ graphs and \code{OAP} for directed graphs.}
 returned instead of \eqn{X} and \eqn{Y}.}
 
 \item{options}{A named list containing the parameters for the SVD
-computation algorithm in ARPACK. By default, the list of values is assigned
-the values given by \code{\link[=arpack_defaults]{arpack_defaults()}}.}
+computation algorithm in ARPACK. The default \code{NULL} uses the values given
+by \code{\link[=arpack_defaults]{arpack_defaults()}}.}
 }
 \value{
 A list containing with entries:
@@ -98,7 +99,7 @@ They are essentially doing the same as \code{\link[=embed_adjacency_matrix]{embe
 but work on the Laplacian matrix, instead of the adjacency matrix.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/0.10.17/igraph-Embedding.html#igraph_laplacian_spectral_embedding}{\code{laplacian_spectral_embedding()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/0.10.17/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Embedding.html#igraph_laplacian_spectral_embedding}{\code{laplacian_spectral_embedding()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
 }
 
 \examples{
