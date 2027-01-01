@@ -50,6 +50,13 @@ test_that("centralization.evcent() works without passing on `scale`", {
   )
 })
 
+test_that("centralization.evcent() errors when `scale` is passed, like centr_eigen()", {
+  g <- make_star(5, mode = "undirected")
+  withr::local_options(lifecycle_verbosity = "quiet")
+  expect_error(centralization.evcent(g, scale = FALSE), class = "defunctError")
+  expect_error(centralization.evcent(g, scale = TRUE), class = "defunctError")
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("centr_degree() covers migrated tail args and positional recovery", {

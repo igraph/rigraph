@@ -11,7 +11,7 @@
 centralization.evcent <- function(
   graph,
   directed = FALSE,
-  scale = TRUE,
+  scale = deprecated(),
   options = arpack_defaults(),
   normalized = TRUE
 ) {
@@ -20,6 +20,7 @@ centralization.evcent <- function(
   centr_eigen(
     graph = graph,
     directed = directed,
+    scale = scale,
     options = options,
     normalized = normalized
   )

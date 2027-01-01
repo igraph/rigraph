@@ -116,7 +116,7 @@ graph.strength <- function(
 evcent <- function(
   graph,
   directed = FALSE,
-  scale = TRUE,
+  scale = deprecated(),
   weights = NULL,
   options = arpack_defaults()
 ) {
@@ -125,6 +125,7 @@ evcent <- function(
   eigen_centrality(
     graph = graph,
     directed = directed,
+    scale = scale,
     weights = weights,
     options = options
   )
