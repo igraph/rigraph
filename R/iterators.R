@@ -2153,15 +2153,16 @@ print_igraph_es_cli <- function(
     # Live graph: render endpoints with arrows.
     # NA entries (e.g. "no inbound edge" from shortest_paths()) have no ends.
     arrow <- edge_arrow_cli(is_directed(graph))
-    ok <- !is.na(x)
-    body <- rep("NA", length(x))
-    if (any(ok)) {
-      endpoints <- ends(
-        graph,
-        as.vector(x)[ok],
-        names = has_vnames || is_named(graph)
-      )
-      body[ok] <- format_cli_edge_endpoints(endpoints, arrow)
+    names <- has_vnames || is_named(graph)
+    ids <- as.vector(x)
+    body <- function(i) {
+      out <- rep("NA", length(i))
+      ok <- !is.na(ids[i])
+      if (any(ok)) {
+        endpoints <- ends(graph, ids[i][ok], names = names)
+        out[ok] <- format_cli_edge_endpoints(endpoints, arrow)
+      }
+      out
     }
   } else {
     # Graph was deleted: fall back to stored vertex names / ids.
@@ -2173,7 +2174,12 @@ print_igraph_es_cli <- function(
       as.vector(x)
     }
   }
-  print_cli_lines(body, max_lines, "+ ... omitted several edges\n")
+  print_cli_lines(
+    body,
+    max_lines,
+    "+ ... omitted several edges\n",
+    n = length(x)
+  )
   invisible(x)
 }
 

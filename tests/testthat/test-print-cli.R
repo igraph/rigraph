@@ -171,17 +171,49 @@ test_that("cli print.igraph: a graph without vertices prints no vertex attribute
   expect_snapshot(print(g, full = TRUE, vertex.attributes = TRUE))
 })
 
-test_that("truncated printing matches printing everything and keeping the head", {
-  expect_same_head <- function(x, max_lines) {
-    expect_identical(
-      capture.output(print_cli_lines(x, max_lines, "+ omitted\n")),
-      capture.output(head_print(
-        x,
-        omitted_footer = "+ omitted\n",
-        quote = FALSE,
-        max_lines = max_lines
-      ))
+test_that("truncated printing shows the most first elements that print in the lines", {
+  # Print ever more first elements until they take more than `max_lines`,
+  # labelled as in the whole vector.
+  reference <- function(x, max_lines) {
+    n <- length(x)
+    max_print <- getOption("max.print")
+    n_print <- if (n > max_print + 1) max_print else n
+    if (is.numeric(x)) {
+      x <- format(x[seq_len(n_print)])
+    }
+    label_width <- function(count) floor(log10(count + 0.5)) + 3
+    print_head <- function(count) {
+      indent <- label_width(n_print) - label_width(count)
+      withr::local_options(width = getOption("width") - indent)
+      paste0(
+        strrep(" ", indent),
+        capture.output(print(x[seq_len(count)], quote = FALSE))
+      )
+    }
+    count <- 0
+    while (count < n_print && length(print_head(count + 1)) <= max_lines) {
+      count <- count + 1
+    }
+    c(
+      if (count > 0) print_head(count) else "",
+      if (count < n) "+ omitted"
     )
+  }
+  # Where the labels' brackets close when `print()` shows the whole vector.
+  label_end <- function(x) {
+    max_print <- getOption("max.print")
+    n_print <- if (length(x) > max_print + 1) max_print else length(x)
+    as.vector(regexpr(
+      "]",
+      capture.output(print(x[seq_len(n_print)], quote = FALSE))[[1]]
+    ))
+  }
+  expect_head <- function(x, max_lines) {
+    out <- capture.output(print_cli_lines(x, max_lines, "+ omitted\n"))
+    expect_identical(out, reference(x, max_lines))
+    if (floor(max_lines) > 0) {
+      expect_identical(as.vector(regexpr("]", out[[1]])), label_end(x))
+    }
   }
 
   set.seed(1)
@@ -196,32 +228,74 @@ test_that("truncated printing matches printing everything and keeping the head",
   chr[3] <- strrep("\u00e9", 12)
   # Strings `print()` escapes, so they print wider than `nchar()` says.
   invalid <- rawToChar(as.raw(c(0x61, 0xff)))
-  odd <- c("tab\there", "back\\slash", "c1\u0085", invalid)
-  bytes <- "caf\xe9"
-  Encoding(bytes) <- "bytes"
-  odd <- c(odd, bytes)
+  odd <- c("tab\there", "back\\slash", "c1\u0085", invalid, "", "\u6f22\u5b57")
   vectors <- list(
     chr = chr,
     odd_first = c(odd, chr),
-    odd_late = c(chr, odd),
+    odd_late = c(chr[1:20], odd, chr),
     num = c(1:299, 123456.5),
     int = 1:1234
   )
 
   for (x in vectors) {
-    for (width in c(10, 45, 80)) {
+    for (width in c(14, 45, 80)) {
       for (max_lines in c(0, 1, 2.5, 4)) {
         for (max_print in c(99999, 100, 50)) {
           withr::local_options(width = width, max.print = max_print)
-          expect_same_head(x, max_lines)
+          expect_head(x, max_lines)
         }
       }
     }
   }
+  # Everything fits.
+  expect_head(chr[1:3], 4)
+})
+
+test_that("truncated printing falls back to printing everything and keeping the head", {
+  expect_first <- function(x, max_lines) {
+    expect_identical(
+      capture.output(print_cli_lines(x, max_lines, "+ omitted\n")),
+      capture.output(head_print(
+        x,
+        omitted_footer = "+ omitted\n",
+        quote = FALSE,
+        max_lines = max_lines
+      ))
+    )
+  }
+  withr::local_options(width = 45)
+  chr <- c(paste0("a", 1:20), strrep("\u00e9", 3), paste0("b", 1:2000))
+
+  # `print()` sizes strings marked as bytes narrower than it shows them.
+  bytes <- "caf\xe9"
+  Encoding(bytes) <- "bytes"
+  expect_first(c(bytes, chr), 2)
+
+  # Named vectors print their names.
+  expect_first(stats::setNames(chr, chr), 2)
+
+  # Indenting the labels would need a width below the smallest allowed.
+  withr::local_options(width = 10)
+  expect_first(chr, 2)
 
   # Outside UTF-8, non-ASCII strings print as `<U+00E9>`.
-  withr::local_locale(c(LC_CTYPE = "C"))
   withr::local_options(width = 45)
-  expect_same_head(vectors$chr, 2)
-  expect_same_head(vectors$int, 2)
+  withr::local_locale(c(LC_CTYPE = "C"))
+  expect_first(chr, 2)
+  withr::local_options(max.print = 20)
+  expect_first(chr, 10)
+})
+
+test_that("truncated printing formats only the elements it can show", {
+  requested <- integer()
+  elements <- function(i) {
+    requested <<- c(requested, i)
+    paste0("e", i)
+  }
+  withr::local_options(width = 40)
+  out <- capture.output(print_cli_lines(elements, 2, "+ omitted\n", n = 1e6))
+  expect_length(out, 3)
+  # One call, for a prefix no longer than a line's width per line.
+  expect_identical(requested, seq_len(length(requested)))
+  expect_lte(length(requested), 80)
 })

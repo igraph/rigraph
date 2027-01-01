@@ -772,14 +772,30 @@ cli_section <- function(title, right = NULL, blank = TRUE) {
   cat(if (blank) "\n", rule, "\n", sep = "")
 }
 
-# Print a character vector either in full (`max.lines = NULL`) or truncated to
-# `max.lines` with cli's omission footer.
-print_cli_lines <- function(x, max.lines, omitted_footer) {
+# Print a vector either in full (`max.lines = NULL`) or truncated to
+# `max.lines` with cli's omission footer. `x` is the vector, or a function
+# returning its elements `i` as strings, given with the vector's length `n`:
+# then only the elements that can be shown are computed.
+print_cli_lines <- function(x, max.lines, omitted_footer, n = length(x)) {
+  force(n)
   if (is.null(max.lines)) {
-    print(x, quote = FALSE)
-  } else if (!print_cli_lines_head(x, max.lines, omitted_footer)) {
+    print(if (is.function(x)) x(seq_len(n)) else x, quote = FALSE)
+    return(invisible())
+  }
+  if (is.numeric(x)) {
+    # `format()` gives every number the width and notation `print()` would
+    # choose for the elements it shows.
+    max_print <- getOption("max.print")
+    x <- format(x[seq_len(if (n > max_print + 1) max_print else n)])
+  }
+  elements <- if (is.function(x)) x else function(i) x[i]
+  # An element takes at least one column with its separator, so a line holds
+  # fewer than `width` elements.
+  shown <- elements(seq_len(min(n, floor(max.lines) * getOption("width"))))
+  if (!print_cli_lines_head(shown, n, max.lines, omitted_footer)) {
+    # Rare enough to format every element, so labels and counts follow `n`.
     head_print(
-      x,
+      elements(seq_len(n)),
       omitted_footer = omitted_footer,
       quote = FALSE,
       max_lines = max.lines
@@ -787,35 +803,22 @@ print_cli_lines <- function(x, max.lines, omitted_footer) {
   }
 }
 
-# `head_print()` prints the whole vector and keeps the first `max.lines` lines,
-# which for a graph with 100000 edges takes seconds and gigabytes to show ten.
-# This prints only the elements that fit, laid out as `print()` lays out the
-# whole vector (`printStringVector()` in R's `src/main/printvector.c`),
-# so the output is the same. Returns `FALSE`, having printed nothing,
-# when the vector is small or unusual enough for `head_print()` to handle it.
-print_cli_lines_head <- function(x, max.lines, omitted_footer) {
+# Print as many leading elements of a vector of length `n` as fit in
+# `max.lines`, laid out as `print()` lays out those elements
+# (`printStringVector()` in R's `src/main/printvector.c`), with the index
+# labels of the whole vector. `shown` holds the first elements as strings,
+# at least as many as can fit. Columns are as wide as the widest element
+# shown, as in `head_print()`'s callback printing, so the cost depends on the
+# lines shown and not on `n`. Returns `FALSE`, having printed nothing,
+# when `shown` is unusual enough for `head_print()` to handle it.
+print_cli_lines_head <- function(shown, n, max.lines, omitted_footer) {
   if (
-    length(x) == 0 ||
-      !is.null(attributes(x)) ||
-      !(is.character(x) || is.numeric(x))
+    n == 0 ||
+      !is.null(attributes(shown)) ||
+      !(is.character(shown) || length(shown) == 0)
   ) {
     return(FALSE)
   }
-
-  # `print()` shows every element when at most one is over `max.print`,
-  # otherwise the first `max.print`, and sizes columns and labels for those.
-  n <- length(x)
-  max_print <- getOption("max.print")
-  if (n > max_print + 1) {
-    n <- max_print
-  }
-  shown <- x[seq_len(n)]
-  if (is.numeric(shown)) {
-    # `format()` picks the width and notation `print()` would,
-    # and gives every number that width.
-    shown <- format(shown)
-  }
-
   if (
     !l10n_info()[["UTF-8"]] &&
       any(grepl("[^\\x01-\\x7f]", shown, perl = TRUE, useBytes = TRUE))
@@ -829,40 +832,41 @@ print_cli_lines_head <- function(x, max.lines, omitted_footer) {
     return(FALSE)
   }
 
+  # `print()` shows every element when at most one is over `max.print`,
+  # otherwise the first `max.print`, and labels them for those.
+  n_print <- if (n > getOption("max.print") + 1) getOption("max.print") else n
+  shown <- shown[seq_len(min(length(shown), n_print))]
+
   # Measure each element as `print()` shows it: escaped as by
   # `encodeString()`, which also keeps invalid strings from failing `nchar()`.
   width <- nchar(encodeString(shown), type = "width")
   # `print(quote = FALSE)` shows a missing string as `<NA>`.
   width[is.na(shown)] <- 4L
-  col_width <- max(width)
 
-  # Each line starts with an index label such as `[1]`,
-  # right-aligned to the width of the largest one.
+  # Each line starts with an index label such as `[1]`, right-aligned to the
+  # width of the largest one. Showing more elements never takes fewer lines,
+  # so count how many first elements fit.
   label_width <- function(count) floor(log10(count + 0.5)) + 3
   line_width <- getOption("width")
-  per_line <- max(1, (line_width - label_width(n)) %/% (col_width + 1))
-  count <- max(0, min(n, floor(max.lines) * per_line))
-  if (count == n) {
-    # Everything fits, so `head_print()` prints it at no extra cost.
-    return(FALSE)
-  }
+  per_line <- pmax(
+    1,
+    (line_width - label_width(n_print)) %/% (cummax(width) + 1)
+  )
+  count <- sum(ceiling(seq_along(shown) / per_line) <= floor(max.lines))
 
   out <- character()
   if (count > 0) {
     # The labels of the shorter vector are narrower: indent them by the
     # difference, and narrow the line by it to keep the elements per line.
-    indent <- label_width(n) - label_width(count)
+    indent <- label_width(n_print) - label_width(count)
     if (line_width - indent < 10) {
       # Below the smallest width `options()` accepts.
       return(FALSE)
     }
 
     head <- shown[seq_len(count)]
-    # A literal "<NA>" prints as a missing string does, and can be padded.
+    # A literal "<NA>" prints as a missing string does.
     head[is.na(head)] <- "<NA>"
-    # `print()` gives every element the width of the widest one,
-    # so pad one element to the width of the whole vector.
-    head[[1]] <- paste0(head[[1]], strrep(" ", col_width - width[[1]]))
 
     old <- options(width = line_width - indent)
     on.exit(options(old), add = TRUE)
@@ -874,7 +878,9 @@ print_cli_lines_head <- function(x, max.lines, omitted_footer) {
   }
   # With no lines this still prints a newline, as `head_print()` does.
   cat(out, sep = "\n")
-  print_footer(omitted_footer)
+  if (count < n) {
+    print_footer(omitted_footer)
+  }
   TRUE
 }
 
@@ -970,6 +976,20 @@ print_igraph_header_cli <- function(x, id) {
   )
 }
 
+# A function that styles strings as `cli::format_inline("{.<class> ...}")`
+# would, by the text cli's theme puts around a placeholder.
+cli_style_wrapper <- function(class) {
+  placeholder <- "igraphplaceholder"
+  styled <- cli::format_inline(paste0("{.", class, " ", placeholder, "}"))
+  parts <- strsplit(styled, placeholder, fixed = TRUE)[[1]]
+  before <- parts[1]
+  after <- if (length(parts) > 1) parts[2] else ""
+  function(x) {
+    # cli leaves an empty string unstyled.
+    ifelse(nzchar(x), paste0(before, x, after), x)
+  }
+}
+
 print_igraph_attr_summary_cli <- function(x) {
   graph_attrs <- graph_attr_names(x)
   vertex_attrs <- vertex_attr_names(x)
@@ -988,17 +1008,13 @@ print_igraph_attr_summary_cli <- function(x) {
   # Style names and type codes via cli's semantic classes (`.field`, `.cls`)
   # rather than hand-picked colors, so cli's theme owns the palette and it
   # respects NO_COLOR / non-tty output. `.cls` also supplies the `<...>`.
+  # Each styled span costs `format_inline()` about a millisecond, so style a
+  # placeholder once per class and wrap every name in what surrounds it.
+  field <- cli_style_wrapper("field")
+  cls <- cli_style_wrapper("cls")
   format_line <- function(label, names, codes) {
     labels <- vapply(codes, attr_label_cli, character(1))
-    parts <- vapply(
-      seq_along(names),
-      function(i) {
-        nm <- names[i]
-        lbl <- labels[i]
-        cli::format_inline("{.field {nm}} {.cls {lbl}}")
-      },
-      character(1)
-    )
+    parts <- paste(field(names), cls(labels))
     paste0(arrow, " ", label, paste(parts, collapse = ", "))
   }
 
@@ -1075,9 +1091,9 @@ print_igraph_edges_cli <- function(
   cli_section(title)
 
   arrow <- edge_arrow_cli(is_directed(x))
-  endpoints <- ends(x, edges, names = is_named_g)
 
   if (show_attrs) {
+    endpoints <- ends(x, edges, names = is_named_g)
     # Tabular layout: one row per edge, endpoints in an "edge" column
     # followed by one column per (non-name) edge attribute.
     other_attrs <- setdiff(edge_attr_names(x), "name")
@@ -1105,8 +1121,16 @@ print_igraph_edges_cli <- function(
     }
     print(tab)
   } else {
-    formatted <- format_cli_edge_endpoints(endpoints, arrow)
-    print_cli_lines(formatted, max.lines, "+ ... omitted several edges\n")
+    ids <- as.vector(edges)
+    format_edges <- function(i) {
+      format_cli_edge_endpoints(ends(x, ids[i], names = is_named_g), arrow)
+    }
+    print_cli_lines(
+      format_edges,
+      max.lines,
+      "+ ... omitted several edges\n",
+      n = n_edges
+    )
   }
 }
 
