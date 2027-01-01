@@ -70,6 +70,17 @@ test_that("setting `return.vs.es` to FALSE is deprecated, but still works", {
   expect_false(inherits(res, "igraph.vs"))
 })
 
+test_that("with_igraph_opt() raises the deprecation itself when it is an error", {
+  rlang::local_options(lifecycle_verbosity = "error")
+  g <- make_ring(3)
+
+  expect_error(
+    with_igraph_opt(list(return.vs.es = FALSE), neighbors(g, 1)),
+    class = "defunctError"
+  )
+  expect_true(igraph_opt("return.vs.es"))
+})
+
 test_that("setting `return.vs.es` to TRUE, or reading it, is not deprecated", {
   rlang::local_options(lifecycle_verbosity = "error")
 

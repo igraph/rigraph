@@ -449,8 +449,10 @@ igraph_opt <- function(
 #' )
 #' igraph_opt("sparsematrices")
 with_igraph_opt <- function(options, code) {
-  on.exit(restore_igraph_options(old))
   # The caller's frame, so that deprecations see who set the option.
+  # A deprecation may be an error, raised before anything is set: register
+  # the restore only once there is something to restore.
   old <- igraph_i_options(options, .user_env = parent.frame())
+  on.exit(restore_igraph_options(old))
   force(code)
 }
