@@ -102,19 +102,21 @@ arguments:
 
 - vertex.color1, vertex.color2:
 
-  Optional integer vectors giving the colors of the vertices for colored
-  graph isomorphism. If they are not given, but the graph has a “color”
-  vertex attribute, then it will be used. If you want to ignore these
-  attributes, then supply `NULL` for both of these arguments. See also
-  examples below.
+  Optional vectors giving the colors of the vertices for colored graph
+  isomorphism. Colors can be numbers, strings or factors; only equal
+  colors match, and factors are compared by their labels. If they are
+  not given, but the graph has a “color” vertex attribute, then it will
+  be used. If you want to ignore these attributes, then supply `NULL`
+  for both of these arguments. See also examples below.
 
 - edge.color1, edge.color2:
 
-  Optional integer vectors giving the colors of the edges for
-  edge-colored (sub)graph isomorphism. If they are not given, but the
-  graph has a “color” edge attribute, then it will be used. If you want
-  to ignore these attributes, then supply `NULL` for both of these
-  arguments.
+  Optional vectors giving the colors of the edges for edge-colored
+  (sub)graph isomorphism. Colors can be numbers, strings or factors;
+  only equal colors match, and factors are compared by their labels. If
+  they are not given, but the graph has a “color” edge attribute, then
+  it will be used. If you want to ignore these attributes, then supply
+  `NULL` for both of these arguments.
 
 ## ‘bliss’ method
 

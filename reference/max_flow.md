@@ -137,15 +137,15 @@ max_flow(g1, source = V(g1)["1"], target = V(g1)["2"])
 #> [1] 1 1 1 1 1 1
 #> 
 #> $cut
-#> ── <edge sequence> 2/6 · vertex names · from dca9668 ───────────────────────────
+#> ── <edge sequence> 2/6 · vertex names · from 56d3f4c ───────────────────────────
 #> [1] 3 → 4  1 → 5 
 #> 
 #> $partition1
-#> ── <vertex sequence> 2/6 · named · from dca9668 ────────────────────────────────
+#> ── <vertex sequence> 2/6 · named · from 56d3f4c ────────────────────────────────
 #> [1] 1 3
 #> 
 #> $partition2
-#> ── <vertex sequence> 4/6 · named · from dca9668 ────────────────────────────────
+#> ── <vertex sequence> 4/6 · named · from 56d3f4c ────────────────────────────────
 #> [1] 4 5 6 2
 #> 
 #> $stats

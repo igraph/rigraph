@@ -244,7 +244,7 @@ the smaller one, which is searched for in <code>graph1</code>.</p></dd>
 
 
 <dt id="arg-colors-colors-">colors1, colors2<a class="anchor" aria-label="anchor" href="#arg-colors-colors-"></a></dt>
-<dd><p>Optional integer vectors giving the vertex colors
+<dd><p>Optional vectors giving the vertex colors
 of <code>graph1</code> and <code>graph2</code>.
 They are used in the same way as <code>vertex.color1</code> and <code>vertex.color2</code>.</p></dd>
 
@@ -256,16 +256,20 @@ See the <code>sh</code> argument of <code><a href="canonical_permutation.html">c
 
 
 <dt id="arg-vertex-color-vertex-color-">vertex.color1, vertex.color2<a class="anchor" aria-label="anchor" href="#arg-vertex-color-vertex-color-"></a></dt>
-<dd><p>Optional integer vectors giving the
+<dd><p>Optional vectors giving the
 vertex colors of <code>graph1</code> and <code>graph2</code>, for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If the argument is omitted, the “color” vertex attribute
 of the graph is used, if there is one.
 Supply <code>NULL</code> explicitly for both to ignore vertex colors.</p></dd>
 
 
 <dt id="arg-edge-color-edge-color-">edge.color1, edge.color2<a class="anchor" aria-label="anchor" href="#arg-edge-color-edge-color-"></a></dt>
-<dd><p>Optional integer vectors giving the edge
+<dd><p>Optional vectors giving the edge
 colors of <code>graph1</code> and <code>graph2</code>, for edge-colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If the argument is omitted, the “color” edge attribute
 of the graph is used, if there is one.
 Supply <code>NULL</code> explicitly for both to ignore edge colors.</p></dd>
@@ -404,35 +408,35 @@ Workshop on Analytic Algorithms and Combinatorics.</em> 2007.
 <span class="r-in"><span><span class="va">domains</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="V.html">V</a></span><span class="op">(</span><span class="va">target</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">graph.subisomorphic.lad</span><span class="op">(</span><span class="va">pattern</span>, <span class="va">target</span>, domains <span class="op">=</span> <span class="va">domains</span>, all.maps <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">maps</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 8 9 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 8 7 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 2 1 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 2 3 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[5]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 6 3 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[6]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 6 9 8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[7]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 1 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[8]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 32dec39 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 7 8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>

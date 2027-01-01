@@ -112,19 +112,21 @@ arguments:
 
 - vertex.color1, vertex.color2:
 
-  Optional integer vectors giving the colors of the vertices for colored
-  graph isomorphism. If they are not given, but the graph has a “color”
-  vertex attribute, then it will be used. If you want to ignore these
-  attributes, then supply `NULL` for both of these arguments. See also
-  examples below.
+  Optional vectors giving the colors of the vertices for colored graph
+  isomorphism. Colors can be numbers, strings or factors; only equal
+  colors match, and factors are compared by their labels. If they are
+  not given, but the graph has a “color” vertex attribute, then it will
+  be used. If you want to ignore these attributes, then supply `NULL`
+  for both of these arguments. See also examples below.
 
 - edge.color1, edge.color2:
 
-  Optional integer vectors giving the colors of the edges for
-  edge-colored (sub)graph isomorphism. If they are not given, but the
-  graph has a “color” edge attribute, then it will be used. If you want
-  to ignore these attributes, then supply `NULL` for both of these
-  arguments.
+  Optional vectors giving the colors of the edges for edge-colored
+  (sub)graph isomorphism. Colors can be numbers, strings or factors;
+  only equal colors match, and factors are compared by their labels. If
+  they are not given, but the graph has a “color” edge attribute, then
+  it will be used. If you want to ignore these attributes, then supply
+  `NULL` for both of these arguments.
 
 `vertex.color1` and `edge.color1` belong to `target`, and
 `vertex.color2` and `edge.color2` to `pattern`.
@@ -190,105 +192,105 @@ domains <- list(
 )
 subgraph_isomorphisms(pattern, target)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 2 1 7 6 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 8 4 5 6 9
 #> 
 #> [[5]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 5 4 8 9 6
 #> 
 #> [[6]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 9 4 5 7 6
 #> 
 #> [[7]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 5 4 6 7
 #> 
 #> [[8]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 #> [[9]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 4 5 1 7 6
 #> 
 #> [[10]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 7 5 4 9 6
 #> 
 #> [[11]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[12]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 6 5 2 1 7
 #> 
 #> [[13]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 2 5 6 7 1
 #> 
 #> [[14]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 9 6 7 5 4
 #> 
 #> [[15]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 5 6 9 8 4
 #> 
 #> [[16]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 4 6 7 1 5
 #> 
 #> [[17]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 7 6 9 4 5
 #> 
 #> [[18]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 7 6 4 5
 #> 
 #> [[19]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 6 7 1 2 5
 #> 
 #> [[20]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 8 9 6 5 4
 #> 
 subgraph_isomorphisms(pattern, target, induced = TRUE)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 subgraph_isomorphisms(pattern, target, domains = domains)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 3f0b151 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 

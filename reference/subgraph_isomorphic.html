@@ -165,13 +165,17 @@ This stores the edge and self-loop multiplicities in the <code>color</code> edge
 All existing attributes, including colors, are discarded.
 In subgraph searches, multiplicities must then match exactly: for example, a single edge in <code>pattern</code> does not match a double edge in <code>target</code>.</p>
 <p>VF2 supports vertex and edge colors, and has the following extra arguments:</p><dl><dt>vertex.color1, vertex.color2</dt>
-<dd><p>Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+<dd><p>Optional vectors giving the colors of the vertices for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a “color” vertex attribute, then it will be used.
 If you want to ignore these attributes, then supply <code>NULL</code> for both of these arguments.
 See also examples below.</p></dd>
 
 <dt>edge.color1, edge.color2</dt>
-<dd><p>Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+<dd><p>Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a “color” edge attribute, then it will be used.
 If you want to ignore these attributes, then supply <code>NULL</code> for both of these arguments.</p></dd>
 
@@ -229,105 +233,105 @@ and Machine Intelligence</em> 26(10):1367–1372, 2004.
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="subgraph_isomorphisms.html">subgraph_isomorphisms</a></span><span class="op">(</span><span class="va">pattern</span>, <span class="va">target</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 1 7 6 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 2 3 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 4 3 2 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8 4 5 6 9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[5]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 8 9 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[6]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9 4 5 7 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[7]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 5 4 6 7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[8]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 5 4 3 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[9]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4 5 1 7 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[10]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7 5 4 9 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[11]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 5 2 3 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[12]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 5 2 1 7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[13]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 5 6 7 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[14]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9 6 7 5 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[15]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 6 9 8 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[16]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4 6 7 1 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[17]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7 6 9 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[18]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 7 6 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[19]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 7 1 2 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[20]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8 9 6 5 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="subgraph_isomorphisms.html">subgraph_isomorphisms</a></span><span class="op">(</span><span class="va">pattern</span>, <span class="va">target</span>, induced <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 2 3 4 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 4 3 2 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 6 5 2 3 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 5 4 3 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="subgraph_isomorphisms.html">subgraph_isomorphisms</a></span><span class="op">(</span><span class="va">pattern</span>, <span class="va">target</span>, domains <span class="op">=</span> <span class="va">domains</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 55a0d85 ────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 5/9 · named · from 3f0b151 ────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 5 4 3 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>

@@ -28,6 +28,7 @@ count_automorphisms(
   vertices, or, if there is no such vertex attribute, it simply assumes
   that all vertices have the same color. Pass NULL explicitly if the
   graph has a `color` vertex attribute but you do not want to use it.
+  Colors can be numbers, strings or factors.
 
 - ...:
 

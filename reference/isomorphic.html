@@ -153,13 +153,17 @@ This stores the edge and self-loop multiplicities in the <code>color</code> edge
 All existing attributes, including colors, are discarded.
 Alternatively, use the ‘auto’ method, which supports multi-edges and self-loops, but ignores colors.</p>
 <p>VF2 supports vertex and edge colors, and has the following extra arguments:</p><dl><dt>vertex.color1, vertex.color2</dt>
-<dd><p>Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+<dd><p>Optional vectors giving the colors of the vertices for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a “color” vertex attribute, then it will be used.
 If you want to ignore these attributes, then supply <code>NULL</code> for both of these arguments.
 See also examples below.</p></dd>
 
 <dt>edge.color1, edge.color2</dt>
-<dd><p>Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+<dd><p>Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a “color” edge attribute, then it will be used.
 If you want to ignore these attributes, then supply <code>NULL</code> for both of these arguments.</p></dd>
 

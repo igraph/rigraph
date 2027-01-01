@@ -138,9 +138,8 @@ graph.subisomorphic.vf2(
 
 - colors1, colors2:
 
-  Optional integer vectors giving the vertex colors of `graph1` and
-  `graph2`. They are used in the same way as `vertex.color1` and
-  `vertex.color2`.
+  Optional vectors giving the vertex colors of `graph1` and `graph2`.
+  They are used in the same way as `vertex.color1` and `vertex.color2`.
 
 - sh:
 
@@ -151,17 +150,21 @@ graph.subisomorphic.vf2(
 
 - vertex.color1, vertex.color2:
 
-  Optional integer vectors giving the vertex colors of `graph1` and
-  `graph2`, for colored graph isomorphism. If the argument is omitted,
-  the “color” vertex attribute of the graph is used, if there is one.
-  Supply `NULL` explicitly for both to ignore vertex colors.
+  Optional vectors giving the vertex colors of `graph1` and `graph2`,
+  for colored graph isomorphism. Colors can be numbers, strings or
+  factors; only equal colors match, and factors are compared by their
+  labels. If the argument is omitted, the “color” vertex attribute of
+  the graph is used, if there is one. Supply `NULL` explicitly for both
+  to ignore vertex colors.
 
 - edge.color1, edge.color2:
 
-  Optional integer vectors giving the edge colors of `graph1` and
-  `graph2`, for edge-colored graph isomorphism. If the argument is
-  omitted, the “color” edge attribute of the graph is used, if there is
-  one. Supply `NULL` explicitly for both to ignore edge colors.
+  Optional vectors giving the edge colors of `graph1` and `graph2`, for
+  edge-colored graph isomorphism. Colors can be numbers, strings or
+  factors; only equal colors match, and factors are compared by their
+  labels. If the argument is omitted, the “color” edge attribute of the
+  graph is used, if there is one. Supply `NULL` explicitly for both to
+  ignore edge colors.
 
 ## Value
 
@@ -314,35 +317,35 @@ res$map
 domains <- c(list(5), rep(list(V(target)), 3))
 graph.subisomorphic.lad(pattern, target, domains = domains, all.maps = TRUE)$maps
 #> [[1]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 8 9 6
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 8 7 4
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 2 1 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 2 3 6
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 6 3 2
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 6 9 8
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 4 1 2
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 32dec39 ────────────────────────────────────────
 #> [1] 5 4 7 8
 #> 
 ```

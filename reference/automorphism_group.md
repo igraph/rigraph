@@ -28,6 +28,7 @@ automorphism_group(
   vertices, or, if there is no such vertex attribute, it simply assumes
   that all vertices have the same color. Pass NULL explicitly if the
   graph has a `color` vertex attribute but you do not want to use it.
+  Colors can be numbers, strings or factors.
 
 - ...:
 
@@ -114,11 +115,11 @@ Nepusz <ntamas@gmail.com> for this manual page.
 g <- make_ring(10)
 automorphism_group(g)
 #> [[1]]
-#> ── <vertex sequence> 10/10 · from 8c5925c ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from 7a6e8af ──────────────────────────────────────
 #>  [1]  1 10  9  8  7  6  5  4  3  2
 #> 
 #> [[2]]
-#> ── <vertex sequence> 10/10 · from 8c5925c ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from 7a6e8af ──────────────────────────────────────
 #>  [1]  2  3  4  5  6  7  8  9 10  1
 #> 
 ```
