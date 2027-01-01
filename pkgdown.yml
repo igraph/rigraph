@@ -16,7 +16,7 @@ articles:
   articles/paths: paths.html
   articles/plotting: plotting.html
   articles/vertices_edges: vertices_edges.html
-last_built: 2027-01-01T08:25Z
+last_built: 2027-01-01T08:31Z
 urls:
   reference: https://r.igraph.org/reference
   article: https://r.igraph.org/articles

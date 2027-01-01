@@ -24,7 +24,7 @@ Constructor modifiers (and related functions):
 
 ``` r
 sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
-#> ── <igraph> Barabasi graph ────────────────────────────────────────── 9f946a2 ──
+#> ── <igraph> Barabasi graph ────────────────────────────────────────── db03d5e ──
 #> ℹ directed
 #> ℹ 10 vertices · 27 edges
 #> 
@@ -36,7 +36,7 @@ sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE))
 #> [10] 5 → 4   5 → 1   5 → 1   6 → 4   6 → 3   6 → 5   7 → 5   7 → 1   7 → 1  
 #> [19] 8 → 1   8 → 3   8 → 1   9 → 7   9 → 4   9 → 7   10 → 1  10 → 3  10 → 1 
 sample_(pa(10, m = 3, algorithm = "bag", directed = TRUE), without_multiples())
-#> ── <igraph> Barabasi graph ────────────────────────────────────────── a4fc4e8 ──
+#> ── <igraph> Barabasi graph ────────────────────────────────────────── 5ee3951 ──
 #> ℹ directed
 #> ℹ 10 vertices · 18 edges
 #> 
