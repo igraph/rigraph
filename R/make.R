@@ -2734,9 +2734,9 @@ chordal_ring <- function(
 
 #' Create a circulant graph
 #'
-#' A circulant graph \eqn{C_n^{\textrm{shifts}}} consists of \eqn{n} vertices
-#' \eqn{v_0, \ldots, v_{n-1}} such that for each \eqn{s_i} in the list of offsets
-#' `shifts`, \eqn{v_j} is connected to \eqn{v_{(j + s_i) \mod n}} for all \eqn{j}.
+#' A circulant graph \eqn{C_n^{\textrm{shifts}}}{C_n^shifts} consists of \eqn{n} vertices
+#' \eqn{v_0, \ldots, v_{n-1}}{v_0, ..., v_(n-1)} such that for each \eqn{s_i} in the list of offsets
+#' `shifts`, \eqn{v_j} is connected to \eqn{v_{(j + s_i) \bmod n}}{v_((j + s_i) mod n)} for all \eqn{j}.
 #'
 #' The function can generate either directed or undirected graphs.
 #' It does not generate multi-edges or self-loops.
