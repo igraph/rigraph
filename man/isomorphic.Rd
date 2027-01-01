@@ -4,8 +4,6 @@
 \alias{isomorphic}
 \alias{graph.isomorphic}
 \alias{graph.isomorphic.34}
-\alias{graph.isomorphic.vf2}
-\alias{graph.isomorphic.bliss}
 \alias{is_isomorphic_to}
 \title{Decide if two graphs are isomorphic}
 \usage{
@@ -40,6 +38,9 @@ below.}
 }
 \value{
 Logical scalar, \code{TRUE} if the graphs are isomorphic.
+\code{\link[=graph.isomorphic.vf2]{graph.isomorphic.vf2()}} and \code{\link[=graph.isomorphic.bliss]{graph.isomorphic.bliss()}} also return
+one mapping between the vertices of the two graphs, and
+\code{\link[=isomorphisms]{isomorphisms()}} returns all of them.
 }
 \description{
 Decide if two graphs are isomorphic
@@ -69,8 +70,20 @@ have any extra arguments.
 \section{\sQuote{vf2} method}{
 
 This method uses the VF2 algorithm by Cordella, Foggia et al., see
-references below. It supports vertex and edge colors and have the
-following extra arguments:
+references below.
+
+Both graphs must be simple.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use \code{\link[=any_multiple]{any_multiple()}} to test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs with \code{\link[=simplify_and_colorize]{simplify_and_colorize()}} first.
+This stores the edge and self-loop multiplicities in the \code{color} edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+Alternatively, use the \sQuote{auto} method, which supports multi-edges and self-loops, but ignores colors.
+
+VF2 supports vertex and edge colors, and has the following extra arguments:
 \describe{
 \item{vertex.color1, vertex.color2}{
 Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -140,16 +153,23 @@ Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 Labeling Tool for Large and Sparse Graphs, \emph{Proceedings of the
 Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
 Workshop on Analytic Algorithms and Combinatorics.} 2007.
+\doi{10.1137/1.9781611972870.13}
 
 LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 for matching large graphs, \emph{Proc. of the 3rd IAPR TC-15 Workshop
-on Graphbased Representations in Pattern Recognition}, 149--159, 2001.
+on Graph-based Representations in Pattern Recognition}, 149--159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, \emph{IEEE Transactions on Pattern Analysis
+and Machine Intelligence} 26(10):1367--1372, 2004.
+\doi{10.1109/TPAMI.2004.75}
 }
 \seealso{
 Other graph isomorphism:
 \code{\link[=canonical_permutation]{canonical_permutation()}},
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},
 \code{\link[=isomorphisms]{isomorphisms()}},

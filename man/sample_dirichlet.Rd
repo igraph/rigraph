@@ -13,8 +13,7 @@ sample_dirichlet(n, alpha)
 the Dirichlet distribution.}
 }
 \value{
-A \code{dim} (length of the \code{alpha} vector for
-\code{sample_dirichlet()}) times \code{n} matrix, whose columns are the sample
+A \code{length(alpha)} times \code{n} matrix, whose columns are the sample
 vectors.
 }
 \description{

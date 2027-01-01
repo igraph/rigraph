@@ -389,7 +389,7 @@ which.max(degree(g))
 Otro ejemplo sería seleccionar sólo los vértices que tienen IDs impares, utilizando la función `V()`:
 
 ```{r echo = TRUE}
-graph <- graph.full(n=10)
+graph <- make_full_graph(n=10)
 only_odd_vertices <- which(V(graph)%%2==1)
 length(only_odd_vertices)
 ```
@@ -642,7 +642,7 @@ Ningún módulo de grafos estaría completo sin algún tipo de funcionalidad de 
 | Formato                                                                     | Nombre corto | Método de lectura                                                                                                                                                                         | Método de escritura                                |
 |-----------------|-----------------|-------------------|-------------------|
 | Lista de adyacencia (a.k.a. [LGL](https://lgl.sourceforge.net/#FileFormat)) | `lgl`        | `read_graph(file, format = c("lgl"))`                                                                                                                                                     | `write_graph(graph, file, format = c("lgl"))`      |
-| Matriz de adyacencia                                                        | `adjacency`  | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, loops = "twice", add.colnames = NULL, add.rownames = NA)` | `as.matrix(graph, "adjacency")`                    |
+| Matriz de adyacencia                                                        | `adjacency`  | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, loops = "twice", add_colnames = NULL, add_rownames = NA)` | `as.matrix(graph, "adjacency")`                    |
 | DIMACS                                                                      | `dimacs`     | `read_graph(file, format = c("dimacs"))`                                                                                                                                                  | `write_graph(graph, file, format = c("dimacs"))`   |
 | Edge list                                                                   | `edgelist`   | `read_graph(file, format = c("edgelist"))`                                                                                                                                                | `write_graph(graph, file, format = c("edgelist"))` |
 | [GraphViz](https://www.graphviz.org)                                        | `dot`        | not supported yet                                                                                                                                                                         | `write_graph(graph, file, format = c("dot"))`     |

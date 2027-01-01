@@ -83,7 +83,7 @@ out-weights, \eqn{w^\text{out}}{w^out}, and in-weights,
 \eqn{w^\text{in}}{w^in}, with equal sums,
 \deqn{S = \sum_k w^\text{out}_k = \sum_k w^\text{in}_k.}{S = sum_k w^out_k = sum_k w^in_k.}
 The connection probability between \eqn{i} and \eqn{j} is
-\deqn{p_{ij} = \frac{w^\text{out}_i w^\text{in}_j.}{S}}{p_ij = w^out_i w^in_j / S.}
+\deqn{p_{ij} = \frac{w^\text{out}_i w^\text{in}_j}{S}.}{p_ij = w^out_i w^in_j / S.}
 
 This model is commonly used to create random graphs with a fixed
 \emph{expected} degree sequence. The expected degree of vertex \eqn{i} is
@@ -116,7 +116,7 @@ the model, with modified expressions for the connection probability
 \eqn{q_{ij} = \frac{w_i w_j}{S}}{q_ij = w_i w_j / S}, or
 \eqn{q_{ij} = \frac{w^\text{out}_i w^\text{in}_j}{S}}{q_ij = w^out_i w^in_j / S}
 in the directed case. All model variants become equivalent in the limit of sparse
-graphs where \eqn{q_{ij}} approaches zero. In the original Chung-Lu model,
+graphs where \eqn{q_{ij}}{q_ij} approaches zero. In the original Chung-Lu model,
 selectable by setting \code{variant} to \dQuote{original}, \eqn{p_{ij} =
 \min(q_{ij}, 1)}{p_ij = min(q_ij, 1)}. The \dQuote{maxent} variant,
 sometimes referred to as the generalized random graph, uses \eqn{p_{ij} =

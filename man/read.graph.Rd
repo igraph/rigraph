@@ -18,9 +18,17 @@ the file name or URI.}
 
 \item{format}{Character constant giving the file format. Right now
 \code{edgelist}, \code{pajek}, \code{ncol}, \code{lgl}, \code{graphml},
-\code{dimacs}, \code{graphdb}, \code{gml} and \code{dl} are supported,
-the default is \code{edgelist}. As of igraph 0.4 this argument is case
-insensitive.}
+\code{dimacs}, \code{graphdb}, \code{gml} and \code{dl} are supported.
+This argument is case insensitive.
+If \code{format} is not given, it is guessed from the extension of \code{file}:
+\code{.graphml} is read as \code{graphml}, \code{.gml} as \code{gml}, \code{.net} as \code{pajek}
+and \code{.dl} as \code{dl}, regardless of case.
+Any other file and a connection are read as \code{edgelist}.
+Compressed files, such as \code{.graphml.gz}, are not recognised:
+decompress them first.
+URLs with a query string, such as \verb{https://example.com/x.graphml?raw=1},
+are not recognised either and are read as \code{edgelist}:
+pass \code{format} explicitly.}
 
 \item{...}{Additional arguments, see below.}
 }

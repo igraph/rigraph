@@ -8,7 +8,8 @@ graph.data.frame(d, directed = TRUE, vertices = NULL)
 }
 \arguments{
 \item{d}{A data frame containing a symbolic edge list in the first two
-columns. Additional columns are considered as edge attributes.  Since
+columns, or numeric vertex IDs if \code{vertex_ids} is \code{TRUE}.
+Additional columns are considered as edge attributes.  Since
 version 0.7 this argument is coerced to a data frame with
 \code{as.data.frame}.}
 

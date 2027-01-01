@@ -70,6 +70,8 @@ created for every non-zero element in the bipartite adjacency matrix. If
 to create between a pair of vertices.
 They must be non-negative, and their fractional part is discarded.
 
+No guarantees are given about the ordering of edges in the resulting graph.
+
 Some authors refer to the bipartite adjacency matrix as the
 "bipartite incidence matrix". igraph 1.6.0 and later does not use
 this naming to avoid confusion with the edge-vertex incidence matrix.

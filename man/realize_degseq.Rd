@@ -52,7 +52,7 @@ These algorithms work by choosing an arbitrary vertex and connecting all its
 stubs to other vertices. This step is repeated until all degrees have been
 connected up.
 
-The \sQuote{method} argument controls in which order the vertices are
+The \code{algorithm} argument controls in which order the vertices are
 selected during the course of the algorithm.
 
 The \dQuote{smallest} method selects the vertex with the smallest remaining
@@ -103,7 +103,7 @@ all(degree(g5) == degs)
 V. Havel,
 Poznámka o existenci konečných grafů (A remark on the existence of finite graphs),
 Časopis pro pěstování matematiky 80, 477-480 (1955).
-https://eudml.org/doc/19050
+\url{https://eudml.org/doc/19050}
 
 S. L. Hakimi,
 On Realizability of a Set of Integers as Degrees of the Vertices of a Linear Graph,

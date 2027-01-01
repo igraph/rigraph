@@ -1389,7 +1389,7 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' edges inside a community and many negative edges between communities. Note
 #' that only the \sQuote{neg} implementation supports negative edge weights.
 #'
-#' The `spinglass.cummunity` function can solve two problems related to
+#' The `cluster_spinglass()` function can solve two problems related to
 #' community detection. If the `vertex` argument is not given (or it is
 #' `NULL`), then the regular community detection problem is solved
 #' (approximately), i.e. partitioning the vertices into communities, by
@@ -1409,12 +1409,10 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' positive and negative weights separately.
 #'
 #' @param graph The input graph. It must not have self-loops.
-#'   For directed graphs, edge directions are ignored with the original
-#'   implementation and when `vertex` is given: each directed edge is used as
-#'   an undirected one, so a pair of mutual edges counts as one edge with
-#'   double weight.
-#'   The \sQuote{neg} implementation takes directed graphs into account, with
-#'   the directed version of modularity.
+#'   Directed graphs are supported only by the \sQuote{neg} implementation,
+#'   which uses the directed version of modularity. With the original
+#'   implementation and when `vertex` is given, a directed graph is an error:
+#'   convert it first, for example with `as_undirected(graph, mode = "each")`.
 #' @inheritParams rlang::args_dots_empty
 #' @param weights The weights of the edges. It must be a numeric vector of
 #'   finite values, `NULL` or `NA`. If it is `NULL` and the input graph has a
@@ -1477,10 +1475,10 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   original implementation is the default. The other implementation, that takes
 #'   into account negative weights and edge directions, can be chosen by
 #'   supplying \sQuote{neg} here.
-#' @param gamma_minus Real constant, the gamma.minus parameter of the
+#' @param gamma_minus Real constant, the `gamma_minus` parameter of the
 #'   algorithm. This specifies the balance between the importance of present and
 #'   non-present negative weighted edges in a community. Smaller values of
-#'   gamma.minus, leads to communities with lesser negative intra-connectivity.
+#'   `gamma_minus` lead to communities with lesser negative intra-connectivity.
 #'   If this argument is set to zero, the algorithm reduces to a graph coloring
 #'   algorithm, using the number of spins as the number of colors. This argument
 #'   is ignored if the \sQuote{orig} implementation is chosen.
@@ -1624,15 +1622,6 @@ cluster_spinglass <- function(
 
   ensure_igraph(graph)
 
-  # Resolved here, so that the weights stay aligned with the edges of the
-  # undirected copy made below, and `NA` keeps meaning "no weights".
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (is.null(weights)) {
-    weights <- NA
-  }
-
   update_rule <- igraph_match_arg(update_rule)
   # "random" is the old name of the "simple" null model.
   if (update_rule == "random") {
@@ -1641,17 +1630,6 @@ cluster_spinglass <- function(
   algorithm <- igraph_match_arg(algorithm)
 
   single <- !is.null(vertex) && length(vertex) > 0
-  if (single) {
-    # Resolved on the original graph: a vertex sequence of `graph` does not
-    # belong to the undirected copy made below.
-    vertex <- as.numeric(as_igraph_vs(graph, vertex))
-  }
-  # The C core supports directed graphs only with `algorithm = "neg"`.
-  # Elsewhere, edge directions are ignored, as documented: "each" keeps the
-  # edges, and their order, so `weights` still applies.
-  if (is_directed(graph) && (single || algorithm == "orig")) {
-    graph <- as_undirected(graph, mode = "each")
-  }
 
   if (!single) {
     res <- community_spinglass_impl(
@@ -1933,8 +1911,6 @@ cluster_leiden <- function(
   # BEGIN GENERATED ARG_HANDLE: cluster_leiden, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_ambiguous <- base::intersect(base::names(base::substitute(...())), base::c("r", "re", "res", "reso", "resol", "resolu", "resolut", "resoluti", "resolutio", "v", "ve", "ver", "vert", "verte", "vertex", "vertex_"))
-    if (base::length(.arg_ambiguous) > 0L) cli::cli_abort("Argument {.arg {(.arg_ambiguous[[1L]])}} matches multiple arguments of {.fn cluster_leiden}.")
     # Pre-3.0.0 signature: cluster_leiden(graph, objective_function, weights, resolution_parameter, beta, initial_membership, n_iterations, vertex_weights)
     .old_signature <- function(weights, resolution_parameter, beta, initial_membership, n_iterations, vertex_weights, ...) {
       if (...length() > 0L) {
@@ -2112,7 +2088,7 @@ cluster_leiden <- function(
 #' Scalable and Diverse Community Detection Algorithm. In: Complex Networks
 #' &amp; Their Applications VI: Proceedings of Complex Networks 2017 (The Sixth
 #' International Conference on Complex Networks and Their Applications),
-#' Springer, vol 689, p 229, doi: 10.1007/978-3-319-72150-7_19
+#' Springer, vol 689, p 229, \doi{10.1007/978-3-319-72150-7_19}
 #' @family community
 #' @export
 #' @keywords graphs
@@ -2163,7 +2139,7 @@ cluster_fluid_communities <- function(
 #'
 #' This function is the implementation of the Walktrap community finding
 #' algorithm, see Pascal Pons, Matthieu Latapy: Computing communities in large
-#' networks using random walks, https://arxiv.org/abs/physics/0512106
+#' networks using random walks, <https://arxiv.org/abs/physics/0512106>
 #'
 #' @param graph The input graph. Edge directions are ignored in directed
 #'   graphs.
@@ -2198,7 +2174,7 @@ cluster_fluid_communities <- function(
 #' and [cluster_leiden()] for other community detection
 #' methods.
 #' @references Pascal Pons, Matthieu Latapy: Computing communities in large
-#' networks using random walks, https://arxiv.org/abs/physics/0512106
+#' networks using random walks, <https://arxiv.org/abs/physics/0512106>
 #' @family community
 #' @export
 #' @keywords graphs
@@ -2525,7 +2501,7 @@ cluster_edge_betweenness <- function(
 #' This function implements the fast greedy modularity optimization algorithm
 #' for finding community structure, see A Clauset, MEJ Newman, C Moore: Finding
 #' community structure in very large networks,
-#' http://www.arxiv.org/abs/cond-mat/0408187 for the details.
+#' <https://arxiv.org/abs/cond-mat/0408187> for the details.
 #'
 #' @param graph The input graph. It must be undirected and must not have
 #'   multi-edges.
@@ -2555,7 +2531,7 @@ cluster_edge_betweenness <- function(
 #' [cluster_edge_betweenness()], [cluster_louvain()]
 #' [cluster_leiden()] for other methods.
 #' @references A Clauset, MEJ Newman, C Moore: Finding community structure in
-#' very large networks, http://www.arxiv.org/abs/cond-mat/0408187
+#' very large networks, <https://arxiv.org/abs/cond-mat/0408187>
 #' @family community
 #' @export
 #' @keywords graphs

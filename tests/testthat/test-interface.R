@@ -128,7 +128,7 @@ test_that("legacy matrix warnings name the calling package (#1827)", {
   calls <- list(
     in_other_pkg(function() add_edges(g, m)),
     in_other_pkg(function() g + edges(m)),
-    in_other_pkg(function() make_graph(m)),
+    in_other_pkg(function() make_graph(m, directed = TRUE)),
     in_other_pkg(function() make_directed_graph(m)),
     in_other_pkg(function() make_undirected_graph(m)),
     in_other_pkg(function() delete_edges(ring, matrix(1:4, nrow = 2))),

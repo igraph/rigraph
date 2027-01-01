@@ -95,6 +95,7 @@ graph.isoclass.subgraph <- function(graph, vids) {
   res
 }
 
+#' @rdname isomorphism_mapping
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.subisomorphic.lad <- function(
@@ -233,8 +234,20 @@ graph.subisomorphic.lad <- function(
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' Alternatively, use the \sQuote{auto} method, which supports multi-edges and self-loops, but ignores colors.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -271,19 +284,27 @@ graph.subisomorphic.lad <- function(
 #' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the graphs are isomorphic.
+#'   [graph.isomorphic.vf2()] and [graph.isomorphic.bliss()] also return
+#'   one mapping between the vertices of the two graphs, and
+#'   [isomorphisms()] returns all of them.
 #'
-#' @aliases graph.isomorphic graph.isomorphic.34 graph.isomorphic.vf2
-#' @aliases   graph.isomorphic.bliss
+#' @aliases graph.isomorphic graph.isomorphic.34
 #'
 #' @references
 #'  Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 #'  Labeling Tool for Large and Sparse Graphs, *Proceedings of the
 #'  Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
 #'  Workshop on Analytic Algorithms and Combinatorics.* 2007.
+#'  \doi{10.1137/1.9781611972870.13}
 #'
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #' @export
 #' @family graph isomorphism
@@ -363,6 +384,7 @@ isomorphic <- function(
   }
 }
 
+#' @rdname isomorphism_mapping
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.isomorphic.bliss <- function(
@@ -427,6 +449,157 @@ graph.isomorphic.bliss <- function(
     sh = sh
   )
 }
+
+#' Isomorphism tests that also return a mapping
+#'
+#' @description
+#' These functions decide whether two graphs are isomorphic,
+#' or whether one graph is isomorphic to a subgraph of another,
+#' like [isomorphic()] and [subgraph_isomorphic()] do.
+#' Unlike those, they return a list that also contains a mapping
+#' between the vertices of the two graphs, if one exists.
+#'
+#' * `graph.isomorphic.vf2()` decides isomorphism with the VF2 algorithm.
+#'   It supports vertex and edge colors.
+#' * `graph.isomorphic.bliss()` decides isomorphism with the BLISS algorithm.
+#'   It supports vertex colors.
+#' * `graph.subisomorphic.vf2()` decides whether `graph2` is isomorphic
+#'   to a subgraph of `graph1`, with the VF2 algorithm.
+#'   It supports vertex and edge colors.
+#' * `graph.subisomorphic.lad()` decides whether `pattern` is isomorphic
+#'   to a subgraph of `target`, with the LAD algorithm.
+#'   It can restrict the vertices each `pattern` vertex may be matched to,
+#'   search for induced subgraphs, and return all mappings instead of one.
+#'
+#' Note the order of the graphs: `graph.subisomorphic.vf2()` takes the
+#' larger graph first, `graph.subisomorphic.lad()` the smaller one.
+#'
+#' The VF2 functions support only simple graphs.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `graph2` does not match a double edge in `graph1`.
+#'
+#' To count or list all mappings, use [count_isomorphisms()],
+#' [isomorphisms()], [count_subgraph_isomorphisms()] and
+#' [subgraph_isomorphisms()].
+#'
+#' @param graph1,graph2 The two graphs.
+#'   For `graph.subisomorphic.vf2()`, `graph1` is the larger graph and `graph2`
+#'   the smaller one, which is searched for in `graph1`.
+#' @param vertex.color1,vertex.color2 Optional integer vectors giving the
+#'   vertex colors of `graph1` and `graph2`, for colored graph isomorphism.
+#'   If the argument is omitted, the \dQuote{color} vertex attribute
+#'   of the graph is used, if there is one.
+#'   Supply `NULL` explicitly for both to ignore vertex colors.
+#' @param edge.color1,edge.color2 Optional integer vectors giving the edge
+#'   colors of `graph1` and `graph2`, for edge-colored graph isomorphism.
+#'   If the argument is omitted, the \dQuote{color} edge attribute
+#'   of the graph is used, if there is one.
+#'   Supply `NULL` explicitly for both to ignore edge colors.
+#' @param colors1,colors2 Optional integer vectors giving the vertex colors
+#'   of `graph1` and `graph2`.
+#'   They are used in the same way as `vertex.color1` and `vertex.color2`.
+#' @param sh Character constant, the heuristic to use in the BLISS algorithm,
+#'   for both graphs.
+#'   See the `sh` argument of [canonical_permutation()] for the possible values.
+#' @param pattern The smaller graph, which is searched for in `target`.
+#' @param target The larger graph.
+#' @param domains Matching restrictions, or `NULL` for none.
+#'   A list of `target` vertex sets, given as numeric vertex IDs or vertex names.
+#'   It has one element for each vertex of `pattern`,
+#'   which gives the `target` vertices it may be matched to.
+#' @param induced Logical scalar, whether to search for an induced subgraph.
+#' @param map Logical scalar, whether to return one mapping in `map`.
+#' @param all.maps Logical scalar, whether to return all mappings in `maps`.
+#' @param time.limit CPU time limit for the LAD search, in seconds.
+#'   `Inf` (the default) means no limit.
+#'
+#' @return A named list.
+#'   For `graph.isomorphic.vf2()`, `graph.isomorphic.bliss()` and
+#'   `graph.subisomorphic.vf2()`, it has the following elements:
+#'   \describe{
+#'     \item{iso}{Logical scalar, the result of the test.}
+#'     \item{map12}{Numeric vector with one element for each vertex of
+#'       `graph1`, giving the ID of the `graph2` vertex it is mapped to.
+#'       For `graph.subisomorphic.vf2()`, vertices of `graph1` that are not
+#'       part of the subgraph are mapped to zero.
+#'       An empty vector if `iso` is `FALSE`.}
+#'     \item{map21}{Numeric vector with one element for each vertex of
+#'       `graph2`, giving the ID of the `graph1` vertex it is mapped to.
+#'       An empty vector if `iso` is `FALSE`.}
+#'   }
+#'   `graph.isomorphic.bliss()` also returns `info1` and `info2`,
+#'   statistics about the BLISS computation for the two graphs,
+#'   as described for [canonical_permutation()].
+#'
+#'   For `graph.subisomorphic.lad()`, it has the following elements:
+#'   \describe{
+#'     \item{iso}{Logical scalar, the result of the test.}
+#'     \item{map}{If `map` is `TRUE`, a numeric vector with one element
+#'       for each vertex of `pattern`, giving the ID of the `target` vertex it
+#'       is mapped to.
+#'       It is named by the names of the `target` vertices if `target` has vertex
+#'       names and the `add.vertex.names` option is `TRUE`,
+#'       see [igraph_options()].
+#'       An empty vector if `iso` is `FALSE`, and `NULL` if `map` is `FALSE`.}
+#'     \item{maps}{If `all.maps` is `TRUE`, a list of all mappings,
+#'       each a vertex sequence of `target`, in the order of the
+#'       `pattern` vertices.
+#'       `NULL` if `all.maps` is `FALSE`.}
+#'   }
+#'
+#' @references
+#'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+#'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
+#'
+#'  Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
+#'  Labeling Tool for Large and Sparse Graphs, *Proceedings of the
+#'  Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
+#'  Workshop on Analytic Algorithms and Combinatorics.* 2007.
+#'  \doi{10.1137/1.9781611972870.13}
+#'
+#'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
+#'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
+#'
+#' @name isomorphism_mapping
+#' @rdname isomorphism_mapping
+#' @family graph isomorphism
+#' @examples
+#' # Isomorphism, with a mapping
+#' g1 <- make_ring(5)
+#' g2 <- permute(g1, c(3, 1, 5, 2, 4))
+#' res <- graph.isomorphic.vf2(g1, g2)
+#' res
+#' # map12 maps g1 to g2: permuting g1 by it gives the same edges as g2
+#' g1_mapped <- permute(g1, res$map12)
+#' all(as_adjacency_matrix(g1_mapped, sparse = FALSE) ==
+#'   as_adjacency_matrix(g2, sparse = FALSE))
+#'
+#' graph.isomorphic.bliss(g1, g2)[c("iso", "map12", "map21")]
+#'
+#' # Subgraph isomorphism: find a 4-cycle in a 3 x 3 grid
+#' pattern <- make_ring(4)
+#' target <- make_lattice(c(3, 3))
+#' graph.subisomorphic.vf2(target, pattern)
+#' res <- graph.subisomorphic.lad(pattern, target)
+#' res$map
+#'
+#' # All mappings, restricted to those that map pattern vertex 1 to vertex 5
+#' domains <- c(list(5), rep(list(V(target)), 3))
+#' graph.subisomorphic.lad(pattern, target, domains = domains, all.maps = TRUE)$maps
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.isomorphic.vf2 <- function(
@@ -503,6 +676,7 @@ graph.isomorphic.vf2 <- function(
     edge_color2 = if (missing(edge.color2)) missing_arg() else edge.color2
   )
 }
+#' @rdname isomorphism_mapping
 #' @inheritParams rlang::args_dots_empty
 #' @export
 graph.subisomorphic.vf2 <- function(
@@ -614,8 +788,20 @@ is_isomorphic_to <- isomorphic
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `pattern` does not match a double edge in `target`.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -644,16 +830,23 @@ is_isomorphic_to <- isomorphic
 #' @param ... Additional arguments, passed to the various methods.
 #' @return Logical scalar, `TRUE` if the `pattern` is
 #'   isomorphic to a (possibly induced) subgraph of `target`.
-#'
-#' @aliases graph.subisomorphic.vf2 graph.subisomorphic.lad
+#'   [graph.subisomorphic.lad()] and [graph.subisomorphic.vf2()] also return
+#'   one mapping between the vertices of `pattern` and `target`,
+#'   and [subgraph_isomorphisms()] returns all of them.
 #'
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 #'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @export
 #' @family graph isomorphism
@@ -730,8 +923,19 @@ is_subgraph_isomorphic_to <- subgraph_isomorphic
 
 #' Count the number of isomorphic mappings between two graphs
 #'
-#' @param graph1 The first graph.
-#' @param graph2 The second graph.
+#' @details
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#'
+#' @param graph1 The first graph. Must be simple.
+#' @param graph2 The second graph. Must be simple.
 #' @param algorithm Currently only \sQuote{vf2} is supported, see
 #'   [isomorphic()] for details about it and extra arguments.
 #' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
@@ -743,7 +947,12 @@ is_subgraph_isomorphic_to <- subgraph_isomorphic
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #' @export
 #' @family graph isomorphism
@@ -892,8 +1101,20 @@ graph.count.isomorphisms.vf2 <- function(
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `pattern` does not match a double edge in `target`.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -928,10 +1149,16 @@ graph.count.isomorphisms.vf2 <- function(
 #' @references
 #'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 #'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
-#'  on Graphbased Representations in Pattern Recognition*, 149--159, 2001.
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 #'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @export
 #' @family graph isomorphism
@@ -1057,8 +1284,19 @@ check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
 
 #' Calculate all isomorphic mappings between the vertices of two graphs
 #'
-#' @param graph1 The first graph.
-#' @param graph2 The second graph.
+#' @details
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#'
+#' @param graph1 The first graph. Must be simple.
+#' @param graph2 The second graph. Must be simple.
 #' @param algorithm Currently only \sQuote{vf2} is supported, see
 #'   [isomorphic()] for details about it and extra arguments.
 #' @param method `r lifecycle::badge("deprecated")` Use `algorithm` instead.
@@ -1083,6 +1321,16 @@ check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
 #'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.isomorphisms.vf2
+#'
+#' @references
+#'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+#'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
 #'
 #' @export
 #' @family graph isomorphism
@@ -1171,8 +1419,20 @@ isomorphisms <- function(
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
-#' references below. It supports vertex and edge colors and have the
-#' following extra arguments:
+#' references below.
+#'
+#' Both graphs must be simple.
+#' Graphs with self-loops are rejected with an error.
+#' For performance reasons, multi-edges are not checked for.
+#' It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+#' Use [any_multiple()] to test for them.
+#'
+#' To use VF2 on graphs with multi-edges or self-loops, convert both graphs with [simplify_and_colorize()] first.
+#' This stores the edge and self-loop multiplicities in the `color` edge and vertex attributes, which VF2 uses by default.
+#' All existing attributes, including colors, are discarded.
+#' In subgraph searches, multiplicities must then match exactly: for example, a single edge in `pattern` does not match a double edge in `target`.
+#'
+#' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
@@ -1220,6 +1480,20 @@ isomorphisms <- function(
 #'   If `callback` is provided, returns `NULL` invisibly.
 #'
 #' @aliases graph.get.subisomorphisms.vf2
+#'
+#' @references
+#'  LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
+#'  for matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop
+#'  on Graph-based Representations in Pattern Recognition*, 149--159, 2001.
+#'
+#'  LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+#'  algorithm for matching large graphs, *IEEE Transactions on Pattern Analysis
+#'  and Machine Intelligence* 26(10):1367--1372, 2004.
+#'  \doi{10.1109/TPAMI.2004.75}
+#'
+#'  C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
+#'  *Artificial Intelligence* 174(12-13):850--864, 2010.
+#'  \doi{10.1016/j.artint.2010.05.002}
 #'
 #' @export
 #' @family graph isomorphism
@@ -1435,7 +1709,7 @@ graph_from_isomorphism_class <- function(
 #' graphs have the same canonical form.
 #'
 #' See the paper below for the details about BLISS. This and more information
-#' is available at <http://www.tcs.hut.fi/Software/bliss/index.html>.
+#' is available at <https://users.aalto.fi/~tjunttil/bliss/>.
 #'
 #' The possible values for the `sh` argument are:
 #' \describe{
@@ -1663,7 +1937,7 @@ graph.isomorphic <- function(graph1, graph2) {
 #'
 #' This function calculates the number of automorphism of a graph using the
 #' BLISS algorithm. See also the BLISS homepage at
-#' <http://www.tcs.hut.fi/Software/bliss/index.html>. If you need the
+#' <https://users.aalto.fi/~tjunttil/bliss/>. If you need the
 #' automorphisms themselves, use [automorphism_group()] to obtain
 #' a compact representation of the automorphism group.
 #'
@@ -1713,7 +1987,7 @@ graph.isomorphic <- function(graph1, graph2) {
 #'       Maximum level.
 #'     }
 #'   }
-#' @author Tommi Junttila (<https://users.ics.aalto.fi/tjunttil/>) for BLISS
+#' @author Tommi Junttila (<https://users.aalto.fi/~tjunttil/>) for BLISS
 #' and Gabor Csardi \email{csardi.gabor@@gmail.com} for the igraph glue code
 #' and this manual page.
 #' @seealso [canonical_permutation()], [permute()],
@@ -1803,7 +2077,7 @@ count_automorphisms <- function(
 #'
 #' This function calculates a possible generating set of the automorphism of
 #' a graph using the BLISS algorithm. See also the BLISS homepage at
-#' <http://www.tcs.hut.fi/Software/bliss/index.html>. The calculated
+#' <https://users.aalto.fi/~tjunttil/bliss/>. The calculated
 #' generating set is not necessarily minimal, and it may depend on the splitting
 #' heuristics used by BLISS.
 #'
@@ -1845,7 +2119,7 @@ count_automorphisms <- function(
 #'       See [count_automorphisms()] for more details.
 #'     }
 #'   }
-#' @author Tommi Junttila (<https://users.ics.aalto.fi/tjunttil/>) for BLISS,
+#' @author Tommi Junttila (<https://users.aalto.fi/~tjunttil/>) for BLISS,
 #' Gabor Csardi \email{csardi.gabor@@gmail.com} for the igraph glue code and
 #' Tamas Nepusz \email{ntamas@@gmail.com} for this manual page.
 #' @seealso [canonical_permutation()], [permute()],

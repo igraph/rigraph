@@ -70,7 +70,7 @@ into canonical form, as defined by the BLISS algorithm.  All isomorphic
 graphs have the same canonical form.
 
 See the paper below for the details about BLISS. This and more information
-is available at \url{http://www.tcs.hut.fi/Software/bliss/index.html}.
+is available at \url{https://users.aalto.fi/~tjunttil/bliss/}.
 
 The possible values for the \code{sh} argument are:
 \describe{
@@ -133,6 +133,7 @@ based on canonical labels.
 Other graph isomorphism:
 \code{\link[=count_isomorphisms]{count_isomorphisms()}},
 \code{\link[=count_subgraph_isomorphisms]{count_subgraph_isomorphisms()}},
+\code{\link[=graph.subisomorphic.lad]{graph.subisomorphic.lad()}},
 \code{\link[=graph_from_isomorphism_class]{graph_from_isomorphism_class()}},
 \code{\link[=isomorphic]{isomorphic()}},
 \code{\link[=isomorphism_class]{isomorphism_class()}},

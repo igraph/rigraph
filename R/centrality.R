@@ -264,7 +264,7 @@ alpha.centrality <- function(
 #' calculates edge betweenness.
 #'
 #' Here \eqn{g_{ij}}{g_ij} is the total number of shortest paths between vertices
-#' \eqn{i} and \eqn{j} while \eqn{g_{ivj}} is the number of those shortest paths
+#' \eqn{i} and \eqn{j} while \eqn{g_{ivj}}{g_ivj} is the number of those shortest paths
 #' which pass though vertex \eqn{v}.
 #'
 #' Both functions allow you to consider only paths of length `cutoff` or
@@ -285,7 +285,7 @@ alpha.centrality <- function(
 #' targets back to sources are not counted in directed graphs. When paths are
 #' treated as undirected (undirected graphs or `directed = FALSE`), the result
 #' is half of that for the directed graph in which each edge is replaced by a
-#' mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+#' mutual pair. Thus an unordered pair \eqn{\{s, t\}}{{s, t}} with both
 #' vertices in both sets counts once, and any other pair counts half.
 #' Subset betweenness has no `cutoff`; combining a finite non-negative `cutoff`
 #' with `sources` or `targets` is an error.
@@ -1488,50 +1488,55 @@ eigen_defaults <- function() {
 
 #' Eigenvector centrality of vertices
 #'
-#' `eigen_centrality()` takes a graph (`graph`) and returns the
-#' eigenvector centralities of the vertices `v` within it.
+#' Eigenvector centrality measures the importance of a vertex based on the
+#' importance of its neighbors: the score of each vertex is proportional to the
+#' sum of the scores of its neighbors.
 #'
-#' Eigenvector centrality scores correspond to the values of the principal
-#' eigenvector of the graph's adjacency matrix; these scores may, in turn, be
-#' interpreted as arising from a reciprocal process in which the centrality of
-#' each actor is proportional to the sum of the centralities of those actors to
-#' whom he or she is connected.  In general, vertices with high eigenvector
-#' centralities are those which are connected to many other vertices which are,
-#' in turn, connected to many others (and so on).  The perceptive may realize
-#' that this implies that the largest values will be obtained by individuals in
-#' large cliques (or high-density substructures).  This is also intelligible
-#' from an algebraic point of view, with the first eigenvector being closely
-#' related to the best rank-1 approximation of the adjacency matrix (a
-#' relationship which is easy to see in the special case of a diagonalizable
-#' symmetric real matrix via the \eqn{SLS^-1}{$S \Lambda S^{-1}$}
-#' decomposition).
+#' Connections to high-scoring vertices contribute more to the score of a vertex
+#' than connections to low-scoring ones. Vertices thus tend to have high scores
+#' when they are connected to many vertices which are, in turn, connected to many
+#' others, as in large cliques and other dense parts of the graph.
 #'
-#' The adjacency matrix used in the eigenvector centrality calculation assumes
-#' that loop edges are counted *twice* in undirected graphs; this is because
-#' each loop edge has *two* endpoints that are both connected to the same vertex,
-#' and you could traverse the loop edge via either endpoint.
+#' The centralities \eqn{c_i} satisfy
+#' \deqn{\lambda c_j = \sum_i w_{ij} c_i,}{lambda c_j = sum_i w_ij c_i,}
+#' where \eqn{w_{ij}}{w_ij} is the total weight of the edges from vertex \eqn{i}
+#' to vertex \eqn{j}, or the number of these edges if the graph is not weighted.
+#' In other words, they form an eigenvector of the adjacency matrix. The one that
+#' belongs to the largest eigenvalue \eqn{\lambda} is used, as it is guaranteed to
+#' have no negative elements when the weights are not negative. The scores are
+#' scaled so that the largest one is 1.
 #'
-#' For directed graphs with `mode = "out"`, the left eigenvector of the
-#' adjacency matrix is calculated. In other words, the centrality of a vertex
-#' is proportional to the sum of centralities of vertices pointing to it.
-#' `mode = "in"` uses the right eigenvector instead.
+#' In undirected graphs, self-loops are counted *twice* in the adjacency matrix,
+#' as each has *two* endpoints connected to the same vertex. In directed graphs,
+#' they are counted once.
+#'
+#' With `mode = "out"`, the left eigenvector of the adjacency matrix is
+#' calculated, as in the formula above. `mode = "in"` uses the right
+#' eigenvector instead.
 #'
 #' Eigenvector centrality is meaningful only for (strongly) connected graphs.
 #' Undirected graphs that are not connected should be decomposed into connected
 #' components, and the eigenvector centrality calculated for each separately.
-#' This function does not verify that the graph is connected. If it is not, in
-#' the undirected case the scores of all but one component will be zeros.
+#' This function does not directly verify that the graph is connected. If it is
+#' not, in the undirected case the scores of all but one component will typically
+#' be zeros. A warning is given when some scores are nearly zero.
 #'
-#' Also note that the adjacency matrix of a directed acyclic graph or the
-#' adjacency matrix of an empty graph does not possess positive eigenvalues,
-#' therefore the eigenvector centrality is not defined for these graphs.
-#' igraph will return an eigenvalue of zero in such cases. The eigenvector
-#' centralities will all be equal for an empty graph and will all be zeros for
-#' a directed acyclic graph. Such pathological cases can be detected by checking
-#' whether the eigenvalue is very close to zero.
+#' When working with directed graphs, consider [hits_scores()] as well. Hub
+#' and authority scores are different measures, based on similar ideas, and are
+#' often a better choice for directed graphs, which are frequently not strongly
+#' connected.
 #'
-#' From igraph version 0.5 this function uses ARPACK for the underlying
-#' computation, see [arpack()] for more about ARPACK in igraph.
+#' The adjacency matrix of a directed acyclic graph or of a graph without edges
+#' has no positive eigenvalues, therefore eigenvector centrality is not
+#' meaningful for these graphs. igraph gives a warning and returns an eigenvalue
+#' of zero in such cases. In a graph without edges, all scores will be 1. In a
+#' directed acyclic graph, the scores will be 1 for vertices without outgoing
+#' edges (`mode = "out"`) or without incoming edges (`mode = "in"`), and 0
+#' for the others.
+#'
+#' Eigenvector centrality was developed for non-negative edge weights. The
+#' calculation is carried out with negative weights as well, but a warning is
+#' given, and some scores may be negative.
 #'
 #' @param graph Graph to be analyzed.
 #' @inheritParams rlang::args_dots_empty
@@ -1562,27 +1567,33 @@ eigen_defaults <- function() {
 #' @return A named list with components:
 #'   \describe{
 #'     \item{vector}{
-#'       A vector containing the centrality scores.
+#'       A numeric vector containing the centrality scores, scaled so that the largest
+#'       one is 1.
 #'     }
 #'     \item{value}{
-#'       The eigenvalue corresponding to the calculated eigenvector, i.e. the centrality scores.
+#'       The eigenvalue that belongs to the centrality scores.
 #'     }
 #'     \item{options}{
 #'       A named list, information about the underlying ARPACK computation. See [arpack()] for the details.
 #'     }
 #'   }
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com} and Carter T. Butts
-#' (<https://www.faculty.uci.edu/profile.cfm?faculty_id=5057>) for the
+#' (<https://www.faculty.uci.edu/profile/?facultyId=5057>) for the
 #' manual page.
 #' @references Bonacich, P.  (1987).  Power and Centrality: A Family of
 #' Measures. *American Journal of Sociology*, 92, 1170-1182.
 #' @keywords graphs
 #' @examples
 #'
-#' # Generate some test data
-#' g <- make_ring(10, directed = FALSE)
-#' # Compute eigenvector centrality scores
-#' eigen_centrality(g)
+#' karate <- make_graph("Zachary")
+#' ec <- eigen_centrality(karate)
+#' ec$value
+#' plot(karate, vertex.size = 25 * ec$vector)
+#'
+#' # Compare incoming and outgoing directions
+#' g <- make_graph(~ A -+ B -+ C -+ A, A -+ C, B -+ D -+ A, D -+ C)
+#' eigen_centrality(g, mode = "out")$vector
+#' eigen_centrality(g, mode = "in")$vector
 #' @family centrality
 #' @export
 eigen_centrality <- function(
@@ -2558,18 +2569,16 @@ bonpow.sparse <- function(
 #' and is set here (following Bonacich (1987)) such that the sum of squared
 #' scores is equal to the number of vertices.  This allows 1 to be used as a
 #' reference value for the ``middle'' of the centrality range.)  When
-#' \eqn{\beta \rightarrow }{beta->1/lambda_A1}\eqn{
-#' 1/\lambda_{\mathbf{A}1}}{beta->1/lambda_A1} (the reciprocal of the largest
+#' \eqn{\beta \rightarrow 1/\lambda_{\mathbf{A}1}}{beta -> 1/lambda_A1} (the reciprocal of the largest
 #' eigenvalue of \eqn{\mathbf{A}}{A}), this is to within a constant multiple of
 #' the familiar eigenvector centrality score; for other values of \eqn{\beta},
 #' the behavior of the measure is quite different.  In particular, \eqn{\beta}
 #' gives positive and negative weight to even and odd walks, respectively, as
 #' can be seen from the series expansion
 #' \eqn{C_{BP}\left(\alpha,\beta\right)=\alpha \sum_{k=0}^\infty \beta^k
-#' }{C_BP(alpha,beta) = alpha sum( beta^k A^(k+1) 1, k in 0..infinity )}\eqn{
 #' \mathbf{A}^{k+1} \mathbf{1}}{C_BP(alpha,beta) = alpha sum( beta^k A^(k+1) 1,
-#' k in 0..infinity )} which converges so long as \eqn{|\beta|
-#' }{|beta|<1/lambda_A1}\eqn{ < 1/\lambda_{\mathbf{A}1}}{|beta|<1/lambda_A1}.
+#' k in 0..infinity )} which converges so long as
+#' \eqn{|\beta| < 1/\lambda_{\mathbf{A}1}}{|beta| < 1/lambda_A1}.
 #' The magnitude of \eqn{\beta}{beta} controls the influence of distant actors
 #' on ego's centrality score, with larger magnitudes indicating slower rates of
 #' decay.  (High rates, hence, imply a greater sensitivity to edge effects.)
@@ -2623,7 +2632,7 @@ bonpow.sparse <- function(
 #' this algorithm; thus, the routine may fail in certain cases.  This will be
 #' fixed when we get a better algorithm.
 #' @author Carter T. Butts
-#' (<https://www.faculty.uci.edu/profile.cfm?faculty_id=5057>), ported to
+#' (<https://www.faculty.uci.edu/profile/?facultyId=5057>), ported to
 #' igraph by Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [eigen_centrality()] and [alpha_centrality()]
 #' @references Bonacich, P.  (1972).  ``Factoring and Weighting Approaches to

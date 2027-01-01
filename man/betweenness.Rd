@@ -112,7 +112,7 @@ The edge betweenness of edge \code{e} is defined by
 calculates edge betweenness.
 
 Here \eqn{g_{ij}}{g_ij} is the total number of shortest paths between vertices
-\eqn{i} and \eqn{j} while \eqn{g_{ivj}} is the number of those shortest paths
+\eqn{i} and \eqn{j} while \eqn{g_{ivj}}{g_ivj} is the number of those shortest paths
 which pass though vertex \eqn{v}.
 
 Both functions allow you to consider only paths of length \code{cutoff} or
@@ -138,7 +138,7 @@ as both sources and targets gives the ordinary betweenness. Paths from
 targets back to sources are not counted in directed graphs. When paths are
 treated as undirected (undirected graphs or \code{directed = FALSE}), the result
 is half of that for the directed graph in which each edge is replaced by a
-mutual pair. Thus an unordered pair \eqn{\{s, t\}} with both
+mutual pair. Thus an unordered pair \eqn{\{s, t\}}{{s, t}} with both
 vertices in both sets counts once, and any other pair counts half.
 Subset betweenness has no \code{cutoff}; combining a finite non-negative \code{cutoff}
 with \code{sources} or \code{targets} is an error.

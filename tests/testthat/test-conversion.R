@@ -283,7 +283,7 @@ test_that("as_adjacency_matrix() warns about the new default only when it matter
   expect_no_warning(as_adjacency_matrix(g, loops = "twice"))
   expect_no_warning(as_adjacency_matrix(g, type = "upper"))
   expect_no_warning(as_adjacency_matrix(make_ring(3)))
-  expect_no_warning(as_adjacency_matrix(make_graph(c(1, 1, 1, 2))))
+  expect_no_warning(as_adjacency_matrix(make_graph(c(1, 1, 1, 2), directed = TRUE)))
 })
 
 test_that("as_adjacency_matrix() and graph_from_adjacency_matrix() round-trip loops", {
@@ -420,6 +420,23 @@ test_that("as_adjacency_matrix() works -- dense + weights", {
   mat <- mat + t(mat)
   A <- as_adjacency_matrix(g, weights = "weight", sparse = FALSE)
   expect_equal(as_unnamed_dense_matrix(A), mat)
+})
+
+test_that("as_adjacency_matrix() dense + weights agrees with sparse", {
+  und <- make_graph(c(1, 1, 1, 2, 1, 2, 2, 3, 3, 3), directed = FALSE)
+  V(und)$name <- c("a", "b", "c")
+  dir <- make_graph(c(1, 1, 1, 2, 1, 2, 2, 1, 2, 3), directed = TRUE)
+  for (g in list(und, dir)) {
+    E(g)$weight <- c(1.5, 2, 4, -3, 0.25)
+    for (type in c("both", "upper", "lower")) {
+      for (loops in c("twice", "once", "none")) {
+        expect_identical(
+          as_adjacency_matrix(g, type, sparse = FALSE, loops = loops),
+          as.matrix(as_adjacency_matrix(g, type, sparse = TRUE, loops = loops))
+        )
+      }
+    }
+  }
 })
 
 test_that("as_biadjacency_matrix() works -- dense + weights", {
@@ -849,6 +866,80 @@ test_that("as_edgelist works", {
   expect_isomorphic(g, g2)
 })
 
+test_that("as_edgelist(flat = TRUE) matches the transposed matrix", {
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4), directed = TRUE)
+  flat <- as_edgelist(g, flat = TRUE)
+  expect_identical(flat, c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4))
+  expect_identical(flat, as.vector(t(as_edgelist(g))))
+
+  V(g)$name <- letters[1:5]
+  flat_named <- as_edgelist(g, flat = TRUE)
+  expect_identical(flat_named, as.vector(t(as_edgelist(g))))
+  expect_identical(
+    as_edgelist(g, names = FALSE, flat = TRUE),
+    as.vector(t(as_edgelist(g, names = FALSE)))
+  )
+})
+
+test_that("as_edgelist(flat = TRUE) round-trips through make_graph()", {
+  edges <- c(1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2, 4)
+
+  g_dir <- make_graph(edges, directed = TRUE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_dir, flat = TRUE), directed = TRUE),
+    g_dir
+  )
+
+  g_undir <- make_graph(edges, directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_undir, flat = TRUE), directed = FALSE),
+    g_undir
+  )
+
+  g_multi <- make_graph(c(1, 2, 2, 1, 1, 1, 3, 2, 2, 3), directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_multi, flat = TRUE), directed = FALSE),
+    g_multi
+  )
+
+  g_named <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = TRUE)
+  flat_named <- as_edgelist(g_named, flat = TRUE)
+  expect_identical(flat_named, c("a", "b", "b", "c", "c", "a"))
+  expect_identical_graphs(make_graph(flat_named, directed = TRUE), g_named)
+
+  g_named_undir <- make_graph(c("a", "b", "b", "c", "c", "a"), directed = FALSE)
+  expect_identical_graphs(
+    make_graph(as_edgelist(g_named_undir, flat = TRUE), directed = FALSE),
+    g_named_undir
+  )
+})
+
+test_that("as_edgelist(flat = TRUE) works on graphs without edges", {
+  g <- make_empty_graph(3, directed = TRUE)
+  expect_identical(as_edgelist(g, flat = TRUE), numeric(0))
+  expect_identical_graphs(
+    make_graph(as_edgelist(g, flat = TRUE), n = 3, directed = TRUE),
+    g
+  )
+
+  V(g)$name <- c("a", "b", "c")
+  expect_identical(as_edgelist(g, flat = TRUE), character(0))
+  expect_identical(dim(as_edgelist(g)), c(0L, 2L))
+})
+
+test_that("as_edgelist() keeps returning a matrix by default", {
+  g <- make_graph(c(1, 2, 2, 3), directed = TRUE)
+  expect_identical(as_edgelist(g), matrix(c(1, 2, 2, 3), ncol = 2))
+})
+
+test_that("as_edgelist() checks `flat`", {
+  g <- make_graph(c(1, 2), directed = TRUE)
+  expect_snapshot(error = TRUE, {
+    as_edgelist(g, flat = NA)
+    as_edgelist(g, flat = "yes")
+  })
+})
+
 test_that("as_biadjacency_matrix() works -- dense", {
   igraph_local_seed(42)
   biadj_mat <- matrix(sample(0:1, 35, replace = TRUE, prob = c(3, 1)), ncol = 5)
@@ -1032,6 +1123,150 @@ test_that("graph_from_data_frame works on matrices", {
   g <- delete_vertex_attr(g, "name")
   el2 <- as_data_frame(g)
   expect_equal(as.data.frame(el), el2, ignore_attr = TRUE)
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) round-trips unnamed graphs (#223)", {
+  g <- make_graph(~ A, B - -C, C - -D)
+  V(g)$a <- letters[1:4]
+  E(g)$w <- c(1.5, 2.5)
+  g <- delete_vertex_attr(g, "name")
+
+  df <- as_data_frame(g, what = "both")
+  r <- graph_from_data_frame(
+    df$edges,
+    directed = FALSE,
+    vertices = df$vertices,
+    vertex_ids = TRUE
+  )
+
+  expect_identical_graphs(g, r)
+  expect_false(is_named(r))
+  expect_identical(V(r)$a, letters[1:4])
+  expect_identical(E(r)$w, c(1.5, 2.5))
+  expect_identical(as_data_frame(r, what = "both"), df)
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) round-trips directed rings (#223)", {
+  for (directed in c(FALSE, TRUE)) {
+    g <- make_ring(4, directed = directed)
+    g <- delete_graph_attr(g, "name")
+    g <- delete_graph_attr(g, "mutual")
+    g <- delete_graph_attr(g, "circular")
+    V(g)$a <- letters[1:4]
+    E(g)$w <- 4:1
+
+    df <- as_data_frame(g, what = "both")
+    r <- graph_from_data_frame(
+      df$edges,
+      directed = directed,
+      vertices = df$vertices,
+      vertex_ids = TRUE
+    )
+
+    expect_identical_graphs(g, r)
+    expect_identical(is_directed(r), directed)
+    expect_identical(as_edgelist(r), as_edgelist(g))
+    expect_identical(V(r)$a, letters[1:4])
+    expect_identical(E(r)$w, 4:1)
+  }
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) works without attributes", {
+  # Graph without any attributes and with an isolated vertex
+  g <- make_empty_graph(6, directed = TRUE)
+  g <- add_edges(g, c(1, 2, 2, 3, 3, 1, 4, 5))
+
+  df <- as_data_frame(g, what = "both")
+  r <- graph_from_data_frame(
+    df$edges,
+    vertices = df$vertices,
+    vertex_ids = TRUE
+  )
+  expect_identical_graphs(g, r)
+  expect_equal(vcount(r), 6)
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) infers the vertex count", {
+  d <- data.frame(from = c(2, 3), to = c(3, 5))
+  g <- graph_from_data_frame(d, vertex_ids = TRUE)
+  expect_equal(vcount(g), 5)
+  expect_false(is_named(g))
+  expect_equal(as_edgelist(g), cbind(c(2, 3), c(3, 5)))
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) accepts zero-row edge lists of any type", {
+  d <- data.frame(from = character(), to = character(), w = numeric())
+  g <- graph_from_data_frame(
+    d,
+    directed = FALSE,
+    vertices = data.frame(a = 1:3),
+    vertex_ids = TRUE
+  )
+  expect_equal(vcount(g), 3)
+  expect_equal(ecount(g), 0)
+  expect_identical(V(g)$a, 1:3)
+  expect_identical(edge_attr_names(g), "w")
+
+  g <- graph_from_data_frame(
+    data.frame(from = logical(), to = logical()),
+    vertex_ids = TRUE
+  )
+  expect_equal(vcount(g), 0)
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) keeps a `name` column", {
+  d <- data.frame(from = 1, to = 2)
+  v <- data.frame(name = c("x", "y"), size = 1:2)
+  g <- graph_from_data_frame(d, vertices = v, vertex_ids = TRUE)
+  expect_identical(V(g)$name, c("x", "y"))
+  expect_identical(V(g)$size, 1:2)
+})
+
+test_that("graph_from_data_frame(vertex_ids = TRUE) errors", {
+  expect_snapshot(error = TRUE, {
+    graph_from_data_frame(
+      data.frame(from = "a", to = "b"),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = 1.5, to = 2),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = 0, to = 2),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = Inf, to = 2),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = 1, to = 4),
+      vertices = data.frame(a = 1:3),
+      vertex_ids = TRUE
+    )
+    graph_from_data_frame(
+      data.frame(from = 1, to = 2),
+      vertex_ids = NA
+    )
+  })
+})
+
+test_that("graph_from_data_frame() hints at `vertex_ids` for numeric edges", {
+  expect_snapshot(error = TRUE, {
+    graph_from_data_frame(
+      data.frame(from = 2, to = 3),
+      vertices = data.frame(a = letters[1:4])
+    )
+    graph_from_data_frame(
+      data.frame(from = 1, to = 2),
+      vertices = data.frame(row.names = 1:2)
+    )
+    graph_from_data_frame(
+      data.frame(from = "x", to = "y"),
+      vertices = data.frame(name = c("a", "b"))
+    )
+  })
 })
 
 test_that("edge names work", {

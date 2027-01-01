@@ -115,3 +115,15 @@
       Error in `write.graph.leda()`:
       ! `vertex.attr` must be a single string or `NULL`, not a character vector.
 
+# write_graph() skips attributes it cannot write, with a warning
+
+    Code
+      write_graph(g, graphml, "graphml")
+    Condition
+      Warning:
+      Some attributes cannot be written in graphml format and are skipped:
+      * Graph attributes "abc", "m", "empty", and "lst".
+      * Vertex attribute "lst".
+      * Edge attribute "cpx".
+      i Only numeric, logical and character vectors can be written, and graph attributes must have length one.
+

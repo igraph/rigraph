@@ -543,6 +543,27 @@ test_that("cluster_leiden() rejects a positional resolution_parameter", {
   )
 })
 
+test_that("cluster_leiden() recovers legacy abbreviated arguments", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  g <- make_graph("Zachary")
+  w <- degree(g)
+
+  # `vert` meant `vertex_weights` before `vertex_in_weights` was added.
+  igraph_local_seed(42)
+  expected <- cluster_leiden(g, resolution = 0.06, vertex_weights = w)
+  igraph_local_seed(42)
+  expect_identical(
+    membership(cluster_leiden(g, resolution = 0.06, vert = w)),
+    membership(expected)
+  )
+
+  # `res` meant `resolution_parameter`, which is defunct.
+  expect_error(
+    cluster_leiden(g, "modularity", res = 1.5),
+    class = "defunctError"
+  )
+})
+
 test_that("cluster_leiden() maximizes directed modularity", {
   igraph_local_seed(42)
   g <- sample_pa(100, m = 2, directed = TRUE)
@@ -1301,36 +1322,18 @@ test_that("cluster_spinglass() returns the optimized value as `quality`", {
   expect_identical(modularity(res), res$quality)
 })
 
-test_that("cluster_spinglass() ignores edge directions with the original implementation", {
-  igraph_local_seed(42)
+test_that("cluster_spinglass() rejects directed graphs with the original implementation and with `vertex`", {
   directed <- as_directed(make_graph("Zachary"), mode = "acyclic")
-  # A mutual pair, which the undirected graph has as two parallel edges.
-  directed <- add_edges(directed, c(2, 1))
-  E(directed)$weight <- seq_len(ecount(directed))
-  undirected <- graph_from_edgelist(as_edgelist(directed), directed = FALSE)
-  E(undirected)$weight <- E(directed)$weight
 
-  set.seed(1)
-  res_directed <- cluster_spinglass(directed)
-  set.seed(1)
-  res_undirected <- cluster_spinglass(undirected)
-  expect_identical(res_directed, res_undirected)
-
-  expect_identical(
-    cluster_spinglass(directed, vertex = 1),
-    cluster_spinglass(undirected, vertex = 1)
-  )
-  expect_identical(
-    cluster_spinglass(directed, vertex = V(directed)[1]),
-    cluster_spinglass(undirected, vertex = 1)
-  )
+  expect_error(cluster_spinglass(directed), "directed")
+  expect_error(cluster_spinglass(directed, vertex = 1), "directed")
 })
 
-test_that("cluster_spinglass() sums the weights of a mutual pair with `vertex`", {
-  # Two triangles joined by the edge 3-4; 1 -> 2 and 2 -> 1 have weights 1 and 2.
+test_that("cluster_spinglass() sums the weights of parallel edges with `vertex`", {
+  # Two triangles joined by the edge 3-4; the two edges 1-2 have weights 1 and 2.
   g <- make_graph(
     c(1, 2, 2, 1, 2, 3, 3, 1, 4, 5, 5, 6, 6, 4, 3, 4),
-    directed = TRUE
+    directed = FALSE
   )
   E(g)$weight <- c(1, 2, 1, 1, 1, 1, 1, 1)
 
