@@ -66,6 +66,9 @@ which gives the \code{target} vertices it may be matched to.}
 
 \item{all.maps}{Logical scalar, whether to return all mappings in \code{maps}.}
 
+\item{time.limit}{CPU time limit for the LAD search, in seconds.
+\code{Inf} (the default) means no limit.}
+
 \item{graph1, graph2}{The two graphs.
 For \code{graph.subisomorphic.vf2()}, \code{graph1} is the larger graph and \code{graph2}
 the smaller one, which is searched for in \code{graph1}.}
