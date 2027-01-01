@@ -12,7 +12,7 @@ to create a more consistent API.
 evcent(
   graph,
   directed = FALSE,
-  scale = TRUE,
+  scale = deprecated(),
   weights = NULL,
   options = arpack_defaults()
 )
@@ -31,8 +31,8 @@ evcent(
 
 - scale:
 
-  **\[defunct\]** Passing it is an error. Normalization always takes
-  place.
+  **\[deprecated\]** Ignored, with a warning: scores are always scaled
+  so that the largest one is 1.
 
 - weights:
 

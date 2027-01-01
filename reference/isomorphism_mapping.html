@@ -25,6 +25,15 @@ search for induced subgraphs, and return all mappings instead of one.
 
 Note the order of the graphs: graph.subisomorphic.vf2() takes the
 larger graph first, graph.subisomorphic.lad() the smaller one.
+The VF2 functions support only simple graphs.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use any_multiple() to test for them.
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs with simplify_and_colorize() first.
+This stores the edge and self-loop multiplicities in the color edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+In subgraph searches, multiplicities must then match exactly: for example, a single edge in graph2 does not match a double edge in graph1.
 To count or list all mappings, use count_isomorphisms(),
 isomorphisms(), count_subgraph_isomorphisms() and
 subgraph_isomorphisms()."><meta property="og:description" content="These functions decide whether two graphs are isomorphic,
@@ -47,6 +56,15 @@ search for induced subgraphs, and return all mappings instead of one.
 
 Note the order of the graphs: graph.subisomorphic.vf2() takes the
 larger graph first, graph.subisomorphic.lad() the smaller one.
+The VF2 functions support only simple graphs.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use any_multiple() to test for them.
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs with simplify_and_colorize() first.
+This stores the edge and self-loop multiplicities in the color edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+In subgraph searches, multiplicities must then match exactly: for example, a single edge in graph2 does not match a double edge in graph1.
 To count or list all mappings, use count_isomorphisms(),
 isomorphisms(), count_subgraph_isomorphisms() and
 subgraph_isomorphisms()."><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
@@ -122,6 +140,15 @@ It can restrict the vertices each <code>pattern</code> vertex may be matched to,
 search for induced subgraphs, and return all mappings instead of one.</p></li>
 </ul><p>Note the order of the graphs: <code>graph.subisomorphic.vf2()</code> takes the
 larger graph first, <code>graph.subisomorphic.lad()</code> the smaller one.</p>
+<p>The VF2 functions support only simple graphs.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use <code><a href="which_multiple.html">any_multiple()</a></code> to test for them.</p>
+<p>To use VF2 on graphs with multi-edges or self-loops, convert both graphs with <code><a href="simplify.html">simplify_and_colorize()</a></code> first.
+This stores the edge and self-loop multiplicities in the <code>color</code> edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.
+In subgraph searches, multiplicities must then match exactly: for example, a single edge in <code>graph2</code> does not match a double edge in <code>graph1</code>.</p>
 <p>To count or list all mappings, use <code><a href="count_isomorphisms.html">count_isomorphisms()</a></code>,
 <code><a href="isomorphisms.html">isomorphisms()</a></code>, <code><a href="count_subgraph_isomorphisms.html">count_subgraph_isomorphisms()</a></code> and
 <code><a href="subgraph_isomorphisms.html">subgraph_isomorphisms()</a></code>.</p>
@@ -295,13 +322,19 @@ each a vertex sequence of <code>target</code>, in the order of the
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 for matching large graphs, <em>Proc. of the 3rd IAPR TC-15 Workshop
-on Graphbased Representations in Pattern Recognition</em>, 149–159, 2001.</p>
+on Graph-based Representations in Pattern Recognition</em>, 149–159, 2001.</p>
+<p>LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, <em>IEEE Transactions on Pattern Analysis
+and Machine Intelligence</em> 26(10):1367–1372, 2004.
+<a href="https://doi.org/10.1109/TPAMI.2004.75" class="external-link">doi:10.1109/TPAMI.2004.75</a></p>
 <p>Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 Labeling Tool for Large and Sparse Graphs, <em>Proceedings of the
 Ninth Workshop on Algorithm Engineering and Experiments and the Fourth
-Workshop on Analytic Algorithms and Combinatorics.</em> 2007.</p>
+Workshop on Analytic Algorithms and Combinatorics.</em> 2007.
+<a href="https://doi.org/10.1137/1.9781611972870.13" class="external-link">doi:10.1137/1.9781611972870.13</a></p>
 <p>C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
-<em>Artificial Intelligence</em> 174(12-13):850–864, 2010.</p>
+<em>Artificial Intelligence</em> 174(12-13):850–864, 2010.
+<a href="https://doi.org/10.1016/j.artint.2010.05.002" class="external-link">doi:10.1016/j.artint.2010.05.002</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -371,35 +404,35 @@ Workshop on Analytic Algorithms and Combinatorics.</em> 2007.</p>
 <span class="r-in"><span><span class="va">domains</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="V.html">V</a></span><span class="op">(</span><span class="va">target</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">graph.subisomorphic.lad</span><span class="op">(</span><span class="va">pattern</span>, <span class="va">target</span>, domains <span class="op">=</span> <span class="va">domains</span>, all.maps <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">maps</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 8 9 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 8 7 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 2 1 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 2 3 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[5]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 6 3 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[6]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 6 9 8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[7]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 1 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [[8]]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 358922f ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;vertex sequence&gt; 4/9 · from 9f51fb0 ────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5 4 7 8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>

@@ -79,8 +79,26 @@ arguments.
 ## ‘vf2’ method
 
 This method uses the VF2 algorithm by Cordella, Foggia et al., see
-references below. It supports vertex and edge colors and have the
-following extra arguments:
+references below.
+
+Both graphs must be simple. Graphs with self-loops are rejected with an
+error. For performance reasons, multi-edges are not checked for. It is
+your responsibility to ensure that neither graph has multi-edges,
+otherwise the results may be incorrect. Use
+[`any_multiple()`](https://r.igraph.org/reference/which_multiple.md) to
+test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs
+with
+[`simplify_and_colorize()`](https://r.igraph.org/reference/simplify.md)
+first. This stores the edge and self-loop multiplicities in the `color`
+edge and vertex attributes, which VF2 uses by default. All existing
+attributes, including colors, are discarded. Alternatively, use the
+‘auto’ method, which supports multi-edges and self-loops, but ignores
+colors.
+
+VF2 supports vertex and edge colors, and has the following extra
+arguments:
 
 - vertex.color1, vertex.color2:
 
@@ -137,10 +155,16 @@ Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 Labeling Tool for Large and Sparse Graphs, *Proceedings of the Ninth
 Workshop on Algorithm Engineering and Experiments and the Fourth
 Workshop on Analytic Algorithms and Combinatorics.* 2007.
+[doi:10.1137/1.9781611972870.13](https://doi.org/10.1137/1.9781611972870.13)
 
 LP Cordella, P Foggia, C Sansone, and M Vento: An improved algorithm for
 matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop on
-Graphbased Representations in Pattern Recognition*, 149–159, 2001.
+Graph-based Representations in Pattern Recognition*, 149–159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, *IEEE Transactions on Pattern
+Analysis and Machine Intelligence* 26(10):1367–1372, 2004.
+[doi:10.1109/TPAMI.2004.75](https://doi.org/10.1109/TPAMI.2004.75)
 
 ## See also
 

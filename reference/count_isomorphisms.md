@@ -18,11 +18,11 @@ count_isomorphisms(
 
 - graph1:
 
-  The first graph.
+  The first graph. Must be simple.
 
 - graph2:
 
-  The second graph.
+  The second graph. Must be simple.
 
 - algorithm:
 
@@ -42,6 +42,22 @@ count_isomorphisms(
 
 Number of isomorphic mappings between the two graphs.
 
+## Details
+
+Both graphs must be simple. Graphs with self-loops are rejected with an
+error. For performance reasons, multi-edges are not checked for. It is
+your responsibility to ensure that neither graph has multi-edges,
+otherwise the results may be incorrect. Use
+[`any_multiple()`](https://r.igraph.org/reference/which_multiple.md) to
+test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs
+with
+[`simplify_and_colorize()`](https://r.igraph.org/reference/simplify.md)
+first. This stores the edge and self-loop multiplicities in the `color`
+edge and vertex attributes, which VF2 uses by default. All existing
+attributes, including colors, are discarded.
+
 ## Related documentation in the C library
 
 [`count_isomorphisms_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_count_isomorphisms_vf2),
@@ -59,7 +75,12 @@ Number of isomorphic mappings between the two graphs.
 
 LP Cordella, P Foggia, C Sansone, and M Vento: An improved algorithm for
 matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop on
-Graphbased Representations in Pattern Recognition*, 149–159, 2001.
+Graph-based Representations in Pattern Recognition*, 149–159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, *IEEE Transactions on Pattern
+Analysis and Machine Intelligence* 26(10):1367–1372, 2004.
+[doi:10.1109/TPAMI.2004.75](https://doi.org/10.1109/TPAMI.2004.75)
 
 ## See also
 

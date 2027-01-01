@@ -80,11 +80,11 @@
 
 
 <dl><dt id="arg-graph-">graph1<a class="anchor" aria-label="anchor" href="#arg-graph-"></a></dt>
-<dd><p>The first graph.</p></dd>
+<dd><p>The first graph. Must be simple.</p></dd>
 
 
 <dt id="arg-graph-">graph2<a class="anchor" aria-label="anchor" href="#arg-graph-"></a></dt>
-<dd><p>The second graph.</p></dd>
+<dd><p>The second graph. Must be simple.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
@@ -105,6 +105,17 @@
     <p>Number of isomorphic mappings between the two graphs.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Both graphs must be simple.
+Graphs with self-loops are rejected with an error.
+For performance reasons, multi-edges are not checked for.
+It is your responsibility to ensure that neither graph has multi-edges, otherwise the results may be incorrect.
+Use <code><a href="which_multiple.html">any_multiple()</a></code> to test for them.</p>
+<p>To use VF2 on graphs with multi-edges or self-loops, convert both graphs with <code><a href="simplify.html">simplify_and_colorize()</a></code> first.
+This stores the edge and self-loop multiplicities in the <code>color</code> edge and vertex attributes, which VF2 uses by default.
+All existing attributes, including colors, are discarded.</p>
+    </div>
+    <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
     <p><a href="https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_count_isomorphisms_vf2" class="external-link"><code>count_isomorphisms_vf2()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between" class="external-link"><code>get_all_eids_between()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple" class="external-link"><code>count_multiple()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount" class="external-link"><code>vcount()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids" class="external-link"><code>get_eids()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple" class="external-link"><code>has_multiple()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist" class="external-link"><code>get_edgelist()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed" class="external-link"><code>is_directed()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges" class="external-link"><code>edges()</code></a>, <a href="https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount" class="external-link"><code>ecount()</code></a></p>
     </div>
@@ -112,7 +123,11 @@
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>LP Cordella,  P Foggia, C Sansone, and M Vento: An improved algorithm
 for matching large graphs, <em>Proc. of the 3rd IAPR TC-15 Workshop
-on Graphbased Representations in Pattern Recognition</em>, 149–159, 2001.</p>
+on Graph-based Representations in Pattern Recognition</em>, 149–159, 2001.</p>
+<p>LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, <em>IEEE Transactions on Pattern Analysis
+and Machine Intelligence</em> 26(10):1367–1372, 2004.
+<a href="https://doi.org/10.1109/TPAMI.2004.75" class="external-link">doi:10.1109/TPAMI.2004.75</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

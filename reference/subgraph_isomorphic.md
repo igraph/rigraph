@@ -89,8 +89,26 @@ following extra arguments:
 ## ‘vf2’ method
 
 This method uses the VF2 algorithm by Cordella, Foggia et al., see
-references below. It supports vertex and edge colors and have the
-following extra arguments:
+references below.
+
+Both graphs must be simple. Graphs with self-loops are rejected with an
+error. For performance reasons, multi-edges are not checked for. It is
+your responsibility to ensure that neither graph has multi-edges,
+otherwise the results may be incorrect. Use
+[`any_multiple()`](https://r.igraph.org/reference/which_multiple.md) to
+test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs
+with
+[`simplify_and_colorize()`](https://r.igraph.org/reference/simplify.md)
+first. This stores the edge and self-loop multiplicities in the `color`
+edge and vertex attributes, which VF2 uses by default. All existing
+attributes, including colors, are discarded. In subgraph searches,
+multiplicities must then match exactly: for example, a single edge in
+`pattern` does not match a double edge in `target`.
+
+VF2 supports vertex and edge colors, and has the following extra
+arguments:
 
 - vertex.color1, vertex.color2:
 
@@ -128,10 +146,16 @@ following extra arguments:
 
 LP Cordella, P Foggia, C Sansone, and M Vento: An improved algorithm for
 matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop on
-Graphbased Representations in Pattern Recognition*, 149–159, 2001.
+Graph-based Representations in Pattern Recognition*, 149–159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, *IEEE Transactions on Pattern
+Analysis and Machine Intelligence* 26(10):1367–1372, 2004.
+[doi:10.1109/TPAMI.2004.75](https://doi.org/10.1109/TPAMI.2004.75)
 
 C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 *Artificial Intelligence* 174(12-13):850–864, 2010.
+[doi:10.1016/j.artint.2010.05.002](https://doi.org/10.1016/j.artint.2010.05.002)
 
 ## See also
 
@@ -166,105 +190,105 @@ domains <- list(
 )
 subgraph_isomorphisms(pattern, target)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 2 1 7 6 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 8 4 5 6 9
 #> 
 #> [[5]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 5 4 8 9 6
 #> 
 #> [[6]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 9 4 5 7 6
 #> 
 #> [[7]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 5 4 6 7
 #> 
 #> [[8]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 #> [[9]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 4 5 1 7 6
 #> 
 #> [[10]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 7 5 4 9 6
 #> 
 #> [[11]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[12]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 6 5 2 1 7
 #> 
 #> [[13]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 2 5 6 7 1
 #> 
 #> [[14]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 9 6 7 5 4
 #> 
 #> [[15]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 5 6 9 8 4
 #> 
 #> [[16]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 4 6 7 1 5
 #> 
 #> [[17]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 7 6 9 4 5
 #> 
 #> [[18]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 7 6 4 5
 #> 
 #> [[19]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 6 7 1 2 5
 #> 
 #> [[20]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 8 9 6 5 4
 #> 
 subgraph_isomorphisms(pattern, target, induced = TRUE)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 2 3 4 5
 #> 
 #> [[2]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 6 4 3 2 5
 #> 
 #> [[3]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 6 5 2 3 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 subgraph_isomorphisms(pattern, target, domains = domains)
 #> [[1]]
-#> ── <vertex sequence> 5/9 · named · from 909d0a7 ────────────────────────────────
+#> ── <vertex sequence> 5/9 · named · from 55a0d85 ────────────────────────────────
 #> [1] 1 5 4 3 2
 #> 
 

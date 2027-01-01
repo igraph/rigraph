@@ -29,12 +29,11 @@ spinglass.community(
 
 - graph:
 
-  The input graph. It must not have self-loops. For directed graphs,
-  edge directions are ignored with the original implementation and when
-  `vertex` is given: each directed edge is used as an undirected one, so
-  a pair of mutual edges counts as one edge with double weight. The
-  ‘neg’ implementation takes directed graphs into account, with the
-  directed version of modularity.
+  The input graph. It must not have self-loops. Directed graphs are
+  supported only by the ‘neg’ implementation, which uses the directed
+  version of modularity. With the original implementation and when
+  `vertex` is given, a directed graph is an error: convert it first, for
+  example with `as_undirected(graph, mode = "each")`.
 
 - weights:
 
@@ -88,13 +87,12 @@ spinglass.community(
 
 [`community_spinglass()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass),
 [`community_spinglass_single()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_community_spinglass_single),
-[`to_undirected()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_to_undirected),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
 [`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
 [`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)

@@ -25,6 +25,22 @@ between the vertices of the two graphs, if one exists.
 Note the order of the graphs: `graph.subisomorphic.vf2()` takes the
 larger graph first, `graph.subisomorphic.lad()` the smaller one.
 
+The VF2 functions support only simple graphs. Graphs with self-loops are
+rejected with an error. For performance reasons, multi-edges are not
+checked for. It is your responsibility to ensure that neither graph has
+multi-edges, otherwise the results may be incorrect. Use
+[`any_multiple()`](https://r.igraph.org/reference/which_multiple.md) to
+test for them.
+
+To use VF2 on graphs with multi-edges or self-loops, convert both graphs
+with
+[`simplify_and_colorize()`](https://r.igraph.org/reference/simplify.md)
+first. This stores the edge and self-loop multiplicities in the `color`
+edge and vertex attributes, which VF2 uses by default. All existing
+attributes, including colors, are discarded. In subgraph searches,
+multiplicities must then match exactly: for example, a single edge in
+`graph2` does not match a double edge in `graph1`.
+
 To count or list all mappings, use
 [`count_isomorphisms()`](https://r.igraph.org/reference/count_isomorphisms.md),
 [`isomorphisms()`](https://r.igraph.org/reference/isomorphisms.md),
@@ -213,15 +229,22 @@ For `graph.subisomorphic.lad()`, it has the following elements:
 
 LP Cordella, P Foggia, C Sansone, and M Vento: An improved algorithm for
 matching large graphs, *Proc. of the 3rd IAPR TC-15 Workshop on
-Graphbased Representations in Pattern Recognition*, 149–159, 2001.
+Graph-based Representations in Pattern Recognition*, 149–159, 2001.
+
+LP Cordella, P Foggia, C Sansone, and M Vento: A (sub)graph isomorphism
+algorithm for matching large graphs, *IEEE Transactions on Pattern
+Analysis and Machine Intelligence* 26(10):1367–1372, 2004.
+[doi:10.1109/TPAMI.2004.75](https://doi.org/10.1109/TPAMI.2004.75)
 
 Tommi Junttila and Petteri Kaski: Engineering an Efficient Canonical
 Labeling Tool for Large and Sparse Graphs, *Proceedings of the Ninth
 Workshop on Algorithm Engineering and Experiments and the Fourth
 Workshop on Analytic Algorithms and Combinatorics.* 2007.
+[doi:10.1137/1.9781611972870.13](https://doi.org/10.1137/1.9781611972870.13)
 
 C. Solnon: AllDifferent-based Filtering for Subgraph Isomorphism,
 *Artificial Intelligence* 174(12-13):850–864, 2010.
+[doi:10.1016/j.artint.2010.05.002](https://doi.org/10.1016/j.artint.2010.05.002)
 
 ## See also
 
@@ -291,35 +314,35 @@ res$map
 domains <- c(list(5), rep(list(V(target)), 3))
 graph.subisomorphic.lad(pattern, target, domains = domains, all.maps = TRUE)$maps
 #> [[1]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 8 9 6
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 8 7 4
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 2 1 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 2 3 6
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 6 3 2
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 6 9 8
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 4 1 2
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/9 · from 358922f ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 9f51fb0 ────────────────────────────────────────
 #> [1] 5 4 7 8
 #> 
 ```

@@ -12,7 +12,7 @@ create a more consistent API.
 centralization.evcent(
   graph,
   directed = FALSE,
-  scale = TRUE,
+  scale = deprecated(),
   options = arpack_defaults(),
   normalized = TRUE
 )
@@ -31,8 +31,8 @@ centralization.evcent(
 
 - scale:
 
-  **\[defunct\]** Passing it is an error. Computing eigenvector
-  centralization requires normalized eigenvector centrality scores.
+  **\[deprecated\]** Ignored, with a warning: scores are always scaled
+  so that the largest one is 1.
 
 - options:
 

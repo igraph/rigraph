@@ -68,7 +68,7 @@ edge_attr(g) <- list(
 )
 edge_attr(g, "label") <- E(g)$name
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── f87419c ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── acb0bc7 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
