@@ -73,7 +73,7 @@ which gives the \code{target} vertices it may be matched to.}
 For \code{graph.subisomorphic.vf2()}, \code{graph1} is the larger graph and \code{graph2}
 the smaller one, which is searched for in \code{graph1}.}
 
-\item{colors1, colors2}{Optional integer vectors giving the vertex colors
+\item{colors1, colors2}{Optional vectors giving the vertex colors
 of \code{graph1} and \code{graph2}.
 They are used in the same way as \code{vertex.color1} and \code{vertex.color2}.}
 
@@ -81,14 +81,18 @@ They are used in the same way as \code{vertex.color1} and \code{vertex.color2}.}
 for both graphs.
 See the \code{sh} argument of \code{\link[=canonical_permutation]{canonical_permutation()}} for the possible values.}
 
-\item{vertex.color1, vertex.color2}{Optional integer vectors giving the
+\item{vertex.color1, vertex.color2}{Optional vectors giving the
 vertex colors of \code{graph1} and \code{graph2}, for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If the argument is omitted, the \dQuote{color} vertex attribute
 of the graph is used, if there is one.
 Supply \code{NULL} explicitly for both to ignore vertex colors.}
 
-\item{edge.color1, edge.color2}{Optional integer vectors giving the edge
+\item{edge.color1, edge.color2}{Optional vectors giving the edge
 colors of \code{graph1} and \code{graph2}, for edge-colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If the argument is omitted, the \dQuote{color} edge attribute
 of the graph is used, if there is one.
 Supply \code{NULL} explicitly for both to ignore edge colors.}

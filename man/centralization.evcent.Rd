@@ -18,8 +18,8 @@ centralization.evcent(
 \item{directed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{mode} instead:
 \code{directed = TRUE} is \code{mode = "out"}, \code{directed = FALSE} is \code{mode = "all"}.}
 
-\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#defunct}{\figure{lifecycle-defunct.svg}{options: alt='[Defunct]'}}}{\strong{[Defunct]}} Passing it is an error. Computing
-eigenvector centralization requires normalized eigenvector centrality scores.}
+\item{scale}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Ignored, with a warning:
+scores are always scaled so that the largest one is 1.}
 
 \item{options}{This is passed to \code{\link[=eigen_centrality]{eigen_centrality()}}, the options
 for the ARPACK eigensolver. \code{NULL} means \code{\link[=arpack_defaults]{arpack_defaults()}}.}

@@ -20,7 +20,8 @@ vertices having the same color are allowed to match each other in an
 automorphism. When omitted, igraph uses the \code{color} attribute of the
 vertices, or, if there is no such vertex attribute, it simply assumes that
 all vertices have the same color. Pass NULL explicitly if the graph has a
-\code{color} vertex attribute but you do not want to use it.}
+\code{color} vertex attribute but you do not want to use it.
+Colors can be numbers, strings or factors.}
 
 \item{...}{These dots are for future extensions and must be empty.}
 
