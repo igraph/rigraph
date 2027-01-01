@@ -1810,7 +1810,7 @@ pa_age <- function(
 #' selected uniformly randomly from the graph. The probability that they will
 #' be connected depends on the types of these vertices and is taken from
 #' `pref_matrix`. Then another two vertices are selected and this is
-#' repeated `edges.per.step` times in each time step.
+#' repeated `edge_per_step` times in each time step.
 #'
 #' For `sample_traits()` the simulation goes like this: a single vertex is
 #' added at each time step. This new vertex tries to connect to `k`
@@ -2600,17 +2600,17 @@ grg <- function(
 #'
 #' Both models generate random graphs with given vertex types. For
 #' `sample_pref()` the probability that two vertices will be connected
-#' depends on their type and is given by the \sQuote{pref.matrix} argument.
+#' depends on their type and is given by the `pref_matrix` argument.
 #' This matrix should be symmetric to make sense but this is not checked. The
 #' distribution of the different vertex types is given by the
-#' \sQuote{type.dist} vector.
+#' `type_dist` vector.
 #'
 #' For `sample_asym_pref()` each vertex has an in-type and an
 #' out-type and a directed graph is created. The probability that a directed
 #' edge is realized from a vertex with a given out-type to a vertex with a
-#' given in-type is given in the \sQuote{pref.matrix} argument, which can be
+#' given in-type is given in the `pref_matrix` argument, which can be
 #' asymmetric. The joint distribution for the in- and out-types is given in the
-#' \sQuote{type.dist.matrix} argument.
+#' `type_dist_matrix` argument.
 #'
 #' The types of the generated vertices can be retrieved from the
 #' `type` vertex attribute for `sample_pref()` and from the

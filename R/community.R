@@ -1389,7 +1389,7 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' edges inside a community and many negative edges between communities. Note
 #' that only the \sQuote{neg} implementation supports negative edge weights.
 #'
-#' The `spinglass.cummunity` function can solve two problems related to
+#' The `cluster_spinglass()` function can solve two problems related to
 #' community detection. If the `vertex` argument is not given (or it is
 #' `NULL`), then the regular community detection problem is solved
 #' (approximately), i.e. partitioning the vertices into communities, by
@@ -1477,10 +1477,10 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #'   original implementation is the default. The other implementation, that takes
 #'   into account negative weights and edge directions, can be chosen by
 #'   supplying \sQuote{neg} here.
-#' @param gamma_minus Real constant, the gamma.minus parameter of the
+#' @param gamma_minus Real constant, the `gamma_minus` parameter of the
 #'   algorithm. This specifies the balance between the importance of present and
 #'   non-present negative weighted edges in a community. Smaller values of
-#'   gamma.minus, leads to communities with lesser negative intra-connectivity.
+#'   `gamma_minus` lead to communities with lesser negative intra-connectivity.
 #'   If this argument is set to zero, the algorithm reduces to a graph coloring
 #'   algorithm, using the number of spins as the number of colors. This argument
 #'   is ignored if the \sQuote{orig} implementation is chosen.

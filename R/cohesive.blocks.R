@@ -62,7 +62,7 @@
 #' for the root vertex it gives 0.
 #'
 #' `plot_hierarchy()` plots the hierarchy tree of the cohesive blocks on the
-#' active graphics device, by calling `igraph.plot`.
+#' active graphics device, by calling [plot.igraph()].
 #'
 #' The `export_pajek()` function can be used to export the graph and its
 #' cohesive blocks in Pajek format. It can either export a single Pajek project
