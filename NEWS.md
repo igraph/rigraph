@@ -316,8 +316,6 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - Indexing a vertex or edge sequence, as in `E(g)[weight > 1]`, computes only the attributes the index refers to. An attribute whose `[` method fails now breaks only an index that uses it (#3284).
 
-- Printing a large graph, vertex sequence or edge sequence formats only the lines it shows: `print()` of a graph with 100000 edges is more than ten times faster and needs 15 MB instead of 2.3 GB (#3285).
-
 - `g[, j]` is much faster on large graphs (#3085), and so are the modifiers of `make_()` and `sample_()`, such as `with_vertex_()` (#1468, #2600).
 
 - Creating graphs and adding or deleting edges and vertices are faster on large graphs; so are `vertex_connectivity()`, `cohesive_blocks()`, `is_simple()`, `which_multiple()` and related functions, and `layout_with_kk()`.
