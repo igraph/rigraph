@@ -81,7 +81,8 @@ The changes that can break code or change results are listed first.
 
 - `weights = NA` is honored by `cluster_louvain()`, `cluster_leading_eigen()` and `cluster_optimal()`, which used the `weight` attribute anyway (#3158).
 
-- `cluster_spinglass()` errors on a non-integer `spins` and on `parupdate = TRUE` with `algorithm = "neg"`; directed graphs are still accepted and treated as undirected with the original implementation (#3165).
+- `cluster_spinglass()` errors on a non-integer `spins` and on `parupdate = TRUE` with `algorithm = "neg"` (#3165).
+  Directed graphs are an error with the original implementation and with `vertex`, where their edge directions used to be ignored; convert them first with `as_undirected(graph, mode = "each")`. `algorithm = "neg"` takes edge directions into account (#3272).
 
 ### Vertex IDs, mappings and types
 
@@ -303,7 +304,9 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - Creating graphs and adding or deleting edges and vertices are faster on large graphs; so are `vertex_connectivity()`, `cohesive_blocks()`, `is_simple()`, `which_multiple()` and related functions, and `layout_with_kk()`.
 
-- `read_graph()` and `write_graph()` are faster for `~` paths, URLs and connections (@ptweezy, #3011).
+- `read_graph()` and `write_graph()` are faster for `~` paths, URLs and connections (@ptweezy, #3011, #3273).
+
+- `as_adjacency_matrix(sparse = FALSE)` builds weighted matrices directly in C, about 20 times faster for large graphs (#3254).
 
 ## Documentation
 
@@ -314,6 +317,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - `?is_weighted` and the main vignette explain the `weights` convention (a vector, `NULL` for the `weight` attribute, `NA` for none) and list the functions that deviate from it, and the `weights` argument of most functions documents that `NA` ignores the `weight` edge attribute (#1810, #3196, #3233).
 
 - Argument descriptions state defaults, logical parameters and IDs consistently (#1683, #2487, #2694, #2707, #2716, #2737), and help pages link to the corresponding C functions.
+
+- Help pages were corrected: `graph_from_adjacency_matrix()` and `graph_from_biadjacency_matrix()` give no guarantee about the edge order (#3258); the isomorphism functions that use VF2 support only simple graphs (#3270); `eigen_centrality()` documents the correct scores for directed acyclic graphs (#3264); `sample_forestfire()` gives the correct mean number of cited neighbors (#3267); `sample_sphere_volume()` samples from the volume, not the surface (#3263); outdated argument names (#3266), formulas shown as LaTeX code in terminal help (#3268) and dead links (#3269) were fixed.
 
 - Contributor documentation lives in a handbook under `handbook/`, including the workflow for vendoring the C library (#2936).
 
