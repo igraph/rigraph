@@ -2893,8 +2893,12 @@ static R_altrep_class_t Rx_igraph_altrep_to_class;
  *           `ends()`; once materialized, the plain STRSXP of all labels
  *
  * The context holds copies, not the graph, so a sequence does not keep its
- * graph alive. Subsetting returns another lazy vector that shares the
- * context. A label is `paste(from, to, sep = "|")` of the two vertex names.
+ * graph alive. Only `E()`'s own result, which covers every edge, is lazy:
+ * a subset, and every element of `create_es_list()`, gets plain labels built
+ * for its edges alone, so a short sequence never keeps a context sized by the
+ * whole graph. Reading an element builds all labels: the vector must hold the
+ * strings that `STRING_ELT()` returns, as R does not protect them.
+ * A label is `paste(from, to, sep = "|")` of the two vertex names.
  */
 static R_altrep_class_t Rx_igraph_vnames_class;
 
@@ -2927,6 +2931,8 @@ static SEXP Rx_igraph_vnames_label(SEXP ctx, int eid) {
   }
   const void *vmax=vmaxget();
   const char *sfrom, *sto;
+  /* A name in the native encoding, as ASCII names are, needs no
+   * translation. */
   if (ce == CE_BYTES) {
     sfrom=from == NA_STRING ? "NA" : CHAR(from);
     sto=to == NA_STRING ? "NA" : CHAR(to);
@@ -2934,11 +2940,14 @@ static SEXP Rx_igraph_vnames_label(SEXP ctx, int eid) {
     sfrom=from == NA_STRING ? "NA" : Rf_translateCharUTF8(from);
     sto=to == NA_STRING ? "NA" : Rf_translateCharUTF8(to);
   } else {
-    sfrom=from == NA_STRING ? "NA" : Rf_translateChar(from);
-    sto=to == NA_STRING ? "NA" : Rf_translateChar(to);
+    sfrom=from == NA_STRING ? "NA" :
+      (Rf_getCharCE(from) == CE_NATIVE ? CHAR(from) : Rf_translateChar(from));
+    sto=to == NA_STRING ? "NA" :
+      (Rf_getCharCE(to) == CE_NATIVE ? CHAR(to) : Rf_translateChar(to));
   }
   size_t lfrom=strlen(sfrom), lto=strlen(sto);
-  char *buf=R_alloc(lfrom + lto + 2, 1);
+  char stackbuf[256];
+  char *buf=lfrom + lto + 2 <= sizeof(stackbuf) ? stackbuf : R_alloc(lfrom + lto + 2, 1);
   memcpy(buf, sfrom, lfrom);
   buf[lfrom]='|';
   memcpy(buf + lfrom + 1, sto, lto);
@@ -2963,10 +2972,7 @@ static SEXP Rx_igraph_vnames_materialize(SEXP x) {
 }
 
 static SEXP Rx_igraph_vnames_elt(SEXP x, R_xlen_t i) {
-  if (Rx_igraph_vnames_is_lazy(x)) {
-    return Rx_igraph_vnames_label(R_altrep_data2(x), INTEGER_ELT(R_altrep_data1(x), i));
-  }
-  return STRING_ELT(R_altrep_data2(x), i);
+  return STRING_ELT(Rx_igraph_vnames_materialize(x), i);
 }
 
 static void Rx_igraph_vnames_set_elt(SEXP x, R_xlen_t i, SEXP v) {
@@ -2995,8 +3001,19 @@ static SEXP Rx_igraph_vnames_duplicate(SEXP x, Rboolean deep) {
   return Rx_igraph_vnames_new(R_altrep_data1(x), R_altrep_data2(x));
 }
 
+/* Plain labels of the edges `ids` (1-based, `len` of them): NA IDs give NA. */
+static SEXP Rx_igraph_vnames_labels(SEXP ctx, const int *ids, R_xlen_t len) {
+  SEXP res=PROTECT(Rf_allocVector(STRSXP, len));
+  for (R_xlen_t k=0; k < len; k++) {
+    SET_STRING_ELT(res, k, Rx_igraph_vnames_label(ctx, ids[k]));
+  }
+  UNPROTECT(1);
+  return res;
+}
+
 /* `x[indx]`, with `indx` already turned into positive 1-based indices by R:
- * another lazy vector over the selected edge IDs. */
+ * plain labels of the selected edges, so that the subset does not keep the
+ * context. */
 static SEXP Rx_igraph_vnames_extract_subset(SEXP x, SEXP indx, SEXP call) {
   if (!Rx_igraph_vnames_is_lazy(x) || (TYPEOF(indx) != INTSXP && TYPEOF(indx) != REALSXP)) {
     return NULL;
@@ -3011,7 +3028,7 @@ static SEXP Rx_igraph_vnames_extract_subset(SEXP x, SEXP indx, SEXP call) {
       REAL_ELT(indx, k);
     pres[k]=(ISNAN(j) || j < 1 || j > len) ? NA_INTEGER : INTEGER_ELT(ids, (R_xlen_t) j - 1);
   }
-  SEXP res=Rx_igraph_vnames_new(res_ids, R_altrep_data2(x));
+  SEXP res=Rx_igraph_vnames_labels(R_altrep_data2(x), pres, n);
   UNPROTECT(1);
   return res;
 }
@@ -3072,8 +3089,8 @@ static SEXP Rx_igraph_subset_strings(SEXP src, const int *pidx, R_xlen_t len) {
  *   names_src  : full STRSXP of vertex names (vertex sequences) or edge names
  *                (edge sequences) to subset into "names", or NULL for none
  *   vnames_src : full STRSXP of "from|to" edge labels to subset into "vnames",
- *                or NULL for none (always NULL for vertex sequences); lazy
- *                labels give lazy labels
+ *                or NULL for none (always NULL for vertex sequences); it may
+ *                be lazy
  *   env        : the shared weak reference (or env) to set as the "env" attr
  *   graph_id   : graph id (character scalar), or NULL to skip the "graph" attr
  *   cls        : class, "igraph.vs" or "igraph.es"
@@ -3083,9 +3100,20 @@ SEXP Rx_igraph_seq_list(SEXP idx_list, SEXP names_src, SEXP vnames_src,
   R_xlen_t n=XLENGTH(idx_list);
   int named=(TYPEOF(names_src) == STRSXP);
   int vnamed=(TYPEOF(vnames_src) == STRSXP);
-  /* Lazy `vnames` stay lazy: each element shares their context. */
+  /* From lazy `vnames`, build each element's labels from their context,
+   * unless the elements together have as many IDs as there are labels:
+   * then build every label once, and subset them below. */
   int vlazy=vnamed && R_altrep_inherits(vnames_src, Rx_igraph_vnames_class) &&
     Rx_igraph_vnames_is_lazy(vnames_src);
+  if (vlazy) {
+    R_xlen_t total=0;
+    for (R_xlen_t i=0; i < n; i++) total += XLENGTH(VECTOR_ELT(idx_list, i));
+    if (total >= XLENGTH(vnames_src)) {
+      /* The plain vector, kept alive by `vnames_src`. */
+      vnames_src=Rx_igraph_vnames_materialize(vnames_src);
+      vlazy=0;
+    }
+  }
   SEXP vctx=vlazy ? R_altrep_data2(vnames_src) : R_NilValue;
   SEXP env_sym=Rf_install("env");
   SEXP graph_sym=Rf_install("graph");
@@ -3111,13 +3139,9 @@ SEXP Rx_igraph_seq_list(SEXP idx_list, SEXP names_src, SEXP vnames_src,
       UNPROTECT(1);
     }
     if (vlazy) {
-      /* `payload` gets `vnames` as an attribute, so the IDs need a copy of
-       * their own. */
-      SEXP ids=PROTECT(Rf_allocVector(INTSXP, len));
-      if (len > 0) memcpy(INTEGER(ids), pidx, len * sizeof(int));
-      SEXP vnm=PROTECT(Rx_igraph_vnames_new(ids, vctx));
+      SEXP vnm=PROTECT(Rx_igraph_vnames_labels(vctx, pidx, len));
       Rf_setAttrib(payload, vnames_sym, vnm);
-      UNPROTECT(2);
+      UNPROTECT(1);
     } else if (vnamed) {
       SEXP vnm=PROTECT(Rx_igraph_subset_strings(vnames_src, pidx, len));
       Rf_setAttrib(payload, vnames_sym, vnm);
