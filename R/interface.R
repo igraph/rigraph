@@ -997,14 +997,11 @@ get_edge_ids <- function(
 
   vp <- el_to_vec(vp, call = rlang::current_env())
 
-  with_igraph_opt(
-    list(return.vs.es = FALSE),
-    get_eids_impl(
-      graph,
-      as_igraph_vs(graph, vp),
-      directed,
-      error
-    )
+  get_eids_impl(
+    graph,
+    as_igraph_vs(graph, vp),
+    directed,
+    error
   )
 }
 
@@ -1292,23 +1289,31 @@ incident_edges <- function(
 
   ensure_igraph(graph)
 
-  vv <- as_igraph_vs(graph, vertices) - 1
-  mode <- switch(match.arg(mode), "out" = 1, "in" = 2, "all" = 3, "total" = 3)
-
-  on.exit(.Call(Rx_igraph_finalizer))
-
-  res <- .Call(Rx_igraph_incident_edges, graph, vv, mode)
-  res <- lapply(res, `+`, 1)
+  vv <- as_igraph_vs(graph, vertices)
+  res <- incident_edge_ids(graph, vv, match.arg(mode))
 
   if (igraph_opt("return.vs.es")) {
     res <- create_es_list(graph, res)
   }
 
   if (is_named(graph)) {
-    names(res) <- vertex_attr(graph, "name")[vv + 1]
+    names(res) <- vertex_attr(graph, "name")[vv]
   }
 
   res
+}
+
+# The IDs of the edges incident to each of `vertices`: a list of plain
+# numeric vectors, for internal callers that want IDs, not edge sequences.
+# `mode` is one of "out", "in", "all" and "total".
+incident_edge_ids <- function(graph, vertices, mode) {
+  vv <- as_igraph_vs(graph, vertices) - 1
+  mode <- switch(mode, "out" = 1, "in" = 2, "all" = 3, "total" = 3)
+
+  on.exit(.Call(Rx_igraph_finalizer))
+
+  res <- .Call(Rx_igraph_incident_edges, graph, vv, mode)
+  lapply(res, `+`, 1)
 }
 
 #' Invalidate the cache of a graph
