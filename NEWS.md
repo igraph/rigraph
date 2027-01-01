@@ -173,6 +173,8 @@ The changes that can break code or change results are listed first.
 
 - Isomorphism functions that compare two graphs match factor colors by label, not by level code, and compare numbers mixed with strings or factors as text. Factors whose levels are in a different order used to give a wrong `FALSE`; factors with different labels but the same codes, such as `a`/`b` and `x`/`y`, no longer match (#3260, #3275).
 
+- `as_adj_edge_list()` honors `igraph_options(return.vs.es = FALSE)` and then returns numeric vectors, as `as_adj_list()` does; it used to return edge sequences regardless (#1614, #3280).
+
 - `as.dendrogram()`, `as.hclust()`, `ape::as.phylo()` and `plot_dendrogram()` error for `cluster_leading_eigen()` results, whose merges refer to communities rather than vertices, and for graphs with fewer than two vertices (#797, #3213, #3220).
 
 ## Deprecations
@@ -199,6 +201,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - `evcent(scale = )` and `centralization.evcent(scale = )` warn that `scale` is ignored; scores are always scaled so that the largest one is 1. Before, the argument was ignored silently (#3265, #3274).
 
 - `hits_scores(normalized = FALSE)` is superseded.
+
+- Setting `igraph_options(return.vs.es = FALSE)` is deprecated: it was a performance workaround, and vertex and edge sequences are now about as fast to create as plain vectors. Call `as.integer()` or `as_ids()` on results instead. The option keeps working, and setting it to `TRUE` or reading it raises nothing (#2695, #3283).
 
 ## New features
 
@@ -307,6 +311,12 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 ## Performance
 
 - Functions that return lists of vertex sequences, such as `adjacent_vertices()`, `ego()`, `shortest_paths()` and `max_cliques()`, build them in C (#2886, #2887, #2888), and reading attributes and indexing vertex sequences avoid building intermediate objects (#2927, #2928, #2940).
+
+- Functions that return lists of edge sequences, such as `incident_edges()`, `shortest_paths(output = "epath")` and `as_adj_edge_list()`, build them in C too, and `E()` builds the `"from|to"` labels of a named graph's edges only when they are used. On a named graph with 40000 edges, `incident_edges(g, V(g))` takes 8 ms instead of 100 ms, and `E(g)[1]` 1 ms instead of 8 ms (#2695, #3280, #3281).
+
+- Indexing a vertex or edge sequence, as in `E(g)[weight > 1]`, computes only the attributes the index refers to. An attribute whose `[` method fails now breaks only an index that uses it (#3284).
+
+- Printing a large graph, vertex sequence or edge sequence formats only the lines it shows: `print()` of a graph with 100000 edges is more than ten times faster and needs 15 MB instead of 2.3 GB (#3285).
 
 - `g[, j]` is much faster on large graphs (#3085), and so are the modifiers of `make_()` and `sample_()`, such as `with_vertex_()` (#1468, #2600).
 
