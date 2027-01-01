@@ -72,10 +72,10 @@ An \\(s,t)\\-cut is minimum if it is of the smallest possible size.
 ## Related documentation in the C library
 
 [`all_st_mincuts()`](https://igraph.org/c/html/1.0.1/igraph-Flows.html#igraph_all_st_mincuts),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
 [`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
@@ -120,29 +120,29 @@ st_min_cuts(g, source = "s", target = "t")
 #> 
 #> $cuts
 #> $cuts[[1]]
-#> ── <edge sequence> 2/14 · vertex names · from c0b2cdf ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from df9262a ──────────────────────────
 #> [1] s → a  s → b 
 #> 
 #> $cuts[[2]]
-#> ── <edge sequence> 2/14 · vertex names · from c0b2cdf ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from df9262a ──────────────────────────
 #> [1] s → a  b → t 
 #> 
 #> $cuts[[3]]
-#> ── <edge sequence> 2/14 · vertex names · from c0b2cdf ──────────────────────────
+#> ── <edge sequence> 2/14 · vertex names · from df9262a ──────────────────────────
 #> [1] a → t  b → t 
 #> 
 #> 
 #> $partition1s
 #> $partition1s[[1]]
-#> ── <vertex sequence> 1/9 · named · from c0b2cdf ────────────────────────────────
+#> ── <vertex sequence> 1/9 · named · from df9262a ────────────────────────────────
 #> [1] s
 #> 
 #> $partition1s[[2]]
-#> ── <vertex sequence> 2/9 · named · from c0b2cdf ────────────────────────────────
+#> ── <vertex sequence> 2/9 · named · from df9262a ────────────────────────────────
 #> [1] s b
 #> 
 #> $partition1s[[3]]
-#> ── <vertex sequence> 8/9 · named · from c0b2cdf ────────────────────────────────
+#> ── <vertex sequence> 8/9 · named · from df9262a ────────────────────────────────
 #> [1] s b a 5 4 3 2 1
 #> 
 #> 

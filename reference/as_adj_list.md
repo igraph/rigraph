@@ -56,7 +56,8 @@ as_adj_edge_list(
 
 ## Value
 
-A list of `igraph.vs` or a list of numeric vectors depending on the
+A list of `igraph.vs` (`as_adj_list()`) or `igraph.es`
+(`as_adj_edge_list()`), or a list of numeric vectors, depending on the
 value of `igraph_opt("return.vs.es")`, see details for performance
 characteristics.
 
@@ -70,8 +71,8 @@ the IDs of adjacent edges (according to the `mode` argument) of all
 vertices.
 
 If `igraph_opt("return.vs.es")` is true (default), the numeric vectors
-of the adjacency lists are coerced to `igraph.vs`, this can be a very
-expensive operation on large graphs.
+of the adjacency lists are coerced to `igraph.vs` or `igraph.es`; this
+can be an expensive operation on large graphs.
 
 ## Related documentation in the C library
 
@@ -113,84 +114,84 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_ring(10)
 as_adj_list(g)
 #> [[1]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1]  2 10
 #> 
 #> [[2]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 1 3
 #> 
 #> [[3]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 2 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 3 5
 #> 
 #> [[5]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 4 6
 #> 
 #> [[6]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 5 7
 #> 
 #> [[7]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 6 8
 #> 
 #> [[8]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 7 9
 #> 
 #> [[9]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1]  8 10
 #> 
 #> [[10]]
-#> ── <vertex sequence> 2/10 · from f8215de ───────────────────────────────────────
+#> ── <vertex sequence> 2/10 · from c14b461 ───────────────────────────────────────
 #> [1] 1 9
 #> 
 as_adj_edge_list(g)
 #> [[1]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 1 ─ 2   1 ─ 10 
 #> 
 #> [[2]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 1 ─ 2  2 ─ 3 
 #> 
 #> [[3]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 2 ─ 3  3 ─ 4 
 #> 
 #> [[4]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 3 ─ 4  4 ─ 5 
 #> 
 #> [[5]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 4 ─ 5  5 ─ 6 
 #> 
 #> [[6]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 5 ─ 6  6 ─ 7 
 #> 
 #> [[7]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 6 ─ 7  7 ─ 8 
 #> 
 #> [[8]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 7 ─ 8  8 ─ 9 
 #> 
 #> [[9]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 8 ─ 9   9 ─ 10 
 #> 
 #> [[10]]
-#> ── <edge sequence> 2/10 · from f8215de ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c14b461 ─────────────────────────────────────────
 #> [1] 1 ─ 10  9 ─ 10 
 #> 
 ```
