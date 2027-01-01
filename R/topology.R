@@ -267,14 +267,16 @@ graph.subisomorphic.lad <- function(
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
 #'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -526,13 +528,15 @@ graph.isomorphic.bliss <- function(
 #'   the smaller one, which is searched for in `graph1`.
 #' @param vertex.color1,vertex.color2 Optional vectors giving the
 #'   vertex colors of `graph1` and `graph2`, for colored graph isomorphism.
-#'   Colors can be numbers, strings or factors; only equal colors match.
+#'   Colors can be numbers, strings or factors; only equal colors match,
+#'   and factors are compared by their labels.
 #'   If the argument is omitted, the \dQuote{color} vertex attribute
 #'   of the graph is used, if there is one.
 #'   Supply `NULL` explicitly for both to ignore vertex colors.
 #' @param edge.color1,edge.color2 Optional vectors giving the edge
 #'   colors of `graph1` and `graph2`, for edge-colored graph isomorphism.
-#'   Colors can be numbers, strings or factors; only equal colors match.
+#'   Colors can be numbers, strings or factors; only equal colors match,
+#'   and factors are compared by their labels.
 #'   If the argument is omitted, the \dQuote{color} edge attribute
 #'   of the graph is used, if there is one.
 #'   Supply `NULL` explicitly for both to ignore edge colors.
@@ -839,14 +843,16 @@ is_isomorphic_to <- isomorphic
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
 #'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -1154,14 +1160,16 @@ graph.count.isomorphisms.vf2 <- function(
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
 #'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -1326,7 +1334,9 @@ check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
 # equal values get equal codes in both graphs. The codes follow the sorted
 # values (in the C locale), so results do not depend on the session.
 # Numeric and logical colors, and the factor of a single graph, keep their
-# codes as before. `NULL` entries (no colors) stay `NULL`.
+# codes as before. When the two graphs mix numbers with strings or factors,
+# all colors are compared as text, so 1 matches "1". `NULL` entries (no
+# colors) stay `NULL`.
 iso_color_codes <- function(colors, call = rlang::caller_env()) {
   present <- !vapply(colors, is.null, logical(1))
   values <- colors[present]
@@ -1476,8 +1486,8 @@ isomorphisms <- function(
     ensure_igraph(graph1)
     ensure_igraph(graph2)
 
-    # Colors not given fall back to the "color" attributes in the
-    # _impl() function, and an explicit `NULL` ignores them, as in the
+    # Colors not given fall back to the "color" attributes in
+    # vf2_color_codes(), and an explicit `NULL` ignores them, as in the
     # collector path.
     dots <- list(...)
     check_vf2_color_dots(dots)
@@ -1549,14 +1559,16 @@ isomorphisms <- function(
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
 #'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
 #'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
-#'       Colors can be numbers, strings or factors; only equal colors match.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -1655,8 +1667,8 @@ subgraph_isomorphisms <- function(
       # As in the collector path, `target` is graph1 and `pattern` is graph2:
       # VF2 searches graph1 for subgraphs isomorphic to graph2.
       # So `vertex.color1` and `edge.color1` belong to `target`.
-      # Colors not given fall back to the "color" attributes in the
-      # _impl() function, and an explicit `NULL` ignores them.
+      # Colors not given fall back to the "color" attributes in
+      # vf2_color_codes(), and an explicit `NULL` ignores them.
       dots <- list(...)
       check_vf2_color_dots(dots)
       color_arg <- function(name) {
