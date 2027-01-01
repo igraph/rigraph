@@ -2348,9 +2348,10 @@ es_pair_ids <- function(graph, vids) {
       ids[parallel] <- vapply(
         parallel,
         function(k) {
-          min(with_igraph_opt(
-            list(return.vs.es = FALSE),
-            get_all_eids_between_impl(graph, from = vids[1, k], to = vids[2, k])
+          min(get_all_eids_between_impl(
+            graph,
+            from = vids[1, k],
+            to = vids[2, k]
           ))
         },
         numeric(1)

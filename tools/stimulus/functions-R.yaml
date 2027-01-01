@@ -14,7 +14,13 @@ igraph_get_eid:
     DEPS: eid ON graph, from ON graph, to ON graph
 
 igraph_get_eids:
-    DEPS: pairs ON graph, eids ON graph
+    # `eids` is a plain index vector, not an edge sequence: with
+    # `error = FALSE`, a pair without an edge gives 0, which an edge sequence
+    # would drop.
+    PARAMS: |-
+        GRAPH graph, OUT INDEX_VECTOR eids, VERTEX_INDEX_PAIRS pairs,
+        BOOLEAN directed=True, BOOLEAN error=True
+    DEPS: pairs ON graph
 
 igraph_get_all_eids_between:
     # This is a temporary hack; we need to find a way to handle default values

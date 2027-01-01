@@ -997,14 +997,11 @@ get_edge_ids <- function(
 
   vp <- el_to_vec(vp, call = rlang::current_env())
 
-  with_igraph_opt(
-    list(return.vs.es = FALSE),
-    get_eids_impl(
-      graph,
-      as_igraph_vs(graph, vp),
-      directed,
-      error
-    )
+  get_eids_impl(
+    graph,
+    as_igraph_vs(graph, vp),
+    directed,
+    error
   )
 }
 

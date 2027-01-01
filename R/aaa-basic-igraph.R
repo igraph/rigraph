@@ -294,9 +294,7 @@ get_eids_impl <- function(
     directed,
     error
   )
-  if (igraph_opt("return.vs.es")) {
-    res <- create_es(graph, res)
-  }
+
   res
 }
 
