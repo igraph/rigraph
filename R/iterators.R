@@ -702,7 +702,7 @@ E <- function(
   if ("name" %in% edge_attr_names(graph)) {
     names(res) <- edge_attr(graph)$name[res]
   }
-  if (is_named(graph)) {
+  if (is_named(graph) && is.null(P) && is.null(path)) {
     # The `"from|to"` labels of the edges, as `paste()` of the vertex names
     # of `ends()` would give them, built lazily in C: only the labels that
     # are read are built, so `E(graph)[1]` does not build one per edge.
@@ -712,6 +712,11 @@ E <- function(
       as.integer(res),
       as.character(vertex_attr(graph, "name"))
     )
+  } else if (is_named(graph)) {
+    # `P` and `path` select only some edges: label those directly, as the
+    # lazy labels would copy the ends of every edge and keep them.
+    el <- ends(graph, edges = res)
+    attr(res, "vnames") <- paste(el[, 1], el[, 2], sep = "|")
   }
 
   class(res) <- "igraph.es"
