@@ -149,6 +149,7 @@ created for every non-zero element in the bipartite adjacency matrix. If
 <code>multiple</code> is <code>TRUE</code>, then the matrix elements give the number of edges
 to create between a pair of vertices.
 They must be non-negative, and their fractional part is discarded.</p>
+<p>No guarantees are given about the ordering of edges in the resulting graph.</p>
 <p>Some authors refer to the bipartite adjacency matrix as the
 "bipartite incidence matrix". igraph 1.6.0 and later does not use
 this naming to avoid confusion with the edge-vertex incidence matrix.</p>
@@ -176,15 +177,15 @@ graphs</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">inc</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">inc</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">graph_from_biadjacency_matrix</span><span class="op">(</span><span class="va">inc</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── e2b948b ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── ea8b822 ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> undirected · named · bipartite</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 8 vertices · 5 edges</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 8 vertices · 10 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── Attributes ──────────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> → vertex: <span style="color: #00BB00;">type</span> <span style="color: #0000BB;">&lt;lgl&gt;</span>, <span style="color: #00BB00;">name</span> <span style="color: #0000BB;">&lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── Edges (vertex names) ────────────────────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] B ─ a  C ─ a  A ─ d  C ─ d  A ─ e </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] A ─ a  C ─ a  A ─ c  B ─ c  C ─ c  A ─ d  B ─ d  C ─ d  A ─ e  C ─ e </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

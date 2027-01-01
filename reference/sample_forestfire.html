@@ -5,9 +5,9 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Forest Fire Network Model — sample_forestfire"><meta name="description" content="This is a growing network model, which resembles of how the forest fire
-spreads by igniting trees close by."><meta property="og:description" content="This is a growing network model, which resembles of how the forest fire
-spreads by igniting trees close by."><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Forest Fire Network Model — sample_forestfire"><meta name="description" content="This is a growing network model, which resembles how a forest fire spreads
+by igniting trees close by."><meta property="og:description" content="This is a growing network model, which resembles how a forest fire spreads
+by igniting trees close by."><meta property="og:image" content="https://r.igraph.org/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -63,8 +63,8 @@ spreads by igniting trees close by."><meta property="og:image" content="https://
     </div>
 
     <div class="ref-description section level2">
-    <p>This is a growing network model, which resembles of how the forest fire
-spreads by igniting trees close by.</p>
+    <p>This is a growing network model, which resembles how a forest fire spreads
+by igniting trees close by.</p>
     </div>
 
     <div class="section level2">
@@ -99,11 +99,14 @@ spreads by igniting trees close by.</p>
 
 <dt id="arg-bw-factor">bw_factor<a class="anchor" aria-label="anchor" href="#arg-bw-factor"></a></dt>
 <dd><p>The backward burning ratio. The backward burning
-probability is calculated as <code>bw.factor*fw.prob</code>.</p></dd>
+probability is calculated as <code>bw_factor * fw_prob</code>.</p></dd>
 
 
 <dt id="arg-ambs">ambs<a class="anchor" aria-label="anchor" href="#arg-ambs"></a></dt>
-<dd><p>The number of ambassador vertices.</p></dd>
+<dd><p>The number of random draws used to select the ambassador
+vertices of each new vertex. Since draws are made with replacement, the
+number of distinct ambassadors may be smaller. If zero, the result is a
+graph with no edges.</p></dd>
 
 
 <dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>
@@ -135,36 +138,39 @@ time, according to a power-law rule.</p></li>
 <li><p>Shrinking diameter. The diameter
 of the network decreases in time.</p></li>
 </ul><p>The network is generated in the following way. One vertex is added at a
-time. This vertex connects to (cites) <code>ambs</code> vertices already present
-in the network, chosen uniformly random. Now, for each cited vertex \(v\)
+time. This vertex connects to (cites) one or more vertices already present
+in the network, called ambassadors. These are chosen by drawing <code>ambs</code>
+vertices uniformly at random, with replacement. Vertices that are drawn more
+than once are cited only once, therefore the number of distinct ambassadors
+may be smaller than <code>ambs</code>. Now, for each cited vertex \(v\)
 we do the following procedure:</p><ol><li><p>We generate two random
-number, \(x\) and \(y\), that are geometrically distributed with means
-\(p/(1-p)\) and \(rp(1-rp)\). (\(p\) is <code>fw_prob</code>, \(r\) is
+numbers, \(x\) and \(y\), that are geometrically distributed with means
+\(p/(1-p)\) and \(rp/(1-rp)\). (\(p\) is <code>fw_prob</code>, \(r\) is
 <code>bw_factor</code>.) The new vertex cites \(x\) outgoing neighbors and
 \(y\) incoming neighbors of \(v\), from those which are not yet cited by
-the new vertex. If there are less than \(x\) or \(y\) such vertices
+the new vertex. If there are fewer than \(x\) or \(y\) such vertices
 available then we cite all of them.</p></li>
 <li><p>The same procedure is applied to
 all the newly cited vertices.</p></li>
 </ol></div>
-    <div class="section level2">
-    <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>The version of the model in the published paper is incorrect in the
-sense that it cannot generate the kind of graphs the authors claim. A
-corrected version is available from
-<a href="https://www.cs.cmu.edu/~jure/pubs/powergrowth-tkdd.pdf" class="external-link">https://www.cs.cmu.edu/~jure/pubs/powergrowth-tkdd.pdf</a>, our
-implementation is based on this.</p>
-    </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
     <p><a href="https://igraph.org/c/html/1.0.1/igraph-Games.html#igraph_forest_fire_game" class="external-link"><code>forest_fire_game()</code></a></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graphs over
-time: densification laws, shrinking diameters and possible explanations.
-<em>KDD '05: Proceeding of the eleventh ACM SIGKDD international
-conference on Knowledge discovery in data mining</em>, 177–187, 2005.</p>
+    <p>Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graph
+evolution: Densification and shrinking diameters. <em>ACM Transactions on
+Knowledge Discovery from Data</em> 1(1), 2 (2007).
+<a href="https://doi.org/10.1145/1217299.1217301" class="external-link">doi:10.1145/1217299.1217301</a></p>
+<p>The model was first described in the following paper, but with incorrect
+means for the geometric distributions. igraph implements the corrected
+version from the paper above.</p>
+<p>Jure Leskovec, Jon Kleinberg and Christos Faloutsos. Graphs over time:
+Densification laws, shrinking diameters and possible explanations.
+<em>KDD '05: Proceedings of the eleventh ACM SIGKDD international conference on
+Knowledge discovery in data mining</em>, 177–187 (2005).
+<a href="https://doi.org/10.1145/1081870.1081893" class="external-link">doi:10.1145/1081870.1081893</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -207,7 +213,7 @@ model.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fire</span> <span class="op">&lt;-</span> <span class="fu">sample_forestfire</span><span class="op">(</span><span class="fl">50</span>, fw_prob <span class="op">=</span> <span class="fl">0.37</span>, bw_factor <span class="op">=</span> <span class="fl">0.32</span> <span class="op">/</span> <span class="fl">0.37</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fire</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fire</span>, vertex.size <span class="op">=</span> <span class="fl">5</span>, vertex.label <span class="op">=</span> <span class="cn">NA</span>, edge.arrow.size <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="sample_forestfire-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_forestfire</span><span class="op">(</span><span class="fl">10000</span>, fw_prob <span class="op">=</span> <span class="fl">0.37</span>, bw_factor <span class="op">=</span> <span class="fl">0.32</span> <span class="op">/</span> <span class="fl">0.37</span><span class="op">)</span></span></span>

@@ -169,7 +169,7 @@ vertex is generated based on <code>type_dist</code>. Then two vertices are
 selected uniformly randomly from the graph. The probability that they will
 be connected depends on the types of these vertices and is taken from
 <code>pref_matrix</code>. Then another two vertices are selected and this is
-repeated <code>edges.per.step</code> times in each time step.</p>
+repeated <code>edge_per_step</code> times in each time step.</p>
 <p>For <code>sample_traits()</code> the simulation goes like this: a single vertex is
 added at each time step. This new vertex tries to connect to <code>k</code>
 vertices in the graph. The probability that such a connection is realized

@@ -86,6 +86,9 @@ for every non-zero element in the bipartite adjacency matrix. If
 to create between a pair of vertices. They must be non-negative, and
 their fractional part is discarded.
 
+No guarantees are given about the ordering of edges in the resulting
+graph.
+
 Some authors refer to the bipartite adjacency matrix as the "bipartite
 incidence matrix". igraph 1.6.0 and later does not use this naming to
 avoid confusion with the edge-vertex incidence matrix.
@@ -129,13 +132,13 @@ inc <- matrix(sample(0:1, 15, repl = TRUE), 3, 5)
 colnames(inc) <- letters[1:5]
 rownames(inc) <- LETTERS[1:3]
 graph_from_biadjacency_matrix(inc)
-#> ── <igraph> ───────────────────────────────────────────────────────── e2b948b ──
+#> ── <igraph> ───────────────────────────────────────────────────────── ea8b822 ──
 #> ℹ undirected · named · bipartite
-#> ℹ 8 vertices · 5 edges
+#> ℹ 8 vertices · 10 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → vertex: type <lgl>, name <chr>
 #> 
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
-#> [1] B ─ a  C ─ a  A ─ d  C ─ d  A ─ e 
+#>  [1] A ─ a  C ─ a  A ─ c  B ─ c  C ─ c  A ─ d  B ─ d  C ─ d  A ─ e  C ─ e 
 ```

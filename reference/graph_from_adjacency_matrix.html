@@ -170,8 +170,9 @@ with igraph versions before 3.0.0, where <code>loops</code> does not exist, can 
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The order of the vertices are preserved, i.e. the vertex corresponding to
-the first row will be vertex 0 in the graph, etc.</p>
+    <p>The order of the vertices is preserved, i.e. the vertex corresponding to
+the first row will be vertex 1 in the graph, etc.
+No guarantees are given about the ordering of edges.</p>
 <p><code>graph_from_adjacency_matrix()</code> operates in two main modes, depending on the
 <code>weighted</code> argument.</p>
 <p>If this argument is <code>NULL</code> then an unweighted graph is created and an
@@ -268,7 +269,7 @@ create graphs.</p></div>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
 <span class="r-in"><span>  <span class="fu">graph_from_adjacency_matrix</span><span class="op">(</span>weighted <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g2</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 3 5 5 3 4 3 1 5 2 4 4 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 3 4 1 5 1 5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## various modes for weighted graphs, with some tests</span></span></span>
 <span class="r-in"><span><span class="co">## loops = "once": the diagonal holds the loop weights</span></span></span>
@@ -382,9 +383,9 @@ create graphs.</p></div>
 <span class="r-in"><span>  add_rownames <span class="op">=</span> <span class="st">"code"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">g10</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── e6fba00 ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; ───────────────────────────────────────────────────────── cee1e52 ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> directed · named · weighted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 10 vertices · 57 edges</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 10 vertices · 55 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── Attributes ──────────────────────────────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> → vertex: <span style="color: #00BB00;">name</span> <span style="color: #0000BB;">&lt;chr&gt;</span>, <span style="color: #00BB00;">code</span> <span style="color: #0000BB;">&lt;chr&gt;</span></span>

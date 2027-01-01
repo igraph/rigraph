@@ -105,8 +105,9 @@ An igraph graph object.
 
 ## Details
 
-The order of the vertices are preserved, i.e. the vertex corresponding
-to the first row will be vertex 0 in the graph, etc.
+The order of the vertices is preserved, i.e. the vertex corresponding to
+the first row will be vertex 1 in the graph, etc. No guarantees are
+given about the ordering of edges.
 
 `graph_from_adjacency_matrix()` operates in two main modes, depending on
 the `weighted` argument.
@@ -235,7 +236,7 @@ g2 <- sample(
   matrix(ncol = 10) %>%
   graph_from_adjacency_matrix(weighted = TRUE)
 E(g2)$weight
-#>  [1] 3 5 5 3 4 3 1 5 2 4 4 4
+#> [1] 1 3 4 1 5 1 5
 
 ## various modes for weighted graphs, with some tests
 ## loops = "once": the diagonal holds the loop weights
@@ -349,9 +350,9 @@ g10 <- graph_from_adjacency_matrix(
   add_rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── e6fba00 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── cee1e52 ──
 #> ℹ directed · named · weighted
-#> ℹ 10 vertices · 57 edges
+#> ℹ 10 vertices · 55 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → vertex: name <chr>, code <chr>

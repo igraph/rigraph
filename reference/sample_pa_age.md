@@ -145,7 +145,7 @@ step. Then in each time step (starting with the second) a new vertex is
 added and it initiates a number of edges to the old vertices in the
 network. The probability that an old vertex is connected to is
 proportional to \$\$P\[i\] \sim (c\cdot k_i^\alpha+a)(d\cdot
-l_i^\beta+b)\$\$.
+l_i^\beta+b).\$\$
 
 Here \\k_i\\ is the in-degree of vertex \\i\\ in the current time step
 and \\l_i\\ is the age of vertex \\i\\. The age is measured in bins, not

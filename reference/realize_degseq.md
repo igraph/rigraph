@@ -67,8 +67,8 @@ algorithm (undirected case), or the analogous Kleitman-Wang algorithm
 and connecting all its stubs to other vertices. This step is repeated
 until all degrees have been connected up.
 
-The ‘method’ argument controls in which order the vertices are selected
-during the course of the algorithm.
+The `algorithm` argument controls in which order the vertices are
+selected during the course of the algorithm.
 
 The “smallest” method selects the vertex with the smallest remaining
 degree. The result is usually a graph with high negative degree

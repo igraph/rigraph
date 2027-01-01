@@ -62,23 +62,25 @@ Other deterministic constructors:
 ``` r
 ## Some randomly picked graphs from the atlas
 graph_from_atlas(sample(0:1252, 1))
-#> ── <igraph> Graph from the Atlas #464 ─────────────────────────────── d8ead1d ──
+#> ── <igraph> Graph from the Atlas #1112 ────────────────────────────── 56bb881 ──
 #> ℹ undirected
-#> ℹ 7 vertices · 9 edges
+#> ℹ 7 vertices · 14 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, n <dbl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#> [1] 2 ─ 4  2 ─ 3  1 ─ 3  1 ─ 6  5 ─ 6  4 ─ 5  3 ─ 4  1 ─ 4  1 ─ 5 
+#>  [1] 1 ─ 4  2 ─ 3  2 ─ 5  2 ─ 6  2 ─ 7  3 ─ 5  3 ─ 6  3 ─ 7  4 ─ 5  4 ─ 6 
+#> [11] 4 ─ 7  5 ─ 6  5 ─ 7  6 ─ 7 
 graph_from_atlas(sample(0:1252, 1))
-#> ── <igraph> Graph from the Atlas #139 ─────────────────────────────── 9562846 ──
+#> ── <igraph> Graph from the Atlas #766 ─────────────────────────────── 8706ac3 ──
 #> ℹ undirected
-#> ℹ 6 vertices · 8 edges
+#> ℹ 7 vertices · 11 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → graph:  name <chr>, n <dbl>
 #> 
 #> ── Edges ───────────────────────────────────────────────────────────────────────
-#> [1] 1 ─ 2  2 ─ 3  3 ─ 4  4 ─ 5  1 ─ 5  2 ─ 4  2 ─ 5  1 ─ 6 
+#>  [1] 4 ─ 5  1 ─ 5  1 ─ 2  2 ─ 3  3 ─ 4  1 ─ 6  4 ─ 6  1 ─ 4  2 ─ 6  3 ─ 6 
+#> [11] 6 ─ 7 
 ```
