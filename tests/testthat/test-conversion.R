@@ -812,6 +812,7 @@ test_that("as_adj_list works when return.vs.es is FALSE", {
   )
 
   adj_el_list <- as_adj_edge_list(g)
+  expect_s3_class(adj_el_list[[1]], NA)
   for (i in seq_len(vcount(g))) {
     incident_to_i <- E(g)[.inc(i)]
     expect_equal(

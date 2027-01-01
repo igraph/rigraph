@@ -91,6 +91,36 @@ test_that("variable lookup in environment works", {
   expect_equal(as.vector(E(g)[.env$index]), 3)
 
   expect_equal(as.vector(E(g)[.data$index >= 15]), 6:10)
+  expect_equal(as.vector(V(g)[.data$name %in% c("b", "c")]), 2:3)
+})
+
+test_that("attributes in an index are those of the sequence's elements", {
+  g <- make_ring(10, directed = TRUE)
+  V(g)$color <- rep(c("red", "blue"), 5)
+  E(g)$weight <- 1:10
+
+  expect_equal(as.vector(V(g)[3:6][color == "red"]), c(3, 5))
+  expect_equal(as.vector(E(g)[3:6][weight > 4]), 5:6)
+  expect_equal(as.vector(E(g)[3:6][.data$weight > 4]), 5:6)
+  expect_equal(as.vector(E(g)[3:6][.from(4)]), 4)
+})
+
+test_that("an index computes only the attributes it refers to", {
+  # Subsetting this attribute errors, so an index that reads no attribute
+  # must not subset it.
+  local_mocked_s3_method(
+    "[",
+    "igraph_test_no_subset",
+    function(x, ...) stop("attribute was subset")
+  )
+  g <- make_ring(5)
+  V(g)$fragile <- structure(1:5, class = "igraph_test_no_subset")
+  E(g)$fragile <- structure(1:5, class = "igraph_test_no_subset")
+
+  expect_equal(as.vector(V(g)[1:2]), 1:2)
+  expect_equal(as.vector(E(g)[1:2]), 1:2)
+  expect_error(V(g)[fragile > 2], "attribute was subset")
+  expect_error(E(g)[fragile > 2], "attribute was subset")
 })
 
 test_that("V(g) returns complete iterator, completeness is lost with next subsetting", {
@@ -430,6 +460,28 @@ test_that("vs/es references are weak", {
 
   expect_null(get_vs_graph(vs))
   expect_null(get_es_graph(es))
+})
+
+test_that("vs/es of one graph share one weak reference (#288)", {
+  g <- make_ring(10)
+  ref <- attr(V(g), "env")
+
+  expect_identical(attr(V(g), "env"), ref)
+  expect_identical(attr(E(g), "env"), ref)
+  expect_identical(attr(V(g)[1:3], "env"), ref)
+})
+
+test_that("a graph read back from a file gets a working reference", {
+  g <- make_ring(10)
+  V(g)
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  saveRDS(g, tmp)
+  g2 <- readRDS(tmp)
+
+  expect_identical(get_vs_graph(V(g2)), g2)
+  expect_identical(get_es_graph(E(g2)), g2)
+  expect_identical(attr(V(g2), "env"), attr(E(g2), "env"))
 })
 
 test_that("indexing a vertex sequence with one argument shares its reference", {
@@ -1005,4 +1057,63 @@ test_that("`from|to` pair keys stay distinct for large vertex counts", {
   keys <- es_pair_key(c(n, n, 1), c(1, 2, n), n)
   expect_equal(anyDuplicated(keys), 0L)
   expect_equal(match(es_pair_key(n, 2, n), keys), 2L)
+})
+
+test_that("create_es_list() builds the same edge sequences as indexing E()", {
+  g <- make_ring(6, directed = TRUE)
+  g <- set_vertex_attr(g, "name", value = letters[1:6])
+  g <- set_edge_attr(g, "name", value = paste0("e", 1:6))
+  idx <- list(c(1, 3), integer(0), 6L, c(2, 2, 5))
+
+  res <- create_es_list(g, idx)
+
+  expect_length(res, length(idx))
+  for (i in seq_along(idx)) {
+    expect_identical(res[[i]], simple_es_index(E(g), idx[[i]], na_ok = TRUE))
+  }
+  expect_identical(attr(res[[1]], "vnames"), c("a|b", "c|d"))
+  expect_identical(names(res[[1]]), c("e1", "e3"))
+  expect_identical(as_ids(res[[4]]), c("b|c", "b|c", "e|f"))
+  expect_true(identical_graphs(get_es_graph(res[[1]]), g))
+})
+
+test_that("E() labels edges by vertex names like paste() of ends()", {
+  eager <- function(g, ids) {
+    el <- ends(g, edges = ids)
+    paste(el[, 1], el[, 2], sep = "|")
+  }
+  names <- list(
+    letters[1:6],
+    c("\u00e4", "b", NA, "d", "\u00fc", "f"),
+    c(1.5, 2, 3, 4, 5, 6),
+    factor(c("x", "y", "z", "u", "v", "w"))
+  )
+  for (directed in c(TRUE, FALSE)) {
+    g <- make_graph(c(1, 2, 2, 3, 3, 1, 4, 2, 5, 5), n = 6, directed = directed)
+    for (nm in names) {
+      g <- set_vertex_attr(g, "name", value = nm)
+      vnames <- attr(E(g), "vnames")
+
+      expect_identical(vnames, eager(g, 1:5))
+      expect_identical(vnames[c(4, 9, NA)], eager(g, 1:5)[c(4, 9, NA)])
+      expect_identical(attr(E(g)[2:4], "vnames"), eager(g, 2:4))
+      expect_identical(as.vector(E(g)[eager(g, 2)]), 2L)
+      expect_identical(
+        attr(create_es_list(g, list(c(1, 3)))[[1]], "vnames"),
+        eager(g, c(1, 3))
+      )
+      expect_identical(attr(c(E(g)[1], E(g)[3]), "vnames"), eager(g, c(1, 3)))
+      expect_identical(attr(E(g, P = V(g)[2:3]), "vnames"), eager(g, 2))
+      expect_identical(attr(E(g, path = V(g)[1:3]), "vnames"), eager(g, 1:2))
+
+      file <- withr::local_tempfile()
+      saveRDS(E(g)[1:3], file)
+      expect_identical(attr(readRDS(file), "vnames"), eager(g, 1:3))
+
+      changed <- vnames
+      changed[2] <- "zz"
+      expect_identical(changed[1:2], c(eager(g, 1), "zz"))
+      expect_identical(vnames, eager(g, 1:5))
+    }
+  }
 })

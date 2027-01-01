@@ -445,6 +445,10 @@ read_graph <- function(
 #' Factors are written as character.
 #' Missing values in character and factor attributes are written as the
 #' string `"NA"`.
+#' Missing values (`NA` and `NaN`) in numeric and logical attributes are
+#' omitted from the file.
+#' A logical attribute that contains `NA` is written as numeric, with 1 for
+#' `TRUE` and 0 for `FALSE`.
 #' Numeric attributes with a class, such as `Date`, are written as their
 #' underlying numbers.
 #' Other attributes, such as lists, and graph attributes whose length is not
@@ -526,7 +530,6 @@ read_graph <- function(
 #'
 #' @section GraphML format:
 #' GraphML is an XML-based file format for representing various types of graphs.
-#' When a numerical attribute value is NaN, it will be omitted from the file.
 #' This function assumes that non-ASCII characters in attribute names and string
 #' attribute values are UTF-8 encoded. If this is not the case, the resulting XML file will be invalid. Control characters, i.e. character codes up to and including 31 (with the exception of tab, cr and lf), are not allowed.
 #' \describe{

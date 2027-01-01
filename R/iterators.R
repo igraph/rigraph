@@ -288,10 +288,23 @@ equal_graphs <- function(g1, g2, ..., use_names = TRUE, vertex_attrs = NULL) {
   TRUE
 }
 
+# R keeps a weak reference alive as long as its key is reachable,
+# so making a new one for every vertex or edge sequence piles them up
+# until the graph is freed (#288): the graph's environment keeps one.
+# A graph read back from a file holds a dead reference, which is replaced.
+graph_weak_ref <- function(env) {
+  ref <- env$.weak_ref
+  if (is.null(ref) || !identical(weak_ref_key(ref), env)) {
+    ref <- make_weak_ref(env, NULL)
+    assign(".weak_ref", ref, envir = env)
+  }
+  ref
+}
+
 add_vses_graph_ref <- function(vses, graph) {
   ref <- get_vs_ref(graph)
   if (!is.null(ref)) {
-    attr(vses, "env") <- make_weak_ref(ref, NULL)
+    attr(vses, "env") <- graph_weak_ref(ref)
     attr(vses, "graph") <- get_graph_id(graph)
   } else {
     ne <- new.env()
@@ -511,29 +524,39 @@ create_vs_list <- function(graph, idx_list) {
   # attribute setting).
   verts <- V(graph)
   .Call(
-    Rx_igraph_vs_list,
+    Rx_igraph_seq_list,
     idx_list,
-    # `Rx_igraph_vs_list` takes character names only; numeric or factor names
+    # `Rx_igraph_seq_list` takes character names only; numeric or factor names
     # would otherwise be dropped. `names<-` coerces the same way.
     if (is_named(graph)) as.character(vertex_attr(graph)[["name"]]) else NULL,
+    NULL,
     attr(verts, "env"),
-    attr(verts, "graph")
+    attr(verts, "graph"),
+    "igraph.vs"
   )
 }
 
-# Internal function to quickly convert integer vectors to igraph.es
-# for use after C code, when NA and bounds checking is unnecessary
-# Also allows us to construct V(graph) outside the function call in
-# lapply() so it's created only once.
-unsafe_create_es <- function(graph, idx, es = NULL) {
-  if (is.null(es)) {
-    es <- E(graph)
-  }
-  # `simple_es_index()` already carries the graph reference over from `es`,
-  # so the weak reference built once by `E(graph)` is shared across calls.
-  simple_es_index(es, idx, na_ok = TRUE)
+# Build a list of edge sequences from a list of edge-ID vectors.
+#
+# The edge counterpart of `create_vs_list()`. It replaces building each
+# sequence with `simple_es_index(E(graph), idx)`, which costs
+# O(length(idx_list) * ecount(graph)) on a named graph because
+# `simple_es_index()` indexes vectors of all edges once per element.
+# Here `E(graph)` is built once, and C subsets its edge names and `vnames`
+# for each element.
+create_es_list <- function(graph, idx_list) {
+  es <- E(graph)
+  .Call(
+    Rx_igraph_seq_list,
+    idx_list,
+    # `names<-` in `E()` has already coerced the edge names to character.
+    attr(es, "names"),
+    attr(es, "vnames"),
+    attr(es, "env"),
+    attr(es, "graph"),
+    "igraph.es"
+  )
 }
-
 
 #' Edges of a graph
 #'
@@ -679,7 +702,19 @@ E <- function(
   if ("name" %in% edge_attr_names(graph)) {
     names(res) <- edge_attr(graph)$name[res]
   }
-  if (is_named(graph)) {
+  if (is_named(graph) && is.null(P) && is.null(path)) {
+    # The `"from|to"` labels of the edges, as `paste()` of the vertex names
+    # of `ends()` would give them, built lazily in C: only the labels that
+    # are read are built, so `E(graph)[1]` does not build one per edge.
+    attr(res, "vnames") <- .Call(
+      Rx_igraph_es_vnames,
+      graph,
+      as.integer(res),
+      as.character(vertex_attr(graph, "name"))
+    )
+  } else if (is_named(graph)) {
+    # `P` and `path` select only some edges: label those directly, as the
+    # lazy labels would copy the ends of every edge and keep them.
     el <- ends(graph, edges = res)
     attr(res, "vnames") <- paste(el[, 1], el[, 2], sep = "|")
   }
@@ -714,6 +749,20 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
     graph = attr(x, "graph")
   )
   res
+}
+
+# Bind each attribute in `attrs`, restricted to the elements `idx` of a vertex
+# or edge sequence, and `.data`, the list of them all, into the data mask `env`
+# of `[.igraph.vs` and `[.igraph.es`. The bindings are lazy, so an index
+# expression computes only the attributes it refers to, and `V(g)[1:10]` does
+# not subset every attribute of every vertex.
+bind_seq_attrs_lazily <- function(env, attrs, idx) {
+  exprs <- lapply(names(attrs), function(name) {
+    rlang::expr(attrs[[!!name]][idx])
+  })
+  names(exprs) <- names(attrs)
+  rlang::env_bind_lazy(env, !!!exprs)
+  rlang::env_bind_lazy(env, .data = lapply(attrs, `[`, idx))
 }
 
 #' Indexing vertex sequences
@@ -992,12 +1041,6 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
       na_ok = na_ok
     )
   } else {
-    attrs <- vertex_attr(graph)
-    xvec <- as.vector(x)
-    for (i in seq_along(attrs)) {
-      attrs[[i]] <- attrs[[i]][xvec]
-    }
-
     env <- parent.frame()
 
     # Functions (only visible if called or if no duplicate)
@@ -1014,19 +1057,22 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
       .from = .from,
       from = from,
       .to = .to,
-      to = to,
-      .data = list(attrs)
+      to = to
     ))
 
     # Data objects (visible by default)
-    bottom <- rlang::new_environment(
-      parent = top,
-      c(
-        attrs,
-        .env = env,
-        .data = list(attrs)
-      )
+    bottom <- rlang::new_environment(parent = top)
+    bind_seq_attrs_lazily(
+      bottom,
+      .Call(
+        Rx_igraph_mybracket2,
+        graph,
+        igraph_t_idx_attr,
+        igraph_attr_idx_vertex
+      ),
+      as.vector(x)
     )
+    bottom$.env <- env
 
     data_mask <- rlang::new_data_mask(bottom, top)
 
@@ -1388,12 +1434,6 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
   if (is.null(graph)) {
     res <- lapply(lapply(args, rlang::eval_tidy), simple_es_index, x = x)
   } else {
-    attrs <- edge_attr(graph)
-    xvec <- as.vector(x)
-    for (i in seq_along(attrs)) {
-      attrs[[i]] <- attrs[[i]][xvec]
-    }
-
     env <- parent.frame()
 
     # Functions (only visible if called or if no duplicate)
@@ -1411,17 +1451,24 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     ))
 
     # Data objects (visible by default)
-    bottom <- rlang::new_environment(
-      parent = top,
-      c(
-        attrs,
-        .igraph.from = list(.Call(Rx_igraph_copy_from, graph)[as.numeric(x)]),
-        .igraph.to = list(.Call(Rx_igraph_copy_to, graph)[as.numeric(x)]),
-        .igraph.graph = list(graph),
-        .env = env,
-        .data = list(attrs)
-      )
+    bottom <- rlang::new_environment(parent = top)
+    bind_seq_attrs_lazily(
+      bottom,
+      .Call(
+        Rx_igraph_mybracket2,
+        graph,
+        igraph_t_idx_attr,
+        igraph_attr_idx_edge
+      ),
+      as.vector(x)
     )
+    rlang::env_bind_lazy(
+      bottom,
+      .igraph.from = .Call(Rx_igraph_copy_from, graph)[as.numeric(x)],
+      .igraph.to = .Call(Rx_igraph_copy_to, graph)[as.numeric(x)]
+    )
+    bottom$.igraph.graph <- graph
+    bottom$.env <- env
 
     data_mask <- rlang::new_data_mask(bottom, top)
 
@@ -2318,9 +2365,10 @@ es_pair_ids <- function(graph, vids) {
       ids[parallel] <- vapply(
         parallel,
         function(k) {
-          min(with_igraph_opt(
-            list(return.vs.es = FALSE),
-            get_all_eids_between_impl(graph, from = vids[1, k], to = vids[2, k])
+          min(get_all_eids_between_impl(
+            graph,
+            from = vids[1, k],
+            to = vids[2, k]
           ))
         },
         numeric(1)

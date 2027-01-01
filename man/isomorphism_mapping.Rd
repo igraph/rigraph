@@ -73,7 +73,7 @@ which gives the \code{target} vertices it may be matched to.}
 For \code{graph.subisomorphic.vf2()}, \code{graph1} is the larger graph and \code{graph2}
 the smaller one, which is searched for in \code{graph1}.}
 
-\item{colors1, colors2}{Optional integer vectors giving the vertex colors
+\item{colors1, colors2}{Optional vectors giving the vertex colors
 of \code{graph1} and \code{graph2}.
 They are used in the same way as \code{vertex.color1} and \code{vertex.color2}.}
 
@@ -81,14 +81,18 @@ They are used in the same way as \code{vertex.color1} and \code{vertex.color2}.}
 for both graphs.
 See the \code{sh} argument of \code{\link[=canonical_permutation]{canonical_permutation()}} for the possible values.}
 
-\item{vertex.color1, vertex.color2}{Optional integer vectors giving the
+\item{vertex.color1, vertex.color2}{Optional vectors giving the
 vertex colors of \code{graph1} and \code{graph2}, for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If the argument is omitted, the \dQuote{color} vertex attribute
 of the graph is used, if there is one.
 Supply \code{NULL} explicitly for both to ignore vertex colors.}
 
-\item{edge.color1, edge.color2}{Optional integer vectors giving the edge
+\item{edge.color1, edge.color2}{Optional vectors giving the edge
 colors of \code{graph1} and \code{graph2}, for edge-colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If the argument is omitted, the \dQuote{color} edge attribute
 of the graph is used, if there is one.
 Supply \code{NULL} explicitly for both to ignore edge colors.}
@@ -167,7 +171,7 @@ To count or list all mappings, use \code{\link[=count_isomorphisms]{count_isomor
 \code{\link[=subgraph_isomorphisms]{subgraph_isomorphisms()}}.
 }
 \section{Related documentation in the C library}{
-\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_bliss}{\code{isomorphic_bliss()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_vf2}{\code{isomorphic_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_subisomorphic_vf2}{\code{subisomorphic_vf2()}}
+\href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_bliss}{\code{isomorphic_bliss()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_isomorphic_vf2}{\code{isomorphic_vf2()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_subisomorphic_vf2}{\code{subisomorphic_vf2()}}
 }
 
 \examples{

@@ -50,6 +50,16 @@ test_that("centralization.evcent() works without passing on `scale`", {
   )
 })
 
+test_that("centralization.evcent() warns that `scale` is ignored", {
+  g <- make_star(5, mode = "undirected")
+  rlang::local_options(lifecycle_verbosity = "warning")
+  for (scale in c(FALSE, TRUE)) {
+    warnings <- capture_warnings(res <- centralization.evcent(g, scale = scale))
+    expect_match(warnings, "`scale` argument", all = FALSE)
+    expect_equal(res, suppressWarnings(centralization.evcent(g)))
+  }
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("centr_degree() covers migrated tail args and positional recovery", {

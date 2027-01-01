@@ -424,6 +424,11 @@ test_that("get_edge_ids() returns 0 for missing edges when error=FALSE", {
   expect_true(is.numeric(result))
 })
 
+test_that("get_edge_ids() keeps the position of a missing edge among found ones", {
+  g <- make_graph(c(1, 2, 3, 4), n = 4, directed = TRUE)
+  expect_equal(get_edge_ids(g, c(1, 2, 2, 3, 3, 4), error = FALSE), c(1, 0, 2))
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("neighbors() tail arguments and legacy positional recovery", {

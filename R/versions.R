@@ -176,6 +176,8 @@ oldsamples <- function() {
 clear_native_ptr <- function(g) {
   gx <- unclass(g)
   gx[[igraph_t_idx_env]]$igraph <- NULL
+  # The weak reference `V()` and `E()` cache is session state too.
+  gx[[igraph_t_idx_env]]$.weak_ref <- NULL
   g
 }
 

@@ -1183,6 +1183,16 @@ test_that("evcent() works without passing on `scale`", {
   expect_equal(evcent(g)$vector, c(1, rep(0.5, 4)))
 })
 
+test_that("evcent() warns that `scale` is ignored", {
+  g <- make_star(5, mode = "undirected")
+  rlang::local_options(lifecycle_verbosity = "warning")
+  for (scale in c(FALSE, TRUE)) {
+    warnings <- capture_warnings(res <- evcent(g, scale = scale))
+    expect_match(warnings, "`scale` argument", all = FALSE)
+    expect_equal(res, suppressWarnings(evcent(g)))
+  }
+})
+
 test_that("arpack() errors well", {
   f <- function(x, extra = NULL) x
   expect_snapshot_igraph_error({

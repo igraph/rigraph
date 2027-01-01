@@ -532,6 +532,7 @@ extern SEXP Rx_igraph_diameter(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_adj(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_pairs(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_path(SEXP, SEXP, SEXP);
+extern SEXP Rx_igraph_es_vnames(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_farthest_points(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_finalizer(void);
 extern SEXP Rx_igraph_get_adjedgelist(SEXP, SEXP, SEXP);
@@ -557,6 +558,7 @@ extern SEXP Rx_igraph_mybracket2_set(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_mybracket3_set(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_power_law_fit_new(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_read_graph_dimacs(SEXP, SEXP);
+extern SEXP Rx_igraph_seq_list(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_set_namespace(SEXP);
 extern SEXP Rx_igraph_set_verbose(SEXP);
 extern SEXP Rx_igraph_shortest_paths(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -566,7 +568,6 @@ extern SEXP Rx_igraph_transitivity_local_undirected_all(SEXP, SEXP);
 extern SEXP Rx_igraph_union(SEXP, SEXP);
 extern SEXP Rx_igraph_vcount(SEXP);
 extern SEXP Rx_igraph_vs_adj(SEXP, SEXP, SEXP, SEXP);
-extern SEXP Rx_igraph_vs_list(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_vs_nei(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_walktrap_community(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_weak_ref_key(SEXP);
@@ -1086,6 +1087,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_es_adj",                                        (DL_FUNC) &Rx_igraph_es_adj,                                         4},
     {"Rx_igraph_es_pairs",                                      (DL_FUNC) &Rx_igraph_es_pairs,                                       3},
     {"Rx_igraph_es_path",                                       (DL_FUNC) &Rx_igraph_es_path,                                        3},
+    {"Rx_igraph_es_vnames",                                     (DL_FUNC) &Rx_igraph_es_vnames,                                      3},
     {"Rx_igraph_farthest_points",                               (DL_FUNC) &Rx_igraph_farthest_points,                                4},
     {"Rx_igraph_finalizer",                                     (DL_FUNC) &Rx_igraph_finalizer,                                      0},
     {"Rx_igraph_get_adjedgelist",                               (DL_FUNC) &Rx_igraph_get_adjedgelist,                                3},
@@ -1111,6 +1113,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_mybracket3_set",                                (DL_FUNC) &Rx_igraph_mybracket3_set,                                 5},
     {"Rx_igraph_power_law_fit_new",                             (DL_FUNC) &Rx_igraph_power_law_fit_new,                              5},
     {"Rx_igraph_read_graph_dimacs",                             (DL_FUNC) &Rx_igraph_read_graph_dimacs,                              2},
+    {"Rx_igraph_seq_list",                                      (DL_FUNC) &Rx_igraph_seq_list,                                       6},
     {"Rx_igraph_set_namespace",                                 (DL_FUNC) &Rx_igraph_set_namespace,                                  1},
     {"Rx_igraph_set_verbose",                                   (DL_FUNC) &Rx_igraph_set_verbose,                                    1},
     {"Rx_igraph_shortest_paths",                                (DL_FUNC) &Rx_igraph_shortest_paths,                                 6},
@@ -1120,7 +1123,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_union",                                         (DL_FUNC) &Rx_igraph_union,                                          2},
     {"Rx_igraph_vcount",                                        (DL_FUNC) &Rx_igraph_vcount,                                         1},
     {"Rx_igraph_vs_adj",                                        (DL_FUNC) &Rx_igraph_vs_adj,                                         4},
-    {"Rx_igraph_vs_list",                                       (DL_FUNC) &Rx_igraph_vs_list,                                        4},
     {"Rx_igraph_vs_nei",                                        (DL_FUNC) &Rx_igraph_vs_nei,                                         4},
     {"Rx_igraph_walktrap_community",                            (DL_FUNC) &Rx_igraph_walktrap_community,                             6},
     {"Rx_igraph_weak_ref_key",                                  (DL_FUNC) &Rx_igraph_weak_ref_key,                                   1},

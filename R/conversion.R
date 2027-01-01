@@ -905,12 +905,13 @@ as_undirected <- function(
 #'   in [neighbors()] and [degree()].
 #' @param multiple Logical, set to `FALSE` to use only one representative
 #'   of each set of parallel edges.
-#' @return A list of `igraph.vs` or a list of numeric vectors depending on
+#' @return A list of `igraph.vs` (`as_adj_list()`) or `igraph.es`
+#'   (`as_adj_edge_list()`), or a list of numeric vectors, depending on
 #'   the value of `igraph_opt("return.vs.es")`, see details for performance
 #'   characteristics.
 #' @details If `igraph_opt("return.vs.es")` is true (default), the numeric
-#' vectors of the adjacency lists are coerced to `igraph.vs`, this can be
-#' a very expensive operation on large graphs.
+#' vectors of the adjacency lists are coerced to `igraph.vs` or `igraph.es`;
+#' this can be an expensive operation on large graphs.
 #' @author Gabor Csardi \email{csardi.gabor@@gmail.com}
 #' @seealso [as_edgelist()], [as_adjacency_matrix()]
 #' @family conversion
@@ -1075,7 +1076,10 @@ as_adj_edge_list <- function(
 
   on.exit(.Call(Rx_igraph_finalizer))
   res <- .Call(Rx_igraph_get_adjedgelist, graph, mode, loops)
-  res <- lapply(res, function(.x) E(graph)[.x + 1])
+  res <- lapply(res, `+`, 1)
+  if (igraph_opt("return.vs.es")) {
+    res <- create_es_list(graph, res)
+  }
   if (is_named(graph)) {
     names(res) <- vertex_attr(graph, "name")
   }
