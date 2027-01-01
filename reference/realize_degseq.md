@@ -67,8 +67,8 @@ algorithm (undirected case), or the analogous Kleitman-Wang algorithm
 and connecting all its stubs to other vertices. This step is repeated
 until all degrees have been connected up.
 
-The ‘method’ argument controls in which order the vertices are selected
-during the course of the algorithm.
+The `algorithm` argument controls in which order the vertices are
+selected during the course of the algorithm.
 
 The “smallest” method selects the vertex with the smallest remaining
 degree. The result is usually a graph with high negative degree
@@ -93,7 +93,7 @@ The “index” method selects the vertices in order of their index.
 
 V. Havel, Poznámka o existenci konečných grafů (A remark on the
 existence of finite graphs), Časopis pro pěstování matematiky 80,
-477-480 (1955). https://eudml.org/doc/19050
+477-480 (1955). <https://eudml.org/doc/19050>
 
 S. L. Hakimi, On Realizability of a Set of Integers as Degrees of the
 Vertices of a Linear Graph, Journal of the SIAM 10, 3 (1962).

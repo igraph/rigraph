@@ -1,7 +1,8 @@
 # Eigenvector centrality of vertices
 
-`eigen_centrality()` takes a graph (`graph`) and returns the eigenvector
-centralities of the vertices `v` within it.
+Eigenvector centrality measures the importance of a vertex based on the
+importance of its neighbors: the score of each vertex is proportional to
+the sum of the scores of its neighbors.
 
 ## Usage
 
@@ -74,12 +75,12 @@ A named list with components:
 
 - vector:
 
-  A vector containing the centrality scores.
+  A numeric vector containing the centrality scores, scaled so that the
+  largest one is 1.
 
 - value:
 
-  The eigenvalue corresponding to the calculated eigenvector, i.e. the
-  centrality scores.
+  The eigenvalue that belongs to the centrality scores.
 
 - options:
 
@@ -89,51 +90,53 @@ A named list with components:
 
 ## Details
 
-Eigenvector centrality scores correspond to the values of the principal
-eigenvector of the graph's adjacency matrix; these scores may, in turn,
-be interpreted as arising from a reciprocal process in which the
-centrality of each actor is proportional to the sum of the centralities
-of those actors to whom he or she is connected. In general, vertices
-with high eigenvector centralities are those which are connected to many
-other vertices which are, in turn, connected to many others (and so on).
-The perceptive may realize that this implies that the largest values
-will be obtained by individuals in large cliques (or high-density
-substructures). This is also intelligible from an algebraic point of
-view, with the first eigenvector being closely related to the best
-rank-1 approximation of the adjacency matrix (a relationship which is
-easy to see in the special case of a diagonalizable symmetric real
-matrix via the \\SLS^-1\\ decomposition).
+Connections to high-scoring vertices contribute more to the score of a
+vertex than connections to low-scoring ones. Vertices thus tend to have
+high scores when they are connected to many vertices which are, in turn,
+connected to many others, as in large cliques and other dense parts of
+the graph.
 
-The adjacency matrix used in the eigenvector centrality calculation
-assumes that loop edges are counted *twice* in undirected graphs; this
-is because each loop edge has *two* endpoints that are both connected to
-the same vertex, and you could traverse the loop edge via either
-endpoint.
+The centralities \\c_i\\ satisfy \$\$\lambda c_j = \sum_i w\_{ij}
+c_i,\$\$ where \\w\_{ij}\\ is the total weight of the edges from vertex
+\\i\\ to vertex \\j\\, or the number of these edges if the graph is not
+weighted. In other words, they form an eigenvector of the adjacency
+matrix. The one that belongs to the largest eigenvalue \\\lambda\\ is
+used, as it is guaranteed to have no negative elements when the weights
+are not negative. The scores are scaled so that the largest one is 1.
 
-For directed graphs with `mode = "out"`, the left eigenvector of the
-adjacency matrix is calculated. In other words, the centrality of a
-vertex is proportional to the sum of centralities of vertices pointing
-to it. `mode = "in"` uses the right eigenvector instead.
+In undirected graphs, self-loops are counted *twice* in the adjacency
+matrix, as each has *two* endpoints connected to the same vertex. In
+directed graphs, they are counted once.
+
+With `mode = "out"`, the left eigenvector of the adjacency matrix is
+calculated, as in the formula above. `mode = "in"` uses the right
+eigenvector instead.
 
 Eigenvector centrality is meaningful only for (strongly) connected
 graphs. Undirected graphs that are not connected should be decomposed
 into connected components, and the eigenvector centrality calculated for
-each separately. This function does not verify that the graph is
-connected. If it is not, in the undirected case the scores of all but
-one component will be zeros.
+each separately. This function does not directly verify that the graph
+is connected. If it is not, in the undirected case the scores of all but
+one component will typically be zeros. A warning is given when some
+scores are nearly zero.
 
-Also note that the adjacency matrix of a directed acyclic graph or the
-adjacency matrix of an empty graph does not possess positive
-eigenvalues, therefore the eigenvector centrality is not defined for
-these graphs. igraph will return an eigenvalue of zero in such cases.
-The eigenvector centralities will all be equal for an empty graph and
-will all be zeros for a directed acyclic graph. Such pathological cases
-can be detected by checking whether the eigenvalue is very close to
-zero.
+When working with directed graphs, consider
+[`hits_scores()`](https://r.igraph.org/reference/hits_scores.md) as
+well. Hub and authority scores are different measures, based on similar
+ideas, and are often a better choice for directed graphs, which are
+frequently not strongly connected.
 
-From igraph version 0.5 this function uses ARPACK for the underlying
-computation, see [`arpack()`](https://r.igraph.org/reference/arpack.md)
-for more about ARPACK in igraph.
+The adjacency matrix of a directed acyclic graph or of a graph without
+edges has no positive eigenvalues, therefore eigenvector centrality is
+not meaningful for these graphs. igraph gives a warning and returns an
+eigenvalue of zero in such cases. In a graph without edges, all scores
+will be 1. In a directed acyclic graph, the scores will be 1 for
+vertices without outgoing edges (`mode = "out"`) or without incoming
+edges (`mode = "in"`), and 0 for the others.
+
+Eigenvector centrality was developed for non-negative edge weights. The
+calculation is carried out with negative weights as well, but a warning
+is given, and some scores may be negative.
 
 ## Related documentation in the C library
 
@@ -172,83 +175,26 @@ Centrality measures:
 ## Author
 
 Gabor Csardi <csardi.gabor@gmail.com> and Carter T. Butts
-(<https://www.faculty.uci.edu/profile.cfm?faculty_id=5057>) for the
-manual page.
+(<https://www.faculty.uci.edu/profile/?facultyId=5057>) for the manual
+page.
 
 ## Examples
 
 ``` r
 
-# Generate some test data
-g <- make_ring(10, directed = FALSE)
-# Compute eigenvector centrality scores
-eigen_centrality(g)
-#> $vector
-#>  [1] 1 1 1 1 1 1 1 1 1 1
-#> 
-#> $value
-#> [1] 2
-#> 
-#> $options
-#> $options$bmat
-#> [1] "I"
-#> 
-#> $options$n
-#> [1] 10
-#> 
-#> $options$which
-#> [1] "LA"
-#> 
-#> $options$nev
-#> [1] 1
-#> 
-#> $options$tol
-#> [1] 0
-#> 
-#> $options$ncv
-#> [1] 0
-#> 
-#> $options$ldv
-#> [1] 0
-#> 
-#> $options$ishift
-#> [1] 1
-#> 
-#> $options$maxiter
-#> [1] 3000
-#> 
-#> $options$nb
-#> [1] 1
-#> 
-#> $options$mode
-#> [1] 1
-#> 
-#> $options$start
-#> [1] 1
-#> 
-#> $options$sigma
-#> [1] 0
-#> 
-#> $options$sigmai
-#> [1] 0
-#> 
-#> $options$info
-#> [1] 0
-#> 
-#> $options$iter
-#> [1] 1
-#> 
-#> $options$nconv
-#> [1] 1
-#> 
-#> $options$numop
-#> [1] 10
-#> 
-#> $options$numopb
-#> [1] 0
-#> 
-#> $options$numreo
-#> [1] 8
-#> 
-#> 
+karate <- make_graph("Zachary")
+ec <- eigen_centrality(karate)
+ec$value
+#> [1] 6.725698
+plot(karate, vertex.size = 25 * ec$vector)
+
+
+# Compare incoming and outgoing directions
+g <- make_graph(~ A -+ B -+ C -+ A, A -+ C, B -+ D -+ A, D -+ C)
+eigen_centrality(g, mode = "out")$vector
+#>        A        B        C        D 
+#> 0.809017 0.500000 1.000000 0.309017 
+eigen_centrality(g, mode = "in")$vector
+#>        A        B        C        D 
+#> 1.000000 1.000000 0.618034 1.000000 
 ```

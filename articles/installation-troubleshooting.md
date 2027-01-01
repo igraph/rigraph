@@ -59,7 +59,7 @@ Otherwise, please use the binaries.
 - On Windows, see the [instructions for installing Rtools for your
   version of R](https://cran.r-project.org/bin/windows/Rtools/). Check
   the “Using pacman” link in the [Rtools 4.0
-  instructions](https://cran.r-project.org/bin/windows/Rtools/rtools40.html).
+  instructions](https://cran-archive.r-project.org/bin/windows/Rtools/rtools40.html).
   You will find a [copyable pacman command for installing all
   dependencies](https://github.com/igraph/rigraph/#installation).
 - On Windows, make sure you have the GLPK C library installed. This is
@@ -89,7 +89,7 @@ default. Make sure that Anaconda’s `bin` directory is *not* present in
 your `PATH` environment variable. [Do not add this directory to the path
 manually. Instead, let Anaconda manage it using `conda init`, as
 recommended by
-Anaconda.](https://docs.anaconda.com/anaconda/user-guide/faq/#distribution-faq-linux-path)
+Anaconda.](https://www.anaconda.com/docs/getting-started/reference/faq#should-i-add-anaconda-to-the-macos-or-linux-path)
 Only Anaconda’s `condabin`, *but not `bin`*, should be present in the
 `PATH`.
 
@@ -115,7 +115,7 @@ default. Make sure that Anaconda’s `bin` directory is *not* present in
 your `PATH` environment variable. [Do not add this directory to the path
 manually. Instead, let Anaconda manage it using `conda init`, as
 recommended by
-Anaconda.](https://docs.anaconda.com/anaconda/user-guide/faq/#distribution-faq-linux-path)
+Anaconda.](https://www.anaconda.com/docs/getting-started/reference/faq#should-i-add-anaconda-to-the-macos-or-linux-path)
 Only Anaconda’s `condabin`, *but not `bin`*, should be present in the
 `PATH`.
 
@@ -133,7 +133,7 @@ resolve it, install GLPK. On Debian-based systems, simply use
 `sudo apt install libglpk40`.
 
 This may happen when a binary version of igraph is installed from
-<https://packagemanager.rstudio.com>. These binaries assume that GLPK is
+<https://packagemanager.posit.co>. These binaries assume that GLPK is
 present on your system.
 
 ## GLPK is not available, Unimplemented function call

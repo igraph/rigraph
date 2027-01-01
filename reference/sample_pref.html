@@ -174,16 +174,16 @@ types. The default <code>NULL</code> gives a uniform distribution.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Both models generate random graphs with given vertex types. For
 <code>sample_pref()</code> the probability that two vertices will be connected
-depends on their type and is given by the ‘pref.matrix’ argument.
+depends on their type and is given by the <code>pref_matrix</code> argument.
 This matrix should be symmetric to make sense but this is not checked. The
 distribution of the different vertex types is given by the
-‘type.dist’ vector.</p>
+<code>type_dist</code> vector.</p>
 <p>For <code>sample_asym_pref()</code> each vertex has an in-type and an
 out-type and a directed graph is created. The probability that a directed
 edge is realized from a vertex with a given out-type to a vertex with a
-given in-type is given in the ‘pref.matrix’ argument, which can be
+given in-type is given in the <code>pref_matrix</code> argument, which can be
 asymmetric. The joint distribution for the in- and out-types is given in the
-‘type.dist.matrix’ argument.</p>
+<code>type_dist_matrix</code> argument.</p>
 <p>The types of the generated vertices can be retrieved from the
 <code>type</code> vertex attribute for <code>sample_pref()</code> and from the
 <code>intype</code> and <code>outtype</code> vertex attribute for <code>sample_asym_pref()</code>.</p>

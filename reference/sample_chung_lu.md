@@ -97,7 +97,7 @@ w_j}{S},\$\$ where \\w_i\\ is a weight associated with vertex \\i\\ and
 vertices have both out-weights, \\w^\text{out}\\, and in-weights,
 \\w^\text{in}\\, with equal sums, \$\$S = \sum_k w^\text{out}\_k =
 \sum_k w^\text{in}\_k.\$\$ The connection probability between \\i\\ and
-\\j\\ is \$\$p\_{ij} = \frac{w^\text{out}\_i w^\text{in}\_j.}{S}\$\$
+\\j\\ is \$\$p\_{ij} = \frac{w^\text{out}\_i w^\text{in}\_j}{S}.\$\$
 
 This model is commonly used to create random graphs with a fixed
 *expected* degree sequence. The expected degree of vertex \\i\\ is

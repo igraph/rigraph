@@ -108,7 +108,7 @@ sstar <- make_star(6, center = 6, mode = "undirected")
 V(sstar)$name <- letters[c(1, 3, 5, 7, 9, 11)]
 G <- wheel %m% sstar
 print_all(G)
-#> ── <igraph> ───────────────────────────────────────────────────────── 4842d11 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 1457b3e ──
 #> ℹ undirected · named
 #> ℹ 11 vertices · 15 edges
 #> 

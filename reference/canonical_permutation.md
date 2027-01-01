@@ -87,8 +87,7 @@ into canonical form, as defined by the BLISS algorithm. All isomorphic
 graphs have the same canonical form.
 
 See the paper below for the details about BLISS. This and more
-information is available at
-[http://www.tcs.hut.fi/Software/bliss/index.html](http://www.tcs.hut.fi/Software/bliss/index.md).
+information is available at <https://users.aalto.fi/~tjunttil/bliss/>.
 
 The possible values for the `sh` argument are:
 

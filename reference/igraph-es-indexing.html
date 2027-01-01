@@ -211,64 +211,62 @@ examples below.</p>
 <span class="r-in"><span><span class="co"># Special operators for indexing based on graph structure</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">100</span>, power <span class="op">=</span> <span class="fl">0.3</span>, directed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span> <span class="op">%--%</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 5/99 · from 9fa6a8b ─────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 5/99 · from 3861e18 ─────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 1 </span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span> <span class="op">%-&gt;%</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 4/99 · from 9fa6a8b ─────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 4/99 · from 3861e18 ─────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 → 1  3 → 1  4 → 1  5 → 2 </span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span> <span class="op">%&lt;-%</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 5/99 · from 9fa6a8b ─────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 5/99 · from 3861e18 ─────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 → 1  3 → 1  4 → 1  5 → 2  6 → 1 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># -----------------------------------------------------------------</span></span></span>
 <span class="r-in"><span><span class="co"># The edges along the diameter</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_pa.html">sample_pa</a></span><span class="op">(</span><span class="fl">100</span>, directed <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="diameter.html">get_diameter</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span>, path <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 12/99 · from 107c620 ────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 50 ─ 86  25 ─ 50  19 ─ 25  9 ─ 19   7 ─ 9    2 ─ 7    1 ─ 2    1 ─ 6   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 6 ─ 14   14 ─ 51  51 ─ 60  60 ─ 96 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 15/99 · from ebd468e ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 46 ─ 85  15 ─ 46  13 ─ 15  6 ─ 13   2 ─ 6    1 ─ 2    1 ─ 3    3 ─ 4   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 4 ─ 11   11 ─ 14  14 ─ 17  17 ─ 23  23 ─ 40  40 ─ 48  48 ─ 92 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># -----------------------------------------------------------------</span></span></span>
 <span class="r-in"><span><span class="co"># Select edges based on attributes</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_gnp.html">sample_gnp</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">3</span> <span class="op">/</span> <span class="fl">20</span><span class="op">)</span> <span class="op"><a href="pipe.html">%&gt;%</a></span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="set_edge_attr.html">set_edge_attr</a></span><span class="op">(</span><span class="st">"weight"</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="gsize.html">gsize</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[[</span><span class="va">weight</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 16/27 · from ef4ebda ────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    tail head tid hid     weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     2    4   2   4 -0.5666468</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     4    6   4   6 -0.5710605</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4    8   4   8 -0.7603215</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     3   10   3  10 -0.4709786</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     6   10   6  10 -0.6064779</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     4   11   4  11 -1.3803023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10    5   11   5  11 -0.7457159</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13    9   12   9  12 -0.1886325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15    3   13   3  13 -1.1246830</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17    7   14   7  14 -0.6231949</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18    8   14   8  14 -1.0164530</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20    2   15   2  15 -0.5737814</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21    1   17   1  17 -1.2981434</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22    4   18   4  18 -0.1116867</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23    6   18   6  18 -0.5027056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24    8   18   8  18 -0.8653440</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 14/31 · from 9e03208 ────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    tail head tid hid      weight</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     3    6   3   6 -1.13712786</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     1    9   1   9 -0.09855113</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     2   10   2  10 -1.53988434</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     1   13   1  13 -1.42061534</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     2   13   2  13 -0.34058736</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12    5   14   5  14 -1.95378873</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14   10   14  10  14 -0.94880153</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17   10   15  10  15 -0.49199362</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19    1   17   1  17 -0.27060828</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21    9   17   9  17 -1.90834839</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22    1   18   1  18 -0.11208318</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23    5   18   5  18 -1.00026302</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24    7   18   7  18 -0.03995264</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26   17   18  17  18 -0.53442753</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Indexing with a variable whose name matches the name of an attribute</span></span></span>
 <span class="r-in"><span><span class="co"># may fail; use .env to force the name lookup in the parent environment</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">$</span><span class="va">weight</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="va">.env</span><span class="op">$</span><span class="va">x</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 1/27 · from ef4ebda ─────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3 ─ 6 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 1/31 · from 9e03208 ─────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 ─ 7 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># -----------------------------------------------------------------</span></span></span>
 <span class="r-in"><span><span class="co"># Select edges by their two endpoints</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="make_graph.html">make_graph</a></span><span class="op">(</span><span class="op">~</span> <span class="va">a</span> <span class="op">-</span> <span class="va">b</span>, <span class="va">b</span> <span class="op">-</span> <span class="va">c</span>, <span class="va">c</span> <span class="op">-</span> <span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a|b"</span>, <span class="st">"d|c"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 2/3 · vertex names · from 1cabeae ───────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 2/3 · vertex names · from d1a4a3f ───────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] a ─ b  c ─ d </span>
 <span class="r-in"><span><span class="fu"><a href="E.html">E</a></span><span class="op">(</span><span class="fu"><a href="make_ring.html">make_ring</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="st">"2|3"</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 1/4 · from 1258ee1 ──────────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;edge sequence&gt; 1/4 · from f434782 ──────────────────────────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 ─ 3 </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

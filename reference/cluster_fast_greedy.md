@@ -64,7 +64,7 @@ page for details.
 This function implements the fast greedy modularity optimization
 algorithm for finding community structure, see A Clauset, MEJ Newman, C
 Moore: Finding community structure in very large networks,
-http://www.arxiv.org/abs/cond-mat/0408187 for the details.
+<https://arxiv.org/abs/cond-mat/0408187> for the details.
 
 ## Related documentation in the C library
 
@@ -81,7 +81,7 @@ http://www.arxiv.org/abs/cond-mat/0408187 for the details.
 ## References
 
 A Clauset, MEJ Newman, C Moore: Finding community structure in very
-large networks, http://www.arxiv.org/abs/cond-mat/0408187
+large networks, <https://arxiv.org/abs/cond-mat/0408187>
 
 ## See also
 

@@ -66,7 +66,7 @@ appreciated)!
 ## Contributions
 
 Please read our [contribution
-guide](https://github.com/igraph/rigraph/blob/dev/CONTRIBUTING.md).
+guide](https://github.com/igraph/rigraph/blob/main/CONTRIBUTING.md).
 
 ## License
 

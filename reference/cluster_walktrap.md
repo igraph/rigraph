@@ -70,7 +70,8 @@ page for details.
 
 This function is the implementation of the Walktrap community finding
 algorithm, see Pascal Pons, Matthieu Latapy: Computing communities in
-large networks using random walks, https://arxiv.org/abs/physics/0512106
+large networks using random walks,
+<https://arxiv.org/abs/physics/0512106>
 
 ## Related documentation in the C library
 
@@ -87,7 +88,7 @@ large networks using random walks, https://arxiv.org/abs/physics/0512106
 ## References
 
 Pascal Pons, Matthieu Latapy: Computing communities in large networks
-using random walks, https://arxiv.org/abs/physics/0512106
+using random walks, <https://arxiv.org/abs/physics/0512106>
 
 ## See also
 

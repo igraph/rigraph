@@ -79,8 +79,8 @@ the graph into itself.
 
 This function calculates the number of automorphism of a graph using the
 BLISS algorithm. See also the BLISS homepage at
-[http://www.tcs.hut.fi/Software/bliss/index.html](http://www.tcs.hut.fi/Software/bliss/index.md).
-If you need the automorphisms themselves, use
+<https://users.aalto.fi/~tjunttil/bliss/>. If you need the automorphisms
+themselves, use
 [`automorphism_group()`](https://r.igraph.org/reference/automorphism_group.md)
 to obtain a compact representation of the automorphism group.
 
@@ -108,9 +108,9 @@ Other graph automorphism:
 
 ## Author
 
-Tommi Junttila (<https://users.ics.aalto.fi/tjunttil/>) for BLISS and
-Gabor Csardi <csardi.gabor@gmail.com> for the igraph glue code and this
-manual page.
+Tommi Junttila (<https://users.aalto.fi/~tjunttil/>) for BLISS and Gabor
+Csardi <csardi.gabor@gmail.com> for the igraph glue code and this manual
+page.
 
 ## Examples
 

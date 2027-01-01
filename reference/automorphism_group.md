@@ -74,9 +74,9 @@ automorphism group.
 
 This function calculates a possible generating set of the automorphism
 of a graph using the BLISS algorithm. See also the BLISS homepage at
-[http://www.tcs.hut.fi/Software/bliss/index.html](http://www.tcs.hut.fi/Software/bliss/index.md).
-The calculated generating set is not necessarily minimal, and it may
-depend on the splitting heuristics used by BLISS.
+<https://users.aalto.fi/~tjunttil/bliss/>. The calculated generating set
+is not necessarily minimal, and it may depend on the splitting
+heuristics used by BLISS.
 
 ## Related documentation in the C library
 
@@ -101,7 +101,7 @@ Other graph automorphism:
 
 ## Author
 
-Tommi Junttila (<https://users.ics.aalto.fi/tjunttil/>) for BLISS, Gabor
+Tommi Junttila (<https://users.aalto.fi/~tjunttil/>) for BLISS, Gabor
 Csardi <csardi.gabor@gmail.com> for the igraph glue code and Tamas
 Nepusz <ntamas@gmail.com> for this manual page.
 
@@ -114,11 +114,11 @@ Nepusz <ntamas@gmail.com> for this manual page.
 g <- make_ring(10)
 automorphism_group(g)
 #> [[1]]
-#> ── <vertex sequence> 10/10 · from 67a3c53 ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from 2ed49bc ──────────────────────────────────────
 #>  [1]  1 10  9  8  7  6  5  4  3  2
 #> 
 #> [[2]]
-#> ── <vertex sequence> 10/10 · from 67a3c53 ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from 2ed49bc ──────────────────────────────────────
 #>  [1]  2  3  4  5  6  7  8  9 10  1
 #> 
 ```
