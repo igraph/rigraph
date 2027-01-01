@@ -70,7 +70,7 @@ permutations are called the generating set of the automorphism group.
 
 This function calculates a possible generating set of the automorphism of
 a graph using the BLISS algorithm. See also the BLISS homepage at
-\url{http://www.tcs.hut.fi/Software/bliss/index.html}. The calculated
+\url{https://users.aalto.fi/~tjunttil/bliss/}. The calculated
 generating set is not necessarily minimal, and it may depend on the splitting
 heuristics used by BLISS.
 }
@@ -99,7 +99,7 @@ Other graph automorphism:
 \code{\link[=count_automorphisms]{count_automorphisms()}}
 }
 \author{
-Tommi Junttila (\url{https://users.ics.aalto.fi/tjunttil/}) for BLISS,
+Tommi Junttila (\url{https://users.aalto.fi/~tjunttil/}) for BLISS,
 Gabor Csardi \email{csardi.gabor@gmail.com} for the igraph glue code and
 Tamas Nepusz \email{ntamas@gmail.com} for this manual page.
 }

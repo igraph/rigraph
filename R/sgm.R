@@ -69,7 +69,7 @@ solve_LSAP <- function(x, maximum = FALSE) {
 #' @param iteration `r lifecycle::badge("deprecated")` Use `max_iter` instead.
 #' @return A numeric matrix which is the permutation matrix that determines the
 #'   bijection between the graphs of `A` and `B`
-#' @author Vince Lyzinski <https://www.ams.jhu.edu/~lyzinski/>
+#' @author Vince Lyzinski <https://www.math.umd.edu/~vlyzinsk/>
 #' @seealso
 #' [sample_correlated_gnp()],[sample_correlated_gnp_pair()]
 #' @references Vogelstein, J. T., Conroy, J. M., Podrazik, L. J., Kratzer, S.

@@ -2110,7 +2110,7 @@ cluster_leiden <- function(
 #' Scalable and Diverse Community Detection Algorithm. In: Complex Networks
 #' &amp; Their Applications VI: Proceedings of Complex Networks 2017 (The Sixth
 #' International Conference on Complex Networks and Their Applications),
-#' Springer, vol 689, p 229, doi: 10.1007/978-3-319-72150-7_19
+#' Springer, vol 689, p 229, \doi{10.1007/978-3-319-72150-7_19}
 #' @family community
 #' @export
 #' @keywords graphs
@@ -2161,7 +2161,7 @@ cluster_fluid_communities <- function(
 #'
 #' This function is the implementation of the Walktrap community finding
 #' algorithm, see Pascal Pons, Matthieu Latapy: Computing communities in large
-#' networks using random walks, https://arxiv.org/abs/physics/0512106
+#' networks using random walks, <https://arxiv.org/abs/physics/0512106>
 #'
 #' @param graph The input graph. Edge directions are ignored in directed
 #'   graphs.
@@ -2196,7 +2196,7 @@ cluster_fluid_communities <- function(
 #' and [cluster_leiden()] for other community detection
 #' methods.
 #' @references Pascal Pons, Matthieu Latapy: Computing communities in large
-#' networks using random walks, https://arxiv.org/abs/physics/0512106
+#' networks using random walks, <https://arxiv.org/abs/physics/0512106>
 #' @family community
 #' @export
 #' @keywords graphs
@@ -2523,7 +2523,7 @@ cluster_edge_betweenness <- function(
 #' This function implements the fast greedy modularity optimization algorithm
 #' for finding community structure, see A Clauset, MEJ Newman, C Moore: Finding
 #' community structure in very large networks,
-#' http://www.arxiv.org/abs/cond-mat/0408187 for the details.
+#' <https://arxiv.org/abs/cond-mat/0408187> for the details.
 #'
 #' @param graph The input graph. It must be undirected and must not have
 #'   multi-edges.
@@ -2553,7 +2553,7 @@ cluster_edge_betweenness <- function(
 #' [cluster_edge_betweenness()], [cluster_louvain()]
 #' [cluster_leiden()] for other methods.
 #' @references A Clauset, MEJ Newman, C Moore: Finding community structure in
-#' very large networks, http://www.arxiv.org/abs/cond-mat/0408187
+#' very large networks, <https://arxiv.org/abs/cond-mat/0408187>
 #' @family community
 #' @export
 #' @keywords graphs
