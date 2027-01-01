@@ -171,6 +171,8 @@ The changes that can break code or change results are listed first.
   vertex types below 1, `NA` or not whole in `sample_cit_types()` and `sample_cit_cit_types()` (#3200, #3231);
   attribute names that are not a single string in `write_graph(format = "leda")` (#3208, #3224).
 
+- Isomorphism functions that compare two graphs match factor colors by label, not by level code, and compare numbers mixed with strings or factors as text. Factors whose levels are in a different order used to give a wrong `FALSE`; factors with different labels but the same codes, such as `a`/`b` and `x`/`y`, no longer match (#3260, #3275).
+
 - `as.dendrogram()`, `as.hclust()`, `ape::as.phylo()` and `plot_dendrogram()` error for `cluster_leading_eigen()` results, whose merges refer to communities rather than vertices, and for graphs with fewer than two vertices (#797, #3213, #3220).
 
 ## Deprecations
@@ -193,6 +195,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - Edge lists given as 2 x n or 2 x 2 matrices keep their old column-major meaning with a warning; pass an n x 2 matrix or a data frame (#2700).
 
 - `sample_spanning_tree(vertex = 0)` is deprecated; `NULL`, the new default, means no vertex (#1572, #3140).
+
+- `evcent(scale = )` and `centralization.evcent(scale = )` warn that `scale` is ignored; scores are always scaled so that the largest one is 1. Before, the argument was ignored silently (#3265, #3274).
 
 - `hits_scores(normalized = FALSE)` is superseded.
 
@@ -269,6 +273,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - `is_chordal()` no longer leaks memory (#2802), and `page_rank()` initializes its options pointer (@MichaelChirico, #2751, #2792); printing cohesive blocks no longer shows `NA`s (@szhorvat, #3135); self-loops are no longer cut off at the plot border (@szhorvat, #3138); calling igraph from a warning handler no longer corrupts the call that warned (#2983, #2999).
 
 - Crashes: `write_graph()` no longer crashes R when an LGL file cannot be opened or when a DIMACS file is written without `source` and `target` (#1023, #3192, #3197); `graphlet_proj()` no longer crashes on invalid or `NULL` `cliques` (#3198, #3226); a corrupted graph object raises an error instead of an assertion failure (#829, #3212).
+
+- Isomorphism and automorphism functions accept string and factor vertex and edge colors, such as a `color` attribute set for plotting; they failed with "The value nan is not representable as an integer". `NA` colors give a clear error (#3260, #3275).
 
 - `subgraph_isomorphisms(algorithm = "vf2", callback = )` calls the callback; it passed the graphs in swapped order and found nothing. In callback mode, `isomorphisms()` and `subgraph_isomorphisms()` respect explicit `NULL` colors and reject misspelled color arguments (#3199, #3225).
 
