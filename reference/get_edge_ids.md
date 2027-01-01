@@ -56,14 +56,7 @@ vertices.
 ## Related documentation in the C library
 
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
-[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
-[`get_all_eids_between()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between),
-[`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
-[`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
-[`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist)
+[`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount)
 
 ## See also
 
@@ -93,7 +86,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 g <- make_ring(10)
 ei <- get_edge_ids(g, c(1, 2, 4, 5))
 E(g)[ei]
-#> ── <edge sequence> 2/10 · from 7c6d193 ─────────────────────────────────────────
+#> ── <edge sequence> 2/10 · from c546ba4 ─────────────────────────────────────────
 #> [1] 1 ─ 2  4 ─ 5 
 
 ## non-existant edge
@@ -107,6 +100,6 @@ eis <- get_edge_ids(g, c(1, 2, 1, 2))
 eis
 #> [1] 5 5
 E(g)[eis]
-#> ── <edge sequence> 2/5 · from 734ea6a ──────────────────────────────────────────
+#> ── <edge sequence> 2/5 · from 3a6c026 ──────────────────────────────────────────
 #> [1] 1 → 2  1 → 2 
 ```

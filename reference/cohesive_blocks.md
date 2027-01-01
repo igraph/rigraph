@@ -272,8 +272,7 @@ graph, showing one or more cohesive blocks in it.
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## References
 
@@ -318,23 +317,23 @@ mwBlocks
 #>    '- B-5   c 5, n  7   ooooooo... .......... ... 
 blocks(mwBlocks)
 #> [[1]]
-#> ── <vertex sequence> 23/23 · named · from efd1751 ──────────────────────────────
+#> ── <vertex sequence> 23/23 · named · from 9e0eb33 ──────────────────────────────
 #>  [1] 1  2  3  4  5  6  7  21 8  11 14 19 9  10 12 13 16 15 17 18 20 22 23
 #> 
 #> [[2]]
-#> ── <vertex sequence> 10/23 · named · from efd1751 ──────────────────────────────
+#> ── <vertex sequence> 10/23 · named · from 9e0eb33 ──────────────────────────────
 #>  [1] 7  8  11 14 9  10 12 13 16 15
 #> 
 #> [[3]]
-#> ── <vertex sequence> 14/23 · named · from efd1751 ──────────────────────────────
+#> ── <vertex sequence> 14/23 · named · from 9e0eb33 ──────────────────────────────
 #>  [1] 1  2  3  4  5  6  7  21 19 17 18 20 22 23
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/23 · named · from efd1751 ───────────────────────────────
+#> ── <vertex sequence> 4/23 · named · from 9e0eb33 ───────────────────────────────
 #> [1] 7  8  11 14
 #> 
 #> [[5]]
-#> ── <vertex sequence> 7/23 · named · from efd1751 ───────────────────────────────
+#> ── <vertex sequence> 7/23 · named · from 9e0eb33 ───────────────────────────────
 #> [1] 1 2 3 4 5 6 7
 #> 
 cohesion(mwBlocks)

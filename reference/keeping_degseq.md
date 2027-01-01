@@ -54,7 +54,7 @@ g %>%
   degree()
 #>  [1] 2 2 2 2 2 2 2 2 2 2
 print_all(rewire(g, with = keeping_degseq(n_iter = vcount(g) * 10)))
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 75bec62 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 1dfa0ed ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 

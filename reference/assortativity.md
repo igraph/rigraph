@@ -131,7 +131,6 @@ undirected graphs.
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
 [`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`assortativity_nominal()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity_nominal),
 [`assortativity_degree()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_assortativity_degree)
 

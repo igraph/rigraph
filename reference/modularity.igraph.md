@@ -112,7 +112,6 @@ the graph, if it is weighed).
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
 [`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`modularity_matrix()`](https://igraph.org/c/html/1.0.1/igraph-Community.html#igraph_modularity_matrix)
 
 ## References

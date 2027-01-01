@@ -52,8 +52,7 @@ A list of edge sequences.
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
-[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
+[`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed)
 
 ## See also
 
@@ -78,12 +77,12 @@ Other structural queries:
 g <- make_graph("Zachary")
 incident_edges(g, c(1, 34))
 #> [[1]]
-#> ── <edge sequence> 16/78 · from 3e67712 ────────────────────────────────────────
+#> ── <edge sequence> 16/78 · from 2e31475 ────────────────────────────────────────
 #>  [1] 1 ─ 2   1 ─ 3   1 ─ 4   1 ─ 5   1 ─ 6   1 ─ 7   1 ─ 8   1 ─ 9   1 ─ 11 
 #> [10] 1 ─ 12  1 ─ 13  1 ─ 14  1 ─ 18  1 ─ 20  1 ─ 22  1 ─ 32 
 #> 
 #> [[2]]
-#> ── <edge sequence> 17/78 · from 3e67712 ────────────────────────────────────────
+#> ── <edge sequence> 17/78 · from 2e31475 ────────────────────────────────────────
 #>  [1] 9 ─ 34   10 ─ 34  14 ─ 34  15 ─ 34  16 ─ 34  19 ─ 34  20 ─ 34  21 ─ 34 
 #>  [9] 23 ─ 34  24 ─ 34  27 ─ 34  28 ─ 34  29 ─ 34  30 ─ 34  31 ─ 34  32 ─ 34 
 #> [17] 33 ─ 34 

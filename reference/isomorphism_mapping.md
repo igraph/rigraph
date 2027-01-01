@@ -225,7 +225,6 @@ For `graph.subisomorphic.lad()`, it has the following elements:
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
 [`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`subisomorphic_vf2()`](https://igraph.org/c/html/1.0.1/igraph-Isomorphism.html#igraph_subisomorphic_vf2)
 
 ## References
@@ -317,35 +316,35 @@ res$map
 domains <- c(list(5), rep(list(V(target)), 3))
 graph.subisomorphic.lad(pattern, target, domains = domains, all.maps = TRUE)$maps
 #> [[1]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 8 9 6
 #> 
 #> [[2]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 8 7 4
 #> 
 #> [[3]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 2 1 4
 #> 
 #> [[4]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 2 3 6
 #> 
 #> [[5]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 6 3 2
 #> 
 #> [[6]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 6 9 8
 #> 
 #> [[7]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 4 1 2
 #> 
 #> [[8]]
-#> ── <vertex sequence> 4/9 · from a7d9991 ────────────────────────────────────────
+#> ── <vertex sequence> 4/9 · from 6ca0528 ────────────────────────────────────────
 #> [1] 5 4 7 8
 #> 
 ```

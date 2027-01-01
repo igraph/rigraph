@@ -54,8 +54,7 @@ The vertex IDs of the central vertices.
 [`get_eids()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids),
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
-[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount)
+[`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
 
 ## See also
 
@@ -74,13 +73,13 @@ Other paths:
 ``` r
 tree <- make_tree(100, 7, mode = "out")
 graph_center(tree, mode = "all")
-#> ── <vertex sequence> 2/100 · from 5641413 ──────────────────────────────────────
+#> ── <vertex sequence> 2/100 · from dc55682 ──────────────────────────────────────
 #> [1] 1 2
 graph_center(tree, mode = "in")
-#> ── <vertex sequence> 1/100 · from 5641413 ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from dc55682 ──────────────────────────────────────
 #> [1] 1
 graph_center(tree, mode = "out")
-#> ── <vertex sequence> 85/100 · from 5641413 ─────────────────────────────────────
+#> ── <vertex sequence> 85/100 · from dc55682 ─────────────────────────────────────
 #>  [1]  16  17  18  19  20  21  22  23  24  25  26  27  28  29  30  31  32  33  34
 #> [20]  35  36  37  38  39  40  41  42  43  44  45  46  47  48  49  50  51  52  53
 #> [39]  54  55  56  57  58  59  60  61  62  63  64  65  66  67  68  69  70  71  72
@@ -90,11 +89,11 @@ graph_center(tree, mode = "out")
 # Without and with weights
 ring <- make_ring(10)
 graph_center(ring)
-#> ── <vertex sequence> 10/10 · from 3072305 ──────────────────────────────────────
+#> ── <vertex sequence> 10/10 · from fbe66c6 ──────────────────────────────────────
 #>  [1]  1  2  3  4  5  6  7  8  9 10
 # Add weights
 E(ring)$weight <- seq_len(ecount(ring))
 graph_center(ring)
-#> ── <vertex sequence> 1/10 · from 3072305 ───────────────────────────────────────
+#> ── <vertex sequence> 1/10 · from fbe66c6 ───────────────────────────────────────
 #> [1] 7
 ```

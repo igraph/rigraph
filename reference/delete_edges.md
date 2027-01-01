@@ -36,7 +36,6 @@ The graph, with the edges removed.
 [`count_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple),
 [`has_multiple()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple),
 [`vcount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount),
-[`ecount()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount),
 [`get_edgelist()`](https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist),
 [`is_directed()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed),
 [`edges()`](https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges)
@@ -75,7 +74,7 @@ Other functions for manipulating graph structure:
 g <- make_ring(10) %>%
   delete_edges(seq(1, 9, by = 2))
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── dbf0ce4 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── d455a69 ──
 #> ℹ undirected
 #> ℹ 10 vertices · 5 edges
 #> 
@@ -88,7 +87,7 @@ g
 g <- make_ring(10) %>%
   delete_edges("10|1")
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 9d663e5 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── c65bd6b ──
 #> ℹ undirected
 #> ℹ 10 vertices · 9 edges
 #> 
@@ -101,7 +100,7 @@ g
 g <- make_ring(5)
 g <- delete_edges(g, get_edge_ids(g, c(1, 5, 4, 5)))
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 00b0052 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 4a30b1d ──
 #> ℹ undirected
 #> ℹ 5 vertices · 3 edges
 #> 
