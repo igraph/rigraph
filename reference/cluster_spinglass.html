@@ -196,10 +196,10 @@ supplying ‘neg’ here.</p></dd>
 
 
 <dt id="arg-gamma-minus">gamma_minus<a class="anchor" aria-label="anchor" href="#arg-gamma-minus"></a></dt>
-<dd><p>Real constant, the <code>gamma_minus</code> parameter of the
+<dd><p>Real constant, the gamma.minus parameter of the
 algorithm. This specifies the balance between the importance of present and
 non-present negative weighted edges in a community. Smaller values of
-<code>gamma_minus</code> lead to communities with lesser negative intra-connectivity.
+gamma.minus, leads to communities with lesser negative intra-connectivity.
 If this argument is set to zero, the algorithm reduces to a graph coloring
 algorithm, using the number of spins as the number of colors. This argument
 is ignored if the ‘orig’ implementation is chosen.
@@ -245,7 +245,7 @@ nodes with many edges inside the community and few edges between outside it
 <p>This idea is reversed for edges having a negative weight, i.e. few negative
 edges inside a community and many negative edges between communities. Note
 that only the ‘neg’ implementation supports negative edge weights.</p>
-<p>The <code>cluster_spinglass()</code> function can solve two problems related to
+<p>The <code>spinglass.cummunity</code> function can solve two problems related to
 community detection. If the <code>vertex</code> argument is not given (or it is
 <code>NULL</code>), then the regular community detection problem is solved
 (approximately), i.e. partitioning the vertices into communities, by

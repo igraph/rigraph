@@ -56,11 +56,11 @@ of the adjacency matrix of the second graph.
 It is assumed that for the two supplied adjacency matrices `A` and `B`,
 both of size \\n\times n\\, the first \\m\\ rows(and columns) of `A` and
 `B` correspond to the same vertices in both graphs. That is, the \\n
-\times n\\ permutation matrix that defines the bijection is \\I_m \oplus
-P\\ for a \\(n-m)\times (n-m)\\ permutation matrix \\P\\ and \\m\\ times
-\\m\\ identity matrix \\I_m\\. The function `match_vertices()` estimates
-the permutation matrix \\P\\ via an optimization algorithm based on the
-Frank-Wolfe algorithm.
+\times n\\ permutation matrix that defines the bijection is \\I\_{m}
+\bigoplus P\\ for a \\(n-m)\times (n-m)\\ permutation matrix \\P\\ and
+\\m\\ times \\m\\ identity matrix \\I\_{m}\\. The function
+`match_vertices()` estimates the permutation matrix \\P\\ via an
+optimization algorithm based on the Frank-Wolfe algorithm.
 
 See references for further details.
 

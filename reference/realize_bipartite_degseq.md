@@ -60,8 +60,8 @@ vertices of the first partition and `TRUE` for the second, as in
 
 ## Details
 
-The `algorithm` argument controls in which order the vertices are
-selected during the course of the algorithm.
+The ‘method’ argument controls in which order the vertices are selected
+during the course of the algorithm.
 
 The “smallest” method selects the vertex with the smallest remaining
 degree, from either partition. The result is usually a graph with high

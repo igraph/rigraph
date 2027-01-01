@@ -104,7 +104,7 @@ vertex is generated based on `type_dist`. Then two vertices are selected
 uniformly randomly from the graph. The probability that they will be
 connected depends on the types of these vertices and is taken from
 `pref_matrix`. Then another two vertices are selected and this is
-repeated `edge_per_step` times in each time step.
+repeated `edges.per.step` times in each time step.
 
 For `sample_traits()` the simulation goes like this: a single vertex is
 added at each time step. This new vertex tries to connect to `k`

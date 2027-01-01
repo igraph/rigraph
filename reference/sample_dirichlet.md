@@ -22,8 +22,8 @@ sample_dirichlet(n, alpha)
 
 ## Value
 
-A `length(alpha)` times `n` matrix, whose columns are the sample
-vectors.
+A `dim` (length of the `alpha` vector for `sample_dirichlet()`) times
+`n` matrix, whose columns are the sample vectors.
 
 ## Details
 

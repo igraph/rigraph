@@ -13,8 +13,7 @@ sample_sphere_surface(dim, n = 1, ..., radius = 1, positive = TRUE)
 
 - dim:
 
-  Integer scalar, the dimension of the random vectors. It must be at
-  least two.
+  Integer scalar, the dimension of the random vectors.
 
 - n:
 
@@ -26,24 +25,23 @@ sample_sphere_surface(dim, n = 1, ..., radius = 1, positive = TRUE)
 
 - radius:
 
-  Numeric scalar, the radius of the sphere to sample. It must be
-  positive.
+  Numeric scalar, the radius of the sphere to sample.
 
 - positive:
 
-  Logical, whether to restrict sampling to the positive orthant, i.e. to
-  vectors without negative coordinates. This is the default; use `FALSE`
-  to sample from the entire sphere.
+  Logical, whether to sample from the positive orthant of the sphere.
 
 ## Value
 
-A `dim` times `n` matrix, whose columns are the sample vectors.
+A `dim` (length of the `alpha` vector for
+[`sample_dirichlet()`](https://r.igraph.org/reference/sample_dirichlet.md))
+times `n` matrix, whose columns are the sample vectors.
 
 ## Details
 
-`sample_sphere_surface()` generates uniform samples from the surface of
-a sphere with radius `radius` in `dim`-dimensional space, i.e. the
-Euclidean norm of the samples is equal to `radius`.
+`sample_sphere_surface()` generates uniform samples from \\S^{dim-1}\\
+(the `(dim-1)`-sphere) with radius `radius`, i.e. the Euclidean norm of
+the samples equal `radius`.
 
 ## Related documentation in the C library
 
@@ -61,7 +59,7 @@ Other latent position vector samplers:
 lpvs.sph <- sample_sphere_surface(dim = 10, n = 20, radius = 1)
 RDP.graph.3 <- sample_dot_product(lpvs.sph)
 vec.norm <- apply(lpvs.sph, 2, function(x) {
-  sqrt(sum(x^2))
+  sum(x^2)
 })
 vec.norm
 #>  [1] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

@@ -98,7 +98,7 @@ where \\\beta\\ is an attenuation parameter (set here by `exponent`) and
 \\\alpha\\ acts as a scaling parameter, and is set here (following
 Bonacich (1987)) such that the sum of squared scores is equal to the
 number of vertices. This allows 1 to be used as a reference value for
-the “middle” of the centrality range.) When \\\beta \rightarrow
+the “middle” of the centrality range.) When \\\beta \rightarrow \\\\
 1/\lambda\_{\mathbf{A}1}\\ (the reciprocal of the largest eigenvalue of
 \\\mathbf{A}\\), this is to within a constant multiple of the familiar
 eigenvector centrality score; for other values of \\\beta\\, the
@@ -106,11 +106,11 @@ behavior of the measure is quite different. In particular, \\\beta\\
 gives positive and negative weight to even and odd walks, respectively,
 as can be seen from the series expansion
 \\C\_{BP}\left(\alpha,\beta\right)=\alpha \sum\_{k=0}^\infty \beta^k
-\mathbf{A}^{k+1} \mathbf{1}\\ which converges so long as \\\|\beta\| \<
-1/\lambda\_{\mathbf{A}1}\\. The magnitude of \\\beta\\ controls the
-influence of distant actors on ego's centrality score, with larger
-magnitudes indicating slower rates of decay. (High rates, hence, imply a
-greater sensitivity to edge effects.)
+\\\\ \mathbf{A}^{k+1} \mathbf{1}\\ which converges so long as
+\\\|\beta\| \\\\ \< 1/\lambda\_{\mathbf{A}1}\\. The magnitude of
+\\\beta\\ controls the influence of distant actors on ego's centrality
+score, with larger magnitudes indicating slower rates of decay. (High
+rates, hence, imply a greater sensitivity to edge effects.)
 
 Interpretively, the Bonacich power measure corresponds to the notion
 that the power of a vertex is recursively defined by the sum of the

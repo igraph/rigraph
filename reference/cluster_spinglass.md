@@ -129,10 +129,10 @@ cluster_spinglass(
 
 - gamma_minus:
 
-  Real constant, the `gamma_minus` parameter of the algorithm. This
+  Real constant, the gamma.minus parameter of the algorithm. This
   specifies the balance between the importance of present and
   non-present negative weighted edges in a community. Smaller values of
-  `gamma_minus` lead to communities with lesser negative
+  gamma.minus, leads to communities with lesser negative
   intra-connectivity. If this argument is set to zero, the algorithm
   reduces to a graph coloring algorithm, using the number of spins as
   the number of colors. This argument is ignored if the ‘orig’
@@ -189,7 +189,7 @@ negative edges inside a community and many negative edges between
 communities. Note that only the ‘neg’ implementation supports negative
 edge weights.
 
-The `cluster_spinglass()` function can solve two problems related to
+The `spinglass.cummunity` function can solve two problems related to
 community detection. If the `vertex` argument is not given (or it is
 `NULL`), then the regular community detection problem is solved
 (approximately), i.e. partitioning the vertices into communities, by

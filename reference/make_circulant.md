@@ -2,7 +2,7 @@
 
 A circulant graph \\C_n^{\textrm{shifts}}\\ consists of \\n\\ vertices
 \\v_0, \ldots, v\_{n-1}\\ such that for each \\s_i\\ in the list of
-offsets `shifts`, \\v_j\\ is connected to \\v\_{(j + s_i) \bmod n}\\ for
+offsets `shifts`, \\v_j\\ is connected to \\v\_{(j + s_i) \mod n}\\ for
 all \\j\\.
 
 ## Usage

@@ -77,8 +77,7 @@ random dot product graphs</p>
 
 
 <dl><dt id="arg-dim">dim<a class="anchor" aria-label="anchor" href="#arg-dim"></a></dt>
-<dd><p>Integer scalar, the dimension of the random vectors.
-It must be at least two.</p></dd>
+<dd><p>Integer scalar, the dimension of the random vectors.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -90,25 +89,25 @@ It must be at least two.</p></dd>
 
 
 <dt id="arg-radius">radius<a class="anchor" aria-label="anchor" href="#arg-radius"></a></dt>
-<dd><p>Numeric scalar, the radius of the sphere to sample.
-It must be positive.</p></dd>
+<dd><p>Numeric scalar, the radius of the sphere to sample.</p></dd>
 
 
 <dt id="arg-positive">positive<a class="anchor" aria-label="anchor" href="#arg-positive"></a></dt>
-<dd><p>Logical, whether to restrict sampling to the positive orthant,
-i.e. to vectors without negative coordinates.
-This is the default; use <code>FALSE</code> to sample from the entire sphere.</p></dd>
+<dd><p>Logical, whether to sample from the positive orthant
+of the sphere.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>dim</code> times <code>n</code> matrix, whose columns are the sample vectors.</p>
+    <p>A <code>dim</code> (length of the <code>alpha</code> vector for
+<code><a href="sample_dirichlet.html">sample_dirichlet()</a></code>) times <code>n</code> matrix, whose columns are the sample
+vectors.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>sample_sphere_surface()</code> generates uniform samples from the surface of a
-sphere with radius <code>radius</code> in <code>dim</code>-dimensional space, i.e. the Euclidean
-norm of the samples is equal to <code>radius</code>.</p>
+    <p><code>sample_sphere_surface()</code> generates uniform samples from \(S^{dim-1}\)
+(the <code>(dim-1)</code>-sphere) with radius <code>radius</code>, i.e. the Euclidean
+norm of the samples equal <code>radius</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="related-documentation-in-the-c-library">Related documentation in the C library<a class="anchor" aria-label="anchor" href="#related-documentation-in-the-c-library"></a></h2>
@@ -126,7 +125,7 @@ norm of the samples is equal to <code>radius</code>.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">lpvs.sph</span> <span class="op">&lt;-</span> <span class="fu">sample_sphere_surface</span><span class="op">(</span>dim <span class="op">=</span> <span class="fl">10</span>, n <span class="op">=</span> <span class="fl">20</span>, radius <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">RDP.graph.3</span> <span class="op">&lt;-</span> <span class="fu"><a href="sample_dot_product.html">sample_dot_product</a></span><span class="op">(</span><span class="va">lpvs.sph</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">vec.norm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">lpvs.sph</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">vec.norm</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1</span>

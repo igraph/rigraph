@@ -132,13 +132,13 @@ inc <- matrix(sample(0:1, 15, repl = TRUE), 3, 5)
 colnames(inc) <- letters[1:5]
 rownames(inc) <- LETTERS[1:3]
 graph_from_biadjacency_matrix(inc)
-#> ── <igraph> ───────────────────────────────────────────────────────── ea8b822 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 240cd7b ──
 #> ℹ undirected · named · bipartite
-#> ℹ 8 vertices · 10 edges
+#> ℹ 8 vertices · 5 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → vertex: type <lgl>, name <chr>
 #> 
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
-#>  [1] A ─ a  C ─ a  A ─ c  B ─ c  C ─ c  A ─ d  B ─ d  C ─ d  A ─ e  C ─ e 
+#> [1] B ─ a  C ─ a  A ─ d  C ─ d  A ─ e 
 ```

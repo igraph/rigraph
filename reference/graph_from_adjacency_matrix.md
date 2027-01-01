@@ -236,7 +236,7 @@ g2 <- sample(
   matrix(ncol = 10) %>%
   graph_from_adjacency_matrix(weighted = TRUE)
 E(g2)$weight
-#> [1] 1 3 4 1 5 1 5
+#>  [1] 3 5 5 3 4 3 1 5 2 4 4 4
 
 ## various modes for weighted graphs, with some tests
 ## loops = "once": the diagonal holds the loop weights
@@ -350,9 +350,9 @@ g10 <- graph_from_adjacency_matrix(
   add_rownames = "code"
 )
 summary(g10)
-#> ── <igraph> ───────────────────────────────────────────────────────── cee1e52 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 5b250a6 ──
 #> ℹ directed · named · weighted
-#> ℹ 10 vertices · 55 edges
+#> ℹ 10 vertices · 57 edges
 #> 
 #> ── Attributes ──────────────────────────────────────────────────────────────────
 #> → vertex: name <chr>, code <chr>

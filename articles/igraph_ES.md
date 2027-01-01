@@ -100,7 +100,7 @@ aristas:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── c9bb3e8 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── cad97c7 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -127,7 +127,7 @@ aristas:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── c9bb3e8 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── cad97c7 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -259,7 +259,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── c109087 ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── 65ca4e6 ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -402,7 +402,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(g)
 ```
 
-    ## ── <igraph> Ring graph ────────────────────────────────────────────── 1e50fa1 ──
+    ## ── <igraph> Ring graph ────────────────────────────────────────────── 7f6920a ──
     ## ℹ undirected
     ## ℹ 5 vertices · 3 edges
     ## 
@@ -436,7 +436,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── 29e933e ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── c31f426 ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -517,7 +517,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 4366e9f ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 96946f7 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -601,7 +601,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from 4366e9f ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from 96946f7 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 Para eliminar atributos:
@@ -757,7 +757,17 @@ utilizando la función [`V()`](https://r.igraph.org/reference/V.md):
 
 ``` r
 
-graph <- make_full_graph(n=10)
+graph <- graph.full(n=10)
+```
+
+    ## Warning: `graph.full()` was deprecated in igraph 2.1.0.
+    ## ℹ Please use `make_full_graph()` instead.
+    ## This warning is displayed once per session.
+    ## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+    ## generated.
+
+``` r
+
 only_odd_vertices <- which(V(graph)%%2==1)
 length(only_odd_vertices)
 ```
@@ -773,7 +783,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from b2dd54d ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from ca641c1 ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -782,7 +792,7 @@ seq <- seq[1, 3]    # filtrar un conjunto de vértices existente
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from b2dd54d ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from ca641c1 ───────────────────────────────────────
     ## [1] 2 7
 
 Al seleccionar un vértice que no existe se produce un error:
@@ -872,7 +882,7 @@ Carmina (cuyo ID de vértice es el 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from 4366e9f ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 96946f7 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -883,7 +893,7 @@ Por supuesto, también funciona con nombres de vértices:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from 4366e9f ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 96946f7 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -910,7 +920,7 @@ vértice es el 6):
 E(g) [ 3:5 %--% 5:6 ]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from 4366e9f ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from 96946f7 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 Para que el operador `%--%` funcione con nombres, puedes construir
@@ -946,7 +956,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from 4366e9f ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from 96946f7 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 
@@ -1187,7 +1197,7 @@ leer o escribir:
 | Formato | Nombre corto | Método de lectura | Método de escritura |
 |----|----|----|----|
 | Lista de adyacencia (a.k.a. [LGL](https://lgl.sourceforge.net/#FileFormat)) | `lgl` | `read_graph(file, format = c("lgl"))` | `write_graph(graph, file, format = c("lgl"))` |
-| Matriz de adyacencia | `adjacency` | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, loops = "twice", add_colnames = NULL, add_rownames = NA)` | `as.matrix(graph, "adjacency")` |
+| Matriz de adyacencia | `adjacency` | `graph_from_adjacency_matrix(adjmatrix, mode = c("directed", "undirected", "max", "min", "upper","lower", "plus"), weighted = NULL, loops = "twice", add.colnames = NULL, add.rownames = NA)` | `as.matrix(graph, "adjacency")` |
 | DIMACS | `dimacs` | `read_graph(file, format = c("dimacs"))` | `write_graph(graph, file, format = c("dimacs"))` |
 | Edge list | `edgelist` | `read_graph(file, format = c("edgelist"))` | `write_graph(graph, file, format = c("edgelist"))` |
 | [GraphViz](https://www.graphviz.org) | `dot` | not supported yet | `write_graph(graph, file, format = c("dot"))` |
