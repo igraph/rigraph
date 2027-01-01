@@ -1,5 +1,36 @@
 <!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
 
+# igraph 2.99.99.9067
+
+## Bug fixes
+
+- Let a callback call igraph again (#253, #2851).
+
+- `write_graph()` warns when it skips attributes that GraphML, GML and DOT cannot store (#1847, #3257).
+
+- Legacy abbreviated arguments are recovered again when a new argument shares their prefix (#3259).
+
+## Features
+
+- `read_graph()` and `write_graph()` guess the format from the file extension (#511, #3256).
+
+- `as_edgelist()` gains `flat` argument to return the edges as a vector suitable for `make_graph()` (#864, #2440).
+
+- `graph_from_data_frame(vertex_ids = TRUE)` reads numeric vertex IDs, so `as_data_frame(what = "both")` round-trips unnamed graphs (#223, #2923).
+
+## Chore
+
+- Auto-update from GitHub Actions (#3261).
+
+## Documentation
+
+- Document isomorphism functions that return a mapping, the vertex order of `make_lattice()`, `make_()`/`sample_()` in the generators article, and fill values in `add_edges()` (#588, #1651, #3078, #3255).
+
+## Performance
+
+- `as_adjacency_matrix(sparse = FALSE)` builds weighted matrices directly in C (#3254).
+
+
 # igraph 2.99.99.9066
 
 ## Bug fixes

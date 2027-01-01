@@ -408,11 +408,11 @@ read_graph <- function(
     ) %||%
       "edgelist"
   }
-  if (
-    !is.character(file) ||
-      length(grep("://", file, fixed = TRUE)) > 0 ||
-      length(grep("~", file, fixed = TRUE)) > 0
-  ) {
+  if (is.character(file)) {
+    # The C readers do not expand `~`.
+    file <- path.expand(file)
+  }
+  if (!is.character(file) || length(grep("://", file, fixed = TRUE)) > 0) {
     buffer <- read.graph.toraw(file)
     file <- tempfile()
     write.graph.fromraw(buffer, file)
@@ -591,11 +591,11 @@ write_graph <- function(
     ) %||%
       "edgelist"
   }
-  if (
-    !is.character(file) ||
-      length(grep("://", file, fixed = TRUE)) > 0 ||
-      length(grep("~", file, fixed = TRUE)) > 0
-  ) {
+  if (is.character(file)) {
+    # The C writers do not expand `~`.
+    file <- path.expand(file)
+  }
+  if (!is.character(file) || length(grep("://", file, fixed = TRUE)) > 0) {
     tmpfile <- TRUE
     origfile <- file
     file <- tempfile()
