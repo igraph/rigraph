@@ -288,10 +288,23 @@ equal_graphs <- function(g1, g2, ..., use_names = TRUE, vertex_attrs = NULL) {
   TRUE
 }
 
+# R keeps a weak reference alive as long as its key is reachable,
+# so making a new one for every vertex or edge sequence piles them up
+# until the graph is freed (#288): the graph's environment keeps one.
+# A graph read back from a file holds a dead reference, which is replaced.
+graph_weak_ref <- function(env) {
+  ref <- env$.weak_ref
+  if (is.null(ref) || !identical(weak_ref_key(ref), env)) {
+    ref <- make_weak_ref(env, NULL)
+    assign(".weak_ref", ref, envir = env)
+  }
+  ref
+}
+
 add_vses_graph_ref <- function(vses, graph) {
   ref <- get_vs_ref(graph)
   if (!is.null(ref)) {
-    attr(vses, "env") <- make_weak_ref(ref, NULL)
+    attr(vses, "env") <- graph_weak_ref(ref)
     attr(vses, "graph") <- get_graph_id(graph)
   } else {
     ne <- new.env()
