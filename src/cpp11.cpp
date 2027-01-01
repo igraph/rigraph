@@ -532,6 +532,7 @@ extern SEXP Rx_igraph_diameter(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_adj(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_pairs(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_es_path(SEXP, SEXP, SEXP);
+extern SEXP Rx_igraph_es_vnames(SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_farthest_points(SEXP, SEXP, SEXP, SEXP);
 extern SEXP Rx_igraph_finalizer(void);
 extern SEXP Rx_igraph_get_adjedgelist(SEXP, SEXP, SEXP);
@@ -1086,6 +1087,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"Rx_igraph_es_adj",                                        (DL_FUNC) &Rx_igraph_es_adj,                                         4},
     {"Rx_igraph_es_pairs",                                      (DL_FUNC) &Rx_igraph_es_pairs,                                       3},
     {"Rx_igraph_es_path",                                       (DL_FUNC) &Rx_igraph_es_path,                                        3},
+    {"Rx_igraph_es_vnames",                                     (DL_FUNC) &Rx_igraph_es_vnames,                                      3},
     {"Rx_igraph_farthest_points",                               (DL_FUNC) &Rx_igraph_farthest_points,                                4},
     {"Rx_igraph_finalizer",                                     (DL_FUNC) &Rx_igraph_finalizer,                                      0},
     {"Rx_igraph_get_adjedgelist",                               (DL_FUNC) &Rx_igraph_get_adjedgelist,                                3},

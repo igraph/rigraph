@@ -1046,3 +1046,42 @@ test_that("create_es_list() builds the same edge sequences as indexing E()", {
   expect_identical(as_ids(res[[4]]), c("b|c", "b|c", "e|f"))
   expect_true(identical_graphs(get_es_graph(res[[1]]), g))
 })
+
+test_that("E() labels edges by vertex names like paste() of ends()", {
+  eager <- function(g, ids) {
+    el <- ends(g, edges = ids)
+    paste(el[, 1], el[, 2], sep = "|")
+  }
+  names <- list(
+    letters[1:6],
+    c("\u00e4", "b", NA, "d", "\u00fc", "f"),
+    c(1.5, 2, 3, 4, 5, 6),
+    factor(c("x", "y", "z", "u", "v", "w"))
+  )
+  for (directed in c(TRUE, FALSE)) {
+    g <- make_graph(c(1, 2, 2, 3, 3, 1, 4, 2, 5, 5), n = 6, directed = directed)
+    for (nm in names) {
+      g <- set_vertex_attr(g, "name", value = nm)
+      vnames <- attr(E(g), "vnames")
+
+      expect_identical(vnames, eager(g, 1:5))
+      expect_identical(vnames[c(4, 9, NA)], eager(g, 1:5)[c(4, 9, NA)])
+      expect_identical(attr(E(g)[2:4], "vnames"), eager(g, 2:4))
+      expect_identical(as.vector(E(g)[eager(g, 2)]), 2L)
+      expect_identical(
+        attr(create_es_list(g, list(c(1, 3)))[[1]], "vnames"),
+        eager(g, c(1, 3))
+      )
+      expect_identical(attr(c(E(g)[1], E(g)[3]), "vnames"), eager(g, c(1, 3)))
+
+      file <- withr::local_tempfile()
+      saveRDS(E(g)[1:3], file)
+      expect_identical(attr(readRDS(file), "vnames"), eager(g, 1:3))
+
+      changed <- vnames
+      changed[2] <- "zz"
+      expect_identical(changed[1:2], c(eager(g, 1), "zz"))
+      expect_identical(vnames, eager(g, 1:5))
+    }
+  }
+})

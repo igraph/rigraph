@@ -703,8 +703,15 @@ E <- function(
     names(res) <- edge_attr(graph)$name[res]
   }
   if (is_named(graph)) {
-    el <- ends(graph, edges = res)
-    attr(res, "vnames") <- paste(el[, 1], el[, 2], sep = "|")
+    # The `"from|to"` labels of the edges, as `paste()` of the vertex names
+    # of `ends()` would give them, built lazily in C: only the labels that
+    # are read are built, so `E(graph)[1]` does not build one per edge.
+    attr(res, "vnames") <- .Call(
+      Rx_igraph_es_vnames,
+      graph,
+      as.integer(res),
+      as.character(vertex_attr(graph, "name"))
+    )
   }
 
   class(res) <- "igraph.es"
