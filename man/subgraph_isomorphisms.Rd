@@ -71,11 +71,9 @@ Defaults to \code{NULL}.
 Logical scalar, whether to search for an induced subgraph.
 It is \code{FALSE} by default.
 }
-\item{time.limit}{
-The processor time limit for the computation, in seconds.
-It defaults to \code{Inf}, which means no limit.
 }
-}
+To limit execution time, use base R's \code{\link[=setTimeLimit]{setTimeLimit()}} (for example,
+\code{setTimeLimit(cpu = 1, transient = TRUE)}).
 }
 
 \section{\sQuote{vf2} method}{

@@ -120,8 +120,7 @@ migrations <- list(
       domains,
       induced,
       map,
-      all.maps,
-      time.limit
+      all.maps
     ) {},
     new = function(
       pattern,
@@ -130,8 +129,7 @@ migrations <- list(
       domains = NULL,
       induced = FALSE,
       map = TRUE,
-      all.maps = FALSE,
-      time.limit = Inf
+      all.maps = FALSE
     ) {},
     when = "3.0.0"
   ),

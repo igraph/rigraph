@@ -121,16 +121,22 @@ graph.subisomorphic.lad <- function(
   domains = NULL,
   induced = FALSE,
   map = TRUE,
-  all.maps = FALSE,
-  time.limit = Inf
+  all.maps = FALSE
 ) {
+  # `time.limit` was removed in igraph 3.0.0. Catch it here, before the
+  # generated argument handling below, which would otherwise report it
+  # as an unexpected argument to this function.
+  if ("time.limit" %in% base::names(base::substitute(...()))) {
+    cli::cli_abort(c(
+      "{.arg time.limit} was removed in igraph 3.0.0.",
+      i = "Use {.fn setTimeLimit} instead."
+    ))
+  }
   # BEGIN GENERATED ARG_HANDLE: graph.subisomorphic.lad, do not edit, see tools/generate-migrations.R
   # fmt: skip
   if (...length() > 0L) {
-    .arg_forbidden <- base::intersect(base::names(base::sys.call()), base::c("t"))
-    if (base::length(.arg_forbidden) > 0L) cli::cli_abort(base::c("Argument {.arg {(.arg_forbidden)}} matches multiple formal arguments of {.fn graph.subisomorphic.lad}.", i = "Spell out the full argument name."))
-    # Pre-3.0.0 signature: graph.subisomorphic.lad(pattern, target, domains, induced, map, all.maps, time.limit)
-    .old_signature <- function(domains, induced, map, all.maps, time.limit, ...) {
+    # Pre-3.0.0 signature: graph.subisomorphic.lad(pattern, target, domains, induced, map, all.maps)
+    .old_signature <- function(domains, induced, map, all.maps, ...) {
       if (...length() > 0L) {
         .arg_extra <- base::names(base::substitute(...()))
         .arg_extra <- .arg_extra[base::nzchar(.arg_extra)]
@@ -141,16 +147,14 @@ graph.subisomorphic.lad <- function(
         if (!base::missing(domains)) base::c(domains = "domains"),
         if (!base::missing(induced)) base::c(induced = "induced"),
         if (!base::missing(map)) base::c(map = "map"),
-        if (!base::missing(all.maps)) base::c(all.maps = "all.maps"),
-        if (!base::missing(time.limit)) base::c(time.limit = "time.limit")
+        if (!base::missing(all.maps)) base::c(all.maps = "all.maps")
       ))
     }
     .arg_given <- base::c(
       if (!base::missing(domains)) "domains",
       if (!base::missing(induced)) "induced",
       if (!base::missing(map)) "map",
-      if (!base::missing(all.maps)) "all.maps",
-      if (!base::missing(time.limit)) "time.limit"
+      if (!base::missing(all.maps)) "all.maps"
     )
     .arg_handle <- base::eval(base::as.call(base::c(base::quote(.old_signature), base::structure(base::rep(base::list(NULL), base::length(.arg_given)), names = .arg_given), base::quote(...))))
     .arg_recovered <- .arg_handle$recovered[!base::is.element(.arg_handle$recovered, .arg_given)]
@@ -160,7 +164,7 @@ graph.subisomorphic.lad <- function(
       .arg_dots <- base::substitute(...())
       .arg_tags <- base::as.character(base::names(.arg_dots))
       .arg_tags <- .arg_tags[base::nzchar(.arg_tags) & !base::vapply(.arg_dots, base::identical, base::logical(1L), base::quote(expr = ))]
-      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("domains", "induced", "map", "all.maps", "time.limit")[base::pmatch(.arg_tags, base::c("domains", "induced", "map", "all.maps", "time.limit"), duplicates.ok = TRUE)])]
+      .arg_tag_of <- .arg_tags[base::match(.arg_recovered, base::c("domains", "induced", "map", "all.maps")[base::pmatch(.arg_tags, base::c("domains", "induced", "map", "all.maps"), duplicates.ok = TRUE)])]
       .arg_shown <- base::ifelse(base::is.na(.arg_tag_of), .arg_recovered, base::paste0(.arg_tag_of, " = "))
       lifecycle::deprecate_soft(
         "3.0.0",
@@ -178,11 +182,6 @@ graph.subisomorphic.lad <- function(
   ensure_igraph(pattern)
   ensure_igraph(target)
   induced <- as.logical(induced)
-  if (time.limit == Inf) {
-    time.limit <- 0
-  } else {
-    time.limit <- as.numeric(time.limit)
-  }
   map <- as.logical(map)
   all.maps <- as.logical(all.maps)
   if (!is.null(domains)) {
@@ -207,7 +206,6 @@ graph.subisomorphic.lad <- function(
     target,
     domains,
     induced,
-    time.limit,
     map,
     all.maps
   )
@@ -555,8 +553,6 @@ graph.isomorphic.bliss <- function(
 #' @param induced Logical scalar, whether to search for an induced subgraph.
 #' @param map Logical scalar, whether to return one mapping in `map`.
 #' @param all.maps Logical scalar, whether to return all mappings in `maps`.
-#' @param time.limit CPU time limit for the LAD search, in seconds.
-#'   `Inf` (the default) means no limit.
 #'
 #' @return A named list.
 #'   For `graph.isomorphic.vf2()`, `graph.isomorphic.bliss()` and
@@ -818,11 +814,9 @@ is_isomorphic_to <- isomorphic
 #'       Logical scalar, whether to search for an induced subgraph.
 #'       It is `FALSE` by default.
 #'     }
-#'     \item{time.limit}{
-#'       The processor time limit for the computation, in seconds.
-#'       It defaults to `Inf`, which means no limit.
-#'     }
 #'   }
+#' To limit execution time, use base R's [setTimeLimit()] (for example,
+#' `setTimeLimit(cpu = 1, transient = TRUE)`).
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
@@ -1136,10 +1130,9 @@ graph.count.isomorphisms.vf2 <- function(
 #'     \item{induced}{
 #'       Logical scalar, whether to search for an induced subgraph. It is `FALSE` by default.
 #'     }
-#'     \item{time.limit}{
-#'       The processor time limit for the computation, in seconds. It defaults to `Inf`, which means no limit.
-#'     }
 #'   }
+#' To limit execution time, use base R's [setTimeLimit()] (for example,
+#' `setTimeLimit(cpu = 1, transient = TRUE)`).
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
@@ -1534,11 +1527,9 @@ isomorphisms <- function(
 #'       Logical scalar, whether to search for an induced subgraph.
 #'       It is `FALSE` by default.
 #'     }
-#'     \item{time.limit}{
-#'       The processor time limit for the computation, in seconds.
-#'       It defaults to `Inf`, which means no limit.
-#'     }
 #'   }
+#' To limit execution time, use base R's [setTimeLimit()] (for example,
+#' `setTimeLimit(cpu = 1, transient = TRUE)`).
 #'
 #' @section \sQuote{vf2} method:
 #' This method uses the VF2 algorithm by Cordella, Foggia et al., see
