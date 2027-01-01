@@ -170,3 +170,39 @@ test_that("cli print.igraph: a graph without vertices prints no vertex attribute
   )
   expect_snapshot(print(g, full = TRUE, vertex.attributes = TRUE))
 })
+
+test_that("truncated printing matches printing everything and keeping the head", {
+  set.seed(1)
+  chr <- paste0(
+    "v",
+    sample.int(1e6, 300, replace = TRUE),
+    " \u2192 w",
+    1:300,
+    " "
+  )
+  chr[c(5, 90)] <- NA
+  chr[
+    3
+  ] <- "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+  chr[250] <- "tab\there, far past the first lines"
+  vectors <- list(chr = chr, num = c(1:299, 123456.5), int = 1:1234)
+
+  for (x in vectors) {
+    for (width in c(10, 45, 80)) {
+      for (max_lines in c(0, 1, 4)) {
+        for (max_print in c(99999, 100, 50)) {
+          withr::local_options(width = width, max.print = max_print)
+          expect_identical(
+            capture.output(print_cli_lines(x, max_lines, "+ omitted\n")),
+            capture.output(head_print(
+              x,
+              omitted_footer = "+ omitted\n",
+              quote = FALSE,
+              max_lines = max_lines
+            ))
+          )
+        }
+      }
+    }
+  }
+})
