@@ -491,7 +491,7 @@ test_that("[ sums the weights of parallel edges", {
 })
 
 test_that("[ returns edge IDs for i and j with edges = TRUE", {
-  g <- make_graph(c(1, 2, 1, 3, 2, 3, 3, 1))
+  g <- make_graph(c(1, 2, 1, 3, 2, 3, 3, 1), directed = TRUE)
   expect_equal(
     as.matrix(g[1:3, 1:3, edges = TRUE]),
     matrix(c(0, 0, 4, 1, 0, 0, 2, 3, 0), 3)
@@ -744,7 +744,7 @@ test_that("[ manipulation handles errors properly", {
 })
 
 test_that("[<- sets the number of edges of a cell in a graph without attribute", {
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
   g[1, 2] <- 2
   expect_equal(g[1, 2], 2)
   expect_equal(ecount(g), 2)
@@ -865,7 +865,7 @@ test_that("[<- deletes all parallel edges of a cell", {
   g[1, 2] <- FALSE
   expect_equal(as_edgelist(g), matrix(c(2, 3), 1))
 
-  g <- make_graph(c(1, 2, 2, 1, 1, 2, 2, 3), n = 3)
+  g <- make_graph(c(1, 2, 2, 1, 1, 2, 2, 3), n = 3, directed = TRUE)
   g[from = 1, to = 2] <- NULL
   expect_equal(as_edgelist(g), matrix(c(2, 2, 1, 3), 2))
 
@@ -898,7 +898,7 @@ test_that("[<- deletes with negative and logical indices", {
 })
 
 test_that("[<- recycles values over the cells in column-major order", {
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
   A <- matrix(0, 3, 3)
   A[1:2, 2:3] <- g[1:2, 2:3, attr = "weight", loops = TRUE] <- 1:4
   expect_equal(as_unnamed_dense_matrix(g[]), A)
@@ -930,15 +930,15 @@ test_that("[<- assigns a character attribute", {
 })
 
 test_that("[<- changes a cell given more than once only once", {
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
   g[from = c(1, 1), to = c(2, 2)] <- TRUE
   expect_equal(ecount(g), 1)
 
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
   g[c(1, 1), 2, attr = "weight"] <- 5
   expect_equal(E(g)$weight, 5)
 
-  g <- make_empty_graph(3)
+  g <- make_empty_graph(3, directed = TRUE)
   expect_snapshot(error = TRUE, {
     g[c(1, 1), 2, attr = "weight"] <- c(5, 7)
   })
