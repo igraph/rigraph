@@ -170,3 +170,58 @@ test_that("cli print.igraph: a graph without vertices prints no vertex attribute
   )
   expect_snapshot(print(g, full = TRUE, vertex.attributes = TRUE))
 })
+
+test_that("truncated printing matches printing everything and keeping the head", {
+  expect_same_head <- function(x, max_lines) {
+    expect_identical(
+      capture.output(print_cli_lines(x, max_lines, "+ omitted\n")),
+      capture.output(head_print(
+        x,
+        omitted_footer = "+ omitted\n",
+        quote = FALSE,
+        max_lines = max_lines
+      ))
+    )
+  }
+
+  set.seed(1)
+  chr <- paste0(
+    "v",
+    sample.int(1e6, 300, replace = TRUE),
+    " \u2192 w",
+    1:300,
+    " "
+  )
+  chr[c(5, 90)] <- NA
+  chr[3] <- strrep("\u00e9", 12)
+  # Strings `print()` escapes, so they print wider than `nchar()` says.
+  invalid <- rawToChar(as.raw(c(0x61, 0xff)))
+  odd <- c("tab\there", "back\\slash", "c1\u0085", invalid)
+  bytes <- "caf\xe9"
+  Encoding(bytes) <- "bytes"
+  odd <- c(odd, bytes)
+  vectors <- list(
+    chr = chr,
+    odd_first = c(odd, chr),
+    odd_late = c(chr, odd),
+    num = c(1:299, 123456.5),
+    int = 1:1234
+  )
+
+  for (x in vectors) {
+    for (width in c(10, 45, 80)) {
+      for (max_lines in c(0, 1, 2.5, 4)) {
+        for (max_print in c(99999, 100, 50)) {
+          withr::local_options(width = width, max.print = max_print)
+          expect_same_head(x, max_lines)
+        }
+      }
+    }
+  }
+
+  # Outside UTF-8, non-ASCII strings print as `<U+00E9>`.
+  withr::local_locale(c(LC_CTYPE = "C"))
+  withr::local_options(width = 45)
+  expect_same_head(vectors$chr, 2)
+  expect_same_head(vectors$int, 2)
+})
