@@ -91,6 +91,36 @@ test_that("variable lookup in environment works", {
   expect_equal(as.vector(E(g)[.env$index]), 3)
 
   expect_equal(as.vector(E(g)[.data$index >= 15]), 6:10)
+  expect_equal(as.vector(V(g)[.data$name %in% c("b", "c")]), 2:3)
+})
+
+test_that("attributes in an index are those of the sequence's elements", {
+  g <- make_ring(10, directed = TRUE)
+  V(g)$color <- rep(c("red", "blue"), 5)
+  E(g)$weight <- 1:10
+
+  expect_equal(as.vector(V(g)[3:6][color == "red"]), c(3, 5))
+  expect_equal(as.vector(E(g)[3:6][weight > 4]), 5:6)
+  expect_equal(as.vector(E(g)[3:6][.data$weight > 4]), 5:6)
+  expect_equal(as.vector(E(g)[3:6][.from(4)]), 4)
+})
+
+test_that("an index computes only the attributes it refers to", {
+  # Subsetting this attribute errors, so an index that reads no attribute
+  # must not subset it.
+  local_mocked_s3_method(
+    "[",
+    "igraph_test_no_subset",
+    function(x, ...) stop("attribute was subset")
+  )
+  g <- make_ring(5)
+  V(g)$fragile <- structure(1:5, class = "igraph_test_no_subset")
+  E(g)$fragile <- structure(1:5, class = "igraph_test_no_subset")
+
+  expect_equal(as.vector(V(g)[1:2]), 1:2)
+  expect_equal(as.vector(E(g)[1:2]), 1:2)
+  expect_error(V(g)[fragile > 2], "attribute was subset")
+  expect_error(E(g)[fragile > 2], "attribute was subset")
 })
 
 test_that("V(g) returns complete iterator, completeness is lost with next subsetting", {

@@ -739,6 +739,20 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
   res
 }
 
+# Bind each attribute in `attrs`, restricted to the elements `idx` of a vertex
+# or edge sequence, and `.data`, the list of them all, into the data mask `env`
+# of `[.igraph.vs` and `[.igraph.es`. The bindings are lazy, so an index
+# expression computes only the attributes it refers to, and `V(g)[1:10]` does
+# not subset every attribute of every vertex.
+bind_seq_attrs_lazily <- function(env, attrs, idx) {
+  exprs <- lapply(names(attrs), function(name) {
+    rlang::expr(attrs[[!!name]][idx])
+  })
+  names(exprs) <- names(attrs)
+  rlang::env_bind_lazy(env, !!!exprs)
+  rlang::env_bind_lazy(env, .data = lapply(attrs, `[`, idx))
+}
+
 #' Indexing vertex sequences
 #'
 #' Vertex sequences can be indexed very much like a plain numeric R vector,
@@ -1015,12 +1029,6 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
       na_ok = na_ok
     )
   } else {
-    attrs <- vertex_attr(graph)
-    xvec <- as.vector(x)
-    for (i in seq_along(attrs)) {
-      attrs[[i]] <- attrs[[i]][xvec]
-    }
-
     env <- parent.frame()
 
     # Functions (only visible if called or if no duplicate)
@@ -1037,19 +1045,22 @@ simple_vs_index <- function(x, i, na_ok = FALSE) {
       .from = .from,
       from = from,
       .to = .to,
-      to = to,
-      .data = list(attrs)
+      to = to
     ))
 
     # Data objects (visible by default)
-    bottom <- rlang::new_environment(
-      parent = top,
-      c(
-        attrs,
-        .env = env,
-        .data = list(attrs)
-      )
+    bottom <- rlang::new_environment(parent = top)
+    bind_seq_attrs_lazily(
+      bottom,
+      .Call(
+        Rx_igraph_mybracket2,
+        graph,
+        igraph_t_idx_attr,
+        igraph_attr_idx_vertex
+      ),
+      as.vector(x)
     )
+    bottom$.env <- env
 
     data_mask <- rlang::new_data_mask(bottom, top)
 
@@ -1411,12 +1422,6 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
   if (is.null(graph)) {
     res <- lapply(lapply(args, rlang::eval_tidy), simple_es_index, x = x)
   } else {
-    attrs <- edge_attr(graph)
-    xvec <- as.vector(x)
-    for (i in seq_along(attrs)) {
-      attrs[[i]] <- attrs[[i]][xvec]
-    }
-
     env <- parent.frame()
 
     # Functions (only visible if called or if no duplicate)
@@ -1434,17 +1439,24 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     ))
 
     # Data objects (visible by default)
-    bottom <- rlang::new_environment(
-      parent = top,
-      c(
-        attrs,
-        .igraph.from = list(.Call(Rx_igraph_copy_from, graph)[as.numeric(x)]),
-        .igraph.to = list(.Call(Rx_igraph_copy_to, graph)[as.numeric(x)]),
-        .igraph.graph = list(graph),
-        .env = env,
-        .data = list(attrs)
-      )
+    bottom <- rlang::new_environment(parent = top)
+    bind_seq_attrs_lazily(
+      bottom,
+      .Call(
+        Rx_igraph_mybracket2,
+        graph,
+        igraph_t_idx_attr,
+        igraph_attr_idx_edge
+      ),
+      as.vector(x)
     )
+    rlang::env_bind_lazy(
+      bottom,
+      .igraph.from = .Call(Rx_igraph_copy_from, graph)[as.numeric(x)],
+      .igraph.to = .Call(Rx_igraph_copy_to, graph)[as.numeric(x)]
+    )
+    bottom$.igraph.graph <- graph
+    bottom$.env <- env
 
     data_mask <- rlang::new_data_mask(bottom, top)
 
