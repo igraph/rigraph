@@ -100,7 +100,7 @@ aristas:
 g
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 9b21fd0 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 87e4ad9 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -127,7 +127,7 @@ aristas:
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── 9b21fd0 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 87e4ad9 ──
     ## ℹ undirected · named
     ## ℹ 10 vertices · 2 edges
     ## 
@@ -259,7 +259,7 @@ g <- g %>%
 g
 ```
 
-    ## ── <igraph> Zachary ───────────────────────────────────────────────── e924f77 ──
+    ## ── <igraph> Zachary ───────────────────────────────────────────────── 2610d49 ──
     ## ℹ undirected
     ## ℹ 40 vertices · 86 edges
     ## 
@@ -402,7 +402,7 @@ graph1 <- make_tree(127, 2, mode = "undirected")
 summary(g)
 ```
 
-    ## ── <igraph> Ring graph ────────────────────────────────────────────── 8c0ff99 ──
+    ## ── <igraph> Ring graph ────────────────────────────────────────────── fd074cd ──
     ## ℹ undirected
     ## ℹ 5 vertices · 3 edges
     ## 
@@ -436,7 +436,7 @@ graph1 <- sample_grg(100, 0.2)
 summary(graph1)
 ```
 
-    ## ── <igraph> Geometric random graph ────────────────────────────────── cacd8c8 ──
+    ## ── <igraph> Geometric random graph ────────────────────────────────── 57758d1 ──
     ## ℹ undirected
     ## ℹ 100 vertices · 499 edges
     ## 
@@ -517,7 +517,7 @@ E(g)$is_formal <- c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
 summary(g)
 ```
 
-    ## ── <igraph> ───────────────────────────────────────────────────────── b9a8c09 ──
+    ## ── <igraph> ───────────────────────────────────────────────────────── 32277e0 ──
     ## ℹ undirected · named
     ## ℹ 7 vertices · 9 edges
     ## 
@@ -601,7 +601,7 @@ V(g)$name[1:3] <- c("Alejandra", "Bruno", "Carmina")
 V(g)
 ```
 
-    ## ── <vertex sequence> 7/7 · named · from b9a8c09 ────────────────────────────────
+    ## ── <vertex sequence> 7/7 · named · from 32277e0 ────────────────────────────────
     ## [1] Alejandra Bruno     Carmina   Moshe     Nang      Samira    Ibrahim
 
 Para eliminar atributos:
@@ -773,7 +773,7 @@ seq <- V(graph)[2, 3, 7]
 seq
 ```
 
-    ## ── <vertex sequence> 3/10 · from 11651fe ───────────────────────────────────────
+    ## ── <vertex sequence> 3/10 · from cd5c881 ───────────────────────────────────────
     ## [1] 2 3 7
 
 ``` r
@@ -782,7 +782,7 @@ seq <- seq[1, 3]    # filtrar un conjunto de vértices existente
 seq
 ```
 
-    ## ── <vertex sequence> 2/10 · from 11651fe ───────────────────────────────────────
+    ## ── <vertex sequence> 2/10 · from cd5c881 ───────────────────────────────────────
     ## [1] 2 7
 
 Al seleccionar un vértice que no existe se produce un error:
@@ -792,7 +792,7 @@ Al seleccionar un vértice que no existe se produce un error:
 seq <- V(graph)[2, 3, 7, "foo", 3.5]
 ```
 
-    ## Error in `simple_vs_index()` at rigraph/R/iterators.R:1045:7:
+    ## Error in `simple_vs_index()` at rigraph/R/iterators.R:1058:7:
     ## ! Unknown vertex selected.
 
 Los nombres de los atributos también pueden utilizarse tal cual dentro
@@ -872,7 +872,7 @@ Carmina (cuyo ID de vértice es el 3):
 E(g)[.from(3)]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from b9a8c09 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 32277e0 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -883,7 +883,7 @@ Por supuesto, también funciona con nombres de vértices:
 E(g)[.from("Carmina")]
 ```
 
-    ## ── <edge sequence> 4/9 · vertex names · from b9a8c09 ───────────────────────────
+    ## ── <edge sequence> 4/9 · vertex names · from 32277e0 ───────────────────────────
     ## [1] Alejandra ─ Carmina  Carmina ─ Moshe      Carmina ─ Nang      
     ## [4] Carmina ─ Samira
 
@@ -910,7 +910,7 @@ vértice es el 6):
 E(g) [ 3:5 %--% 5:6 ]
 ```
 
-    ## ── <edge sequence> 3/9 · vertex names · from b9a8c09 ───────────────────────────
+    ## ── <edge sequence> 3/9 · vertex names · from 32277e0 ───────────────────────────
     ## [1] Carmina ─ Nang    Carmina ─ Samira  Nang ─ Samira
 
 Para que el operador `%--%` funcione con nombres, puedes construir
@@ -946,7 +946,7 @@ women
 E(g)[men %--% women]
 ```
 
-    ## ── <edge sequence> 5/9 · vertex names · from b9a8c09 ───────────────────────────
+    ## ── <edge sequence> 5/9 · vertex names · from 32277e0 ───────────────────────────
     ## [1] Alejandra ─ Bruno  Alejandra ─ Moshe  Carmina ─ Moshe    Carmina ─ Nang    
     ## [5] Nang ─ Samira
 
