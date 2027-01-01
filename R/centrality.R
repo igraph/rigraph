@@ -111,17 +111,26 @@ graph.strength <- function(
 #' `evcent()` was renamed to [eigen_centrality()] to create a more
 #' consistent API.
 #' @inheritParams eigen_centrality
+#' @param scale `r lifecycle::badge("deprecated")` Ignored, with a warning:
+#'   scores are always scaled so that the largest one is 1.
 #' @keywords internal
 #' @export
 evcent <- function(
   graph,
   directed = FALSE,
-  scale = TRUE,
+  scale = deprecated(),
   weights = NULL,
   options = arpack_defaults()
 ) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "evcent()", "eigen_centrality()")
+  if (lifecycle::is_present(scale)) {
+    lifecycle::deprecate_warn(
+      "2.1.1",
+      "evcent(scale)",
+      details = "Scores are always scaled so that the largest one is 1."
+    )
+  }
   eigen_centrality(
     graph = graph,
     directed = directed,

@@ -7,7 +7,7 @@
 centralization.evcent(
   graph,
   directed = FALSE,
-  scale = TRUE,
+  scale = deprecated(),
   options = arpack_defaults(),
   normalized = TRUE
 )
