@@ -153,11 +153,15 @@ typed attribute listings) and <code>"classic"</code> (the historical
 <code>IGRAPH ... DNW-</code> header relied on by tutorials and parsers).</p></dd>
 
 <dt>return.vs.es</dt>
-<dd><p>Whether functions that return a set or sequence of vertices/edges
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a>
+Whether functions that return a set or sequence of vertices/edges
 should return formal vertex/edge sequence objects.
 This option was introduced in igraph version 1.0.0 and defaults to TRUE.
-If your package requires the old behavior, you can set it to FALSE in the <code>.onLoad</code> function of your package,
-without affecting other packages.</p></dd>
+Setting it to <code>FALSE</code> is deprecated as of igraph 3.0.0: it was a
+performance workaround, and vertex and edge sequences are now about as
+fast to create as plain vectors. To get plain vertex or edge IDs, call
+<code><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer()</a></code> on the result (or <code>lapply(result, as.integer)</code> for a
+list of sequences); to get vertex names, call <code><a href="as_ids.html">as_ids()</a></code>.</p></dd>
 
 <dt>sparsematrices</dt>
 <dd><p>Whether to use the <code>Matrix</code> package for (sparse) matrices.

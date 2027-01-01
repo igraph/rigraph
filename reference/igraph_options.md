@@ -121,11 +121,16 @@ The currently used parameters in alphabetical order:
 
 - return.vs.es:
 
-  Whether functions that return a set or sequence of vertices/edges
-  should return formal vertex/edge sequence objects. This option was
-  introduced in igraph version 1.0.0 and defaults to TRUE. If your
-  package requires the old behavior, you can set it to FALSE in the
-  `.onLoad` function of your package, without affecting other packages.
+  **\[deprecated\]** Whether functions that return a set or sequence of
+  vertices/edges should return formal vertex/edge sequence objects. This
+  option was introduced in igraph version 1.0.0 and defaults to TRUE.
+  Setting it to `FALSE` is deprecated as of igraph 3.0.0: it was a
+  performance workaround, and vertex and edge sequences are now about as
+  fast to create as plain vectors. To get plain vertex or edge IDs, call
+  [`as.integer()`](https://rdrr.io/r/base/integer.html) on the result
+  (or `lapply(result, as.integer)` for a list of sequences); to get
+  vertex names, call
+  [`as_ids()`](https://r.igraph.org/reference/as_ids.md).
 
 - sparsematrices:
 
