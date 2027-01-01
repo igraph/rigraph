@@ -1183,11 +1183,14 @@ test_that("evcent() works without passing on `scale`", {
   expect_equal(evcent(g)$vector, c(1, rep(0.5, 4)))
 })
 
-test_that("evcent() errors when `scale` is passed, like eigen_centrality()", {
+test_that("evcent() warns that `scale` is ignored", {
   g <- make_star(5, mode = "undirected")
-  withr::local_options(lifecycle_verbosity = "quiet")
-  expect_error(evcent(g, scale = FALSE), class = "defunctError")
-  expect_error(evcent(g, scale = TRUE), class = "defunctError")
+  rlang::local_options(lifecycle_verbosity = "warning")
+  for (scale in c(FALSE, TRUE)) {
+    warnings <- capture_warnings(res <- evcent(g, scale = scale))
+    expect_match(warnings, "`scale` argument", all = FALSE)
+    expect_equal(res, suppressWarnings(evcent(g)))
+  }
 })
 
 test_that("arpack() errors well", {

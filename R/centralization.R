@@ -6,6 +6,8 @@
 #' `centralization.evcent()` was renamed to [centr_eigen()] to create a more
 #' consistent API.
 #' @inheritParams centr_eigen
+#' @param scale `r lifecycle::badge("deprecated")` Ignored, with a warning:
+#'   scores are always scaled so that the largest one is 1.
 #' @keywords internal
 #' @export
 centralization.evcent <- function(
@@ -17,10 +19,16 @@ centralization.evcent <- function(
 ) {
   # nocov start
   lifecycle::deprecate_warn("2.0.0", "centralization.evcent()", "centr_eigen()")
+  if (lifecycle::is_present(scale)) {
+    lifecycle::deprecate_warn(
+      "2.1.1",
+      "centralization.evcent(scale)",
+      details = "Scores are always scaled so that the largest one is 1."
+    )
+  }
   centr_eigen(
     graph = graph,
     directed = directed,
-    scale = scale,
     options = options,
     normalized = normalized
   )
