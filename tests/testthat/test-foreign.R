@@ -254,6 +254,26 @@ test_that("reading a missing DIMACS file errors", {
   )
 })
 
+test_that("paths with a tilde inside go straight to the C reader and writer", {
+  # Windows short temp paths look like C:\Users\RUNNER~1\AppData\...
+  dir <- file.path(withr::local_tempdir(), "RUNNER~1")
+  dir.create(dir)
+  g <- make_ring(3)
+
+  path <- file.path(dir, "g.graphml")
+  write_graph(g, path, format = "graphml")
+  expect_isomorphic(read_graph(path, format = "graphml"), g)
+
+  expect_error(
+    write_graph(g, file.path(dir, "missing", "g.ncol"), format = "ncol"),
+    "Cannot write .ncol file"
+  )
+  expect_error(
+    read_graph(file.path(dir, "missing.dimacs"), format = "dimacs"),
+    "Cannot read edgelist"
+  )
+})
+
 test_that("reading graph, unused argument", {
   lgl_path <- withr::local_tempfile(pattern = "testfile", fileext = ".lgl")
   g <- make_graph(c(1, 2, 2, 3), directed = TRUE)

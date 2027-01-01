@@ -205,11 +205,11 @@ max_cliques <- function(
 
   # Handle file and subset modes (original functionality)
   if (!is.null(file)) {
-    if (
-      !is.character(file) ||
-        length(grep("://", file, fixed = TRUE)) > 0 ||
-        length(grep("~", file, fixed = TRUE)) > 0
-    ) {
+    if (is.character(file)) {
+      # The C writer does not expand `~`.
+      file <- path.expand(file)
+    }
+    if (!is.character(file) || length(grep("://", file, fixed = TRUE)) > 0) {
       tmpfile <- TRUE
       origfile <- file
       file <- tempfile()

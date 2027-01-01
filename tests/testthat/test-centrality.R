@@ -372,13 +372,16 @@ test_that("betweenness()'s normalization works well", {
 })
 
 test_that("betweenness() normalizes to zero in graphs with fewer than three vertices", {
-  expect_equal(betweenness(make_empty_graph(1), normalized = TRUE), 0)
+  expect_equal(
+    betweenness(make_empty_graph(1, directed = TRUE), normalized = TRUE),
+    0
+  )
   expect_equal(
     betweenness(make_graph(c(1, 2), directed = FALSE), normalized = TRUE),
     c(0, 0)
   )
   expect_equal(
-    betweenness(make_graph(c(1, 2, 2, 1)), normalized = TRUE),
+    betweenness(make_graph(c(1, 2, 2, 1), directed = TRUE), normalized = TRUE),
     c(0, 0)
   )
 })
