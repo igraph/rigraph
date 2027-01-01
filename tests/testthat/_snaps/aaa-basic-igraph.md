@@ -137,7 +137,7 @@
     Code
       get_all_eids_between_impl(graph = g, from = 1, to = 2)
     Output
-      + 0/0 edges:
+      numeric(0)
 
 # get_all_eids_between_impl errors
 
