@@ -73,6 +73,16 @@ lattice(
 
 An igraph graph.
 
+## Details
+
+The vertices are ordered with the first dimension varying fastest, like
+the rows of [`expand.grid()`](https://rdrr.io/r/base/expand.grid.html).
+In a lattice with `dimvector = c(d1, d2, d3)`, the vertex at position
+`(i1, i2, i3)` (counted from 1 in each dimension) has the ID
+`i1 + (i2 - 1) * d1 + (i3 - 1) * d1 * d2`, and the same pattern holds
+for any number of dimensions. The graph has no vertex names; the
+examples show how to add names that give the position of each vertex.
+
 ## Related documentation in the C library
 
 [`square_lattice()`](https://igraph.org/c/html/1.0.1/igraph-Generators.html#igraph_square_lattice)
@@ -101,7 +111,7 @@ Other deterministic constructors:
 
 ``` r
 make_lattice(c(5, 5, 5))
-#> ── <igraph> Lattice graph ─────────────────────────────────────────── c5e016b ──
+#> ── <igraph> Lattice graph ─────────────────────────────────────────── 11dcd88 ──
 #> ℹ undirected
 #> ℹ 125 vertices · 300 edges
 #> 
@@ -121,7 +131,7 @@ make_lattice(c(5, 5, 5))
 #>  [55] 20 ─ 25    20 ─ 45    21 ─ 22    21 ─ 46    22 ─ 23    22 ─ 47   
 #> + ... omitted several edges
 make_lattice(length = 5, dim = 3)
-#> ── <igraph> Lattice graph ─────────────────────────────────────────── 46045e0 ──
+#> ── <igraph> Lattice graph ─────────────────────────────────────────── 1509d32 ──
 #> ℹ undirected
 #> ℹ 125 vertices · 300 edges
 #> 
@@ -140,4 +150,22 @@ make_lattice(length = 5, dim = 3)
 #>  [49] 18 ─ 19    18 ─ 23    18 ─ 43    19 ─ 20    19 ─ 24    19 ─ 44   
 #>  [55] 20 ─ 25    20 ─ 45    21 ─ 22    21 ─ 46    22 ─ 23    22 ─ 47   
 #> + ... omitted several edges
+
+# Name the vertices by their position in the lattice
+dims <- c(3, 2)
+g <- make_lattice(dims)
+pos <- expand.grid(row = seq_len(dims[1]), col = seq_len(dims[2]))
+V(g)$name <- paste0("(", pos$row, ",", pos$col, ")")
+g
+#> ── <igraph> Lattice graph ─────────────────────────────────────────── ef5c2ba ──
+#> ℹ undirected · named
+#> ℹ 6 vertices · 7 edges
+#> 
+#> ── Attributes ──────────────────────────────────────────────────────────────────
+#> → graph:  name <chr>, dimvector <dbl>, nei <dbl>, mutual <lgl>, circular <lgl>
+#> → vertex: name <chr>
+#> 
+#> ── Edges (vertex names) ────────────────────────────────────────────────────────
+#> [1] (1,1) ─ (2,1)  (1,1) ─ (1,2)  (2,1) ─ (3,1)  (2,1) ─ (2,2)  (3,1) ─ (3,2) 
+#> [6] (1,2) ─ (2,2)  (2,2) ─ (3,2) 
 ```

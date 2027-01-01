@@ -80,7 +80,7 @@ is_tree(g, details = TRUE)
 #> [1] TRUE
 #> 
 #> $root
-#> ── <vertex sequence> 1/7 · from c1778db ────────────────────────────────────────
+#> ── <vertex sequence> 1/7 · from f600f85 ────────────────────────────────────────
 #> [1] 1
 #> 
 ```

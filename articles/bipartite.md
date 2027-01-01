@@ -49,7 +49,7 @@ membership_matrix
 
 g <- graph_from_biadjacency_matrix(membership_matrix)
 g
-#> ── <igraph> ───────────────────────────────────────────────────────── b516360 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── b400956 ──
 #> ℹ undirected · named · bipartite
 #> ℹ 9 vertices · 9 edges
 #> 
@@ -178,7 +178,7 @@ clubs are connected if they share at least one member.
 
 proj <- bipartite_projection(g)
 proj$proj1
-#> ── <igraph> ───────────────────────────────────────────────────────── 655659b ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e7dc7fc ──
 #> ℹ undirected · named · weighted
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -189,7 +189,7 @@ proj$proj1
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #> [1] Ada ─ Bo  Ada ─ Cy  Bo ─ Cy   Bo ─ Di   Cy ─ Di   Di ─ Ed
 proj$proj2
-#> ── <igraph> ───────────────────────────────────────────────────────── b942113 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 5e86492 ──
 #> ℹ undirected · named · weighted
 #> ℹ 4 vertices · 4 edges
 #> 

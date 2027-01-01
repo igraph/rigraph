@@ -41,7 +41,10 @@ The graph, with the edges (and attributes) added.
 ## Details
 
 If attributes are supplied, and they are not present in the graph, their
-values for the original edges of the graph are set to `NA`.
+values for the original edges of the graph are set to `NA` for atomic
+attributes and `NULL` for list attributes. Attributes that are present
+in the graph but not supplied are set to `NA` for the new edges, also if
+they are list attributes.
 
 ## Related documentation in the C library
 
@@ -97,7 +100,7 @@ g <- make_empty_graph(n = 5, directed = TRUE) %>%
   set_edge_attr("color", value = "red") %>%
   add_edges(c(5, 1), color = "green")
 E(g)[[]]
-#> ── <edge sequence> 5/5 · from ec5645c ──────────────────────────────────────────
+#> ── <edge sequence> 5/5 · from 94dc133 ──────────────────────────────────────────
 #>   tail head tid hid color
 #> 1    1    2   1   2   red
 #> 2    2    3   2   3   red
@@ -105,4 +108,28 @@ E(g)[[]]
 #> 4    4    5   4   5   red
 #> 5    5    1   5   1 green
 plot(g)
+
+
+# Missing values for attributes that only some edges have
+g <- make_ring(3) %>%
+  set_edge_attr("weight", value = 1:3) %>%
+  add_edges(c(1, 1), label = list(c("a", "b")))
+edge_attr(g)
+#> $weight
+#> [1]  1  2  3 NA
+#> 
+#> $label
+#> $label[[1]]
+#> NULL
+#> 
+#> $label[[2]]
+#> NULL
+#> 
+#> $label[[3]]
+#> NULL
+#> 
+#> $label[[4]]
+#> [1] "a" "b"
+#> 
+#> 
 ```

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9066</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9067</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,34 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9067" id="igraph-299999067">igraph 2.99.99.9067<a class="anchor" aria-label="anchor" href="#igraph-299999067"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9067">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9067"></a></h3>
+<ul><li><p>Let a callback call igraph again (<a href="https://github.com/igraph/rigraph/issues/253" class="external-link">#253</a>, <a href="https://github.com/igraph/rigraph/issues/2851" class="external-link">#2851</a>).</p></li>
+<li><p><code><a href="../reference/write_graph.html">write_graph()</a></code> warns when it skips attributes that GraphML, GML and DOT cannot store (<a href="https://github.com/igraph/rigraph/issues/1847" class="external-link">#1847</a>, <a href="https://github.com/igraph/rigraph/issues/3257" class="external-link">#3257</a>).</p></li>
+<li><p>Legacy abbreviated arguments are recovered again when a new argument shares their prefix (<a href="https://github.com/igraph/rigraph/issues/3259" class="external-link">#3259</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="features-2-99-99-9067">Features<a class="anchor" aria-label="anchor" href="#features-2-99-99-9067"></a></h3>
+<ul><li><p><code><a href="../reference/read_graph.html">read_graph()</a></code> and <code><a href="../reference/write_graph.html">write_graph()</a></code> guess the format from the file extension (<a href="https://github.com/igraph/rigraph/issues/511" class="external-link">#511</a>, <a href="https://github.com/igraph/rigraph/issues/3256" class="external-link">#3256</a>).</p></li>
+<li><p><code><a href="../reference/as_edgelist.html">as_edgelist()</a></code> gains <code>flat</code> argument to return the edges as a vector suitable for <code><a href="../reference/make_graph.html">make_graph()</a></code> (<a href="https://github.com/igraph/rigraph/issues/864" class="external-link">#864</a>, <a href="https://github.com/igraph/rigraph/issues/2440" class="external-link">#2440</a>).</p></li>
+<li><p><code>graph_from_data_frame(vertex_ids = TRUE)</code> reads numeric vertex IDs, so <code>as_data_frame(what = "both")</code> round-trips unnamed graphs (<a href="https://github.com/igraph/rigraph/issues/223" class="external-link">#223</a>, <a href="https://github.com/igraph/rigraph/issues/2923" class="external-link">#2923</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="chore-2-99-99-9067">Chore<a class="anchor" aria-label="anchor" href="#chore-2-99-99-9067"></a></h3>
+<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/igraph/rigraph/issues/3261" class="external-link">#3261</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-2-99-99-9067">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-99-99-9067"></a></h3>
+<ul><li>Document isomorphism functions that return a mapping, the vertex order of <code><a href="../reference/make_lattice.html">make_lattice()</a></code>, <code><a href="../reference/make_.html">make_()</a></code>/<code><a href="../reference/sample_.html">sample_()</a></code> in the generators article, and fill values in <code><a href="../reference/add_edges.html">add_edges()</a></code> (<a href="https://github.com/igraph/rigraph/issues/588" class="external-link">#588</a>, <a href="https://github.com/igraph/rigraph/issues/1651" class="external-link">#1651</a>, <a href="https://github.com/igraph/rigraph/issues/3078" class="external-link">#3078</a>, <a href="https://github.com/igraph/rigraph/issues/3255" class="external-link">#3255</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-2-99-99-9067">Performance<a class="anchor" aria-label="anchor" href="#performance-2-99-99-9067"></a></h3>
+<ul><li>
+<code>as_adjacency_matrix(sparse = FALSE)</code> builds weighted matrices directly in C (<a href="https://github.com/igraph/rigraph/issues/3254" class="external-link">#3254</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9066" id="igraph-299999066">igraph 2.99.99.9066<a class="anchor" aria-label="anchor" href="#igraph-299999066"></a></h2>
 <div class="section level3">

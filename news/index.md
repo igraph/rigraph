@@ -1,5 +1,64 @@
 # Changelog
 
+## igraph 2.99.99.9067
+
+### Bug fixes
+
+- Let a callback call igraph again
+  ([\#253](https://github.com/igraph/rigraph/issues/253),
+  [\#2851](https://github.com/igraph/rigraph/issues/2851)).
+
+- [`write_graph()`](https://r.igraph.org/reference/write_graph.md) warns
+  when it skips attributes that GraphML, GML and DOT cannot store
+  ([\#1847](https://github.com/igraph/rigraph/issues/1847),
+  [\#3257](https://github.com/igraph/rigraph/issues/3257)).
+
+- Legacy abbreviated arguments are recovered again when a new argument
+  shares their prefix
+  ([\#3259](https://github.com/igraph/rigraph/issues/3259)).
+
+### Features
+
+- [`read_graph()`](https://r.igraph.org/reference/read_graph.md) and
+  [`write_graph()`](https://r.igraph.org/reference/write_graph.md) guess
+  the format from the file extension
+  ([\#511](https://github.com/igraph/rigraph/issues/511),
+  [\#3256](https://github.com/igraph/rigraph/issues/3256)).
+
+- [`as_edgelist()`](https://r.igraph.org/reference/as_edgelist.md) gains
+  `flat` argument to return the edges as a vector suitable for
+  [`make_graph()`](https://r.igraph.org/reference/make_graph.md)
+  ([\#864](https://github.com/igraph/rigraph/issues/864),
+  [\#2440](https://github.com/igraph/rigraph/issues/2440)).
+
+- `graph_from_data_frame(vertex_ids = TRUE)` reads numeric vertex IDs,
+  so `as_data_frame(what = "both")` round-trips unnamed graphs
+  ([\#223](https://github.com/igraph/rigraph/issues/223),
+  [\#2923](https://github.com/igraph/rigraph/issues/2923)).
+
+### Chore
+
+- Auto-update from GitHub Actions
+  ([\#3261](https://github.com/igraph/rigraph/issues/3261)).
+
+### Documentation
+
+- Document isomorphism functions that return a mapping, the vertex order
+  of [`make_lattice()`](https://r.igraph.org/reference/make_lattice.md),
+  [`make_()`](https://r.igraph.org/reference/make_.md)/[`sample_()`](https://r.igraph.org/reference/sample_.md)
+  in the generators article, and fill values in
+  [`add_edges()`](https://r.igraph.org/reference/add_edges.md)
+  ([\#588](https://github.com/igraph/rigraph/issues/588),
+  [\#1651](https://github.com/igraph/rigraph/issues/1651),
+  [\#3078](https://github.com/igraph/rigraph/issues/3078),
+  [\#3255](https://github.com/igraph/rigraph/issues/3255)).
+
+### Performance
+
+- `as_adjacency_matrix(sparse = FALSE)` builds weighted matrices
+  directly in C
+  ([\#3254](https://github.com/igraph/rigraph/issues/3254)).
+
 ## igraph 2.99.99.9066
 
 ### Bug fixes

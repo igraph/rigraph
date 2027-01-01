@@ -1,7 +1,10 @@
 # Add vertices to a graph
 
 If attributes are supplied, and they are not present in the graph, their
-values for the original vertices of the graph are set to `NA`.
+values for the original vertices of the graph are set to `NA` for atomic
+attributes and `NULL` for list attributes. Attributes that are present
+in the graph but not supplied are set to `NA` for the new vertices, also
+if they are list attributes.
 
 ## Usage
 
@@ -80,7 +83,7 @@ g <- make_empty_graph(directed = TRUE) %>%
     4, 5
   ))
 g
-#> ── <igraph> ───────────────────────────────────────────────────────── 8da141a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e70d16a ──
 #> ℹ directed
 #> ℹ 5 vertices · 4 edges
 #> 
@@ -90,7 +93,7 @@ g
 #> ── Edges ───────────────────────────────────────────────────────────────────────
 #> [1] 1 → 2  2 → 3  3 → 4  4 → 5 
 V(g)[[]]
-#> ── <vertex sequence> 5/5 · from 8da141a ────────────────────────────────────────
+#> ── <vertex sequence> 5/5 · from e70d16a ────────────────────────────────────────
 #>   color
 #> 1   red
 #> 2   red

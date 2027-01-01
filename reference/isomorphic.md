@@ -48,6 +48,12 @@ is_isomorphic_to(
 ## Value
 
 Logical scalar, `TRUE` if the graphs are isomorphic.
+[`graph.isomorphic.vf2()`](https://r.igraph.org/reference/isomorphism_mapping.md)
+and
+[`graph.isomorphic.bliss()`](https://r.igraph.org/reference/isomorphism_mapping.md)
+also return one mapping between the vertices of the two graphs, and
+[`isomorphisms()`](https://r.igraph.org/reference/isomorphisms.md)
+returns all of them.
 
 ## ‘auto’ method
 
@@ -142,6 +148,7 @@ Other graph isomorphism:
 [`canonical_permutation()`](https://r.igraph.org/reference/canonical_permutation.md),
 [`count_isomorphisms()`](https://r.igraph.org/reference/count_isomorphisms.md),
 [`count_subgraph_isomorphisms()`](https://r.igraph.org/reference/count_subgraph_isomorphisms.md),
+[`graph.subisomorphic.lad()`](https://r.igraph.org/reference/isomorphism_mapping.md),
 [`graph_from_isomorphism_class()`](https://r.igraph.org/reference/graph_from_isomorphism_class.md),
 [`isomorphism_class()`](https://r.igraph.org/reference/isomorphism_class.md),
 [`isomorphisms()`](https://r.igraph.org/reference/isomorphisms.md),

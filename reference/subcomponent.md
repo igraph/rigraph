@@ -99,12 +99,12 @@ subcomponent(g, 1, "in")
 #> deprecated in igraph 3.0.0.
 #> ℹ Detected call: subcomponent(graph, vertex, mode)
 #> ℹ Use instead: subcomponent(graph, vertex, mode = )
-#> ── <vertex sequence> 1/100 · from 89a10cd ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from 755c6ce ──────────────────────────────────────
 #> [1] 1
 subcomponent(g, 1, "out")
-#> ── <vertex sequence> 1/100 · from 89a10cd ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from 755c6ce ──────────────────────────────────────
 #> [1] 1
 subcomponent(g, 1, "all")
-#> ── <vertex sequence> 1/100 · from 89a10cd ──────────────────────────────────────
+#> ── <vertex sequence> 1/100 · from 755c6ce ──────────────────────────────────────
 #> [1] 1
 ```
