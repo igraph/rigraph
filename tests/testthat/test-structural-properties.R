@@ -21,7 +21,7 @@ test_that("dfs() does not pad order", {
   g <- make_star(3, mode = "in")
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 
-  local_igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
   expect_equal(as.numeric(dfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
   expect_equal(
     as.numeric(
@@ -280,7 +280,7 @@ test_that("bfs() does not pad order", {
   g <- make_star(3, mode = "in")
   expect_equal(as.numeric(bfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 
-  local_igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
   expect_equal(as.numeric(bfs(g, root = 2, unreachable = FALSE)$order), c(2, 1))
 })
 
@@ -1339,7 +1339,7 @@ test_that("shortest_paths() tail arguments and legacy positional recovery", {
   g <- make_ring(5, directed = TRUE)
 
   # Plain indices: the es wrapper cannot represent 'no inbound edge' entries.
-  local_igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
   res <- shortest_paths(
     g,
     1,

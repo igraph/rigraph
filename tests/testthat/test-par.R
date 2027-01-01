@@ -57,6 +57,38 @@ test_that("with_igraph_opt works", {
   expect_true(inherits(res, "matrix"))
 })
 
+test_that("setting `return.vs.es` to FALSE is deprecated, but still works", {
+  g <- make_ring(3)
+
+  lifecycle::expect_deprecated(local_igraph_options(return.vs.es = FALSE))
+  expect_false(igraph_opt("return.vs.es"))
+  expect_false(inherits(neighbors(g, 1), "igraph.vs"))
+
+  lifecycle::expect_deprecated(
+    res <- with_igraph_opt(list(return.vs.es = FALSE), neighbors(g, 1))
+  )
+  expect_false(inherits(res, "igraph.vs"))
+})
+
+test_that("with_igraph_opt() raises the deprecation itself when it is an error", {
+  rlang::local_options(lifecycle_verbosity = "error")
+  g <- make_ring(3)
+
+  expect_error(
+    with_igraph_opt(list(return.vs.es = FALSE), neighbors(g, 1)),
+    class = "defunctError"
+  )
+  expect_true(igraph_opt("return.vs.es"))
+})
+
+test_that("setting `return.vs.es` to TRUE, or reading it, is not deprecated", {
+  rlang::local_options(lifecycle_verbosity = "error")
+
+  expect_no_condition(local_igraph_options(return.vs.es = TRUE))
+  expect_true(igraph_opt("return.vs.es"))
+  expect_no_condition(igraph_options("return.vs.es"))
+})
+
 # ---- ellipsis migration: argument coverage ----------------------------
 
 test_that("igraph_opt() falls back to `default` for unset options", {

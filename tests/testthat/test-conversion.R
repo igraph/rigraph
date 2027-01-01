@@ -795,8 +795,7 @@ test_that("as_adj_list works", {
 
 test_that("as_adj_list works when return.vs.es is FALSE", {
   igraph_local_seed(42)
-  on.exit(try(igraph_options(old)), add = TRUE)
-  old <- igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
 
   g <- sample_gnp(50, 2 / 50)
   adj_list <- as_adj_list(g)

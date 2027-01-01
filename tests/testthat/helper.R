@@ -233,3 +233,15 @@ same_result <- function(x, y) {
   }
   isTRUE(all.equal(x, y))
 }
+
+# Sets the deprecated `return.vs.es = FALSE` for the rest of the calling test,
+# for tests of that still supported path.
+# Only setting it is quiet, so that deprecations the test checks itself
+# still come through; "quiet" also holds when IGRAPH_LIFECYCLE_ERRORS makes
+# deprecations errors (setup-lifecycle.R).
+local_return_vs_es_false <- function(.local_envir = parent.frame()) {
+  rlang::with_options(
+    lifecycle_verbosity = "quiet",
+    local_igraph_options(return.vs.es = FALSE, .in = .local_envir)
+  )
+}

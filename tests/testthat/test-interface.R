@@ -193,8 +193,7 @@ test_that("neighbors works", {
   }
 
   # test with return.vs.es = FALSE
-  on.exit(try(igraph_options(old)), add = TRUE)
-  old <- igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
 
   al <- as_adj_list(g, mode = "all")
   expect_s3_class(neighbors(g, vertex = 1, mode = "out"), NA)
@@ -239,8 +238,7 @@ test_that("adjacent_vertices works", {
   }
 
   # test with return.vs.es = FALSE
-  on.exit(try(igraph_options(old)), add = TRUE)
-  old <- igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
 
   al <- as_adj_list(g, mode = "all")
   test_vertices <- c(1, 7, 38, 75, 99)
@@ -264,8 +262,7 @@ test_that("incident_edges works", {
   }
 
   # test with return.vs.es = FALSE
-  on.exit(try(igraph_options(old)), add = TRUE)
-  old <- igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
 
   el <- as_adj_edge_list(g, mode = "all")
   test_vertices <- c(1, 7, 38, 75, 99)
