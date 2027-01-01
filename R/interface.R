@@ -1301,7 +1301,7 @@ incident_edges <- function(
   res <- lapply(res, `+`, 1)
 
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_es, graph = graph, es = E(graph))
+    res <- create_es_list(graph, res)
   }
 
   if (is_named(graph)) {

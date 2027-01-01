@@ -492,7 +492,7 @@ EDGE_INDICES_LIST:
     OUTCONV:
         OUT: |-
             if (igraph_opt("return.vs.es")) {
-              %I% <- lapply(%I%, unsafe_create_es, graph = %I1%, es = E(%I1%))
+              %I% <- create_es_list(%I1%, %I%)
             }
 
 'ARPACK_STORAGE':

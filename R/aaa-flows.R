@@ -137,7 +137,7 @@ all_st_cuts_impl <- function(
     target - 1
   )
   if (igraph_opt("return.vs.es")) {
-    res$cuts <- lapply(res$cuts, unsafe_create_es, graph = graph, es = E(graph))
+    res$cuts <- create_es_list(graph, res$cuts)
   }
   if (igraph_opt("return.vs.es")) {
     res$partition1s <- create_vs_list(graph, res$partition1s)
@@ -174,7 +174,7 @@ all_st_mincuts_impl <- function(
     capacity
   )
   if (igraph_opt("return.vs.es")) {
-    res$cuts <- lapply(res$cuts, unsafe_create_es, graph = graph, es = E(graph))
+    res$cuts <- create_es_list(graph, res$cuts)
   }
   if (igraph_opt("return.vs.es")) {
     res$partition1s <- create_vs_list(graph, res$partition1s)

@@ -524,29 +524,39 @@ create_vs_list <- function(graph, idx_list) {
   # attribute setting).
   verts <- V(graph)
   .Call(
-    Rx_igraph_vs_list,
+    Rx_igraph_seq_list,
     idx_list,
-    # `Rx_igraph_vs_list` takes character names only; numeric or factor names
+    # `Rx_igraph_seq_list` takes character names only; numeric or factor names
     # would otherwise be dropped. `names<-` coerces the same way.
     if (is_named(graph)) as.character(vertex_attr(graph)[["name"]]) else NULL,
+    NULL,
     attr(verts, "env"),
-    attr(verts, "graph")
+    attr(verts, "graph"),
+    "igraph.vs"
   )
 }
 
-# Internal function to quickly convert integer vectors to igraph.es
-# for use after C code, when NA and bounds checking is unnecessary
-# Also allows us to construct V(graph) outside the function call in
-# lapply() so it's created only once.
-unsafe_create_es <- function(graph, idx, es = NULL) {
-  if (is.null(es)) {
-    es <- E(graph)
-  }
-  # `simple_es_index()` already carries the graph reference over from `es`,
-  # so the weak reference built once by `E(graph)` is shared across calls.
-  simple_es_index(es, idx, na_ok = TRUE)
+# Build a list of edge sequences from a list of edge-ID vectors.
+#
+# The edge counterpart of `create_vs_list()`. It replaces building each
+# sequence with `simple_es_index(E(graph), idx)`, which costs
+# O(length(idx_list) * ecount(graph)) on a named graph because
+# `simple_es_index()` indexes vectors of all edges once per element.
+# Here `E(graph)` is built once, and C subsets its edge names and `vnames`
+# for each element.
+create_es_list <- function(graph, idx_list) {
+  es <- E(graph)
+  .Call(
+    Rx_igraph_seq_list,
+    idx_list,
+    # `names<-` in `E()` has already coerced the edge names to character.
+    attr(es, "names"),
+    attr(es, "vnames"),
+    attr(es, "env"),
+    attr(es, "graph"),
+    "igraph.es"
+  )
 }
-
 
 #' Edges of a graph
 #'

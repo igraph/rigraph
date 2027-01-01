@@ -2879,28 +2879,53 @@ static void *Rx_igraph_altrep_to(SEXP vec, Rboolean writeable) {
 static R_altrep_class_t Rx_igraph_altrep_from_class;
 static R_altrep_class_t Rx_igraph_altrep_to_class;
 
-/* Batch constructor for a list of vertex sequences.
+/* Subset `src` by the 1-based IDs in `pidx` into a fresh STRSXP.
+ * STRING_ELT() does no range checking, so an invalid ID would read past the
+ * end of `src`. Callers pass IDs straight from the C core, which are always in
+ * range; NA mirrors what the R subset `src[idx]` gives for NA or out-of-range
+ * IDs. */
+static SEXP Rx_igraph_subset_strings(SEXP src, const int *pidx, R_xlen_t len) {
+  R_xlen_t nsource=XLENGTH(src);
+  SEXP res=PROTECT(Rf_allocVector(STRSXP, len));
+  for (R_xlen_t k=0; k < len; k++) {
+    int j=pidx[k];
+    if (j == NA_INTEGER || j < 1 || j > nsource) {
+      SET_STRING_ELT(res, k, NA_STRING);
+    } else {
+      SET_STRING_ELT(res, k, STRING_ELT(src, j - 1));
+    }
+  }
+  UNPROTECT(1);
+  return res;
+}
+
+/* Batch constructor for a list of vertex or edge sequences.
  *
- * Builds the whole `lapply(idx_list, unsafe_create_vs, ...)` result in one C
- * pass: for each vertex-ID vector it produces a fresh integer payload, attaches
- * the corresponding vertex names (when the graph is named), and sets the shared
- * `env` weak reference, the `graph` id and the `igraph.vs` class. This keeps the
- * per-object R overhead (closure call, `as.integer`, name subset,
- * `attributes<-`) out of the loop entirely.
+ * Builds the whole list in one C pass: for each ID vector it produces a fresh
+ * integer payload, attaches the corresponding names (vertex names, or edge
+ * names and `vnames` for edge sequences), and sets the shared `env` weak
+ * reference, the `graph` id and the class. This keeps the per-object R
+ * overhead (closure call, `as.integer`, name subset, `attributes<-`) out of
+ * the loop entirely.
  *
- *   idx_list  : VECSXP of vertex-ID vectors (integer or double)
- *   names_src : graph's full vertex-name STRSXP, or NULL for unnamed graphs
- *   env       : the shared weak reference (or env) to set as the "env" attr
- *   graph_id  : graph id (character scalar), or NULL to skip the "graph" attr
+ *   idx_list   : VECSXP of 1-based ID vectors (integer or double)
+ *   names_src  : full STRSXP of vertex names (vertex sequences) or edge names
+ *                (edge sequences) to subset into "names", or NULL for none
+ *   vnames_src : full STRSXP of "from|to" edge labels to subset into "vnames",
+ *                or NULL for none (always NULL for vertex sequences)
+ *   env        : the shared weak reference (or env) to set as the "env" attr
+ *   graph_id   : graph id (character scalar), or NULL to skip the "graph" attr
+ *   cls        : class, "igraph.vs" or "igraph.es"
  */
-SEXP Rx_igraph_vs_list(SEXP idx_list, SEXP names_src, SEXP env, SEXP graph_id) {
+SEXP Rx_igraph_seq_list(SEXP idx_list, SEXP names_src, SEXP vnames_src,
+                        SEXP env, SEXP graph_id, SEXP cls) {
   R_xlen_t n=XLENGTH(idx_list);
   int named=(TYPEOF(names_src) == STRSXP);
-  R_xlen_t nsource=named ? XLENGTH(names_src) : 0;
+  int vnamed=(TYPEOF(vnames_src) == STRSXP);
   SEXP env_sym=Rf_install("env");
   SEXP graph_sym=Rf_install("graph");
+  SEXP vnames_sym=Rf_install("vnames");
   SEXP out=PROTECT(Rf_allocVector(VECSXP, n));
-  SEXP cls=PROTECT(Rf_mkString("igraph.vs"));
 
   for (R_xlen_t i=0; i < n; i++) {
     SEXP elt=VECTOR_ELT(idx_list, i);
@@ -2913,23 +2938,16 @@ SEXP Rx_igraph_vs_list(SEXP idx_list, SEXP names_src, SEXP env, SEXP graph_id) {
       payload=PROTECT(Rf_duplicate(elt));
     }
 
+    R_xlen_t len=XLENGTH(payload);
+    const int *pidx=INTEGER(payload);
     if (named) {
-      R_xlen_t len=XLENGTH(payload);
-      const int *pidx=INTEGER(payload);
-      SEXP nm=PROTECT(Rf_allocVector(STRSXP, len));
-      for (R_xlen_t k=0; k < len; k++) {
-        int j=pidx[k];
-        /* Bounds guard: STRING_ELT() does no range checking, so an invalid ID
-         * would read past the end of `names_src`. Callers pass IDs straight
-         * from the C core, which are always in range; NA mirrors what the R
-         * subset `vertex_names[res]` gave for NA or out-of-range IDs. */
-        if (j == NA_INTEGER || j < 1 || j > nsource) {
-          SET_STRING_ELT(nm, k, NA_STRING);
-        } else {
-          SET_STRING_ELT(nm, k, STRING_ELT(names_src, j - 1));
-        }
-      }
+      SEXP nm=PROTECT(Rx_igraph_subset_strings(names_src, pidx, len));
       Rf_setAttrib(payload, R_NamesSymbol, nm);
+      UNPROTECT(1);
+    }
+    if (vnamed) {
+      SEXP vnm=PROTECT(Rx_igraph_subset_strings(vnames_src, pidx, len));
+      Rf_setAttrib(payload, vnames_sym, vnm);
       UNPROTECT(1);
     }
 
@@ -2943,7 +2961,7 @@ SEXP Rx_igraph_vs_list(SEXP idx_list, SEXP names_src, SEXP env, SEXP graph_id) {
     UNPROTECT(1);
   }
 
-  UNPROTECT(2);
+  UNPROTECT(1);
   return out;
 }
 
