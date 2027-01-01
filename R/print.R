@@ -975,6 +975,20 @@ print_igraph_header_cli <- function(x, id) {
   )
 }
 
+# A function that styles strings as `cli::format_inline("{.<class> ...}")`
+# would, by the text cli's theme puts around a placeholder.
+cli_style_wrapper <- function(class) {
+  placeholder <- "igraphplaceholder"
+  styled <- cli::format_inline(paste0("{.", class, " ", placeholder, "}"))
+  parts <- strsplit(styled, placeholder, fixed = TRUE)[[1]]
+  before <- parts[1]
+  after <- if (length(parts) > 1) parts[2] else ""
+  function(x) {
+    # cli leaves an empty string unstyled.
+    ifelse(nzchar(x), paste0(before, x, after), x)
+  }
+}
+
 print_igraph_attr_summary_cli <- function(x) {
   graph_attrs <- graph_attr_names(x)
   vertex_attrs <- vertex_attr_names(x)
@@ -993,19 +1007,14 @@ print_igraph_attr_summary_cli <- function(x) {
   # Style names and type codes via cli's semantic classes (`.field`, `.cls`)
   # rather than hand-picked colors, so cli's theme owns the palette and it
   # respects NO_COLOR / non-tty output. `.cls` also supplies the `<...>`.
-  # One `format_inline()` call per line: each call costs milliseconds.
+  # Each styled span costs `format_inline()` about a millisecond, so style a
+  # placeholder once per class and wrap every name in what surrounds it.
+  field <- cli_style_wrapper("field")
+  cls <- cli_style_wrapper("cls")
   format_line <- function(label, names, codes) {
     labels <- vapply(codes, attr_label_cli, character(1))
-    i <- seq_along(names)
-    template <- paste0(
-      "{.field {names[[",
-      i,
-      "]]}} {.cls {labels[[",
-      i,
-      "]]}}",
-      collapse = ", "
-    )
-    paste0(arrow, " ", label, cli::format_inline(template))
+    parts <- paste(field(names), cls(labels))
+    paste0(arrow, " ", label, paste(parts, collapse = ", "))
   }
 
   lines <- c(
