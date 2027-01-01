@@ -27,7 +27,13 @@ igraph_get_all_eids_between:
     # for dependencies. The problem is that the VERTEXINDEX type needs two
     # dependencies: the graph and the vertex set, but we only have the graph
     # in the argument list.
-    DEPS: from ON graph, to ON graph, eids ON graph
+    # `eids` is a plain index vector, not an edge sequence: its only caller,
+    # `es_pair_ids()`, wants IDs, and would otherwise build `E(graph)` for
+    # each pair of vertices it looks up.
+    PARAMS: |-
+        GRAPH graph, OUT INDEX_VECTOR eids, VERTEX from, VERTEX to,
+        BOOLEAN directed=True
+    DEPS: from ON graph, to ON graph
 
 igraph_is_same_graph:
     # Used by equal_graphs(), which matches vertices by name before calling

@@ -237,9 +237,7 @@ get_all_eids_between_impl <- function(
     to - 1,
     directed
   )
-  if (igraph_opt("return.vs.es")) {
-    res <- create_es(graph, res)
-  }
+
   res
 }
 

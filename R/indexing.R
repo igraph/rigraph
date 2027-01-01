@@ -65,7 +65,7 @@ adjacency_cells <- function(x, i, j) {
   scan <- if (from_j) j else i
   other_side <- if (from_j) i else j
 
-  inc <- incident_edges(x, scan, mode = if (from_j) "in" else "out")
+  inc <- incident_edge_ids(x, scan, if (from_j) "in" else "out")
   pos <- rep(seq_along(scan), lengths(inc))
   eid <- as.numeric(unlist(inc, use.names = FALSE))
   keep <- !duplicated((pos - 1) * ecount(x) + eid)
