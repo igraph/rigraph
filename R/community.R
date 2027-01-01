@@ -1409,12 +1409,10 @@ community.to.membership2 <- function(merges, vcount, steps) {
 #' positive and negative weights separately.
 #'
 #' @param graph The input graph. It must not have self-loops.
-#'   For directed graphs, edge directions are ignored with the original
-#'   implementation and when `vertex` is given: each directed edge is used as
-#'   an undirected one, so a pair of mutual edges counts as one edge with
-#'   double weight.
-#'   The \sQuote{neg} implementation takes directed graphs into account, with
-#'   the directed version of modularity.
+#'   Directed graphs are supported only by the \sQuote{neg} implementation,
+#'   which uses the directed version of modularity. With the original
+#'   implementation and when `vertex` is given, a directed graph is an error:
+#'   convert it first, for example with `as_undirected(graph, mode = "each")`.
 #' @inheritParams rlang::args_dots_empty
 #' @param weights The weights of the edges. It must be a numeric vector of
 #'   finite values, `NULL` or `NA`. If it is `NULL` and the input graph has a
@@ -1624,15 +1622,6 @@ cluster_spinglass <- function(
 
   ensure_igraph(graph)
 
-  # Resolved here, so that the weights stay aligned with the edges of the
-  # undirected copy made below, and `NA` keeps meaning "no weights".
-  if (is.null(weights) && "weight" %in% edge_attr_names(graph)) {
-    weights <- edge_attr(graph, "weight")
-  }
-  if (is.null(weights)) {
-    weights <- NA
-  }
-
   update_rule <- igraph_match_arg(update_rule)
   # "random" is the old name of the "simple" null model.
   if (update_rule == "random") {
@@ -1641,17 +1630,6 @@ cluster_spinglass <- function(
   algorithm <- igraph_match_arg(algorithm)
 
   single <- !is.null(vertex) && length(vertex) > 0
-  if (single) {
-    # Resolved on the original graph: a vertex sequence of `graph` does not
-    # belong to the undirected copy made below.
-    vertex <- as.numeric(as_igraph_vs(graph, vertex))
-  }
-  # The C core supports directed graphs only with `algorithm = "neg"`.
-  # Elsewhere, edge directions are ignored, as documented: "each" keeps the
-  # edges, and their order, so `weights` still applies.
-  if (is_directed(graph) && (single || algorithm == "orig")) {
-    graph <- as_undirected(graph, mode = "each")
-  }
 
   if (!single) {
     res <- community_spinglass_impl(
