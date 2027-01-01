@@ -777,7 +777,7 @@ cli_section <- function(title, right = NULL, blank = TRUE) {
 print_cli_lines <- function(x, max.lines, omitted_footer) {
   if (is.null(max.lines)) {
     print(x, quote = FALSE)
-  } else {
+  } else if (!print_cli_lines_head(x, max.lines, omitted_footer)) {
     head_print(
       x,
       omitted_footer = omitted_footer,
@@ -785,6 +785,97 @@ print_cli_lines <- function(x, max.lines, omitted_footer) {
       max_lines = max.lines
     )
   }
+}
+
+# `head_print()` prints the whole vector and keeps the first `max.lines` lines,
+# which for a graph with 100000 edges takes seconds and gigabytes to show ten.
+# This prints only the elements that fit, laid out as `print()` lays out the
+# whole vector (`printStringVector()` in R's `src/main/printvector.c`),
+# so the output is the same. Returns `FALSE`, having printed nothing,
+# when the vector is small or unusual enough for `head_print()` to handle it.
+print_cli_lines_head <- function(x, max.lines, omitted_footer) {
+  if (
+    length(x) == 0 ||
+      !is.null(attributes(x)) ||
+      !(is.character(x) || is.numeric(x))
+  ) {
+    return(FALSE)
+  }
+
+  # `print()` shows every element when at most one is over `max.print`,
+  # otherwise the first `max.print`, and sizes columns and labels for those.
+  n <- length(x)
+  max_print <- getOption("max.print")
+  if (n > max_print + 1) {
+    n <- max_print
+  }
+  shown <- x[seq_len(n)]
+  if (is.numeric(shown)) {
+    # `format()` picks the width and notation `print()` would,
+    # and gives every number that width.
+    shown <- format(shown)
+  }
+
+  if (
+    !l10n_info()[["UTF-8"]] &&
+      any(grepl("[^\\x01-\\x7f]", shown, perl = TRUE, useBytes = TRUE))
+  ) {
+    # Outside UTF-8, `print()` shows non-ASCII characters as `<U+00E9>` but
+    # sizes columns by their display width, so its layout cannot be predicted.
+    return(FALSE)
+  }
+  if (any(Encoding(shown) == "bytes")) {
+    # `print()` sizes such a string narrower than it shows it.
+    return(FALSE)
+  }
+
+  # Measure each element as `print()` shows it: escaped as by
+  # `encodeString()`, which also keeps invalid strings from failing `nchar()`.
+  width <- nchar(encodeString(shown), type = "width")
+  # `print(quote = FALSE)` shows a missing string as `<NA>`.
+  width[is.na(shown)] <- 4L
+  col_width <- max(width)
+
+  # Each line starts with an index label such as `[1]`,
+  # right-aligned to the width of the largest one.
+  label_width <- function(count) floor(log10(count + 0.5)) + 3
+  line_width <- getOption("width")
+  per_line <- max(1, (line_width - label_width(n)) %/% (col_width + 1))
+  count <- max(0, min(n, floor(max.lines) * per_line))
+  if (count == n) {
+    # Everything fits, so `head_print()` prints it at no extra cost.
+    return(FALSE)
+  }
+
+  out <- character()
+  if (count > 0) {
+    # The labels of the shorter vector are narrower: indent them by the
+    # difference, and narrow the line by it to keep the elements per line.
+    indent <- label_width(n) - label_width(count)
+    if (line_width - indent < 10) {
+      # Below the smallest width `options()` accepts.
+      return(FALSE)
+    }
+
+    head <- shown[seq_len(count)]
+    # A literal "<NA>" prints as a missing string does, and can be padded.
+    head[is.na(head)] <- "<NA>"
+    # `print()` gives every element the width of the widest one,
+    # so pad one element to the width of the whole vector.
+    head[[1]] <- paste0(head[[1]], strrep(" ", col_width - width[[1]]))
+
+    old <- options(width = line_width - indent)
+    on.exit(options(old), add = TRUE)
+    out <- paste0(
+      strrep(" ", indent),
+      capture.output(print(head, quote = FALSE))
+    )
+    options(old)
+  }
+  # With no lines this still prints a newline, as `head_print()` does.
+  cat(out, sep = "\n")
+  print_footer(omitted_footer)
+  TRUE
 }
 
 # Format edge endpoints as "tail <arrow> head " strings. Endpoints are not
