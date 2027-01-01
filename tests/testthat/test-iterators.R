@@ -1073,6 +1073,8 @@ test_that("E() labels edges by vertex names like paste() of ends()", {
         eager(g, c(1, 3))
       )
       expect_identical(attr(c(E(g)[1], E(g)[3]), "vnames"), eager(g, c(1, 3)))
+      expect_identical(attr(E(g, P = V(g)[2:3]), "vnames"), eager(g, 2))
+      expect_identical(attr(E(g, path = V(g)[1:3]), "vnames"), eager(g, 1:2))
 
       file <- withr::local_tempfile()
       saveRDS(E(g)[1:3], file)
