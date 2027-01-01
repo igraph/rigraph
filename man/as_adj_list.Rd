@@ -40,7 +40,8 @@ in \code{\link[=neighbors]{neighbors()}} and \code{\link[=degree]{degree()}}.}
 of each set of parallel edges.}
 }
 \value{
-A list of \code{igraph.vs} or a list of numeric vectors depending on
+A list of \code{igraph.vs} (\code{as_adj_list()}) or \code{igraph.es}
+(\code{as_adj_edge_list()}), or a list of numeric vectors, depending on
 the value of \code{igraph_opt("return.vs.es")}, see details for performance
 characteristics.
 }
@@ -58,8 +59,8 @@ IDs of adjacent edges (according to the \code{mode} argument) of all
 vertices.
 
 If \code{igraph_opt("return.vs.es")} is true (default), the numeric
-vectors of the adjacency lists are coerced to \code{igraph.vs}, this can be
-a very expensive operation on large graphs.
+vectors of the adjacency lists are coerced to \code{igraph.vs} or \code{igraph.es};
+this can be an expensive operation on large graphs.
 }
 \section{Related documentation in the C library}{
 \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_ecount}{\code{ecount()}}
