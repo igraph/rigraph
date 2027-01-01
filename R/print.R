@@ -816,10 +816,18 @@ print_cli_lines_head <- function(x, max.lines, omitted_footer) {
     shown <- format(shown)
   }
 
-  width <- nchar(shown, type = "width")
-  # `print()` escapes control characters, as `encodeString()` does.
-  escaped <- grepl("[[:cntrl:]]", shown, perl = TRUE)
-  width[escaped] <- nchar(encodeString(shown[escaped]), type = "width")
+  if (
+    !l10n_info()[["UTF-8"]] &&
+      any(grepl("[^\\x01-\\x7f]", shown, perl = TRUE, useBytes = TRUE))
+  ) {
+    # Outside UTF-8, `print()` shows non-ASCII characters as `<U+00E9>` but
+    # sizes columns by their display width, so its layout cannot be predicted.
+    return(FALSE)
+  }
+
+  # Measure each element as `print()` shows it: escaped as by
+  # `encodeString()`, which also keeps invalid strings from failing `nchar()`.
+  width <- nchar(encodeString(shown), type = "width")
   # `print(quote = FALSE)` shows a missing string as `<NA>`.
   width[is.na(shown)] <- 4L
   col_width <- max(width)
@@ -829,7 +837,7 @@ print_cli_lines_head <- function(x, max.lines, omitted_footer) {
   label_width <- function(count) floor(log10(count + 0.5)) + 3
   line_width <- getOption("width")
   per_line <- max(1, (line_width - label_width(n)) %/% (col_width + 1))
-  count <- max(0, min(n, max.lines * per_line))
+  count <- max(0, min(n, floor(max.lines) * per_line))
   if (count == n) {
     # Everything fits, so `head_print()` prints it at no extra cost.
     return(FALSE)
