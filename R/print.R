@@ -793,8 +793,9 @@ print_cli_lines <- function(x, max.lines, omitted_footer, n = length(x)) {
   # fewer than `width` elements.
   shown <- elements(seq_len(min(n, floor(max.lines) * getOption("width"))))
   if (!print_cli_lines_head(shown, n, max.lines, omitted_footer)) {
+    # Rare enough to format every element, so labels and counts follow `n`.
     head_print(
-      shown,
+      elements(seq_len(n)),
       omitted_footer = omitted_footer,
       quote = FALSE,
       max_lines = max.lines

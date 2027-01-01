@@ -199,11 +199,21 @@ test_that("truncated printing shows the most first elements that print in the li
       if (count < n) "+ omitted"
     )
   }
+  # Where the labels' brackets close when `print()` shows the whole vector.
+  label_end <- function(x) {
+    max_print <- getOption("max.print")
+    n_print <- if (length(x) > max_print + 1) max_print else length(x)
+    as.vector(regexpr(
+      "]",
+      capture.output(print(x[seq_len(n_print)], quote = FALSE))[[1]]
+    ))
+  }
   expect_head <- function(x, max_lines) {
-    expect_identical(
-      capture.output(print_cli_lines(x, max_lines, "+ omitted\n")),
-      reference(x, max_lines)
-    )
+    out <- capture.output(print_cli_lines(x, max_lines, "+ omitted\n"))
+    expect_identical(out, reference(x, max_lines))
+    if (floor(max_lines) > 0) {
+      expect_identical(as.vector(regexpr("]", out[[1]])), label_end(x))
+    }
   }
 
   set.seed(1)
@@ -218,7 +228,7 @@ test_that("truncated printing shows the most first elements that print in the li
   chr[3] <- strrep("\u00e9", 12)
   # Strings `print()` escapes, so they print wider than `nchar()` says.
   invalid <- rawToChar(as.raw(c(0x61, 0xff)))
-  odd <- c("tab\there", "back\\slash", "c1\u0085", invalid)
+  odd <- c("tab\there", "back\\slash", "c1\u0085", invalid, "", "\u6f22\u5b57")
   vectors <- list(
     chr = chr,
     odd_first = c(odd, chr),
@@ -241,12 +251,12 @@ test_that("truncated printing shows the most first elements that print in the li
   expect_head(chr[1:3], 4)
 })
 
-test_that("truncated printing falls back to printing the first elements", {
+test_that("truncated printing falls back to printing everything and keeping the head", {
   expect_first <- function(x, max_lines) {
     expect_identical(
       capture.output(print_cli_lines(x, max_lines, "+ omitted\n")),
       capture.output(head_print(
-        x[seq_len(min(length(x), floor(max_lines) * getOption("width")))],
+        x,
         omitted_footer = "+ omitted\n",
         quote = FALSE,
         max_lines = max_lines
@@ -272,6 +282,8 @@ test_that("truncated printing falls back to printing the first elements", {
   withr::local_options(width = 45)
   withr::local_locale(c(LC_CTYPE = "C"))
   expect_first(chr, 2)
+  withr::local_options(max.print = 20)
+  expect_first(chr, 10)
 })
 
 test_that("truncated printing formats only the elements it can show", {
@@ -283,5 +295,7 @@ test_that("truncated printing formats only the elements it can show", {
   withr::local_options(width = 40)
   out <- capture.output(print_cli_lines(elements, 2, "+ omitted\n", n = 1e6))
   expect_length(out, 3)
-  expect_lte(max(requested), 80)
+  # One call, for a prefix no longer than a line's width per line.
+  expect_identical(requested, seq_len(length(requested)))
+  expect_lte(length(requested), 80)
 })
