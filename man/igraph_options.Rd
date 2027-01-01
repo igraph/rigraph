@@ -88,11 +88,15 @@ typed attribute listings) and \code{"classic"} (the historical
 \verb{IGRAPH ... DNW-} header relied on by tutorials and parsers).
 }
 \item{return.vs.es}{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 Whether functions that return a set or sequence of vertices/edges
 should return formal vertex/edge sequence objects.
 This option was introduced in igraph version 1.0.0 and defaults to TRUE.
-If your package requires the old behavior, you can set it to FALSE in the \code{.onLoad} function of your package,
-without affecting other packages.
+Setting it to \code{FALSE} is deprecated as of igraph 3.0.0: it was a
+performance workaround, and vertex and edge sequences are now about as
+fast to create as plain vectors. To get plain vertex or edge IDs, call
+\code{as.integer()} on the result (or \code{lapply(result, as.integer)} for a
+list of sequences); to get vertex names, call \code{\link[=as_ids]{as_ids()}}.
 }
 \item{sparsematrices}{
 Whether to use the \code{Matrix} package for (sparse) matrices.
