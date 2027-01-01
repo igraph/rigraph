@@ -216,11 +216,15 @@ igraph.pars.callbacks <- list("verbose" = igraph.pars.set.verbose)
 #'       `IGRAPH ... DNW-` header relied on by tutorials and parsers).
 #'     }
 #'     \item{return.vs.es}{
+#'       `r lifecycle::badge("deprecated")`
 #'       Whether functions that return a set or sequence of vertices/edges
 #'       should return formal vertex/edge sequence objects.
 #'       This option was introduced in igraph version 1.0.0 and defaults to TRUE.
-#'       If your package requires the old behavior, you can set it to FALSE in the `.onLoad` function of your package,
-#'       without affecting other packages.
+#'       Setting it to `FALSE` is deprecated as of igraph 3.0.0: it was a
+#'       performance workaround, and vertex and edge sequences are now about as
+#'       fast to create as plain vectors. To get plain vertex or edge IDs, call
+#'       `as.integer()` on the result (or `lapply(result, as.integer)` for a
+#'       list of sequences); to get vertex names, call [as_ids()].
 #'     }
 #'     \item{sparsematrices}{
 #'       Whether to use the `Matrix` package for (sparse) matrices.
@@ -302,6 +306,19 @@ igraph_i_options <- function(
   }
   names(temp) <- igraph_normalize_par_name(n, .user_env)
   n <- names(temp)
+  # Only `FALSE` is deprecated: `TRUE` is the default and stays valid,
+  # so code that restores the previous value does not warn again.
+  if (isFALSE(temp[["return.vs.es"]])) {
+    lifecycle::deprecate_soft(
+      "3.0.0",
+      I("Setting the igraph option `return.vs.es` to `FALSE`"),
+      details = c(
+        i = "Vertex and edge sequences are now about as fast to create as plain vectors.",
+        i = "Use `as.integer()` to turn a sequence into IDs, or `as_ids()` to get vertex names."
+      ),
+      user_env = .user_env
+    )
+  }
   cb <- intersect(names(igraph.pars.callbacks), n)
   for (cn in cb) {
     temp[[cn]] <- igraph.pars.callbacks[[cn]](temp[[cn]])
@@ -319,8 +336,15 @@ igraph_i_options <- function(
 
 local_igraph_options <- function(..., .in = parent.frame()) {
   old <- igraph_options(..., .in = .in)
-  withr::defer(rlang::inject(igraph_options(!!!old)), envir = .in)
+  withr::defer(restore_igraph_options(old), envir = .in)
   invisible()
+}
+
+# Put back the values that `igraph_options()` returned. Restoring is not a new
+# use of an option, so it raises no deprecation; the names are canonical
+# already, so no alias deprecation is lost either.
+restore_igraph_options <- function(old) {
+  rlang::with_options(lifecycle_verbosity = "quiet", igraph_options(old))
 }
 
 #' @importFrom pkgconfig set_config get_config
@@ -425,7 +449,10 @@ igraph_opt <- function(
 #' )
 #' igraph_opt("sparsematrices")
 with_igraph_opt <- function(options, code) {
-  on.exit(igraph_options(old))
-  old <- igraph_options(options)
+  # The caller's frame, so that deprecations see who set the option.
+  # A deprecation may be an error, raised before anything is set: register
+  # the restore only once there is something to restore.
+  old <- igraph_i_options(options, .user_env = parent.frame())
+  on.exit(restore_igraph_options(old))
   force(code)
 }

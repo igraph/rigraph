@@ -408,7 +408,6 @@ test_that("delete_vertices_impl errors", {
 
 test_that("incident_impl basic", {
   igraph_local_seed(20250909)
-  local_igraph_options(return.vs_es = FALSE)
   g <- make_graph(c(1, 2, 2, 3, 3, 1), n = 3, directed = TRUE)
 
   expect_snapshot(incident_impl(

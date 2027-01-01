@@ -213,7 +213,7 @@ test_that("biconnected_components works", {
 })
 
 test_that("biconnected_components works without igraph.vs.es", {
-  local_igraph_options(return.vs.es = FALSE)
+  local_return_vs_es_false()
 
   g <- make_full_graph(5) + make_full_graph(5)
   clu <- components(g)$membership
