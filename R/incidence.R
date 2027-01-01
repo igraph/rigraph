@@ -161,6 +161,8 @@ graph_incidence_build <- function(
 #' to create between a pair of vertices.
 #' They must be non-negative, and their fractional part is discarded.
 #'
+#' No guarantees are given about the ordering of edges in the resulting graph.
+#'
 #' @param incidence The input bipartite adjacency matrix. It can also be a sparse matrix
 #'   from the `Matrix` package.
 #' @inheritParams rlang::args_dots_empty

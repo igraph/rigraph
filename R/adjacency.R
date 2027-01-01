@@ -60,8 +60,9 @@ graph.adjacency <- function(
 #' `graph_from_adjacency_matrix()` is a flexible function for creating `igraph`
 #' graphs from adjacency matrices.
 #'
-#' The order of the vertices are preserved, i.e. the vertex corresponding to
-#' the first row will be vertex 0 in the graph, etc.
+#' The order of the vertices is preserved, i.e. the vertex corresponding to
+#' the first row will be vertex 1 in the graph, etc.
+#' No guarantees are given about the ordering of edges.
 #'
 #' `graph_from_adjacency_matrix()` operates in two main modes, depending on the
 #' `weighted` argument.
