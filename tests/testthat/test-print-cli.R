@@ -197,6 +197,9 @@ test_that("truncated printing matches printing everything and keeping the head",
   # Strings `print()` escapes, so they print wider than `nchar()` says.
   invalid <- rawToChar(as.raw(c(0x61, 0xff)))
   odd <- c("tab\there", "back\\slash", "c1\u0085", invalid)
+  bytes <- "caf\xe9"
+  Encoding(bytes) <- "bytes"
+  odd <- c(odd, bytes)
   vectors <- list(
     chr = chr,
     odd_first = c(odd, chr),

@@ -824,6 +824,10 @@ print_cli_lines_head <- function(x, max.lines, omitted_footer) {
     # sizes columns by their display width, so its layout cannot be predicted.
     return(FALSE)
   }
+  if (any(Encoding(shown) == "bytes")) {
+    # `print()` sizes such a string narrower than it shows it.
+    return(FALSE)
+  }
 
   # Measure each element as `print()` shows it: escaped as by
   # `encodeString()`, which also keeps invalid strings from failing `nchar()`.
