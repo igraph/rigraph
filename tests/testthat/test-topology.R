@@ -1266,3 +1266,101 @@ test_that("isomorphism_class(v = ) is deprecated but still works", {
   lifecycle::expect_deprecated(res_legacy <- isomorphism_class(g, v = 1:3))
   expect_identical(res_legacy, isomorphism_class(g, vertices = 1:3))
 })
+
+test_that("isomorphism functions accept character colors (#3260)", {
+  # A 4-cycle with alternating vertex and edge colors has two automorphisms
+  # that respect both: the identity and the rotation by two.
+  g <- make_ring(4, directed = FALSE)
+  V(g)$color <- c("red", "blue", "red", "blue")
+  E(g)$color <- c("a", "b", "a", "b")
+
+  expect_true(isomorphic(g, g, algorithm = "vf2"))
+  expect_true(isomorphic(g, g, algorithm = "bliss"))
+  expect_equal(count_isomorphisms(g, g), 2)
+  expect_length(isomorphisms(g, g), 2)
+  expect_equal(count_subgraph_isomorphisms(g, g, algorithm = "vf2"), 2)
+  expect_length(subgraph_isomorphisms(g, g, algorithm = "vf2"), 2)
+  expect_true(subgraph_isomorphic(g, g, algorithm = "vf2"))
+  expect_equal(count_automorphisms(g)$group_size, "4")
+  expect_length(automorphism_group(g), 2)
+  expect_length(canonical_permutation(g)$labeling, 4)
+
+  n <- 0
+  isomorphisms(g, g, callback = function(map12, map21) {
+    n <<- n + 1
+    FALSE
+  })
+  expect_equal(n, 2)
+  n <- 0
+  subgraph_isomorphisms(
+    g,
+    g,
+    algorithm = "vf2",
+    callback = function(map12, map21) {
+      n <<- n + 1
+      FALSE
+    }
+  )
+  expect_equal(n, 2)
+
+  # Different color classes.
+  g2 <- g
+  V(g2)$color <- c("red", "red", "red", "blue")
+  expect_false(isomorphic(g, g2, algorithm = "vf2"))
+  expect_false(isomorphic(g, g2, algorithm = "bliss"))
+  expect_equal(count_isomorphisms(g, g2), 0)
+})
+
+test_that("colors are coded jointly over both graphs (#3260)", {
+  # The same strings in a different order of first appearance.
+  g1 <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g2 <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  V(g1)$color <- c("red", "blue", "blue")
+  V(g2)$color <- c("blue", "blue", "red")
+  expect_true(isomorphic(g1, g2, algorithm = "vf2"))
+  expect_true(isomorphic(g1, g2, algorithm = "bliss"))
+  expect_equal(count_isomorphisms(g1, g2), 1)
+
+  # Factors whose levels are in a different order.
+  V(g1)$color <- factor(c("red", "blue", "blue"))
+  V(g2)$color <- factor(c("red", "blue", "blue"), levels = c("red", "blue"))
+  expect_true(isomorphic(g1, g2, algorithm = "vf2"))
+  expect_true(isomorphic(g1, g2, algorithm = "bliss"))
+})
+
+test_that("explicit colors override the color attribute, NULL ignores it (#3260)", {
+  g <- make_ring(4, directed = FALSE)
+  V(g)$color <- c("red", "blue", "red", "blue")
+  expect_equal(
+    count_isomorphisms(g, g, vertex.color1 = NULL, vertex.color2 = NULL),
+    8
+  )
+  expect_equal(
+    count_isomorphisms(
+      g,
+      g,
+      vertex.color1 = c("x", "x", "x", "y"),
+      vertex.color2 = c("x", "y", "x", "x")
+    ),
+    2
+  )
+  expect_equal(count_automorphisms(g, colors = NULL)$group_size, "8")
+})
+
+test_that("missing colors give a clear error (#3260)", {
+  g <- make_ring(4, directed = FALSE)
+  expect_error(
+    isomorphic(
+      g,
+      g,
+      algorithm = "vf2",
+      vertex.color1 = c("a", NA, "a", "b"),
+      vertex.color2 = c("a", "b", "a", "b")
+    ),
+    "missing values"
+  )
+  expect_error(
+    canonical_permutation(g, colors = c(1, NA, 1, 2)),
+    "missing values"
+  )
+})

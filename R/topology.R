@@ -44,13 +44,21 @@ graph.get.isomorphisms.vf2 <- function(
   edge.color1,
   edge.color2
 ) {
+  colors <- vf2_color_codes(
+    graph1,
+    graph2,
+    if (missing(vertex.color1)) missing_arg() else vertex.color1,
+    if (missing(vertex.color2)) missing_arg() else vertex.color2,
+    if (missing(edge.color1)) missing_arg() else edge.color1,
+    if (missing(edge.color2)) missing_arg() else edge.color2
+  )
   res <- get_isomorphisms_vf2_impl(
     graph1 = graph1,
     graph2 = graph2,
-    vertex_color1 = vertex.color1,
-    vertex_color2 = vertex.color2,
-    edge_color1 = edge.color1,
-    edge_color2 = edge.color2
+    vertex_color1 = colors$vertex_color1,
+    vertex_color2 = colors$vertex_color2,
+    edge_color1 = colors$edge_color1,
+    edge_color2 = colors$edge_color2
   )
 
   # The C function returns each mapping from `graph2` to `graph1`, as the
@@ -69,13 +77,21 @@ graph.get.subisomorphisms.vf2 <- function(
   edge.color1,
   edge.color2
 ) {
+  colors <- vf2_color_codes(
+    graph1,
+    graph2,
+    if (missing(vertex.color1)) missing_arg() else vertex.color1,
+    if (missing(vertex.color2)) missing_arg() else vertex.color2,
+    if (missing(edge.color1)) missing_arg() else edge.color1,
+    if (missing(edge.color2)) missing_arg() else edge.color2
+  )
   res <- get_subisomorphisms_vf2_impl(
     graph1 = graph1,
     graph2 = graph2,
-    vertex_color1 = vertex.color1,
-    vertex_color2 = vertex.color2,
-    edge_color1 = edge.color1,
-    edge_color2 = edge.color2
+    vertex_color1 = colors$vertex_color1,
+    vertex_color2 = colors$vertex_color2,
+    edge_color1 = colors$edge_color1,
+    edge_color2 = colors$edge_color2
   )
 
   lapply(res, function(.x) V(graph1)[.x + 1])
@@ -250,13 +266,17 @@ graph.subisomorphic.lad <- function(
 #' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
-#'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
-#'       Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -441,11 +461,25 @@ graph.isomorphic.bliss <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- iso_color_codes(list(
+    iso_colors(
+      graph1,
+      if (missing(colors1)) missing_arg() else colors1,
+      vertex_attr_names,
+      vertex_attr
+    ),
+    iso_colors(
+      graph2,
+      if (missing(colors2)) missing_arg() else colors2,
+      vertex_attr_names,
+      vertex_attr
+    )
+  ))
   isomorphic_bliss_impl(
     graph1 = graph1,
     graph2 = graph2,
-    colors1 = if (missing(colors1)) missing_arg() else colors1,
-    colors2 = if (missing(colors2)) missing_arg() else colors2,
+    colors1 = colors[[1]],
+    colors2 = colors[[2]],
     sh = sh
   )
 }
@@ -492,17 +526,21 @@ graph.isomorphic.bliss <- function(
 #' @param graph1,graph2 The two graphs.
 #'   For `graph.subisomorphic.vf2()`, `graph1` is the larger graph and `graph2`
 #'   the smaller one, which is searched for in `graph1`.
-#' @param vertex.color1,vertex.color2 Optional integer vectors giving the
+#' @param vertex.color1,vertex.color2 Optional vectors giving the
 #'   vertex colors of `graph1` and `graph2`, for colored graph isomorphism.
+#'   Colors can be numbers, strings or factors; only equal colors match,
+#'   and factors are compared by their labels.
 #'   If the argument is omitted, the \dQuote{color} vertex attribute
 #'   of the graph is used, if there is one.
 #'   Supply `NULL` explicitly for both to ignore vertex colors.
-#' @param edge.color1,edge.color2 Optional integer vectors giving the edge
+#' @param edge.color1,edge.color2 Optional vectors giving the edge
 #'   colors of `graph1` and `graph2`, for edge-colored graph isomorphism.
+#'   Colors can be numbers, strings or factors; only equal colors match,
+#'   and factors are compared by their labels.
 #'   If the argument is omitted, the \dQuote{color} edge attribute
 #'   of the graph is used, if there is one.
 #'   Supply `NULL` explicitly for both to ignore edge colors.
-#' @param colors1,colors2 Optional integer vectors giving the vertex colors
+#' @param colors1,colors2 Optional vectors giving the vertex colors
 #'   of `graph1` and `graph2`.
 #'   They are used in the same way as `vertex.color1` and `vertex.color2`.
 #' @param sh Character constant, the heuristic to use in the BLISS algorithm,
@@ -659,21 +697,21 @@ graph.isomorphic.vf2 <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- vf2_color_codes(
+    graph1,
+    graph2,
+    if (missing(vertex.color1)) missing_arg() else vertex.color1,
+    if (missing(vertex.color2)) missing_arg() else vertex.color2,
+    if (missing(edge.color1)) missing_arg() else edge.color1,
+    if (missing(edge.color2)) missing_arg() else edge.color2
+  )
   isomorphic_vf2_impl(
     graph1 = graph1,
     graph2 = graph2,
-    vertex_color1 = if (missing(vertex.color1)) {
-      missing_arg()
-    } else {
-      vertex.color1
-    },
-    vertex_color2 = if (missing(vertex.color2)) {
-      missing_arg()
-    } else {
-      vertex.color2
-    },
-    edge_color1 = if (missing(edge.color1)) missing_arg() else edge.color1,
-    edge_color2 = if (missing(edge.color2)) missing_arg() else edge.color2
+    vertex_color1 = colors$vertex_color1,
+    vertex_color2 = colors$vertex_color2,
+    edge_color1 = colors$edge_color1,
+    edge_color2 = colors$edge_color2
   )
 }
 #' @rdname isomorphism_mapping
@@ -736,21 +774,21 @@ graph.subisomorphic.vf2 <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- vf2_color_codes(
+    graph1,
+    graph2,
+    if (missing(vertex.color1)) missing_arg() else vertex.color1,
+    if (missing(vertex.color2)) missing_arg() else vertex.color2,
+    if (missing(edge.color1)) missing_arg() else edge.color1,
+    if (missing(edge.color2)) missing_arg() else edge.color2
+  )
   subisomorphic_vf2_impl(
     graph1 = graph1,
     graph2 = graph2,
-    vertex_color1 = if (missing(vertex.color1)) {
-      missing_arg()
-    } else {
-      vertex.color1
-    },
-    vertex_color2 = if (missing(vertex.color2)) {
-      missing_arg()
-    } else {
-      vertex.color2
-    },
-    edge_color1 = if (missing(edge.color1)) missing_arg() else edge.color1,
-    edge_color2 = if (missing(edge.color2)) missing_arg() else edge.color2
+    vertex_color1 = colors$vertex_color1,
+    vertex_color2 = colors$vertex_color2,
+    edge_color1 = colors$edge_color1,
+    edge_color2 = colors$edge_color2
   )
 }
 
@@ -804,13 +842,17 @@ is_isomorphic_to <- isomorphic
 #' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
-#'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
-#'       Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -1059,21 +1101,21 @@ graph.count.isomorphisms.vf2 <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- vf2_color_codes(
+    graph1,
+    graph2,
+    if (missing(vertex.color1)) missing_arg() else vertex.color1,
+    if (missing(vertex.color2)) missing_arg() else vertex.color2,
+    if (missing(edge.color1)) missing_arg() else edge.color1,
+    if (missing(edge.color2)) missing_arg() else edge.color2
+  )
   count_isomorphisms_vf2_impl(
     graph1 = graph1,
     graph2 = graph2,
-    vertex_color1 = if (missing(vertex.color1)) {
-      missing_arg()
-    } else {
-      vertex.color1
-    },
-    vertex_color2 = if (missing(vertex.color2)) {
-      missing_arg()
-    } else {
-      vertex.color2
-    },
-    edge_color1 = if (missing(edge.color1)) missing_arg() else edge.color1,
-    edge_color2 = if (missing(edge.color2)) missing_arg() else edge.color2
+    vertex_color1 = colors$vertex_color1,
+    vertex_color2 = colors$vertex_color2,
+    edge_color1 = colors$edge_color1,
+    edge_color2 = colors$edge_color2
   )
 }
 
@@ -1117,13 +1159,17 @@ graph.count.isomorphisms.vf2 <- function(
 #' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
-#'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
-#'       Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -1252,21 +1298,21 @@ graph.count.subisomorphisms.vf2 <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- vf2_color_codes(
+    graph1,
+    graph2,
+    if (missing(vertex.color1)) missing_arg() else vertex.color1,
+    if (missing(vertex.color2)) missing_arg() else vertex.color2,
+    if (missing(edge.color1)) missing_arg() else edge.color1,
+    if (missing(edge.color2)) missing_arg() else edge.color2
+  )
   count_subisomorphisms_vf2_impl(
     graph1 = graph1,
     graph2 = graph2,
-    vertex_color1 = if (missing(vertex.color1)) {
-      missing_arg()
-    } else {
-      vertex.color1
-    },
-    vertex_color2 = if (missing(vertex.color2)) {
-      missing_arg()
-    } else {
-      vertex.color2
-    },
-    edge_color1 = if (missing(edge.color1)) missing_arg() else edge.color1,
-    edge_color2 = if (missing(edge.color2)) missing_arg() else edge.color2
+    vertex_color1 = colors$vertex_color1,
+    vertex_color2 = colors$vertex_color2,
+    edge_color1 = colors$edge_color1,
+    edge_color2 = colors$edge_color2
   )
 }
 
@@ -1280,6 +1326,75 @@ check_vf2_color_dots <- function(dots, call = rlang::caller_env()) {
   if (length(bad) > 0) {
     cli::cli_abort("Unused argument{?s}: {.arg {bad}}.", call = call)
   }
+}
+
+# Colors are only compared for equality, but the C core takes integers.
+# Character and factor colors, common because plot() uses the same `color`
+# attributes, become integer codes shared by all vectors in `colors`, so that
+# equal values get equal codes in both graphs. The codes follow the sorted
+# values (in the C locale), so results do not depend on the session.
+# Numeric and logical colors, and the factor of a single graph, keep their
+# codes as before. When the two graphs mix numbers with strings or factors,
+# all colors are compared as text, so 1 matches "1". `NULL` entries (no
+# colors) stay `NULL`.
+iso_color_codes <- function(colors, call = rlang::caller_env()) {
+  present <- !vapply(colors, is.null, logical(1))
+  values <- colors[present]
+  if (any(vapply(values, anyNA, logical(1)))) {
+    cli::cli_abort("Colors must not contain missing values.", call = call)
+  }
+  keeps_codes <- function(x) is.numeric(x) || is.logical(x)
+  if (all(vapply(values, keeps_codes, logical(1)))) {
+    return(colors)
+  }
+  if (length(colors) == 1 && is.factor(values[[1]])) {
+    return(colors)
+  }
+  values <- lapply(values, as.character)
+  codes <- sort(unique(unlist(values)), method = "radix")
+  colors[present] <- lapply(values, match, codes)
+  colors
+}
+
+# Colors not given fall back to the "color" attribute of the graph, as in
+# the _impl() functions; `NULL` ignores colors.
+iso_colors <- function(graph, colors, attr_names, attr) {
+  if (!rlang::is_missing(colors)) {
+    return(colors)
+  }
+  if ("color" %in% attr_names(graph)) attr(graph, "color") else NULL
+}
+
+# Resolves and codes the vertex and edge colors of a VF2 call.
+vf2_color_codes <- function(
+  graph1,
+  graph2,
+  vertex.color1,
+  vertex.color2,
+  edge.color1,
+  edge.color2,
+  call = rlang::caller_env()
+) {
+  vertex <- iso_color_codes(
+    list(
+      iso_colors(graph1, vertex.color1, vertex_attr_names, vertex_attr),
+      iso_colors(graph2, vertex.color2, vertex_attr_names, vertex_attr)
+    ),
+    call = call
+  )
+  edge <- iso_color_codes(
+    list(
+      iso_colors(graph1, edge.color1, edge_attr_names, edge_attr),
+      iso_colors(graph2, edge.color2, edge_attr_names, edge_attr)
+    ),
+    call = call
+  )
+  list(
+    vertex_color1 = vertex[[1]],
+    vertex_color2 = vertex[[2]],
+    edge_color1 = edge[[1]],
+    edge_color2 = edge[[2]]
+  )
 }
 
 #' Calculate all isomorphic mappings between the vertices of two graphs
@@ -1371,22 +1486,30 @@ isomorphisms <- function(
     ensure_igraph(graph1)
     ensure_igraph(graph2)
 
-    # Colors not given fall back to the "color" attributes in the
-    # _impl() function, and an explicit `NULL` ignores them, as in the
+    # Colors not given fall back to the "color" attributes in
+    # vf2_color_codes(), and an explicit `NULL` ignores them, as in the
     # collector path.
     dots <- list(...)
     check_vf2_color_dots(dots)
     color_arg <- function(name) {
       if (name %in% names(dots)) dots[[name]] else missing_arg()
     }
+    colors <- vf2_color_codes(
+      graph1,
+      graph2,
+      color_arg("vertex.color1"),
+      color_arg("vertex.color2"),
+      color_arg("edge.color1"),
+      color_arg("edge.color2")
+    )
 
     get_isomorphisms_vf2_callback_closure_impl(
       graph1 = graph1,
       graph2 = graph2,
-      vertex_color1 = color_arg("vertex.color1"),
-      vertex_color2 = color_arg("vertex.color2"),
-      edge_color1 = color_arg("edge.color1"),
-      edge_color2 = color_arg("edge.color2"),
+      vertex_color1 = colors$vertex_color1,
+      vertex_color2 = colors$vertex_color2,
+      edge_color1 = colors$edge_color1,
+      edge_color2 = colors$edge_color2,
       callback = callback
     )
     invisible(NULL)
@@ -1435,13 +1558,17 @@ isomorphisms <- function(
 #' VF2 supports vertex and edge colors, and has the following extra arguments:
 #' \describe{
 #'     \item{vertex.color1, vertex.color2}{
-#'       Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Optional vectors giving the colors of the vertices for colored graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'       See also examples below.
 #'     }
 #'     \item{edge.color1, edge.color2}{
-#'       Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+#'       Colors can be numbers, strings or factors; only equal colors match,
+#'       and factors are compared by their labels.
 #'       If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 #'       If you want to ignore these attributes, then supply `NULL` for both of these arguments.
 #'     }
@@ -1540,23 +1667,31 @@ subgraph_isomorphisms <- function(
       # As in the collector path, `target` is graph1 and `pattern` is graph2:
       # VF2 searches graph1 for subgraphs isomorphic to graph2.
       # So `vertex.color1` and `edge.color1` belong to `target`.
-      # Colors not given fall back to the "color" attributes in the
-      # _impl() function, and an explicit `NULL` ignores them.
+      # Colors not given fall back to the "color" attributes in
+      # vf2_color_codes(), and an explicit `NULL` ignores them.
       dots <- list(...)
       check_vf2_color_dots(dots)
       color_arg <- function(name) {
         if (name %in% names(dots)) dots[[name]] else missing_arg()
       }
+      colors <- vf2_color_codes(
+        target,
+        pattern,
+        color_arg("vertex.color1"),
+        color_arg("vertex.color2"),
+        color_arg("edge.color1"),
+        color_arg("edge.color2")
+      )
 
       # The C callback receives the mapping from `target` to `pattern` first;
       # swap them so that `map12` maps `pattern` to `target`, as documented.
       get_subisomorphisms_vf2_callback_closure_impl(
         graph1 = target,
         graph2 = pattern,
-        vertex_color1 = color_arg("vertex.color1"),
-        vertex_color2 = color_arg("vertex.color2"),
-        edge_color1 = color_arg("edge.color1"),
-        edge_color2 = color_arg("edge.color2"),
+        vertex_color1 = colors$vertex_color1,
+        vertex_color2 = colors$vertex_color2,
+        edge_color1 = colors$edge_color1,
+        edge_color2 = colors$edge_color2,
         callback = if (is.function(callback)) {
           function(map12, map21) callback(map21, map12)
         } else {
@@ -1742,6 +1877,7 @@ graph_from_isomorphism_class <- function(
 #'   vertices, or, if there is no such vertex attribute, it simply assumes that
 #'   all vertices have the same color. Pass NULL explicitly if the graph has a
 #'   `color` vertex attribute but you do not want to use it.
+#'   Colors can be numbers, strings or factors.
 #' @inheritParams rlang::args_dots_empty
 #' @param sh Type of the heuristics to use for the BLISS algorithm. See details
 #'   for possible values.
@@ -1853,9 +1989,17 @@ canonical_permutation <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- iso_color_codes(list(
+    iso_colors(
+      graph,
+      if (missing(colors)) missing_arg() else colors,
+      vertex_attr_names,
+      vertex_attr
+    )
+  ))[[1]]
   res <- canonical_permutation_impl(
     graph = graph,
-    colors = if (missing(colors)) missing_arg() else colors,
+    colors = colors,
     sh = sh
   )
   # Upstream (igraph@7a768e6) returns the labeling the other way round, as the
@@ -1948,6 +2092,7 @@ graph.isomorphic <- function(graph1, graph2) {
 #'   vertices, or, if there is no such vertex attribute, it simply assumes that
 #'   all vertices have the same color. Pass NULL explicitly if the graph has a
 #'   `color` vertex attribute but you do not want to use it.
+#'   Colors can be numbers, strings or factors.
 #' @inheritParams rlang::args_dots_empty
 #' @param sh The splitting heuristics for the BLISS algorithm. Possible values
 #'   are:
@@ -2057,9 +2202,17 @@ count_automorphisms <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- iso_color_codes(list(
+    iso_colors(
+      graph,
+      if (missing(colors)) missing_arg() else colors,
+      vertex_attr_names,
+      vertex_attr
+    )
+  ))[[1]]
   count_automorphisms_impl(
     graph = graph,
-    colors = if (missing(colors)) missing_arg() else colors,
+    colors = colors,
     sh = sh
   )
 }
@@ -2088,6 +2241,7 @@ count_automorphisms <- function(
 #'   vertices, or, if there is no such vertex attribute, it simply assumes that
 #'   all vertices have the same color. Pass NULL explicitly if the graph has a
 #'   `color` vertex attribute but you do not want to use it.
+#'   Colors can be numbers, strings or factors.
 #' @inheritParams rlang::args_dots_empty
 #' @param sh The splitting heuristics for the BLISS algorithm. Possible values
 #'   are:
@@ -2186,9 +2340,17 @@ automorphism_group <- function(
   }
   # END GENERATED ARG_HANDLE
 
+  colors <- iso_color_codes(list(
+    iso_colors(
+      graph,
+      if (missing(colors)) missing_arg() else colors,
+      vertex_attr_names,
+      vertex_attr
+    )
+  ))[[1]]
   automorphism_group_impl(
     graph = graph,
-    colors = if (missing(colors)) missing_arg() else colors,
+    colors = colors,
     sh = sh,
     details = details
   )
