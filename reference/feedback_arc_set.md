@@ -117,9 +117,9 @@ Graph cycles:
 
 g <- sample_gnm(20, 40, directed = TRUE)
 feedback_arc_set(g)
-#> ── <edge sequence> 5/40 · from 208f56e ─────────────────────────────────────────
+#> ── <edge sequence> 5/40 · from 1e6a2c2 ─────────────────────────────────────────
 #> [1] 1 → 15   5 → 11   6 → 9    19 → 11  20 → 9  
 feedback_arc_set(g, algorithm = "approx_eades")
-#> ── <edge sequence> 5/40 · from 208f56e ─────────────────────────────────────────
+#> ── <edge sequence> 5/40 · from 1e6a2c2 ─────────────────────────────────────────
 #> [1] 1 → 15   5 → 11   6 → 9    19 → 11  20 → 9  
 ```

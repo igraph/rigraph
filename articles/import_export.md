@@ -50,7 +50,7 @@ people <- tibble::tribble(
 )
 g <- graph_from_data_frame(contacts, directed = TRUE, vertices = people)
 g
-#> ── <igraph> ───────────────────────────────────────────────────────── 9b5bf49 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 6766e3d ──
 #> ℹ directed · named
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -145,7 +145,7 @@ dfs$edges <- dfs$edges[dfs$edges$emails >= 5, ]
 dfs$vertices$senior <- dfs$vertices$age >= 40
 g_strong <- graph_from_data_frame(dfs$edges, vertices = dfs$vertices)
 g_strong
-#> ── <igraph> ───────────────────────────────────────────────────────── 10b2733 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 04209d9 ──
 #> ℹ directed · named · weighted
 #> ℹ 5 vertices · 2 edges
 #> 
@@ -180,7 +180,7 @@ el
 #> [5,] "Dee" "Eli"
 #> [6,] "Eli" "Dee"
 graph_from_edgelist(el, directed = TRUE)
-#> ── <igraph> ───────────────────────────────────────────────────────── 50cd001 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 1bddfb0 ──
 #> ℹ directed · named
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -247,7 +247,7 @@ matrix that has the number of loops on its diagonal.
 ``` r
 
 graph_from_adjacency_matrix(m, mode = "directed")
-#> ── <igraph> ───────────────────────────────────────────────────────── 186d5f6 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── fe49105 ──
 #> ℹ directed · named
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -257,7 +257,7 @@ graph_from_adjacency_matrix(m, mode = "directed")
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #> [1] Ben → Ana  Cai → Ana  Ben → Cai  Dee → Cai  Eli → Dee  Dee → Eli
 graph_from_adjacency_matrix(m, mode = "max")
-#> ── <igraph> ───────────────────────────────────────────────────────── ac74f87 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 83ccab0 ──
 #> ℹ undirected · named
 #> ℹ 5 vertices · 5 edges
 #> 
@@ -289,10 +289,10 @@ creates a graph from one:
 
 al <- as_adj_list(g, mode = "out")
 al$Ben
-#> ── <vertex sequence> 2/5 · named · from 9b5bf49 ────────────────────────────────
+#> ── <vertex sequence> 2/5 · named · from 6766e3d ────────────────────────────────
 #> [1] Ana Cai
 graph_from_adj_list(al, mode = "out")
-#> ── <igraph> ───────────────────────────────────────────────────────── 7c25ad6 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 7381f5a ──
 #> ℹ directed
 #> ℹ 5 vertices · 6 edges
 #> 
@@ -328,7 +328,7 @@ and the operators between them define the edges:
 ``` r
 
 graph_from_literal(Ana - Ben:Cai, Cai - Dee)
-#> ── <igraph> ───────────────────────────────────────────────────────── e66311a ──
+#> ── <igraph> ───────────────────────────────────────────────────────── de3d5ae ──
 #> ℹ undirected · named
 #> ℹ 4 vertices · 3 edges
 #> 
@@ -338,7 +338,7 @@ graph_from_literal(Ana - Ben:Cai, Cai - Dee)
 #> ── Edges (vertex names) ────────────────────────────────────────────────────────
 #> [1] Ana ─ Ben  Ana ─ Cai  Cai ─ Dee
 graph_from_literal(Ana -+ Ben, Ben -+ Cai:Dee, Dee +-+ Ana)
-#> ── <igraph> ───────────────────────────────────────────────────────── 7a09315 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 45802e8 ──
 #> ℹ directed · named
 #> ℹ 4 vertices · 5 edges
 #> 
@@ -385,7 +385,7 @@ file <- withr::local_tempfile(fileext = ".graphml")
 write_graph(g, file, format = "graphml")
 g_read <- read_graph(file, format = "graphml")
 g_read
-#> ── <igraph> ───────────────────────────────────────────────────────── 8c9fd8c ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e71045e ──
 #> ℹ directed · named · weighted
 #> ℹ 5 vertices · 6 edges
 #> 

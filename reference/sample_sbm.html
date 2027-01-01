@@ -194,7 +194,7 @@ and evaluation. <em>Social Networks</em>, 14, 5–61.</p>
 <span class="r-in"><span><span class="va">pm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.001</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">sample_sbm</span><span class="op">(</span>pref_matrix <span class="op">=</span> <span class="va">pm</span>, block_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">700</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; Stochastic block model ────────────────────────────────── 38fa37c ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── &lt;igraph&gt; Stochastic block model ────────────────────────────────── 6a98fc3 ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> undirected</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1000 vertices · 17053 edges</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -202,16 +202,16 @@ and evaluation. <em>Social Networks</em>, 14, 5–61.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> → graph:  <span style="color: #00BB00;">name</span> <span style="color: #0000BB;">&lt;chr&gt;</span>, <span style="color: #00BB00;">loops</span> <span style="color: #0000BB;">&lt;lgl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── Edges ───────────────────────────────────────────────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     [1] 1 ─ 2       3 ─ 4       1 ─ 9       2 ─ 9       10 ─ 11     8 ─ 12     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     [7] 5 ─ 15      1 ─ 16      13 ─ 16     12 ─ 17     1 ─ 18      1 ─ 19     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [13] 3 ─ 19      6 ─ 19      15 ─ 19     17 ─ 20     19 ─ 20     7 ─ 21     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [19] 19 ─ 21     2 ─ 22      12 ─ 22     14 ─ 22     16 ─ 22     12 ─ 24    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [25] 13 ─ 24     11 ─ 25     23 ─ 25     8 ─ 26      11 ─ 26     13 ─ 26    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [31] 19 ─ 26     15 ─ 27     1 ─ 28      7 ─ 28      11 ─ 28     13 ─ 28    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [37] 17 ─ 28     23 ─ 28     27 ─ 28     2 ─ 30      9 ─ 30      13 ─ 30    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [43] 24 ─ 30     25 ─ 30     27 ─ 30     6 ─ 31      9 ─ 31      10 ─ 31    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [49] 12 ─ 31     29 ─ 31     30 ─ 31     2 ─ 35      6 ─ 35      21 ─ 35    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    [55] 10 ─ 36     18 ─ 36     26 ─ 36     32 ─ 36     1 ─ 37      17 ─ 37    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [1] 1 ─ 2    3 ─ 4    1 ─ 9    2 ─ 9    10 ─ 11  8 ─ 12   5 ─ 15   1 ─ 16  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [9] 13 ─ 16  12 ─ 17  1 ─ 18   1 ─ 19   3 ─ 19   6 ─ 19   15 ─ 19  17 ─ 20 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [17] 19 ─ 20  7 ─ 21   19 ─ 21  2 ─ 22   12 ─ 22  14 ─ 22  16 ─ 22  12 ─ 24 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [25] 13 ─ 24  11 ─ 25  23 ─ 25  8 ─ 26   11 ─ 26  13 ─ 26  19 ─ 26  15 ─ 27 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [33] 1 ─ 28   7 ─ 28   11 ─ 28  13 ─ 28  17 ─ 28  23 ─ 28  27 ─ 28  2 ─ 30  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [41] 9 ─ 30   13 ─ 30  24 ─ 30  25 ─ 30  27 ─ 30  6 ─ 31   9 ─ 31   10 ─ 31 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [49] 12 ─ 31  29 ─ 31  30 ─ 31  2 ─ 35   6 ─ 35   21 ─ 35  10 ─ 36  18 ─ 36 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [57] 26 ─ 36  32 ─ 36  1 ─ 37   17 ─ 37  24 ─ 37  27 ─ 37  32 ─ 37  10 ─ 38 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [65] 23 ─ 38  11 ─ 39  15 ─ 40  21 ─ 40  31 ─ 40  4 ─ 41   30 ─ 41  34 ─ 41 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    [73] 5 ─ 42   23 ─ 42  29 ─ 42  36 ─ 42  38 ─ 42  7 ─ 43   29 ─ 43  2 ─ 44  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> + ... omitted several edges</span>
 </code></pre></div>
     </div>
