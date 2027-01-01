@@ -283,7 +283,7 @@ test_that("as_adjacency_matrix() warns about the new default only when it matter
   expect_no_warning(as_adjacency_matrix(g, loops = "twice"))
   expect_no_warning(as_adjacency_matrix(g, type = "upper"))
   expect_no_warning(as_adjacency_matrix(make_ring(3)))
-  expect_no_warning(as_adjacency_matrix(make_graph(c(1, 1, 1, 2))))
+  expect_no_warning(as_adjacency_matrix(make_graph(c(1, 1, 1, 2), directed = TRUE)))
 })
 
 test_that("as_adjacency_matrix() and graph_from_adjacency_matrix() round-trip loops", {
