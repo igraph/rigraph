@@ -432,6 +432,28 @@ test_that("vs/es references are weak", {
   expect_null(get_es_graph(es))
 })
 
+test_that("vs/es of one graph share one weak reference (#288)", {
+  g <- make_ring(10)
+  ref <- attr(V(g), "env")
+
+  expect_identical(attr(V(g), "env"), ref)
+  expect_identical(attr(E(g), "env"), ref)
+  expect_identical(attr(V(g)[1:3], "env"), ref)
+})
+
+test_that("a graph read back from a file gets a working reference", {
+  g <- make_ring(10)
+  V(g)
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  saveRDS(g, tmp)
+  g2 <- readRDS(tmp)
+
+  expect_identical(get_vs_graph(V(g2)), g2)
+  expect_identical(get_es_graph(E(g2)), g2)
+  expect_identical(attr(V(g2), "env"), attr(E(g2), "env"))
+})
+
 test_that("indexing a vertex sequence with one argument shares its reference", {
   g <- make_ring(10)
   V(g)$name <- letters[1:10]

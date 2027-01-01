@@ -86,13 +86,17 @@ Alternatively, use the \sQuote{auto} method, which supports multi-edges and self
 VF2 supports vertex and edge colors, and has the following extra arguments:
 \describe{
 \item{vertex.color1, vertex.color2}{
-Optional integer vectors giving the colors of the vertices for colored graph isomorphism.
+Optional vectors giving the colors of the vertices for colored graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a \dQuote{color} vertex attribute, then it will be used.
 If you want to ignore these attributes, then supply \code{NULL} for both of these arguments.
 See also examples below.
 }
 \item{edge.color1, edge.color2}{
-Optional integer vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+Optional vectors giving the colors of the edges for edge-colored (sub)graph isomorphism.
+Colors can be numbers, strings or factors; only equal colors match,
+and factors are compared by their labels.
 If they are not given, but the graph has a \dQuote{color} edge attribute, then it will be used.
 If you want to ignore these attributes, then supply \code{NULL} for both of these arguments.
 }
