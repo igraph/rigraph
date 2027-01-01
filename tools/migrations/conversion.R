@@ -128,7 +128,8 @@ migrations <- list(
     new = function(
       graph,
       ...,
-      names = TRUE
+      names = TRUE,
+      flat = FALSE
     ) {},
     when = "3.0.0"
   ),
@@ -150,7 +151,8 @@ migrations <- list(
       d,
       directed = TRUE,
       ...,
-      vertices = NULL
+      vertices = NULL,
+      vertex_ids = FALSE
     ) {},
     when = "3.0.0"
   ),

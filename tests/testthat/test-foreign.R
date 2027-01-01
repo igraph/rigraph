@@ -50,6 +50,67 @@ test_that("read.graph.toraw() returns every byte, in order", {
   }
 })
 
+test_that("write_graph() and read_graph() guess the format from the extension", {
+  # https://github.com/igraph/rigraph/issues/511
+  # No ring graph: its logical graph attributes warn in GML.
+  g <- make_graph(c(1, 2, 2, 3, 3, 4, 4, 1), directed = FALSE)
+  V(g)$name <- c("a", "b", "c", "d")
+  E(g)$weight <- c(1.5, 2, 3, 4)
+
+  formats <- c(gml = "gml", net = "pajek", NET = "pajek")
+  if (has_graphml()) {
+    formats <- c(formats, graphml = "graphml", GraphML = "graphml")
+  }
+  for (ext in names(formats)) {
+    format <- formats[[ext]]
+    guessed <- withr::local_tempfile(fileext = paste0(".", ext))
+    explicit <- withr::local_tempfile(fileext = ".txt")
+    write_graph(g, guessed)
+    write_graph(g, explicit, format = format)
+    expect_identical(readLines(guessed), readLines(explicit))
+    expect_identical_graphs(
+      read_graph(guessed),
+      read_graph(explicit, format = format)
+    )
+  }
+})
+
+test_that("read_graph() guesses the DL format from the extension", {
+  file <- withr::local_tempfile(fileext = ".dl")
+  writeLines(c("DL n=3", "format = edgelist1", "data:", "1 2", "2 3"), file)
+  expect_identical_graphs(read_graph(file), read_graph(file, format = "dl"))
+  expect_identical(vcount(read_graph(file)), 3)
+})
+
+test_that("write_graph() and read_graph() fall back to the edge list format", {
+  g <- make_ring(4)
+  edgelist <- withr::local_tempfile()
+  write_graph(g, edgelist, format = "edgelist")
+
+  # Unknown and missing extensions.
+  for (ext in c("", ".txt", ".graphml.gz")) {
+    file <- withr::local_tempfile(fileext = ext)
+    write_graph(g, file)
+    expect_identical(readLines(file), readLines(edgelist))
+    expect_isomorphic(read_graph(file, directed = FALSE), g)
+  }
+
+  # DL can be read but not written.
+  dl <- withr::local_tempfile(fileext = ".dl")
+  write_graph(g, dl)
+  expect_identical(readLines(dl), readLines(edgelist))
+
+  # An explicit format wins over the extension.
+  gml <- withr::local_tempfile(fileext = ".gml")
+  write_graph(g, gml, format = "edgelist")
+  expect_identical(readLines(gml), readLines(edgelist))
+  expect_isomorphic(read_graph(gml, "edgelist", directed = FALSE), g)
+
+  # Connections have no extension.
+  write_graph(g, file(gml))
+  expect_identical(readLines(gml), readLines(edgelist))
+})
+
 test_that("read_graph() and write_graph() through `~` match a plain path", {
   # A `~` in the path, or a connection, routes the file through
   # read.graph.toraw(). Only a leading `~` is expanded, so files stay in `dir`.
@@ -189,6 +250,26 @@ test_that("reading a missing DIMACS file errors", {
   missing_file <- file.path(withr::local_tempdir(), "missing.dimacs")
   expect_error(
     read_graph(missing_file, format = "dimacs"),
+    "Cannot read edgelist"
+  )
+})
+
+test_that("paths with a tilde inside go straight to the C reader and writer", {
+  # Windows short temp paths look like C:\Users\RUNNER~1\AppData\...
+  dir <- file.path(withr::local_tempdir(), "RUNNER~1")
+  dir.create(dir)
+  g <- make_ring(3)
+
+  path <- file.path(dir, "g.graphml")
+  write_graph(g, path, format = "graphml")
+  expect_isomorphic(read_graph(path, format = "graphml"), g)
+
+  expect_error(
+    write_graph(g, file.path(dir, "missing", "g.ncol"), format = "ncol"),
+    "Cannot write .ncol file"
+  )
+  expect_error(
+    read_graph(file.path(dir, "missing.dimacs"), format = "dimacs"),
     "Cannot read edgelist"
   )
 })
@@ -435,4 +516,88 @@ test_that("read_graph() and write_graph() work with connections", {
   gz <- withr::local_tempfile(fileext = ".gz")
   write_graph(g, gzfile(gz), "graphml")
   expect_isomorphic(read_graph(gzfile(gz), "graphml"), g)
+})
+
+test_that("write_graph() skips attributes it cannot write, with a warning", {
+  # https://github.com/igraph/rigraph/issues/1847
+  # No ring graph: its logical graph attributes warn in GML and DOT.
+  g <- make_graph(c(1, 2, 2, 3, 3, 1), directed = FALSE)
+  g$abc <- c("a", "b", "c")
+  g$m <- matrix(1:4, 2)
+  g$empty <- numeric(0)
+  g$lst <- list(1)
+  g$ok <- "yes"
+  V(g)$lst <- list(1, "a", 3)
+  V(g)$s <- c("x", "y", "z")
+  E(g)$cpx <- complex(real = 1:3, imaginary = 1)
+  E(g)$w <- 1:3
+
+  graphml <- withr::local_tempfile(fileext = ".graphml")
+  expect_snapshot(write_graph(g, graphml, "graphml"))
+  h <- read_graph(graphml, "graphml")
+  expect_identical(graph_attr_names(h), "ok")
+  expect_identical(h$ok, "yes")
+  expect_identical(vertex_attr_names(h), c("s", "id"))
+  expect_identical(V(h)$s, c("x", "y", "z"))
+  expect_identical(edge_attr_names(h), "w")
+  expect_identical(E(h)$w, c(1, 2, 3))
+
+  gml <- withr::local_tempfile(fileext = ".gml")
+  expect_warning(write_graph(g, gml, "gml"), "skipped")
+  lines <- readLines(gml)
+  expect_false(any(grepl("^\\s*(abc|m|empty|lst|cpx)\\b", lines)))
+  expect_true(any(grepl('^\\s*ok "yes"', lines)))
+  expect_true(any(grepl('^\\s*s "x"', lines)))
+
+  dot <- withr::local_tempfile(fileext = ".dot")
+  expect_warning(write_graph(g, dot, "dot"), "skipped")
+  lines <- readLines(dot)
+  expect_false(any(grepl("^\\s*(abc|m|empty)=", lines)))
+  expect_true(any(grepl("^\\s*ok=yes", lines)))
+})
+
+test_that("write_graph() does not warn about attributes it can write", {
+  g <- make_ring(3)
+  g$x <- 1
+  V(g)$name <- c("a", "b", "c")
+  E(g)$weight <- c(1.5, 2, 3)
+  file <- withr::local_tempfile(fileext = ".graphml")
+  expect_no_warning(write_graph(g, file, "graphml"))
+  # Formats that write only selected attributes do not warn.
+  g$m <- matrix(1:4, 2)
+  V(g)$lst <- list(1, 2, 3)
+  expect_no_warning(write_graph(g, file, "edgelist"))
+  expect_no_warning(write_graph(g, file, "pajek"))
+})
+
+test_that("the C writers skip graph attributes whose length is not one", {
+  # write_graph() removes them before; this checks the attribute handler.
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g$abc <- c("a", "b", "c")
+  g$empty <- numeric(0)
+  g$ok <- 1
+  file <- withr::local_tempfile(fileext = ".gml")
+  suppressWarnings(write_graph_gml_impl(g, file, "default", NULL, NULL))
+  lines <- readLines(file)
+  expect_false(any(grepl("^\\s*(abc|empty)\\b", lines)))
+  expect_true(any(grepl("^\\s*ok 1", lines)))
+})
+
+test_that("write_graph() writes factor attributes as character", {
+  g <- make_graph(c(1, 2, 2, 3), directed = FALSE)
+  g$gf <- factor("x")
+  V(g)$vf <- factor(c("a", "b", "a"))
+  E(g)$ef <- factor(c("u", "v"))
+  file <- withr::local_tempfile(fileext = ".graphml")
+  expect_no_warning(write_graph(g, file, "graphml"))
+  h <- read_graph(file, "graphml")
+  expect_identical(h$gf, "x")
+  expect_identical(V(h)$vf, c("a", "b", "a"))
+  expect_identical(E(h)$ef, c("u", "v"))
+  # The caller's graph keeps its factors.
+  expect_true(is.factor(V(g)$vf))
+
+  gml <- withr::local_tempfile(fileext = ".gml")
+  expect_no_warning(write_graph(g, gml, "gml"))
+  expect_true(any(grepl('^\\s*vf "b"', readLines(gml))))
 })
