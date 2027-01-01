@@ -158,7 +158,7 @@ fundamental_cycles_impl <- function(
     bfs_cutoff
   )
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_es, graph = graph, es = E(graph))
+    res <- create_es_list(graph, res)
   }
   res
 }
@@ -195,7 +195,7 @@ minimum_cycle_basis_impl <- function(
     use_cycle_order
   )
   if (igraph_opt("return.vs.es")) {
-    res <- lapply(res, unsafe_create_es, graph = graph, es = E(graph))
+    res <- create_es_list(graph, res)
   }
   res
 }
@@ -381,7 +381,7 @@ simple_cycles_impl <- function(
     res$vertices <- create_vs_list(graph, res$vertices)
   }
   if (igraph_opt("return.vs.es")) {
-    res$edges <- lapply(res$edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$edges <- create_es_list(graph, res$edges)
   }
   res
 }

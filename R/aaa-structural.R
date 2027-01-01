@@ -319,10 +319,10 @@ biconnected_components_impl <- function(
     graph
   )
   if (igraph_opt("return.vs.es")) {
-    res$tree_edges <- lapply(res$tree_edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$tree_edges <- create_es_list(graph, res$tree_edges)
   }
   if (igraph_opt("return.vs.es")) {
-    res$component_edges <- lapply(res$component_edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$component_edges <- create_es_list(graph, res$component_edges)
   }
   if (igraph_opt("return.vs.es")) {
     res$components <- create_vs_list(graph, res$components)

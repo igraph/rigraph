@@ -1028,3 +1028,21 @@ test_that("`from|to` pair keys stay distinct for large vertex counts", {
   expect_equal(anyDuplicated(keys), 0L)
   expect_equal(match(es_pair_key(n, 2, n), keys), 2L)
 })
+
+test_that("create_es_list() builds the same edge sequences as indexing E()", {
+  g <- make_ring(6, directed = TRUE)
+  g <- set_vertex_attr(g, "name", value = letters[1:6])
+  g <- set_edge_attr(g, "name", value = paste0("e", 1:6))
+  idx <- list(c(1, 3), integer(0), 6L, c(2, 2, 5))
+
+  res <- create_es_list(g, idx)
+
+  expect_length(res, length(idx))
+  for (i in seq_along(idx)) {
+    expect_identical(res[[i]], simple_es_index(E(g), idx[[i]], na_ok = TRUE))
+  }
+  expect_identical(attr(res[[1]], "vnames"), c("a|b", "c|d"))
+  expect_identical(names(res[[1]]), c("e1", "e3"))
+  expect_identical(as_ids(res[[4]]), c("b|c", "b|c", "e|f"))
+  expect_true(identical_graphs(get_es_graph(res[[1]]), g))
+})

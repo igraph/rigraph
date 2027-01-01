@@ -1752,12 +1752,7 @@ shortest_paths <- function(
       res$vpath <- create_vs_list(graph, res$vpath)
     }
     if (!is.null(res$epath)) {
-      res$epath <- lapply(
-        res$epath,
-        unsafe_create_es,
-        graph = graph,
-        es = E(graph)
-      )
+      res$epath <- create_es_list(graph, res$epath)
     }
     if (!is.null(res$predecessors)) {
       res$predecessors <- create_vs(

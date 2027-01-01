@@ -644,7 +644,7 @@ get_all_shortest_paths_dijkstra_impl <- function(
     res$vpaths <- create_vs_list(graph, res$vpaths)
   }
   if (igraph_opt("return.vs.es")) {
-    res$epaths <- lapply(res$epaths, unsafe_create_es, graph = graph, es = E(graph))
+    res$epaths <- create_es_list(graph, res$epaths)
   }
   res
 }
@@ -690,7 +690,7 @@ get_all_shortest_paths_impl <- function(
     res$vpaths <- create_vs_list(graph, res$vpaths)
   }
   if (igraph_opt("return.vs.es")) {
-    res$epaths <- lapply(res$epaths, unsafe_create_es, graph = graph, es = E(graph))
+    res$epaths <- create_es_list(graph, res$epaths)
   }
   res
 }
@@ -783,7 +783,7 @@ get_k_shortest_paths_impl <- function(
     res$vpaths <- create_vs_list(graph, res$vpaths)
   }
   if (igraph_opt("return.vs.es")) {
-    res$epaths <- lapply(res$epaths, unsafe_create_es, graph = graph, es = E(graph))
+    res$epaths <- create_es_list(graph, res$epaths)
   }
   res
 }
@@ -1014,7 +1014,7 @@ get_shortest_paths_bellman_ford_impl <- function(
     res$vertices <- create_vs_list(graph, res$vertices)
   }
   if (igraph_opt("return.vs.es")) {
-    res$edges <- lapply(res$edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$edges <- create_es_list(graph, res$edges)
   }
   res
 }
@@ -1060,7 +1060,7 @@ get_shortest_paths_dijkstra_impl <- function(
     res$vertices <- create_vs_list(graph, res$vertices)
   }
   if (igraph_opt("return.vs.es")) {
-    res$edges <- lapply(res$edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$edges <- create_es_list(graph, res$edges)
   }
   res
 }
@@ -1106,7 +1106,7 @@ get_shortest_paths_impl <- function(
     res$vertices <- create_vs_list(graph, res$vertices)
   }
   if (igraph_opt("return.vs.es")) {
-    res$edges <- lapply(res$edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$edges <- create_es_list(graph, res$edges)
   }
   res
 }
@@ -1235,7 +1235,7 @@ get_widest_paths_impl <- function(
     res$vertices <- create_vs_list(graph, res$vertices)
   }
   if (igraph_opt("return.vs.es")) {
-    res$edges <- lapply(res$edges, unsafe_create_es, graph = graph, es = E(graph))
+    res$edges <- create_es_list(graph, res$edges)
   }
   res
 }
