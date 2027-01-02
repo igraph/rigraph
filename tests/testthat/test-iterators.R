@@ -1142,7 +1142,7 @@ test_that("indexing keeps the missing values a vertex sequence holds (#522)", {
 test_that("indexing keeps the missing values an edge sequence holds (#522)", {
   g <- make_graph(~ A - B, B - C, D - E)
   inbound <- suppressWarnings(
-    shortest_paths(g, "A", inbound.edges = TRUE)$inbound_edges
+    shortest_paths(g, "A", inbound_edges = TRUE)$inbound_edges
   )
 
   expect_equal(as.integer(inbound[1:3]), c(NA, 1L, 2L))
@@ -1153,7 +1153,7 @@ test_that("indices that select nothing still fail on sequences with missing valu
   g <- make_graph(~ A - B, B - C, D - E)
   parent <- bfs(g, "A", parent = TRUE, unreachable = FALSE)$parent
   inbound <- suppressWarnings(
-    shortest_paths(g, "A", inbound.edges = TRUE)$inbound_edges
+    shortest_paths(g, "A", inbound_edges = TRUE)$inbound_edges
   )
 
   expect_error(V(g)[99], "Unknown vertex selected")
@@ -1175,7 +1175,7 @@ test_that("edge sequences with edge names keep their missing values (#522)", {
   g <- delete_vertex_attr(g, "name")
   E(g)$name <- c("x", "y", "z")
   inbound <- suppressWarnings(
-    shortest_paths(g, 1, inbound.edges = TRUE)$inbound_edges
+    shortest_paths(g, 1, inbound_edges = TRUE)$inbound_edges
   )
 
   expect_equal(as.integer(inbound[1:3]), c(NA, 1L, 2L))
