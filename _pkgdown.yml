@@ -288,3 +288,6 @@ home:
   links:
   - text: Discussion forum
     href: https://igraph.discourse.group/
+
+development:
+  mode: auto
