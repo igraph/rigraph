@@ -15,6 +15,14 @@ never through `.Call()` elsewhere ([`stimulus/`](/handbook/architecture/stimulus
 all arguments to an `*_impl()` call are named.
 A function touched for any reason has its remaining `.Call()` sites replaced in the same change.
 
+**Picking one output.** An `*_impl()` returns every output of its C function as a named list,
+unless the C library's `functions.yaml` marks some outputs `PRIMARY`:
+then it gains `details = FALSE` and returns only those.
+A wrapper that needs one output of a list takes it by name, such as `$res`, as its last step,
+after any post-processing that reads the other outputs.
+It does not copy a signature into `tools/stimulus/functions-R.yaml` only to add `PRIMARY`,
+because the copy drifts from the C library's signature; the marker belongs upstream.
+
 **Packages.** Calls into other packages carry an explicit prefix, such as `withr::local_options()`.
 The package's own name is never written into the code: it is read at run time, so that the `igraph.dev` flavor works unchanged
 ([`branches/flavors/`](/handbook/branches/flavors/README.md)), and a test guards it ([`testing/guards/`](/handbook/testing/guards/README.md)).
