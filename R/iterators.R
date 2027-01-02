@@ -730,9 +730,17 @@ create_es <- function(graph, idx, na_ok = FALSE) {
   simple_es_index(E(graph), idx, na_ok = na_ok)
 }
 
+# The positions of a vertex or edge sequence, named like it.
+# Indexing them tells an index that selects nothing (`NA`)
+# from one that selects an `NA` the sequence holds,
+# such as the parent of a root in `bfs()` (#522).
+seq_positions <- function(x) {
+  structure(seq_along(x), names = names(x))
+}
+
 simple_vs_index <- function(x, i, na_ok = FALSE) {
   res <- unclass(x)[i]
-  if (!na_ok && anyNA(res)) {
+  if (!na_ok && anyNA(res) && anyNA(seq_positions(x)[i])) {
     cli::cli_abort("Unknown vertex selected.")
   }
   # Set every attribute in a single `attributes<-` call rather than one
@@ -1209,8 +1217,10 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
     res <- unclass(x)[wh]
     names(res) <- names(x)[wh]
     attr(res, "vnames") <- attr(x, "vnames")[wh]
+    pos <- wh
   } else {
     res <- unclass(x)[i]
+    pos <- NULL
     if (is.character(i) && anyNA(res)) {
       # Without vertex names, `"1|2"` selects an edge by vertex IDs.
       graph <- get_es_graph(x)
@@ -1224,13 +1234,16 @@ simple_es_index <- function(x, i, na_ok = FALSE) {
           wh <- es_pair_match(graph, vids, unclass(x))
         }
         res[retry] <- unclass(x)[wh]
+        pos <- seq_positions(x)[i]
+        pos[retry] <- wh
         if (!is.null(names(res))) {
           names(res)[retry] <- names(x)[wh]
         }
       }
     }
   }
-  if (!na_ok && anyNA(res)) {
+  # `pos` is set where names or `"a|b"` pairs were looked up.
+  if (!na_ok && anyNA(res) && anyNA(pos %||% seq_positions(x)[i])) {
     cli::cli_abort("Unknown edge selected")
   }
   attr(res, "env") <- attr(x, "env")
