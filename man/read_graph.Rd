@@ -14,13 +14,15 @@ read_graph(
   file,
   format = c("edgelist", "pajek", "ncol", "lgl", "graphml", "dimacs", "graphdb", "gml",
     "dl"),
-  ...
+  ...,
+  text = NULL
 )
 }
 \arguments{
 \item{file}{The connection to read from. This can be a local file, or a
 \code{http} or \code{ftp} connection. It can also be a character string with
-the file name or URI.}
+the file name or URI.
+Text connections, such as \code{\link[=textConnection]{textConnection()}}, are read as well.}
 
 \item{format}{Character constant giving the file format. Right now
 \code{edgelist}, \code{pajek}, \code{ncol}, \code{lgl}, \code{graphml},
@@ -37,14 +39,19 @@ are not recognised either and are read as \code{edgelist}:
 pass \code{format} explicitly.}
 
 \item{\dots}{Additional arguments, see below.}
+
+\item{text}{Character vector with the contents of the file, one line per
+element, as an alternative to \code{file}.
+If \code{format} is not given, \code{text} is read as \code{edgelist}.
+The binary \code{graphdb} format cannot be read from \code{text}.}
 }
 \value{
 A graph object.
 }
 \description{
 The \code{read_graph()} function is able to read graphs in various
-representations from a file, or from a http connection. Various formats
-are supported.
+representations from a file, a connection, or a character string.
+Various formats are supported.
 }
 \details{
 The \code{read_graph()} function may have additional arguments depending on
@@ -198,6 +205,17 @@ This is a binary format, used in the ARG Graph Database for isomorphism testing.
 \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_edgelist}{\code{read_graph_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_ncol}{\code{read_graph_ncol()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_lgl}{\code{read_graph_lgl()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_pajek}{\code{read_graph_pajek()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_graphml}{\code{read_graph_graphml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_gml}{\code{read_graph_gml()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_dl}{\code{read_graph_dl()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Foreign.html#igraph_read_graph_graphdb}{\code{read_graph_graphdb()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_vcount}{\code{vcount()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_edges}{\code{edges()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_all_eids_between}{\code{get_all_eids_between()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_count_multiple}{\code{count_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_get_eids}{\code{get_eids()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_has_multiple}{\code{has_multiple()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Structural.html#igraph_get_edgelist}{\code{get_edgelist()}}, \href{https://igraph.org/c/html/1.0.1/igraph-Basic.html#igraph_is_directed}{\code{is_directed()}}
 }
 
+\examples{
+# Read a graph from a string
+g <- read_graph(text = "0 1 1 2 2 0", directed = FALSE)
+g
+
+# Write a graph to a character vector and read it back
+con <- textConnection("out", "w")
+write_graph(g, con, format = "gml")
+close(con)
+read_graph(text = out, format = "gml")
+}
 \seealso{
 \code{\link[=write_graph]{write_graph()}}
 

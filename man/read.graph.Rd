@@ -14,7 +14,8 @@ read.graph(
 \arguments{
 \item{file}{The connection to read from. This can be a local file, or a
 \code{http} or \code{ftp} connection. It can also be a character string with
-the file name or URI.}
+the file name or URI.
+Text connections, such as \code{\link[=textConnection]{textConnection()}}, are read as well.}
 
 \item{format}{Character constant giving the file format. Right now
 \code{edgelist}, \code{pajek}, \code{ncol}, \code{lgl}, \code{graphml},

@@ -236,8 +236,8 @@ write.graph.fromraw <- function(buffer, file) {
 #' Reading foreign file formats
 #'
 #' The `read_graph()` function is able to read graphs in various
-#' representations from a file, or from a http connection. Various formats
-#' are supported.
+#' representations from a file, a connection, or a character string.
+#' Various formats are supported.
 #'
 #' The `read_graph()` function may have additional arguments depending on
 #' the file format (the `format` argument). See the details separately for
@@ -247,6 +247,7 @@ write.graph.fromraw <- function(buffer, file) {
 #' @param file The connection to read from. This can be a local file, or a
 #'   `http` or `ftp` connection. It can also be a character string with
 #'   the file name or URI.
+#'   Text connections, such as [textConnection()], are read as well.
 #' @param format Character constant giving the file format. Right now
 #'   `edgelist`, `pajek`, `ncol`, `lgl`, `graphml`,
 #'   `dimacs`, `graphdb`, `gml` and `dl` are supported.
@@ -261,6 +262,10 @@ write.graph.fromraw <- function(buffer, file) {
 #'   are not recognised either and are read as `edgelist`:
 #'   pass `format` explicitly.
 #' @param \dots Additional arguments, see below.
+#' @param text Character vector with the contents of the file, one line per
+#'   element, as an alternative to `file`.
+#'   If `format` is not given, `text` is read as `edgelist`.
+#'   The binary `graphdb` format cannot be read from `text`.
 #' @return A graph object.
 #' @section Edge list format:
 #' This format is a simple text file with numeric
@@ -386,6 +391,16 @@ write.graph.fromraw <- function(buffer, file) {
 #' @keywords graphs
 #' @family foreign
 #' @export
+#' @examples
+#' # Read a graph from a string
+#' g <- read_graph(text = "0 1 1 2 2 0", directed = FALSE)
+#' g
+#'
+#' # Write a graph to a character vector and read it back
+#' con <- textConnection("out", "w")
+#' write_graph(g, con, format = "gml")
+#' close(con)
+#' read_graph(text = out, format = "gml")
 read_graph <- function(
   file,
   format = c(
@@ -399,14 +414,31 @@ read_graph <- function(
     "gml",
     "dl"
   ),
-  ...
+  ...,
+  text = NULL
 ) {
+  check_character(text, allow_null = TRUE)
+  if (!is.null(text) && !missing(file)) {
+    cli::cli_abort("Supply either {.arg file} or {.arg text}, not both.")
+  }
   if (missing(format)) {
-    format <- format_from_file_extension(
-      file,
-      c("graphml", "gml", "pajek", "dl")
-    ) %||%
-      "edgelist"
+    format <- if (is.null(text)) {
+      format_from_file_extension(file, c("graphml", "gml", "pajek", "dl"))
+    }
+    format <- format %||% "edgelist"
+  }
+  format <- igraph_match_arg(format)
+  if (!is.null(text)) {
+    if (format == "graphdb") {
+      cli::cli_abort(
+        "GraphDB is a binary format and cannot be read from {.arg text}."
+      )
+    }
+    # Written as UTF-8 bytes: a text connection would re-encode to the
+    # native locale, but the GraphML and GML readers expect UTF-8.
+    file <- tempfile()
+    on.exit(unlink(file), add = TRUE)
+    writeBin(charToRaw(paste0(enc2utf8(text), "\n", collapse = "")), file)
   }
   if (is.character(file)) {
     # The C readers do not expand `~`.
@@ -418,7 +450,6 @@ read_graph <- function(
     write.graph.fromraw(buffer, file)
   }
 
-  format <- igraph_match_arg(format)
   res <- switch(
     format,
     "pajek" = read.graph.pajek(file, ...),
@@ -458,6 +489,7 @@ read_graph <- function(
 #' @param graph The graph to export.
 #' @param file A connection or a string giving the file name to write the graph
 #'   to.
+#'   Text connections, such as [stdout()] or [textConnection()], work as well.
 #' @param format Character string giving the file format. Right now
 #'   `pajek`, `graphml`, `dot`, `gml`, `edgelist`,
 #'   `lgl`, `ncol`, `leda` and `dimacs` are implemented.
