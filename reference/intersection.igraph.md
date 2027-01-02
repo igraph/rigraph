@@ -134,7 +134,7 @@ net1 <- graph_from_literal(
 )
 net2 <- graph_from_literal(D - A:F:Y, B - A - X - F - H - Z, F - Y)
 print_all(net1 %s% net2)
-#> ── <igraph> ───────────────────────────────────────────────────────── c690b1c ──
+#> ── <igraph> ───────────────────────────────────────────────────────── 1f91b3f ──
 #> ℹ undirected · named
 #> ℹ 13 vertices · 4 edges
 #> 

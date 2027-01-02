@@ -1,5 +1,117 @@
 # Changelog
 
+## igraph 2.99.99.9068
+
+### Bug fixes
+
+- [`V()`](https://r.igraph.org/reference/V.md) and
+  [`E()`](https://r.igraph.org/reference/E.md) no longer leak memory
+  when called repeatedly on the same graph
+  ([\#288](https://github.com/igraph/rigraph/issues/288),
+  [\#3279](https://github.com/igraph/rigraph/issues/3279)).
+
+- Isomorphism functions accept string and factor colors
+  ([\#3260](https://github.com/igraph/rigraph/issues/3260),
+  [\#3275](https://github.com/igraph/rigraph/issues/3275)).
+
+- [`evcent()`](https://r.igraph.org/reference/evcent.md) and
+  [`centralization.evcent()`](https://r.igraph.org/reference/centralization.evcent.md)
+  warn that `scale` is ignored
+  ([\#3265](https://github.com/igraph/rigraph/issues/3265),
+  [\#3274](https://github.com/igraph/rigraph/issues/3274)).
+
+- [`read_graph()`](https://r.igraph.org/reference/read_graph.md),
+  [`write_graph()`](https://r.igraph.org/reference/write_graph.md) and
+  `max_cliques(file = )` expand `~` instead of copying through a
+  temporary file
+  ([\#3273](https://github.com/igraph/rigraph/issues/3273)).
+
+### Features
+
+- Setting the `return.vs.es` option to `FALSE` is soft-deprecated
+  ([\#3283](https://github.com/igraph/rigraph/issues/3283)).
+
+- Breaking change:
+  [`cluster_spinglass()`](https://r.igraph.org/reference/cluster_spinglass.md)
+  rejects directed graphs with the original implementation and with
+  `vertex` ([\#3272](https://github.com/igraph/rigraph/issues/3272)).
+
+### Documentation
+
+- [`write_graph()`](https://r.igraph.org/reference/write_graph.md)
+  documents how missing values in numeric and logical attributes are
+  written ([@szhorvat](https://github.com/szhorvat),
+  [\#3134](https://github.com/igraph/rigraph/issues/3134)).
+
+- The isomorphism help pages now state that the VF2 algorithm supports
+  only simple graphs ([@szhorvat](https://github.com/szhorvat),
+  [\#3270](https://github.com/igraph/rigraph/issues/3270)).
+
+- Fix dead and outdated links to outside sites
+  ([@szhorvat](https://github.com/szhorvat),
+  [\#3269](https://github.com/igraph/rigraph/issues/3269)).
+
+- Fix formulas that showed LaTeX code or duplicated text in terminal
+  help ([@szhorvat](https://github.com/szhorvat),
+  [\#3268](https://github.com/igraph/rigraph/issues/3268)).
+
+- Correct the description of the forest fire model in
+  [`sample_forestfire()`](https://r.igraph.org/reference/sample_forestfire.md)
+  ([@szhorvat](https://github.com/szhorvat),
+  [\#3267](https://github.com/igraph/rigraph/issues/3267)).
+
+- Correct outdated argument and function names in help pages and the
+  introduction vignettes ([@szhorvat](https://github.com/szhorvat),
+  [\#3266](https://github.com/igraph/rigraph/issues/3266)).
+
+- Clarify the
+  [`eigen_centrality()`](https://r.igraph.org/reference/eigen_centrality.md)
+  help page and correct the scores documented for directed acyclic
+  graphs ([@szhorvat](https://github.com/szhorvat),
+  [\#3264](https://github.com/igraph/rigraph/issues/3264)).
+
+- [`sample_sphere_volume()`](https://r.igraph.org/reference/sample_sphere_volume.md)
+  no longer claims to sample from the surface of the sphere
+  ([@szhorvat](https://github.com/szhorvat),
+  [\#3263](https://github.com/igraph/rigraph/issues/3263)).
+
+- State that edge order is not guaranteed when creating graphs from
+  matrices ([@szhorvat](https://github.com/szhorvat),
+  [\#3258](https://github.com/igraph/rigraph/issues/3258)).
+
+### Refactoring
+
+- Internal code no longer sets `return.vs.es` temporarily
+  ([\#3282](https://github.com/igraph/rigraph/issues/3282)).
+
+### Performance
+
+- Cli printing formats only the edges it shows, and styles attribute
+  names once per summary
+  ([\#3286](https://github.com/igraph/rigraph/issues/3286)).
+
+- [`E()`](https://r.igraph.org/reference/E.md) builds the vertex-name
+  labels of edges lazily
+  ([\#3281](https://github.com/igraph/rigraph/issues/3281)).
+
+- Build lists of edge sequences in one C pass via `create_es_list()`
+  ([\#3280](https://github.com/igraph/rigraph/issues/3280)).
+
+- Indexing a vertex or edge sequence computes only the attributes the
+  index refers to
+  ([\#3284](https://github.com/igraph/rigraph/issues/3284)).
+
+- Printing a large graph, vertex sequence or edge sequence formats only
+  the lines it shows
+  ([\#3285](https://github.com/igraph/rigraph/issues/3285)).
+
+### Breaking changes
+
+- Breaking change:
+  [`cluster_spinglass()`](https://r.igraph.org/reference/cluster_spinglass.md)
+  rejects directed graphs with the original implementation and with
+  `vertex` ([\#3272](https://github.com/igraph/rigraph/issues/3272)).
+
 ## igraph 2.99.99.9067
 
 ### Bug fixes

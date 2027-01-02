@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">igraph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9067</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.99.99.9068</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,49 @@
       <small>Source: <a href="https://github.com/igraph/rigraph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.99.99.9068" id="igraph-299999068">igraph 2.99.99.9068<a class="anchor" aria-label="anchor" href="#igraph-299999068"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-2-99-99-9068">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-99-99-9068"></a></h3>
+<ul><li><p><code><a href="../reference/V.html">V()</a></code> and <code><a href="../reference/E.html">E()</a></code> no longer leak memory when called repeatedly on the same graph (<a href="https://github.com/igraph/rigraph/issues/288" class="external-link">#288</a>, <a href="https://github.com/igraph/rigraph/issues/3279" class="external-link">#3279</a>).</p></li>
+<li><p>Isomorphism functions accept string and factor colors (<a href="https://github.com/igraph/rigraph/issues/3260" class="external-link">#3260</a>, <a href="https://github.com/igraph/rigraph/issues/3275" class="external-link">#3275</a>).</p></li>
+<li><p><code><a href="../reference/evcent.html">evcent()</a></code> and <code><a href="../reference/centralization.evcent.html">centralization.evcent()</a></code> warn that <code>scale</code> is ignored (<a href="https://github.com/igraph/rigraph/issues/3265" class="external-link">#3265</a>, <a href="https://github.com/igraph/rigraph/issues/3274" class="external-link">#3274</a>).</p></li>
+<li><p><code><a href="../reference/read_graph.html">read_graph()</a></code>, <code><a href="../reference/write_graph.html">write_graph()</a></code> and <code>max_cliques(file = )</code> expand <code>~</code> instead of copying through a temporary file (<a href="https://github.com/igraph/rigraph/issues/3273" class="external-link">#3273</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="features-2-99-99-9068">Features<a class="anchor" aria-label="anchor" href="#features-2-99-99-9068"></a></h3>
+<ul><li><p>Setting the <code>return.vs.es</code> option to <code>FALSE</code> is soft-deprecated (<a href="https://github.com/igraph/rigraph/issues/3283" class="external-link">#3283</a>).</p></li>
+<li><p>Breaking change: <code><a href="../reference/cluster_spinglass.html">cluster_spinglass()</a></code> rejects directed graphs with the original implementation and with <code>vertex</code> (<a href="https://github.com/igraph/rigraph/issues/3272" class="external-link">#3272</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-2-99-99-9068">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-99-99-9068"></a></h3>
+<ul><li><p><code><a href="../reference/write_graph.html">write_graph()</a></code> documents how missing values in numeric and logical attributes are written (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3134" class="external-link">#3134</a>).</p></li>
+<li><p>The isomorphism help pages now state that the VF2 algorithm supports only simple graphs (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3270" class="external-link">#3270</a>).</p></li>
+<li><p>Fix dead and outdated links to outside sites (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3269" class="external-link">#3269</a>).</p></li>
+<li><p>Fix formulas that showed LaTeX code or duplicated text in terminal help (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3268" class="external-link">#3268</a>).</p></li>
+<li><p>Correct the description of the forest fire model in <code><a href="../reference/sample_forestfire.html">sample_forestfire()</a></code> (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3267" class="external-link">#3267</a>).</p></li>
+<li><p>Correct outdated argument and function names in help pages and the introduction vignettes (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3266" class="external-link">#3266</a>).</p></li>
+<li><p>Clarify the <code><a href="../reference/eigen_centrality.html">eigen_centrality()</a></code> help page and correct the scores documented for directed acyclic graphs (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3264" class="external-link">#3264</a>).</p></li>
+<li><p><code><a href="../reference/sample_sphere_volume.html">sample_sphere_volume()</a></code> no longer claims to sample from the surface of the sphere (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3263" class="external-link">#3263</a>).</p></li>
+<li><p>State that edge order is not guaranteed when creating graphs from matrices (<a href="https://github.com/szhorvat" class="external-link">@szhorvat</a>, <a href="https://github.com/igraph/rigraph/issues/3258" class="external-link">#3258</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="refactoring-2-99-99-9068">Refactoring<a class="anchor" aria-label="anchor" href="#refactoring-2-99-99-9068"></a></h3>
+<ul><li>Internal code no longer sets <code>return.vs.es</code> temporarily (<a href="https://github.com/igraph/rigraph/issues/3282" class="external-link">#3282</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-2-99-99-9068">Performance<a class="anchor" aria-label="anchor" href="#performance-2-99-99-9068"></a></h3>
+<ul><li><p>Cli printing formats only the edges it shows, and styles attribute names once per summary (<a href="https://github.com/igraph/rigraph/issues/3286" class="external-link">#3286</a>).</p></li>
+<li><p><code><a href="../reference/E.html">E()</a></code> builds the vertex-name labels of edges lazily (<a href="https://github.com/igraph/rigraph/issues/3281" class="external-link">#3281</a>).</p></li>
+<li><p>Build lists of edge sequences in one C pass via <code>create_es_list()</code> (<a href="https://github.com/igraph/rigraph/issues/3280" class="external-link">#3280</a>).</p></li>
+<li><p>Indexing a vertex or edge sequence computes only the attributes the index refers to (<a href="https://github.com/igraph/rigraph/issues/3284" class="external-link">#3284</a>).</p></li>
+<li><p>Printing a large graph, vertex sequence or edge sequence formats only the lines it shows (<a href="https://github.com/igraph/rigraph/issues/3285" class="external-link">#3285</a>).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-2-99-99-9068">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-2-99-99-9068"></a></h3>
+<ul><li>Breaking change: <code><a href="../reference/cluster_spinglass.html">cluster_spinglass()</a></code> rejects directed graphs with the original implementation and with <code>vertex</code> (<a href="https://github.com/igraph/rigraph/issues/3272" class="external-link">#3272</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.99.99.9067" id="igraph-299999067">igraph 2.99.99.9067<a class="anchor" aria-label="anchor" href="#igraph-299999067"></a></h2>
 <div class="section level3">
