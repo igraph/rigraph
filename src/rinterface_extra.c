@@ -2745,6 +2745,17 @@ igraph_bool_t Rx_igraph_interrupt_handler(void) {
     return true;
   }
 
+  /* Checking for interruption is expensive, much more so under RStudio,
+   * and many igraph functions ask for it once per vertex.
+   * Only every 16th request does the actual check,
+   * which makes an interruption up to 16 times slower to take effect.
+   * See https://github.com/igraph/rigraph/issues/940. */
+  static int skipped = 0;
+  if (++skipped < 16) {
+    return false;
+  }
+  skipped = 0;
+
   /* We need to call R_CheckUserInterrupt() regularly to enable interruptions.
    * However, if an interruption is pending, R_CheckUserInterrupt() will
    * longjmp back to the top level so we cannot clean up ourselves by calling
