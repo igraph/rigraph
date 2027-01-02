@@ -212,6 +212,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - `as_edgelist(flat = TRUE)` returns the edges as one vector `c(from1, to1, from2, to2, ...)`, the form `make_graph()` takes (#864, #2440).
 
+- `read_graph()` gains `text` to read a graph from a character vector, like `read.table(text = )`; without `format`, `text` is read as an edge list (#543, #3290).
+
 - `graph_from_data_frame(vertex_ids = TRUE)` reads the first two columns as numeric vertex IDs, so `as_data_frame(what = "both")` round-trips graphs without vertex names (#223, #2923).
 
 - `betweenness()` and `edge_betweenness()` gain `sources` and `targets` for subset betweenness, and `edge_betweenness()` gains `normalized` (#3162).
