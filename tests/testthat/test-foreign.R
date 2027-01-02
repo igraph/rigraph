@@ -545,6 +545,21 @@ test_that("read_graph() and write_graph() work with strings", {
   expect_identical(capture.output(write_graph(g, stdout())), readLines(path))
 })
 
+test_that("read_graph() reads `text` as UTF-8 regardless of the locale", {
+  g <- make_graph(c(1, 2), directed = FALSE)
+  V(g)$name <- c("Z\u00fcrich", "B")
+  path <- withr::local_tempfile(fileext = ".graphml")
+  write_graph(g, path)
+  text <- readLines(path, encoding = "UTF-8")
+
+  # Same bytes as reading the file: a text connection would re-encode them.
+  withr::local_locale(LC_CTYPE = "C")
+  expect_identical(
+    V(read_graph(text = text, format = "graphml"))$name,
+    V(read_graph(path))$name
+  )
+})
+
 test_that("read_graph() checks `text`", {
   expect_snapshot(error = TRUE, {
     read_graph("foo", text = "0 1")

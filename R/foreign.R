@@ -434,7 +434,11 @@ read_graph <- function(
         "GraphDB is a binary format and cannot be read from {.arg text}."
       )
     }
-    file <- textConnection(text)
+    # Written as UTF-8 bytes: a text connection would re-encode to the
+    # native locale, but the GraphML and GML readers expect UTF-8.
+    file <- tempfile()
+    on.exit(unlink(file), add = TRUE)
+    writeBin(charToRaw(paste0(enc2utf8(text), "\n", collapse = "")), file)
   }
   if (is.character(file)) {
     # The C readers do not expand `~`.
