@@ -25,6 +25,10 @@ write_graph(
 - file:
 
   A connection or a string giving the file name to write the graph to.
+  Text connections, such as
+  [`stdout()`](https://rdrr.io/r/base/showConnections.html) or
+  [`textConnection()`](https://rdrr.io/r/base/textconnections.html),
+  work as well.
 
 - format:
 

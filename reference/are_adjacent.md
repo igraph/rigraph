@@ -54,7 +54,7 @@ Other structural queries:
 ``` r
 ug <- make_ring(10)
 ug
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 32240ef ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 38a32cb ──
 #> ℹ undirected
 #> ℹ 10 vertices · 10 edges
 #> 
@@ -71,7 +71,7 @@ are_adjacent(ug, 2, 1)
 
 dg <- make_ring(10, directed = TRUE)
 dg
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 6d1f131 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── f8ff4e9 ──
 #> ℹ directed
 #> ℹ 10 vertices · 10 edges
 #> 

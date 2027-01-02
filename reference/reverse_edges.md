@@ -84,7 +84,7 @@ Other functions for manipulating graph structure:
 
 g <- make_graph(~ 1 -+ 2, 2 -+ 3, 3 -+ 4)
 reverse_edges(g, 2)
-#> ── <igraph> ───────────────────────────────────────────────────────── a1bc412 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── e19f4d9 ──
 #> ℹ directed · named
 #> ℹ 4 vertices · 3 edges
 #> 

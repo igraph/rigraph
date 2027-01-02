@@ -1,8 +1,8 @@
 # Reading foreign file formats
 
 The `read_graph()` function is able to read graphs in various
-representations from a file, or from a http connection. Various formats
-are supported.
+representations from a file, a connection, or a character string.
+Various formats are supported.
 
 ## Usage
 
@@ -11,7 +11,8 @@ read_graph(
   file,
   format = c("edgelist", "pajek", "ncol", "lgl", "graphml", "dimacs", "graphdb", "gml",
     "dl"),
-  ...
+  ...,
+  text = NULL
 )
 ```
 
@@ -21,7 +22,9 @@ read_graph(
 
   The connection to read from. This can be a local file, or a `http` or
   `ftp` connection. It can also be a character string with the file name
-  or URI.
+  or URI. Text connections, such as
+  [`textConnection()`](https://rdrr.io/r/base/textconnections.html), are
+  read as well.
 
 - format:
 
@@ -39,6 +42,12 @@ read_graph(
 - ...:
 
   Additional arguments, see below.
+
+- text:
+
+  Character vector with the contents of the file, one line per element,
+  as an alternative to `file`. If `format` is not given, `text` is read
+  as `edgelist`. The binary `graphdb` format cannot be read from `text`.
 
 ## Value
 
@@ -230,3 +239,32 @@ Foreign format readers:
 ## Author
 
 Gabor Csardi <csardi.gabor@gmail.com>
+
+## Examples
+
+``` r
+# Read a graph from a string
+g <- read_graph(text = "0 1 1 2 2 0", directed = FALSE)
+g
+#> ── <igraph> ───────────────────────────────────────────────────────── 0578e63 ──
+#> ℹ undirected
+#> ℹ 3 vertices · 3 edges
+#> 
+#> ── Edges ───────────────────────────────────────────────────────────────────────
+#> [1] 1 ─ 2  2 ─ 3  1 ─ 3 
+
+# Write a graph to a character vector and read it back
+con <- textConnection("out", "w")
+write_graph(g, con, format = "gml")
+close(con)
+read_graph(text = out, format = "gml")
+#> ── <igraph> ───────────────────────────────────────────────────────── 891b080 ──
+#> ℹ undirected
+#> ℹ 3 vertices · 3 edges
+#> 
+#> ── Attributes ──────────────────────────────────────────────────────────────────
+#> → vertex: id <dbl>
+#> 
+#> ── Edges ───────────────────────────────────────────────────────────────────────
+#> [1] 1 ─ 2  2 ─ 3  1 ─ 3 
+```

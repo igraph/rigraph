@@ -23,7 +23,9 @@ read.graph(
 
   The connection to read from. This can be a local file, or a `http` or
   `ftp` connection. It can also be a character string with the file name
-  or URI.
+  or URI. Text connections, such as
+  [`textConnection()`](https://rdrr.io/r/base/textconnections.html), are
+  read as well.
 
 - format:
 
