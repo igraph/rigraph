@@ -16,7 +16,8 @@ write_graph(
 \item{graph}{The graph to export.}
 
 \item{file}{A connection or a string giving the file name to write the graph
-to.}
+to.
+Text connections, such as \code{\link[=stdout]{stdout()}} or \code{\link[=textConnection]{textConnection()}}, work as well.}
 
 \item{format}{Character string giving the file format. Right now
 \code{pajek}, \code{graphml}, \code{dot}, \code{gml}, \code{edgelist},
