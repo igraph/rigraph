@@ -1,6 +1,6 @@
 
 <!-- badges: start -->
-![R-CMD-check](https://github.com/igraph/rigraph/workflows/R-CMD-check/badge.svg)
+[![R-CMD-check](https://github.com/igraph/rigraph/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/igraph/rigraph/actions/workflows/R-CMD-check.yaml)
 ![CRAN Downloads](https://cranlogs.r-pkg.org/badges/igraph)
 [![Codecov test coverage](https://codecov.io/gh/igraph/rigraph/graph/badge.svg)](https://app.codecov.io/gh/igraph/rigraph/tree/main)
 <!-- badges: end -->
