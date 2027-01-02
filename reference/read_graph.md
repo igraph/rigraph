@@ -246,7 +246,7 @@ Gabor Csardi <csardi.gabor@gmail.com>
 # Read a graph from a string
 g <- read_graph(text = "0 1 1 2 2 0", directed = FALSE)
 g
-#> ── <igraph> ───────────────────────────────────────────────────────── 0578e63 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── f35c858 ──
 #> ℹ undirected
 #> ℹ 3 vertices · 3 edges
 #> 
@@ -258,7 +258,7 @@ con <- textConnection("out", "w")
 write_graph(g, con, format = "gml")
 close(con)
 read_graph(text = out, format = "gml")
-#> ── <igraph> ───────────────────────────────────────────────────────── 891b080 ──
+#> ── <igraph> ───────────────────────────────────────────────────────── c468323 ──
 #> ℹ undirected
 #> ℹ 3 vertices · 3 edges
 #> 
