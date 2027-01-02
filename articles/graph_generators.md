@@ -304,7 +304,7 @@ g <- make_(
   with_edge_(weight = 1:5)
 )
 g
-#> ── <igraph> Ring graph ────────────────────────────────────────────── 250e336 ──
+#> ── <igraph> Ring graph ────────────────────────────────────────────── 90f9586 ──
 #> ℹ undirected · named · weighted
 #> ℹ 5 vertices · 5 edges
 #> 

@@ -62,7 +62,7 @@ Other deterministic constructors:
 ``` r
 ## Some randomly picked graphs from the atlas
 graph_from_atlas(sample(0:1252, 1))
-#> ── <igraph> Graph from the Atlas #1112 ────────────────────────────── 95b8c83 ──
+#> ── <igraph> Graph from the Atlas #1112 ────────────────────────────── a61e6de ──
 #> ℹ undirected
 #> ℹ 7 vertices · 14 edges
 #> 
@@ -73,7 +73,7 @@ graph_from_atlas(sample(0:1252, 1))
 #>  [1] 1 ─ 4  2 ─ 3  2 ─ 5  2 ─ 6  2 ─ 7  3 ─ 5  3 ─ 6  3 ─ 7  4 ─ 5  4 ─ 6 
 #> [11] 4 ─ 7  5 ─ 6  5 ─ 7  6 ─ 7 
 graph_from_atlas(sample(0:1252, 1))
-#> ── <igraph> Graph from the Atlas #766 ─────────────────────────────── 9457168 ──
+#> ── <igraph> Graph from the Atlas #766 ─────────────────────────────── f35cf51 ──
 #> ℹ undirected
 #> ℹ 7 vertices · 11 edges
 #> 

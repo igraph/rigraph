@@ -118,7 +118,7 @@ g2 <- sample_correlated_gnp(g, corr = 0.5)
 cor(as.vector(g[]), as.vector(g2[]))
 #> [1] 0.502682
 g
-#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── 7781f4b ──
+#> ── <igraph> Erdos-Renyi (gnp) graph ───────────────────────────────── b6a90e1 ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49904 edges
 #> 
@@ -138,7 +138,7 @@ g
 #>    [73] 9 ─ 39   18 ─ 39  23 ─ 39  33 ─ 39  3 ─ 40   4 ─ 40   7 ─ 40   8 ─ 40  
 #> + ... omitted several edges
 g2
-#> ── <igraph> Correlated random graph ───────────────────────────────── 6dadbd8 ──
+#> ── <igraph> Correlated random graph ───────────────────────────────── 66b8687 ──
 #> ℹ undirected
 #> ℹ 1000 vertices · 49818 edges
 #> 

@@ -111,7 +111,7 @@ Other deterministic constructors:
 
 ``` r
 make_lattice(c(5, 5, 5))
-#> ── <igraph> Lattice graph ─────────────────────────────────────────── e461091 ──
+#> ── <igraph> Lattice graph ─────────────────────────────────────────── 7e99731 ──
 #> ℹ undirected
 #> ℹ 125 vertices · 300 edges
 #> 
@@ -131,7 +131,7 @@ make_lattice(c(5, 5, 5))
 #>  [73] 28 ─ 33  28 ─ 53  29 ─ 30  29 ─ 34  29 ─ 54  30 ─ 35  30 ─ 55  31 ─ 32 
 #> + ... omitted several edges
 make_lattice(length = 5, dim = 3)
-#> ── <igraph> Lattice graph ─────────────────────────────────────────── 99571a1 ──
+#> ── <igraph> Lattice graph ─────────────────────────────────────────── 22d0aec ──
 #> ℹ undirected
 #> ℹ 125 vertices · 300 edges
 #> 
@@ -157,7 +157,7 @@ g <- make_lattice(dims)
 pos <- expand.grid(row = seq_len(dims[1]), col = seq_len(dims[2]))
 V(g)$name <- paste0("(", pos$row, ",", pos$col, ")")
 g
-#> ── <igraph> Lattice graph ─────────────────────────────────────────── 2671513 ──
+#> ── <igraph> Lattice graph ─────────────────────────────────────────── 2038569 ──
 #> ℹ undirected · named
 #> ℹ 6 vertices · 7 edges
 #> 
