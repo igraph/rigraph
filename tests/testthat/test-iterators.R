@@ -1117,3 +1117,68 @@ test_that("E() labels edges by vertex names like paste() of ends()", {
     }
   }
 })
+
+test_that("indexing keeps the missing values a vertex sequence holds (#522)", {
+  g <- make_graph(~ A - B, B - C, D - E)
+  res <- bfs(
+    g,
+    "A",
+    parent = TRUE,
+    pred = TRUE,
+    succ = TRUE,
+    unreachable = FALSE
+  )
+
+  expect_equal(as.integer(res$parent[1]), NA_integer_)
+  expect_equal(as.integer(res$parent[c("B", "C")]), c(1L, 2L))
+  expect_equal(as.integer(res$parent[!is.na(res$parent)]), c(1L, 2L))
+  expect_equal(as.integer(head(res$pred, 2)), c(NA, 1L))
+  expect_no_error(utils::capture.output(str(res$parent), str(res$succ)))
+
+  dfs_parent <- dfs(g, "A", parent = TRUE, unreachable = FALSE)$parent
+  expect_equal(as.integer(dfs_parent[1:2]), c(NA, 1L))
+})
+
+test_that("indexing keeps the missing values an edge sequence holds (#522)", {
+  g <- make_graph(~ A - B, B - C, D - E)
+  inbound <- suppressWarnings(
+    shortest_paths(g, "A", inbound.edges = TRUE)$inbound_edges
+  )
+
+  expect_equal(as.integer(inbound[1:3]), c(NA, 1L, 2L))
+  expect_no_error(utils::capture.output(str(inbound)))
+})
+
+test_that("indices that select nothing still fail on sequences with missing values", {
+  g <- make_graph(~ A - B, B - C, D - E)
+  parent <- bfs(g, "A", parent = TRUE, unreachable = FALSE)$parent
+  inbound <- suppressWarnings(
+    shortest_paths(g, "A", inbound.edges = TRUE)$inbound_edges
+  )
+
+  expect_error(V(g)[99], "Unknown vertex selected")
+  expect_error(V(g)["Z"], "Unknown vertex selected")
+  expect_error(parent[9], "Unknown vertex selected")
+  expect_error(parent[c(1, 9)], "Unknown vertex selected")
+  expect_error(parent[NA], "Unknown vertex selected")
+  expect_error(parent[c(TRUE, NA, TRUE, TRUE, TRUE)], "Unknown vertex selected")
+  expect_length(parent[NA, na_ok = TRUE], 5)
+  expect_equal(as.integer(parent[-1]), c(1L, 2L, NA, NA))
+  expect_length(parent[TRUE], 5)
+  expect_error(E(g)[99], "Unknown edge selected")
+  expect_error(inbound[9], "Unknown edge selected")
+  expect_error(E(g)["A|C"], "Unknown edge selected")
+})
+
+test_that("edge sequences with edge names keep their missing values (#522)", {
+  g <- make_graph(~ 1 - 2, 2 - 3, 4 - 5)
+  g <- delete_vertex_attr(g, "name")
+  E(g)$name <- c("x", "y", "z")
+  inbound <- suppressWarnings(
+    shortest_paths(g, 1, inbound.edges = TRUE)$inbound_edges
+  )
+
+  expect_equal(as.integer(inbound[1:3]), c(NA, 1L, 2L))
+  expect_equal(as.integer(inbound[c("x", "y")]), c(1L, 2L))
+  expect_error(inbound["w"], "Unknown edge selected")
+})
