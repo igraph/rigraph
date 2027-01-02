@@ -115,6 +115,24 @@
       Error in `write.graph.leda()`:
       ! `vertex.attr` must be a single string or `NULL`, not a character vector.
 
+# read_graph() checks `text`
+
+    Code
+      read_graph("foo", text = "0 1")
+    Condition
+      Error in `read_graph()`:
+      ! Supply either `file` or `text`, not both.
+    Code
+      read_graph(text = 1)
+    Condition
+      Error in `read_graph()`:
+      ! `text` must be a character vector or `NULL`, not the number 1.
+    Code
+      read_graph(text = "0 1", format = "graphdb")
+    Condition
+      Error in `read_graph()`:
+      ! GraphDB is a binary format and cannot be read from `text`.
+
 # write_graph() skips attributes it cannot write, with a warning
 
     Code
