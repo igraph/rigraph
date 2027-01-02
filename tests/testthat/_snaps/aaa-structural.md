@@ -1767,7 +1767,7 @@
       [1] 1
       
       $options$numop
-      [1] 3
+      [1] 5
       
       $options$numopb
       [1] 0
