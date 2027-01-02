@@ -236,6 +236,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 
 - `V()` and `E()` no longer leak memory when called many times on the same graph, as in a loop that passes `V(g)[...]` to `shortest_paths()`; each call kept a small object alive until the graph was freed, and `gc()` got slower (#288, #3279).
 
+- Vertex and edge sequences that hold `NA`, such as `parent`, `pred` and `succ` from `bfs()` and `dfs()` and `predecessors` and `inbound_edges` from `shortest_paths()`, can be indexed and passed to `str()`: `x[1]`, `head(x)` and `x[!is.na(x)]` failed with "Unknown vertex selected" or "Unknown edge selected". Indices outside the sequence still fail (#522, #3288).
+
 - `cohesive_blocks()` finds all cohesive blocks, and only maximal ones. `st_cuts()` and `st_min_cuts()` no longer recurse infinitely on graphs with more than 32 vertices. `min_cut()` handles zero-capacity cuts in undirected graphs, and the flow and cut functions reject negative and `NaN` capacities.
 
 - Layouts: `layout_as_tree()` no longer takes exponential time on some graphs and handles `mode = "in"` with several roots; `layout_with_drl()`, `layout_with_lgl()`, `layout_with_fr()` and `layout_with_sugiyama()` received several fixes from the C library.
@@ -321,6 +323,8 @@ All of these keep working in 3.0.0. Most signal a deprecation that names the rep
 - Creating graphs and adding or deleting edges and vertices are faster on large graphs; so are `vertex_connectivity()`, `cohesive_blocks()`, `is_simple()`, `which_multiple()` and related functions, and `layout_with_kk()`.
 
 - `read_graph()` and `write_graph()` are faster for `~` paths, URLs and connections (@ptweezy, #3011, #3273).
+
+- Long-running functions, such as `is_connected()` on large graphs, no longer spend up to half their time checking whether the user pressed Ctrl-C; the check runs on every 16th request again, as it did before the update to igraph C 0.10. Code that requests interruption rarely, such as GLPK, may take longer to respond to Ctrl-C (#940, #3289).
 
 - `as_adjacency_matrix(sparse = FALSE)` builds weighted matrices directly in C, about 20 times faster for large graphs (#3254).
 
